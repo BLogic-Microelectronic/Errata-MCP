@@ -1,18 +1,28 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/BLogic-Microelectronic/Errata-MCP/schema/v0.1/errata.schema.json",
+  "$id": "https://github.com/BLogic-Microelectronic/Errata-MCP/schema/v0.2/errata.schema.json",
   "title": "errata-guard errata file",
   "description": "A YAML file of silicon errata records for one chip family, usually one file per vendor errata document. Text fields are summaries in our own words, never copies of vendor text.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "kind", "records"],
+  "required": [
+    "schema_version",
+    "kind",
+    "records"
+  ],
   "properties": {
-    "schema_version": { "$ref": "common.schema.json#/$defs/schema_version" },
-    "kind": { "const": "errata" },
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "kind": {
+      "const": "errata"
+    },
     "records": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/record" }
+      "items": {
+        "$ref": "#/$defs/record"
+      }
     }
   },
   "$defs": {
@@ -46,25 +56,52 @@
           "type": "string",
           "maxLength": 40
         },
-        "vendor": { "$ref": "common.schema.json#/$defs/vendor" },
-        "family": { "$ref": "common.schema.json#/$defs/family" },
-        "part_numbers": { "$ref": "common.schema.json#/$defs/part_numbers" },
+        "vendor": {
+          "$ref": "common.schema.json#/$defs/vendor"
+        },
+        "family": {
+          "$ref": "common.schema.json#/$defs/family"
+        },
+        "part_numbers": {
+          "$ref": "common.schema.json#/$defs/part_numbers"
+        },
         "affected_silicon_revisions": {
           "description": "Revisions the document lists as affected. Each must be defined in the revision map for these parts.",
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "$ref": "common.schema.json#/$defs/revision_name" }
+          "items": {
+            "$ref": "common.schema.json#/$defs/revision_name"
+          }
         },
         "fixed_in_revision": {
           "description": "First revision the document says is fixed, or null when no fix exists or is planned.",
           "oneOf": [
-            { "$ref": "common.schema.json#/$defs/revision_name" },
-            { "type": "null" }
+            {
+              "$ref": "common.schema.json#/$defs/revision_name"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
+        "partially_affected_revisions": {
+          "description": "Revisions the document says are affected only in some batches or lots. Each must also be in affected_silicon_revisions. Requires partially_affected_note.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/revision_name"
+          }
+        },
+        "partially_affected_note": {
+          "description": "In our own words, which part of those revisions is affected, as the document says.",
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300
+        },
         "peripheral": {
-          "description": "Peripheral or block, lower case. Preferred names: adc, dac, dma, gpio, i2c, spi, i2s, usart, can, usb_otg_fs, usb_otg_hs, ethernet, sdio, fsmc, timer, rtc, pwr, rcc, flash, core, debug, system.",
+          "description": "Peripheral or block, lower case. Must be a canonical name from schema/peripherals.yaml (e.g. adc, can, usart, clock, power); synonyms such as twai or uart are rejected with a hint.",
           "type": "string",
           "pattern": "^[a-z][a-z0-9_]*$",
           "maxLength": 32
@@ -85,14 +122,37 @@
           "description": "Conditions that must all hold for the problem to appear, one per item.",
           "type": "array",
           "minItems": 1,
-          "items": { "type": "string", "minLength": 3, "maxLength": 300 }
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          }
         },
-        "workaround": { "$ref": "#/$defs/workaround" },
+        "workaround": {
+          "$ref": "#/$defs/workaround"
+        },
         "detectability": {
           "description": "How a tool can tell that code is exposed. static: visible in source code or configuration (a register write, a peripheral mode). revision_check: only the silicon revision decides, so code must read the revision at run time or the board revision must be known. documentation_only: neither; the developer must read and judge.",
-          "enum": ["static", "revision_check", "documentation_only"]
+          "enum": [
+            "static",
+            "revision_check",
+            "documentation_only"
+          ]
         },
-        "source": { "$ref": "common.schema.json#/$defs/source" },
+        "impact": {
+          "description": "Effect of the erratum, only when the document states it. data_corruption: wrong or lost data. hang_or_reset: the chip or a peripheral stops responding or resets. functional: a feature does not work as specified. performance: slower or more power than specified. security: weakens a protection. cosmetic: no effect on behaviour (e.g. a wrong read-back value of an unused field).",
+          "enum": [
+            "data_corruption",
+            "hang_or_reset",
+            "functional",
+            "performance",
+            "security",
+            "cosmetic"
+          ]
+        },
+        "source": {
+          "$ref": "common.schema.json#/$defs/source"
+        },
         "unverified_fields": {
           "description": "Fields whose value could not be confirmed from the source document. Agents are told these values are uncertain.",
           "type": "array",
@@ -108,7 +168,11 @@
               "workaround",
               "detectability",
               "source.section",
-              "source.page"
+              "source.page",
+              "partially_affected_revisions",
+              "impact",
+              "source.url",
+              "source.archive_url"
             ]
           }
         },
@@ -116,18 +180,36 @@
           "description": "Optional free keywords to help search (e.g. 'dma', 'low-power').",
           "type": "array",
           "uniqueItems": true,
-          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$", "maxLength": 32 }
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+            "maxLength": 32
+          }
         }
+      },
+      "dependentRequired": {
+        "partially_affected_revisions": [
+          "partially_affected_note"
+        ],
+        "partially_affected_note": [
+          "partially_affected_revisions"
+        ]
       }
     },
     "workaround": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status"],
+      "required": [
+        "status"
+      ],
       "properties": {
         "status": {
           "description": "available: the document gives a workaround that avoids the problem. partial: it reduces the problem or covers only some cases. none: the document gives no workaround.",
-          "enum": ["available", "partial", "none"]
+          "enum": [
+            "available",
+            "partial",
+            "none"
+          ]
         },
         "summary": {
           "description": "The workaround in one or two sentences, in our own words.",
@@ -138,11 +220,60 @@
         "steps": {
           "description": "Concrete steps for code, one per item, in order.",
           "type": "array",
-          "items": { "type": "string", "minLength": 3, "maxLength": 300 }
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          }
+        },
+        "handled_by": {
+          "description": "Software that already applies this workaround, only where the vendor document says so (e.g. a vendor driver from a given release). Code that uses that software needs nothing more; code that accesses the hardware directly still needs the workaround.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "component"
+            ],
+            "properties": {
+              "component": {
+                "description": "Software package, lower case (e.g. 'esp-idf', 'stm32cubef4').",
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]*$",
+                "maxLength": 40
+              },
+              "since": {
+                "description": "First release that applies it, as the document writes it (e.g. 'v4.3').",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "note": {
+                "description": "Which part of the software applies it (e.g. 'LEDC driver').",
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 200
+              }
+            }
+          }
         }
       },
-      "if": { "properties": { "status": { "enum": ["available", "partial"] } } },
-      "then": { "required": ["summary"] }
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "available",
+              "partial"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "summary"
+        ]
+      }
     }
   }
 }

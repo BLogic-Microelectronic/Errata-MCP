@@ -1,0 +1,52 @@
+# Shared peripheral vocabulary for errata records (schema v0.2).
+#
+# Each key is a canonical peripheral name; records must use one of these in
+# their `peripheral` field. The list after a key holds synonyms that vendors
+# use for the same block. The loader rejects a synonym in a record and names
+# the canonical form, and queries accept either (get_errata(peripheral="twai")
+# and peripheral="can" give the same answer).
+#
+# Names are lower case, [a-z][a-z0-9_]*. A synonym belongs to one key only and
+# is never itself a key. To add a name, add it here in the same pull request
+# as the first record that needs it.
+
+adc: []
+bluetooth: [bt, ble]
+cache: []
+can: [twai, bxcan, fdcan]
+clock: [rcc, clk]
+core: [cpu]
+crc: []
+crypto: [cryp, hash]
+dac: []
+dcmi: []
+debug: [dbgmcu, jtag, swd]
+dma: []
+efuse: []
+ethernet: [eth, emac]
+exti: []
+flash: []
+fsmc: [fmc]
+gpio: []
+i2c: []
+i2s: []
+lcd: []
+power: [pwr, pmu]
+psram: []
+pwm: [ledc]
+reset: []
+rmt: []
+rng: []
+rtc: []
+sdio: [sdmmc, sdhost]
+spi: []
+system: [syscfg]
+timer: [tim]
+touch: []
+ulp: []
+usart: [uart]
+usb_otg: []
+usb_otg_fs: []
+usb_otg_hs: []
+watchdog: [iwdg, wwdg, wdt]
+wifi: []

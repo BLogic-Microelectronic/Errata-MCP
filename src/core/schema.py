@@ -13,7 +13,11 @@ from referencing import Registry, Resource
 
 from .errors import ValidationProblem
 
-SCHEMA_VERSION = "0.1"
+SCHEMA_VERSION = "0.2"
+
+# Versions a data file may declare. 0.2 only adds optional fields, so 0.1 files
+# are still read with the current schema.
+SUPPORTED_SCHEMA_VERSIONS: tuple[str, ...] = ("0.1", "0.2")
 
 FileKind = Literal["errata", "revision_map"]
 
@@ -70,9 +74,24 @@ def check_schemas() -> list[str]:
         if f"/schema/v{SCHEMA_VERSION}/" not in doc.get("$id", ""):
             problems.append(f"{filename}: $id does not name schema v{SCHEMA_VERSION}")
     common = load_schema("common") if not problems else {}
-    if common and common["$defs"]["schema_version"].get("const") != SCHEMA_VERSION:
-        problems.append(f"common.schema.json: schema_version const is not {SCHEMA_VERSION!r}")
+    if common and tuple(common["$defs"]["schema_version"].get("enum", ())) != SUPPORTED_SCHEMA_VERSIONS:
+        problems.append(
+            f"common.schema.json: schema_version enum is not {list(SUPPORTED_SCHEMA_VERSIONS)}"
+        )
+    problems.extend(_check_vocabulary_file())
     return problems
+
+
+def _check_vocabulary_file() -> list[str]:
+    import yaml
+
+    from .vocabulary import PERIPHERALS_FILE, check_vocabulary
+
+    try:
+        raw = yaml.safe_load((schema_dir() / PERIPHERALS_FILE).read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        return [f"{PERIPHERALS_FILE}: {exc}"]
+    return [f"{PERIPHERALS_FILE}: {p}" for p in check_vocabulary(raw)]
 
 
 def validate_document(doc: Any, file: Path) -> list[ValidationProblem]:

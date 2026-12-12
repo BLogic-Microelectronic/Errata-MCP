@@ -1,5 +1,7 @@
 # FAKE test data: invented vendor, parts and errata. Not a real chip.
-schema_version: "0.1"
+# Schema 0.2 file; the revision map next to it stays at 0.1 on purpose, to test
+# that 0.1 files still load.
+schema_version: "0.2"
 kind: errata
 records:
   - id: acme-widget-adc-fake-dma-overrun
@@ -23,12 +25,18 @@ records:
         - Clear the fake ADON bit.
         - Restart the DMA channel.
         - Set the fake ADON bit again.
+      handled_by:
+        - component: fake-hal
+          since: "v1.2"
+          note: Fake ADC driver
     detectability: static
+    impact: data_corruption
     source:
       document_id: FAKE-ES0001
       document_revision: "3"
       date: 2025-01-31
       url: https://example.com/fake/FAKE-ES0001.pdf
+      archive_url: https://example.com/fake/archive/FAKE-ES0001-rev3.pdf
       section: "2.1.1"
   - id: acme-widget-i2c-fake-stuck-bus
     vendor: acme
@@ -36,6 +44,8 @@ records:
     part_numbers: [ACME100xx]
     affected_silicon_revisions: [A, B, C]
     fixed_in_revision: null
+    partially_affected_revisions: [C]
+    partially_affected_note: Only some fake lots of revision C are affected.
     peripheral: i2c
     title: Fake I2C bus can stay busy after a glitch
     description_summary: >-

@@ -14,11 +14,20 @@ from typing import Any, TypeVar
 from mcp.server.mcpserver.exceptions import ToolError
 
 from .errors import ErrataGuardError, UnknownRevisionError
-from .loader import ErrataDataset
-from .models import ChipInfo, ErrataRecord, SiliconRevision
+from .loader import ErrataDataset, normalize_id_value
+from .models import ChipInfo, ErrataRecord, IdEncoding, SiliconRevision
+from .vocabulary import canonical_peripheral
 
 F = TypeVar("F", bound=Callable[..., Any])
 
+PARTIAL_NOTE = (
+    "partially_affected_revisions are affected only in some batches; treat them "
+    "as affected unless you know your batch is not."
+)
+HANDLED_BY_NOTE = (
+    "handled_by names software that already applies the workaround; code that "
+    "uses it needs nothing more, code that accesses the hardware directly still does."
+)
 UNVERIFIED_NOTE = (
     "Values named in unverified_fields could not be confirmed from the source "
     "document; check the cited section before relying on them."
@@ -65,7 +74,8 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
           chip's revision register (e.g. "0x1000"). Leave empty if unknown:
           errata for every revision are returned and each entry lists the
           revisions it affects.
-        peripheral: e.g. "adc", "i2c", "usb_otg_fs". Leave empty for all.
+        peripheral: e.g. "adc", "i2c", "can". Vendor names such as "twai" or
+          "uart" are accepted. Leave empty for all.
 
         Each entry has a one-line workaround; call get_workaround(id) for the
         steps and trigger conditions.
@@ -84,7 +94,7 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
                 "part_numbers": list(info.part_numbers),
             },
             "silicon_revision": rev.name if rev else None,
-            "peripheral": peripheral.strip().lower() if peripheral else None,
+            "peripheral": _peripheral_name(peripheral) if peripheral else None,
             "count": len(records),
             "errata": [_entry(r) for r in records],
         }
@@ -97,6 +107,10 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
         if peripheral and not records:
             known = dataset.peripherals(info)
             notes.append(f"No errata for this peripheral. Peripherals with errata: {', '.join(known)}.")
+        if any(r.partially_affected_revisions for r in records):
+            notes.append(PARTIAL_NOTE)
+        if any(r.workaround.handled_by for r in records):
+            notes.append(HANDLED_BY_NOTE)
         if any(r.unverified_fields for r in records):
             notes.append(UNVERIFIED_NOTE)
         if notes:
@@ -134,11 +148,24 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
                 "section": record.source.section,
             },
         }
+        if record.source.archive_url:
+            out["source"]["archive_url"] = record.source.archive_url
+        notes = []
+        if record.partially_affected_revisions:
+            out["partially_affected_revisions"] = list(record.partially_affected_revisions)
+            out["partially_affected_note"] = record.partially_affected_note
+            notes.append(PARTIAL_NOTE)
+        if record.impact is not None:
+            out["impact"] = record.impact.value
+        if record.workaround.handled_by:
+            notes.append(HANDLED_BY_NOTE)
         if record.vendor_ref:
             out["vendor_ref"] = record.vendor_ref
         if record.unverified_fields:
             out["unverified_fields"] = list(record.unverified_fields)
-            out["notes"] = [UNVERIFIED_NOTE]
+            notes.append(UNVERIFIED_NOTE)
+        if notes:
+            out["notes"] = notes
         return out
 
     return {
@@ -156,7 +183,19 @@ def _resolve(dataset: ErrataDataset, chip: ChipInfo, value: str) -> SiliconRevis
         rev = dataset.resolve_revision(chip, value)
         if rev is not None:
             return rev
+        m = chip.revision_map
+        if m.id_encoding is IdEncoding.MAJOR_MINOR_MXX and normalize_id_value(value, m.id_encoding) is None:
+            raise ToolError(
+                f"revision value {value!r} is ambiguous: {_revision_location(chip)} values "
+                "are M*100+X (301 = v3.1), and values below 100 may be a major number only. "
+                f"Give the revision name instead: {', '.join(r.name for r in chip.revisions)}"
+            ) from None
         raise
+
+
+def _peripheral_name(name: str) -> str:
+    n = name.strip().lower()
+    return canonical_peripheral(n) or n
 
 
 def _revision_location(chip: ChipInfo) -> str:
@@ -176,6 +215,10 @@ def _chip_view(chip: ChipInfo) -> dict[str, Any]:
         "source": m.source.citation(),
         "source_url": m.source.url,
     }
+    if m.id_encoding is not IdEncoding.RAW:
+        view["id_encoding"] = m.id_encoding.value
+    if m.excluded_part_prefixes:
+        view["excluded_part_prefixes"] = list(m.excluded_part_prefixes)
     if m.device_id:
         view["device_id"] = m.device_id
     if m.unverified_fields:

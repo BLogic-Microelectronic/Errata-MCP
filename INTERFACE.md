@@ -1,8 +1,8 @@
-# Core interface (v0.1, draft)
+# Core interface (schema v0.2)
 
-What `src/core` offers to `src/query` and other extensions. Status: **frozen** at
-`schema/v0.1` (approved in PR #1); it changes only through a reviewed PR with
-explicit approval.
+What `src/core` offers to `src/query` and other extensions. Frozen at
+`schema/v0.1` (PR #1); v0.2 adds to it without removing or renaming anything
+(see `SCHEMA_PROPOSALS.md`). It changes only with explicit maintainer approval.
 Import everything from `errata_guard.core`.
 
 ## Loading data
@@ -21,28 +21,42 @@ default_data_dir() -> Path          # $ERRATA_GUARD_DATA_DIR, else bundled data/
 dataset.records: tuple[ErrataRecord, ...]           # sorted by id
 dataset.revision_maps: tuple[RevisionMap, ...]
 dataset.chips(vendor: str | None = None) -> list[ChipInfo]
-dataset.find_chips(part_number: str) -> list[ChipInfo]
-dataset.find_chip(part_number: str) -> ChipInfo     # raises UnknownChipError / AmbiguousChipError
+dataset.find_chips(part_number: str) -> list[ChipInfo]  # most specific match first, exclusions applied
+dataset.find_chip(part_number: str) -> ChipInfo     # most specific match; raises UnknownChipError / AmbiguousChipError (tie)
 dataset.known_part_numbers() -> list[str]
 dataset.get_revision(chip: ChipInfo, name: str) -> SiliconRevision        # name or alias; raises UnknownRevisionError
-dataset.resolve_revision(chip: ChipInfo, id_value: str | int) -> SiliconRevision | None  # e.g. REV_ID 0x1000
+dataset.resolve_revision(chip: ChipInfo, id_value: str | int) -> SiliconRevision | None  # e.g. REV_ID 0x1000; honours id_encoding
 dataset.get_record(errata_id: str) -> ErrataRecord | None
 dataset.records_for_chip(chip, *, silicon_revision: str | None = None,
-                         peripheral: str | None = None) -> list[ErrataRecord]
+                         peripheral: str | None = None) -> list[ErrataRecord]  # peripheral: canonical name or synonym
 dataset.peripherals(chip: ChipInfo) -> list[str]
 ```
 
 Helpers: `part_matches(query, pattern)`, `patterns_overlap(a, b)`,
-`normalize_id_value(value)` (`"0x1000"`, `"4096"` and `4096` compare equal;
-`"3.0"` and `"v3.0"` compare equal).
+`match_specificity(query, pattern) -> int | None` (fixed characters matched),
+`chip_match(chip, query) -> int | None` (best specificity, exclusions applied),
+`normalize_id_value(value, encoding="raw") -> str | None` (`"0x1000"`, `"4096"`
+and `4096` compare equal; `"3.0"` and `"v3.0"` compare equal; with
+`"major_minor_mxx"`, `301` gives `"v3.1"` and values below 100 give `None`).
+
+Peripheral vocabulary: `canonical_peripheral(name) -> str | None` (`"twai"` ->
+`"can"`, unknown -> `None`) and `peripheral_vocabulary() -> PeripheralVocabulary`
+(`canonical_names`, `canonical(name)`, `is_canonical(name)`, `synonyms`).
+
+`SCHEMA_VERSION` is `"0.2"`; `SUPPORTED_SCHEMA_VERSIONS` is `("0.1", "0.2")`.
 
 ## Types (frozen dataclasses, `to_dict()` on each)
 
-- `ErrataRecord`: the schema fields; `summary()` gives the compact view for list
-  answers (id, title, peripheral, revisions, fixed_in, detectability,
-  workaround_status, citation, source_url, unverified_fields).
-- `SourceRef` with `citation()`, `Workaround`, `Detectability`, `WorkaroundStatus`.
-- `RevisionMap`, `SiliconRevision`, `IdSource`.
+- `ErrataRecord`: the schema fields, including v0.2 `partially_affected_revisions`,
+  `partially_affected_note` and `impact: Impact | None`; `summary()` gives the
+  compact view for list answers (id, title, peripheral, revisions, fixed_in,
+  detectability, workaround_status, citation, source_url, and when present
+  partially_affected_revisions/note, impact, handled_by, unverified_fields).
+- `SourceRef` with `citation()` (v0.2 adds `archive_url`), `Workaround` (v0.2
+  adds `handled_by: tuple[HandledBy, ...]`), `HandledBy`, `Detectability`,
+  `WorkaroundStatus`, `Impact`.
+- `RevisionMap` (v0.2 adds `excluded_part_prefixes`, `id_encoding: IdEncoding`
+  and `excludes(part)`), `SiliconRevision`, `IdSource`, `IdEncoding`.
 - `ChipInfo`: one revision map plus `errata_count`; `key` is a stable id.
 
 ## Adding MCP tools from another module
