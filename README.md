@@ -1,4 +1,4 @@
-# errata-guard
+# errata-guard 
 
 Machine-readable microcontroller **silicon errata** (chip bugs the vendor has
 officially acknowledged), served to AI coding agents over the
