@@ -1,0 +1,112 @@
+# Schema and core proposals
+
+Proposals for `schema/` and `src/core/` from the Espressif / query workstream.
+Nothing here is implemented in those directories; each item needs the owners'
+review. Schema v0.1 is frozen, so schema items would go into a later version.
+
+Status values: **open**, **accepted**, **rejected**, **done**.
+
+---
+
+## P1. Part-number matching is too loose for series names (core) — open
+
+`part_matches` accepts a query that is longer than the stored pattern. That is
+right for `STM32F407VGT6` vs `STM32F407xx`, but wrong for Espressif, whose
+errata documents name a series (`ESP32`, `ESP32-S3`) and whose other series
+share the prefix:
+
+| query | pattern | `part_matches` | correct |
+| --- | --- | --- | --- |
+| `ESP32-S2` | `ESP32` | True | False (different series) |
+| `ESP32-S31` | `ESP32-S3` | True | False (different series) |
+| `ESP32-S3-WROOM-1` | `ESP32` and `ESP32-S3` | both True -> `AmbiguousChipError` | `ESP32-S3` |
+
+Proposal:
+1. When several chip groups match, prefer the one whose pattern matches the
+   most characters, and raise `AmbiguousChipError` only for a tie.
+2. Let a revision map declare `excluded_part_prefixes` (or a
+   `match: exact|prefix` flag per pattern) so a vendor can say "`ESP32`, but
+   not `ESP32-S2`, `ESP32-C3`, ...".
+
+Until then the query layer (`src/query`) resolves chips itself: exact series or
+ESP-IDF target name first, then the most specific match, then a guard against
+other Espressif series names taken from `esp-chip-errata/docs/conf_common.py`.
+
+## P2. Revision values encoded as numbers (schema + core) — open
+
+ESP-IDF reports the revision as one integer in **MXX** format
+(`esp_chip_info_t.revision`, `efuse_hal_chip_revision()`: `301` = v3.1).
+`normalize_id_value` turns `"301"` into `0x12d`, so `resolve_revision(chip, 301)`
+finds nothing even though the map holds `v3.1`.
+
+Proposal: optional `id_encoding` in the revision map (`raw` default,
+`major_minor_mxx`), which `normalize_id_value` uses to turn integers into
+`vM.X`. Until then the query layer converts MXX integers itself for revision
+maps whose values are all `vM.X`, and rejects small integers (< 100) as
+ambiguous, because older ESP-IDF releases reported only the major number.
+
+## P3. `source` for documents without section numbers (schema) — open
+
+The Espressif errata are web-first: one page per erratum, no section numbers in
+the HTML. The stable locator is the errata number in the heading (`GPIO-3.14`,
+`ADC-183`), and the ESP32 document renumbered those in its v3.0.
+
+Proposals:
+1. Document that `source.section` may hold "the locator printed in the document
+   (section number, or errata number when the document has no section numbers)".
+   The Espressif data uses the errata number now.
+2. Optional `source.archive_url`: a link that pins the exact text (for
+   Espressif, the GitHub blob of the `.rst` at a commit), because the vendor
+   page is `latest` and changes in place.
+3. Allow `source.url` in `unverified_fields`. The importer builds the page URL
+   from the Sphinx file layout; it is reliable, but this environment could not
+   open docs.espressif.com to check every link.
+
+## P4. Peripheral vocabulary and synonyms (schema) — open
+
+The preferred list is STM32-flavoured. Espressif names that have no preferred
+equivalent: `twai` (CAN), `uart`, `ledc`, `rmt`, `ulp`, `touch`, `lcd`,
+`usb_otg`, `cache`, `clock`, `reset`, `watchdog`, `power`.
+
+Proposal: a short shared vocabulary file with synonyms (`can`: `twai`,
+`usart`: `uart`, `pwm`: `ledc`, `cpu`: `core`, ...), used by both the data
+review and the query layer. Until then the synonyms live in `src/query`.
+
+## P5. Revisions affected only in some batches (schema) — open
+
+The ESP32-S3 summary marks USBOTG-4289 as `Y*` for v0.2: "some batches of a
+revision are affected". v0.1 can only say affected or not.
+
+Proposal: optional `partially_affected_revisions` (subset of
+`affected_silicon_revisions`) with a note. Until then such a revision is listed
+as affected (the safe answer for an agent) and the summary says only some
+batches are.
+
+## P6. Fixed in software (schema) — open
+
+Several ESP32 errata say "automatically worked around in ESP-IDF vX.Y" (GPIO
+driver since v2.1, LEDC driver since v3.1, one since v4.3). For an agent that is
+the most useful fact: with the vendor driver nothing needs doing; with direct
+register access the workaround is still needed.
+
+Proposal: optional `workaround.handled_by` list, e.g.
+`[{component: esp-idf, since: "v4.3", note: "LEDC driver"}]`. Until then this is
+written into `workaround.summary`.
+
+## P7. Severity / impact for ordering (schema) — open
+
+`check_before_coding` should list the most important errata first, but a record
+has no impact field. The query layer currently orders by: affects the given
+revision, then no workaround before partial before available (riskier first),
+then `static` before other detectability (actionable in code), then id.
+
+Proposal: optional `impact` enum (`data_corruption`, `hang_or_reset`,
+`functional`, `performance`, `security`, `cosmetic`), taken from the document
+where it says so.
+
+## P8. Upstream licence (data) — open
+
+`espressif/esp-chip-errata` documentation is CC-BY-SA 4.0. Our records copy no
+text (summaries in our own words, facts only, with attribution and links), so we
+believe CC BY 4.0 for `data/` is fine, but the maintainers should confirm before
+the first Espressif data PR is merged.
