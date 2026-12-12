@@ -67,7 +67,8 @@ def register(ctx: ExtensionContext) -> None:
 
 - `ctx.dataset` is the loaded data; `ctx.server` gives the MCP server for
   resources or prompts; tools must go through `ctx.tool` / `ctx.add_tool`.
-- Core tool names `list_chips`, `get_errata`, `get_workaround` are reserved.
+- Core tools `list_chips`, `get_errata`, `get_workaround` are registered by
+  the core (`src/core/tools.py`); their names cannot be reused.
   A duplicate tool name raises `ToolConflictError`.
 - Tools are marked read-only by default.
 - If an extension fails to import or register, it is logged, its tools are

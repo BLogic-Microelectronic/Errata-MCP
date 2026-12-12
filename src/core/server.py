@@ -1,8 +1,7 @@
 """The errata-guard MCP server.
 
-Stage 1 sets up the server, the data loading and the extension mechanism. The
-core tools (list_chips, get_errata, get_workaround) are added in Stage 3; their
-names are reserved now so no extension can take them.
+The core registers list_chips, get_errata and get_workaround; extensions (such
+as the query layer) add their own tools through ``errata_guard.extensions``.
 """
 
 from __future__ import annotations
@@ -17,6 +16,7 @@ from mcp.server.mcpserver import MCPServer
 
 from .extensions import Extension, ExtensionResult, ToolRegistry, discover_extensions, load_extensions
 from .loader import ErrataDataset, load_dataset
+from .tools import make_core_tools
 
 CORE_OWNER = "core"
 CORE_TOOL_NAMES = ("list_chips", "get_errata", "get_workaround")
@@ -49,9 +49,8 @@ def build_server(
 
 
 def _register_core_tools(registry: ToolRegistry, dataset: ErrataDataset) -> None:
-    """Reserve the core tool names. The tools themselves arrive in Stage 3."""
-    for name in CORE_TOOL_NAMES:
-        registry.owners[name] = CORE_OWNER
+    for name, fn in make_core_tools(dataset).items():
+        registry.add(CORE_OWNER, fn, name=name)
 
 
 def main(argv: list[str] | None = None) -> int:
