@@ -1,0 +1,130 @@
+"""Free-text search over errata records.
+
+Small and dependency-free: the data set is a few hundred records at most.
+A query is split into words; each word scores by where it is found (id, vendor
+number, title, tags, peripheral, summary, triggers, workaround). Records that
+contain more of the query words rank first, then by score. Peripheral words are
+expanded with their synonyms, so "can bus-off" finds TWAI errata.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from errata_guard.core import ErrataRecord
+
+from .peripherals import compact, expand
+
+_STOPWORDS = frozenset(
+    [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "can't",
+        "do",
+        "for",
+        "from",
+        "how",
+        "i",
+        "in",
+        "is",
+        "it",
+        "of",
+        "on",
+        "or",
+        "the",
+        "to",
+        "when",
+        "with",
+        "which",
+        "what",
+        "does",
+        "doesn't",
+        "not",
+        "issue",
+        "issues",
+        "bug",
+        "bugs",
+        "errata",
+        "erratum",
+        "problem",
+    ]
+)
+
+# Field weights: a hit in the title or tags says more than one in the long text.
+_WEIGHTS = {"id": 4, "vendor_ref": 6, "title": 3, "tags": 3, "peripheral": 3, "body": 1}
+
+
+@dataclass(frozen=True)
+class Hit:
+    record: ErrataRecord
+    matched_words: int
+    score: int
+
+
+def tokenize(text: str) -> list[str]:
+    words = re.findall(r"[a-z0-9][a-z0-9_.\-]*", text.lower())
+    return [w.strip(".-_") for w in words if w.strip(".-_") and w not in _STOPWORDS]
+
+
+def _fields(r: ErrataRecord) -> dict[str, str]:
+    return {
+        "id": r.id.lower(),
+        "vendor_ref": (r.vendor_ref or "").lower(),
+        "title": r.title.lower(),
+        "tags": " ".join(r.tags).lower(),
+        "peripheral": r.peripheral.lower(),
+        "body": " ".join(
+            [
+                r.description_summary,
+                *r.trigger_conditions,
+                r.workaround.summary or "",
+                *r.workaround.steps,
+            ]
+        ).lower(),
+    }
+
+
+def _word_hits(word: str, fields: dict[str, str], record: ErrataRecord) -> int:
+    score = 0
+    synonyms = expand(word)
+    if compact(record.peripheral) in synonyms:
+        score += _WEIGHTS["peripheral"]
+    if any(compact(t) in synonyms for t in record.tags):
+        score += _WEIGHTS["tags"]
+    pattern = re.compile(rf"(?<![a-z0-9]){re.escape(word)}")
+    for name, text in fields.items():
+        if name == "peripheral":
+            continue
+        if pattern.search(text):
+            score += _WEIGHTS[name]
+    return score
+
+
+def search(records: list[ErrataRecord], query: str, limit: int = 10) -> list[Hit]:
+    """Records matching ``query``, best first. An exact id or vendor number wins outright."""
+    q = query.strip().lower()
+    if not q:
+        return []
+    exact = [r for r in records if q in (r.id.lower(), (r.vendor_ref or "").lower())]
+    if exact:
+        return [Hit(r, 1, 1000) for r in exact][:limit]
+
+    words = list(dict.fromkeys(tokenize(q)))
+    if not words:
+        return []
+    hits = []
+    for r in records:
+        fields = _fields(r)
+        per_word = [_word_hits(w, fields, r) for w in words]
+        matched = sum(1 for s in per_word if s)
+        if matched:
+            hits.append(Hit(r, matched, sum(per_word)))
+    hits.sort(key=lambda h: (-h.matched_words, -h.score, h.record.id))
+    return hits[:limit]

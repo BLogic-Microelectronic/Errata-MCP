@@ -1,0 +1,72 @@
+# FAKE test data: invented errata for tests. Not a real chip.
+schema_version: "0.2"
+kind: errata
+records:
+  - id: fakesp-fk32s3-adc-fake-dma-stuck
+    vendor_ref: ADC-77
+    vendor: fakesp
+    family: fk32s3
+    part_numbers: [FK32-S3]
+    affected_silicon_revisions: [v0.0, v0.1]
+    fixed_in_revision: v0.2
+    peripheral: adc
+    title: Fake ADC2 DMA controller gets stuck
+    description_summary: Invented for tests. The fake ADC2 DMA controller stops after a false trigger.
+    trigger_conditions: [Fake ADC2 is used with DMA]
+    workaround:
+      status: partial
+      summary: Use the fake ADC1 instead.
+    detectability: static
+    source:
+      document_id: FAKE-DOC-2
+      document_revision: v1.0
+      date: 2025-03-04
+      url: https://example.com/fake/FAKE-DOC-2.pdf
+      section: ADC-77
+  - id: fakesp-fk32s3-lcd-fake-first-pixel-tint
+    vendor_ref: LCD-5
+    vendor: fakesp
+    family: fk32s3
+    part_numbers: [FK32-S3]
+    affected_silicon_revisions: [v0.0, v0.1, v0.2]
+    fixed_in_revision: null
+    peripheral: lcd
+    title: Fake LCD tints the first pixel of a frame
+    description_summary: Invented for tests. The first pixel of each fake frame has a slightly wrong colour.
+    trigger_conditions: [Fake LCD sends a frame]
+    workaround:
+      status: none
+    detectability: static
+    impact: cosmetic
+    source:
+      document_id: FAKE-DOC-2
+      document_revision: v1.0
+      date: 2025-03-04
+      url: https://example.com/fake/FAKE-DOC-2.pdf
+      section: LCD-5
+  - id: fakesp-fk32s3-lcd-fake-frame-mixup
+    vendor_ref: LCD-6
+    vendor: fakesp
+    family: fk32s3
+    part_numbers: [FK32-S3]
+    affected_silicon_revisions: [v0.0, v0.1, v0.2]
+    partially_affected_revisions: [v0.2]
+    partially_affected_note: Invented for tests. Only fake batches made before week 10 are affected.
+    fixed_in_revision: null
+    peripheral: lcd
+    title: Fake LCD mixes data of two frames
+    description_summary: Invented for tests. With a clock divider of one, data of the previous fake frame leaks into the next.
+    trigger_conditions: [Fake LCD clock divider is one]
+    workaround:
+      status: available
+      summary: Use a fake clock divider of two or more.
+      handled_by:
+        - {component: fake-sdk, since: v2.0}
+    detectability: documentation_only
+    impact: data_corruption
+    source:
+      document_id: FAKE-DOC-2
+      document_revision: v1.0
+      date: 2025-03-04
+      url: https://example.com/fake/FAKE-DOC-2.pdf
+      section: LCD-6

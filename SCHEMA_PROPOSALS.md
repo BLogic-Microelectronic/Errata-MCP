@@ -112,6 +112,36 @@ text (summaries in our own words, facts only, with attribution and links), so we
 believe CC BY 4.0 for `data/` is fine, but the maintainers should confirm before
 the first Espressif data PR is merged.
 
+## P9. Revisions listed oldest to newest (schema docs) — open
+
+The query layer puts errata that affect a chip's newest revision first when the
+agent does not know its revision. It takes the last entry of the revision map's
+`revisions` list as the newest one. The Espressif maps are written in that
+order. Proposal: say in `schema/README.md` that `revisions` are listed oldest to
+newest, and have the loader keep that order (it already does).
+
+## P10. Impact value for permanent hardware damage (schema) — open
+
+ESP32-S3 ANALOG-160 (ESP32-S3 Series SoC Errata v1.4, 2026-12-11) says a wrong
+analog power setting during sleep may damage the chip permanently. None of the
+v0.2 `impact` values fits: the record leaves `impact` out, so the query layer
+ranks it like an erratum with no stated impact. Proposal: add
+`hardware_damage` to the `impact` enum, and rank it first. Optional: query
+ranking treats it as the most severe value; until the enum has it, nothing
+changes.
+
+## P11. Series without data that a wider map cannot exclude (schema docs) — open
+
+`excluded_part_prefixes` must be matched by the map's own parts (rule from
+v0.2), and the Espressif importer derives them from the source's
+`idf_target_to_chip_series`. ESP32-C2 is listed there as "ESP8684", so the ESP32
+map does not exclude "ESP32-C2" and core `find_chip("ESP32-C2")` returns the
+ESP32 group. The query layer guards against this with a vendor series list
+(`src/query/resolve.py`). Question for the core workstream: is a hand-added
+exclusion acceptable when the source names the series differently, with a
+note in `unverified_fields`? If yes, I would add `ESP32-C2` to the ESP32 map
+through the importer's editorial file.
+
 ---
 
 ## Core workstream review (2026-12-12)

@@ -1,0 +1,82 @@
+# Query layer (`errata_guard.query`)
+
+Adds two MCP tools and one prompt to the errata-guard server, on top of the
+core interface (`INTERFACE.md`). The core loads it through the
+`errata_guard.extensions` entry point.
+
+| Name | Kind | What it is for |
+| --- | --- | --- |
+| `check_before_coding(chip, peripheral, silicon_revision=None)` | tool | The main call before writing code for a peripheral: errata for that chip and peripheral, most important first, with trigger conditions, workaround steps and the source to cite. |
+| `search_errata(query, chip=None, limit=10)` | tool | Free-text search ("twai bus-off", "psram cache"), or lookup by errata id or vendor number ("GPIO-3.14"). |
+| `errata_aware_coding(chip="", peripheral="")` | prompt | Tells a coding agent to call `check_before_coding` first and to cite every applied workaround in a code comment. |
+
+## Resolving the chip
+
+`resolve.resolve_chip` accepts series names, family slugs or ESP-IDF targets,
+part numbers and module names: `ESP32-S3`, `esp32s3`, `ESP32-S3-WROOM-1`,
+`STM32F407VGT6`. It builds on core `find_chips`, which already ranks the most
+specific match first and applies revision-map `excluded_part_prefixes`.
+Matching is done in three steps:
+
+1. An exact series or family name wins (case and separators are ignored).
+2. A candidate is dropped when the query starts with a longer, different
+   series. The longer series can be another chip group in the data, an
+   `excluded_part_prefixes` entry, or one of the Espressif series listed in
+   `esp-chip-errata`. Such a query raises `ChipNotCoveredError`, which names
+   the series. This also covers `ESP32-C2`, which the ESP32 map cannot exclude
+   because the source calls that series ESP8684 (SCHEMA_PROPOSALS.md P11).
+3. The most specific remaining pattern wins. Only an exact tie raises
+   `AmbiguousChipError`.
+
+## Resolving the revision
+
+`resolve.resolve_revision` accepts:
+
+- a revision name or alias, in any case, optionally after "rev" or "revision":
+  `v3.1`, `Z`;
+- the value read from the chip: STM32 REV_ID `0x1001`, or `3.1` for `v3.1`;
+- for chips whose revision map has `id_encoding: major_minor_mxx` (or, in
+  older maps, whose revisions are all `vM.X`), ESP-IDF's MXX integer: `301` is
+  `v3.1` (`esp_chip_info_t.revision`, `efuse_hal_chip_revision()`).
+
+A bare number below 100 on a `vM.X` chip is rejected as ambiguous, because old
+ESP-IDF releases reported only the major number. Unknown values raise an error
+that lists the valid revisions. Nothing is guessed.
+
+## Peripheral matching
+
+Synonyms come from the core vocabulary (`schema/peripherals.yaml`):
+`can`/`twai`, `usart`/`uart`, `pwm`/`ledc`, `core`/`cpu`, and so on.
+`peripherals.py` only adds everyday query words to those groups ("serial",
+"usb", "pll"). A record matches directly when its
+`peripheral` is in the group, and as **related** when one of its `tags` is. For
+example, ESP32 CPU-3.21 (interrupted UART FIFO read hangs the bus) shows up
+under `uart`.
+
+## Order of results
+
+See `ranking.py`. Without a revision, errata that affect the newest revision
+come first. Then:
+
+1. direct matches come before related ones;
+2. stated `impact` comes next: security, data corruption and hang/reset
+   first, then functional or unstated, then performance, then cosmetic;
+3. then `static` before `revision_check` before `documentation_only`;
+4. then errata with no workaround before those with a partial or full one.
+
+## Schema v0.2 fields in answers
+
+Each entry carries `impact` when the record has one, and the full `workaround`,
+including `handled_by`: software that applies the workaround from a given
+release, such as ESP-IDF. When a queried revision is affected only in some
+batches (`partially_affected_revisions`), the entry has
+`partially_affected_at_this_revision: true` and the vendor's note. A note in
+`notes` tells the agent to apply the workaround unless it knows its batch is
+unaffected.
+
+## Tests
+
+`tests/query/` uses the **fake** data in `tests/query/fixtures/`, which
+reproduces the naming problems of real vendors. `tests/query/test_real_data.py`
+runs the same checks on the bundled Espressif data and is skipped when that
+data is absent.

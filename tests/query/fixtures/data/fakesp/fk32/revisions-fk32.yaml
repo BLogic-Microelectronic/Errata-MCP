@@ -1,0 +1,25 @@
+# FAKE test data. Not a real chip.
+schema_version: "0.2"
+kind: revision_map
+vendor: fakesp
+family: fk32
+part_numbers: [FK32]
+# FK32-S2 has no data; FK32-S3 has its own map.
+excluded_part_prefixes: [FK32-S2, FK32-S3]
+device_id: null
+id_source:
+  location: FAKE_EFUSE
+  field: chip revision vM.X
+  notes: Fake. Software reports major*100+minor.
+id_encoding: major_minor_mxx
+revisions:
+  - {name: v0.0, id_value: v0.0}
+  - {name: v1.0, id_value: v1.0}
+  - {name: v3.0, id_value: v3.0}
+  - {name: v3.1, id_value: v3.1}
+source:
+  document_id: FAKE-DOC-1
+  document_revision: "2"
+  date: 2025-02-03
+  url: https://example.com/fake/FAKE-DOC-1.pdf
+  section: "1"

@@ -1,0 +1,247 @@
+"""Turn what an agent knows about its chip into a chip group and a silicon revision.
+
+Agents name chips loosely ("ESP32-S3", "esp32s3", "ESP32-S3-WROOM-1",
+"STM32F407VGT6") and revisions in whatever form their tools print ("v3.1",
+"3.1", ESP-IDF's 301, STM32 REV_ID "0x1001", revision letter "Z"). This module
+maps all of these onto the core data set without guessing: anything ambiguous
+is an error that lists the valid choices.
+
+On top of ``ErrataDataset.find_chips`` (most specific match first, revision-map
+``excluded_part_prefixes`` applied) this resolver:
+
+1. accepts an exact series or family name ("ESP32-S3", "esp32s3");
+2. drops a candidate when the query starts with a longer, different series name
+   (another group in the data, or a known vendor series not in the data), and
+   says so: "ESP32-C2" is reported as a series without data, not answered with
+   ESP32 errata, even though the ESP32 map cannot exclude it (the source names
+   that series ESP8684);
+3. among the rest, prefers the most specific pattern.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable, Mapping
+
+from errata_guard.core import (
+    AmbiguousChipError,
+    ChipInfo,
+    ErrataDataset,
+    IdEncoding,
+    SiliconRevision,
+    UnknownChipError,
+    UnknownRevisionError,
+    part_matches,
+)
+
+# Espressif chip series that share the "ESP32" prefix. Source: the
+# idf_target_to_chip_series table in espressif/esp-chip-errata docs/conf_common.py
+# (commit 27c97ff8), which lists every series with an errata document.
+# Used only to *reject* queries for series that are not in the data.
+ESPRESSIF_SERIES: tuple[str, ...] = (
+    "ESP32",
+    "ESP32-S2",
+    "ESP32-S3",
+    "ESP32-S31",
+    "ESP32-C2",
+    "ESP32-C3",
+    "ESP32-C5",
+    "ESP32-C6",
+    "ESP32-C61",
+    "ESP32-H2",
+    "ESP32-P4",
+    "ESP8684",
+)
+
+DEFAULT_KNOWN_SERIES: Mapping[str, tuple[str, ...]] = {"espressif": ESPRESSIF_SERIES}
+
+_VERSION_ID = re.compile(r"^v?[0-9]+\.[0-9]+$", re.IGNORECASE)
+_REV_PREFIX = re.compile(
+    r"^(?:silicon\s+|chip\s+)?(?:rev(?:ision)?\.?\s*)", re.IGNORECASE
+)
+
+
+class ChipNotCoveredError(UnknownChipError):
+    """The query names a known series that has no errata data here."""
+
+    def __init__(self, part_number: str, series: str, known: list[str]):
+        super().__init__(part_number, known)
+        self.series = series
+        self.args = (
+            (
+                f"{part_number!r} is the {series} series, which errata-guard has no errata data for "
+                f"(it is not the same chip as a shorter-named series). Known part numbers: "
+                f"{', '.join(known)}"
+            ),
+        )
+
+
+class AmbiguousRevisionError(UnknownRevisionError):
+    """A revision value that could mean several revisions (e.g. a bare major number)."""
+
+    def __init__(self, part_number: str, revision: str, known: list[str], reason: str):
+        super().__init__(part_number, revision, known)
+        self.reason = reason
+        self.args = (
+            (
+                f"ambiguous silicon revision {revision!r} for {part_number}: {reason}. "
+                f"Known revisions: {', '.join(known)}"
+            ),
+        )
+
+
+def _compact(text: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", text.upper())
+
+
+def _fixed(pattern: str) -> str:
+    """The part of a stored pattern before its first wildcard 'x', upper-cased."""
+    i = pattern.find("x")
+    return (pattern if i < 0 else pattern[:i]).upper()
+
+
+def resolve_chip(
+    dataset: ErrataDataset,
+    query: str,
+    *,
+    known_series: Mapping[str, Iterable[str]] = DEFAULT_KNOWN_SERIES,
+) -> ChipInfo:
+    """The one chip group ``query`` refers to.
+
+    Raises UnknownChipError (or its subclass ChipNotCoveredError) when nothing
+    matches, AmbiguousChipError when several groups match equally well.
+    """
+    q = query.strip().upper()
+    if not q:
+        raise UnknownChipError(query, dataset.known_part_numbers())
+    chips = dataset.chips()
+
+    # 1. Exact series or family name, ignoring case and separators.
+    cq = _compact(q)
+    exact = [
+        c
+        for c in chips
+        if _compact(c.family) == cq
+        or any(_compact(p) == cq and "x" not in p for p in c.part_numbers)
+    ]
+    if len(exact) == 1:
+        return exact[0]
+    if len(exact) > 1:
+        raise AmbiguousChipError(query, [c.key for c in exact])
+
+    # 2. Core pattern matching (most specific first, revision-map exclusions
+    #    applied), then drop candidates shadowed by a longer series name the
+    #    query starts with: "ESP32-C2" must not fall back to the "ESP32" group
+    #    even where the data has no exclusion for it.
+    candidates = dataset.find_chips(q)
+    series = _longest_series(cq, chips, known_series)
+    kept: list[tuple[ChipInfo, int]] = []
+    for chip in candidates:
+        best = max(
+            len(_compact(_fixed(p))) for p in chip.part_numbers if part_matches(q, p)
+        )
+        own = {_compact(_fixed(p)) for p in chip.part_numbers}
+        if series is None or len(_compact(series)) <= best or _compact(series) in own:
+            kept.append((chip, best))
+
+    if not kept:
+        known = dataset.known_part_numbers()
+        if series is not None and not any(
+            _compact(_fixed(p)) == _compact(series)
+            for c in chips
+            for p in c.part_numbers
+        ):
+            raise ChipNotCoveredError(query, series, known)
+        raise UnknownChipError(query, known)
+
+    # 3. Most specific pattern wins; a tie is ambiguous.
+    top = max(best for _, best in kept)
+    winners = [c for c, best in kept if best == top]
+    if len(winners) > 1:
+        raise AmbiguousChipError(query, [c.key for c in winners])
+    return winners[0]
+
+
+def _longest_series(
+    compact_query: str,
+    chips: Iterable[ChipInfo],
+    known_series: Mapping[str, Iterable[str]],
+) -> str | None:
+    """The longest series name the query starts with.
+
+    Series names come from the data's part patterns, the revision maps'
+    ``excluded_part_prefixes`` and the vendor series lists.
+    """
+    names = {_fixed(p) for c in chips for p in c.part_numbers}
+    names.update(
+        x.upper() for c in chips for x in c.revision_map.excluded_part_prefixes
+    )
+    for listed in known_series.values():
+        names.update(s.upper() for s in listed)
+    hits = [n for n in names if n and compact_query.startswith(_compact(n))]
+    return max(hits, key=lambda n: len(_compact(n)), default=None)
+
+
+# --------------------------------------------------------------------------- #
+# Revisions
+# --------------------------------------------------------------------------- #
+
+
+def uses_version_ids(chip: ChipInfo) -> bool:
+    """True if the chip's revisions are 'vM.X' versions (Espressif style).
+
+    Either the revision map says ``id_encoding: major_minor_mxx`` (schema v0.2) or,
+    for older maps, every revision value looks like 'vM.X'.
+    """
+    if chip.revision_map.id_encoding is IdEncoding.MAJOR_MINOR_MXX:
+        return True
+    values = [r.id_value for r in chip.revisions if r.id_value is not None]
+    return bool(values) and all(_VERSION_ID.match(v) for v in values)
+
+
+def resolve_revision(
+    dataset: ErrataDataset, chip: ChipInfo, value: str | int
+) -> SiliconRevision:
+    """Map a revision as an agent may give it to the chip's canonical revision.
+
+    Accepted, in order:
+    - a revision name or alias ("v3.1", "Z", "B"), case-insensitive, optionally
+      prefixed with "rev"/"revision";
+    - the value read from the chip (STM32 REV_ID "0x1001"; "3.1" for v3.1);
+    - for chips whose revisions are 'vM.X': ESP-IDF's integer form MXX
+      (esp_chip_info_t.revision, efuse_hal_chip_revision(): 301 = v3.1).
+
+    A bare integer below 100 on a 'vM.X' chip is rejected as ambiguous: older
+    ESP-IDF releases reported only the major number.
+    Raises UnknownRevisionError (or AmbiguousRevisionError) with the valid names.
+    """
+    part = ",".join(chip.part_numbers)
+    known = [r.name for r in chip.revisions]
+    text = str(value).strip()
+    text = _REV_PREFIX.sub("", text).strip() or text
+
+    try:
+        return dataset.get_revision(chip, text)
+    except UnknownRevisionError:
+        pass
+
+    if uses_version_ids(chip) and re.fullmatch(r"[0-9]+", text):
+        number = int(text)
+        if number < 100:
+            raise AmbiguousRevisionError(
+                part,
+                str(value),
+                known,
+                "a bare number below 100 may be an old major-only revision; give it as vM.X "
+                "(e.g. 'v3.1') or as ESP-IDF's MXX value (e.g. 301)",
+            )
+        text = f"v{number // 100}.{number % 100}"
+        try:
+            return dataset.get_revision(chip, text)
+        except UnknownRevisionError:
+            raise UnknownRevisionError(part, f"{value} (= {text})", known) from None
+
+    rev = dataset.resolve_revision(chip, text)
+    if rev is not None:
+        return rev
+    raise UnknownRevisionError(part, str(value), known)

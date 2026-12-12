@@ -1,0 +1,124 @@
+"""The query layer on the bundled data (data/espressif/...).
+
+These tests check behaviour that matters on real names: ESP32 series that share
+a prefix, ESP-IDF's MXX revision value, and peripheral synonyms. They are
+skipped when the Espressif data is not present on this branch.
+"""
+
+import pytest
+from errata_guard.core import load_dataset
+from errata_guard.query import (
+    ChipNotCoveredError,
+    make_query_tools,
+    resolve_chip,
+    resolve_revision,
+)
+from mcp.server.mcpserver.exceptions import ToolError
+
+
+@pytest.fixture(scope="module")
+def real():
+    ds = load_dataset()
+    if not any(c.vendor == "espressif" for c in ds.chips()):
+        pytest.skip("no Espressif data on this branch")
+    return ds
+
+
+@pytest.mark.parametrize(
+    "query,family",
+    [
+        ("ESP32", "esp32"),
+        ("esp32", "esp32"),
+        ("ESP32-D0WD-V3", "esp32"),
+        ("ESP32-S3", "esp32s3"),
+        ("esp32s3", "esp32s3"),
+        ("ESP32-S3-WROOM-1", "esp32s3"),
+        ("ESP32-C3", "esp32c3"),
+        ("esp32c3", "esp32c3"),
+    ],
+)
+def test_espressif_names(real, query, family):
+    assert resolve_chip(real, query).family == family
+
+
+@pytest.mark.parametrize(
+    "query", ["ESP32-S2", "ESP32-S31", "ESP32-C6", "ESP32-C61", "ESP32-H2", "ESP32-P4"]
+)
+def test_other_espressif_series_are_not_esp32(real, query):
+    with pytest.raises(ChipNotCoveredError):
+        resolve_chip(real, query)
+
+
+def test_esp_idf_revision_value(real):
+    esp32 = resolve_chip(real, "ESP32")
+    assert resolve_revision(real, esp32, 301).name == "v3.1"
+    assert resolve_revision(real, esp32, "v3.0").name == "v3.0"
+
+
+def test_uart_on_esp32_v3_includes_related_cpu_errata(real):
+    out = make_query_tools(real)["check_before_coding"](
+        chip="ESP32", peripheral="uart", silicon_revision="301"
+    )
+    refs = [e.get("vendor_ref") for e in out["errata"]]
+    assert "UART-3.17" in refs  # the UART erratum itself
+    assert "CPU-3.21" in refs  # FIFO read interrupted -> bus hang, tagged uart
+    assert all("docs.espressif.com" in e["source_url"] for e in out["errata"])
+
+
+def test_can_finds_twai_and_revision_filters(real):
+    tools = make_query_tools(real)
+    out = tools["check_before_coding"](
+        chip="ESP32", peripheral="can", silicon_revision="v3.1"
+    )
+    assert out["count"] >= 10 and all(e["peripheral"] == "can" for e in out["errata"])
+    old = tools["check_before_coding"](
+        chip="ESP32", peripheral="core", silicon_revision="v3.1"
+    )
+    assert any(
+        r["fixed_in_revision"] == "v1.0" for r in old["not_affecting_this_revision"]
+    )
+
+
+def test_adc2_dma_on_c3_and_s3_have_chip_specific_workarounds(real):
+    tools = make_query_tools(real)
+    c3 = tools["check_before_coding"](chip="ESP32-C3", peripheral="adc")
+    s3 = tools["check_before_coding"](chip="ESP32-S3", peripheral="adc")
+    c3_adc2 = next(e for e in c3["errata"] if e["vendor_ref"] == "ADC-183")
+    s3_adc2 = next(e for e in s3["errata"] if e["vendor_ref"] == "ADC-183")
+    assert "ADC1" in c3_adc2["workaround"]["summary"]
+    assert "RTC controller" in s3_adc2["workaround"]["summary"]
+
+
+def test_unknown_series_is_a_tool_error(real):
+    with pytest.raises(ToolError, match="ESP32-S2 series"):
+        make_query_tools(real)["check_before_coding"](chip="ESP32-S2", peripheral="adc")
+
+
+def test_search_by_vendor_number_and_symptom(real):
+    search = make_query_tools(real)["search_errata"]
+    assert search(query="GPIO-3.14")["results"][0]["vendor_ref"] == "GPIO-3.14"
+    top = [r["id"] for r in search(query="psram cache", chip="ESP32")["results"][:3]]
+    assert any("psram" in i for i in top)
+
+
+def test_usb_otg_partial_batches_on_s3_v02(real):
+    out = make_query_tools(real)["check_before_coding"](
+        chip="ESP32-S3", peripheral="usb", silicon_revision="v0.2"
+    )
+    usb = next(e for e in out["errata"] if e["vendor_ref"] == "USBOTG-4289")
+    assert usb["partially_affected_at_this_revision"] is True
+    assert "2219" in usb["partially_affected_note"]
+
+
+def test_esp_idf_handled_workaround_is_reported(real):
+    out = make_query_tools(real)["check_before_coding"](
+        chip="ESP32-S3", peripheral="lcd"
+    )
+    lcd = next(e for e in out["errata"] if e["vendor_ref"] == "LCD-239")
+    assert lcd["workaround"]["handled_by"][0]["component"] == "esp-idf"
+
+
+@pytest.mark.parametrize("query", ["ESP32-C2", "ESP32-C2-MINI-1", "esp32c2"])
+def test_esp32_c2_is_not_answered_with_esp32_errata(real, query):
+    with pytest.raises(ToolError, match="ESP32-C2 series"):
+        make_query_tools(real)["check_before_coding"](chip=query, peripheral="gpio")

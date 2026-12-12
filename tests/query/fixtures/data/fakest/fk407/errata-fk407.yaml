@@ -1,0 +1,24 @@
+# FAKE test data: invented errata for tests. Not a real chip.
+schema_version: "0.1"
+kind: errata
+records:
+  - id: fakest-fk407-can-fake-mailbox
+    vendor: fakest
+    family: fk407
+    part_numbers: [FK405xx, FK407xx]
+    affected_silicon_revisions: [A, Z]
+    fixed_in_revision: Y
+    peripheral: can
+    title: Fake CAN mailbox is overwritten under load
+    description_summary: Invented for tests. A fake mailbox may be overwritten when two frames arrive together.
+    trigger_conditions: [Two fake frames arrive back to back]
+    workaround:
+      status: available
+      summary: Read the fake mailbox in the interrupt handler before re-arming it.
+    detectability: static
+    source:
+      document_id: FAKE-ES-9
+      document_revision: "4"
+      date: 2025-04-05
+      url: https://example.com/fake/FAKE-ES-9.pdf
+      section: "2.5.1"
