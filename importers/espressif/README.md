@@ -1,0 +1,77 @@
+# Espressif importer
+
+Builds `data/espressif/<family>/` from
+[espressif/esp-chip-errata](https://github.com/espressif/esp-chip-errata) for
+the phase-1 chips: ESP32, ESP32-S3, ESP32-C3. Background and the source format
+are in [NOTES.md](NOTES.md).
+
+## How it works
+
+| Comes from the vendor source, on every run | Comes from `editorial/<target>.yaml`, written by hand |
+| --- | --- |
+| errata number (`vendor_ref`, `source.section`) | `title`, `description_summary` |
+| affected revisions (description `tags`, checked against the summary table) | `trigger_conditions` |
+| fixed revision (`Solution` section) | `workaround` (status, summary, steps) |
+| document title, version, date (`.lbcf.yml`, checked against the revision history) | `detectability`, `peripheral`, `tags` |
+| revision names and eFuse fields (chip identification table) | `unverified_fields` |
+
+Vendor text is never copied into the output. Each editorial entry records the
+SHA-256 of the source file it was written against (`reviewed_source`). If the
+vendor edits that file, the run reports the entry as **STALE**.
+
+## Usage
+
+```sh
+git clone https://github.com/espressif/esp-chip-errata /tmp/esp-chip-errata
+
+# Report what would change (new / changed / removed records, stale or missing editorial)
+uv run python importers/espressif/esp_errata_import.py --source /tmp/esp-chip-errata
+
+# Write data/espressif/...
+uv run python importers/espressif/esp_errata_import.py --source /tmp/esp-chip-errata --write
+
+# Check the result like CI does
+uv run errata-guard-validate data
+```
+
+Exit status: 0 when everything is current, 1 when something needs a person
+(STALE, MISSING EDITORIAL or ORPHAN entries), 2 for parse errors or a source
+that contradicts itself (for example, tags that disagree with the summary table).
+
+## When the vendor updates the errata
+
+1. Pull the source and run the report.
+2. **MISSING EDITORIAL**: a new erratum. Read it, add an entry to
+   `editorial/<target>.yaml` in your own words, then stamp it.
+3. **STALE**: the source file changed. Diff it upstream (`git log -p` on the
+   `.rst`), update the entry if needed, then stamp it:
+   `--stamp esp32/gpio-edge-interrupts` (shared files: `--stamp shared/<name>`,
+   which stamps every target that uses it).
+4. **ORPHAN**: an entry whose source file is gone. Remove the entry. The record
+   then shows up as REMOVED.
+5. Run with `--write`, validate, and list the changes in the PR.
+
+## Classification rules
+
+- `detectability: static`: whether code is exposed can be seen in source or
+  configuration (it uses the peripheral mode, register or sleep setting
+  involved).
+- `revision_check`: every program on an affected revision is exposed (for
+  example, brown-out reset on ESP32 v0.0).
+- `documentation_only`: neither, so a person has to judge. Examples: board
+  design (flash start-up time), manufacturing batch (date code), runtime timing
+  between cores.
+- Borderline classifications carry `detectability` in `unverified_fields`.
+- `fixed_in_revision` is `null` when the document says "No fix", when the fix
+  is only in ESP-IDF, or when only some batches are fixed. If the importer
+  cannot read the Solution text, it also adds `fixed_in_revision` to
+  `unverified_fields`.
+
+## Tests
+
+```sh
+uv run pytest importers/espressif/tests
+```
+
+The tests build a small **fake** source tree. CI currently runs only `tests/`,
+so run these tests by hand.
