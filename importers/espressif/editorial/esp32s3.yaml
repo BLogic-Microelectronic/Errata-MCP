@@ -1,0 +1,187 @@
+# Editorial entries for the ESP32-S3 Series SoC Errata.
+# See editorial/esp32.yaml for the rules. License of this file: CC BY 4.0.
+
+esp32s3/analog-power-config-might-damage-chip:
+  reviewed_source: 04156803be29822fc811754eecb388c5fb65be3cd192a837c6dae449710c4358
+  slug: bias-sleep-pd-cur-damage
+  peripheral: power
+  title: Sleep analog power setting BIAS_SLEEP=0 with PD_CUR=1 permanently damages the chip
+  description_summary: >-
+    Configuring the analog power as BIAS_SLEEP = 0 together with PD_CUR = 1 permanently damages
+    the chip. This configuration can arise when the ULP coprocessor or the touch sensor is used in
+    light sleep or deep sleep.
+  trigger_conditions:
+    - Light sleep or deep sleep is used, typically with the ULP coprocessor or touch sensor active
+    - Analog power is configured with BIAS_SLEEP = 0 and PD_CUR = 1
+  workaround:
+    status: available
+    summary: >-
+      Never apply that analog power combination in sleep. ESP-IDF v4.4.2+, v5.0 and later prevent
+      it; code that sets sleep power registers itself, or older ESP-IDF, must avoid it explicitly.
+  detectability: static
+  tags: [sleep, deep-sleep, light-sleep, ulp, touch, permanent-damage]
+
+esp32s3/cache-hit-error-during-writeback:
+  reviewed_source: ddedc4a21e49bd04422a3ad02422c6a7b3231b9194a9e4685dd358049a7ccacc
+  slug: hit-error-during-writeback
+  peripheral: cache
+  title: Accessing a cache line that is being written back can return wrong data or lose writes
+  description_summary: >-
+    While a cache write-back is in progress, another access to the same cache line is treated as
+    a miss and the line is loaded again, leaving two copies. The hit logic may then pick the wrong
+    copy, so the CPU reads wrong data, and a write to that line can lose the data being written
+    back. Typical triggers are an interrupt handler or the other core touching the line.
+  trigger_conditions:
+    - A cache write-back to external memory is in progress
+    - An interrupt handler on the same core, or the other core, accesses the same cache line meanwhile
+  workaround:
+    status: available
+    summary: >-
+      During a write-back, disable interrupts on the current core and freeze the cache so the
+      other core cannot access it. ESP-IDF v4.4.6+, v5.0.4+, v5.1.1+, v5.2 and later do this
+      automatically.
+    steps:
+      - Disable interrupts on the current CPU until the write-back has completed.
+      - Enable the cache freeze feature so the other CPU cannot access the cache meanwhile.
+  detectability: documentation_only
+  unverified_fields: [detectability]
+  tags: [psram, flash, writeback, dual-core, interrupts]
+
+shared/rtc-reg-read-error-from-light-sleep:
+  reviewed_source: a3d3c6bec4d031df2f7cfe3014c92ce88f2acfb410304892de4cbb2b07997602
+  slug: rtc-reg-read-after-light-sleep
+  peripheral: rtc
+  title: RTC-domain registers may read wrong after light sleep if RTC peripherals were powered down
+  description_summary: >-
+    If RTC peripherals are powered down during light sleep, there is a chance that, after
+    wake-up, the CPU reads registers in the RTC power domain incorrectly.
+  trigger_conditions:
+    - Light sleep is used
+    - RTC peripherals are powered down during light sleep
+  workaround:
+    status: available
+    summary: >-
+      Keep RTC peripherals powered during light sleep; the document says this does not raise
+      power consumption. ESP-IDF v4.4 and later already avoid the problem.
+  detectability: static
+  tags: [light-sleep, low-power, registers]
+
+esp32s3/lcd-equ-sysclk-issue:
+  reviewed_source: efd7d3defd40ab1275d5f2edd1dd4492174da46f027e6979bbf83aca67000261
+  slug: clock-divider-one-unreliable
+  peripheral: lcd
+  title: LCD output is unreliable with clock divider 1 or a very short pre-data phase
+  description_summary: >-
+    In RGB mode with LCD_CAM_LCD_CLK_EQU_SYSCLK = 1, the pixel clock cannot be set to the falling
+    edge and continuous frames can carry the last data of the previous frame. In I8080 mode, if
+    the number of LCD_CLK cycles before data (VFK + CMD + DUMMY cycles times the clock unit) is 2
+    or less, the first data value and the data count are wrong.
+  trigger_conditions:
+    - "RGB mode: LCD_CAM_LCD_CLK_EQU_SYSCLK = 1 (pixel clock = LCD core clock)"
+    - "I8080 mode: (VFK + CMD + DUMMY cycles) x (1 if CLK_EQU_SYSCLK = 1, else LCD_CLKCNT_N + 1) is 2 or less"
+  workaround:
+    status: available
+    summary: >-
+      Do not set LCD_CAM_LCD_CLK_EQU_SYSCLK = 1 in RGB mode; in I8080 mode avoid it too, or make
+      sure the pre-data cycle count is above 2. ESP-IDF v4.4.5+, v5.0.3+, v5.1 and later do this.
+    steps:
+      - "RGB: keep LCD_CAM_LCD_CLK_EQU_SYSCLK = 0."
+      - "I8080: prefer LCD_CAM_LCD_CLK_EQU_SYSCLK = 0; if it must be 1, make VFK + CMD + DUMMY cycles greater than 2."
+  detectability: static
+  tags: [rgb, i8080, display, pclk, clock-divider]
+
+esp32s3/usb-otg-download-func-bug:
+  reviewed_source: 129f3307777f0626e1639a9560184a079f57cce4438ae5ff91dc0f545e286a56
+  slug: download-mode-disabled-by-efuse
+  peripheral: usb_otg
+  title: USB-OTG firmware download is disabled on early ESP32-S3 production
+  description_summary: >-
+    On chips with date code before 2219, and modules or boards with PW number before
+    PW-2022-06-XXXX, the eFuse bit EFUSE_DIS_USB_OTG_DOWNLOAD_MODE is programmed at the factory and
+    cannot be changed, so firmware cannot be downloaded over USB-OTG. Later batches of v0.2 leave
+    the bit unprogrammed; the revision alone does not tell which case applies.
+  trigger_conditions:
+    - The chip was made before date code 2219 (or the module/board has PW number before PW-2022-06-XXXX)
+    - Firmware download over USB-OTG is required
+  workaround:
+    status: available
+    summary: Download firmware through the USB-Serial-JTAG interface instead of USB-OTG.
+  detectability: documentation_only
+  tags: [usb, download-mode, efuse, flashing, date-code]
+
+shared/rmt-idle-level-cannot-be-controlled:
+  reviewed_source: bf6acde88188a8b2bce592b45fceef7af3dcfabe1b9de87d33c51892e0067d3d
+  slug: idle-level-after-loop-tx
+  peripheral: rmt
+  title: RMT idle output level is undefined after continuous (loop) transmission ends
+  description_summary: >-
+    With continuous TX mode, after the configured number of loops the idle level should follow
+    the end-marker's level field. Instead it follows the level of the wrapped-around data, which
+    is indeterminate.
+  trigger_conditions:
+    - RMT channel uses continuous (loop) TX mode
+    - The idle level is expected to come from the end-marker
+  workaround:
+    status: available
+    summary: >-
+      Set RMT_IDLE_OUT_EN_CHn = 1 so the idle level comes only from the register setting.
+      ESP-IDF does this since v5.0, its first release with continuous TX mode on ESP32-S3.
+  detectability: static
+  tags: [loop, idle-level, tx, end-marker]
+
+shared/rmt-false-memory-empty-or-full-status:
+  reviewed_source: b5293cfbd422c0f38b505f5027d97697adcbde45857802e26166e6e96fd86c63
+  slug: false-mem-empty-full-async-clock
+  peripheral: rmt
+  title: RMT can falsely see its channel memory as empty or full when its clock is asynchronous to APB
+  description_summary: >-
+    The RMT keeps each channel's memory empty/full state in the APB clock domain and passes it to
+    the RMT clock domain. With an RMT clock source asynchronous to APB, that state can be wrong
+    for one RMT clock cycle as the address advances. It is rare, raises no error interrupt and
+    cannot be detected by software.
+  trigger_conditions:
+    - RMT clock source is asynchronous to the APB clock
+    - A channel transmits or receives in normal (non-wrap) mode
+  workaround:
+    status: available
+    summary: >-
+      Use wrap mode (TX with an end-marker and threshold refills; RX with RMT_RX_LIM set to the
+      block size and the threshold interrupt), or stay in normal mode only with the channel and
+      memory configurations the document lists.
+    steps:
+      - "Option A: set RMT_MEM_TX_WRAP_EN_CHn or RMT_MEM_RX_WRAP_EN_CHm. TX: end the data with an end-marker (period 0) inside the block; for longer data refill from the TX threshold interrupt. RX: set RMT_RX_LIM_CHm to the block size and use the RX threshold interrupt to detect overflow."
+      - "Option B (ESP32-S3): keep normal mode only for TX channel 3 with RMT_MEM_SIZE 1 (RAM words 0x90-0xBF), RX channel 6 with RMT_MEM_SIZE 2 (0x120-0x17F) or RX channel 7 with RMT_MEM_SIZE 1 (0x150-0x17F)."
+  detectability: static
+  tags: [clock-source, wrap-mode, tx, rx]
+
+shared/tchsen-scan-done-int-raw-data-undefined:
+  reviewed_source: 932e9fe36fe34089c37bedb9c88b4aab52967a3a7b91ac4cac5f8efb83c7fe7c
+  slug: scan-done-first-two-undefined
+  peripheral: touch
+  title: Touch raw data is undefined for the first two scan-done interrupts
+  description_summary: >-
+    The touch sensor's raw data value is not defined for the first two TOUCH_SCAN_DONE_INT
+    interrupts.
+  trigger_conditions:
+    - The touch sensor is used with the TOUCH_SCAN_DONE_INT interrupt
+  workaround:
+    status: available
+    summary: Ignore the first two TOUCH_SCAN_DONE_INT interrupts, then disable that interrupt and stop relying on it.
+  detectability: static
+  tags: [touch-sensor, interrupts, raw-data]
+
+shared/sar-adc-adc2-not-work:
+  reviewed_source: 58841002d81354cbaabe873c45972e87a510a0c8a03fb0e7f269aca7c4e1d130
+  slug: adc2-digital-controller-dma
+  peripheral: adc
+  title: SAR ADC2 cannot be used with the digital controller (DMA)
+  description_summary: >-
+    The digital (DMA) controller of SAR ADC2 can receive a false sampling-enable signal and then
+    stop working.
+  trigger_conditions:
+    - SAR ADC2 is driven by the digital controller (DMA / continuous mode)
+  workaround:
+    status: available
+    summary: Drive SAR ADC2 from the RTC controller (single/oneshot reads), not the digital controller.
+  detectability: static
+  tags: [adc2, dma, continuous-mode, saradc]

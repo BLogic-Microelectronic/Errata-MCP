@@ -1,0 +1,96 @@
+# Editorial entries for the ESP32-C3 Series SoC Errata.
+# See editorial/esp32.yaml for the rules. License of this file: CC BY 4.0.
+
+esp32c3/sar-adc-continous-insufficient-read:
+  reviewed_source: be99e098d942449f1258a5c175503f72c9ebeb8059c3f7bb3cd230f530b27990
+  slug: continuous-restart-sample-counter
+  peripheral: adc
+  title: ADC DMA continuous mode returns too few or garbled samples after stop and restart
+  description_summary: >-
+    In DMA continuous conversion mode, stopping and restarting the SAR ADC does not clear its
+    internal sample counter, and no register clears it directly. After a restart, results can be
+    garbled or fewer samples than configured can arrive.
+  trigger_conditions:
+    - SAR ADC runs in DMA continuous conversion mode
+    - The conversion is stopped and started again
+  workaround:
+    status: available
+    summary: >-
+      Before each start, reset the ADC and walk APB_SARADC_APB_ADC_EOF_NUM down from its previous
+      value to 0 to clear the counter; this can take up to about 14 ms.
+    steps:
+      - Set and then clear SYSTEM_APB_SARADC_RST.
+      - Write APB_SARADC_APB_ADC_EOF_NUM with every value from the previously configured value down to 0, in order.
+      - Then start the continuous conversion.
+  detectability: static
+  tags: [dma, continuous-mode, saradc, adc1]
+
+shared/cpu-misaligned-memory-access-may-lead-to-exception:
+  reviewed_source: ae3604318f80403a6d320f74f2a7c274a389291ea6b56a013f73e9a67f8dfd4c
+  slug: misaligned-load-store-pmp-fault
+  peripheral: core
+  title: Misaligned load followed by a store can raise a false load access fault
+  description_summary: >-
+    A misaligned load that crosses a word boundary is split into two transactions. If a store
+    follows immediately and the two addresses are in regions with different PMP/PMA permissions,
+    the second half of the load can be checked against the store's permissions and raise a load
+    access fault (exception code 5). Copying unaligned words from flash or ROM to RAM is a
+    typical trigger.
+  trigger_conditions:
+    - A misaligned load crosses a word boundary
+    - The very next instruction is a store
+    - Load and store addresses are in regions with different PMP/PMA permissions
+  workaround:
+    status: available
+    summary: >-
+      Avoid misaligned accesses; if unavoidable, put a NOP between such a load and the next
+      store (some linkers do this with --fix-esp-pmp-misalign), use aligned accesses inside block
+      copies, or give both regions the same permissions.
+    steps:
+      - Insert at least one NOP between the misaligned load and the following store, or link with --fix-esp-pmp-misalign where the linker supports it.
+      - In memory copies, use misaligned load/store only for the first and last word and aligned accesses in between.
+      - Or configure the same PMP/PMA permissions for both regions around the affected code.
+  detectability: static
+  unverified_fields: [detectability]
+  tags: [risc-v, pmp, pma, misaligned, exception, memcpy]
+
+shared/rmt-false-memory-empty-or-full-status:
+  reviewed_source: b5293cfbd422c0f38b505f5027d97697adcbde45857802e26166e6e96fd86c63
+  slug: false-mem-empty-full-async-clock
+  peripheral: rmt
+  title: RMT can falsely see its channel memory as empty or full when its clock is asynchronous to APB
+  description_summary: >-
+    The RMT keeps each channel's memory empty/full state in the APB clock domain and passes it to
+    the RMT clock domain. With an RMT clock source asynchronous to APB, that state can be wrong
+    for one RMT clock cycle as the address advances. It is rare, raises no error interrupt and
+    cannot be detected by software.
+  trigger_conditions:
+    - RMT clock source is asynchronous to the APB clock
+    - A channel transmits or receives in normal (non-wrap) mode
+  workaround:
+    status: available
+    summary: >-
+      Use wrap mode (TX with an end-marker and threshold refills; RX with RMT_RX_LIM set to the
+      block size and the threshold interrupt), or use wrap mode for TX and normal RX only with
+      the configuration the document lists.
+    steps:
+      - "Option A: set RMT_MEM_TX_WRAP_EN_CHn or RMT_MEM_RX_WRAP_EN_CHm. TX: end the data with an end-marker (period 0) inside the block; for longer data refill from the TX threshold interrupt. RX: set RMT_RX_LIM_CHm to the block size and use the RX threshold interrupt to detect overflow."
+      - "Option B (ESP32-C3): wrap mode for TX, and normal RX only on RX channel 3 with RMT_MEM_SIZE 1 (RAM words 0x90-0xBF)."
+  detectability: static
+  tags: [clock-source, wrap-mode, tx, rx]
+
+shared/sar-adc-adc2-not-work:
+  reviewed_source: 58841002d81354cbaabe873c45972e87a510a0c8a03fb0e7f269aca7c4e1d130
+  slug: adc2-digital-controller-dma
+  peripheral: adc
+  title: SAR ADC2 cannot be used with the digital controller (DMA)
+  description_summary: >-
+    The digital (DMA) controller of SAR ADC2 can receive a false sampling-enable signal and then
+    stop working.
+  trigger_conditions:
+    - SAR ADC2 is driven by the digital controller (DMA / continuous mode)
+  workaround:
+    status: available
+    summary: Use SAR ADC1 instead of SAR ADC2.
+  detectability: static
+  tags: [adc2, dma, continuous-mode, saradc]
