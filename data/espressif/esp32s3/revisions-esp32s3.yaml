@@ -4,12 +4,14 @@
 # Facts come from that document; all text is our own summary (see
 # importers/espressif/editorial/esp32s3.yaml). Do not edit by hand.
 # License: CC BY 4.0 (see data/LICENSE).
-schema_version: '0.1'
+schema_version: '0.2'
 kind: revision_map
 vendor: espressif
 family: esp32s3
 part_numbers:
 - ESP32-S3
+excluded_part_prefixes:
+- ESP32-S31
 device_id: null
 id_source:
   location: eFuse (chip revision vM.X)
@@ -17,6 +19,7 @@ id_source:
   notes: 'Bits per the document: EFUSE_RD_MAC_SPI_SYS_5_REG[25:23], EFUSE_RD_MAC_SPI_SYS_3_REG[20:18].
     In ESP-IDF, esp_chip_info_t.revision and efuse_hal_chip_revision() give major*100+minor (e.g. 301
     = v3.1); esptool prints ''revision vM.X''.'
+id_encoding: major_minor_mxx
 revisions:
 - name: v0.0
   id_value: v0.0
@@ -31,3 +34,4 @@ source:
   url: https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32s3/01-chip-identification/index.html
   section: Chip Revision Identification
   title: ESP32-S3 Series SoC Errata
+  archive_url: https://github.com/espressif/esp-chip-errata/blob/27c97ff8deaccf716474e2343502ffd5097d0c6f/docs/en/01-chip-identification/esp32s3/efuse-field-identification.rst

@@ -14,6 +14,10 @@ esp32s3/analog-power-config-might-damage-chip:
     - Light sleep or deep sleep is used, typically with the ULP coprocessor or touch sensor active
     - Analog power is configured with BIAS_SLEEP = 0 and PD_CUR = 1
   workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v4.4.2"
+        note: "v4.4.2 and later, v5.0 and later"
     status: available
     summary: >-
       Never apply that analog power combination in sleep. ESP-IDF v4.4.2+, v5.0 and later prevent
@@ -35,6 +39,10 @@ esp32s3/cache-hit-error-during-writeback:
     - A cache write-back to external memory is in progress
     - An interrupt handler on the same core, or the other core, accesses the same cache line meanwhile
   workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v4.4.6"
+        note: "v4.4.6+, v5.0.4+, v5.1.1+, v5.2 and later"
     status: available
     summary: >-
       During a write-back, disable interrupts on the current core and freeze the cache so the
@@ -44,6 +52,7 @@ esp32s3/cache-hit-error-during-writeback:
       - Disable interrupts on the current CPU until the write-back has completed.
       - Enable the cache freeze feature so the other CPU cannot access the cache meanwhile.
   detectability: documentation_only
+  impact: data_corruption
   unverified_fields: [detectability]
   tags: [psram, flash, writeback, dual-core, interrupts]
 
@@ -59,11 +68,15 @@ shared/rtc-reg-read-error-from-light-sleep:
     - Light sleep is used
     - RTC peripherals are powered down during light sleep
   workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v4.4"
     status: available
     summary: >-
       Keep RTC peripherals powered during light sleep; the document says this does not raise
       power consumption. ESP-IDF v4.4 and later already avoid the problem.
   detectability: static
+  impact: data_corruption
   tags: [light-sleep, low-power, registers]
 
 esp32s3/lcd-equ-sysclk-issue:
@@ -80,6 +93,10 @@ esp32s3/lcd-equ-sysclk-issue:
     - "RGB mode: LCD_CAM_LCD_CLK_EQU_SYSCLK = 1 (pixel clock = LCD core clock)"
     - "I8080 mode: (VFK + CMD + DUMMY cycles) x (1 if CLK_EQU_SYSCLK = 1, else LCD_CLKCNT_N + 1) is 2 or less"
   workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v4.4.5"
+        note: "v4.4.5+, v5.0.3+, v5.1 and later"
     status: available
     summary: >-
       Do not set LCD_CAM_LCD_CLK_EQU_SYSCLK = 1 in RGB mode; in I8080 mode avoid it too, or make
@@ -88,11 +105,15 @@ esp32s3/lcd-equ-sysclk-issue:
       - "RGB: keep LCD_CAM_LCD_CLK_EQU_SYSCLK = 0."
       - "I8080: prefer LCD_CAM_LCD_CLK_EQU_SYSCLK = 0; if it must be 1, make VFK + CMD + DUMMY cycles greater than 2."
   detectability: static
+  impact: data_corruption
   tags: [rgb, i8080, display, pclk, clock-divider]
 
 esp32s3/usb-otg-download-func-bug:
   reviewed_source: 129f3307777f0626e1639a9560184a079f57cce4438ae5ff91dc0f545e286a56
   slug: download-mode-disabled-by-efuse
+  partially_affected_note: >-
+    Only chips with date code before 2219 (modules and boards with PW number before
+    PW-2022-06-XXXX) are affected; later v0.2 batches are not.
   peripheral: usb_otg
   title: USB-OTG firmware download is disabled on early ESP32-S3 production
   description_summary: >-
@@ -107,6 +128,7 @@ esp32s3/usb-otg-download-func-bug:
     status: available
     summary: Download firmware through the USB-Serial-JTAG interface instead of USB-OTG.
   detectability: documentation_only
+  impact: functional
   tags: [usb, download-mode, efuse, flashing, date-code]
 
 shared/rmt-idle-level-cannot-be-controlled:
@@ -122,11 +144,16 @@ shared/rmt-idle-level-cannot-be-controlled:
     - RMT channel uses continuous (loop) TX mode
     - The idle level is expected to come from the end-marker
   workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v5.0"
+        note: "first release with RMT continuous TX mode on ESP32-S3"
     status: available
     summary: >-
       Set RMT_IDLE_OUT_EN_CHn = 1 so the idle level comes only from the register setting.
       ESP-IDF does this since v5.0, its first release with continuous TX mode on ESP32-S3.
   detectability: static
+  impact: functional
   tags: [loop, idle-level, tx, end-marker]
 
 shared/rmt-false-memory-empty-or-full-status:
@@ -168,6 +195,7 @@ shared/tchsen-scan-done-int-raw-data-undefined:
     status: available
     summary: Ignore the first two TOUCH_SCAN_DONE_INT interrupts, then disable that interrupt and stop relying on it.
   detectability: static
+  impact: functional
   tags: [touch-sensor, interrupts, raw-data]
 
 shared/sar-adc-adc2-not-work:
@@ -184,4 +212,5 @@ shared/sar-adc-adc2-not-work:
     status: available
     summary: Drive SAR ADC2 from the RTC controller (single/oneshot reads), not the digital controller.
   detectability: static
+  impact: functional
   tags: [adc2, dma, continuous-mode, saradc]

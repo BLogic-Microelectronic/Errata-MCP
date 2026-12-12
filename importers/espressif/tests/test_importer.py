@@ -16,8 +16,7 @@ import pytest
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import esp_errata_import as imp  # noqa: E402
-
+import esp_errata_import as imp
 
 # --------------------------------------------------------------------------- #
 # A fake source tree (one target: esp32c3)
@@ -40,6 +39,7 @@ ESP32C3_DOCS = ['01-chip-identification/esp32c3/*.rst',
                 '03-errata-description/esp32c3/*.rst',
                 '03-errata-description/shared/fake-shared.rst',
                 ]
+idf_target_to_chip_series = {'esp32c3': 'ESP32-C3', 'esp32c31': 'ESP32-C31'}
 """
 
 HISTORY = """\
@@ -174,7 +174,10 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         src / ".lbcf.yml": LBCF,
         src / "docs" / "conf_common.py": CONF,
         en / "revision-history" / "esp32c3-revision-history.rst": HISTORY,
-        en / "01-chip-identification" / "esp32c3" / "efuse-field-identification.rst": EFUSE,
+        en
+        / "01-chip-identification"
+        / "esp32c3"
+        / "efuse-field-identification.rst": EFUSE,
         en / "02-errata-summary" / "esp32c3-errata-summary.rst": SUMMARY,
         en / "03-errata-description" / "esp32c3" / "fake-adc.rst": FAKE_ADC,
         en / "03-errata-description" / "shared" / "fake-shared.rst": FAKE_SHARED,
@@ -191,18 +194,27 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     def sha(key: str) -> str:
         import hashlib
 
-        return hashlib.sha256((en / "03-errata-description" / f"{key}.rst").read_bytes()).hexdigest()
+        return hashlib.sha256(
+            (en / "03-errata-description" / f"{key}.rst").read_bytes()
+        ).hexdigest()
 
     def write_editorial(entries: dict) -> None:
-        (editorial / "esp32c3.yaml").write_text(yaml.safe_dump(entries, sort_keys=False), encoding="utf-8")
+        (editorial / "esp32c3.yaml").write_text(
+            yaml.safe_dump(entries, sort_keys=False), encoding="utf-8"
+        )
 
     return src, tmp_path / "data", sha, write_editorial
 
 
+PARTIAL_NOTE = "Only some invented batches of v1.1 are affected (test fixture)."
+
+
 def _full_editorial(sha) -> dict:
+    shared = _editorial_entry("fake-two", sha("shared/fake-shared"))
+    shared["partially_affected_note"] = PARTIAL_NOTE
     return {
         "esp32c3/fake-adc": _editorial_entry("fake-one", sha("esp32c3/fake-adc")),
-        "shared/fake-shared": _editorial_entry("fake-two", sha("shared/fake-shared")),
+        "shared/fake-shared": shared,
     }
 
 
@@ -252,9 +264,18 @@ def test_select_for_target_keeps_only_matching_blocks():
     [
         (":bdg-warning:`No fix` scheduled.", (None, "no_fix")),
         ("Fixed in chip revision :bdg-success:`v3.0`.", ("v3.0", "fixed")),
-        ("Fixed in chip revision :bdg-success:`v1.0`. .. note:: Some note.", ("v1.0", "fixed")),
-        ("This issue has been fixed in some batches of chip revision :bdg-success:`v0.2`.", (None, "partial_batches")),
-        ("This issue is automatically worked around in ESP-IDF v4.3 and newer.", (None, "software")),
+        (
+            "Fixed in chip revision :bdg-success:`v1.0`. .. note:: Some note.",
+            ("v1.0", "fixed"),
+        ),
+        (
+            "This issue has been fixed in some batches of chip revision :bdg-success:`v0.2`.",
+            (None, "partial_batches"),
+        ),
+        (
+            "This issue is automatically worked around in ESP-IDF v4.3 and newer.",
+            (None, "software"),
+        ),
         ("", (None, "unknown")),
         ("Something else entirely.", (None, "unknown")),
     ],
@@ -294,13 +315,18 @@ def test_erratum_reads_target_specific_tags_and_solution(env):
 
 def test_errata_files_expands_globs(env):
     src, *_ = env
-    assert imp.errata_files(src, "esp32c3") == ["esp32c3/fake-adc", "shared/fake-shared"]
+    assert imp.errata_files(src, "esp32c3") == [
+        "esp32c3/fake-adc",
+        "shared/fake-shared",
+    ]
 
 
 def test_tags_and_summary_must_agree(env):
-    src, data, sha, write_editorial = env
+    src, _data, sha, write_editorial = env
     path = src / "docs" / "en" / "03-errata-description" / "esp32c3" / "fake-adc.rst"
-    path.write_text(FAKE_ADC.replace("      v0.0\n", "      v0.0, v1.1\n", 1), encoding="utf-8")
+    path.write_text(
+        FAKE_ADC.replace("      v0.0\n", "      v0.0, v1.1\n", 1), encoding="utf-8"
+    )
     write_editorial(_full_editorial(sha))
     with pytest.raises(imp.ImportErrorReport, match="differ from summary"):
         imp.build_target(src, imp.read_documents(src)["esp32c3"])
@@ -322,19 +348,79 @@ def test_write_then_rerun_is_unchanged(env, capsys):
     src, data, sha, write_editorial = env
     write_editorial(_full_editorial(sha))
     assert imp.run(src, data, ["esp32c3"], write=True, allow_stale=False) == 0
-    errata = yaml.safe_load((data / "espressif" / "esp32c3" / "errata-esp-chip-errata-esp32c3.yaml").read_text())
+    errata = yaml.safe_load(
+        (
+            data / "espressif" / "esp32c3" / "errata-esp-chip-errata-esp32c3.yaml"
+        ).read_text()
+    )
     by_id = {r["id"]: r for r in errata["records"]}
     one = by_id["espressif-esp32c3-adc-fake-one"]
     assert one["fixed_in_revision"] == "v1.1"
     assert one["source"]["document_revision"] == "v1.0"
-    assert one["source"]["url"].endswith("/esp32c3/03-errata-description/esp32c3/fake-adc.html")
+    assert one["source"]["url"].endswith(
+        "/esp32c3/03-errata-description/esp32c3/fake-adc.html"
+    )
     assert one["source"]["section"] == "ADC-1" and one["part_numbers"] == ["ESP32-C3"]
-    revmap = yaml.safe_load((data / "espressif" / "esp32c3" / "revisions-esp32c3.yaml").read_text())
+    revmap = yaml.safe_load(
+        (data / "espressif" / "esp32c3" / "revisions-esp32c3.yaml").read_text()
+    )
     assert [r["name"] for r in revmap["revisions"]] == ["v0.0", "v1.1"]
+
+    assert (
+        revmap["schema_version"] == "0.2" and revmap["id_encoding"] == "major_minor_mxx"
+    )
+    # ESP32-C31 starts with "ESP32-C3" but is a different series with its own errata.
+    assert revmap["excluded_part_prefixes"] == ["ESP32-C31"]
+    two = by_id["espressif-esp32c3-adc-fake-two"]
+    assert two["partially_affected_revisions"] == ["v1.1"]
+    assert two["partially_affected_note"] == PARTIAL_NOTE
+    # A temporary source tree is not a git checkout: no commit, so no archive link.
+    assert "archive_url" not in one["source"]
 
     capsys.readouterr()
     assert imp.run(src, data, ["esp32c3"], write=False, allow_stale=False) == 0
     assert "0 new, 0 changed, 0 removed, 2 unchanged" in capsys.readouterr().out
+
+
+def test_partial_revision_without_note_needs_a_human(env, capsys):
+    src, data, sha, write_editorial = env
+    entries = _full_editorial(sha)
+    del entries["shared/fake-shared"]["partially_affected_note"]
+    write_editorial(entries)
+    assert imp.run(src, data, ["esp32c3"], write=False, allow_stale=False) == 1
+    assert "NEEDS NOTE shared/fake-shared [ADC-2]" in capsys.readouterr().out
+
+
+def test_archive_url_points_at_the_pinned_commit(env):
+    src, _data, sha, write_editorial = env
+    write_editorial(_full_editorial(sha))
+    result = imp.build_target(src, imp.read_documents(src)["esp32c3"], "a" * 40)
+    one = next(
+        r
+        for r in result.errata_doc["records"]
+        if r["id"] == "espressif-esp32c3-adc-fake-one"
+    )
+    assert one["source"]["archive_url"] == (
+        "https://github.com/espressif/esp-chip-errata/blob/"
+        + "a" * 40
+        + "/docs/en/03-errata-description/esp32c3/fake-adc.rst"
+    )
+
+
+@pytest.mark.parametrize(
+    ("series", "all_series", "expected"),
+    [
+        (
+            "ESP32",
+            ["ESP32", "ESP32-S3", "ESP32-S31", "ESP32-C3"],
+            ["ESP32-C3", "ESP32-S3"],
+        ),
+        ("ESP32-S3", ["ESP32", "ESP32-S3", "ESP32-S31"], ["ESP32-S31"]),
+        ("ESP32-C3", ["ESP32", "ESP32-C3"], []),
+    ],
+)
+def test_excluded_prefixes_are_minimal(series, all_series, expected):
+    assert imp.excluded_prefixes(series, all_series) == expected
 
 
 def test_source_change_is_reported_as_stale_and_changed(env, capsys):
@@ -346,17 +432,24 @@ def test_source_change_is_reported_as_stale_and_changed(env, capsys):
     adc = src / "docs" / "en" / "03-errata-description" / "esp32c3" / "fake-adc.rst"
     adc.write_text(
         FAKE_ADC.replace("      v0.0\n", "      v0.0, v1.1\n", 1).replace(
-            "Fixed in chip revision :bdg-success:`v1.1`.", ":bdg-warning:`No fix` scheduled."
+            "Fixed in chip revision :bdg-success:`v1.1`.",
+            ":bdg-warning:`No fix` scheduled.",
         ),
         encoding="utf-8",
     )
     summary = src / "docs" / "en" / "02-errata-summary" / "esp32c3-errata-summary.rst"
-    summary.write_text(SUMMARY.replace("     - Y\n     -\n", "     - Y\n     - Y\n", 1), encoding="utf-8")
+    summary.write_text(
+        SUMMARY.replace("     - Y\n     -\n", "     - Y\n     - Y\n", 1),
+        encoding="utf-8",
+    )
 
     capsys.readouterr()
     assert imp.run(src, data, ["esp32c3"], write=False, allow_stale=False) == 1
     out = capsys.readouterr().out
-    assert "CHANGED  espressif-esp32c3-adc-fake-one: affected_silicon_revisions, fixed_in_revision" in out
+    assert (
+        "CHANGED  espressif-esp32c3-adc-fake-one: affected_silicon_revisions, fixed_in_revision"
+        in out
+    )
     assert "STALE    esp32c3/fake-adc" in out
     assert imp.run(src, data, ["esp32c3"], write=False, allow_stale=True) == 0
 
@@ -368,7 +461,9 @@ def test_new_source_without_editorial_and_removed_record(env, capsys):
 
     # Editorial for the shared erratum disappears: its record is reported removed,
     # and the source is reported as missing an editorial entry.
-    write_editorial({"esp32c3/fake-adc": _editorial_entry("fake-one", sha("esp32c3/fake-adc"))})
+    write_editorial(
+        {"esp32c3/fake-adc": _editorial_entry("fake-one", sha("esp32c3/fake-adc"))}
+    )
     capsys.readouterr()
     assert imp.run(src, data, ["esp32c3"], write=False, allow_stale=False) == 1
     out = capsys.readouterr().out
@@ -386,7 +481,7 @@ def test_orphan_editorial_entry_is_reported(env, capsys):
 
 
 def test_stamp_updates_only_that_entry(env):
-    src, data, sha, write_editorial = env
+    _src, _data, sha, write_editorial = env
     entries = _full_editorial(sha)
     entries["esp32c3/fake-adc"]["reviewed_source"] = "old"
     write_editorial(entries)
@@ -397,11 +492,27 @@ def test_stamp_updates_only_that_entry(env):
 
 
 def test_bad_editorial_entry_is_rejected(env):
-    src, data, sha, write_editorial = env
+    _src, _data, sha, write_editorial = env
     entries = _full_editorial(sha)
     entries["esp32c3/fake-adc"]["detectability"] = "maybe"
     write_editorial(entries)
     with pytest.raises(imp.ImportErrorReport, match="detectability"):
+        imp.load_editorial("esp32c3")
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "match"),
+    [
+        ("peripheral", "twai", "synonym; use .can."),
+        ("impact", "explodes", "impact"),
+    ],
+)
+def test_editorial_vocabulary_is_checked(env, field, value, match):
+    _src, _data, sha, write_editorial = env
+    entries = _full_editorial(sha)
+    entries["esp32c3/fake-adc"][field] = value
+    write_editorial(entries)
+    with pytest.raises(imp.ImportErrorReport, match=match):
         imp.load_editorial("esp32c3")
 
 

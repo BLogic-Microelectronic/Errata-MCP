@@ -44,6 +44,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from errata_guard.core import canonical_peripheral
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
@@ -51,7 +52,7 @@ EDITORIAL_DIR = HERE / "editorial"
 DEFAULT_DATA_DIR = REPO_ROOT / "data"
 
 VENDOR = "espressif"
-SCHEMA_VERSION = "0.1"
+SCHEMA_VERSION = "0.2"
 
 # Phase-1 targets: ESP-IDF target name -> (family slug, chip series name in .lbcf.yml).
 TARGETS: dict[str, tuple[str, str]] = {
@@ -69,6 +70,17 @@ EDITORIAL_RECORD_FIELDS = (
     "detectability",
 )
 DETECTABILITY = {"static", "revision_check", "documentation_only"}
+IMPACT = {
+    "data_corruption",
+    "hang_or_reset",
+    "functional",
+    "performance",
+    "security",
+    "cosmetic",
+}
+GITHUB_BLOB = (
+    "https://github.com/espressif/esp-chip-errata/blob/{commit}/docs/en/{path}"
+)
 WORKAROUND_STATUS = {"available", "partial", "none"}
 
 REV_RE = re.compile(r"^v[0-9]+\.[0-9]+$")
@@ -103,8 +115,10 @@ class DocumentInfo:
         # The Sphinx project slug the PDF is named after, plus the target.
         return f"esp-chip-errata-{self.target}"
 
-    def source(self, url: str, section: str) -> dict[str, Any]:
-        return {
+    def source(
+        self, url: str, section: str, archive_url: str | None = None
+    ) -> dict[str, Any]:
+        out = {
             "document_id": self.document_id,
             "document_revision": self.version,
             "date": self.date,
@@ -112,6 +126,9 @@ class DocumentInfo:
             "section": section,
             "title": self.title,
         }
+        if archive_url:
+            out["archive_url"] = archive_url
+        return out
 
 
 @dataclass
@@ -149,7 +166,9 @@ def read_documents(source: Path) -> dict[str, DocumentInfo]:
             if e.get("chip_series") == series and e.get("language") == "en"
         ]
         if len(entries) != 1:
-            raise ImportErrorReport(f".lbcf.yml: expected one English document for {series}, found {len(entries)}")
+            raise ImportErrorReport(
+                f".lbcf.yml: expected one English document for {series}, found {len(entries)}"
+            )
         e = entries[0]
         doc = DocumentInfo(
             target=target,
@@ -161,8 +180,12 @@ def read_documents(source: Path) -> dict[str, DocumentInfo]:
             link=str(e["document_link"]),
             doc_id=int(e["doc_id"]),
         )
-        if not doc.link.startswith("https://") or not doc.link.endswith(f"/{target}/index.html"):
-            raise ImportErrorReport(f".lbcf.yml: unexpected document_link for {series}: {doc.link}")
+        if not doc.link.startswith("https://") or not doc.link.endswith(
+            f"/{target}/index.html"
+        ):
+            raise ImportErrorReport(
+                f".lbcf.yml: unexpected document_link for {series}: {doc.link}"
+            )
         _check_revision_history(source, doc)
         out[target] = doc
     return out
@@ -170,9 +193,17 @@ def read_documents(source: Path) -> dict[str, DocumentInfo]:
 
 def _check_revision_history(source: Path, doc: DocumentInfo) -> None:
     """The newest entry in the revision history must match .lbcf.yml."""
-    path = source / "docs" / "en" / "revision-history" / f"{doc.target}-revision-history.rst"
+    path = (
+        source
+        / "docs"
+        / "en"
+        / "revision-history"
+        / f"{doc.target}-revision-history.rst"
+    )
     text = path.read_text(encoding="utf-8")
-    m = re.search(r"^\s*\* - (\d{4}-\d{2}-\d{2})\s*\n\s*- (v[0-9.]+)\s*$", text, re.MULTILINE)
+    m = re.search(
+        r"^\s*\* - (\d{4}-\d{2}-\d{2})\s*\n\s*- (v[0-9.]+)\s*$", text, re.MULTILINE
+    )
     if not m:
         raise ImportErrorReport(f"{path}: cannot find the newest revision entry")
     if (m.group(1), m.group(2)) != (doc.date, doc.version):
@@ -189,7 +220,9 @@ def errata_files(source: Path, target: str) -> list[str]:
     var = f"{target.upper()}_DOCS"
     patterns: list[str] | None = None
     for node in tree.body:
-        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == var for t in node.targets):
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == var for t in node.targets
+        ):
             patterns = ast.literal_eval(node.value)
     if patterns is None:
         raise ImportErrorReport(f"{conf}: no {var} list")
@@ -199,11 +232,41 @@ def errata_files(source: Path, target: str) -> list[str]:
         if not pat.startswith("03-errata-description/"):
             continue
         rel = pat[len("03-errata-description/") :]
-        matches = [p for p in desc_root.rglob("*.rst") if fnmatch.fnmatch(p.relative_to(desc_root).as_posix(), rel)]
+        matches = [
+            p
+            for p in desc_root.rglob("*.rst")
+            if fnmatch.fnmatch(p.relative_to(desc_root).as_posix(), rel)
+        ]
         if not matches:
             raise ImportErrorReport(f"{conf}: {pat} matches no file")
-        keys.update(p.relative_to(desc_root).with_suffix("").as_posix() for p in matches)
+        keys.update(
+            p.relative_to(desc_root).with_suffix("").as_posix() for p in matches
+        )
     return sorted(keys)
+
+
+def chip_series(source: Path) -> list[str]:
+    """Every chip series with an errata document, from idf_target_to_chip_series in conf_common.py."""
+    conf = source / "docs" / "conf_common.py"
+    for node in ast.parse(conf.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "idf_target_to_chip_series"
+            for t in node.targets
+        ):
+            return sorted(set(ast.literal_eval(node.value).values()))
+    raise ImportErrorReport(f"{conf}: no idf_target_to_chip_series")
+
+
+def excluded_prefixes(series: str, all_series: list[str]) -> list[str]:
+    """Other series whose names start with ``series`` (ESP32 -> ESP32-S2, ...), minimal set."""
+    longer = sorted(
+        s for s in all_series if s != series and s.upper().startswith(series.upper())
+    )
+    return [
+        s
+        for s in longer
+        if not any(o != s and s.upper().startswith(o.upper()) for o in longer)
+    ]
 
 
 # --------------------------------------------------------------------------- #
@@ -222,7 +285,7 @@ def eval_only(expr: str, target: str) -> bool:
             py.append("True" if tok == target else "False")
         else:
             raise ImportErrorReport(f"unsupported token {tok!r} in '.. only:: {expr}'")
-    return bool(eval(" ".join(py), {"__builtins__": {}}, {}))  # noqa: S307 - tokens are whitelisted
+    return bool(eval(" ".join(py), {"__builtins__": {}}, {}))
 
 
 def select_for_target(text: str, target: str) -> str:
@@ -290,7 +353,9 @@ def tags_for_target(text: str, target: str) -> list[str]:
     revs = [r.strip() for r in m.group(1).split(",")]
     for r in revs:
         if not REV_RE.match(r):
-            raise ImportErrorReport(f"unexpected revision name {r!r} in tags for {target}")
+            raise ImportErrorReport(
+                f"unexpected revision name {r!r} in tags for {target}"
+            )
     return revs
 
 
@@ -300,8 +365,12 @@ def tags_for_target(text: str, target: str) -> list[str]:
 
 _HEADING_RE = re.compile(r"^\[([A-Z][A-Z0-9_]*-[0-9][0-9.]*)\]\s+(.+?)\s*$")
 # The fix sentence comes first; a note may follow it (e.g. CPU-3.3).
-_FIXED_RE = re.compile(r"^Fixed in chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`\.(\s|$)")
-_PARTIAL_RE = re.compile(r"fixed in some batches of chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`")
+_FIXED_RE = re.compile(
+    r"^Fixed in chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`\.(\s|$)"
+)
+_PARTIAL_RE = re.compile(
+    r"fixed in some batches of chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`"
+)
 _NO_FIX = ":bdg-warning:`No fix` scheduled."
 
 
@@ -344,7 +413,9 @@ def classify_solution(solution: str) -> tuple[str | None, str]:
         return m.group(1), "fixed"
     if _PARTIAL_RE.search(solution):
         return None, "partial_batches"
-    if "chip revision" not in solution and re.search(r"worked around .*ESP-IDF", solution):
+    if "chip revision" not in solution and re.search(
+        r"worked around .*ESP-IDF", solution
+    ):
         return None, "software"
     return None, "unknown"
 
@@ -390,7 +461,9 @@ def parse_summary(source: Path, target: str) -> tuple[list[str], dict[str, Summa
         header0 = [_SPAN_RE.sub("", c) for c in table[0]]
         revs = [c.strip() for c in table[1]]
         if not all(REV_RE.match(r) for r in revs):
-            raise ImportErrorReport(f"{path}: second header row is not a revision list: {revs}")
+            raise ImportErrorReport(
+                f"{path}: second header row is not a revision list: {revs}"
+            )
         if columns is None:
             columns = revs
         elif columns != revs:
@@ -410,7 +483,9 @@ def parse_summary(source: Path, target: str) -> tuple[list[str], dict[str, Summa
             errno = pre[-1] if has_errno else None
             marks = [c.strip() for c in cells[idx + 1 :]]
             if len(marks) != len(revs):
-                raise ImportErrorReport(f"{path}: row has {len(marks)} revision cells, expected {len(revs)}: {cells}")
+                raise ImportErrorReport(
+                    f"{path}: row has {len(marks)} revision cells, expected {len(revs)}: {cells}"
+                )
             key = _DOC_RE.search(cells[idx]).group(1)  # type: ignore[union-attr]
             rows[key] = SummaryRow(
                 key=key,
@@ -424,9 +499,18 @@ def parse_summary(source: Path, target: str) -> tuple[list[str], dict[str, Summa
     return columns, rows
 
 
-def parse_revision_identification(source: Path, target: str) -> tuple[list[str], list[str]]:
+def parse_revision_identification(
+    source: Path, target: str
+) -> tuple[list[str], list[str]]:
     """(revision names, eFuse/register fields) from the eFuse identification table."""
-    path = source / "docs" / "en" / "01-chip-identification" / target / "efuse-field-identification.rst"
+    path = (
+        source
+        / "docs"
+        / "en"
+        / "01-chip-identification"
+        / target
+        / "efuse-field-identification.rst"
+    )
     text = path.read_text(encoding="utf-8")
     fields = [ln.strip()[2:] for ln in text.splitlines() if ln.startswith("- ")]
     tables = parse_flat_tables(text)
@@ -449,7 +533,9 @@ def load_editorial(target: str) -> dict[str, dict[str, Any]]:
         return {}
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     if not isinstance(data, dict):
-        raise ImportErrorReport(f"{path}: top level must be a mapping of source key -> entry")
+        raise ImportErrorReport(
+            f"{path}: top level must be a mapping of source key -> entry"
+        )
     for key, entry in data.items():
         problems = check_editorial_entry(entry)
         if problems:
@@ -473,8 +559,19 @@ def check_editorial_entry(e: Any) -> list[str]:
         out.append("workaround.summary is required unless status is none")
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", str(e.get("slug", ""))):
         out.append("slug must be lower-case words joined by '-'")
-    if not re.fullmatch(r"[a-z][a-z0-9_]*", str(e.get("peripheral", ""))):
-        out.append("peripheral must be lower case")
+    peripheral = str(e.get("peripheral", ""))
+    canonical = canonical_peripheral(peripheral)
+    if canonical is None:
+        out.append(f"peripheral {peripheral!r} is not in schema/peripherals.yaml")
+    elif canonical != peripheral:
+        out.append(f"peripheral {peripheral!r} is a synonym; use {canonical!r}")
+    if "impact" in e and e["impact"] not in IMPACT:
+        out.append(f"impact must be one of {sorted(IMPACT)}")
+    for h in w.get("handled_by", []) or []:
+        if not isinstance(h, dict) or not re.fullmatch(
+            r"[a-z0-9][a-z0-9._-]*", str(h.get("component", ""))
+        ):
+            out.append("workaround.handled_by entries need a lower-case component")
     return out
 
 
@@ -482,7 +579,9 @@ def stamp(target: str, key: str, sha256: str) -> None:
     """Set ``reviewed_source`` of one editorial entry, keeping the file's formatting."""
     path = EDITORIAL_DIR / f"{target}.yaml"
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
-    start = next((i for i, ln in enumerate(lines) if ln.rstrip("\n") == f"{key}:"), None)
+    start = next(
+        (i for i, ln in enumerate(lines) if ln.rstrip("\n") == f"{key}:"), None
+    )
     if start is None:
         raise ImportErrorReport(f"{path}: no entry {key!r}")
     for i in range(start + 1, len(lines)):
@@ -511,14 +610,20 @@ class TargetResult:
     stale: list[tuple[Erratum, str]] = field(default_factory=list)
     orphans: list[str] = field(default_factory=list)
     errata: list[Erratum] = field(default_factory=list)
+    problems: list[str] = field(
+        default_factory=list
+    )  # need a person, e.g. a missing note
 
 
 def record_id(family: str, peripheral: str, slug: str) -> str:
     return f"{VENDOR}-{family}-{peripheral.replace('_', '')}-{slug}"
 
 
-def build_target(source: Path, doc: DocumentInfo) -> TargetResult:
+def build_target(
+    source: Path, doc: DocumentInfo, commit: str | None = None
+) -> TargetResult:
     target, family = doc.target, doc.family
+    excluded = excluded_prefixes(doc.series, chip_series(source))
     columns, summary = parse_summary(source, target)
     id_revs, id_fields = parse_revision_identification(source, target)
     if columns != id_revs:
@@ -534,7 +639,12 @@ def build_target(source: Path, doc: DocumentInfo) -> TargetResult:
         )
 
     editorial = load_editorial(target)
-    result = TargetResult(target, family, None, build_revision_map(doc, id_revs, id_fields))
+    result = TargetResult(
+        target,
+        family,
+        None,
+        build_revision_map(doc, id_revs, id_fields, excluded, commit),
+    )
     records = []
     for key in keys:
         e = parse_erratum(source, key, target)
@@ -545,10 +655,14 @@ def build_target(source: Path, doc: DocumentInfo) -> TargetResult:
                 f"{e.path}: tags for {target} {e.affected} differ from summary table {row.affected}"
             )
         if row.vendor_ref and row.vendor_ref != e.vendor_ref:
-            raise ImportErrorReport(f"{e.path}: heading says {e.vendor_ref}, summary says {row.vendor_ref}")
+            raise ImportErrorReport(
+                f"{e.path}: heading says {e.vendor_ref}, summary says {row.vendor_ref}"
+            )
         for r in e.affected + ([e.fixed_in] if e.fixed_in else []):
             if r not in columns:
-                raise ImportErrorReport(f"{e.path}: revision {r} is not a {doc.series} revision")
+                raise ImportErrorReport(
+                    f"{e.path}: revision {r} is not a {doc.series} revision"
+                )
         result.errata.append(e)
         ed = editorial.get(key)
         if ed is None:
@@ -556,15 +670,26 @@ def build_target(source: Path, doc: DocumentInfo) -> TargetResult:
             continue
         if ed["reviewed_source"] != e.sha256:
             result.stale.append((e, str(ed["reviewed_source"])))
-        records.append(build_record(doc, e, ed))
+        if e.partial and not ed.get("partially_affected_note"):
+            result.problems.append(
+                f"{key} [{e.vendor_ref}]: summary marks {e.partial} as only partly affected; "
+                "add partially_affected_note to the editorial entry"
+            )
+        records.append(build_record(doc, e, ed, commit))
     result.orphans = sorted(set(editorial) - set(keys))
     if records:
         records.sort(key=lambda r: r["id"])
-        result.errata_doc = {"schema_version": SCHEMA_VERSION, "kind": "errata", "records": records}
+        result.errata_doc = {
+            "schema_version": SCHEMA_VERSION,
+            "kind": "errata",
+            "records": records,
+        }
     return result
 
 
-def build_record(doc: DocumentInfo, e: Erratum, ed: dict[str, Any]) -> dict[str, Any]:
+def build_record(
+    doc: DocumentInfo, e: Erratum, ed: dict[str, Any], commit: str | None = None
+) -> dict[str, Any]:
     unverified = list(ed.get("unverified_fields", []))
     if e.fix_kind == "unknown" and "fixed_in_revision" not in unverified:
         unverified.append("fixed_in_revision")
@@ -577,11 +702,21 @@ def build_record(doc: DocumentInfo, e: Erratum, ed: dict[str, Any]) -> dict[str,
         "part_numbers": [doc.series],
         "affected_silicon_revisions": list(e.affected),
         "fixed_in_revision": e.fixed_in,
-        "peripheral": ed["peripheral"],
     }
+    if e.partial and ed.get("partially_affected_note"):
+        rec["partially_affected_revisions"] = list(e.partial)
+        rec["partially_affected_note"] = _clean(ed["partially_affected_note"])
+    rec["peripheral"] = ed["peripheral"]
     for f in EDITORIAL_RECORD_FIELDS:
         rec[f] = _clean(ed[f])
-    rec["source"] = doc.source(url, e.vendor_ref)
+    if ed.get("impact"):
+        rec["impact"] = ed["impact"]
+    archive = (
+        GITHUB_BLOB.format(commit=commit, path=f"03-errata-description/{e.key}.rst")
+        if commit
+        else None
+    )
+    rec["source"] = doc.source(url, e.vendor_ref, archive)
     if unverified:
         rec["unverified_fields"] = unverified
     if ed.get("tags"):
@@ -589,29 +724,54 @@ def build_record(doc: DocumentInfo, e: Erratum, ed: dict[str, Any]) -> dict[str,
     return rec
 
 
-def build_revision_map(doc: DocumentInfo, revs: list[str], fields: list[str]) -> dict[str, Any]:
+def build_revision_map(
+    doc: DocumentInfo,
+    revs: list[str],
+    fields: list[str],
+    excluded: list[str],
+    commit: str | None = None,
+) -> dict[str, Any]:
     notes = (
         "Bits per the document: " + ", ".join(fields) + ". In ESP-IDF, "
         "esp_chip_info_t.revision and efuse_hal_chip_revision() give major*100+minor "
         "(e.g. 301 = v3.1); esptool prints 'revision vM.X'."
     )
     if len(notes) > 300:
-        raise ImportErrorReport(f"{doc.series}: id_source.notes would exceed 300 characters")
-    return {
+        raise ImportErrorReport(
+            f"{doc.series}: id_source.notes would exceed 300 characters"
+        )
+    out: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "kind": "revision_map",
         "vendor": VENDOR,
         "family": doc.family,
         "part_numbers": [doc.series],
-        "device_id": None,
-        "id_source": {
-            "location": "eFuse (chip revision vM.X)",
-            "field": "major and minor chip revision",
-            "notes": notes,
-        },
-        "revisions": [{"name": r, "id_value": r} for r in revs],
-        "source": doc.source(f"{doc.base_url}/01-chip-identification/index.html", "Chip Revision Identification"),
     }
+    if excluded:
+        out["excluded_part_prefixes"] = excluded
+    out.update(
+        {
+            "device_id": None,
+            "id_source": {
+                "location": "eFuse (chip revision vM.X)",
+                "field": "major and minor chip revision",
+                "notes": notes,
+            },
+            "id_encoding": "major_minor_mxx",
+            "revisions": [{"name": r, "id_value": r} for r in revs],
+            "source": doc.source(
+                f"{doc.base_url}/01-chip-identification/index.html",
+                "Chip Revision Identification",
+                GITHUB_BLOB.format(
+                    commit=commit,
+                    path=f"01-chip-identification/{doc.target}/efuse-field-identification.rst",
+                )
+                if commit
+                else None,
+            ),
+        }
+    )
+    return out
 
 
 def _clean(value: Any) -> Any:
@@ -651,7 +811,14 @@ _Dumper.add_representer(str, _str_presenter)
 
 
 def dump_yaml(doc: dict[str, Any], header: str) -> str:
-    body = yaml.dump(doc, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=100, default_flow_style=False)
+    body = yaml.dump(
+        doc,
+        Dumper=_Dumper,
+        sort_keys=False,
+        allow_unicode=True,
+        width=100,
+        default_flow_style=False,
+    )
     return header + body
 
 
@@ -660,12 +827,18 @@ def output_paths(data_dir: Path, family: str, target: str) -> tuple[Path, Path]:
     return d / f"errata-esp-chip-errata-{target}.yaml", d / f"revisions-{target}.yaml"
 
 
-def diff_records(old: list[dict[str, Any]], new: list[dict[str, Any]]) -> dict[str, list[Any]]:
+def diff_records(
+    old: list[dict[str, Any]], new: list[dict[str, Any]]
+) -> dict[str, list[Any]]:
     o = {r["id"]: r for r in old}
     n = {r["id"]: r for r in new}
     changed = []
     for rid in sorted(set(o) & set(n)):
-        fields = [k for k in sorted(set(o[rid]) | set(n[rid])) if o[rid].get(k) != n[rid].get(k)]
+        fields = [
+            k
+            for k in sorted(set(o[rid]) | set(n[rid]))
+            if o[rid].get(k) != n[rid].get(k)
+        ]
         if fields:
             changed.append((rid, fields))
     return {
@@ -695,28 +868,37 @@ _NoDateLoader.yaml_implicit_resolvers = {
 def source_commit(source: Path) -> str:
     try:
         return subprocess.run(
-            ["git", "-C", str(source), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+            ["git", "-C", str(source), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
 
 
-def run(source: Path, data_dir: Path, targets: list[str], write: bool, allow_stale: bool) -> int:
+def run(
+    source: Path, data_dir: Path, targets: list[str], write: bool, allow_stale: bool
+) -> int:
     docs = read_documents(source)
     commit = source_commit(source)
     needs_human = False
     for target in targets:
         doc = docs[target]
-        res = build_target(source, doc)
+        res = build_target(source, doc, None if commit == "unknown" else commit)
         errata_path, rev_path = output_paths(data_dir, doc.family, target)
         old = _load_existing(errata_path)
         new_records = res.errata_doc["records"] if res.errata_doc else []
         d = diff_records(old["records"] if old else [], new_records)
         old_rev = _load_existing(rev_path)
 
-        print(f"== {doc.series}: {doc.title} {doc.version} ({doc.date}), {len(res.errata)} errata in source")
-        print(f"   records: {len(d['new'])} new, {len(d['changed'])} changed, "
-              f"{len(d['removed'])} removed, {len(d['unchanged'])} unchanged")
+        print(
+            f"== {doc.series}: {doc.title} {doc.version} ({doc.date}), {len(res.errata)} errata in source"
+        )
+        print(
+            f"   records: {len(d['new'])} new, {len(d['changed'])} changed, "
+            f"{len(d['removed'])} removed, {len(d['unchanged'])} unchanged"
+        )
         for rid in d["new"]:
             print(f"   NEW      {rid}")
         for rid, fields in d["changed"]:
@@ -724,29 +906,48 @@ def run(source: Path, data_dir: Path, targets: list[str], write: bool, allow_sta
         for rid in d["removed"]:
             print(f"   REMOVED  {rid}")
         if old_rev != res.revision_doc:
-            print(f"   REVISION MAP {'NEW' if old_rev is None else 'CHANGED'}: "
-                  f"{[r['name'] for r in res.revision_doc['revisions']]}")
+            print(
+                f"   REVISION MAP {'NEW' if old_rev is None else 'CHANGED'}: "
+                f"{[r['name'] for r in res.revision_doc['revisions']]}"
+            )
         for e in res.missing_editorial:
             needs_human = True
-            print(f"   MISSING EDITORIAL {e.key} [{e.vendor_ref}] {e.heading!r} (not written)")
+            print(
+                f"   MISSING EDITORIAL {e.key} [{e.vendor_ref}] {e.heading!r} (not written)"
+            )
         for e, was in res.stale:
-            print(f"   STALE    {e.key} [{e.vendor_ref}]: source changed since review "
-                  f"({was[:12]} -> {e.sha256[:12]}); re-read it, update the entry, then --stamp")
+            print(
+                f"   STALE    {e.key} [{e.vendor_ref}]: source changed since review "
+                f"({was[:12]} -> {e.sha256[:12]}); re-read it, update the entry, then --stamp"
+            )
         if res.stale and not allow_stale:
             needs_human = True
+        for msg in res.problems:
+            needs_human = True
+            print(f"   NEEDS NOTE {msg}")
         for k in res.orphans:
             needs_human = True
             print(f"   ORPHAN   editorial entry {k} has no source file for {target}")
 
         if write:
-            header = HEADER.format(commit=commit, title=doc.title, version=doc.version, date=doc.date, target=target)
+            header = HEADER.format(
+                commit=commit,
+                title=doc.title,
+                version=doc.version,
+                date=doc.date,
+                target=target,
+            )
             errata_path.parent.mkdir(parents=True, exist_ok=True)
             rev_path.write_text(dump_yaml(res.revision_doc, header), encoding="utf-8")
             if res.errata_doc:
-                errata_path.write_text(dump_yaml(res.errata_doc, header), encoding="utf-8")
+                errata_path.write_text(
+                    dump_yaml(res.errata_doc, header), encoding="utf-8"
+                )
             elif errata_path.exists():
                 errata_path.unlink()
-            print(f"   wrote {rev_path.relative_to(data_dir.parent) if data_dir.parent in rev_path.parents else rev_path}")
+            print(
+                f"   wrote {rev_path.relative_to(data_dir.parent) if data_dir.parent in rev_path.parents else rev_path}"
+            )
     if not write:
         print("(report only; pass --write to update the data files)")
     return 1 if needs_human else 0
@@ -754,23 +955,52 @@ def run(source: Path, data_dir: Path, targets: list[str], write: bool, allow_sta
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--source", type=Path, required=True, help="checkout of espressif/esp-chip-errata")
-    parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="errata-guard data directory")
-    parser.add_argument("--target", action="append", choices=sorted(TARGETS), help="limit to these targets")
-    parser.add_argument("--write", action="store_true", help="write YAML files (default: report only)")
-    parser.add_argument("--allow-stale", action="store_true", help="do not fail on STALE editorial entries")
-    parser.add_argument("--stamp", nargs="+", metavar="KEY",
-                        help="mark editorial entries as reviewed against the current source "
-                             "(KEY like esp32/gpio-edge-interrupts; with one --target for shared/ keys)")
+    parser.add_argument(
+        "--source",
+        type=Path,
+        required=True,
+        help="checkout of espressif/esp-chip-errata",
+    )
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=DEFAULT_DATA_DIR,
+        help="errata-guard data directory",
+    )
+    parser.add_argument(
+        "--target",
+        action="append",
+        choices=sorted(TARGETS),
+        help="limit to these targets",
+    )
+    parser.add_argument(
+        "--write", action="store_true", help="write YAML files (default: report only)"
+    )
+    parser.add_argument(
+        "--allow-stale",
+        action="store_true",
+        help="do not fail on STALE editorial entries",
+    )
+    parser.add_argument(
+        "--stamp",
+        nargs="+",
+        metavar="KEY",
+        help="mark editorial entries as reviewed against the current source "
+        "(KEY like esp32/gpio-edge-interrupts; with one --target for shared/ keys)",
+    )
     args = parser.parse_args(argv)
     targets = args.target or list(TARGETS)
     try:
         if args.stamp:
             for key in args.stamp:
-                path = args.source / "docs" / "en" / "03-errata-description" / f"{key}.rst"
+                path = (
+                    args.source / "docs" / "en" / "03-errata-description" / f"{key}.rst"
+                )
                 sha = hashlib.sha256(path.read_bytes()).hexdigest()
                 for t in targets:
-                    if (EDITORIAL_DIR / f"{t}.yaml").exists() and key in load_editorial(t):
+                    if (EDITORIAL_DIR / f"{t}.yaml").exists() and key in load_editorial(
+                        t
+                    ):
                         stamp(t, key, sha)
                         print(f"stamped {t}:{key} = {sha[:12]}")
             return 0

@@ -33,6 +33,7 @@ esp32/cpu-crash-of-cpu-when-clock-frequency-switches:
       - "For 80/160 MHz targets, move along the chain 2 MHz, 40 MHz, 80 MHz, 160 MHz one step at a time."
       - "To reach or leave 240 MHz, go through 40 MHz (2 MHz <-> 40 MHz <-> 240 MHz)."
   detectability: static
+  impact: hang_or_reset
   tags: [clock, dfs, power-management]
 
 esp32/cpu-limitations-when-accessing-peripherals:
@@ -76,6 +77,7 @@ esp32/cpu-limited-access-to-address-spaces:
       - Access these registers only through volatile pointers so the compiler emits MEMW before each access.
       - Between two consecutive FIFO reads, insert 6 NOPs at 160 MHz or 7 NOPs at 240 MHz.
   detectability: static
+  impact: data_corruption
   tags: [dport, fifo, memw, volatile, registers, dual-core]
 
 esp32/cpu-read-and-write-errors-related-to-access-sequence:
@@ -92,6 +94,10 @@ esp32/cpu-read-and-write-errors-related-to-access-sequence:
     - External SRAM (PSRAM) is used
     - A store and a load hit the same PSRAM address with fewer than four instructions and no pipeline flush between them
   workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v3.0"
+        note: "applied when external SRAM (PSRAM) support is enabled"
     status: available
     summary: >-
       ESP-IDF v3.0 and newer apply the workaround automatically when PSRAM support is enabled.
@@ -101,6 +107,7 @@ esp32/cpu-read-and-write-errors-related-to-access-sequence:
       - If the store is as wide as or wider than the load, insert four NOPs between them.
       - If the store is narrower than the load, insert a MEMW between them.
   detectability: static
+  impact: data_corruption
   tags: [psram, spiram, external-ram, memw]
 
 esp32/cpu-read-and-write-errors-using-cache:
@@ -122,6 +129,7 @@ esp32/cpu-read-and-write-errors-using-cache:
     steps:
       - Insert __asm__("MEMW") after a PSRAM read that can be followed by a PSRAM write.
   detectability: static
+  impact: data_corruption
   tags: [psram, spiram, external-ram, cache, memw]
 
 esp32/cpu-read-error-of-dual-core-cpu:
@@ -146,6 +154,7 @@ esp32/cpu-read-error-of-dual-core-cpu:
       - "Option 1: guard range-A reads with a lock that also keeps the other core out of range B."
       - "Option 2: disable interrupts, read a non-FIFO register in range B (the document uses 0x3FF40078), then read range A."
   detectability: static
+  impact: data_corruption
   unverified_fields: [detectability]
   tags: [dport, dual-core, registers]
 
@@ -170,6 +179,7 @@ esp32/cpu-subsequent-access-halted-when-get-interrupted:
       - Read the FIFO register.
       - Re-enable interrupts.
   detectability: static
+  impact: hang_or_reset
   tags: [uart, i2s, fifo, interrupts, hang]
 
 esp32/cpu-writes-lost:
@@ -193,6 +203,7 @@ esp32/cpu-writes-lost:
       - "Write through the AHB address: e.g. UART0 FIFO 0x60000000 instead of 0x3FF40000, GPIO_OUT_REG 0x60004004 instead of 0x3FF44004."
       - Keep using DPORT addresses for other register writes and for FIFO reads.
   detectability: static
+  impact: data_corruption
   tags: [dport, ahb, uart, i2s, gpio, fifo]
 
 esp32/ulp-and-touch-sensors-cannot-be-used:
@@ -217,6 +228,7 @@ esp32/ulp-and-touch-sensors-cannot-be-used:
       - If ULP or touch is needed in deep sleep, configure RTC_PERIPH to power down and do not use EXT0 wake-up.
       - If EXT0 wake-up is needed, keep RTC_PERIPH powered and do not use ULP or touch in deep sleep.
   detectability: static
+  impact: functional
   tags: [deep-sleep, touch, rtc, ext0, low-power]
 
 esp32/gpio-control-of-gpio-resistors-via-registers:
@@ -232,11 +244,16 @@ esp32/gpio-control-of-gpio-resistors-via-registers:
     - The pad is also an RTC GPIO
     - Pull-up or pull-down is set through the digital GPIO registers
   workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v2.1"
+        note: "GPIO driver"
     status: available
     summary: >-
       Configure pulls on these pads through the RTC_GPIO registers. The ESP-IDF GPIO driver does
       this automatically since v2.1.
   detectability: static
+  impact: functional
   tags: [pull-up, pull-down, rtc-gpio, registers]
 
 esp32/gpio-edge-interrupts:
@@ -261,6 +278,7 @@ esp32/gpio-edge-interrupts:
       - "Rising edge: set the interrupt type to high level; after servicing, switch it to low level and ignore the next interrupt."
       - "Falling edge: set the interrupt type to low level; after servicing, switch it to high level and ignore the next interrupt."
   detectability: static
+  impact: functional
   tags: [interrupts, edge, isr]
 
 esp32/gpio-inputs-pulled-down:
@@ -278,6 +296,7 @@ esp32/gpio-inputs-pulled-down:
     status: available
     summary: Ignore GPIO36 and GPIO39 input (and interrupts from them) while powering on those blocks.
   detectability: static
+  impact: functional
   tags: [adc, sensor-vp, sensor-vn, glitch, interrupts]
 
 esp32/reset-bor-function-fails:
@@ -293,6 +312,7 @@ esp32/reset-bor-function-fails:
   workaround:
     status: none
   detectability: revision_check
+  impact: hang_or_reset
   tags: [brownout, bor, power-supply]
 
 esp32/reset-spurious-watchdog-reset:
@@ -314,6 +334,7 @@ esp32/reset-spurious-watchdog-reset:
       - In a wake stub running from RTC fast memory, set PRO_CACHE_MMU_IA_CLR in DPORT_PRO_CACHE_CTRL1_REG.
       - Then clear the same bit.
   detectability: revision_check
+  impact: hang_or_reset
   tags: [watchdog, deep-sleep, wake-stub, boot]
 
 esp32/reset-watchdog-reset-due-to-flash-startup-time:
@@ -329,6 +350,10 @@ esp32/reset-watchdog-reset-due-to-flash-startup-time:
     - The flash chip is powered from the ESP32's VDD_SDIO
     - The flash needs longer to become ready than the ESP32 waits, at power-up or deep-sleep wake
   workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v2.0"
+        note: "deep-sleep wake only (configurable delay); power-on is not covered"
     status: available
     summary: >-
       Use a flash chip that is ready within 800 us of power-on, which fixes both cases. For
@@ -338,6 +363,7 @@ esp32/reset-watchdog-reset-due-to-flash-startup-time:
       - Choose a flash part that is ready to read less than 800 us after power-on.
       - On ESP-IDF v2.0 or newer, keep the deep-sleep wake delay enabled and raise it if the flash needs more time.
   detectability: documentation_only
+  impact: hang_or_reset
   tags: [flash, boot, deep-sleep, watchdog, hardware-design]
 
 esp32/clock-limited-audio-pll-frequency-range:
@@ -356,6 +382,7 @@ esp32/clock-limited-audio-pll-frequency-range:
       The ESP-IDF I2S driver (v3.0 and newer) uses the right formula for v0.0, but the range and
       precision of APLL frequencies stays limited on that revision.
   detectability: static
+  impact: functional
   tags: [apll, i2s, audio]
 
 esp32/clock-rmii-clock-when-using-ethernet-and-wifi:
@@ -376,6 +403,7 @@ esp32/clock-rmii-clock-when-using-ethernet-and-wifi:
       Either turn Wi-Fi off when the APLL drives the RMII clock, or take the 50 MHz clock from
       the external PHY or an external oscillator.
   detectability: static
+  impact: functional
   tags: [ethernet, emac, rmii, wifi, apll]
 
 shared/rtc-reg-read-error-from-light-sleep:
@@ -393,6 +421,7 @@ shared/rtc-reg-read-error-from-light-sleep:
     status: available
     summary: Keep RTC peripherals powered during light sleep; the document says this does not raise power consumption.
   detectability: static
+  impact: data_corruption
   tags: [light-sleep, low-power, registers]
 
 esp32/watchdog-issue-caused-by-live-lock:
@@ -418,13 +447,14 @@ esp32/watchdog-issue-caused-by-live-lock:
       - Choose a timeout so that a stuck state forces both cores into the handler.
       - "In the handler: wait for the write buffers to drain, then let one core run while the other waits, then swap."
   detectability: documentation_only
+  impact: hang_or_reset
   unverified_fields: [detectability]
   tags: [cache, dual-core, psram, flash, livelock, interrupt-watchdog]
 
 esp32/uart-fifo-cnt-indicates-data-length-incorrectly:
   reviewed_source: 4f7807e40bb5da23b94797569cbb4173e058c9198d9e766e8511801f7f9e9dc1
   slug: fifo-cnt-wrong-after-interrupted-read
-  peripheral: uart
+  peripheral: usart
   title: UART fifo_cnt drops by one if a DPORT read of it is interrupted
   description_summary: >-
     When software reads the UART fifo_cnt field through DPORT and the read is interrupted,
@@ -442,12 +472,13 @@ esp32/uart-fifo-cnt-indicates-data-length-incorrectly:
       - If wr_addr < rd_addr, length = wr_addr + 128 - rd_addr.
       - If they are equal, length = 128 when fifo_cnt > 0, else 0.
   detectability: static
-  tags: [fifo, dport, rx, interrupts]
+  impact: functional
+  tags: [uart, fifo, dport, rx, interrupts]
 
 esp32/twai-rec-change:
   reviewed_source: 0ad26bd4c7894fd55f16545e00c2c081c1f0e70819de8c8c19cd40b9e553e74e
   slug: rec-changes-in-reset-mode
-  peripheral: twai
+  peripheral: can
   title: TWAI receive error counter keeps changing in reset mode and during bus-off recovery
   description_summary: >-
     The receive error counter (REC) can still change while the TWAI controller is in reset mode
@@ -462,12 +493,13 @@ esp32/twai-rec-change:
       Switch to listen-only mode when entering reset mode to freeze REC, and restore the wanted
       mode before leaving reset mode or once bus-off recovery completes.
   detectability: static
-  tags: [can, bus-off, error-counter]
+  impact: functional
+  tags: [twai, can, bus-off, error-counter]
 
 esp32/twai-error-status-bit-not-frozen:
   reviewed_source: a3012f85ec160d0c4df7602756ebf90a0c2a0b25165b445eade12e1ec862e0e9
   slug: error-status-not-frozen-bus-off
-  peripheral: twai
+  peripheral: can
   title: TWAI error-warning interrupt fires before bus-off recovery has finished
   description_summary: >-
     During bus-off recovery the transmit error counter counts down the remaining bus-free
@@ -480,12 +512,13 @@ esp32/twai-error-status-bit-not-frozen:
     status: available
     summary: Do not treat the error-warning interrupt as end of recovery; check the STATUS_NODE_BUS_OFF bit.
   detectability: static
-  tags: [can, bus-off, interrupts]
+  impact: functional
+  tags: [twai, can, bus-off, interrupts]
 
 esp32/twai-erroneous-message-transmits:
   reviewed_source: eccee4cd439f3fb386a6ba3ac978b854496f85f3bdc81fb066be318f9ecc243b
   slug: bad-frame-after-bus-off-recovery
-  peripheral: twai
+  peripheral: can
   title: First TWAI frame sent after bus-off recovery can be malformed
   description_summary: >-
     After bus-off recovery completes, the next frame the TWAI controller sends may violate the
@@ -497,12 +530,13 @@ esp32/twai-erroneous-message-transmits:
     status: available
     summary: After detecting that bus-off recovery completed, enter and leave reset mode once to reset internal state before transmitting.
   detectability: static
-  tags: [can, bus-off, tx]
+  impact: data_corruption
+  tags: [twai, can, bus-off, tx]
 
 esp32/twai-transmit-interrupt-lost:
   reviewed_source: 286471d3c46ab496d9cf90c9fd4b6d3c26722f411702fcb089edba52108fb688
   slug: tx-interrupt-lost-on-reg-read
-  peripheral: twai
+  peripheral: can
   title: Reading the TWAI interrupt register can swallow a transmit interrupt
   description_summary: >-
     Reading INTERRUPT_REG clears the TWAI interrupt flags. If a transmit interrupt is raised in
@@ -516,12 +550,13 @@ esp32/twai-transmit-interrupt-lost:
       While a transmission is pending, check STATUS_TRANSMIT_BUFFER on every INTERRUPT_REG read;
       if it is set but TWAI_TRANSMIT_INT_ST is not, treat it as the lost transmit interrupt.
   detectability: static
-  tags: [can, interrupts, tx]
+  impact: functional
+  tags: [twai, can, interrupts, tx]
 
 esp32/twai-invalid-received-data-frame:
   reviewed_source: 0dcc7739ed9b73d296ad744e49621f50ee54225bc55185b4a385d459b67be64d
   slug: rx-error-corrupts-next-frame
-  peripheral: twai
+  peripheral: can
   title: A bit or stuff error in a received frame can corrupt the data of the next received frame
   description_summary: >-
     If a bit or stuff error hits the data or CRC field while the TWAI controller is receiving,
@@ -541,12 +576,13 @@ esp32/twai-invalid-received-data-frame:
       - On a bus-error interrupt, read ERROR_CODE_CAPTURE_REG to see if it was a bit or stuff error in the data or CRC field.
       - If so, transmit a dummy frame with 0 data bytes, or hardware-reset the controller and restore its registers.
   detectability: static
-  tags: [can, rx, bus-error]
+  impact: data_corruption
+  tags: [twai, can, rx, bus-error]
 
 esp32/twai-dominant-bit-not-interpreted-as-sof:
   reviewed_source: 9ff11041cf3709b1c024e0f946ef191604d2f855ccf84bf5846a7f77186d0033
   slug: no-sof-on-third-intermission-bit
-  peripheral: twai
+  peripheral: can
   title: After losing arbitration TWAI ignores a dominant 3rd intermission bit as start of frame
   description_summary: >-
     CAN 2.0B treats a dominant bit in the third bit of intermission as a start of frame. After the
@@ -558,12 +594,13 @@ esp32/twai-dominant-bit-not-interpreted-as-sof:
   workaround:
     status: none
   detectability: static
-  tags: [can, arbitration, protocol]
+  impact: functional
+  tags: [twai, can, arbitration, protocol]
 
 esp32/twai-error-passive-state-not-entered:
   reviewed_source: cbb6a1c53887cb11432bc30791f2627025fa1b66aa7bef73e43bf344c8052564
   slug: error-passive-delayed
-  peripheral: twai
+  peripheral: can
   title: TWAI does not become error passive when the error delimiter's 8th bit is dominant
   description_summary: >-
     As transmitter with TEC between 120 and 127, sending an error frame adds 8 to TEC and should
@@ -575,12 +612,13 @@ esp32/twai-error-passive-state-not-entered:
   workaround:
     status: none
   detectability: static
-  tags: [can, error-passive, error-counter, protocol]
+  impact: functional
+  tags: [twai, can, error-passive, error-counter, protocol]
 
 esp32/twai-suspend-transmission:
   reviewed_source: cb9dc58e8f2af43215949e701fd83ce61df94fe2357f5fa9a95bc27e7d1c976e
   slug: suspend-transmission-after-lost-arbitration
-  peripheral: twai
+  peripheral: can
   title: Error-passive TWAI adds suspend transmission even after losing arbitration
   description_summary: >-
     An error-passive node that lost arbitration is a receiver and should not add a suspend
@@ -592,12 +630,13 @@ esp32/twai-suspend-transmission:
   workaround:
     status: none
   detectability: static
-  tags: [can, error-passive, arbitration, protocol]
+  impact: functional
+  tags: [twai, can, error-passive, arbitration, protocol]
 
 esp32/twai-tec-value-not-increased:
   reviewed_source: 40bb6136b711742aa0266063d1fa1a9e0a3ba0eecfc79f94576983613d69de82
   slug: tec-not-increased-after-stuff-error
-  peripheral: twai
+  peripheral: can
   title: After a stuff error during arbitration, errors in the following error frame do not raise TEC
   description_summary: >-
     A stuff error during arbitration as transmitter correctly sends an error frame without
@@ -609,12 +648,13 @@ esp32/twai-tec-value-not-increased:
   workaround:
     status: none
   detectability: static
-  tags: [can, error-counter, protocol]
+  impact: functional
+  tags: [twai, can, error-counter, protocol]
 
 esp32/twai-negative-phase-error:
   reviewed_source: fc66ca382c18997fec5225a86b50590130548a9b9312fa4ca94e15556a1c02fe
   slug: negative-phase-error-shifts-bits
-  peripheral: twai
+  peripheral: can
   title: A large negative phase error while transmitting shifts the rest of the TWAI frame by one bit
   description_summary: >-
     When the TWAI controller is transmitting and sees an early recessive-to-dominant edge whose
@@ -626,12 +666,13 @@ esp32/twai-negative-phase-error:
   workaround:
     status: none
   detectability: static
-  tags: [can, bit-timing, sjw, tx]
+  impact: data_corruption
+  tags: [twai, can, bit-timing, sjw, tx]
 
 esp32/twai-rx-fifo-overruns:
   reviewed_source: 632d15edacb25db805738b4daf0ce24398ad9b903e9d44273d0dfb697cec5600
   slug: rx-fifo-overrun-64-unrecoverable
-  peripheral: twai
+  peripheral: can
   title: TWAI RX FIFO becomes unusable after an overrun of 64 or more messages
   description_summary: >-
     If the RX FIFO overruns and the RX message counter reaches 64, the FIFO cannot recover:
@@ -640,15 +681,19 @@ esp32/twai-rx-fifo-overruns:
     - TWAI RX FIFO overruns
     - The RX message counter reaches 64
   workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v4.3"
     status: available
     summary: Reset the TWAI controller in software to recover the FIFO. ESP-IDF v4.3 and newer do this automatically.
   detectability: static
-  tags: [can, rx, fifo, overrun]
+  impact: data_corruption
+  tags: [twai, can, rx, fifo, overrun]
 
 esp32/twai-tx-error-invalidates-next-received-data:
   reviewed_source: e41bd5e935093ca014d088518591a2a33062be2e870a75e9324a5201add4b23e
   slug: tx-error-corrupts-next-rx-frame
-  peripheral: twai
+  peripheral: can
   title: A bus error while transmitting can corrupt the data of the next received TWAI frame
   description_summary: >-
     If a bus error hits the data or CRC field while the TWAI controller transmits, a shared byte
@@ -668,12 +713,13 @@ esp32/twai-tx-error-invalidates-next-received-data:
       - On a bus-error interrupt, check ERROR_CODE_CAPTURE_REG for an error in the data or CRC field while transmitting.
       - If so, save the register values, reset the TWAI controller and restore them.
   detectability: static
-  tags: [can, rx, tx, bus-error]
+  impact: data_corruption
+  tags: [twai, can, rx, tx, bus-error]
 
 esp32/ledc-duty-overflow-error:
   reviewed_source: 8a64ff6dd1117b9a2ee365ae044448f4741ada5e13de7d730ed54899908f4d83
   slug: decrement-fade-duty-overflow
-  peripheral: ledc
+  peripheral: pwm
   title: LEDC fade-down with scale 1 can overflow the duty at full scale
   description_summary: >-
     In decrementing fade mode with a duty scale of 1, when the duty equals 2 to the power of the
@@ -684,9 +730,14 @@ esp32/ledc-duty-overflow-error:
     - The duty scale register is 1
     - The duty equals 2^duty_resolution of the channel's timer
   workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v3.1"
+        note: "LEDC driver (commit b2e264e)"
     status: available
     summary: >-
       Avoid that combination of fade direction, scale and duty. The ESP-IDF LEDC driver does this
       automatically since v3.1.
   detectability: static
-  tags: [pwm, fade, duty]
+  impact: functional
+  tags: [ledc, fade, duty]
