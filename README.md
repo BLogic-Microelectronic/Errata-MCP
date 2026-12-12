@@ -117,7 +117,7 @@ instructions (`CLAUDE.md`, Cursor rules):
 ## Repository layout
 
 ```
-schema/                        JSON Schemas for the data (v0.1, frozen)
+schema/                        JSON Schemas (v0.2) and the peripheral vocabulary
 data/<vendor>/<family>/*.yaml  errata records and revision maps
 importers/                     helpers that extract records from vendor documents
 src/core/                      data loader, validator, MCP server and core tools

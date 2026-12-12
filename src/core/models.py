@@ -1,6 +1,6 @@
 """Typed, read-only views of the errata data.
 
-These types are part of the public core interface (schema v0.1). The query layer
+These types are part of the public core interface (schema v0.2). The query layer
 and any other extension should depend on them rather than on raw YAML.
 Every object is immutable; ``to_dict()`` gives a JSON-ready dict.
 """
@@ -26,6 +26,24 @@ class WorkaroundStatus(str, Enum):
     NONE = "none"
 
 
+class Impact(str, Enum):
+    """Effect of an erratum, set only when the source document states it."""
+
+    DATA_CORRUPTION = "data_corruption"
+    HANG_OR_RESET = "hang_or_reset"
+    FUNCTIONAL = "functional"
+    PERFORMANCE = "performance"
+    SECURITY = "security"
+    COSMETIC = "cosmetic"
+
+
+class IdEncoding(str, Enum):
+    """How software reports a revision value (revision map ``id_encoding``)."""
+
+    RAW = "raw"
+    MAJOR_MINOR_MXX = "major_minor_mxx"
+
+
 @dataclass(frozen=True, slots=True)
 class SourceRef:
     """The vendor document a record or revision map was taken from."""
@@ -37,6 +55,7 @@ class SourceRef:
     section: str
     title: str | None = None
     page: int | None = None
+    archive_url: str | None = None
 
     def citation(self) -> str:
         """Short human-readable citation, e.g. 'DOC-1 rev 3 (2024-01-31), section 2.1.4'."""
@@ -53,14 +72,32 @@ class SourceRef:
 
 
 @dataclass(frozen=True, slots=True)
+class HandledBy:
+    """Software that already applies a workaround, as the source document says."""
+
+    component: str
+    since: str | None = None
+    note: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _drop_none(asdict(self))
+
+
+@dataclass(frozen=True, slots=True)
 class Workaround:
     status: WorkaroundStatus
     summary: str | None = None
     steps: tuple[str, ...] = ()
+    handled_by: tuple[HandledBy, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return _drop_none(
-            {"status": self.status.value, "summary": self.summary, "steps": list(self.steps)}
+            {
+                "status": self.status.value,
+                "summary": self.summary,
+                "steps": list(self.steps),
+                "handled_by": [h.to_dict() for h in self.handled_by],
+            }
         )
 
 
@@ -84,12 +121,18 @@ class ErrataRecord:
     vendor_ref: str | None = None
     unverified_fields: tuple[str, ...] = ()
     tags: tuple[str, ...] = ()
+    partially_affected_revisions: tuple[str, ...] = ()
+    partially_affected_note: str | None = None
+    impact: Impact | None = None
 
     def is_verified(self) -> bool:
         return not self.unverified_fields
 
     def affects(self, revision_name: str) -> bool:
-        """True if this erratum lists ``revision_name`` (a canonical name) as affected."""
+        """True if this erratum lists ``revision_name`` (a canonical name) as affected.
+
+        Revisions affected only in some batches count as affected (the safe answer).
+        """
         return revision_name in self.affected_silicon_revisions
 
     def summary(self) -> dict[str, Any]:
@@ -105,6 +148,13 @@ class ErrataRecord:
             "source": self.source.citation(),
             "source_url": self.source.url,
         }
+        if self.partially_affected_revisions:
+            out["partially_affected_revisions"] = list(self.partially_affected_revisions)
+            out["partially_affected_note"] = self.partially_affected_note
+        if self.impact is not None:
+            out["impact"] = self.impact.value
+        if self.workaround.handled_by:
+            out["handled_by"] = [h.to_dict() for h in self.workaround.handled_by]
         if self.unverified_fields:
             out["unverified_fields"] = list(self.unverified_fields)
         return out
@@ -120,12 +170,15 @@ class ErrataRecord:
                 "part_numbers": list(self.part_numbers),
                 "affected_silicon_revisions": list(self.affected_silicon_revisions),
                 "fixed_in_revision": self.fixed_in_revision,
+                "partially_affected_revisions": list(self.partially_affected_revisions),
+                "partially_affected_note": self.partially_affected_note,
                 "peripheral": self.peripheral,
                 "title": self.title,
                 "description_summary": self.description_summary,
                 "trigger_conditions": list(self.trigger_conditions),
                 "workaround": self.workaround.to_dict(),
                 "detectability": self.detectability.value,
+                "impact": self.impact.value if self.impact else None,
                 "source": self.source.to_dict(),
                 "unverified_fields": list(self.unverified_fields),
                 "tags": list(self.tags),
@@ -180,6 +233,13 @@ class RevisionMap:
     source: SourceRef
     device_id: str | None = None
     unverified_fields: tuple[str, ...] = ()
+    excluded_part_prefixes: tuple[str, ...] = ()
+    id_encoding: IdEncoding = IdEncoding.RAW
+
+    def excludes(self, part: str) -> bool:
+        """True if ``part`` (a query or a stored pattern) starts with an excluded prefix."""
+        p = part.strip().upper()
+        return any(p.startswith(x.upper()) for x in self.excluded_part_prefixes)
 
     def to_dict(self) -> dict[str, Any]:
         return _drop_none(
@@ -187,8 +247,10 @@ class RevisionMap:
                 "vendor": self.vendor,
                 "family": self.family,
                 "part_numbers": list(self.part_numbers),
+                "excluded_part_prefixes": list(self.excluded_part_prefixes),
                 "device_id": self.device_id,
                 "id_source": self.id_source.to_dict(),
+                "id_encoding": self.id_encoding.value,
                 "revisions": [r.to_dict() for r in self.revisions],
                 "source": self.source.to_dict(),
                 "unverified_fields": list(self.unverified_fields),

@@ -1,8 +1,13 @@
-# errata-guard schemas (v0.1)
+# errata-guard schemas (v0.2)
 
-JSON Schema (draft 2020-12) for the YAML files under `data/`. Status: **frozen**
-as `schema/v0.1` (approved in PR #1). It changes only through a reviewed PR with
-explicit approval from both maintainers.
+JSON Schema (draft 2020-12) for the YAML files under `data/`. Version history:
+
+- **v0.1**: frozen in PR #1 (tag `schema/v0.1`).
+- **v0.2**: adds optional fields only, from `SCHEMA_PROPOSALS.md` P1.2–P7. A file
+  that says `schema_version: "0.1"` is still valid and is read the same way.
+
+The schema changes only through a reviewed change with explicit approval from
+the maintainers.
 
 Check data locally with `uv run errata-guard-validate data`; CI runs the same
 check on every pull request.
@@ -12,6 +17,7 @@ check on every pull request.
 | `common.schema.json` | Shared parts: vendor, family, part numbers, revision names, `source` |
 | `errata.schema.json` | Files with `kind: errata`: a list of errata records |
 | `revision_map.schema.json` | Files with `kind: revision_map`: revision names and readable ID values for one part group |
+| `peripherals.yaml` | Canonical peripheral names and their synonyms (not a JSON Schema; checked by the validator) |
 
 ## Errata record
 
@@ -23,14 +29,17 @@ check on every pull request.
 | `part_numbers` | yes | As written in the document. Lower-case `x` is a one-character wildcard (`STM32F407xx`). |
 | `affected_silicon_revisions` | yes | Canonical revision names from the revision map (not aliases). |
 | `fixed_in_revision` | yes | First fixed revision, or `null` if there is no fix. Must not also be affected. |
-| `peripheral` | yes | Lower case; preferred names are listed in the schema. |
+| `partially_affected_revisions` | no (v0.2) | Revisions the document says are affected only in some batches. Must also be in `affected_silicon_revisions`; needs `partially_affected_note`. |
+| `partially_affected_note` | with the above | Own words: which batches, as the document says. |
+| `peripheral` | yes | A canonical name from `peripherals.yaml`. A synonym (`twai`, `uart`, `rcc`, ...) is rejected with the canonical name to use. |
 | `title` | yes | One line, own words, max 120 characters. |
 | `description_summary` | yes | Own words, 2–4 sentences, max 800 characters. |
 | `trigger_conditions` | yes | List; all must hold for the problem to appear. |
-| `workaround` | yes | `status` (`available` / `partial` / `none`), `summary` (required unless `none`), optional `steps`. |
+| `workaround` | yes | `status` (`available` / `partial` / `none`), `summary` (required unless `none`), optional `steps`, optional `handled_by` (v0.2): list of `{component, since?, note?}` naming software that already applies the workaround, only where the document says so. |
 | `detectability` | yes | `static` (visible in code/config), `revision_check` (depends only on silicon revision), `documentation_only`. |
-| `source` | yes | `document_id`, `document_revision`, `date` (YYYY-MM-DD), `url` (https), `section`; optional `title`, `page`. `section` is the locator printed in the document: a section number, or the erratum number when the document has no section numbers (e.g. web-first errata). |
-| `unverified_fields` | no | Fields that could not be confirmed from the document. |
+| `impact` | no (v0.2) | `data_corruption`, `hang_or_reset`, `functional`, `performance`, `security` or `cosmetic`. Only when the document states the effect. |
+| `source` | yes | `document_id`, `document_revision`, `date` (YYYY-MM-DD), `url` (https), `section`; optional `title`, `page`, `archive_url` (v0.2, https link that pins the exact text when the vendor page changes in place). `section` is the locator printed in the document: a section number, or the erratum number when the document has no section numbers (e.g. web-first errata). |
+| `unverified_fields` | no | Fields that could not be confirmed from the document. v0.2 adds `partially_affected_revisions`, `impact`, `source.url` and `source.archive_url`. A field listed here must be present. |
 | `tags` | no | Free search keywords. |
 
 ## Revision map
@@ -42,6 +51,31 @@ Fields: `vendor`, `family`, `part_numbers`, optional `device_id`, `id_source`
 `source`, optional `unverified_fields`. An `id_value` of `null` means the document
 names the revision but gives no value; then `revisions` must be listed as unverified.
 
+Added in v0.2 (all optional):
+
+- `excluded_part_prefixes`: part numbers starting with one of these are not
+  covered, though they match `part_numbers` (map `ESP32` excluding `ESP32-S2`).
+  Each prefix must be matched by the map's part numbers and must not cover them.
+- `id_encoding`: `raw` (default) or `major_minor_mxx`. With `major_minor_mxx` an
+  integer M*100+X read from the chip means version `vM.X` (ESP-IDF: `301` =
+  `v3.1`), every `id_value` must be a version, and integers below 100 are
+  rejected as ambiguous.
+
+## Peripheral vocabulary
+
+`peripherals.yaml` maps each canonical name to its synonyms, for example
+`can: [twai, bxcan, fdcan]` and `usart: [uart]`. Records store the canonical
+name; queries accept either, so `get_errata(peripheral="twai")` and
+`peripheral="can"` give the same answer. Add a new name in the same change as
+the first record that needs it.
+
+## Part-number matching
+
+A query can match several chip groups (`ESP32-S3-WROOM-1` matches both `ESP32`
+and `ESP32-S3`). The group whose pattern matches the most fixed characters wins;
+only a tie is reported as ambiguous. Revision maps of one family that overlap
+must separate their parts with `excluded_part_prefixes`.
+
 ## Rules checked beyond the schema
 
 The loader (`errata_guard.core.load_dataset`) and the validator also check:
@@ -51,8 +85,13 @@ The loader (`errata_guard.core.load_dataset`) and the validator also check:
 - record ids are unique and start with `<vendor>-<family>-`;
 - every record is covered by exactly the revision maps of its vendor/family whose
   part numbers overlap, and names only revisions defined there;
-- revision maps of one family do not claim the same parts;
-- revision names, aliases and ID values are unique within a map.
+- revision maps of one family do not claim the same parts (after exclusions);
+- revision names, aliases and ID values are unique within a map;
+- `peripheral` is a canonical name from `peripherals.yaml`;
+- `partially_affected_revisions` is a subset of `affected_silicon_revisions`;
+- `excluded_part_prefixes` match the map's parts without covering them;
+- with `id_encoding: major_minor_mxx`, every `id_value` is a version;
+- `peripherals.yaml` itself: valid names, no synonym used twice or as a key.
 
 ## YAML notes
 

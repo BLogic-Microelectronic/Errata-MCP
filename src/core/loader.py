@@ -1,6 +1,6 @@
 """Load and query the errata data set.
 
-Public interface (schema v0.1). The query layer builds on ``ErrataDataset``:
+Public interface (schema v0.2). The query layer builds on ``ErrataDataset``:
 
     dataset = load_dataset()                       # validates everything under data/
     dataset.chips()                                # -> list[ChipInfo]
@@ -36,7 +36,10 @@ from .models import (
     ChipInfo,
     Detectability,
     ErrataRecord,
+    HandledBy,
+    IdEncoding,
     IdSource,
+    Impact,
     RevisionMap,
     SiliconRevision,
     SourceRef,
@@ -44,6 +47,7 @@ from .models import (
     WorkaroundStatus,
 )
 from .schema import package_dir, validate_document
+from .vocabulary import peripheral_vocabulary
 
 DATA_DIR_ENV = "ERRATA_GUARD_DATA_DIR"
 
@@ -71,6 +75,26 @@ def part_matches(query: str, pattern: str) -> bool:
     return all(pattern[i] == "x" or pattern[i].upper() == q[i] for i in range(n))
 
 
+def match_specificity(query: str, pattern: str) -> int | None:
+    """How specifically ``query`` matches ``pattern``: the number of fixed (non-wildcard)
+    pattern characters it matched, or None when it does not match.
+
+    Used to prefer "ESP32-S3" over "ESP32" for the query "ESP32-S3-WROOM-1".
+    """
+    if not part_matches(query, pattern):
+        return None
+    n = min(len(query.strip()), len(pattern))
+    return sum(1 for i in range(n) if pattern[i] != "x")
+
+
+def chip_match(chip: ChipInfo, query: str) -> int | None:
+    """Best specificity of ``query`` against a chip group, honouring its exclusions."""
+    if chip.revision_map.excludes(query):
+        return None
+    scores = [s for p in chip.part_numbers if (s := match_specificity(query, p)) is not None]
+    return max(scores) if scores else None
+
+
 def patterns_overlap(a: str, b: str) -> bool:
     """True if two stored part-number patterns can describe the same part."""
     n = min(len(a), len(b))
@@ -91,22 +115,39 @@ def _fixed_prefix_len(pattern: str) -> int:
 _VERSION_RE = re.compile(r"^v?([0-9]+)\.([0-9]+)$")
 
 
-def normalize_id_value(value: str | int) -> str:
-    """Canonical form of a revision ID value, so '0x1000', '4096' and 4096 compare equal.
+def normalize_id_value(
+    value: str | int, encoding: IdEncoding | str = IdEncoding.RAW
+) -> str | None:
+    """Canonical form of a revision ID value, so equal values compare equal.
 
-    Integers (hex or decimal) become lower-case hex ('0x1000'); versions become
+    With ``encoding="raw"`` (default) integers, hex or decimal, become lower-case
+    hex ('0x1000', '4096' and 4096 all give '0x1000') and versions become
     'v<major>.<minor>' ('3.0' -> 'v3.0').
+
+    With ``encoding="major_minor_mxx"`` an integer M*100+X stands for version
+    vM.X (301 and '301' give 'v3.1'); integers below 100 return None because they
+    are ambiguous (older ESP-IDF releases reported only the major number).
     """
+    encoding = IdEncoding(encoding)
+    if isinstance(value, bool):
+        raise TypeError("revision value must be a string or an integer")
     if isinstance(value, int):
-        return hex(value)
-    text = value.strip().lower()
-    m = _VERSION_RE.match(text)
-    if m:
-        return f"v{int(m.group(1))}.{int(m.group(2))}"
-    try:
-        return hex(int(text, 0))
-    except ValueError:
-        return text
+        number: int | None = value
+        text = str(value)
+    else:
+        text = value.strip().lower()
+        m = _VERSION_RE.match(text)
+        if m:
+            return f"v{int(m.group(1))}.{int(m.group(2))}"
+        try:
+            number = int(text, 0)
+        except ValueError:
+            return text
+    if encoding is IdEncoding.MAJOR_MINOR_MXX:
+        if number < 100:
+            return None
+        return f"v{number // 100}.{number % 100}"
+    return hex(number)
 
 
 # --------------------------------------------------------------------------- #
@@ -140,22 +181,30 @@ class ErrataDataset:
         return sorted(chips, key=lambda c: c.key)
 
     def find_chips(self, part_number: str) -> list[ChipInfo]:
-        """Chip groups whose part numbers match ``part_number`` (may be empty or several)."""
-        return [
-            c for c in self.chips() if any(part_matches(part_number, p) for p in c.part_numbers)
-        ]
+        """Chip groups that match ``part_number``, most specific match first.
+
+        Groups whose revision map excludes the part (``excluded_part_prefixes``)
+        are left out. May be empty or hold several groups.
+        """
+        scored = [(s, c) for c in self.chips() if (s := chip_match(c, part_number)) is not None]
+        scored.sort(key=lambda sc: (-sc[0], sc[1].key))
+        return [c for _, c in scored]
 
     def find_chip(self, part_number: str) -> ChipInfo:
         """The one chip group for ``part_number``.
 
-        Raises UnknownChipError if none matches, AmbiguousChipError if several do.
+        When several groups match, the most specific match wins ("ESP32-S3" over
+        "ESP32" for "ESP32-S3-WROOM-1"). Raises UnknownChipError if none matches
+        and AmbiguousChipError if the best matches tie.
         """
-        found = self.find_chips(part_number)
-        if not found:
+        scored = [(s, c) for c in self.chips() if (s := chip_match(c, part_number)) is not None]
+        if not scored:
             raise UnknownChipError(part_number, self.known_part_numbers())
-        if len(found) > 1:
-            raise AmbiguousChipError(part_number, [c.key for c in found])
-        return found[0]
+        best = max(s for s, _ in scored)
+        top = [c for s, c in scored if s == best]
+        if len(top) > 1:
+            raise AmbiguousChipError(part_number, [c.key for c in top])
+        return top[0]
 
     def known_part_numbers(self) -> list[str]:
         return sorted({p for c in self._chips for p in c.part_numbers})
@@ -176,10 +225,18 @@ class ErrataDataset:
         )
 
     def resolve_revision(self, chip: ChipInfo, id_value: str | int) -> SiliconRevision | None:
-        """Map a value read from the chip (e.g. DBGMCU_IDCODE.REV_ID) to its revision."""
-        wanted = normalize_id_value(id_value)
+        """Map a value read from the chip (e.g. DBGMCU_IDCODE.REV_ID) to its revision.
+
+        The revision map's ``id_encoding`` decides how integers are read. Returns
+        None when no revision has that value, or when the value is ambiguous
+        under the encoding (see ``normalize_id_value``).
+        """
+        encoding = chip.revision_map.id_encoding
+        wanted = normalize_id_value(id_value, encoding)
+        if wanted is None:
+            return None
         for rev in chip.revisions:
-            if rev.id_value is not None and normalize_id_value(rev.id_value) == wanted:
+            if rev.id_value is not None and normalize_id_value(rev.id_value, encoding) == wanted:
                 return rev
         return None
 
@@ -206,6 +263,7 @@ class ErrataDataset:
             records = [r for r in records if r.affects(rev.name)]
         if peripheral is not None:
             p = peripheral.strip().lower()
+            p = peripheral_vocabulary().canonical(p) or p
             records = [r for r in records if r.peripheral == p]
         return records
 
@@ -217,7 +275,19 @@ def _covers(m: RevisionMap, r: ErrataRecord) -> bool:
     return (
         m.vendor == r.vendor
         and m.family == r.family
-        and any(patterns_overlap(a, b) for a in m.part_numbers for b in r.part_numbers)
+        and any(
+            patterns_overlap(a, b) and not m.excludes(b)
+            for a in m.part_numbers
+            for b in r.part_numbers
+        )
+    )
+
+
+def _maps_overlap(a: RevisionMap, b: RevisionMap) -> bool:
+    return (a.vendor, a.family) == (b.vendor, b.family) and any(
+        patterns_overlap(x, y) and not a.excludes(y) and not b.excludes(x)
+        for x in a.part_numbers
+        for y in b.part_numbers
     )
 
 
@@ -324,12 +394,27 @@ def _check_revision_map(file: Path, m: RevisionMap) -> list[ValidationProblem]:
                 out.append(ValidationProblem(file, f"/revisions/{i}", f"name {n!r} already used by revision {seen[key]!r}"))
             seen[key] = rev.name
         if rev.id_value is not None:
-            v = normalize_id_value(rev.id_value)
+            if m.id_encoding is IdEncoding.MAJOR_MINOR_MXX and not _VERSION_RE.match(
+                rev.id_value.strip().lower()
+            ):
+                out.append(ValidationProblem(file, f"/revisions/{i}/id_value", "must be a version such as 'v3.1' when id_encoding is major_minor_mxx"))
+                continue
+            v = normalize_id_value(rev.id_value, m.id_encoding)
             if v in values:
                 out.append(ValidationProblem(file, f"/revisions/{i}/id_value", f"same value as revision {values[v]!r}"))
             values[v] = rev.name
     if any(rev.id_value is None for rev in m.revisions) and "revisions" not in m.unverified_fields:
         out.append(ValidationProblem(file, "/unverified_fields", "a revision has id_value null; list 'revisions' as unverified"))
+    for i, prefix in enumerate(m.excluded_part_prefixes):
+        loc = f"/excluded_part_prefixes/{i}"
+        if any(p.upper().startswith(prefix.upper()) for p in m.part_numbers):
+            out.append(ValidationProblem(file, loc, f"{prefix!r} would exclude this map's own part numbers"))
+        elif not any(part_matches(prefix, p) for p in m.part_numbers):
+            out.append(ValidationProblem(file, loc, f"{prefix!r} never matches {list(m.part_numbers)}; it excludes nothing"))
+    if "excluded_part_prefixes" in m.unverified_fields and not m.excluded_part_prefixes:
+        out.append(ValidationProblem(file, "/unverified_fields", "lists excluded_part_prefixes but there are none"))
+    if "source.archive_url" in m.unverified_fields and m.source.archive_url is None:
+        out.append(ValidationProblem(file, "/unverified_fields", "lists source.archive_url but there is none"))
     return out
 
 
@@ -339,17 +424,16 @@ def _check_cross_file(located: list[_Located], maps: list[RevisionMap]) -> list[
     # Revision maps of one family must not claim the same parts.
     for i, a in enumerate(maps):
         for b in maps[i + 1 :]:
-            if (a.vendor, a.family) == (b.vendor, b.family) and any(
-                patterns_overlap(x, y) for x in a.part_numbers for y in b.part_numbers
-            ):
+            if _maps_overlap(a, b):
                 out.append(
                     ValidationProblem(
                         Path(f"data/{a.vendor}/{a.family}"),
                         "",
-                        f"revision maps for {list(a.part_numbers)} and {list(b.part_numbers)} overlap",
+                        f"revision maps for {list(a.part_numbers)} and {list(b.part_numbers)} overlap; list the narrower parts in excluded_part_prefixes of the wider map",
                     )
                 )
 
+    vocab = peripheral_vocabulary()
     seen_ids: dict[str, Path] = {}
     for x in located:
         r, file, loc = x.record, x.file, x.loc
@@ -360,6 +444,18 @@ def _check_cross_file(located: list[_Located], maps: list[RevisionMap]) -> list[
         prefix = f"{r.vendor}-{r.family}-"
         if not r.id.startswith(prefix):
             out.append(ValidationProblem(file, f"{loc}/id", f"must start with {prefix!r}"))
+
+        if not vocab.is_canonical(r.peripheral):
+            canon = vocab.canonical(r.peripheral)
+            if canon is not None:
+                msg = f"{r.peripheral!r} is a synonym; use the canonical name {canon!r}"
+            else:
+                msg = f"{r.peripheral!r} is not in schema/peripherals.yaml; use a listed name or add it there"
+            out.append(ValidationProblem(file, f"{loc}/peripheral", msg))
+
+        for rev_name in r.partially_affected_revisions:
+            if rev_name not in r.affected_silicon_revisions:
+                out.append(ValidationProblem(file, f"{loc}/partially_affected_revisions", f"{rev_name!r} must also be in affected_silicon_revisions"))
 
         covering = [m for m in maps if _covers(m, r)]
         if not covering:
@@ -382,6 +478,13 @@ def _check_cross_file(located: list[_Located], maps: list[RevisionMap]) -> list[
             out.append(ValidationProblem(file, f"{loc}/unverified_fields", "lists source.page but there is no page"))
         if "vendor_ref" in r.unverified_fields and r.vendor_ref is None:
             out.append(ValidationProblem(file, f"{loc}/unverified_fields", "lists vendor_ref but there is no vendor_ref"))
+        for name, present in (
+            ("impact", r.impact is not None),
+            ("partially_affected_revisions", bool(r.partially_affected_revisions)),
+            ("source.archive_url", r.source.archive_url is not None),
+        ):
+            if name in r.unverified_fields and not present:
+                out.append(ValidationProblem(file, f"{loc}/unverified_fields", f"lists {name} but there is no {name}"))
     return out
 
 
@@ -394,6 +497,7 @@ def _source_from_doc(d: dict[str, Any]) -> SourceRef:
         section=str(d["section"]),
         title=d.get("title"),
         page=d.get("page"),
+        archive_url=d.get("archive_url"),
     )
 
 
@@ -414,12 +518,19 @@ def _record_from_doc(d: dict[str, Any]) -> ErrataRecord:
             status=WorkaroundStatus(w["status"]),
             summary=w.get("summary"),
             steps=tuple(w.get("steps", ())),
+            handled_by=tuple(
+                HandledBy(component=h["component"], since=h.get("since"), note=h.get("note"))
+                for h in w.get("handled_by", ())
+            ),
         ),
         detectability=Detectability(d["detectability"]),
         source=_source_from_doc(d["source"]),
         vendor_ref=d.get("vendor_ref"),
         unverified_fields=tuple(d.get("unverified_fields", ())),
         tags=tuple(d.get("tags", ())),
+        partially_affected_revisions=tuple(d.get("partially_affected_revisions", ())),
+        partially_affected_note=d.get("partially_affected_note"),
+        impact=Impact(d["impact"]) if "impact" in d else None,
     )
 
 
@@ -442,4 +553,6 @@ def _revision_map_from_doc(d: dict[str, Any]) -> RevisionMap:
         source=_source_from_doc(d["source"]),
         device_id=d.get("device_id"),
         unverified_fields=tuple(d.get("unverified_fields", ())),
+        excluded_part_prefixes=tuple(d.get("excluded_part_prefixes", ())),
+        id_encoding=IdEncoding(d.get("id_encoding", "raw")),
     )

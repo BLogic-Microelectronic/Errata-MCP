@@ -34,7 +34,7 @@ uv run pytest
    (named `errata-<document-id>.yaml`), or create one:
 
    ```yaml
-   schema_version: "0.1"
+   schema_version: "0.2"
    kind: errata
    records:
      - id: <vendor>-<family>-<peripheral>-<short-slug>
@@ -43,7 +43,7 @@ uv run pytest
        part_numbers: [<as written in the document>]
        affected_silicon_revisions: [<revision names from the revision map>]
        fixed_in_revision: <first fixed revision, or null>
-       peripheral: <lower-case peripheral, e.g. adc>
+       peripheral: <canonical name from schema/peripherals.yaml, e.g. adc>
        title: <one line, your own words>
        description_summary: >-
          <two to four sentences, your own words>
@@ -71,6 +71,10 @@ uv run pytest
    - `documentation_only`: neither; a developer has to read and judge.
 4. The `id` is ours and must stay the same when the vendor renumbers sections.
    Use the vendor's own identifier, if the document has one, in `vendor_ref`.
+   Optional fields, each only when the document says so: `impact`,
+   `partially_affected_revisions` with `partially_affected_note` (only some
+   batches affected), `workaround.handled_by` (software that already applies
+   the workaround) and `source.archive_url`. See `schema/README.md`.
 5. Run `uv run errata-guard-validate data` and fix every reported problem.
 6. In the pull request, list each record's id, title, detectability and source
    section, and list unverified records separately.
@@ -82,7 +86,7 @@ uv run pytest
    that lists the silicon revisions and the value software reads for each:
 
    ```yaml
-   schema_version: "0.1"
+   schema_version: "0.2"
    kind: revision_map
    vendor: <vendor>
    family: <family>
@@ -104,7 +108,10 @@ uv run pytest
 
    One revision map per group of parts that shares a revision scheme. If the
    document names a revision but gives no value, write `id_value: null` and list
-   `revisions` in `unverified_fields`.
+   `revisions` in `unverified_fields`. When the document names a series whose
+   name is the start of other series (`ESP32` and `ESP32-S2`), list the others
+   in `excluded_part_prefixes`. When software reports the revision as M*100+X,
+   set `id_encoding: major_minor_mxx` and write each `id_value` as `vM.X`.
 3. Add errata files as described above. Every record must be covered by a
    revision map of the same vendor and family.
 4. If the family needs a semi-automatic extractor, put it under
@@ -115,9 +122,10 @@ uv run pytest
 ## Code changes
 
 - Code, comments and commit messages are in English.
-- `schema/` and the public interface in `src/core/__init__.py` are frozen at
-  v0.1. Changing them needs a pull request and explicit approval from both
-  maintainers.
+- `schema/` and the public interface in `src/core/__init__.py` are at schema
+  v0.2 (v0.1 frozen in PR #1; v0.2 only adds optional fields). Changing them
+  needs explicit approval from the maintainers. Propose changes in
+  `SCHEMA_PROPOSALS.md`.
 - `src/query/`, `tests/query/`, `data/espressif/` and `importers/espressif/`
   belong to the query and ESP32 workstream; `src/core/`, `schema/`,
   `data/st/`, `importers/st/` and CI belong to the core and STM32 workstream.

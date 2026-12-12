@@ -5,6 +5,7 @@ import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from errata_guard.core import CORE_TOOL_NAMES, build_server
+from errata_guard.core.tools import HANDLED_BY_NOTE, PARTIAL_NOTE
 
 
 @pytest.fixture(scope="module")
@@ -93,9 +94,30 @@ def test_get_workaround(server):
     assert out["source"]["section"] == "2.1.1"
     assert out["source"]["document_revision"] == "3"
     assert out["source"]["date"] == "2025-01-31"
-    assert "notes" not in out
+    assert out["source"]["archive_url"].startswith("https://")
+    assert out["impact"] == "data_corruption"
+    assert out["workaround"]["handled_by"][0]["component"] == "fake-hal"
+    assert out["notes"] == [HANDLED_BY_NOTE]
+    assert "unverified_fields" not in out
 
 
 def test_get_workaround_unknown_id(server):
     with pytest.raises(ToolError, match="unknown errata id"):
         asyncio.run(server.call_tool("get_workaround", {"errata_id": "nope"}))
+
+
+def test_get_errata_peripheral_synonym(server):
+    a = call(server, "get_errata", chip="ACME100", peripheral="i2c")
+    out = call(server, "get_errata", chip="ACME100", peripheral="CPU")
+    assert out["peripheral"] == "core"
+    assert a["count"] == 1
+
+
+def test_partial_revisions_shown(server):
+    out = call(server, "get_errata", chip="ACME100", silicon_revision="C")
+    entry = next(e for e in out["errata"] if e["id"] == "acme-widget-i2c-fake-stuck-bus")
+    assert entry["partially_affected_revisions"] == ["C"]
+    assert PARTIAL_NOTE in out["notes"]
+    w = call(server, "get_workaround", errata_id="acme-widget-i2c-fake-stuck-bus")
+    assert w["partially_affected_note"]
+    assert PARTIAL_NOTE in w["notes"]

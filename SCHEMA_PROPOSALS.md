@@ -1,14 +1,15 @@
 # Schema and core proposals
 
 Proposals for `schema/` and `src/core/` from the Espressif / query workstream.
-Nothing here is implemented in those directories; each item needs the owners'
-review. Schema v0.1 is frozen, so schema items would go into a later version.
+Decision (2026-12-12): P1–P7 approved by the maintainer and done in schema v0.2
+and the core; P8 stays open for the maintainers. See "Decision and
+implementation" at the end.
 
 Status values: **open**, **accepted**, **rejected**, **done**.
 
 ---
 
-## P1. Part-number matching is too loose for series names (core) — open
+## P1. Part-number matching is too loose for series names (core) — done
 
 `part_matches` accepts a query that is longer than the stored pattern. That is
 right for `STM32F407VGT6` vs `STM32F407xx`, but wrong for Espressif, whose
@@ -32,7 +33,7 @@ Until then the query layer (`src/query`) resolves chips itself: exact series or
 ESP-IDF target name first, then the most specific match, then a guard against
 other Espressif series names taken from `esp-chip-errata/docs/conf_common.py`.
 
-## P2. Revision values encoded as numbers (schema + core) — open
+## P2. Revision values encoded as numbers (schema + core) — done
 
 ESP-IDF reports the revision as one integer in **MXX** format
 (`esp_chip_info_t.revision`, `efuse_hal_chip_revision()`: `301` = v3.1).
@@ -45,7 +46,7 @@ Proposal: optional `id_encoding` in the revision map (`raw` default,
 maps whose values are all `vM.X`, and rejects small integers (< 100) as
 ambiguous, because older ESP-IDF releases reported only the major number.
 
-## P3. `source` for documents without section numbers (schema) — open
+## P3. `source` for documents without section numbers (schema) — done
 
 The Espressif errata are web-first: one page per erratum, no section numbers in
 the HTML. The stable locator is the errata number in the heading (`GPIO-3.14`,
@@ -62,7 +63,7 @@ Proposals:
    from the Sphinx file layout; it is reliable, but this environment could not
    open docs.espressif.com to check every link.
 
-## P4. Peripheral vocabulary and synonyms (schema) — open
+## P4. Peripheral vocabulary and synonyms (schema) — done
 
 The preferred list is STM32-flavoured. Espressif names that have no preferred
 equivalent: `twai` (CAN), `uart`, `ledc`, `rmt`, `ulp`, `touch`, `lcd`,
@@ -72,7 +73,7 @@ Proposal: a short shared vocabulary file with synonyms (`can`: `twai`,
 `usart`: `uart`, `pwm`: `ledc`, `cpu`: `core`, ...), used by both the data
 review and the query layer. Until then the synonyms live in `src/query`.
 
-## P5. Revisions affected only in some batches (schema) — open
+## P5. Revisions affected only in some batches (schema) — done
 
 The ESP32-S3 summary marks USBOTG-4289 as `Y*` for v0.2: "some batches of a
 revision are affected". v0.1 can only say affected or not.
@@ -82,7 +83,7 @@ Proposal: optional `partially_affected_revisions` (subset of
 as affected (the safe answer for an agent) and the summary says only some
 batches are.
 
-## P6. Fixed in software (schema) — open
+## P6. Fixed in software (schema) — done
 
 Several ESP32 errata say "automatically worked around in ESP-IDF vX.Y" (GPIO
 driver since v2.1, LEDC driver since v3.1, one since v4.3). For an agent that is
@@ -93,7 +94,7 @@ Proposal: optional `workaround.handled_by` list, e.g.
 `[{component: esp-idf, since: "v4.3", note: "LEDC driver"}]`. Until then this is
 written into `workaround.summary`.
 
-## P7. Severity / impact for ordering (schema) — open
+## P7. Severity / impact for ordering (schema) — done
 
 `check_before_coding` should list the most important errata first, but a record
 has no impact field. The query layer currently orders by: affects the given
@@ -115,8 +116,7 @@ the first Espressif data PR is merged.
 
 ## Core workstream review (2026-12-12)
 
-Review from the core / STM32 workstream. Statuses above stay **open** until both
-maintainers decide; schema items would ship together as schema v0.2.
+Review from the core / STM32 workstream, written before the decision.
 
 | Item | Recommendation | Why |
 | --- | --- | --- |
@@ -131,3 +131,26 @@ maintainers decide; schema items would ship together as schema v0.2.
 | P6 `workaround.handled_by` | Accept for v0.2 | Also useful for STM32 (HAL/LL drivers that already apply a workaround), only where the vendor document says so. |
 | P7 `impact` | Accept for v0.2 as optional, only when the document states it | ST errata sheets rarely state impact, so ordering must still work without it. |
 | P8 licence | Needs the maintainers' decision | Our records hold facts and own-words summaries with attribution and links, which we believe allows CC BY 4.0, but this is a legal judgement for the maintainers, not for an agent. |
+
+---
+
+## Decision and implementation (2026-12-12)
+
+The maintainer approved every item except P8 ("P8 hariç hepsini uygula").
+P8 stays **open** for the maintainers.
+
+| Item | Where |
+| --- | --- |
+| P1.1 | `ErrataDataset.find_chip` / `find_chips` rank by `match_specificity`; only a tie raises `AmbiguousChipError`. |
+| P1.2 | `excluded_part_prefixes` on the revision map; applied to queries, to record coverage and to the overlap check between maps. |
+| P2 | `id_encoding: raw \| major_minor_mxx`; `normalize_id_value(value, encoding)`; `resolve_revision(chip, 301)` gives `v3.1`; `get_errata` rejects values below 100 as ambiguous with a message. |
+| P3.1 | `source.section` description. |
+| P3.2 | Optional `source.archive_url` (https). |
+| P3.3 | `source.url` and `source.archive_url` allowed in `unverified_fields`. |
+| P4 | `schema/peripherals.yaml`; records must use canonical names (synonyms rejected with a hint); `records_for_chip` and `get_errata` accept synonyms; `canonical_peripheral()` is public for `src/query`. |
+| P5 | `partially_affected_revisions` + `partially_affected_note` (both or neither; subset of affected). Such revisions still count as affected. |
+| P6 | `workaround.handled_by: [{component, since?, note?}]`. |
+| P7 | Optional `impact` enum. |
+
+Files declaring `schema_version: "0.1"` remain valid. The query layer can now
+drop its own copies of the P1, P2 and P4 workarounds and use the core helpers.

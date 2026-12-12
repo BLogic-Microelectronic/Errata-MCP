@@ -1,12 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/BLogic-Microelectronic/Errata-MCP/schema/v0.1/common.schema.json",
+  "$id": "https://github.com/BLogic-Microelectronic/Errata-MCP/schema/v0.2/common.schema.json",
   "title": "errata-guard shared definitions",
   "description": "Definitions shared by the errata and revision-map schemas.",
   "$defs": {
     "schema_version": {
-      "description": "Version of the errata-guard schema this file follows.",
-      "const": "0.1"
+      "description": "Version of the errata-guard schema this file follows. Files written for 0.1 stay valid under 0.2 (every 0.2 addition is optional).",
+      "enum": [
+        "0.1",
+        "0.2"
+      ]
     },
     "vendor": {
       "description": "Vendor slug. Lower case; must equal the vendor directory under data/ (e.g. 'st', 'espressif').",
@@ -41,7 +44,13 @@
       "description": "The vendor document a record was taken from. Every field must be copied from the document itself; never guess.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["document_id", "document_revision", "date", "url", "section"],
+      "required": [
+        "document_id",
+        "document_revision",
+        "date",
+        "url",
+        "section"
+      ],
       "properties": {
         "document_id": {
           "description": "Vendor document number (e.g. an ST 'ESxxxx' errata sheet number).",
@@ -68,8 +77,15 @@
           "pattern": "^https://",
           "maxLength": 300
         },
+        "archive_url": {
+          "description": "Optional HTTPS link that pins the exact text used, for documents the vendor changes in place (e.g. a file at a fixed commit in the vendor's repository).",
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "maxLength": 300
+        },
         "section": {
-          "description": "Section number in that document revision (e.g. '2.1.8'). For a revision map: the section or table that lists the revision codes.",
+          "description": "The locator printed in that document revision: the section number (e.g. '2.1.8'), or the erratum number when the document has no section numbers (e.g. 'GPIO-3.14'). For a revision map: the section or table that lists the revision codes.",
           "type": "string",
           "minLength": 1,
           "maxLength": 40
@@ -85,6 +101,12 @@
           "minimum": 1
         }
       }
+    },
+    "part_prefix": {
+      "description": "A leading part of a part number, matched case-insensitively with no wildcards (e.g. 'ESP32-S2').",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+      "maxLength": 40
     }
   }
 }

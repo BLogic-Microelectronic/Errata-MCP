@@ -28,7 +28,7 @@ setup(
     packages=sorted(package_dir),
     package_dir=package_dir,
     package_data={
-        "errata_guard._schema": ["*.json"],
+        "errata_guard._schema": ["*.json", "*.yaml"],
         "errata_guard._data": ["LICENSE", "**/*.yaml"],
     },
     include_package_data=False,
