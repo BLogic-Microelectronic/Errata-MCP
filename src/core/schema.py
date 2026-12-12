@@ -55,6 +55,26 @@ def _validator(kind: FileKind) -> Draft202012Validator:
     return Draft202012Validator(schema, registry=registry, format_checker=FormatChecker())
 
 
+def check_schemas() -> list[str]:
+    """Check that the schema files are valid JSON Schema and agree on the version."""
+    from jsonschema.exceptions import SchemaError
+
+    problems = []
+    for name, filename in _SCHEMA_FILES.items():
+        try:
+            doc = load_schema(name)
+            Draft202012Validator.check_schema(doc)
+        except (OSError, ValueError, SchemaError) as exc:
+            problems.append(f"{filename}: {exc}")
+            continue
+        if f"/schema/v{SCHEMA_VERSION}/" not in doc.get("$id", ""):
+            problems.append(f"{filename}: $id does not name schema v{SCHEMA_VERSION}")
+    common = load_schema("common") if not problems else {}
+    if common and common["$defs"]["schema_version"].get("const") != SCHEMA_VERSION:
+        problems.append(f"common.schema.json: schema_version const is not {SCHEMA_VERSION!r}")
+    return problems
+
+
 def validate_document(doc: Any, file: Path) -> list[ValidationProblem]:
     """Validate one parsed YAML document against the schema its ``kind`` names.
 

@@ -269,8 +269,13 @@ def load_dataset(data_dir: str | Path | None = None) -> ErrataDataset:
                 )
                 located.append(_Located(r, file, f"/records/{i}"))
 
-    for path in sorted(p for p in root.rglob("*.yml")):
+    for path in sorted(root.rglob("*.yml")):
         problems.append(ValidationProblem(path, "", "use the .yaml extension"))
+    for path in sorted(root.rglob("*.yaml")):
+        if len(path.relative_to(root).parts) != 3:
+            problems.append(
+                ValidationProblem(path, "", "data files must sit at <vendor>/<family>/<file>.yaml")
+            )
 
     problems.extend(_check_cross_file(located, maps))
     if problems:

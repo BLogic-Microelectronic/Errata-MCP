@@ -18,8 +18,11 @@ vendor documents.
 
 ```sh
 uv sync
+uv run errata-guard-validate data tests/fixtures/data   # schema + cross-file checks
 uv run pytest
 ```
+
+CI runs both on every pull request.
 
 ## License
 

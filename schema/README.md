@@ -1,8 +1,11 @@
-# errata-guard schemas (v0.1, draft)
+# errata-guard schemas (v0.1)
 
-JSON Schema (draft 2020-12) for the YAML files under `data/`. Status: **proposed**,
-waiting for approval. Once approved it is frozen as `schema/v0.1` and changes only
-through a reviewed PR with explicit approval.
+JSON Schema (draft 2020-12) for the YAML files under `data/`. Status: **frozen**
+as `schema/v0.1` (approved in PR #1). It changes only through a reviewed PR with
+explicit approval from both maintainers.
+
+Check data locally with `uv run errata-guard-validate data`; CI runs the same
+check on every pull request.
 
 | File | Validates |
 | --- | --- |
@@ -41,8 +44,9 @@ names the revision but gives no value; then `revisions` must be listed as unveri
 
 ## Rules checked beyond the schema
 
-The loader (`errata_guard.core.load_dataset`) also checks:
+The loader (`errata_guard.core.load_dataset`) and the validator also check:
 
+- every data file sits at `<vendor>/<family>/<file>.yaml`;
 - vendor/family in the file match its directory;
 - record ids are unique and start with `<vendor>-<family>-`;
 - every record is covered by exactly the revision maps of its vendor/family whose

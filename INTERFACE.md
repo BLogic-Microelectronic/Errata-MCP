@@ -1,7 +1,8 @@
 # Core interface (v0.1, draft)
 
-What `src/core` offers to `src/query` and other extensions. Status: **proposed**,
-waiting for approval; after approval it changes only through a reviewed PR.
+What `src/core` offers to `src/query` and other extensions. Status: **frozen** at
+`schema/v0.1` (approved in PR #1); it changes only through a reviewed PR with
+explicit approval.
 Import everything from `errata_guard.core`.
 
 ## Loading data
