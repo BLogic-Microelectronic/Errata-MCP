@@ -2,17 +2,132 @@
 
 Machine-readable microcontroller **silicon errata** (chip bugs the vendor has
 officially acknowledged), served to AI coding agents over the
-[Model Context Protocol](https://modelcontextprotocol.io).
+[Model Context Protocol](https://modelcontextprotocol.io) (MCP).
 
-Before an agent writes code such as "set up the ADC with DMA on an STM32F407",
-it asks errata-guard which known errata affect that chip, revision and
-peripheral, and gets a short, structured list with workarounds and links to the
-vendor documents.
+> Status: early development. Phase 1 covers STM32F405/407 and ESP32. The data
+> for these chips is still being added.
 
-> Status: early development (phase 1: STM32F405/407 and ESP32). Not usable yet.
+## Why
 
-- Schema: [`schema/`](schema/README.md)
-- Core interface for extensions: [`INTERFACE.md`](INTERFACE.md)
+Errata sheets are long PDFs that few people read before writing driver code.
+An AI coding agent reads them even less. errata-guard turns them into short,
+structured records that an agent can ask for while it works:
+
+1. A developer asks Claude Code or Cursor: *"Set up the ADC with DMA on an STM32F407."*
+2. Before writing code, the agent asks errata-guard: *errata for STM32F407, this
+   silicon revision, peripheral ADC?*
+3. errata-guard answers with a short list: each erratum's title, the affected
+   revisions, a one-line workaround and a link to the exact section of the
+   vendor document.
+4. The agent writes the code with the workaround applied.
+
+Scope is deliberately narrow: **errata only**. errata-guard is not a register or
+SVD checker.
+
+## What the server offers
+
+| Tool | Purpose |
+| --- | --- |
+| `list_chips(vendor?)` | Chips with errata data, their silicon revisions and where software reads the revision value |
+| `get_errata(chip, silicon_revision?, peripheral?)` | Errata for a part number, optionally for one revision (name such as `A`, or the value read from the chip such as `0x1000`) and one peripheral |
+| `get_workaround(errata_id)` | Trigger conditions, workaround steps and the full source reference |
+
+Every answer cites the vendor document, its revision, date and section, with a
+link. Values that could not be confirmed from the document are listed under
+`unverified_fields`.
+
+Shape of a `get_errata` answer (values elided):
+
+```json
+{
+  "chip": {"vendor": "st", "family": "stm32f4", "part_numbers": ["…"]},
+  "silicon_revision": "…",
+  "peripheral": "adc",
+  "count": 1,
+  "errata": [
+    {
+      "id": "st-stm32f4-adc-…",
+      "title": "…",
+      "affected_silicon_revisions": ["…"],
+      "fixed_in_revision": null,
+      "detectability": "static",
+      "workaround_status": "available",
+      "workaround": "…",
+      "source": "<document> rev <n> (<date>), section <x.y.z>",
+      "source_url": "https://…"
+    }
+  ]
+}
+```
+
+## Install
+
+Requires Python 3.10+ and [uv](https://docs.astral.sh/uv/). The package is not
+on PyPI yet, so run it from GitHub:
+
+```sh
+uvx --from git+https://github.com/BLogic-Microelectronic/Errata-MCP errata-guard --help
+```
+
+The server speaks MCP over stdio. Options: `--data-dir DIR` to use another data
+directory, `--no-extensions` to load only the core tools.
+
+### Claude Code
+
+```sh
+claude mcp add errata-guard -- uvx --from git+https://github.com/BLogic-Microelectronic/Errata-MCP errata-guard
+```
+
+Or share it with your team in the project's `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "errata-guard": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/BLogic-Microelectronic/Errata-MCP", "errata-guard"]
+    }
+  }
+}
+```
+
+### Cursor
+
+Add to `.cursor/mcp.json` in the project, or `~/.cursor/mcp.json` for all
+projects:
+
+```json
+{
+  "mcpServers": {
+    "errata-guard": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/BLogic-Microelectronic/Errata-MCP", "errata-guard"]
+    }
+  }
+}
+```
+
+To make the agent use it every time, add a line like this to your project
+instructions (`CLAUDE.md`, Cursor rules):
+
+> Before writing code for a microcontroller peripheral, call errata-guard
+> `get_errata` for the exact part number and silicon revision, and apply the
+> workarounds it returns.
+
+## Repository layout
+
+```
+schema/                        JSON Schemas for the data (v0.1, frozen)
+data/<vendor>/<family>/*.yaml  errata records and revision maps
+importers/                     helpers that extract records from vendor documents
+src/core/                      data loader, validator, MCP server and core tools
+src/query/                     extra query tools, registered as an extension
+tests/                         tests; tests/fixtures holds fake data only
+```
+
+- Data format: [`schema/README.md`](schema/README.md)
+- Interface for extensions: [`INTERFACE.md`](INTERFACE.md)
+- How to add errata or a new chip family: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ## Development
 
@@ -22,8 +137,12 @@ uv run errata-guard-validate data tests/fixtures/data   # schema + cross-file ch
 uv run pytest
 ```
 
-CI runs both on every pull request.
+CI runs both on every pull request and push to `main`.
 
 ## License
 
 Code: [Apache-2.0](LICENSE). Data under `data/`: [CC BY 4.0](data/LICENSE).
+
+Errata records are summaries in our own words with links to the vendor
+documents; they are not copies of vendor text. Always check the cited vendor
+document for the final word.
