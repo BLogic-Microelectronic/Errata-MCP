@@ -29,7 +29,7 @@ check on every pull request.
 | `trigger_conditions` | yes | List; all must hold for the problem to appear. |
 | `workaround` | yes | `status` (`available` / `partial` / `none`), `summary` (required unless `none`), optional `steps`. |
 | `detectability` | yes | `static` (visible in code/config), `revision_check` (depends only on silicon revision), `documentation_only`. |
-| `source` | yes | `document_id`, `document_revision`, `date` (YYYY-MM-DD), `url` (https), `section`; optional `title`, `page`. |
+| `source` | yes | `document_id`, `document_revision`, `date` (YYYY-MM-DD), `url` (https), `section`; optional `title`, `page`. `section` is the locator printed in the document: a section number, or the erratum number when the document has no section numbers (e.g. web-first errata). |
 | `unverified_fields` | no | Fields that could not be confirmed from the document. |
 | `tags` | no | Free search keywords. |
 

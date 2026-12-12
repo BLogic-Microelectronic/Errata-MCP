@@ -110,3 +110,24 @@ where it says so.
 text (summaries in our own words, facts only, with attribution and links), so we
 believe CC BY 4.0 for `data/` is fine, but the maintainers should confirm before
 the first Espressif data PR is merged.
+
+---
+
+## Core workstream review (2026-12-12)
+
+Review from the core / STM32 workstream. Statuses above stay **open** until both
+maintainers decide; schema items would ship together as schema v0.2.
+
+| Item | Recommendation | Why |
+| --- | --- | --- |
+| P1.1 longest match | Accept (core only, no schema change) | `find_chip` should prefer the most specific pattern and raise `AmbiguousChipError` only on a tie. Backward compatible for STM32 names. |
+| P1.2 exclusions | Accept for v0.2 as `excluded_part_prefixes` on the revision map | Longest match cannot help when only the `ESP32` map exists and the query is `ESP32-S2`; an explicit list is clearer than a per-pattern flag. |
+| P2 MXX encoding | Accept for v0.2 as `id_encoding: raw \| major_minor_mxx` | Keeps values as printed in the document and makes `resolve_revision(chip, 301)` work in core, so the query layer need not convert. |
+| P3.1 section = locator | Accept now (description text only) | Errata numbers such as `GPIO-3.14` are the document's own locator; no schema change. |
+| P3.2 `archive_url` | Accept for v0.2 (optional, https) | Pins the exact text when the vendor page changes in place. |
+| P3.3 `source.url` unverified | Accept for v0.2 | Same reasoning as other unverified fields; the validator still requires https. |
+| P4 peripheral vocabulary | Accept: `schema/peripherals.yaml` with canonical names and synonyms, used by core filtering | One list for both vendors; `get_errata(peripheral="twai")` and `"can"` should give the same answer. Records keep the canonical name. |
+| P5 partial revisions | Accept for v0.2 as `partially_affected_revisions` (subset check in the loader) | Until then listing the revision as affected is the safe answer, as proposed. |
+| P6 `workaround.handled_by` | Accept for v0.2 | Also useful for STM32 (HAL/LL drivers that already apply a workaround), only where the vendor document says so. |
+| P7 `impact` | Accept for v0.2 as optional, only when the document states it | ST errata sheets rarely state impact, so ordering must still work without it. |
+| P8 licence | Needs the maintainers' decision | Our records hold facts and own-words summaries with attribution and links, which we believe allows CC BY 4.0, but this is a legal judgement for the maintainers, not for an agent. |
