@@ -23,6 +23,7 @@ esp32c3/sar-adc-continous-insufficient-read:
       - Write APB_SARADC_APB_ADC_EOF_NUM with every value from the previously configured value down to 0, in order.
       - Then start the continuous conversion.
   detectability: static
+  impact: data_corruption
   tags: [dma, continuous-mode, saradc, adc1]
 
 shared/cpu-misaligned-memory-access-may-lead-to-exception:
@@ -93,4 +94,5 @@ shared/sar-adc-adc2-not-work:
     status: available
     summary: Use SAR ADC1 instead of SAR ADC2.
   detectability: static
+  impact: functional
   tags: [adc2, dma, continuous-mode, saradc]

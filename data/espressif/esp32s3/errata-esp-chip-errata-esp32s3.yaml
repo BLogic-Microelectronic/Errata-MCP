@@ -4,7 +4,7 @@
 # Facts come from that document; all text is our own summary (see
 # importers/espressif/editorial/esp32s3.yaml). Do not edit by hand.
 # License: CC BY 4.0 (see data/LICENSE).
-schema_version: '0.1'
+schema_version: '0.2'
 kind: errata
 records:
 - id: espressif-esp32s3-adc-adc2-digital-controller-dma
@@ -28,6 +28,7 @@ records:
     status: available
     summary: Drive SAR ADC2 from the RTC controller (single/oneshot reads), not the digital controller.
   detectability: static
+  impact: functional
   source:
     document_id: esp-chip-errata-esp32s3
     document_revision: v1.4
@@ -35,6 +36,7 @@ records:
     url: https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32s3/03-errata-description/shared/sar-adc-adc2-not-work.html
     section: ADC-183
     title: ESP32-S3 Series SoC Errata
+    archive_url: https://github.com/espressif/esp-chip-errata/blob/27c97ff8deaccf716474e2343502ffd5097d0c6f/docs/en/03-errata-description/shared/sar-adc-adc2-not-work.rst
   tags:
   - adc2
   - dma
@@ -61,6 +63,10 @@ records:
   - A cache write-back to external memory is in progress
   - An interrupt handler on the same core, or the other core, accesses the same cache line meanwhile
   workaround:
+    handled_by:
+    - component: esp-idf
+      since: v4.4.6
+      note: v4.4.6+, v5.0.4+, v5.1.1+, v5.2 and later
     status: available
     summary: During a write-back, disable interrupts on the current core and freeze the cache so the other
       core cannot access it. ESP-IDF v4.4.6+, v5.0.4+, v5.1.1+, v5.2 and later do this automatically.
@@ -68,6 +74,7 @@ records:
     - Disable interrupts on the current CPU until the write-back has completed.
     - Enable the cache freeze feature so the other CPU cannot access the cache meanwhile.
   detectability: documentation_only
+  impact: data_corruption
   source:
     document_id: esp-chip-errata-esp32s3
     document_revision: v1.4
@@ -75,6 +82,7 @@ records:
     url: https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32s3/03-errata-description/esp32s3/cache-hit-error-during-writeback.html
     section: CACHE-126
     title: ESP32-S3 Series SoC Errata
+    archive_url: https://github.com/espressif/esp-chip-errata/blob/27c97ff8deaccf716474e2343502ffd5097d0c6f/docs/en/03-errata-description/esp32s3/cache-hit-error-during-writeback.rst
   unverified_fields:
   - detectability
   tags:
@@ -105,6 +113,10 @@ records:
   - 'I8080 mode: (VFK + CMD + DUMMY cycles) x (1 if CLK_EQU_SYSCLK = 1, else LCD_CLKCNT_N + 1) is 2 or
     less'
   workaround:
+    handled_by:
+    - component: esp-idf
+      since: v4.4.5
+      note: v4.4.5+, v5.0.3+, v5.1 and later
     status: available
     summary: Do not set LCD_CAM_LCD_CLK_EQU_SYSCLK = 1 in RGB mode; in I8080 mode avoid it too, or make
       sure the pre-data cycle count is above 2. ESP-IDF v4.4.5+, v5.0.3+, v5.1 and later do this.
@@ -113,6 +125,7 @@ records:
     - 'I8080: prefer LCD_CAM_LCD_CLK_EQU_SYSCLK = 0; if it must be 1, make VFK + CMD + DUMMY cycles greater
       than 2.'
   detectability: static
+  impact: data_corruption
   source:
     document_id: esp-chip-errata-esp32s3
     document_revision: v1.4
@@ -120,6 +133,7 @@ records:
     url: https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32s3/03-errata-description/esp32s3/lcd-equ-sysclk-issue.html
     section: LCD-239
     title: ESP32-S3 Series SoC Errata
+    archive_url: https://github.com/espressif/esp-chip-errata/blob/27c97ff8deaccf716474e2343502ffd5097d0c6f/docs/en/03-errata-description/esp32s3/lcd-equ-sysclk-issue.rst
   tags:
   - rgb
   - i8080
@@ -146,6 +160,10 @@ records:
   - Light sleep or deep sleep is used, typically with the ULP coprocessor or touch sensor active
   - Analog power is configured with BIAS_SLEEP = 0 and PD_CUR = 1
   workaround:
+    handled_by:
+    - component: esp-idf
+      since: v4.4.2
+      note: v4.4.2 and later, v5.0 and later
     status: available
     summary: Never apply that analog power combination in sleep. ESP-IDF v4.4.2+, v5.0 and later prevent
       it; code that sets sleep power registers itself, or older ESP-IDF, must avoid it explicitly.
@@ -157,6 +175,7 @@ records:
     url: https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32s3/03-errata-description/esp32s3/analog-power-config-might-damage-chip.html
     section: ANALOG-160
     title: ESP32-S3 Series SoC Errata
+    archive_url: https://github.com/espressif/esp-chip-errata/blob/27c97ff8deaccf716474e2343502ffd5097d0c6f/docs/en/03-errata-description/esp32s3/analog-power-config-might-damage-chip.rst
   tags:
   - sleep
   - deep-sleep
@@ -203,6 +222,7 @@ records:
     url: https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32s3/03-errata-description/shared/rmt-false-memory-empty-or-full-status.html
     section: RMT-897
     title: ESP32-S3 Series SoC Errata
+    archive_url: https://github.com/espressif/esp-chip-errata/blob/27c97ff8deaccf716474e2343502ffd5097d0c6f/docs/en/03-errata-description/shared/rmt-false-memory-empty-or-full-status.rst
   tags:
   - clock-source
   - wrap-mode
@@ -228,10 +248,15 @@ records:
   - RMT channel uses continuous (loop) TX mode
   - The idle level is expected to come from the end-marker
   workaround:
+    handled_by:
+    - component: esp-idf
+      since: v5.0
+      note: first release with RMT continuous TX mode on ESP32-S3
     status: available
     summary: Set RMT_IDLE_OUT_EN_CHn = 1 so the idle level comes only from the register setting. ESP-IDF
       does this since v5.0, its first release with continuous TX mode on ESP32-S3.
   detectability: static
+  impact: functional
   source:
     document_id: esp-chip-errata-esp32s3
     document_revision: v1.4
@@ -239,6 +264,7 @@ records:
     url: https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32s3/03-errata-description/shared/rmt-idle-level-cannot-be-controlled.html
     section: RMT-176
     title: ESP32-S3 Series SoC Errata
+    archive_url: https://github.com/espressif/esp-chip-errata/blob/27c97ff8deaccf716474e2343502ffd5097d0c6f/docs/en/03-errata-description/shared/rmt-idle-level-cannot-be-controlled.rst
   tags:
   - loop
   - idle-level
@@ -263,10 +289,14 @@ records:
   - Light sleep is used
   - RTC peripherals are powered down during light sleep
   workaround:
+    handled_by:
+    - component: esp-idf
+      since: v4.4
     status: available
     summary: Keep RTC peripherals powered during light sleep; the document says this does not raise power
       consumption. ESP-IDF v4.4 and later already avoid the problem.
   detectability: static
+  impact: data_corruption
   source:
     document_id: esp-chip-errata-esp32s3
     document_revision: v1.4
@@ -274,6 +304,7 @@ records:
     url: https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32s3/03-errata-description/shared/rtc-reg-read-error-from-light-sleep.html
     section: RTC-126
     title: ESP32-S3 Series SoC Errata
+    archive_url: https://github.com/espressif/esp-chip-errata/blob/27c97ff8deaccf716474e2343502ffd5097d0c6f/docs/en/03-errata-description/shared/rtc-reg-read-error-from-light-sleep.rst
   tags:
   - light-sleep
   - low-power
@@ -300,6 +331,7 @@ records:
     summary: Ignore the first two TOUCH_SCAN_DONE_INT interrupts, then disable that interrupt and stop
       relying on it.
   detectability: static
+  impact: functional
   source:
     document_id: esp-chip-errata-esp32s3
     document_revision: v1.4
@@ -307,6 +339,7 @@ records:
     url: https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32s3/03-errata-description/shared/tchsen-scan-done-int-raw-data-undefined.html
     section: TOUCH-100
     title: ESP32-S3 Series SoC Errata
+    archive_url: https://github.com/espressif/esp-chip-errata/blob/27c97ff8deaccf716474e2343502ffd5097d0c6f/docs/en/03-errata-description/shared/tchsen-scan-done-int-raw-data-undefined.rst
   tags:
   - touch-sensor
   - interrupts
@@ -322,6 +355,10 @@ records:
   - v0.1
   - v0.2
   fixed_in_revision: null
+  partially_affected_revisions:
+  - v0.2
+  partially_affected_note: Only chips with date code before 2219 (modules and boards with PW number before
+    PW-2022-06-XXXX) are affected; later v0.2 batches are not.
   peripheral: usb_otg
   title: USB-OTG firmware download is disabled on early ESP32-S3 production
   description_summary: On chips with date code before 2219, and modules or boards with PW number before
@@ -335,6 +372,7 @@ records:
     status: available
     summary: Download firmware through the USB-Serial-JTAG interface instead of USB-OTG.
   detectability: documentation_only
+  impact: functional
   source:
     document_id: esp-chip-errata-esp32s3
     document_revision: v1.4
@@ -342,6 +380,7 @@ records:
     url: https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32s3/03-errata-description/esp32s3/usb-otg-download-func-bug.html
     section: USBOTG-4289
     title: ESP32-S3 Series SoC Errata
+    archive_url: https://github.com/espressif/esp-chip-errata/blob/27c97ff8deaccf716474e2343502ffd5097d0c6f/docs/en/03-errata-description/esp32s3/usb-otg-download-func-bug.rst
   tags:
   - usb
   - download-mode
