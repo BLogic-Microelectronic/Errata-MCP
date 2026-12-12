@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BLogic-Microelectronic/Errata-MCP/schema/v0.1/errata.schema.json",
+  "title": "errata-guard errata file",
+  "description": "A YAML file of silicon errata records for one chip family, usually one file per vendor errata document. Text fields are summaries in our own words, never copies of vendor text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "records"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/schema_version" },
+    "kind": { "const": "errata" },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/record" }
+    }
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "vendor",
+        "family",
+        "part_numbers",
+        "affected_silicon_revisions",
+        "fixed_in_revision",
+        "peripheral",
+        "title",
+        "description_summary",
+        "trigger_conditions",
+        "workaround",
+        "detectability",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "description": "Stable errata-guard id: '<vendor>-<family>-<peripheral>-<slug>', lower case. Assigned by us and kept when the vendor renumbers sections.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+){3,}$",
+          "maxLength": 80
+        },
+        "vendor_ref": {
+          "description": "The vendor's own identifier for this erratum, if the document gives one. Leave out if it does not.",
+          "type": "string",
+          "maxLength": 40
+        },
+        "vendor": { "$ref": "common.schema.json#/$defs/vendor" },
+        "family": { "$ref": "common.schema.json#/$defs/family" },
+        "part_numbers": { "$ref": "common.schema.json#/$defs/part_numbers" },
+        "affected_silicon_revisions": {
+          "description": "Revisions the document lists as affected. Each must be defined in the revision map for these parts.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/revision_name" }
+        },
+        "fixed_in_revision": {
+          "description": "First revision the document says is fixed, or null when no fix exists or is planned.",
+          "oneOf": [
+            { "$ref": "common.schema.json#/$defs/revision_name" },
+            { "type": "null" }
+          ]
+        },
+        "peripheral": {
+          "description": "Peripheral or block, lower case. Preferred names: adc, dac, dma, gpio, i2c, spi, i2s, usart, can, usb_otg_fs, usb_otg_hs, ethernet, sdio, fsmc, timer, rtc, pwr, rcc, flash, core, debug, system.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "maxLength": 32
+        },
+        "title": {
+          "description": "One-line summary in our own words.",
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "description_summary": {
+          "description": "What goes wrong, in our own words, in two to four sentences.",
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 800
+        },
+        "trigger_conditions": {
+          "description": "Conditions that must all hold for the problem to appear, one per item.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 3, "maxLength": 300 }
+        },
+        "workaround": { "$ref": "#/$defs/workaround" },
+        "detectability": {
+          "description": "How a tool can tell that code is exposed. static: visible in source code or configuration (a register write, a peripheral mode). revision_check: only the silicon revision decides, so code must read the revision at run time or the board revision must be known. documentation_only: neither; the developer must read and judge.",
+          "enum": ["static", "revision_check", "documentation_only"]
+        },
+        "source": { "$ref": "common.schema.json#/$defs/source" },
+        "unverified_fields": {
+          "description": "Fields whose value could not be confirmed from the source document. Agents are told these values are uncertain.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "vendor_ref",
+              "part_numbers",
+              "affected_silicon_revisions",
+              "fixed_in_revision",
+              "peripheral",
+              "trigger_conditions",
+              "workaround",
+              "detectability",
+              "source.section",
+              "source.page"
+            ]
+          }
+        },
+        "tags": {
+          "description": "Optional free keywords to help search (e.g. 'dma', 'low-power').",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$", "maxLength": 32 }
+        }
+      }
+    },
+    "workaround": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "description": "available: the document gives a workaround that avoids the problem. partial: it reduces the problem or covers only some cases. none: the document gives no workaround.",
+          "enum": ["available", "partial", "none"]
+        },
+        "summary": {
+          "description": "The workaround in one or two sentences, in our own words.",
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "steps": {
+          "description": "Concrete steps for code, one per item, in order.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 3, "maxLength": 300 }
+        }
+      },
+      "if": { "properties": { "status": { "enum": ["available", "partial"] } } },
+      "then": { "required": ["summary"] }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BLogic-Microelectronic/Errata-MCP/schema/v0.1/common.schema.json",
+  "title": "errata-guard shared definitions",
+  "description": "Definitions shared by the errata and revision-map schemas.",
+  "$defs": {
+    "schema_version": {
+      "description": "Version of the errata-guard schema this file follows.",
+      "const": "0.1"
+    },
+    "vendor": {
+      "description": "Vendor slug. Lower case; must equal the vendor directory under data/ (e.g. 'st', 'espressif').",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 32
+    },
+    "family": {
+      "description": "Chip family slug. Lower case; must equal the family directory under data/<vendor>/ (e.g. 'stm32f4', 'esp32').",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 32
+    },
+    "part_numbers": {
+      "description": "Part numbers as the vendor writes them in the source document. A lower-case 'x' is a single-character wildcard, as in vendor documents (e.g. 'STM32F407xx'). All other characters match case-insensitively.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+        "maxLength": 40
+      }
+    },
+    "revision_name": {
+      "description": "A silicon revision name exactly as the revision map for the chip defines it (e.g. 'A', 'Z', 'v3.0').",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+      "maxLength": 16
+    },
+    "source": {
+      "description": "The vendor document a record was taken from. Every field must be copied from the document itself; never guess.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_id", "document_revision", "date", "url", "section"],
+      "properties": {
+        "document_id": {
+          "description": "Vendor document number (e.g. an ST 'ESxxxx' errata sheet number).",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "maxLength": 40
+        },
+        "document_revision": {
+          "description": "Revision of the document, as printed on it (e.g. '19', 'v2.4').",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "date": {
+          "description": "Publication date of that document revision, ISO 8601 (YYYY-MM-DD).",
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "url": {
+          "description": "HTTPS link to the document (vendor site preferred).",
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "maxLength": 300
+        },
+        "section": {
+          "description": "Section number in that document revision (e.g. '2.1.8'). For a revision map: the section or table that lists the revision codes.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "title": {
+          "description": "Optional document title.",
+          "type": "string",
+          "maxLength": 200
+        },
+        "page": {
+          "description": "Optional page number in that document revision.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

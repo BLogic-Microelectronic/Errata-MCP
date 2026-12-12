@@ -1,0 +1,232 @@
+"""Typed, read-only views of the errata data.
+
+These types are part of the public core interface (schema v0.1). The query layer
+and any other extension should depend on them rather than on raw YAML.
+Every object is immutable; ``to_dict()`` gives a JSON-ready dict.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from enum import Enum
+from typing import Any
+
+
+class Detectability(str, Enum):
+    """How a tool can tell that code is exposed to an erratum."""
+
+    STATIC = "static"
+    REVISION_CHECK = "revision_check"
+    DOCUMENTATION_ONLY = "documentation_only"
+
+
+class WorkaroundStatus(str, Enum):
+    AVAILABLE = "available"
+    PARTIAL = "partial"
+    NONE = "none"
+
+
+@dataclass(frozen=True, slots=True)
+class SourceRef:
+    """The vendor document a record or revision map was taken from."""
+
+    document_id: str
+    document_revision: str
+    date: str  # ISO 8601, YYYY-MM-DD
+    url: str
+    section: str
+    title: str | None = None
+    page: int | None = None
+
+    def citation(self) -> str:
+        """Short human-readable citation, e.g. 'DOC-1 rev 3 (2024-01-31), section 2.1.4'."""
+        text = (
+            f"{self.document_id} rev {self.document_revision} ({self.date}), "
+            f"section {self.section}"
+        )
+        if self.page is not None:
+            text += f", page {self.page}"
+        return text
+
+    def to_dict(self) -> dict[str, Any]:
+        return _drop_none(asdict(self))
+
+
+@dataclass(frozen=True, slots=True)
+class Workaround:
+    status: WorkaroundStatus
+    summary: str | None = None
+    steps: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return _drop_none(
+            {"status": self.status.value, "summary": self.summary, "steps": list(self.steps)}
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class ErrataRecord:
+    """One silicon erratum, as stored in data/<vendor>/<family>/*.yaml."""
+
+    id: str
+    vendor: str
+    family: str
+    part_numbers: tuple[str, ...]
+    affected_silicon_revisions: tuple[str, ...]
+    fixed_in_revision: str | None
+    peripheral: str
+    title: str
+    description_summary: str
+    trigger_conditions: tuple[str, ...]
+    workaround: Workaround
+    detectability: Detectability
+    source: SourceRef
+    vendor_ref: str | None = None
+    unverified_fields: tuple[str, ...] = ()
+    tags: tuple[str, ...] = ()
+
+    def is_verified(self) -> bool:
+        return not self.unverified_fields
+
+    def affects(self, revision_name: str) -> bool:
+        """True if this erratum lists ``revision_name`` (a canonical name) as affected."""
+        return revision_name in self.affected_silicon_revisions
+
+    def summary(self) -> dict[str, Any]:
+        """Compact view for list answers to agents: enough to decide, with the source."""
+        out: dict[str, Any] = {
+            "id": self.id,
+            "title": self.title,
+            "peripheral": self.peripheral,
+            "affected_silicon_revisions": list(self.affected_silicon_revisions),
+            "fixed_in_revision": self.fixed_in_revision,
+            "detectability": self.detectability.value,
+            "workaround_status": self.workaround.status.value,
+            "source": self.source.citation(),
+            "source_url": self.source.url,
+        }
+        if self.unverified_fields:
+            out["unverified_fields"] = list(self.unverified_fields)
+        return out
+
+    def to_dict(self) -> dict[str, Any]:
+        """Full record, field names as in the YAML schema."""
+        return _drop_none(
+            {
+                "id": self.id,
+                "vendor_ref": self.vendor_ref,
+                "vendor": self.vendor,
+                "family": self.family,
+                "part_numbers": list(self.part_numbers),
+                "affected_silicon_revisions": list(self.affected_silicon_revisions),
+                "fixed_in_revision": self.fixed_in_revision,
+                "peripheral": self.peripheral,
+                "title": self.title,
+                "description_summary": self.description_summary,
+                "trigger_conditions": list(self.trigger_conditions),
+                "workaround": self.workaround.to_dict(),
+                "detectability": self.detectability.value,
+                "source": self.source.to_dict(),
+                "unverified_fields": list(self.unverified_fields),
+                "tags": list(self.tags),
+            },
+            keep=("fixed_in_revision",),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class SiliconRevision:
+    name: str
+    id_value: str | None
+    aliases: tuple[str, ...] = ()
+    notes: str | None = None
+
+    def names(self) -> tuple[str, ...]:
+        return (self.name, *self.aliases)
+
+    def to_dict(self) -> dict[str, Any]:
+        return _drop_none(
+            {
+                "name": self.name,
+                "id_value": self.id_value,
+                "aliases": list(self.aliases),
+                "notes": self.notes,
+            },
+            keep=("id_value",),
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class IdSource:
+    """Where software reads the revision value (register/eFuse and field)."""
+
+    location: str
+    field: str
+    notes: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _drop_none(asdict(self))
+
+
+@dataclass(frozen=True, slots=True)
+class RevisionMap:
+    """Revision names and readable ID values for one group of parts."""
+
+    vendor: str
+    family: str
+    part_numbers: tuple[str, ...]
+    id_source: IdSource
+    revisions: tuple[SiliconRevision, ...]
+    source: SourceRef
+    device_id: str | None = None
+    unverified_fields: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return _drop_none(
+            {
+                "vendor": self.vendor,
+                "family": self.family,
+                "part_numbers": list(self.part_numbers),
+                "device_id": self.device_id,
+                "id_source": self.id_source.to_dict(),
+                "revisions": [r.to_dict() for r in self.revisions],
+                "source": self.source.to_dict(),
+                "unverified_fields": list(self.unverified_fields),
+            }
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class ChipInfo:
+    """A chip group as the server exposes it: one revision map plus its errata count."""
+
+    vendor: str
+    family: str
+    part_numbers: tuple[str, ...]
+    revision_map: RevisionMap = field(repr=False)
+    errata_count: int = 0
+
+    @property
+    def revisions(self) -> tuple[SiliconRevision, ...]:
+        return self.revision_map.revisions
+
+    @property
+    def key(self) -> str:
+        """Stable key for this chip group, e.g. 'st/stm32f4/STM32F405xx,STM32F407xx'."""
+        return f"{self.vendor}/{self.family}/{','.join(self.part_numbers)}"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "vendor": self.vendor,
+            "family": self.family,
+            "part_numbers": list(self.part_numbers),
+            "revisions": [r.name for r in self.revisions],
+            "errata_count": self.errata_count,
+            "revision_source": self.revision_map.source.citation(),
+            "revision_source_url": self.revision_map.source.url,
+        }
+
+
+def _drop_none(d: dict[str, Any], keep: tuple[str, ...] = ()) -> dict[str, Any]:
+    """Drop None values and empty lists, except keys in ``keep`` (meaningful nulls)."""
+    return {k: v for k, v in d.items() if k in keep or (v is not None and v != [])}

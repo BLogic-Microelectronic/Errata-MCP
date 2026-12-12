@@ -1,0 +1,172 @@
+"""How other modules add MCP tools to the errata-guard server.
+
+An extension is a function ``register(ctx: ExtensionContext) -> None``. It is
+found through the ``errata_guard.extensions`` entry-point group (the query layer
+is declared in pyproject.toml as ``query = "errata_guard.query:register"``) or
+passed to ``build_server(extensions=...)`` directly, e.g. in tests.
+
+Example (src/query/__init__.py)::
+
+    from errata_guard.core import ExtensionContext
+
+    def register(ctx: ExtensionContext) -> None:
+        @ctx.tool(description="Decode a DBGMCU_IDCODE value into chip and revision.")
+        def decode_idcode(part_number: str, rev_id: str) -> dict:
+            chip = ctx.dataset.find_chip(part_number)
+            rev = ctx.dataset.resolve_revision(chip, rev_id)
+            ...
+
+Rules enforced here:
+- tools go through ``ctx.tool`` / ``ctx.add_tool`` so names are checked;
+- a tool name used twice (by the core or by another extension) raises
+  ToolConflictError instead of silently replacing a tool;
+- tools are marked read-only by default (the server never changes anything);
+- an extension that fails to import or register is logged and skipped, so one
+  broken extension never takes the server down. Its tools are all removed.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
+from importlib.metadata import entry_points
+from typing import Any, TypeVar
+
+from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+
+from .errors import ToolConflictError
+from .loader import ErrataDataset
+
+log = logging.getLogger(__name__)
+
+EXTENSION_GROUP = "errata_guard.extensions"
+
+Extension = Callable[["ExtensionContext"], None]
+F = TypeVar("F", bound=Callable[..., Any])
+
+READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
+
+
+class ToolRegistry:
+    """Tracks which tool names are taken and by whom, on one server."""
+
+    def __init__(self, server: MCPServer):
+        self.server = server
+        self.owners: dict[str, str] = {}
+
+    def add(
+        self,
+        owner: str,
+        fn: Callable[..., Any],
+        *,
+        name: str | None = None,
+        title: str | None = None,
+        description: str | None = None,
+        annotations: ToolAnnotations | None = None,
+    ) -> str:
+        tool_name = name or fn.__name__
+        if tool_name in self.owners:
+            raise ToolConflictError(
+                f"tool {tool_name!r} from {owner!r} is already registered by "
+                f"{self.owners[tool_name]!r}"
+            )
+        self.server.add_tool(
+            fn,
+            name=tool_name,
+            title=title,
+            description=description,
+            annotations=annotations or READ_ONLY,
+        )
+        self.owners[tool_name] = owner
+        return tool_name
+
+    def remove_owner(self, owner: str) -> None:
+        for tool_name in [n for n, o in self.owners.items() if o == owner]:
+            self.server.remove_tool(tool_name)
+            del self.owners[tool_name]
+
+
+class ExtensionContext:
+    """What an extension gets: the data set and a way to add tools."""
+
+    def __init__(self, name: str, dataset: ErrataDataset, registry: ToolRegistry):
+        self.name = name
+        self._dataset = dataset
+        self._registry = registry
+
+    @property
+    def dataset(self) -> ErrataDataset:
+        """The loaded, validated data set (read-only)."""
+        return self._dataset
+
+    @property
+    def server(self) -> MCPServer:
+        """The underlying MCP server, for resources or prompts. Add tools via ``tool``."""
+        return self._registry.server
+
+    def tool(
+        self,
+        name: str | None = None,
+        *,
+        title: str | None = None,
+        description: str | None = None,
+        annotations: ToolAnnotations | None = None,
+    ) -> Callable[[F], F]:
+        """Decorator that registers a function as an MCP tool."""
+
+        def decorator(fn: F) -> F:
+            self.add_tool(fn, name=name, title=title, description=description, annotations=annotations)
+            return fn
+
+        return decorator
+
+    def add_tool(
+        self,
+        fn: Callable[..., Any],
+        *,
+        name: str | None = None,
+        title: str | None = None,
+        description: str | None = None,
+        annotations: ToolAnnotations | None = None,
+    ) -> str:
+        """Register ``fn`` as an MCP tool and return its name."""
+        return self._registry.add(
+            self.name, fn, name=name, title=title, description=description, annotations=annotations
+        )
+
+
+@dataclass
+class ExtensionResult:
+    name: str
+    ok: bool
+    tools: list[str] = field(default_factory=list)
+    error: str | None = None
+
+
+def discover_extensions() -> list[tuple[str, Callable[[], Extension]]]:
+    """Entry points in the ``errata_guard.extensions`` group, as (name, loader) pairs."""
+    return [(ep.name, ep.load) for ep in entry_points(group=EXTENSION_GROUP)]
+
+
+def load_extensions(
+    registry: ToolRegistry,
+    dataset: ErrataDataset,
+    extensions: Iterable[tuple[str, Callable[[], Extension]]],
+) -> list[ExtensionResult]:
+    """Import and run each extension; never raises for a broken extension."""
+    results = []
+    for name, load in extensions:
+        try:
+            register = load()
+            register(ExtensionContext(name, dataset, registry))
+        except Exception as exc:  # noqa: BLE001 - isolate every extension failure
+            registry.remove_owner(name)
+            log.warning("extension %r not loaded: %s: %s", name, type(exc).__name__, exc)
+            results.append(ExtensionResult(name, False, error=f"{type(exc).__name__}: {exc}"))
+            continue
+        tools = sorted(n for n, o in registry.owners.items() if o == name)
+        log.info("extension %r loaded with tools %s", name, tools)
+        results.append(ExtensionResult(name, True, tools=tools))
+    return results

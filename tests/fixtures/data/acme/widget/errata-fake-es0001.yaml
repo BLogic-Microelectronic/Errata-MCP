@@ -1,0 +1,78 @@
+# FAKE test data: invented vendor, parts and errata. Not a real chip.
+schema_version: "0.1"
+kind: errata
+records:
+  - id: acme-widget-adc-fake-dma-overrun
+    vendor: acme
+    family: widget
+    part_numbers: [ACME100xx, ACME101xx]
+    affected_silicon_revisions: [A, B]
+    fixed_in_revision: C
+    peripheral: adc
+    title: Fake ADC drops a sample when DMA restarts
+    description_summary: >-
+      Invented erratum for tests. The fake ADC loses one conversion result
+      when its DMA channel is restarted during a conversion.
+    trigger_conditions:
+      - ADC in continuous mode
+      - DMA channel restarted while a conversion runs
+    workaround:
+      status: available
+      summary: Stop the fake ADC before restarting its DMA channel.
+      steps:
+        - Clear the fake ADON bit.
+        - Restart the DMA channel.
+        - Set the fake ADON bit again.
+    detectability: static
+    source:
+      document_id: FAKE-ES0001
+      document_revision: "3"
+      date: 2025-01-31
+      url: https://example.com/fake/FAKE-ES0001.pdf
+      section: "2.1.1"
+  - id: acme-widget-i2c-fake-stuck-bus
+    vendor: acme
+    family: widget
+    part_numbers: [ACME100xx]
+    affected_silicon_revisions: [A, B, C]
+    fixed_in_revision: null
+    peripheral: i2c
+    title: Fake I2C bus can stay busy after a glitch
+    description_summary: >-
+      Invented erratum for tests. A glitch on the fake SCL line can leave the
+      fake I2C peripheral reporting a busy bus forever.
+    trigger_conditions:
+      - Noise on SCL while the bus is idle
+    workaround:
+      status: partial
+      summary: Reset the fake I2C peripheral when BUSY stays set.
+    detectability: documentation_only
+    source:
+      document_id: FAKE-ES0001
+      document_revision: "3"
+      date: 2025-01-31
+      url: https://example.com/fake/FAKE-ES0001.pdf
+      section: "2.2.1"
+    unverified_fields: [fixed_in_revision]
+  - id: acme-widget-core-fake-rev-a-only
+    vendor: acme
+    family: widget
+    part_numbers: [ACME101xx]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: B
+    peripheral: core
+    title: Fake core misreads one register on revision A
+    description_summary: >-
+      Invented erratum for tests. Only revision A of the fake part is
+      affected, so code must read the revision to know.
+    trigger_conditions:
+      - Revision A silicon
+    workaround:
+      status: none
+    detectability: revision_check
+    source:
+      document_id: FAKE-ES0001
+      document_revision: "3"
+      date: 2025-01-31
+      url: https://example.com/fake/FAKE-ES0001.pdf
+      section: "2.3.1"
