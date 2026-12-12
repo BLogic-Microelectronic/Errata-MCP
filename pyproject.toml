@@ -1,0 +1,41 @@
+[project]
+name = "errata-guard"
+version = "0.1.0.dev0"
+description = "Machine-readable MCU silicon errata, served to AI coding agents over MCP."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "data/LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "BLogic Microelectronic" }]
+keywords = ["errata", "mcu", "stm32", "esp32", "mcp", "embedded"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Embedded Systems",
+]
+dependencies = [
+    "mcp>=2.3,<3",
+    "pyyaml>=6.0",
+    "jsonschema>=4.21",
+]
+
+[project.scripts]
+errata-guard = "errata_guard.core.server:main"
+
+# Extensions that add MCP tools to the server. The core loads every entry in this
+# group at start-up; a missing or broken extension is logged and skipped.
+[project.entry-points."errata_guard.extensions"]
+query = "errata_guard.query:register"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+# Package layout (which directory becomes which import package) lives in
+# setup.py, because src/query is owned by another workstream and may not exist
+# yet on every branch.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

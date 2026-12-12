@@ -1,0 +1,25 @@
+# FAKE test data: invented vendor, parts and values. Not a real chip.
+schema_version: "0.1"
+kind: revision_map
+vendor: acme
+family: widget
+part_numbers: [ACME100xx, ACME101xx]
+device_id: "0x999"
+id_source:
+  location: FAKE_IDCODE
+  field: REV
+  notes: Fake register used only by tests.
+revisions:
+  - name: A
+    id_value: "0x1000"
+  - name: B
+    id_value: "0x2000"
+    aliases: ["2"]
+  - name: C
+    id_value: "0x3000"
+source:
+  document_id: FAKE-ES0001
+  document_revision: "3"
+  date: 2025-01-31
+  url: https://example.com/fake/FAKE-ES0001.pdf
+  section: "1.1"

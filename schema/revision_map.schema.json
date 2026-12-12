@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/BLogic-Microelectronic/Errata-MCP/schema/v0.1/revision_map.schema.json",
+  "title": "errata-guard revision map",
+  "description": "Maps silicon revision names to the value a program can read from the chip, for one group of parts that share a revision scheme. Every value must come from a vendor document.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "vendor", "family", "part_numbers", "id_source", "revisions", "source"],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/schema_version" },
+    "kind": { "const": "revision_map" },
+    "vendor": { "$ref": "common.schema.json#/$defs/vendor" },
+    "family": { "$ref": "common.schema.json#/$defs/family" },
+    "part_numbers": { "$ref": "common.schema.json#/$defs/part_numbers" },
+    "device_id": {
+      "description": "Device identifier that tells this part group apart, as read from the chip (e.g. DBGMCU_IDCODE.DEV_ID on STM32), written as in the source. Null when the vendor has no such value.",
+      "oneOf": [
+        { "type": "string", "pattern": "^(0x[0-9A-Fa-f]+|[0-9]+)$" },
+        { "type": "null" }
+      ]
+    },
+    "id_source": {
+      "description": "Where software reads the revision value.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["location", "field"],
+      "properties": {
+        "location": {
+          "description": "Register or eFuse block (e.g. 'DBGMCU_IDCODE').",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "field": {
+          "description": "Bit field within it (e.g. 'REV_ID').",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "notes": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "revisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/revision" }
+    },
+    "source": { "$ref": "common.schema.json#/$defs/source" },
+    "unverified_fields": {
+      "description": "Fields whose value could not be confirmed from the source document.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["part_numbers", "device_id", "id_source", "revisions", "source.section", "source.page"] }
+    }
+  },
+  "$defs": {
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "id_value"],
+      "properties": {
+        "name": { "$ref": "common.schema.json#/$defs/revision_name" },
+        "id_value": {
+          "description": "Value read from id_source for this revision, written as in the source (hex like '0x1000', decimal, or a version like 'v3.0'). Null when the document names the revision but gives no value; then list 'revisions' in unverified_fields.",
+          "oneOf": [
+            { "type": "string", "pattern": "^(0x[0-9A-Fa-f]+|[0-9]+|v?[0-9]+\\.[0-9]+)$" },
+            { "type": "null" }
+          ]
+        },
+        "aliases": {
+          "description": "Other names the vendor uses for the same revision (e.g. a package marking).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/revision_name" }
+        },
+        "notes": { "type": "string", "maxLength": 300 }
+      }
+    }
+  }
+}

@@ -1,0 +1,440 @@
+"""Load and query the errata data set.
+
+Public interface (schema v0.1). The query layer builds on ``ErrataDataset``:
+
+    dataset = load_dataset()                       # validates everything under data/
+    dataset.chips()                                # -> list[ChipInfo]
+    chip = dataset.find_chip("STM32F407VG")        # -> ChipInfo (or raises)
+    dataset.records_for_chip(chip, silicon_revision="A", peripheral="adc")
+    dataset.resolve_revision(chip, "0x1000")       # REV_ID value -> SiliconRevision | None
+    dataset.get_record("st-stm32f4-adc-...")       # -> ErrataRecord | None
+
+Data layout: ``data/<vendor>/<family>/*.yaml``. Each file has ``kind: errata``
+or ``kind: revision_map``. Records must be covered by a revision map of the same
+vendor and family, and may only name revisions defined there.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from collections.abc import Iterable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from .errors import (
+    AmbiguousChipError,
+    DataValidationError,
+    UnknownChipError,
+    UnknownRevisionError,
+    ValidationProblem,
+)
+from .models import (
+    ChipInfo,
+    Detectability,
+    ErrataRecord,
+    IdSource,
+    RevisionMap,
+    SiliconRevision,
+    SourceRef,
+    Workaround,
+    WorkaroundStatus,
+)
+from .schema import package_dir, validate_document
+
+DATA_DIR_ENV = "ERRATA_GUARD_DATA_DIR"
+
+
+# --------------------------------------------------------------------------- #
+# Part-number matching
+# --------------------------------------------------------------------------- #
+
+
+def part_matches(query: str, pattern: str) -> bool:
+    """True if a user-supplied part number refers to a part covered by ``pattern``.
+
+    ``pattern`` is a part number as stored in the data: a lower-case ``x`` is a
+    single-character wildcard and everything else matches case-insensitively.
+    The query may be more specific than the pattern ("STM32F407VGT6" matches
+    "STM32F407xx") or a leading part of it ("STM32F407" matches "STM32F407xx").
+    """
+    q = query.strip().upper()
+    if not q:
+        return False
+    n = min(len(q), len(pattern))
+    if len(q) < len(pattern) and n < _fixed_prefix_len(pattern):
+        # The query stops inside the fixed part of the pattern: too vague.
+        return False
+    return all(pattern[i] == "x" or pattern[i].upper() == q[i] for i in range(n))
+
+
+def patterns_overlap(a: str, b: str) -> bool:
+    """True if two stored part-number patterns can describe the same part."""
+    n = min(len(a), len(b))
+    return all(
+        a[i] == "x" or b[i] == "x" or a[i].upper() == b[i].upper() for i in range(n)
+    )
+
+
+def _fixed_prefix_len(pattern: str) -> int:
+    i = pattern.find("x")
+    return len(pattern) if i < 0 else i
+
+
+# --------------------------------------------------------------------------- #
+# Revision values
+# --------------------------------------------------------------------------- #
+
+_VERSION_RE = re.compile(r"^v?([0-9]+)\.([0-9]+)$")
+
+
+def normalize_id_value(value: str | int) -> str:
+    """Canonical form of a revision ID value, so '0x1000', '4096' and 4096 compare equal.
+
+    Integers (hex or decimal) become lower-case hex ('0x1000'); versions become
+    'v<major>.<minor>' ('3.0' -> 'v3.0').
+    """
+    if isinstance(value, int):
+        return hex(value)
+    text = value.strip().lower()
+    m = _VERSION_RE.match(text)
+    if m:
+        return f"v{int(m.group(1))}.{int(m.group(2))}"
+    try:
+        return hex(int(text, 0))
+    except ValueError:
+        return text
+
+
+# --------------------------------------------------------------------------- #
+# Data set
+# --------------------------------------------------------------------------- #
+
+
+class ErrataDataset:
+    """All errata records and revision maps, validated and indexed. Read-only."""
+
+    def __init__(self, records: Iterable[ErrataRecord], revision_maps: Iterable[RevisionMap]):
+        self.records: tuple[ErrataRecord, ...] = tuple(sorted(records, key=lambda r: r.id))
+        self.revision_maps: tuple[RevisionMap, ...] = tuple(revision_maps)
+        self._by_id = {r.id: r for r in self.records}
+        self._chips = tuple(
+            ChipInfo(
+                vendor=m.vendor,
+                family=m.family,
+                part_numbers=m.part_numbers,
+                revision_map=m,
+                errata_count=sum(1 for r in self.records if _covers(m, r)),
+            )
+            for m in self.revision_maps
+        )
+
+    # -- chips -------------------------------------------------------------- #
+
+    def chips(self, vendor: str | None = None) -> list[ChipInfo]:
+        """All chip groups, optionally for one vendor, sorted by vendor/family/part."""
+        chips = [c for c in self._chips if vendor is None or c.vendor == vendor.lower()]
+        return sorted(chips, key=lambda c: c.key)
+
+    def find_chips(self, part_number: str) -> list[ChipInfo]:
+        """Chip groups whose part numbers match ``part_number`` (may be empty or several)."""
+        return [
+            c for c in self.chips() if any(part_matches(part_number, p) for p in c.part_numbers)
+        ]
+
+    def find_chip(self, part_number: str) -> ChipInfo:
+        """The one chip group for ``part_number``.
+
+        Raises UnknownChipError if none matches, AmbiguousChipError if several do.
+        """
+        found = self.find_chips(part_number)
+        if not found:
+            raise UnknownChipError(part_number, self.known_part_numbers())
+        if len(found) > 1:
+            raise AmbiguousChipError(part_number, [c.key for c in found])
+        return found[0]
+
+    def known_part_numbers(self) -> list[str]:
+        return sorted({p for c in self._chips for p in c.part_numbers})
+
+    # -- revisions ---------------------------------------------------------- #
+
+    def get_revision(self, chip: ChipInfo, name: str) -> SiliconRevision:
+        """Look up a revision by name or alias (case-insensitive).
+
+        Raises UnknownRevisionError if the chip has no such revision.
+        """
+        wanted = name.strip().upper()
+        for rev in chip.revisions:
+            if any(n.upper() == wanted for n in rev.names()):
+                return rev
+        raise UnknownRevisionError(
+            ",".join(chip.part_numbers), name, [r.name for r in chip.revisions]
+        )
+
+    def resolve_revision(self, chip: ChipInfo, id_value: str | int) -> SiliconRevision | None:
+        """Map a value read from the chip (e.g. DBGMCU_IDCODE.REV_ID) to its revision."""
+        wanted = normalize_id_value(id_value)
+        for rev in chip.revisions:
+            if rev.id_value is not None and normalize_id_value(rev.id_value) == wanted:
+                return rev
+        return None
+
+    # -- records ------------------------------------------------------------ #
+
+    def get_record(self, errata_id: str) -> ErrataRecord | None:
+        return self._by_id.get(errata_id.strip().lower())
+
+    def records_for_chip(
+        self,
+        chip: ChipInfo,
+        *,
+        silicon_revision: str | None = None,
+        peripheral: str | None = None,
+    ) -> list[ErrataRecord]:
+        """Errata for a chip group, optionally narrowed to one revision and/or peripheral.
+
+        ``silicon_revision`` is a revision name or alias; unknown names raise
+        UnknownRevisionError rather than silently returning nothing.
+        """
+        records = [r for r in self.records if _covers(chip.revision_map, r)]
+        if silicon_revision is not None:
+            rev = self.get_revision(chip, silicon_revision)
+            records = [r for r in records if r.affects(rev.name)]
+        if peripheral is not None:
+            p = peripheral.strip().lower()
+            records = [r for r in records if r.peripheral == p]
+        return records
+
+    def peripherals(self, chip: ChipInfo) -> list[str]:
+        return sorted({r.peripheral for r in self.records_for_chip(chip)})
+
+
+def _covers(m: RevisionMap, r: ErrataRecord) -> bool:
+    return (
+        m.vendor == r.vendor
+        and m.family == r.family
+        and any(patterns_overlap(a, b) for a in m.part_numbers for b in r.part_numbers)
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Loading
+# --------------------------------------------------------------------------- #
+
+
+def default_data_dir() -> Path:
+    """Data directory: $ERRATA_GUARD_DATA_DIR, else the packaged/checked-out data/."""
+    env = os.environ.get(DATA_DIR_ENV)
+    if env:
+        return Path(env)
+    return package_dir("errata_guard._data")
+
+
+def load_dataset(data_dir: str | Path | None = None) -> ErrataDataset:
+    """Load, validate and index every YAML file under ``data_dir``.
+
+    Raises DataValidationError listing every problem found (schema errors and
+    cross-file rules) so a contributor sees them all at once.
+    """
+    root = Path(data_dir) if data_dir is not None else default_data_dir()
+    problems: list[ValidationProblem] = []
+    located: list[_Located] = []
+    maps: list[RevisionMap] = []
+
+    for file in sorted(root.glob("*/*/*.yaml")):
+        try:
+            doc = yaml.load(file.read_text(encoding="utf-8"), Loader=_DataLoader)
+        except yaml.YAMLError as exc:
+            problems.append(ValidationProblem(file, "", f"YAML parse error: {exc}"))
+            continue
+        file_problems = validate_document(doc, file)
+        if file_problems:
+            problems.extend(file_problems)
+            continue
+        vendor_dir, family_dir = file.parent.parent.name, file.parent.name
+        if doc["kind"] == "revision_map":
+            m = _revision_map_from_doc(doc)
+            problems.extend(_check_location(file, "", m.vendor, m.family, vendor_dir, family_dir))
+            problems.extend(_check_revision_map(file, m))
+            maps.append(m)
+        else:
+            for i, raw in enumerate(doc["records"]):
+                r = _record_from_doc(raw)
+                problems.extend(
+                    _check_location(file, f"/records/{i}", r.vendor, r.family, vendor_dir, family_dir)
+                )
+                located.append(_Located(r, file, f"/records/{i}"))
+
+    for path in sorted(p for p in root.rglob("*.yml")):
+        problems.append(ValidationProblem(path, "", "use the .yaml extension"))
+
+    problems.extend(_check_cross_file(located, maps))
+    if problems:
+        raise DataValidationError(problems)
+    return ErrataDataset((x.record for x in located), maps)
+
+
+class _DataLoader(yaml.SafeLoader):
+    """Safe YAML loader that keeps dates as strings (the schema wants 'YYYY-MM-DD')."""
+
+
+_DataLoader.yaml_implicit_resolvers = {
+    ch: [(tag, rx) for tag, rx in resolvers if tag != "tag:yaml.org,2002:timestamp"]
+    for ch, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+
+
+@dataclass(frozen=True, slots=True)
+class _Located:
+    """A record and where it was read from, for error messages."""
+
+    record: ErrataRecord
+    file: Path
+    loc: str
+
+
+def _check_location(
+    file: Path, loc: str, vendor: str, family: str, vendor_dir: str, family_dir: str
+) -> list[ValidationProblem]:
+    out = []
+    if vendor != vendor_dir:
+        out.append(ValidationProblem(file, f"{loc}/vendor", f"is {vendor!r} but file is under {vendor_dir!r}"))
+    if family != family_dir:
+        out.append(ValidationProblem(file, f"{loc}/family", f"is {family!r} but file is under {family_dir!r}"))
+    return out
+
+
+def _check_revision_map(file: Path, m: RevisionMap) -> list[ValidationProblem]:
+    out = []
+    seen: dict[str, str] = {}
+    values: dict[str, str] = {}
+    for i, rev in enumerate(m.revisions):
+        for n in rev.names():
+            key = n.upper()
+            if key in seen:
+                out.append(ValidationProblem(file, f"/revisions/{i}", f"name {n!r} already used by revision {seen[key]!r}"))
+            seen[key] = rev.name
+        if rev.id_value is not None:
+            v = normalize_id_value(rev.id_value)
+            if v in values:
+                out.append(ValidationProblem(file, f"/revisions/{i}/id_value", f"same value as revision {values[v]!r}"))
+            values[v] = rev.name
+    if any(rev.id_value is None for rev in m.revisions) and "revisions" not in m.unverified_fields:
+        out.append(ValidationProblem(file, "/unverified_fields", "a revision has id_value null; list 'revisions' as unverified"))
+    return out
+
+
+def _check_cross_file(located: list[_Located], maps: list[RevisionMap]) -> list[ValidationProblem]:
+    out: list[ValidationProblem] = []
+
+    # Revision maps of one family must not claim the same parts.
+    for i, a in enumerate(maps):
+        for b in maps[i + 1 :]:
+            if (a.vendor, a.family) == (b.vendor, b.family) and any(
+                patterns_overlap(x, y) for x in a.part_numbers for y in b.part_numbers
+            ):
+                out.append(
+                    ValidationProblem(
+                        Path(f"data/{a.vendor}/{a.family}"),
+                        "",
+                        f"revision maps for {list(a.part_numbers)} and {list(b.part_numbers)} overlap",
+                    )
+                )
+
+    seen_ids: dict[str, Path] = {}
+    for x in located:
+        r, file, loc = x.record, x.file, x.loc
+        if r.id in seen_ids:
+            out.append(ValidationProblem(file, f"{loc}/id", f"duplicate id, also in {seen_ids[r.id]}"))
+        seen_ids[r.id] = file
+
+        prefix = f"{r.vendor}-{r.family}-"
+        if not r.id.startswith(prefix):
+            out.append(ValidationProblem(file, f"{loc}/id", f"must start with {prefix!r}"))
+
+        covering = [m for m in maps if _covers(m, r)]
+        if not covering:
+            out.append(ValidationProblem(file, f"{loc}/part_numbers", "no revision map covers these parts"))
+            continue
+        for m in covering:
+            names = {n.upper(): rev.name for rev in m.revisions for n in rev.names()}
+            canonical = {rev.name for rev in m.revisions}
+            for rev_name in r.affected_silicon_revisions:
+                if rev_name not in canonical:
+                    hint = f" (use {names[rev_name.upper()]!r})" if rev_name.upper() in names else ""
+                    out.append(ValidationProblem(file, f"{loc}/affected_silicon_revisions", f"revision {rev_name!r} not defined for {list(m.part_numbers)}{hint}"))
+            if r.fixed_in_revision is not None:
+                if r.fixed_in_revision not in canonical:
+                    out.append(ValidationProblem(file, f"{loc}/fixed_in_revision", f"revision {r.fixed_in_revision!r} not defined for {list(m.part_numbers)}"))
+                if r.fixed_in_revision in r.affected_silicon_revisions:
+                    out.append(ValidationProblem(file, f"{loc}/fixed_in_revision", "is also listed as affected"))
+
+        if "source.page" in r.unverified_fields and r.source.page is None:
+            out.append(ValidationProblem(file, f"{loc}/unverified_fields", "lists source.page but there is no page"))
+        if "vendor_ref" in r.unverified_fields and r.vendor_ref is None:
+            out.append(ValidationProblem(file, f"{loc}/unverified_fields", "lists vendor_ref but there is no vendor_ref"))
+    return out
+
+
+def _source_from_doc(d: dict[str, Any]) -> SourceRef:
+    return SourceRef(
+        document_id=d["document_id"],
+        document_revision=str(d["document_revision"]),
+        date=str(d["date"]),
+        url=d["url"],
+        section=str(d["section"]),
+        title=d.get("title"),
+        page=d.get("page"),
+    )
+
+
+def _record_from_doc(d: dict[str, Any]) -> ErrataRecord:
+    w = d["workaround"]
+    return ErrataRecord(
+        id=d["id"],
+        vendor=d["vendor"],
+        family=d["family"],
+        part_numbers=tuple(d["part_numbers"]),
+        affected_silicon_revisions=tuple(d["affected_silicon_revisions"]),
+        fixed_in_revision=d["fixed_in_revision"],
+        peripheral=d["peripheral"],
+        title=d["title"],
+        description_summary=d["description_summary"],
+        trigger_conditions=tuple(d["trigger_conditions"]),
+        workaround=Workaround(
+            status=WorkaroundStatus(w["status"]),
+            summary=w.get("summary"),
+            steps=tuple(w.get("steps", ())),
+        ),
+        detectability=Detectability(d["detectability"]),
+        source=_source_from_doc(d["source"]),
+        vendor_ref=d.get("vendor_ref"),
+        unverified_fields=tuple(d.get("unverified_fields", ())),
+        tags=tuple(d.get("tags", ())),
+    )
+
+
+def _revision_map_from_doc(d: dict[str, Any]) -> RevisionMap:
+    ids = d["id_source"]
+    return RevisionMap(
+        vendor=d["vendor"],
+        family=d["family"],
+        part_numbers=tuple(d["part_numbers"]),
+        id_source=IdSource(location=ids["location"], field=ids["field"], notes=ids.get("notes")),
+        revisions=tuple(
+            SiliconRevision(
+                name=r["name"],
+                id_value=r["id_value"],
+                aliases=tuple(r.get("aliases", ())),
+                notes=r.get("notes"),
+            )
+            for r in d["revisions"]
+        ),
+        source=_source_from_doc(d["source"]),
+        device_id=d.get("device_id"),
+        unverified_fields=tuple(d.get("unverified_fields", ())),
+    )
