@@ -42,9 +42,9 @@ def chip(qdata, query):
         ("FK32-S3-MOD-1", "fk32s3"),  # module name: most specific series wins
         ("FK32-S3R8", "fk32s3"),  # variant code after the series
         ("FK32-D0WD", "fk32"),  # variant of the short series
-        ("FK407VGT6", "fk407"),  # wildcard pattern, more specific query
-        ("FK407", "fk407"),  # leading part of a wildcard pattern
-        (" FK405RG ", "fk407"),  # second pattern of the same group, padded
+        ("FK407VGT6", "fk4"),  # wildcard pattern, more specific query
+        ("FK407", "fk4"),  # leading part of a wildcard pattern
+        (" FK405RG ", "fk4"),  # second pattern of the same group, padded
     ],
 )
 def test_resolves_chip(qdata, query, family):

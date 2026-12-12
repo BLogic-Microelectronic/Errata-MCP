@@ -9,7 +9,7 @@ is an error that lists the valid choices.
 On top of ``ErrataDataset.find_chips`` (most specific match first, revision-map
 ``excluded_part_prefixes`` applied) this resolver:
 
-1. accepts an exact series or family name ("ESP32-S3", "esp32s3");
+1. accepts an exact series name ("ESP32-S3", "esp32s3");
 2. drops a candidate when the query starts with a longer, different series name
    (another group in the data, or a known vendor series not in the data), and
    says so: "ESP32-C2" is reported as a series without data, not answered with
@@ -116,13 +116,14 @@ def resolve_chip(
         raise UnknownChipError(query, dataset.known_part_numbers())
     chips = dataset.chips()
 
-    # 1. Exact series or family name, ignoring case and separators.
+    # 1. Exact series name (a part pattern without wildcards), ignoring case
+    #    and separators: "esp32s3" is "ESP32-S3". The family slug alone is not
+    #    enough: "stm32f4" names a family wider than the parts a map covers.
     cq = _compact(q)
     exact = [
         c
         for c in chips
-        if _compact(c.family) == cq
-        or any(_compact(p) == cq and "x" not in p for p in c.part_numbers)
+        if any(_compact(p) == cq and "x" not in p for p in c.part_numbers)
     ]
     if len(exact) == 1:
         return exact[0]

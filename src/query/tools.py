@@ -32,6 +32,11 @@ UNVERIFIED_NOTE = (
     "Fields listed in unverified_fields could not be confirmed from the source document; "
     "check the cited section before relying on them."
 )
+REVISION_MAP_UNVERIFIED_NOTE = (
+    "Part of this chip's revision table could not be confirmed from the source document "
+    "(revision map unverified_fields: revisions); check the cited table before relying on a "
+    "revision-to-value pairing."
+)
 PARTIAL_NOTE = (
     "Some errata affect revision {rev} only in some production batches "
     "(partially_affected_note says which); apply the workaround unless you know the batch is unaffected."
@@ -141,6 +146,10 @@ def make_query_tools(
             notes.append(NO_REVISION_NOTE.format(where=_revision_location(info)))
         if any(r.unverified_fields for r, _ in matched):
             notes.append(UNVERIFIED_NOTE)
+        if "revisions" in info.revision_map.unverified_fields:
+            notes.append(REVISION_MAP_UNVERIFIED_NOTE)
+        if rev is not None and rev.id_value is None and rev.notes:
+            notes.append(f"Revision {rev.name}: {rev.notes}")
         if rev is not None and any(
             rev.name in r.partially_affected_revisions for r, _ in matched
         ):

@@ -12,13 +12,15 @@ core interface (`INTERFACE.md`). The core loads it through the
 
 ## Resolving the chip
 
-`resolve.resolve_chip` accepts series names, family slugs or ESP-IDF targets,
+`resolve.resolve_chip` accepts series names or ESP-IDF targets,
 part numbers and module names: `ESP32-S3`, `esp32s3`, `ESP32-S3-WROOM-1`,
 `STM32F407VGT6`. It builds on core `find_chips`, which already ranks the most
 specific match first and applies revision-map `excluded_part_prefixes`.
 Matching is done in three steps:
 
-1. An exact series or family name wins (case and separators are ignored).
+1. An exact series name wins (case and separators are ignored): `esp32s3`
+   is `ESP32-S3`. A family slug alone does not count, because it can be wider
+   than the parts a map covers (`stm32f4` vs STM32F405/407).
 2. A candidate is dropped when the query starts with a longer, different
    series. The longer series can be another chip group in the data, an
    `excluded_part_prefixes` entry, or one of the Espressif series listed in
@@ -72,7 +74,9 @@ release, such as ESP-IDF. When a queried revision is affected only in some
 batches (`partially_affected_revisions`), the entry has
 `partially_affected_at_this_revision: true` and the vendor's note. A note in
 `notes` tells the agent to apply the workaround unless it knows its batch is
-unaffected.
+unaffected. When the revision map lists `revisions` in `unverified_fields`
+(e.g. STM32F405/407 revisions 4-6, whose REV_ID is not confirmed), a note says
+so, and a revision without a value shows its own note.
 
 ## Tests
 

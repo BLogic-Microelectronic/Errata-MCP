@@ -1,8 +1,9 @@
-# FAKE test data. Not a real chip.
-schema_version: "0.1"
+# FAKE test data. Not a real chip. The family slug "fk4" is wider than the
+# parts listed, like a real vendor family (STM32F4 vs STM32F405/407).
+schema_version: "0.2"
 kind: revision_map
 vendor: fakest
-family: fk407
+family: fk4
 part_numbers: [FK405xx, FK407xx]
 device_id: "0x999"
 id_source: {location: FAKE_IDCODE, field: REV_ID}
@@ -10,9 +11,11 @@ revisions:
   - {name: A, id_value: "0x1000"}
   - {name: Z, id_value: "0x1001", aliases: ["1"]}
   - {name: Y, id_value: "0x1003"}
+  - {name: "4", id_value: null, notes: Fake. Listed next to 0x1007; pairing not confirmed.}
 source:
   document_id: FAKE-ES-9
   document_revision: "4"
   date: 2025-04-05
   url: https://example.com/fake/FAKE-ES-9.pdf
   section: "1.2"
+unverified_fields: [revisions]

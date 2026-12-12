@@ -162,7 +162,7 @@ def test_register_style_chip(server):
         silicon_revision="0x1001",
     )
     assert out["silicon_revision"] == "Z" and ids(out) == [
-        "fakest-fk407-can-fake-mailbox"
+        "fakest-fk4-can-fake-mailbox"
     ]
     _, fixed = call(
         server,
@@ -230,7 +230,7 @@ def test_search_exact_reference(server, query):
 
 def test_search_with_chip_and_limit(server):
     _, out = call(server, "search_errata", query="fake", chip="FK407", limit=5)
-    assert ids(out, "results") == ["fakest-fk407-can-fake-mailbox"]
+    assert ids(out, "results") == ["fakest-fk4-can-fake-mailbox"]
     _, out = call(server, "search_errata", query="fake", limit=2)
     assert out["count"] == 2
 
@@ -303,3 +303,27 @@ def test_excluded_prefix_is_reported_as_other_series(server):
     # answering with FK32 errata or a bare "unknown chip".
     with pytest.raises(ToolError, match="FK32-S2 series"):
         call(server, "check_before_coding", chip="FK32-S2-MOD", peripheral="usart")
+
+
+def test_family_slug_wider_than_parts_is_not_a_chip(server):
+    # "FK4" is the family slug, but the map covers only FK405/FK407: an FK4xx
+    # part outside it must not get FK405/407 errata.
+    with pytest.raises(ToolError, match="unknown chip"):
+        call(server, "check_before_coding", chip="FK4", peripheral="can")
+    with pytest.raises(ToolError, match="unknown chip"):
+        call(server, "check_before_coding", chip="FK417IG", peripheral="can")
+
+
+def test_unverified_revision_table_is_reported(server):
+    _, out = call(
+        server,
+        "check_before_coding",
+        chip="FK407VG",
+        peripheral="can",
+        silicon_revision="4",
+    )
+    assert out["silicon_revision"] == "4"
+    assert any("revision map unverified_fields" in n for n in out["notes"])
+    assert any(
+        n.startswith("Revision 4: Fake. Listed next to 0x1007") for n in out["notes"]
+    )
