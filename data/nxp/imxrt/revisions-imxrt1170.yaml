@@ -1,0 +1,26 @@
+# Silicon revisions of the i.MX RT1170, from NXP IMXRT1170ACE Rev. 1.6
+# (2024-10-24), the errata sheet for silicon A. The sheet names only that
+# revision and says nothing about how software or the package marking shows
+# it, so id_value is null and both id_source and revisions are unverified.
+# Part numbers: MIMXRT117x is our own pattern; the sheet names no part numbers.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: imxrt
+part_numbers: [MIMXRT117x]
+id_source:
+  location: Part number
+  field: Silicon revision letter
+  notes: >-
+    Not stated in the errata sheet; listed as unverified.
+revisions:
+  - name: "A"
+    id_value: null
+source:
+  document_id: IMXRT1170ACE
+  document_revision: "1.6"
+  date: "2024-10-24"
+  url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+  section: "1"
+unverified_fields: [revisions, id_source, part_numbers]

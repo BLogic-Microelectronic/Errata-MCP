@@ -57,6 +57,7 @@ SOURCE_HOSTS: dict[str, dict[str, tuple[tuple[str, str], ...]]] = {
     "st": {"url": (("www.st.com", "/"),)},
     "ti": {"url": (("www.ti.com", "/"),)},
     "nordic": {"url": (("docs.nordicsemi.com", "/"),)},
+    "nxp": {"url": (("www.nxp.com", "/docs/"),)},
     "espressif": {
         "url": (("docs.espressif.com", "/projects/esp-chip-errata/"),),
         "archive_url": (("github.com", "/espressif/esp-chip-errata/"),),

@@ -1,0 +1,552 @@
+# NXP i.MX RT1170 errata, reference only (schema v0.3).
+# Source: NXP IMXRT1170ACE, i.MX RT1170 chip errata for silicon A, Rev. 1.6,
+# 2024-10-24 (printed under the title and in the footer). All 31 errata of its
+# Table 3 (silicon errata) are covered; the five Arm core errata of Table 2
+# are among them.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, the revision, our own peripheral
+# class and the erratum id as the locator (the sheet lists errata by id). No
+# title, description or workaround is stored; read the entry in section 2.
+# The maintainer chose this on 2026-12-13 (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - The sheet names no fix for any erratum. NXP announced a later design
+#   revision in a separate change notice; it is not covered here, so
+#   fixed_in_revision is null throughout.
+# - Part numbers: the sheet names the i.MX RT1170A and no part numbers;
+#   MIMXRT117x is our own pattern for the family, listed as unverified.
+# - Peripheral names are our own classes from the module column of Table 3
+#   (for example FlexSPI is qspi, QDC is timer). SNVS is filed under rtc and
+#   marked unverified.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: "0.3"
+kind: errata
+records:
+  - id: nxp-imxrt-adc-rt1170-err051091
+    vendor_ref: ERR051091
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: adc
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR051091"
+    unverified_fields: [part_numbers]
+    tags: [adc]
+  - id: nxp-imxrt-adc-rt1170-err052412
+    vendor_ref: ERR052412
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: adc
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR052412"
+    unverified_fields: [part_numbers]
+    tags: [adc_etc]
+  - id: nxp-imxrt-crypto-rt1170-err050579
+    vendor_ref: ERR050579
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: crypto
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR050579"
+    unverified_fields: [part_numbers]
+    tags: [caam]
+  - id: nxp-imxrt-core-rt1170-err006939
+    vendor_ref: ERR006939
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: core
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR006939"
+    unverified_fields: [part_numbers]
+    tags: [cm4-core]
+  - id: nxp-imxrt-core-rt1170-err006940
+    vendor_ref: ERR006940
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: core
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR006940"
+    unverified_fields: [part_numbers]
+    tags: [cm4-core]
+  - id: nxp-imxrt-core-rt1170-err006941
+    vendor_ref: ERR006941
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: core
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR006941"
+    unverified_fields: [part_numbers]
+    tags: [cm4-core]
+  - id: nxp-imxrt-core-rt1170-err009005
+    vendor_ref: ERR009005
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: core
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR009005"
+    unverified_fields: [part_numbers]
+    tags: [cm4-core]
+  - id: nxp-imxrt-core-rt1170-err011573
+    vendor_ref: ERR011573
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: core
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR011573"
+    unverified_fields: [part_numbers]
+    tags: [cm7-core]
+  - id: nxp-imxrt-debug-rt1170-err050708
+    vendor_ref: ERR050708
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: debug
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR050708"
+    unverified_fields: [part_numbers]
+    tags: [debug]
+  - id: nxp-imxrt-ethernet-rt1170-err050539
+    vendor_ref: ERR050539
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: ethernet
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR050539"
+    unverified_fields: [part_numbers]
+    tags: [enet]
+  - id: nxp-imxrt-ethernet-rt1170-err052152
+    vendor_ref: ERR052152
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: ethernet
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR052152"
+    unverified_fields: [part_numbers]
+    tags: [enet]
+  - id: nxp-imxrt-flexio-rt1170-err050458
+    vendor_ref: ERR050458
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: flexio
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR050458"
+    unverified_fields: [part_numbers]
+    tags: [flexio]
+  - id: nxp-imxrt-gpio-rt1170-err052351
+    vendor_ref: ERR052351
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: gpio
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR052351"
+    unverified_fields: [part_numbers]
+    tags: [fsgpio]
+  - id: nxp-imxrt-qspi-rt1170-err011377
+    vendor_ref: ERR011377
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: qspi
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR011377"
+    unverified_fields: [part_numbers]
+    tags: [flexspi]
+  - id: nxp-imxrt-power-rt1170-err051307
+    vendor_ref: ERR051307
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: power
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR051307"
+    unverified_fields: [part_numbers]
+    tags: [gpc]
+  - id: nxp-imxrt-gpio-rt1170-err050643
+    vendor_ref: ERR050643
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: gpio
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR050643"
+    unverified_fields: [part_numbers]
+    tags: [gpio]
+  - id: nxp-imxrt-timer-rt1170-err003777
+    vendor_ref: ERR003777
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: timer
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR003777"
+    unverified_fields: [part_numbers]
+    tags: [gpt]
+  - id: nxp-imxrt-lcd-rt1170-err051315
+    vendor_ref: ERR051315
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: lcd
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR051315"
+    unverified_fields: [part_numbers]
+    tags: [lcdifv2]
+  - id: nxp-imxrt-spi-rt1170-err050606
+    vendor_ref: ERR050606
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: spi
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR050606"
+    unverified_fields: [part_numbers]
+    tags: [lpspi]
+  - id: nxp-imxrt-spi-rt1170-err050607
+    vendor_ref: ERR050607
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: spi
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR050607"
+    unverified_fields: [part_numbers]
+    tags: [lpspi]
+  - id: nxp-imxrt-spi-rt1170-err051472
+    vendor_ref: ERR051472
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: spi
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR051472"
+    unverified_fields: [part_numbers]
+    tags: [lpspi]
+  - id: nxp-imxrt-ram-rt1170-err050634
+    vendor_ref: ERR050634
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: ram
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR050634"
+    unverified_fields: [part_numbers]
+    tags: [ocram]
+  - id: nxp-imxrt-timer-rt1170-err050659
+    vendor_ref: ERR050659
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: timer
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR050659"
+    unverified_fields: [part_numbers]
+    tags: [qdc]
+  - id: nxp-imxrt-timer-rt1170-err052365
+    vendor_ref: ERR052365
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: timer
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR052365"
+    unverified_fields: [part_numbers]
+    tags: [qdc]
+  - id: nxp-imxrt-rom-rt1170-err050790
+    vendor_ref: ERR050790
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: rom
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR050790"
+    unverified_fields: [part_numbers]
+    tags: [rom]
+  - id: nxp-imxrt-rom-rt1170-err051322
+    vendor_ref: ERR051322
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: rom
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR051322"
+    unverified_fields: [part_numbers]
+    tags: [rom]
+  - id: nxp-imxrt-sai-rt1170-err050144
+    vendor_ref: ERR050144
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: sai
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR050144"
+    unverified_fields: [part_numbers]
+    tags: [sai]
+  - id: nxp-imxrt-rtc-rt1170-err051122
+    vendor_ref: ERR051122
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: rtc
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR051122"
+    unverified_fields: [part_numbers, peripheral]
+    tags: [snvs]
+  - id: nxp-imxrt-system-rt1170-err050396
+    vendor_ref: ERR050396
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: system
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR050396"
+    unverified_fields: [part_numbers]
+    tags: [soc]
+  - id: nxp-imxrt-usbotg-rt1170-err052147
+    vendor_ref: ERR052147
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: usb_otg
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR052147"
+    unverified_fields: [part_numbers]
+    tags: [usb]
+  - id: nxp-imxrt-videomux-rt1170-err051248
+    vendor_ref: ERR051248
+    reference_only: true
+    vendor: nxp
+    family: imxrt
+    part_numbers: [MIMXRT117x]
+    affected_silicon_revisions: [A]
+    fixed_in_revision: null
+    peripheral: video_mux
+    source:
+      document_id: IMXRT1170ACE
+      document_revision: "1.6"
+      date: "2024-10-24"
+      url: https://www.nxp.com/docs/en/errata/IMXRT1170ACE.pdf
+      section: "ERR051248"
+    unverified_fields: [part_numbers]
+    tags: [video_mux]
