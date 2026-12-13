@@ -1,0 +1,26 @@
+# Silicon revisions of STM32G431xx, from ES0431 Rev 10, Table 2 ("Device
+# variants"). Each revision has its own REV_ID. The DEV_ID of this group is
+# not set here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32g4
+part_numbers: [STM32G431xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0431 Table 2).
+revisions:
+  - name: "Z"
+    id_value: "0x2001"
+  - name: "Y"
+    id_value: "0x2002"
+  - name: "X"
+    id_value: "0x2003"
+source:
+  document_id: ES0431
+  document_revision: "10"
+  date: 2026-11-02
+  title: STM32G431xx/441xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+  section: Table 2
