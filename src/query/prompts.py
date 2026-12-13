@@ -18,7 +18,14 @@ if you know it (for example "v3.1", ESP-IDF's 301, an STM32 REV_ID such as \
 "0x1001" or a revision letter); otherwise leave it empty and treat every listed \
 erratum as possible.
 2. Read each returned erratum's trigger_conditions. If your code meets them, apply \
-the workaround steps.
+the workaround steps. Errata are listed most important first; impact \
+hardware_damage means a wrong configuration can destroy the chip.
+   - If workaround.handled_by names software you build with (for example esp-idf) \
+at or above the listed release, keep that software's default behaviour instead of \
+re-implementing the workaround, and say so in the comment.
+   - If partially_affected_at_this_revision is true, only some production batches \
+of that revision are affected (see partially_affected_note); apply the workaround \
+unless you know the batch is unaffected.
 3. Next to every workaround you apply, add a code comment naming the errata id and \
 its source, for example:
    // Workaround for <errata id> (<source citation>): <one-line reason>
