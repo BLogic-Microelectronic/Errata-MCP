@@ -233,8 +233,8 @@ every new or changed anomaly page. Summaries must stay in our own words.
 - Not covered: engineering samples and the configuration entry of both
   documents (56, RADIO regulatory limits with an external FEM or PA).
 - nRF54L10 and nRF54L05 have errata documents of their own (revisions 1 and 2
-  each, `errata_nrf54l10_revN`, `errata_nrf54l05_revN`); nRF54L10 has its own
-  section below, nRF54L05 is not covered yet.
+  each, `errata_nrf54l10_revN`, `errata_nrf54l05_revN`); each has its own
+  section below.
 
 ## nRF54L10
 
@@ -272,3 +272,39 @@ every new or changed anomaly page. Summaries must stay in our own words.
   trims), which the revision 1 revision history records as added in v0.8 but
   which the current documents no longer list or link. Neither document names
   engineering samples.
+
+## nRF54L05
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | QFAA-A00 | nRF54L05 Revision 1 Errata | v1.1 (2026-05-12) |
+| 2 | QDAA-B00, QFAA-B00, QGAA-B00 | nRF54L05 Revision 2 Errata | v1.1 (2026-05-12) |
+
+- Data is in `data/nordic/nrf54l/` (`errata-nrf54l05.yaml`,
+  `revisions-nrf54l05.yaml`; family `nrf54l`). Ids start with
+  `nordic-nrf54l-l05-`; `source.document_id` is `nRF54L05-RevN-Errata`.
+  Anomaly pages are named `anomaly_l05_NN.html` and the front page
+  `err_l05.html`. Versions and dates are the newest rows of each document's
+  revision history page (`err_l05_changelog.html`).
+- The build-code letters differ from the nRF54L15: A00 is revision 1 and B00
+  revision 2 (the nRF54L15 uses B00 and C00). The revision map reads the
+  revision from that letter; no Product Specification was read, so it has no
+  `device_id` and `id_source` is unverified.
+- Revision 2 lists 35 anomalies and marks every one as inherited from
+  revision 1; those records cite revision 2 and affect "1" and "2". Revision 1
+  lists the same 35 plus 31 (System ON sleep current), which the revision 2
+  document lists as fixed; it cites revision 1, affects "1" and is fixed in
+  "2". The nRF54L15's anomaly 33 is not in either nRF54L05 document.
+- Revision 2 lists anomaly 103 for build code QFAA-B00 only, without saying
+  that QDAA or QGAA is unaffected, so its record stays on `nRF54L05` with
+  `part_numbers` in `unverified_fields`.
+- Every record reuses the wording of the nRF54L15 record with the same number,
+  after reading the nRF54L05 and nRF54L15 pages side by side (revision 2 pages
+  for the 35, revision 1 pages for 31); the pages differ only in their build
+  codes. 103 adds its build-code note. Register addresses and values (6, 8,
+  25, 31, 37, 49) were read twice from the nRF54L05 pages.
+- Not covered: the configuration entry of both documents (56, RADIO
+  regulatory limits with an external FEM or PA), and anomaly 32 (regulator
+  trims), which the revision 1 revision history lists as added in v0.8 but
+  which neither document lists today and whose page could not be opened.
+  Neither document names engineering samples.
