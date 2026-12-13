@@ -458,3 +458,10 @@ def test_search_without_left_out_peripheral_errata_has_no_such_note(tools, query
     # No peripheral word, an exact reference, or every UART erratum already shown.
     out = tools["search_errata"](query=query)
     assert not any("did not match the other words" in n for n in out.get("notes", []))
+
+
+@pytest.mark.parametrize("query", ["FAKEDOCID-0009 2.5.1", "fakedocid-0009 section 2.5.1"])
+def test_search_by_document_alias(tools, query):
+    """A record is found by any id its document carries (P17: ES number or DocID)."""
+    out = tools["search_errata"](query=query)
+    assert [r["id"] for r in out["results"]] == ["fakest-fk4-can-fake-mailbox"]

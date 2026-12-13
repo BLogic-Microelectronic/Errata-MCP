@@ -146,7 +146,9 @@ These rules keep a new chip in a known family a data change, not a core change
 - **Document ids.** Use the id printed on the document as the vendor files it:
   `ES0182` for ST errata sheets (not the `DocIDxxxxxx` form), the errata
   document name for Nordic (`nRF52840-Rev3-Errata`), the esp-chip-errata
-  series for Espressif.
+  series for Espressif. When the document also prints another id
+  (an ST `DocIDxxxxxx`), list it in `source.document_aliases` so search finds
+  the record by either (P17).
 - **Revision encodings.** Pick the `id_encoding` from what software reads:
   `raw` for a register value (STM32 `DBGMCU_IDCODE.REV_ID`; several revisions
   may share one value, P13), `major_minor_mxx` for Espressif eFuse versions,

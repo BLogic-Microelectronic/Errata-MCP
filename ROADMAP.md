@@ -33,7 +33,8 @@ below, so that adding a chip is data work and not core work. Proposals go to [SC
   CONTRIBUTING.md ("Families with several revision maps and documents").
 - **Document ids.** ST cites the same sheet as `ESxxxx` and as `DocIDxxxxxx`.
   Store the `ESxxxx` form as `source.document_id` and accept the DocID as an
-  alias in search, so either form finds the records.
+  alias in search, so either form finds the records. *Done:* P17
+  (`source.document_aliases`).
 - **Shared and per-chip records.** ST and Espressif publish one sheet per
   family or chip; Nordic publishes one per chip and revision, and many anomaly
   numbers repeat across chips. Decide whether records stay one per document

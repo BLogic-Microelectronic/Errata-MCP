@@ -58,6 +58,18 @@
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
           "maxLength": 40
         },
+        "document_aliases": {
+          "description": "Optional other ids the vendor prints for the same document (an ST 'DocIDxxxxxx' number beside the 'ESxxxx' one), copied from the document itself. Search finds the record by any of them.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "maxLength": 40
+          }
+        },
         "document_revision": {
           "description": "Revision of the document, as printed on it (e.g. '19', 'v2.4').",
           "type": "string",
