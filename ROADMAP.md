@@ -52,7 +52,9 @@ below, so that adding a chip is data work and not core work. Proposals go to [SC
   (`importers/st/`, `importers/espressif/`, `importers/nordic/`) and a
   freshness check per vendor document. *Done:* written down in
   CONTRIBUTING.md. Weekly checks exist for ST (`st_freshness.py`), TI
-  (`ti_freshness.py`) and Espressif; Nordic has `nordic_freshness.py`. Still
+  (`ti_freshness.py`) and Espressif; Nordic has `nordic_freshness.py`. Every
+  pull request also compares each ST and TI record with the summary table of
+  its PDF (`importers/source_tables.py`, a CI job). Still
   open: the Nordic check compares only the anomaly list, because a front page
   has no version number, and it has not run against the real pages yet:
   docs.nordicsemi.com answers GitHub's runners with HTTP 403, so its workflow

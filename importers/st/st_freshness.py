@@ -52,6 +52,17 @@ def _load_es_index():
 es_index = _load_es_index()
 
 
+def _load_st_table():
+    spec = importlib.util.spec_from_file_location("st_table", HERE / "st_table.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["st_table"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+st_table = _load_st_table()
+
+
 @dataclass
 class Cited:
     """What data/st says about one ST document."""
@@ -109,7 +120,12 @@ def compare(cited: Cited, text: str) -> list[str]:
             f"the sheet is now Rev {idx.document_revision} ({idx.cover_month})"
         )
     in_sheet = {e.section for e in idx.errata}
-    added = sorted(in_sheet - cited.sections, key=_section_key)
+    # New limitations are read from Table 3, which lists each one once and
+    # leaves out the documentation errata of Table 4; the section headings
+    # repeat some numbers and include those documentation errata. A sheet
+    # without a Table 3 falls back to the headings.
+    in_table = set(st_table.limitations(text)) or in_sheet
+    added = sorted(in_table - cited.sections, key=_section_key)
     removed = sorted(cited.sections - in_sheet, key=_section_key)
     if added:
         problems.append(f"sections in the sheet with no record: {', '.join(added)}")

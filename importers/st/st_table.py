@@ -1,0 +1,91 @@
+"""Read the summary table of an ST errata sheet (Table 3, "Summary of device limitations").
+
+Section 1 of every ST errata sheet repeats each limitation in one table row:
+its section number, its title and one status cell per silicon revision column:
+
+    A  limitation applicable, workaround available
+    P  limitation applicable, partial workaround available
+    N  limitation applicable, no workaround available
+    -  limitation not applicable
+
+The documentation errata are in a separate table (Table 4) and are not
+limitations, so they are not read here. A cell may carry a footnote mark, as in
+``N(1)``; the mark is dropped.
+
+The text is ``pdftotext -layout`` output. The table's revision columns are not
+read from the column headers, whose layout differs between sheets; they are
+listed in ``COLUMNS`` per document revision, as read from the sheet by a person.
+A sheet revision missing from ``COLUMNS`` cannot be checked until a person adds
+its columns.
+"""
+
+from __future__ import annotations
+
+import re
+
+# Workaround status of a record for each status letter of Table 3.
+WORKAROUND_STATUS = {"A": "available", "P": "partial", "N": "none"}
+
+# (document id, document revision) -> the revision column(s) of Table 3, left
+# to right. A column that covers several revisions (ES0392 prints "Rev. T, V,
+# 4, 5, 6" in one column) lists them all. Read from each sheet's Table 3
+# header on 2026-12-13.
+COLUMNS: dict[tuple[str, str], list[list[str]]] = {
+    ("ES096", "15"): [["A"], ["B"], ["Z"], ["1"], ["Y"], ["2"], ["3"], ["X"]],
+    ("ES0182", "19"): [["A"], ["Z"], ["1"], ["2"], ["Y"], ["4"], ["5"], ["6"]],
+    ("ES0206", "24"): [["A"], ["Y"], ["1"], ["3"], ["4"], ["5"], ["B"]],
+    ("ES0222", "9"): [["A"], ["1"], ["Z"]],
+    ("ES0250", "13"): [["3"], ["4"]],
+    ("ES0287", "6"): [["A"], ["1"], ["2"]],
+    ("ES0298", "8"): [["A"], ["1"]],
+    ("ES0299", "6"): [["A"], ["1"], ["Z"]],
+    ("ES0340", "17"): [["Z"], ["1"], ["Y"], ["2"], ["3"], ["X"]],
+    ("ES0392", "16"): [["Y", "W"], ["X"], ["T", "V", "4", "5", "6"]],
+    ("ES0430", "10"): [["Z"], ["Y"], ["X"]],
+    ("ES0431", "10"): [["Z"], ["Y"], ["X"]],
+    ("ES0445", "7"): [["T", "U", "V", "4", "5", "6"]],
+}
+
+_TABLE3 = "Table 3. Summary of device limitations"
+_TABLE4 = "Table 4. Summary of device documentation errata"
+_SECTION2_RE = re.compile(r"^\s*2\s+Description of device errata\s*$")
+# A row starts with an optional function name, then the section number "2.x.y".
+_ROW_RE = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_/ ]*?\s{2,})?(2\.\d+\.\d+)\b(.*)$")
+_CELL_RE = re.compile(r"^([ANP-])(?:\(\d+\))?$")
+
+
+def limitations(text: str) -> dict[str, list[str]]:
+    """Section -> status cells (left to right) of every row of Table 3.
+
+    Empty when the text has no Table 3. The table may run over several pages;
+    it ends at Table 4 or at the heading of section 2.
+    """
+    rows: dict[str, list[str]] = {}
+    inside = False
+    for line in text.splitlines():
+        if _TABLE3 in line:
+            inside = True
+            continue
+        if not inside:
+            continue
+        if _TABLE4 in line or _SECTION2_RE.match(line):
+            break
+        m = _ROW_RE.match(line)
+        if not m:
+            continue
+        # Status cells are the trailing tokens, each set off by two or more
+        # spaces; a one-letter last word of the title ("... in mode A") is
+        # set off by one space and so is not read as a cell.
+        cells: list[str] = []
+        for chunk in reversed(re.split(r"\s{2,}", m.group(2).strip())):
+            c = _CELL_RE.match(chunk)
+            if not c:
+                break
+            cells.append(c.group(1))
+        rows[m.group(1)] = cells[::-1]
+    return rows
+
+
+def affected(cells: list[str], columns: list[list[str]]) -> list[str]:
+    """The revisions whose cell is not "-", in column order."""
+    return [rev for cell, col in zip(cells, columns, strict=True) if cell != "-" for rev in col]

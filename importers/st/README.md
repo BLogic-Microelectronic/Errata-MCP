@@ -20,10 +20,19 @@ Needs `pdftotext` (poppler-utils) for PDF input.
 
 `st_freshness.py` checks that `data/st/` still matches the sheets it cites: it
 reads each sheet from the cited `source.url` and reports a newer revision, or
-erratum sections added or removed, by number. It writes nothing. The
+erratum sections added or removed, by number. New sections are read from
+Table 3, so the documentation errata of Table 4 and headings a sheet repeats
+are not reported. It writes nothing. The
 `st-freshness.yml` workflow runs it every Monday and on demand, not on pull
 requests. Offline: `python importers/st/st_freshness.py --only ES0182 --text ES0182=es0182.txt`
 with the `pdftotext -layout` output; `--only` limits the check to the named sheets.
+
+`st_table.py` reads Table 3 itself: each row's section and status cells, and,
+in `COLUMNS`, the revision columns of every cited sheet revision as its header
+prints them (one column may cover several revisions). `importers/source_tables.py`
+uses it on every pull request to compare each record's affected revisions,
+workaround status and `fixed_in_revision` with its row. A new sheet revision
+needs its columns added to `COLUMNS`.
 
 ## Status for STM32F405/407 and STM32F415/417 (ES0182)
 

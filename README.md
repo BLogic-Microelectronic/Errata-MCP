@@ -250,9 +250,10 @@ uv run errata-guard-validate data tests/fixtures/data   # schema + cross-file ch
 uv run errata-guard-report data                         # source links, unverified fields
 uv run python importers/sources.py --check              # sources/ matches data/
 uv run pytest
+uv run python importers/source_tables.py --pdf-dir .cache/source-pdfs --fetch
 ```
 
-CI runs all four on every pull request and push to `main`, and puts the
+CI runs all five on every pull request and push to `main`, and puts the
 report (records with unverified fields per chip group, link problems) in the
 job summary. A link problem includes any source link that is not on the
 vendor's own document host (`SOURCE_HOSTS` in `src/core/report.py`).
@@ -264,6 +265,14 @@ with its revision, date and link. For a PDF (ST, TI) it also keeps the file's
 SHA-256 and the day it was taken; for Espressif, the git commit the records
 were imported from. The weekly "Source files check" workflow downloads each
 PDF and fails when a file changed under the same link.
+
+The last command (it needs `pdftotext` from poppler-utils) compares every ST
+and TI record with the summary table of the PDF it cites: ST's "Summary of
+device limitations" table and TI's advisory tables. A table row with no
+record, a record with no row, or affected revisions or a workaround status
+that differ from the table fail the check, so a wrong table cell cannot reach
+`main` through a pull request. A difference on a field the record already
+marks as unverified is printed as a note instead.
 
 ## License
 

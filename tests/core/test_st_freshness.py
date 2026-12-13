@@ -98,3 +98,23 @@ def test_three_digit_document_number_is_read():
     rev = next(iter(es096.revisions))
     text = sheet("ES096", rev, sorted(es096.sections, key=st_freshness._section_key))
     assert st_freshness.compare(es096, text) == []
+
+
+def test_new_limitations_are_read_from_table_3(es0182):
+    """Documentation errata (Table 4) and repeated headings are not new limitations."""
+    sections = sorted(es0182.sections)
+    rows = [f"   Core   {s}    Generated limitation {s}       A      A" for s in sections]
+    table = [
+        "Table 3. Summary of device limitations",
+        *rows,
+        "Table 4. Summary of device documentation errata",
+        "   TIM   2.40.1   A documentation erratum",
+    ]
+    text = sheet("ES0182", "19", sections + ["2.40.1"]).replace("\n\n", "\n\n" + "\n".join(table) + "\n\n", 1)
+    assert st_freshness.compare(es0182, text) == []
+
+    table.insert(1 + len(rows), "   Core   2.40.2   A new limitation          N      N")
+    text = sheet("ES0182", "19", sections + ["2.40.1", "2.40.2"]).replace(
+        "\n\n", "\n\n" + "\n".join(table) + "\n\n", 1
+    )
+    assert st_freshness.compare(es0182, text) == ["sections in the sheet with no record: 2.40.2"]
