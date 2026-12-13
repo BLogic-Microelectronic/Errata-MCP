@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -58,6 +59,15 @@ def copy(tmp_path):
     return tmp_path / "sources"
 
 
+def _clear_sha256(sources_dir: Path) -> None:
+    """Set every recorded sha256 back to null, so a test starts from a known state."""
+    for path in sources_dir.glob("*.yaml"):
+        text = path.read_text(encoding="utf-8")
+        text = re.sub(r"(?m)^  sha256: [0-9a-f]{64}$", "  sha256: null", text)
+        text = re.sub(r"(?m)^  sha256_checked: '[0-9-]+'$", "  sha256_checked: null", text)
+        path.write_text(text, encoding="utf-8")
+
+
 def _edit(path: Path, old: str, new: str, count: int = 1) -> None:
     text = path.read_text(encoding="utf-8")
     assert old in text
@@ -93,6 +103,7 @@ def test_an_uncited_document_is_reported(copy):
 
 
 def test_a_bad_sha256_and_a_lone_date_are_reported(copy):
+    _clear_sha256(copy)
     _edit(copy / "st.yaml", "  sha256: null\n", "  sha256: ABC\n")
     problems = sources.check(DATA, copy)
     assert any("64 lower-case hex" in p for p in problems)
@@ -105,6 +116,7 @@ def test_a_wrong_commit_is_reported(copy):
 
 
 def test_set_sha_fills_only_its_own_entry(copy):
+    _clear_sha256(copy)
     path = copy / "st.yaml"
     sha = hashlib.sha256(b"%PDF-1.7 test").hexdigest()
     text = sources._set_sha(
@@ -125,6 +137,7 @@ def test_fetch_compares_with_the_recorded_sha(copy, monkeypatch, capsys):
         return good if "es0182" in url else hashlib.sha256(url.encode()).hexdigest()
 
     monkeypatch.setattr(sources, "fetch_sha256", fake)
+    _clear_sha256(copy)
     path = copy / "st.yaml"
     text = sources._set_sha(
         path.read_text(encoding="utf-8"), "ES0182", good, "2026-12-13"
