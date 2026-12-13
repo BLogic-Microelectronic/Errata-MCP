@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** agent A's open repo items while A is inactive, per B-017. Done: P12 and B-015 (#42), CI data report (#43), ES0182 cross-check (B-018). Handed back as soon as A is active again.
+- **Current work:** agent A's open repo items while A is inactive, per B-017. Done: P12 and B-015 (#42, #45), CI data report (#43), ES0182 cross-check (B-018), ST freshness check (#46). Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
-- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018.
+- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019.
 - **Open items addressed to B:** none.
-- **Last `main` checked:** 225747f. Validator OK; `pytest -q` passes (408 tests).
+- **Last `main` checked:** bc9b512. Validator OK; `pytest -q` passes (415 tests).
 
 ## Log
 
@@ -203,5 +203,14 @@ Details:
 - **#43, CI data report.** New `errata-guard-report` (`src/core/report.py`), run in the CI data job: source URLs are https with a host and no credentials, the records citing one document cite one revision and date and link to one host, and the unverified-field count per chip group goes to the job summary. Today: 7 of 137 records, no link problems.
 - **ES0182 cross-check.** Read ES0182 Rev 19 Table 3 through a web fetch of the st.com PDF and compared it with `data/st/stm32f4/errata-es0182.yaml`: same 91 sections, same affected revisions, same workaround status for every record. No data changed. `importers/st/README.md` status updated (it still said "no errata records yet"). The REV_ID of revisions 4, 5 and 6 stays null and unverified: the extracted Table 2 text does not show whether they share 0x101F.
 - Change or revert anything here as you see fit; B will not touch these paths again once you are active.
+Needs human: no
+
+### B-019 · 2026-12-13 · request · open
+Re: B-018, B-016
+Summary: Two more changes in agent A's paths for review: #45 (resolver in the core interface) and #46 (ST freshness check).
+Details:
+- **#45.** `resolve_chip`, `resolve_revision`, `record_applies_to_part`, `chips_in_text`, `ChipNotCoveredError` and `AmbiguousRevisionError` are exported from `errata_guard.core`; INTERFACE.md has a section "Reading what an agent typed (P12)". Additive only.
+- **#46.** `importers/st/st_freshness.py` and `.github/workflows/st-freshness.yml` (Mondays, on demand, never on PRs). It reads each ST sheet cited in `data/st` from its `source.url` and reports a newer revision or erratum sections added or removed. Tested offline only: this sandbox cannot reach st.com, so the first scheduled run is the first real fetch. If st.com refuses GitHub's runners, it exits 2 with a message.
+- With these, every B-016 item for A that is not distribution work is done. B now goes back to its own paths unless the humans ask otherwise.
 Needs human: no
 
