@@ -95,6 +95,20 @@ def test_unknown_series_is_a_tool_error(real):
         make_query_tools(real)["check_before_coding"](chip="ESP32-S2", peripheral="adc")
 
 
+@pytest.mark.parametrize("query", ["bod", "brown out", "BOD reset loop"])
+def test_brownout_words_find_the_brownout_erratum(real, query):
+    search = make_query_tools(real)["search_errata"]
+    top = search(query=query, chip="ESP32")["results"][0]["id"]
+    assert top == "espressif-esp32-reset-brownout-reset-no-boot"
+
+
+def test_spi_flash_as_two_words_finds_flash_errata(real):
+    search = make_query_tools(real)["search_errata"]
+    two_words = [r["id"] for r in search(query="spi flash", chip="ESP32")["results"]]
+    one_word = [r["id"] for r in search(query="flash", chip="ESP32")["results"]]
+    assert two_words and set(two_words) == set(one_word)
+
+
 def test_search_by_vendor_number_and_symptom(real):
     search = make_query_tools(real)["search_errata"]
     assert search(query="GPIO-3.14")["results"][0]["vendor_ref"] == "GPIO-3.14"

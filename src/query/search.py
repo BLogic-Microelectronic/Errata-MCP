@@ -4,7 +4,8 @@ Small and dependency-free: the data set is a few hundred records at most.
 A query is split into words; each word scores by where it is found (id, vendor
 number, title, tags, peripheral, summary, triggers, workaround). Records that
 contain more of the query words rank first, then by score. Peripheral words are
-expanded with their synonyms, so "can bus-off" finds TWAI errata.
+expanded with their synonyms, so "can bus-off" finds TWAI errata. Two adjacent
+words that together name a peripheral ("spi flash", "brown out") count as one.
 
 Two rules keep unrelated records out:
 
@@ -91,6 +92,34 @@ def tokenize(text: str) -> list[str]:
     return [w.strip(".-_") for w in words if w.strip(".-_") and w not in _STOPWORDS]
 
 
+def query_terms(text: str) -> list[str]:
+    """The query's words, with two adjacent words that together name a peripheral
+    kept as one term ("spi flash", "usb otg", "brown out").
+
+    Read apart, "spi flash" would be two peripherals that must both match, and
+    "brown out" two plain words; read together they name one block. Duplicates
+    are dropped, order kept.
+    """
+    words = tokenize(text)
+    terms: list[str] = []
+    i = 0
+    while i < len(words):
+        if i + 1 < len(words) and is_peripheral_word(words[i] + words[i + 1]):
+            terms.append(f"{words[i]} {words[i + 1]}")
+            i += 2
+        else:
+            terms.append(words[i])
+            i += 1
+    return list(dict.fromkeys(terms))
+
+
+def _text_pattern(term: str) -> re.Pattern[str]:
+    """Where ``term`` occurs in prose; a two-word term also matches "spi_flash"
+    and "brown-out"."""
+    parts = (re.escape(p) for p in term.split())
+    return re.compile(r"(?<![a-z0-9])" + r"[\s_\-]*".join(parts))
+
+
 def _fields(r: ErrataRecord) -> dict[str, str]:
     return {
         "id": r.id.lower(),
@@ -118,7 +147,7 @@ def _word_hits(word: str, fields: dict[str, str], record: ErrataRecord) -> int:
         score += _WEIGHTS["tags"]
     if word in _PROSE_WORDS:
         return score
-    pattern = re.compile(rf"(?<![a-z0-9]){re.escape(word)}")
+    pattern = _text_pattern(word)
     for name, text in fields.items():
         if name == "peripheral":
             continue
@@ -171,7 +200,7 @@ def search(
     if exact:
         return [Hit(r, 1, 1000) for r in exact][:limit]
 
-    words = list(dict.fromkeys(tokenize(q)))
+    words = query_terms(q)
     if not words:
         return []
     required = [
@@ -208,9 +237,7 @@ def peripheral_only_matches(
     Prose-like words ("can") do not count as naming a peripheral here.
     """
     words = [
-        w
-        for w in dict.fromkeys(tokenize(query))
-        if is_peripheral_word(w) and w not in _PROSE_WORDS
+        w for w in query_terms(query) if is_peripheral_word(w) and w not in _PROSE_WORDS
     ]
     if not words:
         return [], []
