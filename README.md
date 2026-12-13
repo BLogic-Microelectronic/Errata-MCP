@@ -127,6 +127,11 @@ Fields we could not confirm from the source are listed in the record's
 - MSPM0L110x and MSPM0L13xx: revisions C and D both read 1 in the factory
   constants (SLAZ741E Table 6-1), so that value alone is refused as
   ambiguous; the package marking tells them apart.
+- MSPM0L130x-Q1 has its own errata sheet (SLAZ754), which is not in the data
+  because it gives no day for its revision date. SLAZ741 does not name the
+  -Q1 parts, but a lookup for one still matches the `MSPM0L13xx` pattern and
+  answers from SLAZ741; SLAZ754 names no single part numbers that could be
+  excluded from that pattern.
 - MSPM0G351x, MSPM0G151x and MSPM0G3529: revisions A (prototypes) and C both
   read 0 (SLAZ758E Table 5-1), so 0 alone is refused as ambiguous. ADC_ERR_10,
   RTC_ERR_01, SYSPLL_ERR_01 and PMCU_ERR_10 have revisions marked unverified.
