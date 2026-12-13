@@ -84,7 +84,7 @@ agent should use these, so every tool reads input the same way.
   compact view for list answers (id, title, peripheral, revisions, fixed_in,
   detectability, workaround_status, citation, source_url, and when present
   partially_affected_revisions/note, impact, handled_by, unverified_fields).
-- `SourceRef` with `citation()` (v0.2 adds `archive_url`), `Workaround` (v0.2
+- `SourceRef` with `citation()` and `document_ids()` (v0.2 adds `archive_url`; P17 adds `document_aliases`), `Workaround` (v0.2
   adds `handled_by: tuple[HandledBy, ...]`), `HandledBy`, `Detectability`,
   `WorkaroundStatus`, `Impact`.
 - `RevisionMap` (v0.2 adds `excluded_part_prefixes`, `id_encoding: IdEncoding`

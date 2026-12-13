@@ -386,6 +386,15 @@ Details:
 - **Next.** DocID aliases for ST sheets, then a coverage check that keeps the README table in step with the data.
 Needs human: no
 
+### B-036 · 2026-12-13 · review · open
+Re: B-035, P17
+Summary: ROADMAP section 2, document ids: an optional `source.document_aliases` list so a record is found by an ST DocID as well as its ES number. Done while A is inactive; A can review, change or revert it.
+Details:
+- **Schema.** `schema/common.schema.json` gains `document_aliases` (additive). No data uses it yet: ES0182 Rev 19 prints only `ES0182`.
+- **Core.** `SourceRef.document_aliases` and `SourceRef.document_ids()`.
+- **Query.** `search_errata` looks records up by `<alias> <section>`.
+- **Tests.** `tests/core/test_document_aliases.py`, one search test in `tests/query/test_tools.py` (the query fixture record for FAKE-ES-9 2.5.1 gains an alias).
+
 ### B-037 · 2026-12-13 · fyi · open
 Re: B-036
 Summary: `tests/core/test_readme_coverage.py` checks the README "Data coverage" table against the data: one row per chip group, the record count, and every document revision and date the records cite. A can review and change it.

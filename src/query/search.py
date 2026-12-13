@@ -170,7 +170,8 @@ def _references(r: ErrataRecord, bare_section: bool) -> set[str]:
     if r.vendor_ref:
         refs.add(_normalize_ref(r.vendor_ref))
     if r.source.section:
-        refs.add(_normalize_ref(f"{r.source.document_id} {r.source.section}"))
+        for doc in r.source.document_ids():
+            refs.add(_normalize_ref(f"{doc} {r.source.section}"))
         if bare_section:
             refs.add(_normalize_ref(r.source.section))
     return refs

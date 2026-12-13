@@ -581,6 +581,7 @@ def _source_from_doc(d: dict[str, Any]) -> SourceRef:
         title=d.get("title"),
         page=d.get("page"),
         archive_url=d.get("archive_url"),
+        document_aliases=tuple(d.get("document_aliases") or ()),
     )
 
 

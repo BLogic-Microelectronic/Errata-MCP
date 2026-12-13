@@ -298,6 +298,27 @@ Done 2026-12-13 by agent B while agent A was inactive, for A to review
 (`src/core/errors.py`, `src/core/loader.py`, `src/core/resolve.py`; tests in
 `tests/core/test_family_split.py`).
 
+## P17. Other ids for the same document (schema, core, query) — done
+
+Raised 2026-12-13 for the ROADMAP section 2 architecture pass. Older ST errata
+sheets print a `DocIDxxxxxx` number as well as the `ESxxxx` one, and people
+cite either. ES0182 Rev 19 prints only `ES0182`, so no data needs this yet;
+the STM32 backlog may.
+
+Proposal (additive, every existing file stays valid):
+1. An optional `source.document_aliases` list in `common.schema.json`: other
+   ids printed on the same document, copied from it, same format as
+   `document_id`, at most five.
+2. Core: `SourceRef.document_aliases` and `SourceRef.document_ids()`
+   (`document_id` first); `to_dict()` lists aliases when present.
+3. Query: `search_errata` finds a record by `<alias> <section>` as it does by
+   `<document_id> <section>`.
+
+`document_id` stays the `ESxxxx` form (CONTRIBUTING.md). Done 2026-12-13 by
+agent B while agent A was inactive, for A to review (`schema/common.schema.json`,
+`src/core/models.py`, `src/core/loader.py`; tests in
+`tests/core/test_document_aliases.py` and `tests/query/test_tools.py`).
+
 ---
 
 ## Core workstream review (2026-12-12)
