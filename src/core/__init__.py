@@ -43,6 +43,7 @@ from .models import (
 from .resolve import (
     AmbiguousRevisionError,
     ChipNotCoveredError,
+    FamilyNameError,
     RevisionReading,
     SharedRevisionValueError,
     UnconfirmedRevisionError,
@@ -60,6 +61,7 @@ __all__ = [
     "AmbiguousChipError",
     "AmbiguousRevisionError",
     "ChipNotCoveredError",
+    "FamilyNameError",
     "CORE_TOOL_NAMES",
     "ChipInfo",
     "DATA_DIR_ENV",

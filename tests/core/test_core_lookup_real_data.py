@@ -128,3 +128,26 @@ def test_unknown_revision_message_does_not_repeat_the_value(server):
         asyncio.run(
             server.call_tool("get_errata", {"chip": "esp32", "silicon_revision": 901})
         )
+
+
+@pytest.mark.parametrize("query", ["STM32F4", "stm32f4", "STM32F4xx"])
+def test_family_name_lists_its_chip_groups(query):
+    from errata_guard.core import FamilyNameError, load_dataset, resolve_chip
+
+    ds = load_dataset()
+    if not any(c.family == "stm32f4" for c in ds.chips()):
+        pytest.skip("no STM32F4 data")
+    with pytest.raises(FamilyNameError) as info:
+        resolve_chip(ds, query)
+    err = info.value
+    assert err.family == "stm32f4"
+    assert len(err.groups) > 1
+    assert all(g.startswith("st/stm32f4/") for g in err.groups)
+    assert str(err).startswith(f"unknown chip {query!r}: it names the stm32f4 family")
+
+
+def test_ambiguous_chip_error_rejects_mismatched_device_ids():
+    from errata_guard.core import AmbiguousChipError
+
+    with pytest.raises(ValueError):
+        AmbiguousChipError("X", ["a", "b"], ["0x1"])

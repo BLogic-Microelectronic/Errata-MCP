@@ -81,7 +81,7 @@ class AmbiguousChipError(ErrataGuardError, LookupError):
         self.device_ids = list(device_ids) if device_ids else [None] * len(candidates)
         names = [
             f"{key} (device id {dev})" if dev else key
-            for key, dev in zip(candidates, self.device_ids)
+            for key, dev in zip(candidates, self.device_ids, strict=True)
         ]
         hint = ""
         if any(self.device_ids):
