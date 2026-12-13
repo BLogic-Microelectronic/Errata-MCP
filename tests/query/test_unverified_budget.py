@@ -36,7 +36,9 @@ REVISION_MAP_BUDGET = {
     # package marking only, with no register value. MCX A17x and A15x/A14x:
     # the sheets name a mask set and say nothing about how to read it.
     "nxp": 6,
-    "st": 2,
+    # STM32F030 (ES0219): note 2 on the REV_ID source does not fit the part,
+    # so the three maps mark id_source unverified.
+    "st": 5,
     "ti": 7,
 }
 

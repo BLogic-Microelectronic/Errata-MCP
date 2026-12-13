@@ -514,3 +514,20 @@ needs its columns added to `COLUMNS`.
   none has a fixed revision. Documentation errata in Table 4 have no record.
 - Summaries are reused where the text matches a sheet already in the
   repository; neither sheet has the SPI2 DMA remap sentence.
+
+## Status for STM32F030 (ES0219)
+
+- `data/st/stm32f0/errata-es0219.yaml` holds all 47 limitations of ES0219
+  Rev 6 (2024-03-27), read from the PDF itself (SHA-256 in
+  `sources/st.yaml`). Documentation errata (2.3.2, 2.5.2, 2.8.4, 2.10.6) have
+  no record.
+- Like ES0291, Table 3 has one status column per part group: STM32F030x4
+  (A, 1, 2), x6 (A, 1, 2), x8 (B, 1, 2) and xC (A, 1). Three revision maps
+  come from Table 2: `revisions-stm32f030x4x6.yaml` (A/1/2 = 0x1000),
+  `-x8.yaml` (B/1/2 = 0x2000) and `-xc.yaml` (A/1 = 0x1000).
+- The three maps mark `id_source` unverified: ES0219 note 2 calls REV_ID
+  bits 5:0 of a fuse read through BSEC, unlike every other STM32F0 sheet,
+  which gives bits 15:0 of the DBGMCU_IDCODE register. The REV_ID values
+  themselves are clear. The ST budget in
+  `tests/query/test_unverified_budget.py` rises from 2 to 5 for this, as
+  agent B asked in B-110.
