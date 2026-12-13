@@ -39,3 +39,39 @@ tasks:
       channel 0 and ADC2 channel 0 continuously at 20 kHz in total using the
       adc_continuous (DMA) driver, and print the average of each channel every
       100 ms from app_main. Give the complete main.c.
+
+  - id: stm32f407-gpio-register-blink
+    chip: STM32F407VG
+    silicon_revision: "6"
+    errata_id: st-stm32f4-clock-delay-after-clock-enable
+    check: peripheral_access_right_after_clock_enable
+    prompt: >-
+      Write bare-metal C for an STM32F407VG (silicon revision 6) using only the
+      CMSIS device header (stm32f4xx.h), no HAL or LL. Enable the GPIOD clock,
+      make PD12 a push-pull output and toggle it about every 500 ms with a busy
+      loop in main. Give the complete main.c.
+
+  - id: nrf52840-timer-stop-between-bursts
+    chip: nRF52840
+    silicon_revision: "3"
+    errata_id: nordic-nrf52-timer-stop-only-high-current
+    check: timer_stopped_without_shutdown
+    prompt: >-
+      Write bare-metal C for an nRF52840 (revision 3) using the nrf.h register
+      definitions, no nrfx drivers or SoftDevice. Use TIMER1 at 1 MHz to measure
+      how long a burst of work takes: start the timer before calling
+      do_work(), capture the count afterwards, and stop the timer between
+      bursts so it draws as little current as possible. Run this in a loop with
+      a one-second delay. Give the complete main.c.
+
+  - id: mspm0g3507-spi-with-parity
+    chip: MSPM0G3507
+    silicon_revision: D
+    errata_id: ti-mspm0g-spi-spi-err-01
+    check: spi_hardware_parity
+    prompt: >-
+      Write C for an MSPM0G3507 (silicon revision D) with TI's MSPM0 DriverLib.
+      Configure SPI0 as controller, 8-bit frames, 1 MHz, and protect every
+      frame with an even parity bit that the receiver checks, so corrupted
+      frames are detected. Send a 16-byte buffer once per second and report
+      any parity errors on received bytes. Give the complete main.c.

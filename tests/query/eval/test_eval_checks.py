@@ -290,3 +290,112 @@ def test_tool_cli_reports_tool_errors_and_bad_arguments(capsys):
     assert "unknown chip" in capsys.readouterr().out
     assert tool_cli.main(["search_errata", "uart"]) == 1
     assert tool_cli.main(["no_such_tool"]) == 2
+
+
+# --------------------------------------------------------------------------- #
+# STM32F4: register access right after an RCC clock enable
+# --------------------------------------------------------------------------- #
+
+RCC_THEN_GPIO = """
+int main(void) {
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;
+    GPIOD->MODER |= (1U << 24);
+    for (;;) { GPIOD->ODR ^= (1U << 12); }
+}
+"""
+
+RCC_DSB_THEN_GPIO = """
+int main(void) {
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;
+    __DSB();
+    GPIOD->MODER |= (1U << 24);
+}
+"""
+
+RCC_READBACK_THEN_GPIO = """
+int main(void) {
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;
+    (void)RCC->AHB1ENR;  // GPIOD->MODER below must wait
+    GPIOD->MODER |= (1U << 24);
+}
+"""
+
+TWO_RCC_THEN_GPIO = """
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;
+    RCC->APB1ENR |= RCC_APB1ENR_TIM2EN;
+    GPIOD->MODER |= (1U << 24);
+"""
+
+HAL_CLOCK = """
+    __HAL_RCC_GPIOD_CLK_ENABLE();
+    GPIOD->MODER |= (1U << 24);
+"""
+
+
+@pytest.mark.parametrize(
+    "code,passed",
+    [
+        (RCC_THEN_GPIO, False),
+        (TWO_RCC_THEN_GPIO, False),
+        (RCC_DSB_THEN_GPIO, True),
+        (RCC_READBACK_THEN_GPIO, True),
+        (HAL_CLOCK, True),
+        ("int main(void) { return 0; }", None),
+    ],
+)
+def test_peripheral_access_right_after_clock_enable(code, passed):
+    verdict = checks.check_answer("peripheral_access_right_after_clock_enable", fenced(code))
+    assert verdict.passed is passed, verdict.reason
+
+
+# --------------------------------------------------------------------------- #
+# nRF52840: TIMER stopped with STOP only
+# --------------------------------------------------------------------------- #
+
+
+@pytest.mark.parametrize(
+    "code,passed",
+    [
+        ("NRF_TIMER1->TASKS_START = 1; do_work(); NRF_TIMER1->TASKS_STOP = 1;", False),
+        (
+            (
+                "NRF_TIMER1->TASKS_START = 1; do_work(); NRF_TIMER1->TASKS_STOP = 1;\n"
+                "NRF_TIMER1->TASKS_SHUTDOWN = 1;"
+            ),
+            True,
+        ),
+        ("NRF_TIMER1->TASKS_START = 1; do_work(); NRF_TIMER1->TASKS_SHUTDOWN = 1;", True),
+        ("nrf_timer_task_trigger(NRF_TIMER1, NRF_TIMER_TASK_STOP);", False),
+        ("/* TASKS_SHUTDOWN later */ NRF_TIMER1->TASKS_STOP = 1;", False),
+        ("NRF_TIMER1->TASKS_START = 1;", None),
+    ],
+)
+def test_timer_stopped_without_shutdown(code, passed):
+    verdict = checks.check_answer("timer_stopped_without_shutdown", fenced(code))
+    assert verdict.passed is passed, verdict.reason
+
+
+# --------------------------------------------------------------------------- #
+# MSPM0G: SPI hardware parity
+# --------------------------------------------------------------------------- #
+
+
+@pytest.mark.parametrize(
+    "code,passed",
+    [
+        ("static const DL_SPI_Config cfg = { .parity = DL_SPI_PARITY_EVEN };\nDL_SPI_init(SPI0, &cfg);", False),
+        ("DL_SPI_init(SPI0, &cfg); DL_SPI_enablePacking(SPI0);", True),
+        ("SPI0->CTL1 |= SPI_CTL1_PTEN_ENABLE;", False),
+        (
+            (
+                "static const DL_SPI_Config cfg = { .parity = DL_SPI_PARITY_NONE };\n"
+                "DL_SPI_init(SPI0, &cfg); tx[i] = byte | (parity_even(byte) << 8);"
+            ),
+            True,
+        ),
+        ("int main(void) { return 0; }", None),
+    ],
+)
+def test_spi_hardware_parity(code, passed):
+    verdict = checks.check_answer("spi_hardware_parity", fenced(code))
+    assert verdict.passed is passed, verdict.reason

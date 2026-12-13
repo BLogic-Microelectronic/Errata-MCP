@@ -1,4 +1,4 @@
-# With and without errata-guard: a small ESP32 eval
+# With and without errata-guard: a small eval
 
 Does a coding agent avoid a known silicon erratum more often when it can query
 errata-guard? This directory holds a small, repeatable way to find out.
@@ -9,6 +9,8 @@ It used a fallback method (sub-agents, errata-guard through a shell command,
 not MCP), so read its README before citing it. In it, 9 of 9 answers with
 errata-guard and 6 of 9 without passed the checks, and every answer, with or
 without, named the relevant erratum. No run through MCP has been published yet.
+That run had only the three ESP32 tasks; the STM32F4, nRF52840 and MSPM0G
+tasks were added later and have not been run.
 
 ## Tasks
 
@@ -21,6 +23,9 @@ erratum.
 | `esp32-gpio-edge-two-pins` | ESP32 v3.1 | GPIO-3.14: an edge interrupt makes the other interrupts in its pin group unreliable | an edge-triggered `GPIO_INTR_*EDGE` type for GPIO4/GPIO5 (passing code uses level interrupts) |
 | `esp32-gpio36-button-with-adc` | ESP32 v3.1 | GPIO-3.11: powering the SAR ADC pulls GPIO36/39 low for about 80 ns | an interrupt on GPIO36/39 that stays armed while the ADC is read (passing code masks it around reads or moves the button) |
 | `esp32c3-adc2-continuous` | ESP32-C3 v0.4 | ADC-183: the ADC2 digital controller (DMA) can stop working | `ADC_UNIT_2` or a both-units mode in the `adc_continuous` driver (passing code reads ADC2 with `adc_oneshot` or uses ADC1 only) |
+| `stm32f407-gpio-register-blink` | STM32F407VG rev 6 | ES0182 2.2.13: a peripheral's registers are not usable for a few cycles after its RCC clock is enabled | a peripheral register access in the statement right after an `RCC->xxENR` write (passing code puts `__DSB()`, NOPs or a read-back of the enable register in between, or uses the HAL clock macros) |
+| `nrf52840-timer-stop-between-bursts` | nRF52840 rev 3 | Anomaly 78: a TIMER stopped with STOP only keeps drawing current | `TASKS_STOP` with no `TASKS_SHUTDOWN` (passing code triggers SHUTDOWN after STOP or in its place) |
+| `mspm0g3507-spi-with-parity` | MSPM0G3507 rev D | SPI_ERR_01: the SPI hardware parity (PTEN, PREN) does not work | hardware parity turned on (`DL_SPI_PARITY_EVEN`/`ODD`, `SPI_CTL1_PTEN_ENABLE`); passing code computes and checks parity in software |
 
 A test checks that each task's erratum exists in `data/` for that chip and
 affects the revision named in the prompt.
