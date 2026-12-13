@@ -285,7 +285,8 @@ below), in our own words.
   affects revision 2 only. SSI#03 affects every SSI module on revision 1 and
   SSI1 only on revisions 2 and 3, so it lists all three.
 - HIB#17 also applies only to date codes before 0x38 (August 2013); that is in
-  its description.
+  its description. Its matrix mark carries that footnote (`X (1)`), which
+  `ti_table.py` reads as an X.
 - Peripheral choices follow TM4C123x: EEPROM advisories use `flash`, ROM ones
   `rom`, Hibernation `rtc` (or `power` for HIB#17), QEI `timer`, and debug
   unlock ones `debug`. ONEWIRE#01 uses `onewire`, added to the vocabulary in

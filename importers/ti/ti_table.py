@@ -68,7 +68,9 @@ _TM4C_TABLE_RE = re.compile(r"^Table \d+\. Advisory to Silicon Revision Matrix\b
 _TM4C_ID_RE = re.compile(r"^\s*([A-Z][A-Z0-9]*#\d+)\s")
 _TM4C_END_RE = re.compile(r"^\d+\s+Known Design Exceptions\b")
 _TM4C_REVS_RE = re.compile(r"^\s*\d+(?:\s+\d+)*\s*$")
-_TM4C_MARK = "X"
+# A mark may carry a footnote ("X (1)" on SPMZ850 HIB#17: date codes before
+# 0x38); the X still marks the revision.
+_TM4C_MARK_RE = re.compile(r"^X(?:\s*\(\d+\))?$")
 
 
 @dataclass
@@ -173,9 +175,9 @@ def tm4c_matrix(text: str) -> Matrix:
             continue
         revs: list[str] = []
         for start, end, chunk in _chunks(line[m.end(1) :]):
-            if chunk != _TM4C_MARK:
+            if not _TM4C_MARK_RE.match(chunk):
                 continue
-            pos = m.end(1) + (start + end) / 2
+            pos = m.end(1) + start + 0.5  # the X itself, not its footnote
             col = min(cols, key=lambda c: abs(c.center - pos))
             if abs(col.center - pos) > 6:
                 out.problems.append(
@@ -192,7 +194,9 @@ def tm4c_matrix(text: str) -> Matrix:
 
 
 # CC13xx/CC26xx sheets may print the heading without a table number.
-_YES_TABLE_RE = re.compile(r"^(?:Table \d+-\d+\. )?Advisories Matrix(?: \(continued\))?$")
+_YES_TABLE_RE = re.compile(
+    r"^(?:Table \d+-\d+\. )?Advisories Matrix(?: \(continued\))?$"
+)
 # A column can name several revisions that share the marks ("E/F").
 _YES_REV = r"[A-Z0-9]{1,2}(?:/[A-Z0-9]{1,2})*"
 _YES_REVS_RE = re.compile(rf"^\s*(?:{_YES_REV}\s+)*{_YES_REV}\s*$")
@@ -265,7 +269,9 @@ def yes_matrix(text: str) -> Matrix:
     for cols, rows in pages:
         if not cols:
             if rows:
-                out.problems.append("an Advisories Matrix page with no revision columns")
+                out.problems.append(
+                    "an Advisories Matrix page with no revision columns"
+                )
             continue
         left = min(c.start for c in cols) - 4
 
