@@ -1,0 +1,91 @@
+# FAKE test data: invented errata for tests. Not a real chip.
+schema_version: "0.1"
+kind: errata
+records:
+  - id: fakesp-fk32-usart-fake-fifo-count
+    vendor_ref: UART-9.1
+    vendor: fakesp
+    family: fk32
+    part_numbers: [FK32]
+    affected_silicon_revisions: [v0.0, v1.0, v3.0, v3.1]
+    fixed_in_revision: null
+    peripheral: usart
+    title: Fake UART FIFO counter is off by one after an interrupted read
+    description_summary: Invented for tests. The fake FIFO counter drops by one when a read is interrupted.
+    trigger_conditions: [Fake FIFO counter read is interrupted]
+    workaround:
+      status: available
+      summary: Compute the fake FIFO length from the read and write pointers.
+      steps: [Read both pointers., Subtract them modulo the FIFO size.]
+    detectability: static
+    source:
+      document_id: FAKE-DOC-1
+      document_revision: "2"
+      date: 2025-02-03
+      url: https://example.com/fake/FAKE-DOC-1.pdf
+      section: "2.1"
+    tags: [uart, fifo]
+  - id: fakesp-fk32-core-fake-fifo-read-hang
+    vendor_ref: CPU-9.2
+    vendor: fakesp
+    family: fk32
+    part_numbers: [FK32]
+    affected_silicon_revisions: [v0.0, v1.0, v3.0, v3.1]
+    fixed_in_revision: null
+    peripheral: core
+    title: Fake bus hangs when an interrupt hits a UART FIFO read
+    description_summary: Invented for tests. An interrupt during a fake FIFO read stalls the fake bus.
+    trigger_conditions: [Fake FIFO register read, Interrupt during the read]
+    workaround:
+      status: available
+      summary: Disable interrupts around fake FIFO reads.
+    detectability: static
+    source:
+      document_id: FAKE-DOC-1
+      document_revision: "2"
+      date: 2025-02-03
+      url: https://example.com/fake/FAKE-DOC-1.pdf
+      section: "2.2"
+    tags: [uart, i2s, hang]
+  - id: fakesp-fk32-usart-fake-old-silicon
+    vendor_ref: UART-9.3
+    vendor: fakesp
+    family: fk32
+    part_numbers: [FK32]
+    affected_silicon_revisions: [v0.0]
+    fixed_in_revision: v1.0
+    peripheral: usart
+    title: Fake UART loses a byte on the first silicon
+    description_summary: Invented for tests. The first fake silicon drops a byte now and then.
+    trigger_conditions: [Fake UART receives data]
+    workaround:
+      status: none
+    detectability: revision_check
+    source:
+      document_id: FAKE-DOC-1
+      document_revision: "2"
+      date: 2025-02-03
+      url: https://example.com/fake/FAKE-DOC-1.pdf
+      section: "2.3"
+  - id: fakesp-fk32-can-fake-bus-off
+    vendor_ref: TWAI-9.4
+    vendor: fakesp
+    family: fk32
+    part_numbers: [FK32]
+    affected_silicon_revisions: [v3.0, v3.1]
+    fixed_in_revision: null
+    peripheral: can
+    title: Fake TWAI controller misses the end of bus-off recovery
+    description_summary: Invented for tests. The fake controller signals recovery too early after bus-off.
+    trigger_conditions: [Fake bus-off recovery]
+    workaround:
+      status: none
+    detectability: documentation_only
+    source:
+      document_id: FAKE-DOC-1
+      document_revision: "2"
+      date: 2025-02-03
+      url: https://example.com/fake/FAKE-DOC-1.pdf
+      section: "2.4"
+    unverified_fields: [detectability]
+    tags: [twai, bus-off]
