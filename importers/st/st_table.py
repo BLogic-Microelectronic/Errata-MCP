@@ -70,6 +70,16 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0430", "10"): [["Z"], ["Y"], ["X"]],
     ("ES0431", "10"): [["Z"], ["Y"], ["X"]],
     ("ES0445", "7"): [["T", "U", "V", "4", "5", "6"]],
+    ("ES0291", "4"): [["A", "1"], ["Y", "1", "2"]],
+}
+
+# Some older sheets (such as ES0291) give Table 3 one column per part group
+# instead of one per revision: "Rev. STM32F070xB Y, 1, 2". For those, this
+# lists the part numbers of each column, left to right, and COLUMNS lists the
+# revisions printed in each column. A record then names the part groups it
+# covers, and is checked only against those columns.
+PART_COLUMNS: dict[tuple[str, str], list[list[str]]] = {
+    ("ES0291", "4"): [["STM32F070x6"], ["STM32F070xB"]],
 }
 
 # Most sheets number these tables 3 and 4; sheets with no separate table of

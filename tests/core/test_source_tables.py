@@ -49,7 +49,9 @@ def manifest():
 
 def st_text(doc, records, change=None, drop=(), extra=()):
     """A Table 3 that agrees with the records, then Table 4 and section 2."""
-    columns = st_table.COLUMNS[(doc["document_id"], str(doc["document_revision"]))]
+    key = (doc["document_id"], str(doc["document_revision"]))
+    columns = st_table.COLUMNS[key]
+    part_columns = st_table.PART_COLUMNS.get(key)
     lines = [
         "                         Table 3. Summary of device limitations",
         "  Function   Section            Limitation              Status",
@@ -59,12 +61,18 @@ def st_text(doc, records, change=None, drop=(), extra=()):
         if section in drop:
             continue
         status = r.workaround.status.value
-        cells = [
-            LETTER[status]
-            if any(v in r.affected_silicon_revisions for v in col)
-            else "-"
-            for col in columns
-        ]
+        if part_columns:
+            cells = [
+                LETTER[status] if set(parts) <= set(r.part_numbers) else "-"
+                for parts in part_columns
+            ]
+        else:
+            cells = [
+                LETTER[status]
+                if any(v in r.affected_silicon_revisions for v in col)
+                else "-"
+                for col in columns
+            ]
         partial = r.partially_affected_revisions or ()
         cells = [
             c + "/-" if any(v in partial for v in col) else c
@@ -167,7 +175,7 @@ def test_every_cited_st_document_revision_has_columns(manifest):
 # -- ST records against Table 3 ----------------------------------------------
 
 
-@pytest.mark.parametrize("doc_id", ["ES0182", "ES0392", "ES096", "ES0565"])
+@pytest.mark.parametrize("doc_id", ["ES0182", "ES0392", "ES096", "ES0565", "ES0291"])
 def test_st_records_match_a_table_built_from_them(doc_id, manifest, records):
     report = run_st(doc_id, manifest, records)
     assert report.problems == []
@@ -207,6 +215,26 @@ def test_st_missing_and_extra_rows_are_reported(manifest, records):
     )
     assert any("section 2.1.2 has no Table 3 row" in p for p in report.problems)
     assert "Table 3 row 2.30.1 has no record" in report.problems
+
+
+def test_st_part_column_marked_but_not_named_is_reported(manifest, records):
+    # ES0291 2.10.1 applies to STM32F070xB only.
+    report = run_st("ES0291", manifest, records, change=("2.10.1", ["N", "N"]))
+    assert any("2.10.1" in p and "no record names STM32F070x6" in p for p in report.problems)
+
+
+def test_st_part_column_named_but_not_marked_is_reported(manifest, records):
+    # ES0291 2.2.1 applies to both part groups.
+    report = run_st("ES0291", manifest, records, change=("2.2.1", ["-", "A"]))
+    assert any(
+        "2.2.1" in p and "names STM32F070x6" in p and 'marks "-"' in p for p in report.problems
+    )
+
+
+def test_st_part_column_revisions_are_checked(manifest, records):
+    # Dropping the STM32F070x6 column leaves revisions A and 1 unmarked.
+    report = run_st("ES0291", manifest, records, change=("2.2.1", ["-", "A"]))
+    assert any("2.2.1" in p and "affected revisions" in p for p in report.problems)
 
 
 def test_st_short_row_is_reported(manifest, records):

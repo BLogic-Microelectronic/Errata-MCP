@@ -126,6 +126,10 @@ def check_st(
     if not rows:
         report.problems.append("no Table 3 rows found in the document")
         return
+    part_columns = st_table.PART_COLUMNS.get(key)
+    if part_columns is not None:
+        _check_st_part_columns(rows, columns, part_columns, records, report)
+        return
     by_section: dict[str, list[Any]] = defaultdict(list)
     for r in records:
         by_section[r.source.section].append(r)
@@ -196,6 +200,96 @@ def check_st(
                         f"does not mark that revision as not applicable ({' '.join(cells)})",
                         report,
                     )
+
+
+def _check_st_part_columns(
+    rows: dict[str, list[str]],
+    columns: list[list[str]],
+    part_columns: list[list[str]],
+    records: list[Any],
+    report: Report,
+) -> None:
+    """Table 3 with one column per part group (see ``st_table.PART_COLUMNS``).
+
+    A record's part numbers pick its columns: each column whose parts it
+    names. It must name no column only in part, its columns must all be marked
+    (not "-"), and its revisions and workaround status are checked against
+    those columns. Every marked column of a row must be covered by a record.
+    """
+    by_section: dict[str, list[Any]] = defaultdict(list)
+    for r in records:
+        by_section[r.source.section].append(r)
+    for section in sorted(set(rows) - set(by_section), key=_section_key):
+        report.problems.append(f"Table 3 row {section} has no record")
+    for section, recs in sorted(by_section.items(), key=lambda kv: _section_key(kv[0])):
+        if section not in rows:
+            for r in recs:
+                _differs(
+                    "affected_silicon_revisions",
+                    r,
+                    f"{r.id}: section {section} has no Table 3 row",
+                    report,
+                )
+            continue
+        cells = rows[section]
+        if len(cells) != len(columns):
+            report.problems.append(
+                f"Table 3 row {section}: read {len(cells)} status cells, expected {len(columns)}"
+            )
+            continue
+        covered: set[int] = set()
+        for r in recs:
+            parts = set(r.part_numbers)
+            cols = [i for i, p in enumerate(part_columns) if set(p) <= parts]
+            named = {p for i in cols for p in part_columns[i]}
+            if named != parts:
+                report.problems.append(
+                    f"{r.id} ({section}): part numbers {', '.join(sorted(parts - named))} "
+                    "are not a Table 3 column of this sheet"
+                )
+                continue
+            covered.update(cols)
+            unmarked = [i for i in cols if cells[i] == "-"]
+            if unmarked:
+                _differs(
+                    "affected_silicon_revisions",
+                    r,
+                    f"{r.id} ({section}): names {', '.join(p for i in unmarked for p in part_columns[i])}, "
+                    f"which Table 3 marks \"-\" ({' '.join(cells)})",
+                    report,
+                )
+            sub_cells = [cells[i] for i in cols]
+            sub_columns = [columns[i] for i in cols]
+            table_revs = set(st_table.affected(sub_cells, sub_columns))
+            if table_revs != set(r.affected_silicon_revisions):
+                _differs(
+                    "affected_silicon_revisions",
+                    r,
+                    f"{r.id} ({section}): affected revisions {', '.join(r.affected_silicon_revisions)}; "
+                    f"Table 3 marks {', '.join(sorted(table_revs)) or 'none'} for its parts ({' '.join(cells)})",
+                    report,
+                )
+            statuses = {
+                st_table.WORKAROUND_STATUS[st_table.status_letter(c)] for c in sub_cells if c != "-"
+            }
+            status = (
+                r.workaround.status.value
+                if hasattr(r.workaround.status, "value")
+                else str(r.workaround.status)
+            )
+            if statuses and status not in statuses:
+                _differs(
+                    "workaround",
+                    r,
+                    f"{r.id} ({section}): workaround status {status}; Table 3 cells {' '.join(sub_cells)}",
+                    report,
+                )
+        missing = [i for i, c in enumerate(cells) if c != "-" and i not in covered]
+        if missing:
+            report.problems.append(
+                f"Table 3 row {section}: no record names "
+                f"{', '.join(p for i in missing for p in part_columns[i])} ({' '.join(cells)})"
+            )
 
 
 def check_ti(

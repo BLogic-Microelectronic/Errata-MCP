@@ -356,3 +356,33 @@ def test_shared_value_with_different_errata_asks_for_the_marking(tmp_path):
         asyncio.run(server.call_tool("get_errata", {"chip": "GIZMO", "silicon_revision": "0x2"}))
     # The name still works.
     assert read_revision(dataset, chip, "C").label == "C"
+
+
+def test_record_over_two_maps_names_revisions_of_either(tmp_path):
+    """ES0291 style: one erratum for two part groups with different revisions."""
+    root = write(
+        tmp_path,
+        {
+            "rev-a.yaml": revmap(["GIZMO-A"], [("A", "0x1000"), ("'1'", "0x1000")]),
+            "rev-b.yaml": revmap(["GIZMO-B"], [("B", "0x2000"), ("'1'", "0x2000")]),
+            "errata.yaml": errata_file(
+                record("acme-gizmo-adc-1", ["GIZMO-A", "GIZMO-B"], ["A", "B", "1"]),
+            ),
+        },
+    )
+    ds = load_dataset(root)
+    assert len(ds.records) == 1
+
+
+def test_record_over_two_maps_still_needs_a_known_revision(tmp_path):
+    root = write(
+        tmp_path,
+        {
+            "rev-a.yaml": revmap(["GIZMO-A"], [("A", "0x1000")]),
+            "rev-b.yaml": revmap(["GIZMO-B"], [("B", "0x2000")]),
+            "errata.yaml": errata_file(
+                record("acme-gizmo-adc-1", ["GIZMO-A", "GIZMO-B"], ["A", "Q"]),
+            ),
+        },
+    )
+    assert any("revision 'Q' not defined" in p for p in problems(root))
