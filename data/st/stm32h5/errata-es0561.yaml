@@ -1,0 +1,1787 @@
+# STM32H503CB/EB/KB/RB errata from ST ES0561 Rev 6 (2026-04-03).
+# Summaries are our own words; read the cited section before relying on them.
+# Affected revisions and workaround status come from Table 3, whose columns are
+# Rev. A, Rev. Z and Rev. Y (REV_IDs in revisions-stm32h503.yaml). The
+# documentation errata (2.2.15, 2.2.18, 2.2.20) are not limitations and have no
+# record.
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32h5-503-mpu-permission-fault-before-unaligned
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: core
+  title: MPU permission fault is raised instead of an unaligned-access UsageFault on device memory
+  description_summary: When an unaligned load or store to device memory also hits an MPU region that forbids
+    the access, the Cortex-M33 raises a MemManage fault rather than the UNALIGNED UsageFault.
+  trigger_conditions:
+  - MPU enabled
+  - Unaligned load or store to a location the MPU marks as device memory
+  - The single region hit forbids the access (unprivileged or read-only)
+  workaround:
+    status: none
+    summary: None. ST notes that Armv7-M allowed this, so software is not expected to depend on it.
+  detectability: documentation_only
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+  tags:
+  - mpu
+  - fault
+- id: st-stm32h5-503-lse-disturbed-by-pc13
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSE crystal frequency can be wrong while PC13 toggles on LQFP and VFQFPN packages
+  description_summary: On LQFP and VFQFPN packages, toggling PC13 as input or output (RTC_OUT1, for example)
+    can disturb the LSE crystal oscillator. LSE bypass and the WLCSP and UFBGA packages are not affected.
+  trigger_conditions:
+  - LQFP or VFQFPN package
+  - LSE crystal oscillator in use (not bypass)
+  - PC13 toggling
+  workaround:
+    status: none
+    summary: None. ST advises not toggling PC13 while LSE is used on these packages.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - lse
+  - rtc
+  - package
+- id: st-stm32h5-503-rtc-wut-trigger-is-interrupt
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: GPDMA triggers from the RTC wakeup timer use its interrupt line
+  description_summary: The GPDMA1 and GPDMA2 trigger inputs are wired to the RTC wakeup timer interrupt
+    instead of rtc_wut_trg, so the trigger repeats only after the wakeup flag is cleared.
+  trigger_conditions:
+  - GPDMA1 or GPDMA2 triggered by the RTC wakeup timer
+  workaround:
+    status: available
+    summary: Enable the wakeup timer interrupt and clear its flag in the handler, or trigger from an RTC
+      alarm or LPTIM instead.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+  tags:
+  - rtc
+  - dma
+  - trigger
+- id: st-stm32h5-503-hse-oscillator-not-working
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: clock
+  title: HSE does not work with a crystal or ceramic resonator
+  description_summary: On revision A the HSE oscillator does not run with an external crystal or resonator.
+    HSE bypass with an external clock on PH0, HSI and CSI work.
+  trigger_conditions:
+  - HSE used as oscillator with a crystal or resonator
+  workaround:
+    status: none
+    summary: None. Use HSE bypass or an internal oscillator.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+  tags:
+  - hse
+- id: st-stm32h5-503-pa11-pa12-floating-current
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: gpio
+  title: Floating PA11 or PA12 adds about 40 µA in Stop and Standby
+  description_summary: Leaving PA11 or PA12 floating in Stop or Standby mode draws roughly 40 µA extra.
+  trigger_conditions:
+  - PA11 or PA12 floating
+  - Stop or Standby mode
+  workaround:
+    status: available
+    summary: Pull PA11/PA12 up or down in Stop, enable I/O retention in Standby, or fix their level externally.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+  tags:
+  - consumption
+  - low-power
+- id: st-stm32h5-503-lse-low-drive-not-functional
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSE low drive mode (LSEDRV = 00) must not be used
+  description_summary: In low drive mode the LSE oscillator may fail to start or may stop, so ST forbids
+    LSEDRV = 00.
+  trigger_conditions:
+  - LSEDRV = 00 in RCC_BDCR
+  workaround:
+    status: none
+    summary: None. Use a higher LSE drive setting.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+  tags:
+  - lse
+- id: st-stm32h5-503-flash-rww-latency
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: Y
+  peripheral: flash
+  title: Flash zero-wait frequency drops to 32 MHz during read-while-write in VOS0/VOS1
+  description_summary: With VOS0 or VOS1, reading one flash bank while writing or erasing the other (including
+    option byte and OTP writes in bank 1) is limited to 32 MHz at zero wait states.
+  trigger_conditions:
+  - VOS0 or VOS1 voltage scaling
+  - Read-while-write between the two flash banks
+  workaround:
+    status: available
+    summary: Raise LATENCY in FLASH_ACR before the RWW operation and restore it afterwards.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+  tags:
+  - flash-latency
+  - rww
+- id: st-stm32h5-503-jtag-needs-njtrst-pin
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: debug
+  title: Four-wire JTAG loses the debugger if PB4 is not kept as NJTRST
+  description_summary: With the full JTAG port, the debug connection drops when PB4 (NJTRST) is used as
+    GPIO or another alternate function. SWD is not affected.
+  trigger_conditions:
+  - Debugging over 4-wire JTAG
+  - PB4 configured as GPIO or another alternate function
+  workaround:
+    status: available
+    summary: Use SWD instead of 4-wire JTAG.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+  tags:
+  - jtag
+  - swd
+- id: st-stm32h5-503-backup-reset-erases-sram2
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: power
+  title: Software reset of the backup domain also erases SRAM2
+  description_summary: Resetting the backup domain by software (VSWRST in RCC_BDCR with DBP in PWR_DBPCR)
+    erases SRAM2 as well.
+  trigger_conditions:
+  - Backup domain software reset (VSWRST and DBP set)
+  workaround:
+    status: available
+    summary: Save the SRAM2 content before resetting the backup domain.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+  tags:
+  - backup-domain
+  - sram
+- id: st-stm32h5-503-lptim-pll2-clock-source
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM gets no kernel clock when pll2_p_ck is selected
+  description_summary: Selecting pll2_p_ck (LPTIMxSEL = 001 in RCC_CCIPR2) leaves LPTIMx without a kernel
+    clock, so it does not work.
+  trigger_conditions:
+  - LPTIMxSEL[2:0] = 001
+  workaround:
+    status: available
+    summary: Select any other LPTIM clock source.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.9
+  tags:
+  - lptim
+  - rcc
+- id: st-stm32h5-503-iwdg-hw-breaks-debug-auth
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: Y
+  peripheral: watchdog
+  title: Hardware IWDG (IWDG_SW cleared) can make debug authentication fail
+  description_summary: With IWDG_SW cleared the independent watchdog is always on after reset and cannot
+    be stopped, so the ST-DA debug authentication sequence may fail and regressions of secure products
+    cannot be launched.
+  trigger_conditions:
+  - IWDG_SW option bit cleared
+  - Debug authentication used
+  workaround:
+    status: available
+    summary: Keep IWDG_SW set and start the watchdog by software.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.10
+  tags:
+  - iwdg
+  - option-bytes
+  - debug-authentication
+- id: st-stm32h5-503-wwdg-hw-breaks-debug-auth
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: Hardware WWDG (WWDG_SW cleared) can make debug authentication fail
+  description_summary: With WWDG_SW cleared the window watchdog is always on after reset and cannot be
+    stopped, so the ST-DA debug authentication sequence may fail and regressions of secure products cannot
+    be launched.
+  trigger_conditions:
+  - WWDG_SW option bit cleared
+  - Debug authentication used
+  workaround:
+    status: available
+    summary: Keep WWDG_SW set and start the watchdog by software.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+  tags:
+  - wwdg
+  - option-bytes
+  - debug-authentication
+- id: st-stm32h5-503-backup-reset-missed-on-power-on
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: power
+  title: Backup domain reset can be missed after a VDD and VBAT power-off
+  description_summary: If the supply stops falling in a narrow window between about 100 and 700 mV before
+    rising again, the backup domain is not reset at the next power-on and its registers hold random values,
+    which can drive LSCO on PB2 or upset other backup functions.
+  trigger_conditions:
+  - Power-off where VDD and VBAT stop in the 100-700 mV window before power-on
+  workaround:
+    status: available
+    summary: Let VDD and VBAT fall below 100 mV for over 200 ms, or detect a power-on reset early in boot
+      (BORRSTF plus a check value or CRC in a backup register) and reset the backup domain by software.
+  detectability: documentation_only
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.12
+  tags:
+  - backup-domain
+  - power-on
+- id: st-stm32h5-503-flash-read-fails-vos1-vos2
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: Y
+  peripheral: flash
+  title: Flash reads can fail with ECC double errors in VOS1 and VOS2
+  description_summary: On revisions A and Z, reading or executing from flash in VOS1 or VOS2 may fail
+    with an ECC double error and an NMI.
+  trigger_conditions:
+  - VOS[1:0] = 01 or 10 in PWR_VOSCR
+  - Code or data read from flash
+  workaround:
+    status: available
+    summary: Use only VOS3 or VOS0 while flash is accessed, and switch between them from SRAM.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.13
+  tags:
+  - vos
+  - ecc
+- id: st-stm32h5-503-no-debug-irot-provisioned
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: debug
+  title: Code running at HDPL3 cannot be debugged in iROT-Provisioned state
+  description_summary: With PRODUCT_STATE set to iROT-Provisioned, debug should be open for code in an
+    HDPL3 area, but that code cannot be debugged.
+  trigger_conditions:
+  - PRODUCT_STATE = iROT-Provisioned
+  - Debugging code running at HDPL3
+  workaround:
+    status: available
+    summary: Open debug for HDPL3 from the first boot stage (HDPL1), by writing the debug-opening value
+      to SBS_DBGCR, as ST's example code shows.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.14
+  tags:
+  - debug
+  - product-state
+  - hdp
+- id: st-stm32h5-503-lse-analog-bypass-unreliable
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSE analog bypass mode may not work
+  description_summary: With LSEBYP = 1 and LSEEXT = 0 (analog bypass), the LSE clock might misbehave.
+  trigger_conditions:
+  - LSEBYP = 1 and LSEEXT = 0 in RCC_BDCR
+  workaround:
+    status: available
+    summary: Use digital bypass (LSEBYP = 1, LSEEXT = 1).
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.16
+  tags:
+  - lse
+  - bypass
+- id: st-stm32h5-503-backup-reset-missed-vbat
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: power
+  title: Backup domain reset can be missed after a VBAT power-off
+  description_summary: A VBAT drop that stops in the 100-700 mV window before rising can leave the backup
+    domain unreset, with random register values that may raise a tamper event blocking SRAM2 and PKA or
+    upset other backup functions.
+  trigger_conditions:
+  - VBAT mode
+  - VBAT power-off stopping in the 100-700 mV window
+  workaround:
+    status: available
+    summary: Let VBAT fall below 100 mV for over 200 ms, or detect a backup domain power-on early in boot
+      and reset the domain by software.
+    steps:
+    - Keep VBAT below 100 mV for more than 200 ms before power-on, or
+    - keep a marker (half set, half cleared bits) or a CRC of RCC_BDCR and RTC/TAMP registers in a backup
+      register;
+    - 'at the start of boot, if BORRSTF is set in RCC_RSR, the marker or CRC no longer matches and no
+      tamper flag is set: set DBP, pulse VSWRST (write 0x0001 0000 to RCC_BDCR, read it back, write 0)
+      and clear BORRSTF with RMVF.'
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.17
+  tags:
+  - backup-domain
+  - vbat
+  - reset
+- id: st-stm32h5-503-pll1p-sysclk-not-protected
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: PLL1P can be disabled by software while it drives SYSCLK
+  description_summary: The disable protection meant for PLL1P while it is SYSCLK acts on PLL1Q instead,
+    so clearing PLL1PEN with SW = 0b11 deadlocks the system.
+  trigger_conditions:
+  - SW[1:0] = 0b11 (PLL1P as SYSCLK)
+  - PLL1PEN cleared
+  workaround:
+    status: available
+    summary: Do not clear PLL1PEN while PLL1P is SYSCLK.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.19
+  tags:
+  - pll
+  - sysclk
+- id: st-stm32h5-503-dac-output-wrong-kernel-clock
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC output is wrong with kernel clocks other than rcc_hclk or sys_ck
+  description_summary: The DAC output voltage may be incorrect unless ADCDACSEL in RCC_CCIPR5 selects
+    rcc_hclk (000) or sys_ck (001).
+  trigger_conditions:
+  - DAC used
+  - ADCDACSEL other than 000 or 001
+  workaround:
+    status: available
+    summary: Use ADCDACSEL = 000 or 001 when the DAC is used.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.21
+  tags:
+  - clock
+- id: st-stm32h5-503-lptim2-ch1-blocks-low-power
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM2_CH1 output can keep the device out of low-power modes
+  description_summary: With the LPTIM2_CH1 output enabled, EXTI input 49, unmasked by default (IMR49 =
+    1), can raise a wakeup request that prevents entry into low-power modes.
+  trigger_conditions:
+  - LPTIM2_CH1 output enabled
+  - IMR49 left at its reset value 1
+  - Low-power mode entry
+  workaround:
+    status: available
+    summary: Clear IMR49 in EXTI_IMR2 before entering low-power mode.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.22
+  tags:
+  - lptim
+  - exti
+  - low-power
+- id: st-stm32h5-503-da-fails-after-firmware-product-state-change
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: debug
+  title: Debug authentication stops working if firmware changes PRODUCT_STATE on a virgin device
+  description_summary: On a never-used device, if firmware run in the Open state programs the debug authentication
+    OTP and moves PRODUCT_STATE to iROT-Provisioned or Closed, debug authentication services and regression
+    through them then fail.
+  trigger_conditions:
+  - Virgin device
+  - Firmware running in Open state programs DA OTP and changes PRODUCT_STATE
+  workaround:
+    status: available
+    summary: Before flashing such firmware, run one regression with a dedicated firmware (Open to Provisioned
+      to Regression), then boot with BOOT0 high and run DA discovery in Open state.
+  detectability: documentation_only
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.23
+  tags:
+  - debug-authentication
+  - product-state
+- id: st-stm32h5-503-adc-jsqr-context-starts-without-trigger
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: Writing a new ADC_JSQR context can start conversions without waiting for the trigger
+  description_summary: With the injected context queue enabled and never empty, writing a new context
+    that changes the injected trigger selection or polarity can start that context at once instead of
+    on its trigger, once the previous sequence is complete.
+  trigger_conditions:
+  - JQDIS = 0 and JQM = 0 in ADC_CFGR
+  - New ADC_JSQR context changes the trigger selection or polarity
+  - Previous injected sequence complete, no conversion ongoing
+  workaround:
+    status: available
+    summary: Discard the first conversion, use JQM = 1, or with JQM = 0 change only the sequence and never
+      the trigger selection or polarity.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - adc
+  - injected
+- id: st-stm32h5-503-adc-jsqr-two-contexts-merged
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: Two queued ADC injected contexts can merge into one and lose conversions
+  description_summary: Writing a longer context to ADC_JSQR right after the previous one completes can
+    make the two contexts run as one, so an element of the first context is skipped.
+  trigger_conditions:
+  - JQDIS = 0 and JQM = 0 in ADC_CFGR
+  - New context written just after the previous one completes
+  - New context longer than the previous one
+  workaround:
+    status: available
+    summary: Where possible, write the new context in step with the arrival of its trigger.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.3.2
+  tags:
+  - adc
+  - injected
+- id: st-stm32h5-503-adc-awd-out-reset-by-unguarded
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC_AWDy_OUT is reset by conversions of channels the watchdog does not guard
+  description_summary: The analog watchdog output should be reset only by the next guarded conversion
+    inside the thresholds, but the end of any non-guarded regular or injected conversion also resets it.
+  trigger_conditions:
+  - ADC_AWDy_OUT in use
+  - Channels not guarded by that watchdog also converted
+  workaround:
+    status: available
+    summary: Convert only guarded channels while ADC_AWDy_OUT is used, or react only to its rising edge.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.3.3
+  tags:
+  - adc
+  - watchdog
+- id: st-stm32h5-503-adc-injected-data-wrong-jdr
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: Injected result can land in ADC_JDR1 instead of JDR2-4 after JADSTP
+  description_summary: With the AHB clock more than ten times the ADC clock, setting JADSTP exactly when
+    an injected result becomes available stores it in ADC_JDR1 instead of ADC_JDR2/3/4.
+  trigger_conditions:
+  - AHB clock / ADC clock ratio above 10
+  - JADSTP set at the end of an injected conversion
+  workaround:
+    status: available
+    summary: Set JADSTP only after JEOS is set in ADC_ISR.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.3.4
+  tags:
+  - adc
+  - injected
+- id: st-stm32h5-503-comp-no-wakeup-on-falling-output
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: comparator
+  title: Comparator does not wake the device when its output falls
+  description_summary: The comparator cannot wake the device from Sleep or Stop when COMP_OUT changes
+    from 1 to 0.
+  trigger_conditions:
+  - Comparator used as a wakeup source
+  - Output change from 1 to 0
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - comp
+  - wakeup
+  - low-power
+- id: st-stm32h5-503-comp-pa0-interferes-pb0-pb2-dac
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: comparator
+  title: PA0 as comparator input can disturb PB0, PB2 or the DAC output
+  description_summary: Selecting PA0 as comparator input can interfere with the PB0 or PB2 signal, or
+    with the DAC output when it is connected to an on-chip peripheral. Selecting PB0, PB2 or the DAC output
+    as input causes no such interference.
+  trigger_conditions:
+  - PA0 selected as comparator input (INPSEL = 001, 010, 101 or 111)
+  workaround:
+    status: available
+    summary: With INPSEL = 001 keep PB0 out of analog mode, with 010 keep PB2 out of analog mode, and
+      with 101 or 111 disable the DAC or do not connect its output internally.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.4.2
+  tags:
+  - comp
+  - dac
+  - gpio
+- id: st-stm32h5-503-tim-bidirectional-break-short-pulse
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: Bidirectional break mode fails with break pulses shorter than two kernel clocks
+  description_summary: With BKBID or BK2BID set, a break input pulse shorter than two tim_ker_clk periods
+    does not force the break I/O low. Software break events are generated internally but are not reflected
+    on the break inputs either.
+  trigger_conditions:
+  - BKBID or BK2BID set in TIMx_BDTR
+  - Break pulse shorter than two tim_ker_clk periods, or a software break event
+  workaround:
+    status: none
+    summary: None. If some latency is acceptable, enable the break interrupt and force the break input
+      low from software.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - tim
+  - break
+- id: st-stm32h5-503-lptim-stuck-interrupt-on-disable
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: Disabling LPTIM near an interrupt can leave the device stuck instead of entering Stop
+  description_summary: Clearing ENABLE in LPTIM_CR in a short window around an LPTIM interrupt can freeze
+    the wakeup interrupt active, so the device cannot enter any Stop mode and stays in the interrupt handler.
+    All LPTIM instances; rare.
+  trigger_conditions:
+  - ENABLE cleared in LPTIM_CR close to an LPTIM interrupt
+  - Stop mode entered afterwards
+  workaround:
+    status: available
+    summary: Do not clear ENABLE; disable the timer by pulsing its LPTIMxRST bit in RCC.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32h5-503-lptim-arrm-cmpm-slow-apb
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM ARRM and CMPM can stay clear in one-shot mode with a slow APB clock
+  description_summary: In one-shot mode with an odd repetition value and an APB clock slower than the
+    kernel clock, ARRM and CMPM may not be set at the end of the counting cycle.
+  trigger_conditions:
+  - One-shot mode
+  - APB clock slower than the LPTIM kernel clock
+  - Odd value in REP[7:0]
+  workaround:
+    status: available
+    summary: Keep ARR and CMP at or above KER_CLK / (2 x APB_CLK).
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - lptim
+- id: st-stm32h5-503-lptim-dier-write-clears-flag
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: Writing an LPTIM_DIER bit clears the matching LPTIM_ISR flag
+  description_summary: Changing any interrupt enable bit in LPTIM_DIER makes hardware clear the corresponding
+    status flag in LPTIM_ISR.
+  trigger_conditions:
+  - Interrupt enable bit changed in LPTIM_DIER while its flag is set
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+  tags:
+  - lptim
+  - interrupt
+- id: st-stm32h5-503-lptim-overcapture-stops
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: timer
+  title: LPTIM overcapture detection stops if CCxOF is cleared during a capture
+  description_summary: 'Clearing CCxOF while a new input capture pulse is active disables later overcapture
+    detection: no flag and no interrupt.'
+  trigger_conditions:
+  - Input capture with overcapture detection
+  - CCxOF cleared while a capture pulse is active
+  workaround:
+    status: partial
+    summary: Right after clearing CCxOF, disable the capture channel (CCxE) and re-enable it after at
+      least PRESC x 3 kernel clock cycles.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.6.4
+  tags:
+  - lptim
+  - input-capture
+- id: st-stm32h5-503-iwdg-early-wakeup-stop
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG early wakeup interrupt does not wake the device from Stop
+  description_summary: The independent watchdog early wakeup interrupt cannot bring the system out of
+    Stop mode.
+  trigger_conditions:
+  - IWDG early wakeup interrupt used as a Stop mode wakeup source
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - iwdg
+  - stop-mode
+  - wakeup
+- id: st-stm32h5-503-rtc-subsecond-alarm-debug
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm flag keeps setting while the core is halted in debug
+  description_summary: The subsecond alarm downcounter keeps running when the core stops in debug, even
+    with the RTC set to stop in debug. If a subsecond alarm matched just before a breakpoint, ALRAF/ALRBF
+    is set again and again and cannot be cleared.
+  trigger_conditions:
+  - Subsecond alarm (MASKSS non-zero)
+  - Core halted in debug (breakpoint or semihosted printf)
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - rtc
+  - alarm
+  - debug
+- id: st-stm32h5-503-tamp15-raised-on-system-reset
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: rtc
+  title: A system reset can raise tamper event 15
+  description_summary: Tamper event 15 may be raised by a system reset, which makes TAMP15 unusable.
+  trigger_conditions:
+  - TAMP15 in use
+  - System reset
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - tamp
+  - reset
+- id: st-stm32h5-503-rtc-tsf-set-on-timestamp-disable
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Disabling the RTC timestamp sets TSF with falling-edge detection
+  description_summary: With falling-edge timestamp detection and no edge seen yet, clearing TSE sets TSF
+    in RTC_SR. Other detection settings are not affected.
+  trigger_conditions:
+  - Timestamp on falling edge
+  - No edge has occurred
+  - TSE cleared in RTC_CR
+  workaround:
+    status: available
+    summary: After clearing TSE, wait 7 ms and clear TSF when polling, or clear it as soon as it sets
+      in interrupt mode.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.8.3
+  tags:
+  - rtc
+  - timestamp
+- id: st-stm32h5-503-i2c-setup-time-sampling
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C samples the wrong SDA value if the data setup time is under one kernel clock
+  description_summary: When tSU;DAT is shorter than one I2C kernel clock period, the previous SDA level
+    is sampled, so an address, data byte or acknowledge can be received wrongly.
+  trigger_conditions:
+  - Transmitter data setup time shorter than one I2CCLK period
+  workaround:
+    status: partial
+    summary: Raise I2CCLK (at least 4, 10 and 20 MHz for Standard, Fast and Fast-mode Plus at the minimum
+      standard setup times) or lengthen the transmitter's setup time.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - i2c
+  - timing
+- id: st-stm32h5-503-i2c-spurious-berr-controller
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C controller can flag a spurious bus error
+  description_summary: In controller mode a bus error may be detected for no reason, setting BERR and
+    raising the interrupt if enabled. The transfer itself continues normally.
+  trigger_conditions:
+  - I2C in controller mode
+  workaround:
+    status: available
+    summary: Clear BERR in the handler and carry on with the transfer.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - i2c
+- id: st-stm32h5-503-i2c-sda-held-after-smbus-timeout
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C target keeps SDA low after an SMBus timeout
+  description_summary: If an SMBus timeout (tTIMEOUT or tLOW:SEXT) expires while the target drives SDA
+    low for an acknowledge, the timeout is reported but SDA is not released, stalling the bus.
+  trigger_conditions:
+  - Target mode with SMBus timeouts enabled
+  - Timeout expiry while the target acknowledges
+  workaround:
+    status: available
+    summary: On TIMEOUT, wait for the frame end; if STOPF is low, clear PE and wait three APB clocks before
+      enabling the peripheral again.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.9.3
+  tags:
+  - i2c
+  - smbus
+- id: st-stm32h5-503-i3c-legacy-i2c-read-extra-bytes
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i3c
+  title: I3C controller can read extra bytes in a legacy I2C read with T-bit stalling
+  description_summary: With STALLT set, the controller does not NACK the last byte of a legacy I2C read;
+    if the I2C target wrongly holds SDA low there, the controller keeps clocking and fills the RX FIFO
+    with dummy bytes until an overrun.
+  trigger_conditions:
+  - I3C controller doing a legacy I2C read
+  - STALLT set in I3C_TIMINGR2
+  - Target drives SDA low on the ninth bit at the end of the read
+  workaround:
+    status: available
+    summary: Enable the error interrupt and flush the RX FIFO on a CE1 plus overrun error; add a software
+      timeout that stops reading the RX FIFO to force that error.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - i3c
+  - i2c
+- id: st-stm32h5-503-i3c-no-address-ack-stall
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i3c
+  title: I3C controller does not stall SCL on the address ACK after a frame start
+  description_summary: The SCL stall programmed with STALLA and STALL[7:0] is not applied on the address
+    ACK/NACK phase when the address follows a frame start rather than a repeated start.
+  trigger_conditions:
+  - I3C controller
+  - STALLA = 1 and STALL[7:0] non-zero
+  - Address emitted right after a frame start
+  workaround:
+    status: available
+    summary: Set NOARBH = 0 to insert the arbitrable header; if targets still need more time, increase
+      SCLL_OD.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - i3c
+- id: st-stm32h5-503-i3c-spurious-0x7f-frame-on-enable
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i3c
+  title: Enabling the I3C controller can emit an unexpected 0x7F frame
+  description_summary: After initialization as controller, setting EN can make the controller see SDA
+    low, start a frame and send an unacknowledged 0x7F read address. Nothing else is affected.
+  trigger_conditions:
+  - I3C initialized as controller (CRINIT) and then enabled (EN)
+  workaround:
+    status: available
+    summary: Enable the SDA GPIO pull-up for 1 ms before initializing and enabling the controller, then
+      disable it.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+  tags:
+  - i3c
+- id: st-stm32h5-503-i3c-no-ibi-timestamp-async0
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i3c
+  title: I3C controller gives no timestamp on IBI acknowledge in asynchronous mode 0
+  description_summary: The controller cannot timestamp an acknowledged IBI (C_REF), so in timing-control
+    asynchronous mode 0 the target data cannot be time-correlated.
+  trigger_conditions:
+  - I3C controller using timing control asynchronous mode 0
+  workaround:
+    status: available
+    summary: Approximate C_REF with a spare timer started after the SETXTIME command and read when the
+      IBI completes.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.10.4
+  tags:
+  - i3c
+  - timestamp
+- id: st-stm32h5-503-usart-glitch-in-stop-bit
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART can receive corrupted data after a glitch in the stop bit
+  description_summary: In every mode except synchronous slave, a low glitch shorter than half a bit in
+    the second half of the stop bit can corrupt the received data.
+  trigger_conditions:
+  - Noisy RX line
+  - Any mode except synchronous slave
+  workaround:
+    status: available
+    summary: Use a clean receive line or filter out the glitches.
+  detectability: documentation_only
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - usart
+  - noise
+- id: st-stm32h5-503-usart-dmat-toggle-stops-dma
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART stops issuing DMA requests after DMAT is cleared and set again
+  description_summary: With DMA transmission, clearing and setting DMAT in USART_CR3 to prepare the next
+    transfer stops further DMA requests, so nothing is sent.
+  trigger_conditions:
+  - DMA transmission (DMAT = 1)
+  - DMAT cleared and set again
+  workaround:
+    status: available
+    summary: Do not clear DMAT; if it must be cleared, toggle UE afterwards (only without reception),
+      or send the next data by polling or interrupt.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - usart
+  - dma
+- id: st-stm32h5-503-usart-smartcard-half-stop-bit
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: usart
+  title: USART smartcard mode receives wrong data with 0.5 stop bit
+  description_summary: In smartcard mode with 0.5 stop bit, the receiver reads wrong data.
+  trigger_conditions:
+  - Smartcard mode
+  - 0.5 stop bit
+  workaround:
+    status: available
+    summary: Use 1.5 stop bits.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+  tags:
+  - usart
+  - smartcard
+- id: st-stm32h5-503-usart-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during reception can corrupt USART data
+  description_summary: Disabling auto baud rate (clearing ABREN in USART_CR2) after a detection while
+    a reception is ongoing can lose or corrupt received data.
+  trigger_conditions:
+  - Auto baud rate detection used
+  - ABREN cleared while receiving
+  workaround:
+    status: available
+    summary: Do not clear ABREN.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.11.4
+  tags:
+  - usart
+  - auto-baud
+- id: st-stm32h5-503-usart-ne-set-with-onebit
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART sets the noise flag with ONEBIT set
+  description_summary: With the one-sample-bit method (ONEBIT = 1), NE should stay clear but is set when
+    noise is seen on the start bit.
+  trigger_conditions:
+  - ONEBIT = 1 in USART_CR3
+  - Noise on the start bit
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.11.5
+  tags:
+  - usart
+  - noise
+- id: st-stm32h5-503-lpuart-dmat-toggle-stops-dma
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART stops issuing DMA requests after DMAT is cleared and set again
+  description_summary: With DMA transmission, clearing and setting DMAT in LPUART_CR3 to prepare the next
+    transfer stops further DMA requests, so nothing is sent.
+  trigger_conditions:
+  - DMA transmission (DMAT = 1)
+  - DMAT cleared and set again
+  workaround:
+    status: available
+    summary: Do not clear DMAT; if it must be cleared, toggle UE afterwards (only without reception),
+      or send the next data by polling or interrupt.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+  tags:
+  - lpuart
+  - dma
+- id: st-stm32h5-503-lpuart-tx-jitter-low-brr
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART transmit jitter with a kernel clock to baud ratio between 3 and 4
+  description_summary: The transmitter does not reset its bit-length sequence between bytes; with a non-integer
+    kernel clock to baud ratio between 3 and 4 (32.768 kHz at 9600 baud, for example), the jitter can
+    desynchronize the receiver and corrupt data.
+  trigger_conditions:
+  - LPUART kernel clock / baud rate not an integer and between 3 and 4
+  workaround:
+    status: partial
+    summary: Raise the kernel clock or lower the baud rate, or oversample at a higher frequency on the
+      receiver.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.12.2
+  tags:
+  - lpuart
+  - baud-rate
+- id: st-stm32h5-503-spi-rdy-late-high-sck
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave RDY output can be too late at high serial clock rates
+  description_summary: With the RDY function enabled (RDIOM), the slave may not signal Not ready in time
+    when SCK exceeds 2, 6 or 14 times the APB clock for 8-15, 16-23 or 24-32-bit data, leading to overrun
+    or underrun.
+  trigger_conditions:
+  - SPI slave with RDY enabled (RDIOM in SPI_CFG2)
+  - SCK above the stated multiple of the APB clock for the data size
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+  tags:
+  - spi
+  - rdy
+- id: st-stm32h5-503-spi-output-truncated-after-eot
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: spi
+  title: Disabling SPI right after EOT can truncate the last output signals
+  description_summary: With a fast PCLK and slow SCK, disabling SPI immediately after EOT can cut the
+    outputs short; a master with CPHA = 0 can emit an asymmetric last SCK pulse and the other node may
+    miss the last bit.
+  trigger_conditions:
+  - TSIZE > 0
+  - SPI disabled immediately after EOT
+  - High PCLK to SCK ratio
+  workaround:
+    status: available
+    summary: Wait between EOT and disabling SPI, or lower the PCLK to SCK ratio.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.13.2
+  tags:
+  - spi
+- id: st-stm32h5-503-spi-tifre-false-pcm-long
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: spi
+  title: TIFRE is set wrongly in slave PCM long frame mode with FIXCH = 1
+  description_summary: In slave PCM long frame mode with fixed channel length, TIFRE reports frame errors
+    that did not happen.
+  trigger_conditions:
+  - I2S/PCM slave mode
+  - PCM long frame (I2SSTD = 11, PCMSYNC = 1)
+  - FIXCH = 1
+  workaround:
+    status: none
+    summary: None. Ignore TIFRE.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.13.3
+  tags:
+  - spi
+  - i2s
+- id: st-stm32h5-503-spi-tifre-never-set-fixch0
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: spi
+  title: TIFRE is never set in slave PCM/I2S mode with FIXCH = 0
+  description_summary: Early frame errors are not detected and TIFRE stays clear in slave I2S/PCM mode
+    when FIXCH = 0.
+  trigger_conditions:
+  - I2S/PCM slave mode
+  - FIXCH = 0
+  workaround:
+    status: none
+    summary: None. Ignore TIFRE.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.13.4
+  tags:
+  - spi
+  - i2s
+- id: st-stm32h5-503-fdcan-edge-filter-desync
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN with edge filtering can desynchronize on the first bit of a frame
+  description_summary: With EFBI set, if the end of the integration phase coincides with a falling edge
+    on FDCAN_Rx, the first bit is received wrongly, the CRC fails and an error frame is sent. Standard
+    frames are not affected.
+  trigger_conditions:
+  - EFBI set in FDCAN_CCCR
+  - Falling edge at the end of the integration phase
+  workaround:
+    status: available
+    summary: Disable edge filtering or rely on retransmission.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.14.1
+  tags:
+  - fdcan
+- id: st-stm32h5-503-fdcan-tx-fifo-order-inverted
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN can send two Tx FIFO messages in the wrong order
+  description_summary: When dedicated Tx buffers and a Tx FIFO are both used and the buffer messages have
+    higher priority, two consecutive Tx FIFO messages may be swapped on the bus.
+  trigger_conditions:
+  - TFQM = 0 in FDCAN_TXBC (Tx buffers plus Tx FIFO)
+  - Tx buffer messages with higher priority than the FIFO messages
+  workaround:
+    status: available
+    summary: Keep one Tx FIFO element pending at a time, use only the Tx FIFO, or replace the FIFO with
+      two dedicated Tx buffers used alternately.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.14.2
+  tags:
+  - fdcan
+- id: st-stm32h5-503-usb-ctr-before-sram-update
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H503xB
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB CTR interrupt fires before the OUT buffer in USB SRAM is fully written
+  description_summary: For OUT transfers, CTR triggers slightly before the last USB SRAM writes complete,
+    so software reacting quickly can read incomplete buffer contents.
+  trigger_conditions:
+  - USB device OUT transfers
+  - Buffer read immediately on the CTR interrupt
+  workaround:
+    status: available
+    summary: Wait 800 ns (full speed) or 6.4 µs (low speed) before reading the buffer.
+  detectability: static
+  source:
+    document_id: ES0561
+    document_revision: '6'
+    date: '2026-04-03'
+    title: STM32H503CB/EB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.15.1
+  tags:
+  - usb

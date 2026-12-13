@@ -1,0 +1,26 @@
+# Silicon revisions of STM32H503CB/EB/KB/RB, from ES0561 Rev 6, Table 2
+# ("Device variants"). The DEV_ID of this group is not set here: no ST document
+# read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32h5
+part_numbers: [STM32H503xB]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0561 Table 2).
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+  - name: "Z"
+    id_value: "0x1001"
+  - name: "Y"
+    id_value: "0x1002"
+source:
+  document_id: ES0561
+  document_revision: "6"
+  date: 2026-04-03
+  title: STM32H503CB/EB/KB/RB device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+  section: Table 2
