@@ -1,0 +1,45 @@
+# Silicon revisions of the nRF9160, from Nordic Semiconductor's errata documents.
+# Their front pages (err_160.html) name the build codes:
+#   Revision 1 Errata v1.3 (2020-03-03): SICA-B0A
+#   Revision 2 Errata v1.0 (2020-09-21): SICA-B1A, SIBA-B1A, SIAA-B1A
+# No later nRF9160 errata document was found on docs.nordicsemi.com.
+# Engineering samples are not covered.
+#
+# The revision is named by the build code (the part after the package and
+# function variant codes). Both revisions have hardware version letter B, so
+# the letter alone names both (SCHEMA_PROPOSALS.md P19) and the tools ask for
+# the revision name; the full markings are listed as aliases and name one
+# revision. Where the build code is printed on the package and how software
+# reads it come from the Product Specification, which was not read for this
+# map, so id_source is listed in unverified_fields and no device_id is given.
+schema_version: "0.2"
+kind: revision_map
+vendor: nordic
+family: nrf91
+part_numbers: [nRF9160]
+id_source:
+  location: Package marking (build code)
+  field: Build code, first letter (hardware version)
+  notes: >-
+    The errata documents give build codes SICA-B0A (revision 1) and SICA-B1A,
+    SIBA-B1A, SIAA-B1A (revision 2); all have letter B. Where the code appears
+    on the package and in FICR is not taken from the Product Specification
+    here.
+id_encoding: build_code_letter
+revisions:
+  - name: "1"
+    id_value: B
+    aliases: [SICA-B0A]
+    notes: Build code B0A (Revision 1 Errata v1.3).
+  - name: "2"
+    id_value: B
+    aliases: [SICA-B1A, SIBA-B1A, SIAA-B1A]
+    notes: Build code B1A (Revision 2 Errata v1.0).
+source:
+  document_id: nRF9160-Rev2-Errata
+  document_revision: v1.0
+  date: "2020-09-21"
+  title: nRF9160 Revision 2 Errata
+  url: https://docs.nordicsemi.com/r/bundle/errata_nrf9160_rev2/page/err/nrf9160/rev2/latest/err_160.html
+  section: Front page
+unverified_fields: [id_source]

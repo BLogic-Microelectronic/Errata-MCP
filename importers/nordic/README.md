@@ -328,5 +328,27 @@ every new or changed anomaly page. Summaries must stay in our own words.
   give by address only; the steps copy the addresses.
 - DPPI (33) is filed under `system`, REGULATORS (15) under `power`, LFXO (26,
   31) under `clock`.
-- Not covered: engineering samples (Engineering A); nRF9160 and nRF9151 are
-  not in the data yet.
+- Not covered: engineering samples (Engineering A); nRF9151 is not in the data
+  yet.
+
+## nRF9160
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | SICA-B0A | nRF9160 Revision 1 Errata | v1.3 (2020-03-03) |
+| 2 | SICA-B1A, SIBA-B1A, SIAA-B1A | nRF9160 Revision 2 Errata | v1.0 (2020-09-21) |
+
+- The files are in `data/nordic/nrf91/`. Ids start with `nordic-nrf91-160-`.
+- The Revision 2 document lists 17 anomalies, all inherited from Revision 1;
+  their records cite it (`nRF9160-Rev2-Errata`, `.../errata_nrf9160_rev2/.../anomaly_160_NN.html`)
+  and name revisions 1 and 2. Anomaly 27 (CryptoCell TRNG) is on the Revision
+  2 "Fixed anomalies" page; its record cites the Revision 1 document
+  (`nRF9160-Rev1-Errata`) with `fixed_in_revision: "2"`.
+- Dates are the latest rows of each document's revision history page
+  (`err_160_changelog.html`). Read 2026-12-13.
+- Both revisions have build-code letter B (SCHEMA_PROPOSALS.md P19). The
+  revision map lists the full markings as aliases; the letter alone names both
+  revisions, and the tools ask for the revision name.
+- Anomaly 7 (KMU) differs from the nRF9161 text: the nRF9160 pages give only a
+  DSB between the two reads.
+- Not covered: engineering samples.

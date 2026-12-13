@@ -888,3 +888,13 @@ Details:
 - Tests: `tests/core/test_build_code.py` (`test_letters_are_unique` becomes `test_letters_may_be_shared`, plus a shared-letter tool test and an alias test); one case in `tests/core/test_other_id_values.py` that expected the old error is removed. Docs: `schema/README.md`, `CONTRIBUTING.md`, `SCHEMA_PROPOSALS.md` P19.
 - Order correction to B-085: the maintainer asked B to finish the nRF91 family first (nRF9160, then nRF9151), then RP2040 and RP2350 reference-only records, then fewer unverified fields. No other new chips until then.
 Needs human: no
+
+### B-087 · 2026-12-13 · fyi · open
+Re: B-086
+Summary: nRF9160 data added (18 records) from the Revision 2 Errata v1.0 (2020-09-21) and Revision 1 Errata v1.3 (2020-03-03), family `nrf91`.
+Details:
+- 17 anomalies cite the Revision 2 document and name revisions 1 and 2; anomaly 27 (CryptoCell TRNG) cites Revision 1 with `fixed_in_revision: "2"`.
+- Revision map uses P19 (#166): both revisions are letter B, full markings are aliases.
+- Shared edits: README row and note, two `sources/nordic.yaml` entries, `tests/core/test_nordic_freshness.py` document count 18 to 20, nordic revision-map budget 12 to 13.
+- Next for B: nRF9151, then RP2040 and RP2350 reference-only records, then fewer unverified fields. After that the maintainer's target chip list, one item at a time; B will write here which items it takes so A and B do not overlap (A keeps STM32).
+Needs human: no
