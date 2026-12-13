@@ -1,0 +1,24 @@
+# Silicon revisions of STM32U535xx and STM32U545xx, from ES0587 Rev 6,
+# Table 2 ("Device variants"). The DEV_ID of this group is not set here: no ST
+# document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32u5
+part_numbers: [STM32U535xx, STM32U545xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0587 Table 2).
+revisions:
+  - name: "Z"
+    id_value: "0x1001"
+  - name: "Y"
+    id_value: "0x1003"
+source:
+  document_id: ES0587
+  document_revision: "6"
+  date: 2026-07-01
+  title: STM32U535xx and STM32U545xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0587-stm32u535xx-and-stm32u545xx-device-errata-stmicroelectronics.pdf
+  section: Table 2

@@ -8,10 +8,10 @@
 # revision, so every record affects revision "1" and none is fixed.
 # The document lists 41 anomalies and has no configurations section.
 # The pages of anomalies 6, 43, 44, 47, 55, 65, 70, 71, 75, 76, 87, 99, 112, 113,
-# 117, 119, 121 and 122 (inherited from Engineering D) name build code QKAA-D00
-# only. These were inherited from Engineering D, which may be why only one build
-# code is named; the pages do not say CLAA-D00 is unaffected, so the records list
-# nRF5340 with part_numbers unverified. 154 and 162 (WLCSP package dimensions)
+# 117, 119, 121 and 122 (inherited from Engineering D) say "This anomaly applies
+# to Revision 1, build codes QKAA-D00", and the document's "New and inherited
+# anomalies" page gives the same build code for them, so their records list
+# nRF5340-QKAA (checked 2026-12-13). 154 and 162 (WLCSP package dimensions)
 # name CLAA-D00 only; their records list nRF5340-CLAA.
 # Each anomaly page names the domains (application, network) it applies to;
 # single-domain anomalies say so in trigger_conditions.
@@ -25,7 +25,7 @@ records:
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -55,14 +55,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_6.html
     section: Anomaly 6
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-qspi-xip-register-access-halts-cpu
   vendor_ref: Anomaly 43
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -89,14 +87,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_43.html
     section: Anomaly 43
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-usart-uarte-shared-tasks-disturb-disabled
   vendor_ref: Anomaly 44
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -128,14 +124,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_44.html
     section: Anomaly 44
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-i2c-twim-400khz-scl-low-short
   vendor_ref: Anomaly 47
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -161,14 +155,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_47.html
     section: Anomaly 47
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-reset-resetreas-extra-bits-after-pin-reset
   vendor_ref: Anomaly 55
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -199,14 +191,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_55.html
     section: Anomaly 55
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-adc-channel-change-lockup-burst-off
   vendor_ref: Anomaly 65
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -236,14 +226,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_65.html
     section: Anomaly 65
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-nfc-fielddetected-too-early
   vendor_ref: Anomaly 70
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -273,14 +261,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_70.html
     section: Anomaly 70
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-nfc-frame-delay-short-after-slp-req
   vendor_ref: Anomaly 71
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -309,14 +295,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_71.html
     section: Anomaly 71
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-pwm-false-seqend-loopsdone-shortcut
   vendor_ref: Anomaly 75
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -345,14 +329,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_75.html
     section: Anomaly 75
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-system-dppi-secure-event-visible
   vendor_ref: Anomaly 76
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -384,14 +366,12 @@ records:
     section: Anomaly 76
   tags:
   - dppi
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-radio-rssi-needs-compensation
   vendor_ref: Anomaly 87
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -419,14 +399,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_87.html
     section: Anomaly 87
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-qspi-mode3-fails-at-96mhz
   vendor_ref: Anomaly 99
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -453,14 +431,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_99.html
     section: Anomaly 99
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-i2s-rx-24bit-in-32-upper-bits-wrong
   vendor_ref: Anomaly 112
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -489,14 +465,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_112.html
     section: Anomaly 112
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-radio-modecnf0-dtx-readback
   vendor_ref: Anomaly 113
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -521,14 +495,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_113.html
     section: Anomaly 113
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-radio-mode-change-needs-trim-copy
   vendor_ref: Anomaly 117
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -556,14 +528,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_117.html
     section: Anomaly 117
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-gpio-latch-write-delay
   vendor_ref: Anomaly 119
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -589,14 +559,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_119.html
     section: Anomaly 119
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-qspi-configuration-needs-extra-steps
   vendor_ref: Anomaly 121
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -623,14 +591,12 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_121.html
     section: Anomaly 121
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-debug-ctrlap-eraseall-repeat-no-effect
   vendor_ref: Anomaly 122
   vendor: nordic
   family: nrf53
   part_numbers:
-  - nRF5340
+  - nRF5340-QKAA
   affected_silicon_revisions:
   - '1'
   fixed_in_revision: null
@@ -655,8 +621,6 @@ records:
     title: nRF5340 Revision 1 Errata
     url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_122.html
     section: Anomaly 122
-  unverified_fields:
-  - part_numbers
 - id: nordic-nrf53-qspi-degrades-radio-performance
   vendor_ref: Anomaly 133
   vendor: nordic

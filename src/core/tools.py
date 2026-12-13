@@ -58,14 +58,30 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., Any]]:
     """Build the core tool functions bound to ``dataset``, keyed by tool name."""
 
     @_tool_errors
-    def list_chips(vendor: str | None = None) -> ListChipsAnswer:
-        """List the chips errata-guard has errata for, with their silicon revisions.
+    def list_chips(vendor: str | None = None, family: str | None = None) -> ListChipsAnswer:
+        """List the chips errata-guard has errata for.
 
         Use the part numbers shown here as the `chip` argument of get_errata.
-        `revision_id` tells where software reads the revision value, and each
-        revision's `id_value` is the value read there.
+        vendor: e.g. "st", "espressif", "nordic", "ti", "nxp".
+        family: e.g. "stm32h7", "esp32s3", "nrf52".
+        With no filter, each chip gets a short entry (part numbers and errata
+        count). With a vendor or family, entries also give the silicon
+        revisions, where software reads the revision value (`revision_id`;
+        each revision's `id_value` is the value read there) and the source.
         """
         chips = dataset.chips(vendor)
+        if family is not None and family.strip():
+            wanted = family.strip().lower()
+            chips = [c for c in chips if c.family == wanted]
+        if vendor is None and not (family and family.strip()):
+            return cast(
+                ListChipsAnswer,
+                {
+                    "chips": [_chip_short_view(c) for c in chips],
+                    "count": len(chips),
+                    "notes": [LIST_CHIPS_SHORT_NOTE],
+                },
+            )
         return cast(ListChipsAnswer, {"chips": [_chip_view(c) for c in chips], "count": len(chips)})
 
     @_tool_errors
@@ -231,6 +247,21 @@ def _revision_location(chip: ChipInfo) -> str:
         # register path would read wrongly.
         return f"{ids.location}: {ids.field}"
     return f"{ids.location}.{ids.field}"
+
+
+LIST_CHIPS_SHORT_NOTE = (
+    "Short entries. Ask list_chips with a vendor or family for silicon "
+    "revisions, where to read the revision value, and source links."
+)
+
+
+def _chip_short_view(chip: ChipInfo) -> dict[str, Any]:
+    return {
+        "vendor": chip.vendor,
+        "family": chip.family,
+        "part_numbers": list(chip.part_numbers),
+        "errata_count": chip.errata_count,
+    }
 
 
 def _chip_view(chip: ChipInfo) -> dict[str, Any]:

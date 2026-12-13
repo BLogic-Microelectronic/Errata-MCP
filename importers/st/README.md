@@ -317,3 +317,30 @@ needs its columns added to `COLUMNS`.
 - Where ES0561 describes an erratum in the same words as ES0565, the record
   reuses the ES0565 summary. The documentation errata 2.2.15, 2.2.18 and
   2.2.20 are not in Table 3 and have no record.
+
+## Status for STM32G031x4/x6/x8 (ES0487)
+
+- `data/st/stm32g0/errata-es0487.yaml` holds all 46 limitations of ES0487
+  Rev 7 (2026-09-29), read from the PDF itself (SHA-256 in `sources/st.yaml`).
+  Affected revisions and workaround status follow Table 3; the cross-check
+  confirms every row.
+- Table 3 has three columns, Rev. Z/3, Rev. Y/4 and Rev. X/6/5. Table 2 gives
+  each group of markings one REV_ID (0x1001, 0x1003 and 0x1007), so the
+  markings of a group share a value in `revisions-stm32g031.yaml`. No
+  `device_id` is set.
+- Where ES0487 describes an erratum in the same words as ES0418 (STM32G071),
+  the record reuses the ES0418 summary. The documentation errata 2.2.10, 2.5.6,
+  2.9.4 and 2.10.3 are not in Table 3 and have no record.
+
+## Status for STM32U535xx/STM32U545xx (ES0587)
+
+- `data/st/stm32u5/errata-es0587.yaml` holds all 60 limitations of ES0587
+  Rev 6 (2026-07-01), read from the PDF itself (SHA-256 in `sources/st.yaml`).
+  Affected revisions and workaround status follow Table 3; the cross-check
+  confirms every row.
+- Table 3 has two columns, Rev. Z and Rev. Y, with REV_IDs 0x1001 and 0x1003
+  from Table 2 (`revisions-stm32u535.yaml`). No `device_id` is set.
+- Where ES0587 describes an erratum in the same words as ES0499 (STM32U575),
+  the record reuses the ES0499 summary, with revision names changed to this
+  sheet's. The documentation errata 2.2.3, 2.2.13, 2.5.3 and 2.11.1 are not in
+  Table 3 and have no record.

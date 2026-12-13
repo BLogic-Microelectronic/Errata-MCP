@@ -28,8 +28,27 @@ def test_core_tools_listed_read_only(server):
         assert tools[name].description
 
 
-def test_list_chips(server):
+def test_list_chips_short_without_filter(server):
     out = call(server, "list_chips")
+    assert out["count"] == 1
+    assert out["chips"][0] == {
+        "vendor": "acme",
+        "family": out["chips"][0]["family"],
+        "part_numbers": ["ACME100xx", "ACME101xx"],
+        "errata_count": out["chips"][0]["errata_count"],
+    }
+    assert "vendor or family" in out["notes"][0]
+
+
+def test_list_chips_family_filter(server):
+    family = call(server, "list_chips")["chips"][0]["family"]
+    out = call(server, "list_chips", family=family.upper())
+    assert out["count"] == 1 and "revisions" in out["chips"][0]
+    assert call(server, "list_chips", family="nothing")["count"] == 0
+
+
+def test_list_chips(server):
+    out = call(server, "list_chips", vendor="acme")
     assert out["count"] == 1
     chip = out["chips"][0]
     assert chip["part_numbers"] == ["ACME100xx", "ACME101xx"]

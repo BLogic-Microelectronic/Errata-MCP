@@ -29,7 +29,7 @@ SVD checker.
 
 | Tool | Purpose |
 | --- | --- |
-| `list_chips(vendor?)` | Chips with errata data, their silicon revisions and where software reads the revision value |
+| `list_chips(vendor?, family?)` | Chips with errata data and their errata counts; with a vendor or family, also their silicon revisions and where software reads the revision value |
 | `get_errata(chip, silicon_revision?, peripheral?)` | Errata for a part number or series (`STM32F407VG`, `ESP32-S3`, ESP-IDF's `esp32s3`), optionally for one revision (name such as `A`, or the value read from the chip such as `0x1000`; ESP-IDF's `301` = v3.1) and one peripheral. Errata the source lists only for other parts of the group are left out, with a note. |
 | `get_workaround(errata_id)` | Trigger conditions, workaround steps and the full source reference |
 
@@ -87,11 +87,13 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32F446xC, STM32F446xE | ST ES0298 | Rev 8 (2025-02-25) | 83 |
 | STM32F427xx, STM32F429xx | ST ES0206 | Rev 24 (2026-07-16) | 95 |
 | STM32G071xx | ST ES0418 | Rev 6 (2026-09-29) | 54 |
+| STM32G031xx | ST ES0487 | Rev 7 (2026-09-29) | 46 |
 | STM32H503xB | ST ES0561 | Rev 6 (2026-04-03) | 57 |
 | STM32H562xx, STM32H563xx, STM32H573xx | ST ES0565 | Rev 9 (2026-11-02) | 110 |
 | STM32G431xx | ST ES0431 | Rev 10 (2026-11-02) | 62 |
 | STM32G474xx | ST ES0430 | Rev 10 (2026-11-02) | 73 |
 | STM32U575xx, STM32U585xx | ST ES0499 | Rev 12 (2026-06-24) | 99 |
+| STM32U535xx, STM32U545xx | ST ES0587 | Rev 6 (2026-07-01) | 60 |
 | STM32L476xx, STM32L486xx | ST ES0250 | Rev 13 (2025-05-26) | 132 |
 | STM32H742xI, STM32H742xG, STM32H743xI, STM32H743xG, STM32H750xB, STM32H753xI | ST ES0392 | Rev 16 (2026-10-30) | 158 |
 | STM32H745xI, STM32H745xG, STM32H755xI, STM32H747xI, STM32H747xG, STM32H757xI | ST ES0445 | Rev 7 (2026-10-30) | 116 |
@@ -148,7 +150,9 @@ Fields we could not confirm from the source are listed in the record's
   nRF52 chips are not in the data yet.
 - nRF5340: revision 1 is the only production revision; the build code
   (`QKAA-D00`, `CLAA-D00`) is read as on nRF52. Where it is printed or stored
-  was not checked, so the revision map marks `id_source` unverified.
+  was not checked, so the revision map marks `id_source` unverified. 18
+  anomalies inherited from Engineering D name build code `QKAA-D00` only, so
+  a query for `nRF5340-CLAA` leaves them out and says so.
 - nRF54L15: the revision comes from the build code (`QFAA-B00` is revision 1,
   `QFAA-C00` revision 2), as on nRF52; `id_source` is unverified.
 - nRF54L10 and nRF54L05: the build-code letter is one earlier than on the
