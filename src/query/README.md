@@ -60,7 +60,7 @@ that lists the valid revisions. Nothing is guessed.
 Synonyms come from the core vocabulary (`schema/peripherals.yaml`):
 `can`/`twai`, `usart`/`uart`, `pwm`/`ledc`, `core`/`cpu`, and so on.
 `peripherals.py` only adds everyday query words to those groups ("serial",
-"usb", "pll"). A record matches directly when its
+"usb", "pll", "deep sleep", "interrupt"). A record matches directly when its
 `peripheral` is in the group, and as **related** when one of its `tags` is. For
 example, ESP32 CPU-3.21 (interrupted UART FIFO read hangs the bus) shows up
 under `uart`.
