@@ -32,7 +32,7 @@ from .resolve import (
     resolve_chip,
     resolve_revision,
 )
-from .search import search
+from .search import peripheral_only_matches, search
 
 F = TypeVar("F", bound=Callable[..., Any])
 
@@ -238,6 +238,10 @@ def make_query_tools(
             )
         elif any(h.record.unverified_fields for h in hits):
             notes.append(UNVERIFIED_NOTE)
+        if hits and hits[0].score < 1000:
+            names, left_out = peripheral_only_matches(pool, text, hits)
+            if left_out:
+                notes.append(_left_out_note(names, left_out))
         if notes:
             out["notes"] = notes
         return out
@@ -352,6 +356,23 @@ def _search_entry(r: ErrataRecord) -> dict[str, Any]:
     if r.workaround.summary:
         entry["workaround"] = r.workaround.summary
     return entry
+
+
+LEFT_OUT_LISTED = 5
+
+
+def _left_out_note(names: list[str], left_out: list[ErrataRecord]) -> str:
+    """Point to errata for the named peripheral that the other words filtered out."""
+    which = " and ".join(repr(n) for n in names)
+    ids = ", ".join(r.id for r in left_out[:LEFT_OUT_LISTED])
+    more = len(left_out) - LEFT_OUT_LISTED
+    listed = f"{ids} and {more} more" if more > 0 else ids
+    noun = "erratum" if len(left_out) == 1 else "errata"
+    return (
+        f"{len(left_out)} more {noun} for {which} did not match the other words of the "
+        f"query or did not fit the limit: {listed}. They may still explain the problem; "
+        "check_before_coding lists every erratum for one peripheral on a chip."
+    )
 
 
 def _none_found_note(

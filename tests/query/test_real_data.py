@@ -311,3 +311,12 @@ def test_revision_text_with_no_single_known_version_is_rejected(real, text):
 def test_empty_peripheral_is_an_error_that_lists_peripherals(real):
     with pytest.raises(ToolError, match="Peripherals with errata on this chip: .*can"):
         make_query_tools(real)["check_before_coding"](chip="ESP32", peripheral=" ")
+
+
+def test_symptom_search_points_to_uart_errata_it_left_out(real):
+    """'data lost' is in none of the UART FIFO errata, but they may be the cause."""
+    out = make_query_tools(real)["search_errata"](query="ESP32 uart data lost")
+    shown = {r["id"] for r in out["results"]}
+    note = next(n for n in out["notes"] if "more errata for 'uart'" in n)
+    assert "espressif-esp32-usart-fifo-cnt-wrong-after-interrupted-read" in note
+    assert "espressif-esp32-usart-fifo-cnt-wrong-after-interrupted-read" not in shown
