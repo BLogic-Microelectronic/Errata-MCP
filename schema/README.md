@@ -69,6 +69,10 @@ Added in v0.2 (all optional):
   code `Fx0`). Each `id_value` is that upper-case letter; a tool accepts the
   letter, a build code (`F00`), a marking line (`QIAA-F00`) or FICR
   `INFO.VARIANT` (`AAF0`, or the word `0x41414630`).
+- `other_id_values` on a revision (P15): more values that also mean that
+  revision, written like `id_value` (nRF52810 revision 1 is build code `A`, `B`
+  or `C` depending on the package). Requires a non-null `id_value`; the same
+  format and uniqueness rules apply to each value.
 
 ## Peripheral vocabulary
 

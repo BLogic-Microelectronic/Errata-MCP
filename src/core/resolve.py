@@ -384,7 +384,7 @@ def uses_version_ids(chip: ChipInfo) -> bool:
     """
     if chip.revision_map.id_encoding is IdEncoding.MAJOR_MINOR_MXX:
         return True
-    values = [r.id_value for r in chip.revisions if r.id_value is not None]
+    values = [v for r in chip.revisions for v in r.id_values()]
     return bool(values) and all(_VERSION_ID.match(v) for v in values)
 
 

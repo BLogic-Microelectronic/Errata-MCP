@@ -195,9 +195,18 @@ class SiliconRevision:
     id_value: str | None
     aliases: tuple[str, ...] = ()
     notes: str | None = None
+    # More values that also read as this revision (P15): nRF52810 revision 1
+    # is build code A, B or C depending on the package.
+    other_id_values: tuple[str, ...] = ()
 
     def names(self) -> tuple[str, ...]:
         return (self.name, *self.aliases)
+
+    def id_values(self) -> tuple[str, ...]:
+        """``id_value`` followed by ``other_id_values``; empty when id_value is null."""
+        if self.id_value is None:
+            return ()
+        return (self.id_value, *self.other_id_values)
 
     def to_dict(self) -> dict[str, Any]:
         return _drop_none(
@@ -205,6 +214,7 @@ class SiliconRevision:
                 "name": self.name,
                 "id_value": self.id_value,
                 "aliases": list(self.aliases),
+                "other_id_values": list(self.other_id_values),
                 "notes": self.notes,
             },
             keep=("id_value",),
