@@ -21,20 +21,26 @@ Rules enforced here:
 - a tool name used twice (by the core or by another extension) raises
   ToolConflictError instead of silently replacing a tool;
 - tools are marked read-only by default (the server never changes anything);
+- a tool that returns a dict (or a TypedDict) sends its answer as compact JSON
+  text next to the structured answer, which keeps agents' context small;
 - an extension that fails to import or register is logged and skipped, so one
   broken extension never takes the server down. Its tools are all removed.
 """
 
 from __future__ import annotations
 
+import inspect
+import json
 import logging
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from functools import wraps
 from importlib.metadata import entry_points
-from typing import Any, TypeVar
+from typing import Any, TypeVar, get_origin
 
 from mcp.server.mcpserver import MCPServer
-from mcp.types import ToolAnnotations
+from mcp.types import CallToolResult, TextContent, ToolAnnotations
+from typing_extensions import get_type_hints, is_typeddict
 
 from .errors import ToolConflictError
 from .loader import ErrataDataset
@@ -47,6 +53,38 @@ Extension = Callable[["ExtensionContext"], None]
 F = TypeVar("F", bound=Callable[..., Any])
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
+
+
+def _returns_mapping(fn: Callable[..., Any]) -> bool:
+    """True when ``fn`` is annotated to return a dict or a TypedDict."""
+    try:
+        ann = get_type_hints(fn).get("return")
+    except (NameError, TypeError):  # an annotation that cannot be resolved: leave the tool as it is
+        return False
+    return ann is dict or get_origin(ann) is dict or is_typeddict(ann)
+
+
+def _compact_json(fn: F) -> F:
+    """Send a dict answer as compact JSON text instead of the SDK's indented JSON.
+
+    The SDK writes the text content with an indent of 2, which makes a large
+    answer about a third longer for no gain to an agent. The wrapper returns a
+    CallToolResult with the same answer as compact text and as structured
+    content; the SDK still checks the structured content against the tool's
+    outputSchema, built from ``fn``'s return annotation (``wraps`` keeps it).
+    """
+    if inspect.iscoroutinefunction(fn) or not _returns_mapping(fn):
+        return fn
+
+    @wraps(fn)
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        result = fn(*args, **kwargs)
+        if not isinstance(result, dict):
+            return result
+        text = json.dumps(result, ensure_ascii=False, separators=(",", ":"), default=str)
+        return CallToolResult(content=[TextContent(type="text", text=text)], structured_content=result)
+
+    return wrapper  # type: ignore[return-value]
 
 
 class ToolRegistry:
@@ -73,7 +111,7 @@ class ToolRegistry:
                 f"{self.owners[tool_name]!r}"
             )
         self.server.add_tool(
-            fn,
+            _compact_json(fn),
             name=tool_name,
             title=title,
             description=description,

@@ -164,6 +164,42 @@ nRF52840-Rev3-Errata=err_840.html` with a saved copy of the page.
   engineering samples. The configuration entry of the revision 2 document
   (249) is not covered.
 
+## nRF5340
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | QKAA-D00, CLAA-D00 | nRF5340 Revision 1 Errata | v1.9 (2024-03-15) |
+
+- The files are in `data/nordic/nrf53/` (family `nrf53`). Ids start with
+  `nordic-nrf53-`; `source.document_id` is `nRF5340-Rev1-Errata`, and each
+  record links its anomaly page (`.../errata_nrf5340_rev1/.../anomaly_340_NN.html`).
+- The document lists 41 anomalies and no configuration entries. Every record
+  affects revision "1" and has no fix: no nRF5340 Revision 2 errata document
+  was found on docs.nordicsemi.com, and the compatibility matrix's IC revision
+  overview lists revision 1 as the only production revision.
+- The date is the v1.9 row of the document's revision history page
+  (`err_340_changelog.html`); the nRF5340 document was not re-dated with the
+  nRF52 documents in 2026.
+- The pages of anomalies 6, 43, 44, 47, 55, 65, 70, 71, 75, 76, 87, 99, 112,
+  113, 117, 119, 121 and 122, all marked as inherited from Engineering D, name
+  build code QKAA-D00 only. That may be carried over from Engineering D; the
+  pages do not say CLAA-D00 is unaffected, so these records list plain
+  `nRF5340` with `part_numbers` unverified, and a CLAA query still finds them.
+  154 and 162 (WLCSP dimensions) name CLAA-D00 only and list `nRF5340-CLAA`.
+- Each anomaly page names its domains (application, network). Where only one
+  is named, the record's first trigger condition says so.
+- Records are written fresh from the nRF5340 pages; the anomaly numbers are
+  the nRF5340 document's own and do not match nRF52 numbers.
+- DPPI (76) is filed under `system` and the WLCSP package anomalies (154, 162)
+  under `system` with tags, since the peripheral vocabulary has no DPPI or
+  package name. CTRL-AP (122) is `debug`, REGULATORS `power`, DEVICE (165) and
+  CPU (168) `core`.
+- The revision map takes the build codes from the errata document. Where the
+  build code appears on the package and in FICR comes from the Product
+  Specification, which was not read, so `id_source` is unverified and no
+  `device_id` is given. Engineering D (build code DB0) shares the letter D with
+  revision 1; engineering samples (Engineering A and D) are not covered.
+
 ## Updating
 
 Open each document's revision history page, compare the anomaly list with the

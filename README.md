@@ -86,6 +86,7 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32F411xC, STM32F411xE | ST ES0287 | Rev 6 (2025-02-25) | 65 |
 | STM32F446xC, STM32F446xE | ST ES0298 | Rev 8 (2025-02-25) | 83 |
 | STM32F427xx, STM32F429xx | ST ES0206 | Rev 24 (2026-07-16) | 95 |
+| STM32G071xx | ST ES0418 | Rev 6 (2026-09-29) | 54 |
 | STM32G431xx | ST ES0431 | Rev 10 (2026-11-02) | 62 |
 | STM32G474xx | ST ES0430 | Rev 10 (2026-11-02) | 73 |
 | STM32L476xx, STM32L486xx | ST ES0250 | Rev 13 (2025-05-26) | 132 |
@@ -111,6 +112,7 @@ section), a count per peripheral and the source document once. Ask again with
 | nRF52811 | Nordic nRF52811 Revision 1 and 2 Errata | v1.7, v1.4 (2026-05-11) | 44 |
 | nRF52810 | Nordic nRF52810 Revision 1, 2 and 3 Errata | v2.0, v1.7, v1.3 (2026-05-11) | 38 |
 | nRF52805 | Nordic nRF52805 Revision 1 and 2 Errata | v1.5, v1.3 (2026-05-11) | 31 |
+| nRF5340 | Nordic nRF5340 Revision 1 Errata | v1.9 (2024-03-15) | 41 |
 | MSPM0G3x0x, MSPM0G1x0x | TI SLAZ742 | Rev H (2026-08-31) | 87 |
 | MSPM0L110x, MSPM0L13xx | TI SLAZ741 | Rev E (2026-07-30) | 80 |
 | MSPM0C110x, MSPS003Fx | TI SLAZ753 | Rev D (2026-07-30) | 55 |
@@ -136,6 +138,9 @@ Fields we could not confirm from the source are listed in the record's
   (`QIAA-F00`, `QIAA-B00`, `QFAA-G00`, `QDAA-D00` or `QCAA-B00` on the package, or FICR `INFO.VARIANT`); engineering samples and
   the configuration notes of the errata documents are not covered. Other
   nRF52 chips are not in the data yet.
+- nRF5340: revision 1 is the only production revision; the build code
+  (`QKAA-D00`, `CLAA-D00`) is read as on nRF52. Where it is printed or stored
+  was not checked, so the revision map marks `id_source` unverified.
 - MSPM0G3x0x and MSPM0G1x0x: the revision is `DEVICEID.VERSION` (1, 2, 3 for
   B, C, D). The affected revisions of SYSPLL_ERR_01 and PMCU_ERR_06 are
   marked unverified; see [`importers/ti/README.md`](importers/ti/README.md).
