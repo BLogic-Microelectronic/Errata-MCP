@@ -53,6 +53,7 @@ ESPRESSIF_SERIES: tuple[str, ...] = (
 DEFAULT_KNOWN_SERIES: Mapping[str, tuple[str, ...]] = {"espressif": ESPRESSIF_SERIES}
 
 _VERSION_ID = re.compile(r"^v?[0-9]+\.[0-9]+$", re.IGNORECASE)
+_ECO_NUMBER = re.compile(r"\bECO\s*-?\s*V?\s*[0-9]+\b", re.IGNORECASE)
 _VERSION_IN_TEXT = re.compile(r"(?<![\w.])[vV]?([0-9]+)\.([0-9]+)(?![\w.])")
 _REV_PREFIX = re.compile(
     r"^(?:silicon\s+|chip\s+)?(?:rev(?:ision)?\.?\s*)", re.IGNORECASE
@@ -109,6 +110,26 @@ class AmbiguousRevisionError(UnknownRevisionError):
                 f"ambiguous silicon revision {revision!r} for {part_number}: {reason}. "
                 f"Known revisions: {', '.join(known)}"
             ),
+        )
+
+
+class EcoRevisionError(AmbiguousRevisionError):
+    """An Espressif ECO number ("ECO3") given where a vM.X revision is needed.
+
+    Espressif's chip identification document says the vM.X scheme replaces the
+    older ECO numbers but gives no table from one to the other, so errata-guard
+    does not convert them.
+    """
+
+    def __init__(self, part_number: str, revision: str, known: list[str]):
+        super().__init__(
+            part_number,
+            revision,
+            known,
+            "this is an ECO number; Espressif's vM.X revision scheme replaces ECO numbers "
+            "and its documents give no table between the two, so it is not converted here. "
+            "Give the vM.X revision instead, as esptool prints it ('revision v3.1') "
+            "or as ESP-IDF reports it (esp_chip_info().revision, e.g. 301 for v3.1)",
         )
 
 
@@ -523,6 +544,8 @@ def resolve_revision(
                 return dataset.get_revision(chip, name)
             except UnknownRevisionError:
                 raise UnknownRevisionError(part, _shown(value, name), known) from None
+        if _ECO_NUMBER.search(text):
+            raise EcoRevisionError(part, str(value), known)
     unconfirmed = [r.name for r in chip.revisions if r.id_value is None]
     if unconfirmed and _looks_like_register_value(text):
         raise UnconfirmedRevisionError(part, str(value), known, unconfirmed)

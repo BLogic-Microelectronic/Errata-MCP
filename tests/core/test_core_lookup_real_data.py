@@ -151,3 +151,17 @@ def test_ambiguous_chip_error_rejects_mismatched_device_ids():
 
     with pytest.raises(ValueError):
         AmbiguousChipError("X", ["a", "b"], ["0x1"])
+
+
+@pytest.mark.parametrize("value", ["ECO3", "eco 3", "ECO-V3", "rev ECO1"])
+def test_eco_number_asks_for_the_vmx_revision(value):
+    from errata_guard.core import EcoRevisionError, load_dataset, resolve_chip, resolve_revision
+
+    ds = load_dataset()
+    if not any(c.vendor == "espressif" for c in ds.chips()):
+        pytest.skip("no Espressif data")
+    chip = resolve_chip(ds, "ESP32")
+    with pytest.raises(EcoRevisionError, match="ECO number"):
+        resolve_revision(ds, chip, value)
+    # vM.X text with an ECO word still reads the vM.X.
+    assert resolve_revision(ds, chip, "ECO3 (revision v3.0)").name == "v3.0"

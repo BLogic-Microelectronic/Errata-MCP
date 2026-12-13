@@ -72,8 +72,8 @@ chips_in_text(dataset, text: str) -> ChipsInText   # chip names among free-text 
 
 `ChipNotCoveredError` and `FamilyNameError` (a family name such as "STM32F4",
 with the family's chip groups listed) are `UnknownChipError`s; `AmbiguousRevisionError` is an
-`UnknownRevisionError`, and `SharedRevisionValueError` is an
-`AmbiguousRevisionError`. A new tool that takes a chip or a revision from an
+`UnknownRevisionError`, and `SharedRevisionValueError` and `EcoRevisionError`
+(an Espressif "ECO3" given for a vM.X revision) are `AmbiguousRevisionError`s. A new tool that takes a chip or a revision from an
 agent should use these, so every tool reads input the same way.
 
 `SCHEMA_VERSION` is `"0.2"`; `SUPPORTED_SCHEMA_VERSIONS` is `("0.1", "0.2")`.
