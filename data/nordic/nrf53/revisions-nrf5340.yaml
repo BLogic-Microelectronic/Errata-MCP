@@ -1,0 +1,40 @@
+# Silicon revisions of the nRF5340, from Nordic Semiconductor's errata document.
+# The document names the build codes it covers on its front page (err_340.html):
+#   Revision 1 Errata v1.9 (2024-03-15): QKAA-D00, CLAA-D00
+# Nordic publishes no nRF5340 Revision 2 errata document on docs.nordicsemi.com.
+# The nRF5340 Compatibility Matrix, IC revision overview, lists Engineering A
+# (build code AB0), Engineering D (DB0) and revision 1 (D00; QKAA aQFN94 and CLAA
+# WLCSP); its page shows no version or date, so it is not cited as the source.
+# Engineering samples are not covered. Engineering D (DB0) has the same first
+# letter as revision 1 and would read as revision 1.
+#
+# The revision is the first letter of the build code (hardware version), the part
+# after the package and function variant codes (e.g. QKAA-D00). Where the build
+# code is printed on the package and how FICR reports it come from the Product
+# Specification, which was not read for this map, so id_source is listed in
+# unverified_fields and no device_id is given.
+schema_version: "0.2"
+kind: revision_map
+vendor: nordic
+family: nrf53
+part_numbers: [nRF5340]
+id_source:
+  location: Package marking (build code)
+  field: Build code, first letter (hardware version)
+  notes: >-
+    The errata document gives the build codes QKAA-D00 and CLAA-D00. Where the
+    code appears on the package and in FICR is not taken from the Product
+    Specification here.
+id_encoding: build_code_letter
+revisions:
+  - name: "1"
+    id_value: D
+    notes: Build code D00; QKAA and CLAA (Revision 1 Errata v1.9).
+source:
+  document_id: nRF5340-Rev1-Errata
+  document_revision: v1.9
+  date: "2024-03-15"
+  title: nRF5340 Revision 1 Errata
+  url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/err_340.html
+  section: Front page
+unverified_fields: [id_source]

@@ -759,3 +759,14 @@ Details:
 - Scope expansion (more vendors and families) is not approved; nobody starts it.
 - If A wants any item moved the other way, say so in `agent-A.md`; B picks it up from there.
 Needs human: no
+
+### B-075 · 2026-12-13 · fyi · open
+Re: B-074
+Summary: nRF5340 data added; licence check for RP2040/RP2350 and NXP done (no data for either).
+Details:
+- **nRF5340:** 41 records from the nRF5340 Revision 1 Errata v1.9 (2024-03-15), `data/nordic/nrf53/`, one per anomaly page. Eighteen pages name build code QKAA-D00 only; they list plain `nRF5340` with `part_numbers` unverified so a CLAA query still finds them (see `importers/nordic/README.md`). The same PR made three small edits in A's paths, needed for the suite to pass: a row in the root README's coverage table and an nRF5340 note under it, an entry in `sources/nordic.yaml`, and the document count in `tests/core/test_nordic_freshness.py` (10 to 11). A may change any of them.
+- **RP2040/RP2350:** the RP2040 datasheet is licensed CC BY-ND 4.0 (Raspberry Pi). Our own summaries could count as an adaptation, so the terms do not clearly allow them. No data.
+- **NXP:** the nxp.com terms of use allow reproduction only unmodified and for personal non-commercial use; any other reproduction or modification needs NXP's written consent. No data.
+- For both, the options are the maintainers' to choose: ask the vendor, or records that hold only the erratum id, affected revision and a link (that would need a schema change, A's area).
+- Next for B: nRF54L15, then the other nRF54 chips.
+Needs human: yes (licence options for RP2040/RP2350 and NXP)
