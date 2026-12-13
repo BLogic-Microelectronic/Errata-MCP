@@ -136,6 +136,8 @@ records:
   workaround:
     status: available
     summary: Disable the SysTick interrupt while debugging Stop mode.
+    steps:
+    - Disable the SysTick interrupt while debugging Stop mode.
   detectability: static
   source:
     document_id: ES0299
@@ -260,6 +262,8 @@ records:
   workaround:
     status: available
     summary: Debug over SWD instead of full JTAG.
+    steps:
+    - Connect the debugger through SWD instead of the 4-wire JTAG port.
   detectability: static
   source:
     document_id: ES0299
@@ -288,6 +292,8 @@ records:
   workaround:
     status: available
     summary: Read the register back after each write when the write must have completed.
+    steps:
+    - Where a write to these registers must have completed, read the register back right after writing it.
   detectability: static
   source:
     document_id: ES0299
@@ -377,6 +383,9 @@ records:
     status: available
     summary: Read PWR_CR back right after writing DBP, or poll the target registers until the access has
       taken effect.
+    steps:
+    - Read PWR_CR once right after setting DBP.
+    - Or poll the target backup-domain registers until the reset or write has taken effect.
   detectability: static
   source:
     document_id: ES0299
@@ -472,6 +481,9 @@ records:
     status: available
     summary: Let VDD and VBAT fall below 100 mV for more than 200 ms before power-on, or erase the backup
       domain in software after a power-on reset.
+    steps:
+    - Let VDD and VBAT drop below 100 mV for more than 200 ms before powering on again.
+    - Where that is not possible, erase the backup domain in software after a power-on reset.
   detectability: documentation_only
   impact: data_corruption
   source:
@@ -500,6 +512,8 @@ records:
   workaround:
     status: available
     summary: Keep the voltage on PB5 at or below VDD; the pad then has no functional limitation.
+    steps:
+    - Keep the input voltage on PB5 at or below VDD.
   detectability: documentation_only
   impact: hardware_damage
   source:
@@ -531,6 +545,9 @@ records:
     status: available
     summary: Keep the voltage on PA0 at or below VDD while the device is in Standby, or do not use Standby
       mode.
+    steps:
+    - In Standby mode, keep the input voltage on PA0 at or below VDD.
+    - Outside Standby, PA0 stays 5 V tolerant as the datasheet specifies.
   detectability: documentation_only
   impact: hardware_damage
   source:
@@ -615,6 +632,9 @@ records:
   workaround:
     status: available
     summary: Ignore CCRCFAIL for such responses and clear it with CCRCFAILC in SDIO_ICR.
+    steps:
+    - Ignore CCRCFAIL in SDIO_STA for the CMD5 response.
+    - Clear it by setting CCRCFAILC in SDIO_ICR.
   detectability: documentation_only
   source:
     document_id: ES0299
@@ -669,6 +689,9 @@ records:
     status: available
     summary: After the write command, poll the ATA status BSY bit with FAST_IO (CMD39) before starting
       the data transfer.
+    steps:
+    - After the write command, poll the BSY bit of the ATA status register with FAST_IO (CMD39) until the card is not busy.
+    - Only then enable the data state machine.
   detectability: documentation_only
   impact: data_corruption
   source:
@@ -698,6 +721,10 @@ records:
   workaround:
     status: available
     summary: 'Avoid that clock ratio: raise the APB2 clock, lower the bus width, or lower SDIO_CK.'
+    steps:
+    - Raise the APB clock frequency.
+    - Or lower the transfer bandwidth.
+    - Or lower the SDIO_CK frequency.
   detectability: static
   impact: data_corruption
   source:
@@ -816,6 +843,9 @@ records:
     status: partial
     summary: Use the output compare clear function for control loops, and use the break input only for
       fault protection with AOE cleared.
+    steps:
+    - Implement control loops with the output compare clear function (OCxCE in TIMx_CCMRx).
+    - Use the break input only for fault protection, with AOE cleared.
   detectability: static
   source:
     document_id: ES0299
@@ -871,6 +901,9 @@ records:
     status: partial
     summary: Clear the output through the break input with AOE set, or mask the counter reset during the
       PWM on-time.
+    steps:
+    - Either clear the output through BKIN (or BKIN2) with automatic output enable (AOE = 1).
+    - Or mask the timer reset during the PWM on-time so it cannot come before the compare event, for example by pulling the reset line low with a spare compare channel's open-drain output.
   detectability: documentation_only
   source:
     document_id: ES0299
@@ -898,6 +931,8 @@ records:
   workaround:
     status: available
     summary: Wait for RVU to clear before entering Stop mode.
+    steps:
+    - Wait until RVU is cleared before entering Stop mode.
   detectability: static
   source:
     document_id: ES0299
@@ -925,6 +960,8 @@ records:
   workaround:
     status: available
     summary: Wait for PVU to clear before entering Stop mode.
+    steps:
+    - Wait until PVU is cleared before entering Stop mode.
   detectability: static
   source:
     document_id: ES0299
@@ -952,6 +989,8 @@ records:
   workaround:
     status: available
     summary: Run the APB clock at more than twice the IWDG clock.
+    steps:
+    - Run the APB clock at more than twice the IWDG clock.
   detectability: static
   source:
     document_id: ES0299
@@ -979,6 +1018,8 @@ records:
   workaround:
     status: available
     summary: Run the APB clock at more than twice the IWDG clock.
+    steps:
+    - Run the APB clock at more than twice the IWDG clock.
   detectability: static
   source:
     document_id: ES0299
@@ -1031,6 +1072,9 @@ records:
     status: available
     summary: Bypass the shadow registers, or read RTC_SSR again after reading SSR/TR/DR and repeat the
       read if it changed.
+    steps:
+    - Either set BYPSHAD = 1 to bypass the shadow registers.
+    - Or, with BYPSHAD = 0, read RTC_SSR again after reading SSR, TR and DR; if it changed, read all three again.
   detectability: static
   source:
     document_id: ES0299
@@ -1057,6 +1101,8 @@ records:
   workaround:
     status: available
     summary: In the handler, check and clear the flags in the order source 1, source 2, source 1 again.
+    steps:
+    - In the alarm handler, clear the EXTI flag, then check and handle ALRAF, then ALRBF, then ALRAF once more, clearing each flag before processing its event.
   detectability: static
   source:
     document_id: ES0299
@@ -1084,6 +1130,9 @@ records:
     status: available
     summary: After leaving init mode, clear BYPSHAD if set and wait for RSF before re-entering init mode;
       write all registers in one init session.
+    steps:
+    - After leaving initialisation mode, clear BYPSHAD if it is set and wait for RSF before entering initialisation mode again.
+    - Write all calendar registers in one initialisation session.
   detectability: static
   impact: data_corruption
   source:
@@ -1140,6 +1189,9 @@ records:
     status: available
     summary: Right after enabling tamper detection, read the pin level through GPIO before writing sensitive
       data to backup registers.
+    steps:
+    - Right after enabling tamper detection, read the tamper pin level through the GPIO registers.
+    - Only then write sensitive values to the backup registers.
   detectability: static
   impact: security
   source:
@@ -1166,6 +1218,8 @@ records:
   workaround:
     status: available
     summary: On a bus error interrupt in controller mode, just clear BERR and carry on with the transfer.
+    steps:
+    - When a bus error interrupt comes in controller mode, clear BERR in software and carry on with the transfer as normal.
   detectability: documentation_only
   source:
     document_id: ES0299
@@ -1192,6 +1246,8 @@ records:
     status: available
     summary: Confirm writes with a higher-level mechanism such as SMBALERT, the alert response address
       protocol, or host notify.
+    steps:
+    - 'Confirm writes at the target with a higher-level mechanism: SMBALERT, the alert response address protocol or host notify.'
   detectability: documentation_only
   source:
     document_id: ES0299
@@ -1248,6 +1304,9 @@ records:
   workaround:
     status: available
     summary: Use 88 kHz or below, or Fast mode if the target supports it.
+    steps:
+    - Run the bus at 88 kHz or below.
+    - Or use Fast mode if the target supports it.
   detectability: static
   source:
     document_id: ES0299
@@ -1276,6 +1335,9 @@ records:
     status: available
     summary: Enable clock stretching if the controller allows it, or write DR immediately after TXE/ADDR
       using a high-priority interrupt.
+    steps:
+    - If the controller allows it, enable clock stretching by clearing NOSTRETCH in I2C_CR1.
+    - Otherwise, write DR immediately after TXE or ADDR, for example from a TXE/ADDR interrupt at the highest priority.
   detectability: static
   source:
     document_id: ES0299
@@ -1302,6 +1364,8 @@ records:
   workaround:
     status: available
     summary: Keep the bus voltage at or below (VDD + 0.3) / 0.7, for example 5.14 V at VDD = 3.3 V.
+    steps:
+    - Keep the I2C bus voltage at or below (VDD + 0.3) / 0.7 V, which is 5.14 V at VDD = 3.3 V.
   detectability: documentation_only
   source:
     document_id: ES0299
@@ -1354,6 +1418,8 @@ records:
   workaround:
     status: available
     summary: Check PE after each reception completes and before starting the next transmission.
+    steps:
+    - Check PE after each reception ends and before starting a transmission.
   detectability: static
   source:
     document_id: ES0299
@@ -1435,6 +1501,9 @@ records:
     status: available
     summary: Drive RTS as a GPIO until ready, or make sure each received character is read before the
       next completes, for example with DMA.
+    steps:
+    - After a reception, drive RTS as a GPIO held high until the device is ready, then release it.
+    - Or make sure each received character is read before the next reception ends, for example with DMA.
   detectability: documentation_only
   source:
     document_id: ES0299
@@ -1490,6 +1559,8 @@ records:
   workaround:
     status: available
     summary: Wait for TC before requesting the break when the end of transmission must be detected.
+    steps:
+    - When the end of transmission must be detected, wait for TC before requesting the break.
   detectability: static
   source:
     document_id: ES0299
@@ -1518,6 +1589,8 @@ records:
   workaround:
     status: available
     summary: Wait for TC, which is set at the end of the guard time, before writing the next character.
+    steps:
+    - In Smartcard mode, wait for TC (set at the end of the guard time) before writing the next character.
   detectability: static
   source:
     document_id: ES0299
@@ -1545,6 +1618,8 @@ records:
   workaround:
     status: available
     summary: Configure the RTS pin as alternate function only after setting UE and RE.
+    steps:
+    - Set UE and RE first, then configure the RTS pin as alternate function.
   detectability: static
   source:
     document_id: ES0299
@@ -1603,6 +1678,9 @@ records:
     status: available
     summary: Reset the SPI through RCC before the switch, or set MSTR and SPE together with the data register
       preloaded for transmit.
+    steps:
+    - Reset the SPI through the reset controller before switching to master mode.
+    - Or set MSTR and SPE together, with the data register already loaded when transmitting.
   detectability: static
   source:
     document_id: ES0299
@@ -1629,6 +1707,8 @@ records:
   workaround:
     status: available
     summary: Use an odd CRC polynomial.
+    steps:
+    - Use an odd CRC polynomial.
   detectability: static
   source:
     document_id: ES0299
@@ -1658,6 +1738,10 @@ records:
     status: available
     summary: Lower the APB clock or raise the SCK pin speed in GPIOx_OSPEEDR; the document gives APB limits
       per speed setting at 30 pF.
+    steps:
+    - Lower the APB clock.
+    - Or set a faster output speed for the SCK pin in GPIOx_OSPEEDR.
+    - At 30 pF the document allows up to 84 MHz APB for SPI and 42 MHz for I2S at high or very high speed, 75 and 35 MHz at medium, and 25 and 16 MHz at low.
   detectability: static
   impact: data_corruption
   source:
@@ -1688,6 +1772,11 @@ records:
     status: available
     summary: Detect the end of transfer through NSS, RXNE or a timeout after TXE, or disable SPE right
       after the last TXE and then poll BSY.
+    steps:
+    - With hardware NSS from the master, detect the end of the transfer from NSS.
+    - In receive mode, use the RXNE of the last frame as the end of the transfer.
+    - In transmit mode, check BSY with a timeout measured from the TXE of the last frame.
+    - 'Otherwise: write the last data, poll TXE until set, clear SPE while that frame is still being sent, then poll BSY until it clears.'
   detectability: static
   impact: hang_or_reset
   source:
@@ -1717,6 +1806,9 @@ records:
   workaround:
     status: available
     summary: Enable the slave while WS is high for the I2S protocol, or low for LSB/MSB justified modes.
+    steps:
+    - Enable the I2S slave while WS is high in I2S protocol mode.
+    - Enable it while WS is low in LSB or MSB justified mode.
   detectability: static
   source:
     document_id: ES0299
@@ -1745,6 +1837,8 @@ records:
   workaround:
     status: available
     summary: Make transmit FIFO write sequences atomic with respect to other OTG_FS register accesses.
+    steps:
+    - Do not access OTG_FS registers while a transmit FIFO write sequence is running, for example by masking interrupts around the sequence.
   detectability: documentation_only
   impact: data_corruption
   source:
@@ -1837,6 +1931,8 @@ records:
   workaround:
     status: available
     summary: Configure at least one TxFIFO of maximum packet size, even for IN-only use.
+    steps:
+    - Configure at least one TxFIFO of the maximum packet size, even when the host only uses IN transfers.
   detectability: static
   impact: hang_or_reset
   source:
@@ -1866,6 +1962,8 @@ records:
   workaround:
     status: available
     summary: Do not disable a host channel immediately after enabling it.
+    steps:
+    - Do not disable a host channel immediately after enabling it.
   detectability: static
   source:
     document_id: ES0299
@@ -1892,6 +1990,8 @@ records:
   workaround:
     status: available
     summary: Do not read DAD and PFIVL immediately after programming them.
+    steps:
+    - Do not read DAD and PFIVL in OTG_FS_DCFG right after programming them.
   detectability: static
   impact: cosmetic
   source:
