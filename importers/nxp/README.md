@@ -11,8 +11,8 @@ and the tools tell agents to read the cited section.
 There is no importer script. The records were written by hand on 2026-12-13
 from the summary tables and section headings of each errata sheet, read twice
 on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` and
-`tests/query/test_nxp_lpc176x_data.py`, `tests/query/test_nxp_lpc177x8x_data.py`
-and `tests/query/test_nxp_lpc43x0_data.py`.
+`tests/query/test_nxp_lpc176x_data.py`, `tests/query/test_nxp_lpc177x8x_data.py`,
+`tests/query/test_nxp_lpc43x0_data.py` and `tests/query/test_nxp_lpc18x0_data.py`.
 
 | Chips | Document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -21,6 +21,7 @@ and `tests/query/test_nxp_lpc43x0_data.py`.
 | LPC1769/68/67/66/65/64/63 | ES_LPC176X | Rev. 10.6 (2022-01-11) | 18 |
 | LPC177x/8x | ES_LPC177X_8X | Rev. 4.2 (2022-01-11) | 16 |
 | LPC43x0 | ES_LPC43X0 | Rev. 7.2 (2023-02-07) | 28 |
+| LPC18x0 | ES_LPC18X0 | Rev. 7.2 (2019-09-20) | 28 |
 
 ## LPC55S6x
 
@@ -120,6 +121,25 @@ and `tests/query/test_nxp_lpc43x0_data.py`.
   `flash`, IDDA, PMC, IBAT and PWR are `power`, MCPWM is `pwm`, OTP is
   `efuse`, SPIFI is `qspi`, SRAM is `ram`, USB (USB0, high-speed OTG) is
   `usb_otg_hs`, SD/MMC is `sdio`.
+
+## LPC18x0
+
+- Errata sheet ES_LPC18X0 Rev. 7.2 (flashless LPC1850/30/20/10): revision
+  history "7.2 20190920", page footers "20 September 2019". Read three times
+  on nxp.com on 2026-12-13.
+- Section 3 (Table 2, 24 functional problems) and section 4 (Table 3, four
+  AC/DC deviations). Table 4 (errata notes) is empty. Data is in
+  `data/nxp/lpc18x0/` (family `lpc18x0`).
+- Revisions (section 1, Table 1): field R of the third marking line is `A`
+  (initial), `C`, `D` or `F`. No register value is given.
+- The same rules as LPC43x0: OTP.2 is fixed in `D`, USBROM.1 exists in `A`
+  only, elsewhere `fixed_in_revision` is the first later revision not
+  listed. IDDA.1 lists `C`, `D` and `F`, not `A`. ISP.2 (boot ROM 11.2) and
+  SRAM.1 (date code 1315 or earlier) keep `C` as affected.
+- `part_numbers` are the four base part numbers from the document keywords.
+  EMC.1 and RTC.1 are about the LQFP144 package and USB.1 about USB0 only;
+  the sections say so.
+- Peripheral classes are those of LPC43x0.
 
 ## Not covered
 
