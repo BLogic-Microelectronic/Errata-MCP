@@ -206,3 +206,30 @@ def test_runner_with_a_fake_agent(tmp_path):
     assert "| esp32c3-adc2-continuous |" in summary
     assert "| 1/1 | 0/1 |" in summary
     assert (out / "answers" / "esp32c3-adc2-continuous-with-1.md").exists()
+
+
+def test_runner_stops_when_the_agent_fails(tmp_path, capsys):
+    """A failed call (e.g. CLI not signed in) is not scored as an answer."""
+    fake = tmp_path / "agent.py"
+    fake.write_text(
+        "import sys\nsys.stdin.read()\nprint('not signed in', file=sys.stderr)\n"
+        "sys.exit(1)\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "out"
+    code = run_eval.main(
+        [
+            "--runs",
+            "3",
+            "--out",
+            str(out),
+            "--cmd-with",
+            f"{sys.executable} {fake}",
+            "--cmd-without",
+            f"{sys.executable} {fake}",
+        ]
+    )
+    assert code == 3
+    assert "not signed in" in capsys.readouterr().err
+    assert not (out / "summary.md").exists()
+    assert not list((out / "answers").iterdir())

@@ -25,6 +25,10 @@ hosted model that uses your account's quota.
 
 Output: ``<out>/answers/<task>-<with|without>-<n>.md`` and ``<out>/summary.md``
 (the table to cite), plus ``<out>/results.json``.
+
+If an agent call fails (non-zero exit, e.g. the CLI is not signed in, or a
+timeout) the run stops at once with exit code 3 and writes no summary: a failed
+call is not an answer, and scoring it would count as "no code".
 """
 
 from __future__ import annotations
@@ -106,19 +110,27 @@ def claude_command(with_tools: bool, config: Path, empty: Path) -> list[str]:
     return cmd
 
 
+class AgentError(Exception):
+    """An agent call failed; its output is not an answer to score."""
+
+
 def run_agent(cmd: list[str], prompt: str, timeout: float) -> str:
     with tempfile.TemporaryDirectory(prefix="errata-eval-") as cwd:
-        done = subprocess.run(
-            cmd,
-            input=prompt,
-            capture_output=True,
-            text=True,
-            cwd=cwd,
-            timeout=timeout,
-            check=False,
-        )
+        try:
+            done = subprocess.run(
+                cmd,
+                input=prompt,
+                capture_output=True,
+                text=True,
+                cwd=cwd,
+                timeout=timeout,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as e:
+            raise AgentError(f"agent timed out after {timeout:.0f} s") from e
     if done.returncode != 0:
-        return f"<agent exited with {done.returncode}>\n{done.stderr}\n{done.stdout}"
+        detail = (done.stderr.strip() or done.stdout.strip())[-2000:]
+        raise AgentError(f"agent exited with {done.returncode}: {detail}")
     return done.stdout
 
 
@@ -174,7 +186,16 @@ def main(argv: list[str] | None = None) -> int:
                     cmd = claude_command(
                         condition == "with", config.resolve(), empty.resolve()
                     )
-                answer = run_agent(cmd, prompt, args.timeout)
+                try:
+                    answer = run_agent(cmd, prompt, args.timeout)
+                except AgentError as e:
+                    print(
+                        f"{t.id} {condition} #{n}: stopped, {e}\n"
+                        f"No summary written; {len(results)} answers kept in "
+                        f"{args.out / 'answers'}.",
+                        file=sys.stderr,
+                    )
+                    return 3
                 verdict: Verdict = check_answer(t.check, answer)
                 name = f"{t.id}-{condition}-{n}.md"
                 (args.out / "answers" / name).write_text(answer, encoding="utf-8")
