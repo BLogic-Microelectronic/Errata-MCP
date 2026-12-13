@@ -169,3 +169,32 @@ nRF52840-Rev3-Errata=err_840.html` with a saved copy of the page.
 Open each document's revision history page, compare the anomaly list with the
 records (the tests/core/test_nordic_*.py files hold the expected numbers) and read
 every new or changed anomaly page. Summaries must stay in our own words.
+
+## nRF54L15
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | QFAA-B00, CAAA-B00 | nRF54L15 Revision 1 Errata | v1.1 (2026-05-12) |
+| 2 | QFAA-C00, CAAA-C00, QDAA-C00, QGAA-C00 | nRF54L15 Revision 2 Errata | v1.1 (2026-05-12) |
+
+- Data is in `data/nordic/nrf54l/` (family `nrf54l`). Ids start with
+  `nordic-nrf54l-`; `source.document_id` is `nRF54L15-RevN-Errata`. Anomaly
+  pages are named `anomaly_l15_NN.html` and the front page `err_l15.html`.
+- Revision 2 lists 35 anomalies and marks every one as inherited from
+  revision 1; those records cite revision 2 and affect "1" and "2". Revision 1
+  lists the same 35 plus 31 (System ON sleep current) and 33 (radiated
+  emissions from P1.09 to P1.12), which the revision 2 document lists as fixed;
+  they cite revision 1, affect "1" and are fixed in "2".
+- Revision 1 lists anomaly 33 for build code CAAA-B00 only, without saying
+  that QFAA is unaffected, so its record stays on `nRF54L15` with
+  `part_numbers` in `unverified_fields`.
+- Anomalies 16, 17 and 18 concern the VPR processor; their trigger conditions
+  say so. 16 and 30 name nRF Connect SDK releases in `handled_by`.
+- The revision map reads the revision from the build code letter (B for
+  revision 1, C for revision 2). No Product Specification was read, so it has
+  no `device_id` and `id_source` is unverified. Engineering B (build codes BA0
+  and BB0) is not covered and reads as revision 1.
+- Not covered: engineering samples and the configuration entry of both
+  documents (56, RADIO regulatory limits with an external FEM or PA).
+- nRF54L10 and nRF54L05 have errata documents of their own (revisions 1 and 2
+  each, `errata_nrf54l10_revN`, `errata_nrf54l05_revN`); they are not covered.
