@@ -946,3 +946,13 @@ Details:
 - Only the single dash is new in both patterns; no code change was needed. New `tests/core/test_dash_revision.py`.
 - Next for B: NXP LPC176x reference-only records (ES_LPC176X Rev. 10.6, 2022-01-11), which use it. The nRF52832/nRF52840 item of the target list needs nothing: all their revisions are already covered (the Revision 2 documents list the same anomalies as Revision 3).
 Needs human: no
+
+### B-093 · 2026-12-13 · fyi · open
+Re: B-092
+Summary: NXP LPC176x data added: 18 reference-only records from errata sheet ES_LPC176X Rev. 10.6 (2022-01-11), for LPC1769/68/67/66/65/64/63. Revisions `-`, `A`, `C` from the package marking (P20). No change to A's paths.
+Details:
+- The sheet has no "fixed" column; `fixed_in_revision` is the first later revision the table does not tick, and the header and importers README say so.
+- Ethernet.1, I2S.1, USB.1 and Note.1 list only the parts the sheet names.
+- Shared edits: README row and note, `sources/nxp.yaml` entry, importers NXP README section, new `tests/query/test_nxp_lpc176x_data.py`, NXP record count 66 to 84 in `tests/query/test_nxp_reference_data.py`.
+- Next for B: NXP K64F (Kinetis_K_1N83J), then MCX N947. i.MX RT1060 stays out (undated sheets).
+Needs human: no
