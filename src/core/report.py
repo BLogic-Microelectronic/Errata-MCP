@@ -13,6 +13,8 @@ Link checks, all offline unless ``--online`` is given:
 * the records citing one document (``source.document_id``) all cite the same
   ``document_revision`` and ``date``, so a partly updated import is caught;
 * the records citing one document link to one host (and one archive host);
+* every link points to a host the vendor publishes its documents on
+  (``SOURCE_HOSTS``): ``www.st.com`` for ST, ``www.ti.com`` for TI, and so on;
 * with ``--online``: each distinct URL answers with HTTP 2xx or 3xx.
 
 The unverified count lists, per chip group, how many records name fields in
@@ -44,6 +46,26 @@ USER_AGENT = (
 )
 
 
+# Where each vendor's source documents may be linked from: vendor ->
+# {"url" | "archive_url": ((host, path prefix), ...)}. A link must be on one of
+# the listed hosts and start with the path prefix; a vendor or link kind not
+# listed here is a problem. "acme" is the fake vendor of tests/fixtures/data,
+# whose links use the reserved example.com domain (RFC 2606).
+SOURCE_HOSTS: dict[str, dict[str, tuple[tuple[str, str], ...]]] = {
+    "st": {"url": (("www.st.com", "/"),)},
+    "ti": {"url": (("www.ti.com", "/"),)},
+    "nordic": {"url": (("docs.nordicsemi.com", "/"),)},
+    "espressif": {
+        "url": (("docs.espressif.com", "/projects/esp-chip-errata/"),),
+        "archive_url": (("github.com", "/espressif/esp-chip-errata/"),),
+    },
+    "acme": {
+        "url": (("example.com", "/"),),
+        "archive_url": (("example.com", "/"),),
+    },
+}
+
+
 @dataclass(frozen=True)
 class LinkProblem:
     owner: str  # record id, or "revision map <chip key>"
@@ -61,11 +83,25 @@ class GroupCount:
     map_fields: tuple[str, ...] = ()
 
 
-def _sources(ds: ErrataDataset) -> list[tuple[str, SourceRef]]:
-    out = [(r.id, r.source) for r in ds.records]
+def _sources(ds: ErrataDataset) -> list[tuple[str, str, SourceRef]]:
+    """(owner, vendor, source) for every record and revision map."""
+    out = [(r.id, r.vendor, r.source) for r in ds.records]
     for chip in ds.chips():
-        out.append((f"revision map {chip.key}", chip.revision_map.source))
+        out.append((f"revision map {chip.key}", chip.vendor, chip.revision_map.source))
     return out
+
+
+def host_problem(vendor: str, name: str, url: str) -> str | None:
+    """Why ``url`` (source.``name``) is not on a host ``vendor`` publishes on, or None."""
+    allowed = SOURCE_HOSTS.get(vendor, {}).get(name)
+    if not allowed:
+        return f"is not allowed: no {name} hosts are listed for vendor {vendor!r}"
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower()
+    if any(host == h and parts.path.startswith(p) for h, p in allowed):
+        return None
+    listed = ", ".join(f"{h}{p}" for h, p in allowed)
+    return f"is not on a {vendor} source host ({listed})"
 
 
 def url_problem(url: str) -> str | None:
@@ -85,11 +121,11 @@ def url_problem(url: str) -> str | None:
 def check_links(ds: ErrataDataset) -> list[LinkProblem]:
     """The offline link checks described in the module docstring."""
     problems: list[LinkProblem] = []
-    for owner, src in _sources(ds):
+    for owner, vendor, src in _sources(ds):
         for name, url in (("url", src.url), ("archive_url", src.archive_url)):
             if url is None:
                 continue
-            why = url_problem(url)
+            why = url_problem(url) or host_problem(vendor, name, url)
             if why:
                 problems.append(LinkProblem(owner, f"source.{name} {url!r} {why}"))
 
@@ -243,7 +279,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 2
         problems = check_links(ds)
         if args.online:
-            urls = [u for _, s in _sources(ds) for u in (s.url, s.archive_url) if u]
+            urls = [u for _, _, s in _sources(ds) for u in (s.url, s.archive_url) if u]
             problems += check_online(urls)
         render = render_markdown if args.format == "markdown" else render_text
         print(render(str(d), unverified_counts(ds), problems))

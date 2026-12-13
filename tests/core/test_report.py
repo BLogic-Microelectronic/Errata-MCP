@@ -8,6 +8,7 @@ import pytest
 from errata_guard.core import load_dataset
 from errata_guard.core.report import (
     check_links,
+    host_problem,
     main,
     render_markdown,
     unverified_counts,
@@ -61,8 +62,10 @@ def test_one_document_on_several_hosts_is_a_problem(data_copy):
         "url: https://example.org/fake/FAKE-ES0001.pdf",
     )
     problems = check_links(load_dataset(data_copy))
-    assert [p.owner for p in problems] == ["FAKE-ES0001"]
-    assert "several hosts" in problems[0].message
+    several = [p for p in problems if "several hosts" in p.message]
+    assert [p.owner for p in several] == ["FAKE-ES0001"]
+    # example.org is not a host of the fake vendor either.
+    assert any("is not on a acme source host" in p.message for p in problems)
 
 
 def test_bad_url_is_reported_with_its_record(data_copy):
@@ -98,3 +101,54 @@ def test_main_exit_status(data_copy, capsys):
 @pytest.mark.skipif(not REAL_DATA.is_dir(), reason="shipped data not present")
 def test_shipped_data_has_no_link_problems():
     assert check_links(load_dataset(REAL_DATA)) == []
+
+
+@pytest.mark.parametrize(
+    ("vendor", "name", "url", "ok"),
+    [
+        ("st", "url", "https://www.st.com/resource/en/errata_sheet/es0182.pdf", True),
+        ("st", "url", "https://st.com.example.net/es0182.pdf", False),
+        ("st", "url", "https://www.ti.com/lit/pdf/SLAZ742", False),
+        ("ti", "url", "https://www.ti.com/lit/pdf/SLAZ742", True),
+        (
+            "nordic",
+            "url",
+            "https://docs.nordicsemi.com/bundle/errata_nRF52840_Rev3/page/ERR/nRF52840/Rev3/latest/err_840.html",
+            True,
+        ),
+        (
+            "espressif",
+            "url",
+            "https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32/index.html",
+            True,
+        ),
+        (
+            "espressif",
+            "url",
+            "https://docs.espressif.com/projects/esp-idf/en/latest/",
+            False,
+        ),
+        (
+            "espressif",
+            "archive_url",
+            "https://github.com/espressif/esp-chip-errata/blob/abc/x.rst",
+            True,
+        ),
+        (
+            "espressif",
+            "archive_url",
+            "https://github.com/someone/esp-chip-errata/blob/abc/x.rst",
+            False,
+        ),
+        ("st", "archive_url", "https://www.st.com/x.pdf", False),
+        ("unknown", "url", "https://example.com/a.pdf", False),
+    ],
+)
+def test_host_problem(vendor, name, url, ok):
+    assert (host_problem(vendor, name, url) is None) == ok
+
+
+def test_link_off_the_vendor_host_is_a_problem(data_copy):
+    edit(data_copy, "https://example.com/", "https://example.org/")
+    problems = check_links(load_dataset(data_copy))
+    assert any("is not on a acme source host" in p.message for p in problems)
