@@ -131,9 +131,22 @@ def test_null_id_value_must_be_marked_unverified(data_copy):
     assert any("list 'revisions' as unverified" in p for p in _problems(data_copy))
 
 
-def test_duplicate_revision_value(data_copy):
+def test_shared_register_value_is_allowed(data_copy):
+    # ES0182 Table 2 gives revisions Y and 4 the same REV_ID; the data must be
+    # able to say so.
     def change(d):
         d["revisions"][1]["id_value"] = "4096"  # same as 0x1000
+    _edit(data_copy / REVMAP_FILE, change)
+    chip = load_dataset(data_copy).find_chip("ACME100AB")
+    assert [r.name for r in chip.revisions if r.id_value == "4096"] == ["B"]
+
+
+def test_duplicate_version_value(data_copy):
+    def change(d):
+        d["id_encoding"] = "major_minor_mxx"
+        for i, rev in enumerate(d["revisions"]):
+            rev["id_value"] = f"v{i}.0"
+        d["revisions"][1]["id_value"] = "v0.0"
     _edit(data_copy / REVMAP_FILE, change)
     assert any("same value as revision 'A'" in p for p in _problems(data_copy))
 

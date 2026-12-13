@@ -108,6 +108,96 @@ class UnconfirmedRevisionError(UnknownRevisionError):
         )
 
 
+class SharedRevisionValueError(AmbiguousRevisionError):
+    """A value read from the chip that the source document gives to several
+    revisions (ES0182 Table 2: revisions Y and 4 both read REV_ID 0x100F).
+
+    ``candidates`` are the revision names, oldest first. ``same_errata`` is True
+    when the data lists exactly the same errata for each of them, so an answer
+    for one is an answer for all; ``read_revision`` then answers instead of
+    raising.
+    """
+
+    def __init__(
+        self,
+        part_number: str,
+        revision: str,
+        known: list[str],
+        candidates: list[str],
+        same_errata: bool,
+        errata_counts: Mapping[str, int],
+    ):
+        names = _join(candidates, "and")
+        if same_errata:
+            detail = (
+                f"the data lists the same errata for {names}, so leave silicon_revision "
+                "empty or give either name"
+            )
+        else:
+            counts = ", ".join(f"{n}: {errata_counts[n]}" for n in candidates)
+            detail = (
+                f"their errata differ ({counts}), so give the revision name from the "
+                "package marking"
+            )
+        super().__init__(
+            part_number,
+            revision,
+            known,
+            f"the source document gives revisions {names} the same value, so the value "
+            f"alone cannot tell them apart; {detail}",
+        )
+        self.candidates = list(candidates)
+        self.same_errata = same_errata
+        self.errata_counts = dict(errata_counts)
+
+
+@dataclass(frozen=True)
+class RevisionReading:
+    """A revision as read from what an agent gave (see ``read_revision``).
+
+    ``revision`` is the one to filter errata by. ``label`` is what to show:
+    the revision name, or "Y or 4" when a shared register value could mean
+    several revisions that have the same errata. ``note`` says so in that case.
+    """
+
+    revision: SiliconRevision
+    label: str
+    note: str | None = None
+
+
+def read_revision(
+    dataset: ErrataDataset, chip: ChipInfo, value: str | int
+) -> RevisionReading:
+    """``resolve_revision``, but a register value shared by several revisions
+    with the same errata is answered rather than raised: the errata are the
+    same whichever revision the chip is. Shared values whose revisions have
+    different errata still raise SharedRevisionValueError."""
+    try:
+        rev = resolve_revision(dataset, chip, value)
+    except SharedRevisionValueError as exc:
+        if not exc.same_errata:
+            raise
+        first = dataset.get_revision(chip, exc.candidates[0])
+        source = chip.revision_map.source
+        return RevisionReading(
+            first,
+            _join(exc.candidates, "or"),
+            f"{str(value).strip()} is the {chip.revision_map.id_source.field} of revisions "
+            f"{_join(exc.candidates, 'and')} ({source.document_id} {source.section}); "
+            "the data lists the same "
+            "errata for each, so this answer holds whichever one the chip is.",
+        )
+    return RevisionReading(rev, rev.name)
+
+
+def _join(names: list[str], word: str) -> str:
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} {word} {names[-1]}"
+
+
+def _errata_ids(dataset: ErrataDataset, chip: ChipInfo, name: str) -> frozenset[str]:
+    return frozenset(r.id for r in dataset.records_for_chip(chip, silicon_revision=name))
+
+
 def _compact(text: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", text.upper())
 
@@ -304,6 +394,8 @@ def resolve_revision(
     A bare integer below 100 on a 'vM.X' chip is rejected as ambiguous: older
     ESP-IDF releases reported only the major number.
     Raises UnknownRevisionError (or AmbiguousRevisionError) with the valid names.
+    A register value that the source gives to several revisions raises
+    SharedRevisionValueError, which names them; see also ``read_revision``.
     """
     part = ",".join(chip.part_numbers)
     known = [r.name for r in chip.revisions]
@@ -331,9 +423,20 @@ def resolve_revision(
         except UnknownRevisionError:
             raise UnknownRevisionError(part, _shown(value, text), known) from None
 
-    rev = dataset.resolve_revision(chip, text)
-    if rev is not None:
-        return rev
+    shared = dataset.revisions_for_id_value(chip, text)
+    if len(shared) > 1:
+        names = [r.name for r in shared]
+        ids = {n: _errata_ids(dataset, chip, n) for n in names}
+        raise SharedRevisionValueError(
+            part,
+            str(value),
+            known,
+            names,
+            len(set(ids.values())) == 1,
+            {n: len(v) for n, v in ids.items()},
+        )
+    if shared:
+        return shared[0]
 
     # A line copied from a tool, e.g. esptool's "Chip is ESP32-D0WD-V3 (revision v3.1)":
     # use the one vM.X it contains. Two different versions are not guessed between.

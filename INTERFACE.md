@@ -25,7 +25,8 @@ dataset.find_chips(part_number: str) -> list[ChipInfo]  # most specific match fi
 dataset.find_chip(part_number: str) -> ChipInfo     # most specific match; raises UnknownChipError / AmbiguousChipError (tie)
 dataset.known_part_numbers() -> list[str]
 dataset.get_revision(chip: ChipInfo, name: str) -> SiliconRevision        # name or alias; raises UnknownRevisionError
-dataset.resolve_revision(chip: ChipInfo, id_value: str | int) -> SiliconRevision | None  # e.g. REV_ID 0x1000; honours id_encoding
+dataset.resolve_revision(chip: ChipInfo, id_value: str | int) -> SiliconRevision | None  # e.g. REV_ID 0x1000; honours id_encoding; None when several revisions share the value
+dataset.revisions_for_id_value(chip: ChipInfo, id_value: str | int) -> list[SiliconRevision]  # every revision with that value (P13)
 dataset.get_record(errata_id: str) -> ErrataRecord | None
 dataset.records_for_chip(chip, *, silicon_revision: str | None = None,
                          peripheral: str | None = None) -> list[ErrataRecord]  # peripheral: canonical name or synonym
@@ -57,6 +58,11 @@ resolve_revision(dataset, chip, value: str | int) -> SiliconRevision
     # name or alias ("v3.1", "Z", "rev Z"), the value read from the chip
     # ("0x1001"), ESP-IDF's MXX integer (301) or a copied esptool line;
     # a bare number below 100 on a vM.X chip -> AmbiguousRevisionError
+    # a register value that several revisions share ("0x100F" on STM32F4: Y and 4)
+    # -> SharedRevisionValueError, which names them
+read_revision(dataset, chip, value) -> RevisionReading(revision, label, note)
+    # like resolve_revision, but answers a shared value when the data lists the
+    # same errata for each revision (label "Y or 4", note citing the table)
 record_applies_to_part(record, query: str, chip) -> bool
     # False when the record lists only some parts of the group and the query
     # names another one (ES0182 Ethernet errata and "STM32F405RG")
@@ -64,7 +70,8 @@ chips_in_text(dataset, text: str) -> ChipsInText   # chip names among free-text 
 ```
 
 `ChipNotCoveredError` is an `UnknownChipError`; `AmbiguousRevisionError` is an
-`UnknownRevisionError`. A new tool that takes a chip or a revision from an
+`UnknownRevisionError`, and `SharedRevisionValueError` is an
+`AmbiguousRevisionError`. A new tool that takes a chip or a revision from an
 agent should use these, so every tool reads input the same way.
 
 `SCHEMA_VERSION` is `"0.2"`; `SUPPORTED_SCHEMA_VERSIONS` is `("0.1", "0.2")`.

@@ -7,6 +7,7 @@ Public interface (schema v0.2). The query layer builds on ``ErrataDataset``:
     chip = dataset.find_chip("STM32F407VG")        # -> ChipInfo (or raises)
     dataset.records_for_chip(chip, silicon_revision="A", peripheral="adc")
     dataset.resolve_revision(chip, "0x1000")       # REV_ID value -> SiliconRevision | None
+    dataset.revisions_for_id_value(chip, "0x100F") # -> every revision with that value
     dataset.get_record("st-stm32f4-adc-...")       # -> ErrataRecord | None
 
 Data layout: ``data/<vendor>/<family>/*.yaml``. Each file has ``kind: errata``
@@ -228,17 +229,29 @@ class ErrataDataset:
         """Map a value read from the chip (e.g. DBGMCU_IDCODE.REV_ID) to its revision.
 
         The revision map's ``id_encoding`` decides how integers are read. Returns
-        None when no revision has that value, or when the value is ambiguous
-        under the encoding (see ``normalize_id_value``).
+        None when no revision has that value, when the value is ambiguous under
+        the encoding (see ``normalize_id_value``), or when several revisions share
+        the value (ES0182 gives revisions Y and 4 the same REV_ID); use
+        ``revisions_for_id_value`` to see them.
         """
+        found = self.revisions_for_id_value(chip, id_value)
+        return found[0] if len(found) == 1 else None
+
+    def revisions_for_id_value(
+        self, chip: ChipInfo, id_value: str | int
+    ) -> list[SiliconRevision]:
+        """Every revision whose ``id_value`` equals the value read from the chip,
+        oldest first. More than one when the source document gives several
+        revisions the same value."""
         encoding = chip.revision_map.id_encoding
         wanted = normalize_id_value(id_value, encoding)
         if wanted is None:
-            return None
-        for rev in chip.revisions:
-            if rev.id_value is not None and normalize_id_value(rev.id_value, encoding) == wanted:
-                return rev
-        return None
+            return []
+        return [
+            rev
+            for rev in chip.revisions
+            if rev.id_value is not None and normalize_id_value(rev.id_value, encoding) == wanted
+        ]
 
     # -- records ------------------------------------------------------------ #
 
@@ -400,9 +413,11 @@ def _check_revision_map(file: Path, m: RevisionMap) -> list[ValidationProblem]:
                 out.append(ValidationProblem(file, f"/revisions/{i}/id_value", "must be a version such as 'v3.1' when id_encoding is major_minor_mxx"))
                 continue
             v = normalize_id_value(rev.id_value, m.id_encoding)
-            if v in values:
+            # A raw register value may be shared: ES0182 Table 2 gives revisions
+            # Y and 4 one REV_ID. A version (vM.X) names exactly one revision.
+            if v in values and m.id_encoding is IdEncoding.MAJOR_MINOR_MXX:
                 out.append(ValidationProblem(file, f"/revisions/{i}/id_value", f"same value as revision {values[v]!r}"))
-            values[v] = rev.name
+            values.setdefault(v, rev.name)
     if any(rev.id_value is None for rev in m.revisions) and "revisions" not in m.unverified_fields:
         out.append(ValidationProblem(file, "/unverified_fields", "a revision has id_value null; list 'revisions' as unverified"))
     for i, prefix in enumerate(m.excluded_part_prefixes):

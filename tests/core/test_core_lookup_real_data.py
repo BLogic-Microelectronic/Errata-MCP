@@ -73,17 +73,17 @@ def test_stm32f405_gets_no_ethernet_errata(server):
     assert f407["count"] > 0
 
 
-def test_unconfirmed_register_value_names_the_candidate_revisions(server):
-    # ES0182 Table 2 lists 0x101F near revisions 4, 5 and 6, but the data leaves
-    # their values unconfirmed: the error must say so rather than just "unknown".
-    with pytest.raises(
-        ToolError, match=r"Revisions 4, 5, 6 have no confirmed register value"
-    ):
-        asyncio.run(
-            server.call_tool(
-                "get_errata", {"chip": "STM32F407VG", "silicon_revision": "0x101F"}
-            )
-        )
+@pytest.mark.parametrize(
+    ("rev_id", "label", "names"), [("0x100F", "Y or 4", ("Y", "4")), ("0x101F", "5 or 6", ("5", "6"))]
+)
+def test_shared_rev_id_answers_for_every_revision_it_can_mean(server, rev_id, label, names):
+    # ES0182 Rev 19 Table 2 gives Y and 4 one REV_ID, and 5 and 6 another. The
+    # data lists the same errata for each pair, so the answer holds for both.
+    out = call(server, chip="STM32F407VG", silicon_revision=rev_id)
+    assert out["silicon_revision"] == label
+    assert any(f"revisions {' and '.join(names)}" in n and "ES0182 Table 2" in n for n in out["notes"])
+    for name in names:
+        assert out["count"] == call(server, chip="STM32F407VG", silicon_revision=name)["count"]
 
 
 def test_unknown_revision_message_does_not_repeat_the_value(server):

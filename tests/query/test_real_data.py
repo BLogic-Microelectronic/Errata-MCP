@@ -182,12 +182,26 @@ def test_stm32_revision_by_letter_and_rev_id(st):
     assert resolve_revision(st, info, by_letter.id_value).name == "Z"
 
 
-def test_stm32_unconfirmed_revision_is_flagged(st):
+def test_stm32_revision_sharing_a_rev_id_says_so(st):
     out = make_query_tools(st)["check_before_coding"](
         chip="STM32F407VG", peripheral="i2c", silicon_revision="4"
     )
-    assert any("revision map unverified_fields" in n for n in out["notes"])
-    assert any(n.startswith("Revision 4:") for n in out["notes"])
+    assert out["silicon_revision"] == "4"
+    assert not any("revision map unverified_fields" in n for n in out["notes"])
+    assert any(n.startswith("Revision 4:") and "revision Y" in n for n in out["notes"])
+
+
+def test_stm32_shared_rev_id_answers_for_both_revisions(st):
+    tools = make_query_tools(st)
+    out = tools["check_before_coding"](
+        chip="STM32F407VG", peripheral="i2c", silicon_revision="0x101F"
+    )
+    assert out["silicon_revision"] == "5 or 6"
+    assert any("revisions 5 and 6" in n and "same errata" in n for n in out["notes"])
+    by_name = tools["check_before_coding"](
+        chip="STM32F407VG", peripheral="i2c", silicon_revision="6"
+    )
+    assert [e["id"] for e in out["errata"]] == [e["id"] for e in by_name["errata"]]
 
 
 def test_stm32_i2c_search_stays_on_i2c(st):

@@ -2,10 +2,9 @@
 # ("Device variants"). The document also covers STM32F415xx/STM32F417xx; those
 # parts are outside Phase 1 and are not listed here.
 #
-# Revisions 4, 5 and 6: the document lists these markings together with the
-# value 0x101F, but the text extracted for this file did not show which marking
-# reads which value. Their id_value stays null (unverified) until someone checks
-# Table 2 in the PDF itself.
+# Table 2 gives some REV_ID values to two markings (merged cells): Y and 4 both
+# read 0x100F, and 5 and 6 both read 0x101F. A REV_ID read from the chip cannot
+# tell these revisions apart; the package marking can (Table 2, note 1).
 schema_version: "0.2"
 kind: revision_map
 vendor: st
@@ -26,15 +25,16 @@ revisions:
     id_value: "0x1007"
   - name: "Y"
     id_value: "0x100F"
+    notes: Same REV_ID as revision 4 (ES0182 Table 2); the package marking tells them apart.
   - name: "4"
-    id_value: null
-    notes: Listed next to 0x101F in Table 2; pairing not confirmed.
+    id_value: "0x100F"
+    notes: Same REV_ID as revision Y (ES0182 Table 2); the package marking tells them apart.
   - name: "5"
-    id_value: null
-    notes: Listed next to 0x101F in Table 2; pairing not confirmed.
+    id_value: "0x101F"
+    notes: Same REV_ID as revision 6 (ES0182 Table 2); the package marking tells them apart.
   - name: "6"
-    id_value: null
-    notes: Listed next to 0x101F in Table 2; pairing not confirmed.
+    id_value: "0x101F"
+    notes: Same REV_ID as revision 5 (ES0182 Table 2); the package marking tells them apart.
 source:
   document_id: ES0182
   document_revision: "19"
@@ -42,4 +42,3 @@ source:
   title: STM32F405/407xx and STM32F415/417xx device errata
   url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
   section: Table 2
-unverified_fields: [revisions]

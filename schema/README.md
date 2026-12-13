@@ -50,6 +50,8 @@ Fields: `vendor`, `family`, `part_numbers`, optional `device_id`, `id_source`
 `name`, `id_value` — hex, decimal or `vX.Y` — optional `aliases` and `notes`),
 `source`, optional `unverified_fields`. An `id_value` of `null` means the document
 names the revision but gives no value; then `revisions` must be listed as unverified.
+Two revisions may have the same raw `id_value` when the document gives them one
+value; a tool given that value then names both (P13).
 List `revisions` oldest to newest: the loader keeps file order, and the query
 layer treats the last entry as the newest revision.
 
@@ -88,7 +90,9 @@ The loader (`errata_guard.core.load_dataset`) and the validator also check:
 - every record is covered by exactly the revision maps of its vendor/family whose
   part numbers overlap, and names only revisions defined there;
 - revision maps of one family do not claim the same parts (after exclusions);
-- revision names, aliases and ID values are unique within a map;
+- revision names and aliases are unique within a map, and so are ID values
+  with `id_encoding: major_minor_mxx` (a raw register value may be shared:
+  ES0182 gives revisions Y and 4 one REV_ID);
 - `peripheral` is a canonical name from `peripherals.yaml`;
 - `partially_affected_revisions` is a subset of `affected_silicon_revisions`;
 - `excluded_part_prefixes` match the map's parts without covering them;

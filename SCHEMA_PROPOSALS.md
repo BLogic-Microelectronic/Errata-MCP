@@ -185,6 +185,27 @@ out for other parts of the group. `ErrataDataset.find_chip` is unchanged.
 Tests: `tests/core/test_core_lookup_real_data.py` (the table above) and the
 fixture tests in `tests/core/test_tools.py`.
 
+## P13. Several revisions can share one register value (schema rule) — done
+
+Found 2026-12-13 in ES0182 Rev 19 (July 2026), Table 2 "Device variants". The
+REV_ID column has merged cells: revisions Y and 4 both read `0x100F`, and
+revisions 5 and 6 both read `0x101F`. The rule "ID values are unique within a
+map" made the true data invalid, so revisions 4, 5 and 6 had `id_value: null`.
+
+Done (by agent B while agent A was inactive, for A to review):
+1. The validator allows a shared value under `id_encoding: raw`. Under
+   `major_minor_mxx` a version still names one revision only.
+2. `ErrataDataset.revisions_for_id_value(chip, value)` lists every revision with
+   the value. `ErrataDataset.resolve_revision` returns `None` when several
+   match, as it already did for values that are ambiguous under the encoding.
+3. `resolve_revision` (core) raises `SharedRevisionValueError`, an
+   `AmbiguousRevisionError` that names the revisions and says whether the data
+   lists the same errata for each. `read_revision` answers instead when the
+   errata are the same: `get_errata` and `check_before_coding` then report
+   `silicon_revision: "Y or 4"` and a note citing the table.
+4. The STM32F4 map gives revision 4 `0x100F` and revisions 5 and 6 `0x101F`,
+   and is no longer marked unverified.
+
 ---
 
 ## Core workstream review (2026-12-12)
