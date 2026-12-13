@@ -1,0 +1,28 @@
+# Silicon revisions of STM32F030xC, from ES0219 Rev 6, Table 2 ("Device
+# variants"). Table 2 gives STM32F030xC the markings A and 1 with REV_ID
+# 0x1000. ES0219 Table 3 gives this group its own column. The DEV_ID of this group
+# is not set here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f0
+part_numbers: [STM32F030xC]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: ES0219 Table 2 note 2 calls REV_ID a [5:0] bitfield of a DBGMCU_IDCODE fuse and adds a note on fuse shadowing that does not match this device; the REV_ID values it lists need 16 bits. The other STM32F0 sheets (ES0291 and others) give REV_ID[15:0] of the DBGMCU_IDCODE register.
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+    notes: Same REV_ID as marking 1 (ES0219 Table 2); the package marking tells them apart.
+  - name: "1"
+    id_value: "0x1000"
+    notes: Same REV_ID as marking A (ES0219 Table 2); the package marking tells them apart.
+source:
+  document_id: ES0219
+  document_revision: "6"
+  date: 2024-03-27
+  title: STM32F030x4/x6/x8/xC device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0219-stm32f030x4x6x8xc-device-errata-stmicroelectronics.pdf
+  section: Table 2
+unverified_fields: [id_source]

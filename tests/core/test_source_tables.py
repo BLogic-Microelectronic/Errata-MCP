@@ -175,7 +175,7 @@ def test_every_cited_st_document_revision_has_columns(manifest):
 # -- ST records against Table 3 ----------------------------------------------
 
 
-@pytest.mark.parametrize("doc_id", ["ES0182", "ES0392", "ES096", "ES0565", "ES0291"])
+@pytest.mark.parametrize("doc_id", ["ES0182", "ES0392", "ES096", "ES0565", "ES0219", "ES0291"])
 def test_st_records_match_a_table_built_from_them(doc_id, manifest, records):
     report = run_st(doc_id, manifest, records)
     assert report.problems == []
