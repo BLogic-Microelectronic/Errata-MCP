@@ -526,8 +526,8 @@ def parse_summary(source: Path, target: str) -> tuple[list[str], dict[str, Summa
                 key=key,
                 category=category,
                 vendor_ref=errno,
-                affected=[r for r, mk in zip(revs, marks) if mk in ("Y", "Y*")],
-                partial=[r for r, mk in zip(revs, marks) if mk == "Y*"],
+                affected=[r for r, mk in zip(revs, marks, strict=True) if mk in ("Y", "Y*")],
+                partial=[r for r, mk in zip(revs, marks, strict=True) if mk == "Y*"],
             )
     if columns is None:
         raise ImportErrorReport(f"{path}: no summary table")
