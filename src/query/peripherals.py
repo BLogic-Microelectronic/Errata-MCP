@@ -58,7 +58,8 @@ SEARCH_EXTRAS: tuple[frozenset[str], ...] = tuple(
         # "interrupt" and "nvic"; EXTI is ST's external interrupt controller.
         {"exti", "interrupt", "interrupts", "irq", "isr", "intr", "nvic"},
         {"clock", "rcc", "clk", "pll", "apll", "dfs"},
-        {"reset", "bor", "brownout"},
+        # BOD (brownout detector) is the name ESP-IDF and most datasheets use.
+        {"reset", "bor", "bod", "brownout", "brownout_detector"},
         {"watchdog", "wdt", "iwdg", "wwdg"},
         {"flash", "spi_flash"},
         {"core", "cpu"},
