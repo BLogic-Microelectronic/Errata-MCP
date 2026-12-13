@@ -110,6 +110,7 @@ def test_st_rows_cells_footnotes_and_table4_ignored():
             "                       Wrapped title over two",
             "             2.2.23                                                 A      A",
             "                       lines",
+            "             2.2.24    Footnote mark after a space                   N (3)  -(4)",
             "page 2/45",
             "Table 3. Summary of device limitations",
             "     TIM     2.7.1    PWM re-enabled in mode A                       P      P",
@@ -118,7 +119,9 @@ def test_st_rows_cells_footnotes_and_table4_ignored():
         ]
     )
     rows = st_table.limitations(text)
-    assert rows == {"2.2.22": ["-", "N"], "2.2.23": ["A", "A"], "2.7.1": ["P", "P"]}
+    assert rows == {"2.2.22": ["-", "N"], "2.2.23": ["A", "A"],
+        "2.2.24": ["N", "-"],
+        "2.7.1": ["P", "P"]}
     assert st_table.affected(["-", "N"], [["A"], ["Z"]]) == ["Z"]
     assert st_table.affected(["P", "-", "P"], [["Y", "W"], ["X"], ["T", "V"]]) == [
         "Y",

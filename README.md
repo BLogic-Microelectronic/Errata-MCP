@@ -90,6 +90,7 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32H562xx, STM32H563xx, STM32H573xx | ST ES0565 | Rev 9 (2026-11-02) | 110 |
 | STM32G431xx | ST ES0431 | Rev 10 (2026-11-02) | 62 |
 | STM32G474xx | ST ES0430 | Rev 10 (2026-11-02) | 73 |
+| STM32U575xx, STM32U585xx | ST ES0499 | Rev 12 (2026-06-24) | 99 |
 | STM32L476xx, STM32L486xx | ST ES0250 | Rev 13 (2025-05-26) | 132 |
 | STM32H742xI, STM32H742xG, STM32H743xI, STM32H743xG, STM32H750xB, STM32H753xI | ST ES0392 | Rev 16 (2026-10-30) | 158 |
 | STM32H745xI, STM32H745xG, STM32H755xI, STM32H747xI, STM32H747xG, STM32H757xI | ST ES0445 | Rev 7 (2026-10-30) | 116 |
@@ -115,6 +116,7 @@ section), a count per peripheral and the source document once. Ask again with
 | nRF52805 | Nordic nRF52805 Revision 1 and 2 Errata | v1.5, v1.3 (2026-05-11) | 31 |
 | nRF5340 | Nordic nRF5340 Revision 1 Errata | v1.9 (2024-03-15) | 41 |
 | nRF54L15 | Nordic nRF54L15 Revision 1 and 2 Errata | v1.1, v1.1 (2026-05-12) | 37 |
+| nRF54L10 | Nordic nRF54L10 Revision 1 and 2 Errata | v1.1, v1.1 (2026-05-12) | 36 |
 | MSPM0G3x0x, MSPM0G1x0x | TI SLAZ742 | Rev H (2026-08-31) | 87 |
 | MSPM0L110x, MSPM0L13xx | TI SLAZ741 | Rev E (2026-07-30) | 80 |
 | MSPM0C110x, MSPS003Fx | TI SLAZ753 | Rev D (2026-07-30) | 55 |
@@ -144,8 +146,10 @@ Fields we could not confirm from the source are listed in the record's
   (`QKAA-D00`, `CLAA-D00`) is read as on nRF52. Where it is printed or stored
   was not checked, so the revision map marks `id_source` unverified.
 - nRF54L15: the revision comes from the build code (`QFAA-B00` is revision 1,
-  `QFAA-C00` revision 2), as on nRF52; `id_source` is unverified. nRF54L10
-  and nRF54L05 have errata documents of their own and are not in the data yet.
+  `QFAA-C00` revision 2), as on nRF52; `id_source` is unverified. nRF54L05
+  has errata documents of its own and is not in the data yet.
+- nRF54L10: the build-code letter is one earlier than on the nRF54L15
+  (`QFAA-A00` is revision 1, `QFAA-B00` revision 2); `id_source` is unverified.
 - MSPM0G3x0x and MSPM0G1x0x: the revision is `DEVICEID.VERSION` (1, 2, 3 for
   B, C, D). The affected revisions of SYSPLL_ERR_01 and PMCU_ERR_06 are
   marked unverified; see [`importers/ti/README.md`](importers/ti/README.md).
