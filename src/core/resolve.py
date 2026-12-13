@@ -78,6 +78,26 @@ class ChipNotCoveredError(UnknownChipError):
         )
 
 
+class FamilyNameError(UnknownChipError):
+    """The query names a whole chip family ("STM32F4"), not one part.
+
+    Errata differ between the chip groups of a family, so the core does not
+    pick one; the message lists the groups that have data.
+    """
+
+    def __init__(self, part_number: str, family: str, groups: list[str], known: list[str]):
+        super().__init__(part_number, known)
+        self.family = family
+        self.groups = groups
+        self.args = (
+            (
+                f"unknown chip {part_number!r}: it names the {family} family, not one part, and "
+                f"errata differ between its chip groups: {', '.join(groups)}. "
+                "Give the full part number from the package marking or the device id read from the chip."
+            ),
+        )
+
+
 class AmbiguousRevisionError(UnknownRevisionError):
     """A revision value that could mean several revisions (e.g. a bare major number)."""
 
@@ -233,6 +253,12 @@ def _device_ids(chips: Iterable[ChipInfo]) -> list[str | None]:
     return [c.revision_map.device_id for c in chips]
 
 
+def _family_names(family: str) -> set[str]:
+    """Compact spellings of a family slug: "stm32f4" is "STM32F4" or "STM32F4XX"."""
+    base = _compact(family.upper())
+    return {base, base + "X", base + "XX"}
+
+
 def resolve_chip(
     dataset: ErrataDataset,
     query: str,
@@ -298,6 +324,9 @@ def resolve_chip(
             for p in c.part_numbers
         ):
             raise ChipNotCoveredError(query, series, known)
+        family = [c for c in chips if cq in _family_names(c.family)]
+        if family:
+            raise FamilyNameError(query, family[0].family, [c.key for c in family], known)
         raise UnknownChipError(query, known)
 
     # 3. Most specific pattern wins; a tie is ambiguous.
