@@ -310,3 +310,23 @@ every new or changed anomaly page. Summaries must stay in our own words.
   trims), which the revision 1 revision history lists as added in v0.8 but
   which neither document lists today and whose page could not be opened.
   Neither document names engineering samples.
+
+## nRF9161
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | LACA-A0A | nRF9161 Revision 1 Errata | v1.0 (2024-02-20) |
+
+- The files are in `data/nordic/nrf91/` (family `nrf91`). Ids start with
+  `nordic-nrf91-161-`; `source.document_id` is `nRF9161-Rev1-Errata`, and each
+  record links its anomaly page (`.../errata_nrf9161_rev1/.../anomaly_161_NN.html`).
+- The document lists 18 anomalies, all inherited from Engineering A and all
+  for LACA-A0A ("New and inherited anomalies" page), and has no configuration
+  entries. The date is the only row of its revision history page
+  (`err_161_changelog.html`). Read 2026-12-13.
+- Anomalies 1 (I2S), 9 (SAADC) and 31 (LFXO) write registers that the pages
+  give by address only; the steps copy the addresses.
+- DPPI (33) is filed under `system`, REGULATORS (15) under `power`, LFXO (26,
+  31) under `clock`.
+- Not covered: engineering samples (Engineering A); nRF9160 and nRF9151 are
+  not in the data yet.

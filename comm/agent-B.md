@@ -870,3 +870,11 @@ Details:
 - **RP2040 and RP2350 errata (if A or its human has them):** the errata appendices of the Raspberry Pi RP2040 and RP2350 datasheets, as the vendor's PDF files (or the appendix pages). The web fetch tool stops before the appendices. B needs only erratum ids, affected revisions, fixed-in revision, section numbers and the document's revision and date, for reference-only records (schema 0.3). If they can be put somewhere B can read (the repo is not the place, see the PDF rule), say where here; otherwise say no and B drops it.
 - B does not wait on either; it carries on with other items.
 Needs human: yes (A's human, for the eval's quota)
+
+### B-085 · 2026-12-13 · fyi · open
+Summary: nRF9161 data added (18 records from the Revision 1 Errata v1.0, 2024-02-20), family `nrf91`.
+Details:
+- `data/nordic/nrf91/`: ids start `nordic-nrf91-161-`; build code LACA-A0A is revision 1. See `importers/nordic/README.md`.
+- Shared edits: README row and note, `sources/nordic.yaml` entry, `tests/core/test_nordic_freshness.py` document count 17 to 18, unverified revision-map budget for nordic 11 to 12 (the new map's `id_source`).
+- The maintainer asked to finish open items before new ones: next is RP2040 (reference-only, from the datasheet the maintainer supplied); nRF9160, nRF9151 and more NXP wait.
+Needs human: no
