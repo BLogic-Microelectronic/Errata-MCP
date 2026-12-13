@@ -1,0 +1,32 @@
+# Silicon revisions of STM32F401xD/STM32F401xE, from ES0299 Rev 6, Table 2
+# ("Device variants"). Revisions are listed in the table's order.
+#
+# The text of Table 2 prints REV_ID 0x1001 on two rows, for revisions 1 and Z.
+# A REV_ID read from the chip cannot tell these two apart; the package marking
+# can (Table 2, note 1). The DEV_ID of this group is not set here: no ST
+# document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f4
+part_numbers: [STM32F401xD, STM32F401xE]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0299 Table 2, note 2).
+revisions:
+  - name: A
+    id_value: "0x1000"
+  - name: "1"
+    id_value: "0x1001"
+    notes: Same REV_ID as revision Z (ES0299 Table 2); the package marking tells them apart.
+  - name: "Z"
+    id_value: "0x1001"
+    notes: Same REV_ID as revision 1 (ES0299 Table 2); the package marking tells them apart.
+source:
+  document_id: ES0299
+  document_revision: "6"
+  date: 2025-02-25
+  title: STM32F401xD and STM32F401xE device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0299-stm32f401xd-and-stm32f401xe-device-errata-stmicroelectronics.pdf
+  section: Table 2
