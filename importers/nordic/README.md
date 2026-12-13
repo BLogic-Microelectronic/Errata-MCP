@@ -335,7 +335,30 @@ every new or changed anomaly page. Summaries must stay in our own words.
   revision 1). No Product Specification was read, so it has no `device_id` and
   `id_source` is unverified.
 - Not covered: engineering samples (Engineering B). The nRF54LM20B has its own
-  errata document.
+  errata document; see the next section.
+
+## nRF54LM20B
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | PAAA-B00 | nRF54LM20B Revision 1 Errata | v1.0 (2026-05-12) |
+
+- Data is in `data/nordic/nrf54l/` (`errata-nrf54lm20b.yaml`,
+  `revisions-nrf54lm20b.yaml`; family `nrf54l`). Ids start with
+  `nordic-nrf54l-lm20b-`; `source.document_id` is `nRF54LM20B-Rev1-Errata`.
+  Anomaly pages are named `anomaly_20b_NN.html` and the front page
+  `err_20b.html`; the date is the v1.0 row of `err_20b_changelog.html`
+  (12.05.2026).
+- The document lists the same 20 anomalies as the nRF54LM20A document, all
+  inherited from Engineering B. Every page was read side by side with the
+  nRF54LM20A page of the same number and says the same thing, including the
+  register addresses, values and pins, so the records reuse the nRF54LM20A
+  wording. None is fixed.
+- The build code is the same as the nRF54LM20A's (`PAAA-B00`), so a query
+  needs the part number. The revision map reads revision 1 from letter B; no
+  Product Specification was read, so it has no `device_id` and `id_source` is
+  unverified.
+- Not covered: engineering samples (Engineering B).
 
 ## nRF9161
 
