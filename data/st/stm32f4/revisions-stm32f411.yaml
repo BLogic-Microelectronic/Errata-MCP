@@ -1,0 +1,33 @@
+# Silicon revisions of STM32F411xC/STM32F411xE, from ES0287 Rev 6. The names
+# A, 1 and 2 are the "Rev." columns of Table 3 (summary of device limitations).
+#
+# Table 2 ("Device variants") could only be read as extracted text, which lists
+# A, 1 and 2 with a single REV_ID value, 0x1000, printed beside 1. The text
+# does not show whether that cell is merged across all three rows, so no
+# REV_ID is set here and `revisions` is marked unverified until someone checks
+# the table on the page itself. The DEV_ID is not set either: no ST document
+# read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f4
+part_numbers: [STM32F411xC, STM32F411xE]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0287 Table 2, note 2).
+revisions:
+  - name: A
+    id_value: null
+  - name: "1"
+    id_value: null
+  - name: "2"
+    id_value: null
+unverified_fields: [revisions]
+source:
+  document_id: ES0287
+  document_revision: "6"
+  date: 2025-02-25
+  title: STM32F411xC/xE device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0287-stm32f411xcxe-device-errata-stmicroelectronics.pdf
+  section: Table 2
