@@ -285,7 +285,7 @@ def test_tool_cli_calls_the_mcp_tool_functions(capsys):
 
 def test_tool_cli_reports_tool_errors_and_bad_arguments(capsys):
     assert (
-        tool_cli.main(["check_before_coding", "chip=STM32U575", "peripheral=adc"]) == 1
+        tool_cli.main(["check_before_coding", "chip=STM32WB55", "peripheral=adc"]) == 1
     )
     assert "unknown chip" in capsys.readouterr().out
     assert tool_cli.main(["search_errata", "uart"]) == 1

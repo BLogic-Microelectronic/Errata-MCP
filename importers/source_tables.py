@@ -157,7 +157,20 @@ def check_st(
                     f"Table 3 marks {', '.join(table_revs) or 'none'} ({' '.join(cells)})",
                     report,
                 )
-            statuses = {st_table.WORKAROUND_STATUS[c] for c in cells if c != "-"}
+            table_partial = st_table.partly_affected(cells, columns)
+            partial = list(getattr(r, "partially_affected_revisions", None) or [])
+            if set(table_partial) != set(partial):
+                _differs(
+                    "partially_affected_revisions",
+                    r,
+                    f"{r.id} ({section}): partly affected {', '.join(partial) or 'none'}; "
+                    f"Table 3 marks {', '.join(table_partial) or 'none'} as fixed within "
+                    f"the revision ({' '.join(cells)})",
+                    report,
+                )
+            statuses = {
+                st_table.WORKAROUND_STATUS[st_table.status_letter(c)] for c in cells if c != "-"
+            }
             status = (
                 r.workaround.status.value
                 if hasattr(r.workaround.status, "value")
