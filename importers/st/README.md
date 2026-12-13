@@ -72,3 +72,18 @@ with the `pdftotext -layout` output; `--only` limits the check to the named shee
   the PB11 erratum, and every section was read against its ES0222 twin.
 - Both F401 files are written by one draft script from the ES0182 records
   plus the new F401 entries; the records are then data like any other.
+
+## Status for STM32F411xC/xE (ES0287)
+
+- `data/st/stm32f4/errata-es0287.yaml` holds all 65 limitations of ES0287
+  Rev 6 (25 February 2025), Table 3, read on 2026-12-13. The list is ES0299's
+  without the RTC tamper erratum (2.8.6); every section was read against its
+  ES0299 twin, including the I2S PLL table in 2.11.4.
+- `data/st/stm32f4/revisions-stm32f411.yaml` names revisions A, 1 and 2 from
+  the Rev. columns of Table 3. Every `id_value` is null and the map lists
+  `revisions` under `unverified_fields`: the text read from Table 2 lists A,
+  1 and 2 with a single REV_ID (0x1000) printed beside revision 1, and it is
+  not clear from that text whether the cell is shared or which value belongs
+  to A and 2. A revision is therefore given by name; a REV_ID is refused as
+  unconfirmed rather than guessed. A look at the printed table settles it.
+- No `device_id` is set, as for the F401 groups.
