@@ -10,12 +10,14 @@ and the tools tell agents to read the cited section.
 
 There is no importer script. The records were written by hand on 2026-12-13
 from the summary tables and section headings of each errata sheet, read twice
-on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py`.
+on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` and
+`tests/query/test_nxp_lpc176x_data.py`.
 
 | Chips | Document | Revision (date) | Records |
 | --- | --- | --- | --- |
 | LPC55S6x | ES_LPC55S6x | Rev. 2.8 (2023-12-19) | 35 |
 | i.MX RT1170 (silicon A) | IMXRT1170ACE | Rev. 1.6 (2024-10-24) | 31 |
+| LPC1769/68/67/66/65/64/63 | ES_LPC176X | Rev. 10.6 (2022-01-11) | 18 |
 
 ## LPC55S6x
 
@@ -47,6 +49,26 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py`.
   CAAM `crypto`, QDC `timer`, GPC `power`, OCRAM `ram`, LCDIFv2 `lcd`, ROM
   `rom`). SNVS is filed under `rtc` and marked unverified. The module name is
   kept as a tag.
+
+## LPC176x
+
+- Errata sheet ES_LPC176X Rev. 10.6: revision history "10.6 20220111", page
+  footers "11 January 2022". Read twice on nxp.com on 2026-12-13.
+- Section 3 (Table 2, 16 functional problems) and section 5 (Table 4, two
+  errata notes); section 4 (AC/DC deviations) lists none. `page` is the page
+  footer where the section starts; the contents list is one lower from
+  section 3 on.
+- Revisions (section 1, Table 1): field R of the third marking line is `-`
+  (initial), `A` or `C` (third revision, LQFP100 and TFBGA100 only). The
+  revision name `-` needs P20. No register value is given.
+- The sheet has no "fixed" column. `fixed_in_revision` is the first later
+  revision whose column is not ticked; null where `-`, `A` and `C` are all
+  ticked.
+- Ethernet.1, I2S.1, USB.1 and Note.1 apply to some part numbers only (table
+  footnotes and headings); their `part_numbers` list just those.
+- Peripheral classes: IBAT and VDD(REG)(3V3) are `power`, MCPWM is `pwm`,
+  PCLKSELx and PLL0 are `clock`, USB and Note.1 are `usb_otg`, Note.2 is
+  `gpio`.
 
 ## Not covered
 

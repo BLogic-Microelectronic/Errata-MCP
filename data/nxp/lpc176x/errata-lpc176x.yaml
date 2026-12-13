@@ -1,0 +1,499 @@
+# NXP LPC176x errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC176X ("Errata sheet LPC1769/68/67/66/65/64/63"),
+# Rev. 10.6, 2022-01-11 (revision history "10.6 20220111"; page footers
+# "11 January 2022"). Sections 3 (functional problems, Table 2) and 5 (errata
+# notes, Table 4) are covered: 16 + 2 entries. Section 4 (AC/DC deviations)
+# lists none.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section. The maintainer chose this on
+# 2026-12-13 (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the ticks of Tables 2 and 4 for device
+#   revisions '-', 'A' and 'C' (Table 1, section 1; '-' is the initial revision, P20).
+# - The sheet gives no "fixed" column. fixed_in_revision is the first later
+#   revision whose column is not ticked (A after '-', C after A); null where
+#   all three are ticked. Revision C exists for LQFP100 and TFBGA100 only, so
+#   on other packages an erratum fixed in C stays.
+# - part_numbers is narrowed where the table footnote and heading say
+#   "LPC1769/68/... only" (Ethernet.1, I2S.1, USB.1, Note.1).
+# - page is the page footer ("N of 21") where the section starts; the sheet's
+#   contents list is one lower from section 3 on.
+# - Peripheral classes are ours: IBAT and VDD(REG)(3V3) are power, MCPWM is
+#   pwm, PCLKSELx and PLL0 are clock, USB and Note.1 (USB supply range) are
+#   usb_otg, Note.2 (pin glitch at power-up) is gpio.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc176x-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: C
+  peripheral: adc
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.1'
+    page: 7
+- id: nxp-lpc176x-adc-adc-2
+  vendor_ref: ADC.2
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - C
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.2'
+    page: 8
+- id: nxp-lpc176x-adc-adc-3
+  vendor_ref: ADC.3
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - C
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.3'
+    page: 9
+- id: nxp-lpc176x-ethernet-ethernet-1
+  vendor_ref: Ethernet.1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1764
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - C
+  fixed_in_revision: null
+  peripheral: ethernet
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.4'
+    page: 10
+- id: nxp-lpc176x-gpio-gpio-1
+  vendor_ref: GPIO.1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - C
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.5'
+    page: 11
+- id: nxp-lpc176x-gpio-gpio-2
+  vendor_ref: GPIO.2
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: C
+  peripheral: gpio
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.6'
+    page: 12
+- id: nxp-lpc176x-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.7'
+    page: 12
+- id: nxp-lpc176x-i2s-i2s-1
+  vendor_ref: I2S.1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: C
+  peripheral: i2s
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.8'
+    page: 13
+- id: nxp-lpc176x-power-ibat-1
+  vendor_ref: IBAT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - C
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.9'
+    page: 14
+- id: nxp-lpc176x-pwm-mcpwm-1
+  vendor_ref: MCPWM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: pwm
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.10'
+    page: 15
+- id: nxp-lpc176x-clock-pclkselx-1
+  vendor_ref: PCLKSELx.1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.11'
+    page: 16
+- id: nxp-lpc176x-clock-pll0-1
+  vendor_ref: PLL0.1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: C
+  peripheral: clock
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.12'
+    page: 17
+- id: nxp-lpc176x-pwm-pwm-1
+  vendor_ref: PWM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - C
+  fixed_in_revision: null
+  peripheral: pwm
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.13'
+    page: 18
+- id: nxp-lpc176x-rtc-rtc-1
+  vendor_ref: RTC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: rtc
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.14'
+    page: 18
+- id: nxp-lpc176x-usbotg-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1766
+  - LPC1765
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: C
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.15'
+    page: 19
+- id: nxp-lpc176x-power-vdd-reg-3v3-1
+  vendor_ref: VDD(REG)(3V3).1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: power
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '3.16'
+    page: 20
+- id: nxp-lpc176x-usbotg-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - C
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '5.1'
+    page: 20
+- id: nxp-lpc176x-gpio-note-2
+  vendor_ref: Note.2
+  reference_only: true
+  vendor: nxp
+  family: lpc176x
+  part_numbers:
+  - LPC1769
+  - LPC1768
+  - LPC1767
+  - LPC1766
+  - LPC1765
+  - LPC1764
+  - LPC1763
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - C
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC176X
+    document_revision: '10.6'
+    date: '2022-01-11'
+    title: Errata sheet LPC1769/68/67/66/65/64/63
+    url: https://www.nxp.com/docs/en/errata/ES_LPC176X.pdf
+    section: '5.2'
+    page: 20
