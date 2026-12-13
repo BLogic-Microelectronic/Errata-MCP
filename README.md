@@ -5,7 +5,7 @@ officially acknowledged), served to AI coding agents over the
 [Model Context Protocol](https://modelcontextprotocol.io) (MCP).
 
 > Status: early development. Phase 1 covers STM32F405/407 and the ESP32
-> family; nRF52840 and nRF52832 are the first Nordic chips. See [Data coverage](#data-coverage) for what is in the data today.
+> family; nRF52840, nRF52833 and nRF52832 are the first Nordic chips. See [Data coverage](#data-coverage) for what is in the data today.
 
 ## Why
 
@@ -80,6 +80,7 @@ Shape of a `get_errata` answer (values elided):
 | ESP32-C3 | Espressif esp-chip-errata | v1.4 (2026-12-11) | 4 |
 | nRF52840 | Nordic nRF52840 Revision 1, 2 and 3 Errata | v2.0, v1.8, v1.4 (2026-05-11) | 63 |
 | nRF52832 | Nordic nRF52832 Revision 1, 2 and 3 Errata | v2.7, v2.0, v1.4 (2026-05-11) | 73 |
+| nRF52833 | Nordic nRF52833 Revision 1 and 2 Errata | v1.6, v1.4 (2026-05-11) | 42 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -91,8 +92,8 @@ Fields we could not confirm from the source are listed in the record's
   the package marking tells the revisions apart.
 - STM32F415xx/STM32F417xx (the crypto variants that ES0182 also covers) are
   outside Phase 1 and not in the data.
-- nRF52840 and nRF52832: the revision comes from the build code (`QIAA-F00` or
-  `QFAA-G00` on the package, or FICR `INFO.VARIANT`); engineering samples and
+- nRF52840, nRF52833 and nRF52832: the revision comes from the build code
+  (`QIAA-F00`, `QIAA-B00` or `QFAA-G00` on the package, or FICR `INFO.VARIANT`); engineering samples and
   the configuration notes of the revision 3 documents are not covered. Other
   nRF52 chips are not in the data yet.
 
