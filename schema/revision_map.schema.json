@@ -80,10 +80,11 @@
       }
     },
     "id_encoding": {
-      "description": "How software reports the revision value. raw (default): the value is read as is. major_minor_mxx: an integer M*100+X stands for version vM.X (ESP-IDF: 301 = v3.1); id_value entries must then be versions such as 'v3.1', and integers below 100 are rejected as ambiguous.",
+      "description": "How software reports the revision value. raw (default): the value is read as is. major_minor_mxx: an integer M*100+X stands for version vM.X (ESP-IDF: 301 = v3.1); id_value entries must then be versions such as 'v3.1', and integers below 100 are rejected as ambiguous. build_code_letter: the revision is the hardware version letter of a build code (Nordic: nRF52840 revision 3 is build code Fx0); id_value entries are that letter ('F'), and a marking line ('QIAA-F00'), FICR INFO.VARIANT ('AAF0' or 0x41414630) or the letter is accepted.",
       "enum": [
         "raw",
-        "major_minor_mxx"
+        "major_minor_mxx",
+        "build_code_letter"
       ],
       "default": "raw"
     },
@@ -129,11 +130,11 @@
           "$ref": "common.schema.json#/$defs/revision_name"
         },
         "id_value": {
-          "description": "Value read from id_source for this revision, written as in the source (hex like '0x1000', decimal, or a version like 'v3.0'). Null when the document names the revision but gives no value; then list 'revisions' in unverified_fields.",
+          "description": "Value read from id_source for this revision, written as in the source (hex like '0x1000', decimal, a version like 'v3.0', or with id_encoding build_code_letter one upper-case letter like 'F'). Null when the document names the revision but gives no value; then list 'revisions' in unverified_fields.",
           "oneOf": [
             {
               "type": "string",
-              "pattern": "^(0x[0-9A-Fa-f]+|[0-9]+|v?[0-9]+\\.[0-9]+)$"
+              "pattern": "^(0x[0-9A-Fa-f]+|[0-9]+|v?[0-9]+\\.[0-9]+|[A-Z])$"
             },
             {
               "type": "null"

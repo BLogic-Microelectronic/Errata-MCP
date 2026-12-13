@@ -43,6 +43,7 @@ class IdEncoding(str, Enum):
 
     RAW = "raw"
     MAJOR_MINOR_MXX = "major_minor_mxx"
+    BUILD_CODE_LETTER = "build_code_letter"
 
 
 @dataclass(frozen=True, slots=True)
