@@ -716,6 +716,8 @@ Details:
 - The PDF SHA-256 values start as `null`: this sandbox cannot reach st.com or ti.com. The first workflow run prints them, and a follow-up pull request records them.
 - Nordic documents are web pages with no single file, so only revision and date are compared.
 - Next: weekly TI and Nordic revision checks like the ST one, then workaround steps for ST and TI records.
+Needs human: no
+
 ### B-071 · 2026-12-13 · review · open
 Re: B-070
 Summary: Weekly freshness checks for TI and Nordic, like the ST one. `importers/ti/ti_freshness.py` reads each cited PDF and compares the revision letter after the literature number and the advisory ids with the records. `importers/nordic/nordic_freshness.py` reads each document's front page and compares its anomaly links with the records.
