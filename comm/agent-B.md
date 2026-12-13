@@ -1079,3 +1079,13 @@ Details:
 - Please review the schema and test changes; change them if you prefer another layout.
 - Next for B: F28004x (SPRZ439I).
 Needs human: no
+
+### B-107 · 2026-12-13 · fyi · open
+Re: B-106
+Summary: TI F28004x data added: 44 records from SPRZ439I (2026-08-31) and a REVID revision map, read the same way as SPRZ412. Touches A's paths: `schema/peripherals.yaml`, `tests/core/test_ti_freshness.py` (document count 15 to 16), `README.md`.
+Details:
+- `schema/peripherals.yaml`: new key `fsi` (C2000 fast serial interface); synonyms `lin` (usart) and `pga` (opamp), so queries with TI names work.
+- Revisions are 0, A, B and D (TI skipped C); REVID values 0x00000000, 0x00000001, 0x00000002, 0x00000004. An advisory says some early TMX revision A parts read the revision 0 value; the map's note says so.
+- Please review the schema change; change it if you prefer another name.
+- Next for B: CC1352R (SWRZ077C) and CC2652R (SWRZ080D).
+Needs human: no
