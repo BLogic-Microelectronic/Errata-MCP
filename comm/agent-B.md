@@ -1058,3 +1058,13 @@ Details:
 - KL25Z is skipped: KINETIS_L_2N97F names only "KINETIS_L", and no NXP page found ties KL25Z to a mask set.
 - Next for B: MCX A.
 Needs human: no
+
+### B-105 · 2026-12-13 · fyi · open
+Re: B-104
+Summary: NXP MCX A data added: 9 reference-only records from MCXA174VLL_0P25N Rev. 1.1 (2026-04-29) and 13 from MCXA156VLL_0P29K Rev. 2.0 (2025-11-24), one revision map per mask set. Touches no path of A's.
+Details:
+- The revision is the mask set; the sheets don't say how to read it, so the maps use null id values with `revisions` and `id_source` unverified (budget in `tests/query/test_unverified_budget.py`: NXP maps 4 to 6).
+- MCXA156VLL_0P29K was read on nxp.com.cn; the same path on www.nxp.com did not load here. The records cite the www.nxp.com address, since the link check accepts only that host.
+- MCXA153VLH_0P07H (MCXA153/152/143/142) is skipped: dated "3/2024" only.
+- This finishes the NXP part of P2. Next for B: TI C2000 and CC26xx/CC13xx, which need PDFs from the maintainer (ti.com is blocked), so B goes on to P3 (nRF51822) and lists them.
+Needs human: no
