@@ -42,6 +42,7 @@ from .models import (
 from .resolve import (
     AmbiguousRevisionError,
     ChipNotCoveredError,
+    UnconfirmedRevisionError,
     chips_in_text,
     record_applies_to_part,
     resolve_chip,
@@ -77,6 +78,7 @@ __all__ = [
     "SiliconRevision",
     "SourceRef",
     "ToolConflictError",
+    "UnconfirmedRevisionError",
     "UnknownChipError",
     "UnknownRevisionError",
     "ValidationProblem",
