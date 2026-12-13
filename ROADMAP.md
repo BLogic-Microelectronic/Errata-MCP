@@ -82,10 +82,10 @@ the repository keeps the newer revisions.
 Already on `main`: ESP32 (v3.1), ESP32-S3 (v1.4), ESP32-C3 (v1.4), ESP32-S2
 (v1.2, 9 records), ESP32-C6 (v1.3, 10 records) and ESP32-H2 (v1.4,
 16 records) and ESP32-P4 (v1.6, 16 records) and ESP32-C5 (v1.3, 6 records) and
-ESP32-C61 (v1.0, 1 record) and ESP32-S31 (v0.4, 5 records), all from
-Espressif's esp-chip-errata. Nothing else from the ESP32 list is open.
-esp-chip-errata also has a document for ESP32-C2 (ESP8684); it is added next
-with the same importer.
+ESP32-C61 (v1.0, 1 record) and ESP32-S31 (v0.4, 5 records) and ESP32-C2
+(ESP8684; v1.5, 3 records), all from Espressif's esp-chip-errata. Every
+document in esp-chip-errata is now in the data; nothing from the ESP32 list is
+open.
 
 ### Later
 

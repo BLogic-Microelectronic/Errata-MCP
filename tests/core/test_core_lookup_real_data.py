@@ -50,6 +50,9 @@ def call(server, **args):
         ("esp32c61", "ESP32-C61"),
         ("esp32s31", "ESP32-S31"),
         ("ESP32-S31", "ESP32-S31"),
+        ("esp32c2", "ESP32-C2"),
+        ("ESP32-C2", "ESP32-C2"),
+        ("ESP8684", "ESP8684"),
         ("esp32", "ESP32"),
         ("ESP32-D0WD-V3", "ESP32"),
     ],
@@ -59,10 +62,17 @@ def test_esp_idf_target_names_find_their_series(server, query, series):
     assert series in out["chip"]["part_numbers"]
 
 
-@pytest.mark.parametrize("query", ["esp32c2", "ESP32-C2"])
-def test_series_without_data_are_an_error(server, query):
-    with pytest.raises(ToolError, match="no errata data|known part numbers"):
-        asyncio.run(server.call_tool("get_errata", {"chip": query}))
+@pytest.mark.parametrize("query", ["esp32c2", "ESP32-C2", "ESP8684"])
+def test_esp32_c2_is_its_own_group(server, query):
+    # The source files ESP32-C2 under the series name ESP8684; both names find
+    # the C2 data, never the ESP32 errata.
+    out = call(server, chip=query)
+    assert out["chip"]["family"] == "esp32c2"
+    assert {e["id"] for e in out["errata"]} == {
+        "espressif-esp32c2-clock-40mhz-crystal-unreliable",
+        "espressif-esp32c2-core-misaligned-load-store-pmp-fault",
+        "espressif-esp32c2-rmt-false-mem-empty-full-async-clock",
+    }
 
 
 def test_integer_esp_idf_revision(server):

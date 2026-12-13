@@ -26,8 +26,8 @@ Matching is done in three steps:
    `excluded_part_prefixes` entry, or one of the Espressif series listed in
    `esp-chip-errata`. Such a query raises `ChipNotCoveredError`, which names
    the series. The ESP32 map excludes `ESP32-C2` (P11; the source files the
-   ESP8684 errata under that name); the vendor series list keeps guarding
-   series a map does not exclude.
+   ESP8684 errata under that name, and the C2 group lists both names); the
+   vendor series list keeps guarding series a map does not exclude.
 3. The most specific remaining pattern wins. Only an exact tie raises
    `AmbiguousChipError`.
 

@@ -15,9 +15,9 @@ On top of ``ErrataDataset.find_chips`` (most specific match first, revision-map
 1. accepts an exact series name ("ESP32-S3", "esp32s3");
 2. drops a candidate when the query starts with a longer, different series name
    (another group in the data, or a known vendor series not in the data), and
-   says so: "ESP32-C2" is reported as a series without data, not answered with
-   ESP32 errata, even though the ESP32 map cannot exclude it (the source names
-   that series ESP8684);
+   says so: a known series without data is reported as such, not answered
+   with ESP32 errata, even where no revision map excludes it (the source names
+   new series before their documents arrive);
 3. among the rest, prefers the most specific pattern.
 """
 
@@ -277,8 +277,8 @@ def resolve_chip(
 
     # 2. Core pattern matching (most specific first, revision-map exclusions
     #    applied), then drop candidates shadowed by a longer series name the
-    #    query starts with: "ESP32-C2" must not fall back to the "ESP32" group
-    #    even where the data has no exclusion for it.
+    #    query starts with: a known series without data must not fall back to
+    #    the "ESP32" group even where the data has no exclusion for it.
     candidates = dataset.find_chips(q)
     series = _longest_series(cq, chips, known_series)
     kept: list[tuple[ChipInfo, int]] = []

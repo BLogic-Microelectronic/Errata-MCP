@@ -68,6 +68,7 @@ TARGETS: dict[str, tuple[str, str]] = {
     "esp32c5": ("esp32c5", "ESP32-C5"),
     "esp32c61": ("esp32c61", "ESP32-C61"),
     "esp32s31": ("esp32s31", "ESP32-S31"),
+    "esp32c2": ("esp32c2", "ESP8684"),
 }
 
 # Editorial fields copied into a record, in output order.
@@ -107,6 +108,15 @@ class DocumentInfo:
     date: str
     link: str  # https://docs.espressif.com/projects/esp-chip-errata/en/latest/<target>/index.html
     doc_id: int
+    # soc_series_base_filter in .lbcf.yml: the product name the vendor files the
+    # document under ("ESP32-C2" for the ESP8684 document); usually the series.
+    product: str = ""
+
+    @property
+    def part_numbers(self) -> list[str]:
+        """Product name first, then the series name when it differs (ESP32-C2, ESP8684)."""
+        names = [self.product or self.series, self.series]
+        return list(dict.fromkeys(names))
 
     @property
     def base_url(self) -> str:
@@ -181,6 +191,7 @@ def read_documents(source: Path) -> dict[str, DocumentInfo]:
             date=str(e["revision_date"]),
             link=str(e["document_link"]),
             doc_id=int(e["doc_id"]),
+            product=str(e.get("soc_series_base_filter") or "").strip(),
         )
         if not doc.link.startswith("https://") or not doc.link.endswith(
             f"/{target}/index.html"
@@ -388,8 +399,9 @@ _HEADING_RE = re.compile(r"^\[([A-Z0-9][A-Z0-9_.]*-[0-9][0-9.]*)\]\s+(.+?)\s*$")
 # The fix sentence comes first; a note may follow it (e.g. CPU-3.3), and the
 # sentence may say how it was fixed ("... `v1.0` by pulling pin 24 up", ESP32-S2
 # SYSTEM-117). ESP32-C5 SRAM-436 says "Fixed in hardware starting from chip revision".
+# ESP32-C2 XTAL-5948 goes on after a comma ("`v1.1`, which supports ...").
 _FIXED_RE = re.compile(
-    r"^Fixed in (?:hardware starting from )?chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`(\.(\s|$)|\s+by\s)"
+    r"^Fixed in (?:hardware starting from )?chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`(\.(\s|$)|,\s|\s+by\s)"
 )
 _PARTIAL_RE = re.compile(
     r"fixed in some batches of chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`"
@@ -650,7 +662,11 @@ def build_target(
     source: Path, doc: DocumentInfo, commit: str | None = None
 ) -> TargetResult:
     target, family = doc.target, doc.family
-    excluded = excluded_prefixes(doc.series, chip_series(source))
+    all_series = chip_series(source)
+    excluded = sorted(
+        {x for name in doc.part_numbers for x in excluded_prefixes(name, all_series)}
+        - set(doc.part_numbers)
+    )
     columns, summary = parse_summary(source, target)
     id_revs, id_fields = parse_revision_identification(source, target)
     if columns != id_revs:
@@ -727,7 +743,7 @@ def build_record(
         "vendor_ref": e.vendor_ref,
         "vendor": VENDOR,
         "family": doc.family,
-        "part_numbers": [doc.series],
+        "part_numbers": doc.part_numbers,
         "affected_silicon_revisions": list(e.affected),
         "fixed_in_revision": e.fixed_in,
     }
@@ -775,7 +791,7 @@ def build_revision_map(
         "kind": "revision_map",
         "vendor": VENDOR,
         "family": doc.family,
-        "part_numbers": [doc.series],
+        "part_numbers": doc.part_numbers,
     }
     if excluded:
         out["excluded_part_prefixes"] = excluded
