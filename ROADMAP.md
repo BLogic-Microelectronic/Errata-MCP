@@ -12,8 +12,8 @@ records, `unverified_fields` where unsure).
 
 Everything already assigned is finished before sections 2 and 3 start.
 
-- **Nordic nRF52.** nRF52840 (63 records), nRF52832 (73) and nRF52833 (42)
-  are in. Next, nRF52820, nRF52811, nRF52810 and nRF52805, whose errata
+- **Nordic nRF52.** nRF52840 (63 records), nRF52832 (73), nRF52833 (42) and
+  nRF52820 (29) are in. Next, nRF52811, nRF52810 and nRF52805, whose errata
   documents are on docs.nordicsemi.com.
 - **Open items in `comm/`.** Requests and reviews still open in the agent
   channels are closed out as part of this section.

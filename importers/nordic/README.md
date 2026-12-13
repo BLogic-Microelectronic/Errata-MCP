@@ -79,6 +79,24 @@ web fetch.
 - Not covered: engineering samples and the configuration entries of the
   revision 2 document (249, 255).
 
+## nRF52820
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 2 | QDAA-C00 | nRF52820 Revision 2 Errata | v1.5 (2026-05-11) |
+| 3 | QDAA-Dx0, CFAA-Dx0 | nRF52820 Revision 3 Errata | v1.4 (2026-05-11) |
+
+- Both documents list the same 29 anomalies, and revision 3 marks each one as
+  inherited from revision 2. Every record cites the revision 3 document and
+  affects revisions "2" and "3". Ids start with `nordic-nrf52-820-`.
+- Records reuse the nRF52840 or nRF52833 summary with the same number where the
+  nRF52820 page says the same; every such pair was read side by side. 265
+  (UICR PSELRESET, under the new peripheral name `uicr`), 269 and 272 have
+  their own text; 269 and 272 name Product Specification v1.4/v1.5 rather than
+  the nRF52833 versions.
+- Not covered: engineering samples and the configuration entries of the
+  revision 3 document (249, 256).
+
 ## Updating
 
 Open each document's revision history page, compare the anomaly list with the

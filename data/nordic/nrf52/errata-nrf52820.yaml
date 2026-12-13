@@ -1,0 +1,943 @@
+# nRF52820 anomalies from Nordic Semiconductor's errata documents:
+#   nRF52820 Revision 3 Errata v1.4 (2026-05-11), build codes QDAA-Dx0 and CFAA-Dx0
+#   nRF52820 Revision 2 Errata v1.5 (2026-05-11), build code QDAA-C00
+# Both documents list the same 29 anomalies; revision 3 marks every one as
+# inherited from revision 2. Each record cites the revision 3 document and its
+# anomaly page on docs.nordicsemi.com. Summaries are our own words; read the
+# cited anomaly page before relying on them.
+# Not covered: engineering samples and the configurations section of the
+# revision 3 document (249, 256).
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: nordic-nrf52-820-rtc-registers-invalid-after-idle
+  vendor_ref: Anomaly 20
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC registers read back wrong values after the RTC has been idle
+  description_summary: Register reads from an RTC instance that has been idle do not return the values
+    that were written or expected, so firmware cannot learn the RTC configuration by reading it back.
+  trigger_conditions:
+  - The RTC has been idle before its registers are read
+  workaround:
+    status: available
+    summary: Start the low-frequency clock and wait for it, then write 0 to the RTC STOP task register
+      before using the RTC.
+    steps:
+    - Clear CLOCK EVENTS_LFCLKSTARTED, trigger TASKS_LFCLKSTART and wait for EVENTS_LFCLKSTARTED.
+    - Write 0 to TASKS_STOP of the RTC instance before using it.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_20.html
+    section: Anomaly 20
+- id: nordic-nrf52-820-clock-registers-not-reset
+  vendor_ref: Anomaly 36
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: clock
+  title: Some CLOCK registers keep their values across several reset types
+  description_summary: CLOCK EVENTS_DONE, EVENTS_CTTO and CTIV are not cleared by a watchdog reset, CPU
+    lockup reset, soft reset or pin reset. If the matching interrupts are enabled without clearing those
+    events first, unwanted interrupts can fire.
+  trigger_conditions:
+  - A watchdog timeout, CPU lockup, soft or pin reset has occurred
+  - Firmware relies on the reset values of CLOCK EVENTS_DONE, EVENTS_CTTO or CTIV
+  workaround:
+    status: available
+    summary: Clear the affected CLOCK registers after reset.
+    steps:
+    - Clear EVENTS_DONE, EVENTS_CTTO and CTIV in startup code before enabling CLOCK interrupts.
+    handled_by:
+    - component: nrf-mdk
+      note: system_nrf52.c
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_36.html
+    section: Anomaly 36
+- id: nordic-nrf52-820-temp-linearity-default-settings
+  vendor_ref: Anomaly 66
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: temp
+  title: TEMP readings are non-linear with the default settings
+  description_summary: With its default settings the TEMP peripheral gives non-linear readings across
+    the specified temperature range, so results fall outside the specification.
+  trigger_conditions:
+  - Always (default TEMP calibration registers)
+  workaround:
+    status: available
+    summary: After reset, copy the factory calibration values from the FICR TEMP block into the TEMP A0-A5,
+      B0-B5 and T0-T4 registers.
+    steps:
+    - After reset, write FICR TEMP A0-A5, B0-B5 and T0-T4 into the matching NRF_TEMP registers.
+    handled_by:
+    - component: nrf-mdk
+      note: system_nrf52.c
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_66.html
+    section: Anomaly 66
+- id: nordic-nrf52-820-timer-stop-only-high-current
+  vendor_ref: Anomaly 78
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: timer
+  title: Stopping a TIMER with STOP alone leaves current consumption high
+  description_summary: When a running timer is stopped using only the STOP task, current consumption stays
+    higher than expected.
+  trigger_conditions:
+  - The timer was started with START
+  - It is then stopped with the STOP task only
+  workaround:
+    status: available
+    summary: Trigger SHUTDOWN after STOP, or use SHUTDOWN instead of STOP.
+    steps:
+    - Trigger TASKS_SHUTDOWN after TASKS_STOP, or in its place.
+  detectability: static
+  impact: performance
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_78.html
+    section: Anomaly 78
+- id: nordic-nrf52-820-power-resetreas-extra-bits
+  vendor_ref: Anomaly 136
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: power
+  title: RESETREAS can show extra reset reasons after a pin reset
+  description_summary: After a pin reset, bits in RESETREAS other than RESETPIN may also be set, so firmware
+    that acts on the reset reason may take the wrong path.
+  trigger_conditions:
+  - A pin reset has occurred
+  - Firmware reads RESETREAS
+  workaround:
+    status: available
+    summary: When RESETPIN is set, ignore the other bits, and clear RESETREAS between resets.
+    steps:
+    - After any reset, if RESETREAS has RESETPIN set, write ~POWER_RESETREAS_RESETPIN_Msk to RESETREAS.
+    - Clear RESETREAS between resets.
+    handled_by:
+    - component: nrf-mdk
+      since: 8.13.0
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_136.html
+    section: Anomaly 136
+- id: nordic-nrf52-820-gpio-latch-write-delay
+  vendor_ref: Anomaly 173
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: gpio
+  title: GPIO LATCH reads return the old value right after a write
+  description_summary: After writing 1 to clear a bit in the GPIO LATCH register, an immediate read still
+    shows the bit set; the write takes several CPU cycles to take effect.
+  trigger_conditions:
+  - LATCH is read immediately after it is written
+  workaround:
+    status: available
+    summary: Leave at least 3 CPU cycles between the write and the next read, for example with three dummy
+      reads of LATCH.
+    steps:
+    - After writing LATCH, perform three dummy reads of LATCH before using its value.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_173.html
+    section: Anomaly 173
+- id: nordic-nrf52-820-debug-ctrl-ap-erase-wdt-timeout
+  vendor_ref: Anomaly 176
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: debug
+  title: Full flash erase through CTRL-AP can fail when the WDT is running
+  description_summary: A full flash erase through CTRL-AP fails if the watchdog is enabled. With a WDT
+    timeout under 1 ms and readback protection set in UICR APPROTECT, the erase may be permanently blocked.
+  trigger_conditions:
+  - The WDT is enabled
+  - A full erase is requested through CTRL-AP
+  workaround:
+    status: partial
+    summary: Retry the erase. Avoid WDT timeouts under 1 ms together with APPROTECT, since that combination
+      may block erase permanently.
+    steps:
+    - If the CTRL-AP erase fails, try it again.
+    - Do not combine a WDT timeout below 1 ms with UICR APPROTECT.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_176.html
+    section: Anomaly 176
+- id: nordic-nrf52-820-flash-debugger-erase-write-cpu-running
+  vendor_ref: Anomaly 184
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: flash
+  title: Flash erase or write from a debugger fails while the CPU runs
+  description_summary: An NVMC erase or write started from an external debugger while the CPU is running
+    may fail or take longer than specified.
+  trigger_conditions:
+  - An NVMC erase or write is started from an external debugger
+  - The CPU is not halted
+  workaround:
+    status: available
+    summary: Halt the CPU through DHCSR before starting the NVMC operation from the debugger; Nordic's
+      programming tools already do this.
+    steps:
+    - Write DHCSR to halt the CPU before starting a debugger-driven NVMC erase or write.
+  detectability: documentation_only
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_184.html
+    section: Anomaly 184
+- id: nordic-nrf52-820-usbd-cannot-be-enabled
+  vendor_ref: Anomaly 187
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USBD may not enable after a soft reset, lockup reset or new firmware
+  description_summary: After a soft reset, a CPU lockup reset, or right after new firmware is written,
+    enabling USBD produces no USBEVENT and EVENTCAUSE does not change, so USB does not work.
+  trigger_conditions:
+  - The last reset was a soft reset or CPU lockup reset, or new firmware was just programmed
+  - Firmware writes USBD ENABLE
+  workaround:
+    status: available
+    summary: Wrap the enable with writes to the undocumented registers 0x4006EC00 and 0x4006ED14 and poll
+      EVENTCAUSE READY, as the document lists; nRF5 SDK 15 includes it.
+    steps:
+    - Write 0x9375 to 0x4006EC00, 0x3 to 0x4006ED14, 0x9375 to 0x4006EC00.
+    - Write Enabled to USBD ENABLE and poll EVENTCAUSE until READY is set, then clear READY.
+    - Write 0x9375 to 0x4006EC00, 0 to 0x4006ED14, 0x9375 to 0x4006EC00.
+    handled_by:
+    - component: nrf5-sdk
+      since: '15'
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_187.html
+    section: Anomaly 187
+- id: nordic-nrf52-820-gpio-latch-set-on-pin-cnf
+  vendor_ref: Anomaly 210
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: gpio
+  title: GPIO LATCH bit can be set when INPUT and SENSE are written together
+  description_summary: Writing PIN_CNF with SENSE = Low and INPUT = Connect in the same write can set
+    the pin's LATCH bit to Latched, with side effects depending on how LATCH is used.
+  trigger_conditions:
+  - PIN_CNF[n].SENSE is set to Low (3) in the same write that sets INPUT to Connect (0)
+  workaround:
+    status: available
+    summary: Configure PIN_CNF[n].INPUT before PIN_CNF[n].SENSE.
+    steps:
+    - Write PIN_CNF[n] with INPUT = Connect first, then set SENSE in a second write.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_210.html
+    section: Anomaly 210
+- id: nordic-nrf52-820-i2c-twim-400khz-scl-low-short
+  vendor_ref: Anomaly 219
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: TWIM at 400 kHz violates the I2C SCL low time
+  description_summary: At 400 kHz the TWIM SCL low period is 1.25 us, below the 1.3 us the I2C specification
+    requires, so communication with some devices may fail.
+  trigger_conditions:
+  - TWIM runs at 400 kHz
+  - The target needs an SCL low period of at least 1.3 us
+  workaround:
+    status: available
+    summary: If such a device fails at 400 kHz, run TWIM at 390 kHz by writing 0x06200000 to FREQUENCY.
+    steps:
+    - Write 0x06200000 to TWIM FREQUENCY (390 kHz) instead of the 400 kHz value.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_219.html
+    section: Anomaly 219
+- id: nordic-nrf52-820-usbd-unexpected-after-reset
+  vendor_ref: Anomaly 223
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USBD can start in a wrong internal state after reset
+  description_summary: The first time USBD is enabled after a reset, its internal state might not be reset
+    correctly and it can behave unexpectedly. The document says this has not been reported or reproduced
+    in testing.
+  trigger_conditions:
+  - USBD is enabled (ENABLE = 1) for the first time after a reset
+  workaround:
+    status: available
+    summary: After the first enable following a reset, disable and enable USBD, wait for EVENTCAUSE READY,
+      then disable and enable it again.
+    steps:
+    - After the first USBD enable after reset, write ENABLE = 0 then ENABLE = 1.
+    - Wait until EVENTCAUSE shows READY.
+    - Write ENABLE = 0 then ENABLE = 1 once more.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_223.html
+    section: Anomaly 223
+- id: nordic-nrf52-820-radio-rssi-temperature-adjustment
+  vendor_ref: Anomaly 225
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: radio
+  title: RADIO RSSI is out of specification at low and high temperature
+  description_summary: RSSI drifts with temperature, so RSSISAMPLE is outside its specified accuracy at
+    or below +10 C and above +30 C.
+  trigger_conditions:
+  - Die temperature is at or below +10 C, or above +30 C
+  - Firmware uses RSSISAMPLE
+  workaround:
+    status: available
+    summary: 'Measure temperature with TEMP and add the offset for that band to RSSISAMPLE: from +3 at
+      -30 C or below down to -4 above +85 C (table in the document).'
+    steps:
+    - Read the temperature with the TEMP peripheral.
+    - 'Add the offset for that band to RSSISAMPLE: <= -30 C +3, up to -10 C +2, up to +10 C +1, up to
+      +30 C 0, up to +50 C -1, up to +70 C -2, up to +85 C -3, above -4.'
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_225.html
+    section: Anomaly 225
+- id: nordic-nrf52-820-radio-sync-event-no-interrupt
+  vendor_ref: Anomaly 228
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: radio
+  title: RADIO SYNC event does not generate an interrupt
+  description_summary: The RADIO SYNC event never triggers its interrupt, so an ISR for it does not run.
+  trigger_conditions:
+  - Firmware relies on the RADIO SYNC interrupt
+  workaround:
+    status: available
+    summary: Route SYNC through a PPI channel to an EGU task and handle the EGU interrupt instead.
+    steps:
+    - Connect RADIO EVENTS_SYNC to an EGU TASKS_TRIGGER through PPI.
+    - Handle the event in the EGU ISR.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_228.html
+    section: Anomaly 228
+- id: nordic-nrf52-820-flash-readynext-not-generated
+  vendor_ref: Anomaly 233
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: flash
+  title: NVMC READYNEXT may never assert when running from flash
+  description_summary: When code executing from flash starts a flash operation, READYNEXT may not be set,
+    so code that waits for it stops. Code running from RAM is not affected.
+  trigger_conditions:
+  - Code executes from NVM
+  - It waits for NVMC READYNEXT
+  workaround:
+    status: available
+    summary: Wait for READY instead of READYNEXT; this costs nothing when running from flash.
+    steps:
+    - Poll NVMC READY, not READYNEXT, in code that runs from flash.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_233.html
+    section: Anomaly 233
+- id: nordic-nrf52-820-radio-tifs-inaccurate-long-range
+  vendor_ref: Anomaly 243
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: radio
+  title: RADIO T_IFS is inaccurate on the LE Coded PHY with default TIFS
+  description_summary: With TIFS at its default value, the inter-frame spacing on the LE Coded PHY does
+    not meet the accuracy the Bluetooth specification requires. The SoftDevice and the Zephyr and SoftDevice
+    Controller subsystems are not affected.
+  trigger_conditions:
+  - RADIO uses the LE Coded PHY
+  - TIFS is left at its default value
+  workaround:
+    status: available
+    summary: 'Set TIFS from the coding of the received packet and the next transmission: 144 (S2/S2),
+      149 (S8/S8), 139 (RX S8, TX S2), 154 (RX S2, TX S8).'
+    steps:
+    - Read the received packet's rate from PDUSTAT CISTAT (about 1 us after ADDRESS).
+    - Write TIFS before the DISABLED event of the received packet using the values from the document.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_243.html
+    section: Anomaly 243
+- id: nordic-nrf52-820-radio-crc-whitening-address
+  vendor_ref: Anomaly 245
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: radio
+  title: RADIO reports CRC errors with whitening on and address in the CRC
+  description_summary: In RX, with data whitening enabled and the CRC set to include the address field,
+    CRC errors are reported for packets whose contents are correct.
+  trigger_conditions:
+  - RADIO receives with data whitening enabled
+  - CRCCNF includes the address field in the CRC
+  workaround:
+    status: none
+    summary: The document gives no workaround for this anomaly.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_245.html
+    section: Anomaly 245
+- id: nordic-nrf52-820-power-extra-current-sleep
+  vendor_ref: Anomaly 246
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: power
+  title: Up to about 350 uA extra current in System ON Idle
+  description_summary: When a high-speed bus master (CPU, CRYPTOCELL, USB or CTRL-AP) and a low-speed
+    EasyDMA peripheral access the same RAM block with a particular timing, about 350 uA of extra current
+    can remain in System ON Idle.
+  trigger_conditions:
+  - A high-speed master and a low-speed DMA peripheral access the same RAM block with unlucky timing
+  - The chip then enters System ON Idle
+  workaround:
+    status: available
+    summary: After any reset, write 0x00000002 to the undocumented address 0x4007AC84; this adds up to
+      40 uA while the 16 MHz clock runs.
+    steps:
+    - After every reset, write 0x00000002 to 0x4007AC84.
+  detectability: static
+  impact: performance
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_246.html
+    section: Anomaly 246
+- id: nordic-nrf52-820-radio-modecnf0-dtx-readback
+  vendor_ref: Anomaly 248
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: radio
+  title: RADIO MODECNF0 DTX reads back a wrong value
+  description_summary: Reading the DTX field of RADIO MODECNF0 always returns an incorrect value.
+  trigger_conditions:
+  - Firmware reads MODECNF0.DTX
+  workaround:
+    status: available
+    summary: Treat MODECNF0.DTX as write-only.
+    steps:
+    - Keep the DTX setting in a variable instead of reading MODECNF0 back.
+  detectability: static
+  impact: cosmetic
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_248.html
+    section: Anomaly 248
+- id: nordic-nrf52-820-flash-eraseall-blocked-approtect
+  vendor_ref: Anomaly 251
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: flash
+  title: NVMC ERASEALL is blocked once access port protection is on
+  description_summary: With access port protection enabled, the CPU cannot trigger an NVMC ERASEALL.
+  trigger_conditions:
+  - Access port protection is enabled
+  - Firmware triggers NVMC ERASEALL
+  workaround:
+    status: available
+    summary: Erase the flash page by page from the CPU instead of using ERASEALL.
+    steps:
+    - Use NVMC page erase for each page that must be erased.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_251.html
+    section: Anomaly 251
+- id: nordic-nrf52-820-radio-phyend-late-no-cteinfo
+  vendor_ref: Anomaly 258
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: radio
+  title: RADIO PHYEND comes 16 us late for some direction finding setups
+  description_summary: When the RADIO is set to parse CTEInfo (CTEINLINECONF) in BLE modes and a received
+    PDU has no CTEInfo, PHYEND fires 16 us after the real end of the frame, which breaks timing such as
+    T_IFS that depends on it.
+  trigger_conditions:
+  - BLE mode with CTEInfo parsing enabled through CTEINLINECONF
+  - The received PDU has no CTEInfo
+  - Protocol timing depends on PHYEND
+  workaround:
+    status: available
+    summary: Check the CTEPRESENT event; when it shows this case, correct PHYEND-based timing by 16 us.
+    steps:
+    - Use the CTEPRESENT event to detect the case and subtract 16 us from timing based on PHYEND.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_258.html
+    section: Anomaly 258
+- id: nordic-nrf52-820-crypto-ccm-direction-finding-decrypt
+  vendor_ref: Anomaly 263
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: crypto
+  title: CCM on-the-fly decryption fails for direction finding packets
+  description_summary: For received BLE packets with the CP bit set and a CTEInfo byte, CCM reports MICSTATUS
+    CheckFail and decrypts wrongly, so direction finding packets are rejected.
+  trigger_conditions:
+  - CCM decrypts on the fly
+  - The received packet header has the CP bit set and contains CTEInfo
+  workaround:
+    status: available
+    summary: Start CCM CRYPT from RADIO BCMATCH instead of ADDRESS through PPI, and set RADIO BCC to 3.
+    steps:
+    - Replace the PPI link RADIO EVENTS_ADDRESS -> CCM TASKS_CRYPT with RADIO EVENTS_BCMATCH -> CCM TASKS_CRYPT.
+    - Set RADIO BCC to 3.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_263.html
+    section: Anomaly 263
+- id: nordic-nrf52-820-uicr-pselreset-pin-mapping
+  vendor_ref: Anomaly 265
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: uicr
+  title: UICR PSELRESET pin mapping to nRESET does not work
+  description_summary: 'Mapping a GPIO to nRESET through UICR PSELRESET as the Product Specification describes
+    does not work: nRESET is not connected to the configured pin.'
+  trigger_conditions:
+  - A GPIO is mapped to nRESET through UICR.PSELRESET[n].PIN
+  workaround:
+    status: available
+    summary: Keep bit 5 of the PIN field at 0 when writing UICR.PSELRESET[n].
+    steps:
+    - When writing PIN in UICR.PSELRESET[n], clear bit 5.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_265.html
+    section: Anomaly 265
+- id: nordic-nrf52-820-usbd-dp-dm-timing-corruption
+  vendor_ref: Anomaly 268
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB packets can be corrupted by inaccurate D+/D- timing
+  description_summary: While USBD transmits, inaccurate D+/D- timing can corrupt packets (CRC, bit stuffing
+    or PID errors at the host), at about 0 to 50 per million packets. Isochronous data is lost; control,
+    interrupt and bulk transfers are retried.
+  trigger_conditions:
+  - USBD transmits packets
+  workaround:
+    status: partial
+    summary: Do not use isochronous endpoints; other transfer types recover through retries.
+    steps:
+    - Avoid USB isochronous endpoints.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_268.html
+    section: Anomaly 268
+- id: nordic-nrf52-820-radio-ed-rssiscale-value
+  vendor_ref: Anomaly 269
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: radio
+  title: Product Specification gives a wrong ED_RSSISCALE value
+  description_summary: Using ED_RSSISCALE = 5 from Product Specification v1.4 or earlier maps IEEE 802.15.4
+    energy detection results wrongly, so the device is not 802.15.4 compliant.
+  trigger_conditions:
+  - IEEE 802.15.4 energy detection is used
+  - ED_RSSISCALE is taken from nRF52820 Product Specification v1.4 or earlier
+  workaround:
+    status: available
+    summary: Use ED_RSSISCALE = 4, the value in Product Specification v1.5 and later.
+    steps:
+    - Scale energy detection results with ED_RSSISCALE = 4.
+  detectability: documentation_only
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_269.html
+    section: Anomaly 269
+- id: nordic-nrf52-820-spi-spis-timing-values
+  vendor_ref: Anomaly 272
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPIS timing values in the Product Specification are wrong
+  description_summary: The SPIS timing in nRF52820 Product Specification v1.4 or earlier does not match
+    measured values, so transfers can fail if the master's setup or hold needs are met only on paper.
+  trigger_conditions:
+  - SPIS timing from Product Specification v1.4 or earlier is used in the design
+  workaround:
+    status: available
+    summary: 'Design with the corrected values in the anomaly: MISO valid after CLK edge at most 59 ns,
+      MISO hold at least 20 ns, MOSI setup at least 19 ns, MOSI hold at least 18 ns.'
+    steps:
+    - Check the SPI master's setup and hold requirements against the corrected SPIS values.
+  detectability: documentation_only
+  impact: functional
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_272.html
+    section: Anomaly 272
+- id: nordic-nrf52-820-comparator-comp-static-current
+  vendor_ref: Anomaly 275
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: comparator
+  title: COMP can leave about 300 uA of extra current
+  description_summary: If the COMP output toggles ABOVE/BELOW three times within 0.5 us, current in System
+    ON idle stays about 300 uA above specification.
+  trigger_conditions:
+  - COMP is enabled
+  - Its output makes ABOVE-BELOW-ABOVE-BELOW (or the reverse) transitions within 0.5 us
+  workaround:
+    status: available
+    summary: Avoid such fast transitions (hysteresis helps on noisy inputs), and after disabling COMP
+      write 0, read, then write 1 at the undocumented address 0x40013FFC.
+    steps:
+    - Enable COMP hysteresis on noisy signals.
+    - After disabling COMP, write 0 to 0x40013FFC, read it, then write 1.
+  detectability: static
+  impact: performance
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_275.html
+    section: Anomaly 275
+- id: nordic-nrf52-820-gpio-sense-static-current
+  vendor_ref: Anomaly 277
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: gpio
+  title: GPIO SENSE can leave about 300 uA of extra current
+  description_summary: With SENSE enabled and the input connected, if DETECT toggles low-high-low-high
+    within 0.5 us and the sense condition stays active, System ON idle current is about 300 uA above specification.
+  trigger_conditions:
+  - PIN_CNF.SENSE is enabled and INPUT is connected
+  - DETECT goes low-high-low-high within 0.5 us
+  - The SENSE condition stays active
+  workaround:
+    status: available
+    summary: Prevent such fast DETECT transitions, or use latched detect mode (DETECTMODE = LDETECT).
+    steps:
+    - Set GPIO DETECTMODE = LDETECT when using SENSE on inputs that may glitch.
+  detectability: static
+  impact: performance
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_277.html
+    section: Anomaly 277
+- id: nordic-nrf52-820-radio-coded-ci-rfu-not-handled
+  vendor_ref: Anomaly 279
+  vendor: nordic
+  family: nrf52
+  part_numbers:
+  - nRF52820
+  affected_silicon_revisions:
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: radio
+  title: RADIO does not reject a reserved Coded PHY CI value
+  description_summary: In Bluetooth Long Range mode, a received coding indicator with a reserved value
+    is decoded with the wrong rate, so the radio stays busy and EVENTS_PAYLOAD and EVENTS_END come late.
+  trigger_conditions:
+  - RADIO MODE is Ble_LR125Kbit or Ble_LR500Kbit
+  workaround:
+    status: available
+    summary: At EVENTS_FRAMESTART, read PDUSTAT.CISTAT and trigger TASKS_DISABLE if it holds a reserved
+      value.
+    steps:
+    - On EVENTS_FRAMESTART, read PDUSTAT.CISTAT.
+    - If it is an RFU value, trigger TASKS_DISABLE.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: nRF52820-Rev3-Errata
+    document_revision: v1.4
+    date: '2026-05-11'
+    title: nRF52820 Revision 3 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf52820_rev3/page/err/nrf52820/rev3/latest/anomaly_820_279.html
+    section: Anomaly 279
