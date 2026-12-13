@@ -351,3 +351,21 @@ def test_hardware_damage_ranks_above_every_other_impact():
         rec("c", "data_corruption"),
     ]
     assert min(records, key=sort_key).id == "b"
+
+
+def test_search_peripheral_word_must_match(qdata):
+    from errata_guard.query.search import search
+
+    records = list(qdata.records)
+    assert [h.record.id for h in search(records, "fifo")]  # FIFO alone finds records
+    assert search(records, "i2c fifo") == []  # but none of them is about I2C
+
+
+def test_search_drops_weak_partial_matches(qdata):
+    from errata_guard.query.search import search
+
+    records = list(qdata.records)
+    # "byte" alone would also match the old-silicon UART erratum; it matches one
+    # word of three while a better record matches two.
+    ids = [h.record.id for h in search(records, "fifo count byte")]
+    assert ids == ["fakesp-fk32-usart-fake-fifo-count"]

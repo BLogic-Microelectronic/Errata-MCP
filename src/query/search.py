@@ -5,6 +5,13 @@ A query is split into words; each word scores by where it is found (id, vendor
 number, title, tags, peripheral, summary, triggers, workaround). Records that
 contain more of the query words rank first, then by score. Peripheral words are
 expanded with their synonyms, so "can bus-off" finds TWAI errata.
+
+Two rules keep unrelated records out:
+
+- a query word that names a peripheral ("i2c", "twai") must match: "I2C analog
+  filter" does not return an ADC erratum that only mentions "analog";
+- with several words, records matching fewer than half of them are dropped
+  when better matches exist.
 """
 
 from __future__ import annotations
@@ -14,7 +21,7 @@ from dataclasses import dataclass
 
 from errata_guard.core import ErrataRecord
 
-from .peripherals import compact, expand
+from .peripherals import compact, expand, is_peripheral_word
 
 _STOPWORDS = frozenset(
     [
@@ -119,12 +126,19 @@ def search(records: list[ErrataRecord], query: str, limit: int = 10) -> list[Hit
     words = list(dict.fromkeys(tokenize(q)))
     if not words:
         return []
+    required = [i for i, w in enumerate(words) if is_peripheral_word(w)]
     hits = []
     for r in records:
         fields = _fields(r)
         per_word = [_word_hits(w, fields, r) for w in words]
+        if any(not per_word[i] for i in required):
+            continue
         matched = sum(1 for s in per_word if s)
         if matched:
             hits.append(Hit(r, matched, sum(per_word)))
+    if hits and len(words) > 1:
+        floor = (len(words) + 1) // 2
+        if max(h.matched_words for h in hits) >= floor:
+            hits = [h for h in hits if h.matched_words >= floor]
     hits.sort(key=lambda h: (-h.matched_words, -h.score, h.record.id))
     return hits[:limit]
