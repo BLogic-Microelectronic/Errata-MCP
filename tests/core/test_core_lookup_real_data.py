@@ -43,6 +43,7 @@ def call(server, **args):
         ("ESP32-S3", "ESP32-S3"),
         ("esp32c3", "ESP32-C3"),
         ("esp32s2", "ESP32-S2"),
+        ("esp32c6", "ESP32-C6"),
         ("esp32", "ESP32"),
         ("ESP32-D0WD-V3", "ESP32"),
     ],
@@ -53,7 +54,7 @@ def test_esp_idf_target_names_find_their_series(server, query, series):
 
 
 @pytest.mark.parametrize(
-    "query", ["esp32c2", "esp32c6", "ESP32-C6", "esp32h2", "esp32p4"]
+    "query", ["esp32c2", "esp32c61", "ESP32-H2", "esp32h2", "esp32p4"]
 )
 def test_series_without_data_are_an_error(server, query):
     with pytest.raises(ToolError, match="no errata data|known part numbers"):

@@ -90,12 +90,9 @@ named ES0182 Rev 18; the repository keeps the newer Rev 19.
 
 ### ESP32
 
-Already on `main`: ESP32 (v3.1), ESP32-S3 (v1.4), ESP32-C3 (v1.4) and ESP32-S2
-(v1.2, 9 records), all from Espressif's esp-chip-errata.
-
-| Chip | Source (to verify) | Notes |
-| --- | --- | --- |
-| ESP32-C6 | Espressif esp-chip-errata | Fits the existing Espressif importer. |
+Already on `main`: ESP32 (v3.1), ESP32-S3 (v1.4), ESP32-C3 (v1.4), ESP32-S2
+(v1.2, 9 records) and ESP32-C6 (v1.3, 10 records), all from Espressif's
+esp-chip-errata. Nothing else from the ESP32 list is open.
 
 ### Later
 
