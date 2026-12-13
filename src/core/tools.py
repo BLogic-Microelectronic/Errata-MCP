@@ -13,9 +13,10 @@ from typing import Any, TypeVar
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from .errors import ErrataGuardError, UnknownRevisionError
-from .loader import ErrataDataset, normalize_id_value
-from .models import ChipInfo, ErrataRecord, IdEncoding, SiliconRevision
+from .errors import ErrataGuardError
+from .loader import ErrataDataset
+from .models import ChipInfo, ErrataRecord, IdEncoding
+from .resolve import record_applies_to_part, resolve_chip, resolve_revision
 from .vocabulary import canonical_peripheral
 
 F = TypeVar("F", bound=Callable[..., Any])
@@ -64,29 +65,37 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
     @_tool_errors
     def get_errata(
         chip: str,
-        silicon_revision: str | None = None,
+        silicon_revision: str | int | None = None,
         peripheral: str | None = None,
     ) -> dict[str, Any]:
         """Known silicon errata for a chip, before you write code for it.
 
-        chip: part number, e.g. "STM32F407VGT6" or "STM32F407".
-        silicon_revision: revision name (e.g. "A") or the value read from the
-          chip's revision register (e.g. "0x1000"). Leave empty if unknown:
-          errata for every revision are returned and each entry lists the
-          revisions it affects.
+        chip: part number or series, e.g. "STM32F407VGT6", "STM32F407",
+          "ESP32-S3" or the ESP-IDF target name "esp32s3".
+        silicon_revision: revision name (e.g. "A", "v3.1") or the value read
+          from the chip's revision register (e.g. "0x1000"; ESP-IDF's 301 for
+          v3.1). Leave empty if unknown: errata for every revision are returned
+          and each entry lists the revisions it affects.
         peripheral: e.g. "adc", "i2c", "can". Vendor names such as "twai" or
           "uart" are accepted. Leave empty for all.
 
         Each entry has a one-line workaround; call get_workaround(id) for the
         steps and trigger conditions.
         """
-        info = dataset.find_chip(chip)
-        rev = _resolve(dataset, info, silicon_revision) if silicon_revision else None
-        records = dataset.records_for_chip(
+        info = resolve_chip(dataset, chip)
+        given = silicon_revision is not None and str(silicon_revision).strip() != ""
+        rev = resolve_revision(dataset, info, silicon_revision) if given else None
+        records: list[ErrataRecord] = []
+        other_parts: list[ErrataRecord] = []
+        for record in dataset.records_for_chip(
             info,
             silicon_revision=rev.name if rev else None,
             peripheral=peripheral,
-        )
+        ):
+            if record_applies_to_part(record, chip, info):
+                records.append(record)
+            else:
+                other_parts.append(record)
         out: dict[str, Any] = {
             "chip": {
                 "vendor": info.vendor,
@@ -104,7 +113,17 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
                 "No silicon revision given: all revisions are included. Read "
                 f"{_revision_location(info)} to narrow the list."
             )
-        if peripheral and not records:
+        if other_parts:
+            parts = sorted({p for r in other_parts for p in r.part_numbers})
+            n = len(other_parts)
+            what = "1 erratum in this chip group applies" if n == 1 else (
+                f"{n} errata in this chip group apply"
+            )
+            notes.append(
+                f"{what} only to {', '.join(parts)}, not to {chip.strip()}; "
+                f"{'it is' if n == 1 else 'they are'} left out."
+            )
+        if peripheral and not records and not other_parts:
             known = dataset.peripherals(info)
             notes.append(f"No errata for this peripheral. Peripherals with errata: {', '.join(known)}.")
         if any(r.partially_affected_revisions for r in records):
@@ -173,24 +192,6 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
         "get_errata": get_errata,
         "get_workaround": get_workaround,
     }
-
-
-def _resolve(dataset: ErrataDataset, chip: ChipInfo, value: str) -> SiliconRevision:
-    """Accept a revision name/alias or a value read from the chip."""
-    try:
-        return dataset.get_revision(chip, value)
-    except UnknownRevisionError:
-        rev = dataset.resolve_revision(chip, value)
-        if rev is not None:
-            return rev
-        m = chip.revision_map
-        if m.id_encoding is IdEncoding.MAJOR_MINOR_MXX and normalize_id_value(value, m.id_encoding) is None:
-            raise ToolError(
-                f"revision value {value!r} is ambiguous: {_revision_location(chip)} values "
-                "are M*100+X (301 = v3.1), and values below 100 may be a major number only. "
-                f"Give the revision name instead: {', '.join(r.name for r in chip.revisions)}"
-            ) from None
-        raise
 
 
 def _peripheral_name(name: str) -> str:

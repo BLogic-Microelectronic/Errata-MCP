@@ -41,7 +41,8 @@ def test_list_chips(server):
 
 def test_get_errata_all_revisions(server):
     out = call(server, "get_errata", chip="ACME100AB")
-    assert out["count"] == 3
+    # The third fixture erratum is listed for ACME101xx only (P12).
+    assert out["count"] == 2
     assert out["silicon_revision"] is None
     assert any("No silicon revision given" in n for n in out["notes"])
     assert any("FAKE_IDCODE.REV" in n for n in out["notes"])
@@ -121,3 +122,32 @@ def test_partial_revisions_shown(server):
     w = call(server, "get_workaround", errata_id="acme-widget-i2c-fake-stuck-bus")
     assert w["partially_affected_note"]
     assert PARTIAL_NOTE in w["notes"]
+
+
+def test_get_errata_leaves_out_errata_for_other_parts_of_the_group(server):
+    out_100 = call(server, "get_errata", chip="ACME100AB")
+    out_101 = call(server, "get_errata", chip="ACME101AB")
+    assert {e["id"] for e in out_100["errata"]} == {
+        "acme-widget-adc-fake-dma-overrun",
+        "acme-widget-i2c-fake-stuck-bus",
+    }
+    assert {e["id"] for e in out_101["errata"]} == {
+        "acme-widget-adc-fake-dma-overrun",
+        "acme-widget-core-fake-rev-a-only",
+    }
+    note = next(n for n in out_100["notes"] if "left out" in n)
+    assert "1 erratum in this chip group applies" in note and "ACME101xx" in note and "ACME100AB" in note
+
+
+def test_get_errata_left_out_records_are_not_reported_as_no_errata(server):
+    out = call(server, "get_errata", chip="ACME100AB", peripheral="core")
+    assert out["count"] == 0
+    assert any("left out" in n for n in out["notes"])
+    assert not any("No errata for this peripheral" in n for n in out["notes"])
+
+
+def test_get_errata_accepts_an_integer_revision_value(server):
+    as_text = call(server, "get_errata", chip="ACME100AB", silicon_revision="2")
+    as_int = call(server, "get_errata", chip="ACME100AB", silicon_revision=2)
+    assert as_int["silicon_revision"] == as_text["silicon_revision"] == "B"
+    assert as_int["count"] == as_text["count"]

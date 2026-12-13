@@ -211,6 +211,10 @@ def test_tool_rejects_ambiguous_mxx(gizmo):
         asyncio.run(server.call_tool("get_errata", {"chip": "GIZMO", "silicon_revision": "3"}))
     out = asyncio.run(server.call_tool("get_errata", {"chip": "GIZMO", "silicon_revision": "301"}))
     assert out
+    # ESP-IDF prints the revision as an integer (esp_chip_info_t.revision); accept it as one.
+    as_int = asyncio.run(server.call_tool("get_errata", {"chip": "GIZMO", "silicon_revision": 301}))
+    assert not as_int.is_error
+    assert json.loads(as_int.content[0].text)["silicon_revision"] == "v3.1"
 
 
 # P3 ------------------------------------------------------------------------ #

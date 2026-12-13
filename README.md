@@ -29,7 +29,7 @@ SVD checker.
 | Tool | Purpose |
 | --- | --- |
 | `list_chips(vendor?)` | Chips with errata data, their silicon revisions and where software reads the revision value |
-| `get_errata(chip, silicon_revision?, peripheral?)` | Errata for a part number, optionally for one revision (name such as `A`, or the value read from the chip such as `0x1000`) and one peripheral |
+| `get_errata(chip, silicon_revision?, peripheral?)` | Errata for a part number or series (`STM32F407VG`, `ESP32-S3`, ESP-IDF's `esp32s3`), optionally for one revision (name such as `A`, or the value read from the chip such as `0x1000`; ESP-IDF's `301` = v3.1) and one peripheral. Errata the source lists only for other parts of the group are left out, with a note. |
 | `get_workaround(errata_id)` | Trigger conditions, workaround steps and the full source reference |
 
 The query extension (`src/query/`, loaded by default) adds:
