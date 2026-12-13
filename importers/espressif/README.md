@@ -72,7 +72,8 @@ that contradicts itself (for example, tags that disagree with the summary table)
   between cores.
 - Borderline classifications carry `detectability` in `unverified_fields`.
 - `fixed_in_revision` is `null` when the document says "No fix", when the fix
-  is only in ESP-IDF, or when only some batches are fixed. If the importer
+  is promised for the next chip revision (no released revision has it), when
+  the fix is only in ESP-IDF, or when only some batches are fixed. If the importer
   cannot read the Solution text, it also adds `fixed_in_revision` to
   `unverified_fields`.
 
@@ -107,15 +108,15 @@ this table in step with `data/espressif/`):
 | esp32 | 33 | 3 | detectability (2), fixed_in_revision (1) | none |
 | esp32c2 | 3 | 1 | detectability (1) | none |
 | esp32c3 | 4 | 1 | detectability (1) | none |
-| esp32c5 | 6 | 1 | fixed_in_revision (1) | none |
+| esp32c5 | 6 | 0 | none | none |
 | esp32c6 | 10 | 1 | detectability (1) | none |
-| esp32c61 | 1 | 1 | fixed_in_revision (1) | none |
+| esp32c61 | 1 | 0 | none | none |
 | esp32h2 | 16 | 1 | detectability (1) | none |
-| esp32p4 | 16 | 1 | fixed_in_revision (1) | none |
+| esp32p4 | 16 | 0 | none | none |
 | esp32s2 | 9 | 0 | none | none |
 | esp32s3 | 9 | 1 | detectability (1) | none |
-| esp32s31 | 5 | 4 | fixed_in_revision (4) | none |
-| **all** | 112 | 15 | detectability (7), fixed_in_revision (8) | |
+| esp32s31 | 5 | 0 | none | none |
+| **all** | 112 | 8 | detectability (7), fixed_in_revision (1) | |
 <!-- unverified-table:end -->
 
 ## Tests

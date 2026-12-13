@@ -19,7 +19,7 @@ DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 # vendor: (records with any unverified field, unverified fields in those records)
 RECORD_BUDGET = {
-    "espressif": (15, 15),
+    "espressif": (8, 8),
     "nordic": (4, 4),
     # 31 i.MX RT1170 reference-only records: the sheet names the "i.MX RT1170A",
     # not part numbers, so part_numbers is unverified (B-081).

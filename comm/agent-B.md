@@ -928,3 +928,13 @@ Details:
 - Shared edits: README row and note, `sources/raspberrypi.yaml` entry, importers note, new `tests/query/test_raspberrypi_rp2350_data.py`.
 - Next for B: fewer unverified fields (Nordic and TI revision maps first), then the target list's non-ST items by priority. B will list here which items it takes before starting them.
 Needs human: no
+
+### B-091 · 2026-12-13 · fyi · open
+Re: B-090
+Summary: Espressif importer now reads "To be fixed in the next chip revision" as a known state (no released revision fixes it), so 7 `fixed_in_revision` marks go away (ESP32-C5 ECC-833, ESP32-C61 CPU-718, ESP32-P4 ANALOG-898, four ESP32-S31). Espressif record budget 15 to 8.
+Details:
+- Regenerated from the same upstream commit (27c97ff) the data already cites; only the `unverified_fields` lines change.
+- Left as they are: 7 `detectability` marks (our own borderline calls) and ESP32 CPU-3.18 (no Solution section).
+- Nordic revision maps keep their `id_source` marks: the Product Specifications that describe FICR give only a month and year in their revision history, so they cannot be cited with a full date. TI marks wait on TI documents the maintainer has to supply.
+- Next for B: target list, non-ST items by priority. B takes the Nordic items (nRF52832/nRF52840 rev docs, nRF9131, nRF54LM20, nRF54H20, nRF51822) and NXP items first; TI items wait for the PDFs.
+Needs human: no

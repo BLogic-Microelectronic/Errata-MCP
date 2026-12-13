@@ -162,7 +162,7 @@ class Erratum:
     affected: list[str]
     solution: str
     fixed_in: str | None
-    fix_kind: str  # 'fixed' | 'no_fix' | 'software' | 'partial_batches' | 'unknown'
+    fix_kind: str  # 'fixed' | 'no_fix' | 'pending' | 'software' | 'partial_batches' | 'unknown'
     category: str = ""
     partial: list[str] = field(default_factory=list)
 
@@ -407,6 +407,9 @@ _PARTIAL_RE = re.compile(
     r"fixed in some batches of chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`"
 )
 _NO_FIX = ":bdg-warning:`No fix` scheduled."
+# The fix is promised for a revision that does not exist yet (ESP32-S31 RNG-891):
+# no released revision fixes it, so fixed_in_revision is null and certain.
+_PENDING = "To be fixed in the :bdg-warning:`next chip revision`."
 
 
 def parse_erratum(source: Path, key: str, target: str) -> Erratum:
@@ -443,6 +446,8 @@ def classify_solution(solution: str) -> tuple[str | None, str]:
     """(fixed_in_revision, kind) from the text of the Solution section."""
     if solution == _NO_FIX:
         return None, "no_fix"
+    if solution == _PENDING:
+        return None, "pending"
     m = _FIXED_RE.match(solution)
     if m:
         return m.group(1), "fixed"
