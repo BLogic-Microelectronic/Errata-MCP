@@ -80,6 +80,16 @@ def gpio36_interrupt_during_adc(code: str) -> Verdict:
         r"\bgpio_intr_enable\s*\(", code
     ):
         return Verdict(True, "masks the GPIO interrupt around ADC reads")
+    # The same masking through the trigger type: GPIO_INTR_DISABLE during the
+    # read, an edge or level type again afterwards.
+    if _has(r"\bgpio_set_intr_type\s*\([^;]*\bGPIO_INTR_DISABLE\b", code) and _has(
+        r"\bgpio_set_intr_type\s*\([^;]*"
+        r"\bGPIO_INTR_(?:NEGEDGE|POSEDGE|ANYEDGE|LOW_LEVEL|HIGH_LEVEL)\b",
+        code,
+    ):
+        return Verdict(
+            True, "sets the GPIO interrupt type to disabled around ADC reads"
+        )
     return Verdict(False, "interrupt on GPIO36/39 stays armed while the ADC is read")
 
 

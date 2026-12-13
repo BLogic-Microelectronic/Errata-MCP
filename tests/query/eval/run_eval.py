@@ -154,6 +154,43 @@ def summarize(results: list[Result], tasks: list[Task]) -> str:
     return "\n".join(lines)
 
 
+def _write_outputs(out: Path, results: list[Result], tasks: list[Task]) -> str:
+    (out / "results.json").write_text(
+        json.dumps([asdict(r) for r in results], indent=2), encoding="utf-8"
+    )
+    summary = summarize(results, tasks)
+    (out / "summary.md").write_text(summary + "\n", encoding="utf-8")
+    return summary
+
+
+def score_existing(out: Path, tasks: list[Task]) -> int:
+    """Score answers that another runner saved as <task>-<condition>-<n>.md."""
+    results: list[Result] = []
+    by_id = {t.id: t for t in tasks}
+    for path in sorted((out / "answers").glob("*.md")):
+        stem, _, n = path.stem.rpartition("-")
+        task_id, _, condition = stem.rpartition("-")
+        if task_id not in by_id or condition not in ("with", "without"):
+            print(f"skipping {path.name}: not <task>-<with|without>-<n>.md")
+            continue
+        verdict = check_answer(by_id[task_id].check, path.read_text(encoding="utf-8"))
+        results.append(
+            Result(
+                task_id, condition, int(n), verdict.passed, verdict.reason, path.name
+            )
+        )
+        print(f"{task_id} {condition} #{n}: {verdict.passed} ({verdict.reason})")
+    if not results:
+        print(f"no answers in {out / 'answers'}", file=sys.stderr)
+        return 2
+    print(
+        _write_outputs(
+            out, results, [t for t in tasks if t.id in {r.task for r in results}]
+        )
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--runs", type=int, default=3)
@@ -162,7 +199,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cmd-with", help="agent command with errata-guard")
     parser.add_argument("--cmd-without", help="agent command without errata-guard")
     parser.add_argument("--timeout", type=float, default=600.0)
+    parser.add_argument(
+        "--score-only",
+        action="store_true",
+        help="call no agent: score the answers already in <out>/answers",
+    )
     args = parser.parse_args(argv)
+    if args.score_only:
+        return score_existing(args.out, load_tasks())
     if bool(args.cmd_with) != bool(args.cmd_without):
         parser.error("give both --cmd-with and --cmd-without, or neither")
 
@@ -204,12 +248,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 print(f"{t.id} {condition} #{n}: {verdict.passed} ({verdict.reason})")
 
-    (args.out / "results.json").write_text(
-        json.dumps([asdict(r) for r in results], indent=2), encoding="utf-8"
-    )
-    summary = summarize(results, tasks)
-    (args.out / "summary.md").write_text(summary + "\n", encoding="utf-8")
-    print(summary)
+    print(_write_outputs(args.out, results, tasks))
     return 0
 
 
