@@ -43,6 +43,30 @@ Peripheral vocabulary: `canonical_peripheral(name) -> str | None` (`"twai"` ->
 `"can"`, unknown -> `None`) and `peripheral_vocabulary() -> PeripheralVocabulary`
 (`canonical_names`, `canonical(name)`, `is_canonical(name)`, `synonyms`).
 
+## Reading what an agent typed (P12)
+
+`find_chip` and `resolve_revision` compare exactly. The core tools and the
+query layer read loose input through these instead (`src/core/resolve.py`):
+
+```python
+resolve_chip(dataset, query: str) -> ChipInfo
+    # "esp32s3" and "ESP32-S3-WROOM-1" -> the ESP32-S3 group; "esp32c6" ->
+    # ChipNotCoveredError (a series without data, not the shorter ESP32 group);
+    # a tie -> AmbiguousChipError
+resolve_revision(dataset, chip, value: str | int) -> SiliconRevision
+    # name or alias ("v3.1", "Z", "rev Z"), the value read from the chip
+    # ("0x1001"), ESP-IDF's MXX integer (301) or a copied esptool line;
+    # a bare number below 100 on a vM.X chip -> AmbiguousRevisionError
+record_applies_to_part(record, query: str, chip) -> bool
+    # False when the record lists only some parts of the group and the query
+    # names another one (ES0182 Ethernet errata and "STM32F405RG")
+chips_in_text(dataset, text: str) -> ChipsInText   # chip names among free-text words
+```
+
+`ChipNotCoveredError` is an `UnknownChipError`; `AmbiguousRevisionError` is an
+`UnknownRevisionError`. A new tool that takes a chip or a revision from an
+agent should use these, so every tool reads input the same way.
+
 `SCHEMA_VERSION` is `"0.2"`; `SUPPORTED_SCHEMA_VERSIONS` is `("0.1", "0.2")`.
 
 ## Types (frozen dataclasses, `to_dict()` on each)
@@ -81,6 +105,8 @@ def register(ctx: ExtensionContext) -> None:
 
 - `ctx.dataset` is the loaded data; `ctx.server` gives the MCP server for
   resources or prompts; tools must go through `ctx.tool` / `ctx.add_tool`.
+- The example uses `find_chip` for brevity; a real tool should call
+  `resolve_chip` / `resolve_revision` (see above).
 - Core tools `list_chips`, `get_errata`, `get_workaround` are registered by
   the core (`src/core/tools.py`); their names cannot be reused.
   A duplicate tool name raises `ToolConflictError`.

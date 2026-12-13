@@ -39,12 +39,22 @@ from .models import (
     Workaround,
     WorkaroundStatus,
 )
+from .resolve import (
+    AmbiguousRevisionError,
+    ChipNotCoveredError,
+    chips_in_text,
+    record_applies_to_part,
+    resolve_chip,
+    resolve_revision,
+)
 from .schema import SCHEMA_VERSION, SUPPORTED_SCHEMA_VERSIONS, validate_document
 from .server import CORE_TOOL_NAMES, build_server
 from .vocabulary import PeripheralVocabulary, canonical_peripheral, peripheral_vocabulary
 
 __all__ = [
     "AmbiguousChipError",
+    "AmbiguousRevisionError",
+    "ChipNotCoveredError",
     "CORE_TOOL_NAMES",
     "ChipInfo",
     "DATA_DIR_ENV",
@@ -75,6 +85,7 @@ __all__ = [
     "build_server",
     "canonical_peripheral",
     "chip_match",
+    "chips_in_text",
     "default_data_dir",
     "load_dataset",
     "match_specificity",
@@ -82,5 +93,8 @@ __all__ = [
     "part_matches",
     "patterns_overlap",
     "peripheral_vocabulary",
+    "record_applies_to_part",
+    "resolve_chip",
+    "resolve_revision",
     "validate_document",
 ]

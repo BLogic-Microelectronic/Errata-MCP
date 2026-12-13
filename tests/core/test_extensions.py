@@ -62,3 +62,15 @@ def test_default_discovery_tolerates_missing_query_layer(dataset):
     # exists it fails to import and is skipped.
     server, results = build_server(dataset)
     assert any(r.name == "query" for r in results)
+
+
+def test_resolver_is_part_of_the_core_interface(dataset):
+    import errata_guard.core as core
+    import errata_guard.query.resolve as legacy
+
+    for name in ("resolve_chip", "resolve_revision", "record_applies_to_part", "chips_in_text"):
+        assert name in core.__all__
+        assert getattr(core, name) is getattr(legacy, name)
+    chip = core.resolve_chip(dataset, "acme100ab")
+    assert chip.part_numbers == ("ACME100xx", "ACME101xx")
+    assert core.resolve_revision(dataset, chip, "rev B").name == "B"
