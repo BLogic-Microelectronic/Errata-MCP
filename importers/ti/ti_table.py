@@ -1,4 +1,4 @@
-"""Read the advisory tables of a TI errata document (MSPM0, MSP430, TM4C, C2000, CC13xx/CC26xx).
+"""Read the advisory tables of a TI errata document (MSPM0, MSP430, TM4C, C2000, CC13xx/CC26xx, AM13).
 
 Before the advisory descriptions, a TI errata document lists every advisory in
 a table per category (functional, preprogrammed software, debug only, fixed by
@@ -200,6 +200,10 @@ _YES_REVS_RE = re.compile(rf"^\s*(?:{_YES_REV}\s+)*{_YES_REV}\s*$")
 _YES_ID_RE = re.compile(r"^Advisory ([A-Za-z0-9]+(?:_[A-Za-z0-9]+)+) \u2014 ")
 _YES_FOOTER = ("Submit Document Feedback", "Copyright \u00a9")
 _YES = "Yes"
+_YES_WORDS = (_YES, "YES")  # AM13E230x prints the marks in capitals, with "NO" for none
+_NO_WORDS = ("\u2013", "-", "NO")
+# AM13E230x rows give the advisory id ("ADC_ERR_01") in the module column.
+_YES_ERR_ID_RE = re.compile(r"^[A-Z0-9]+_ERR_\d+$")
 # Page header and footer lines carry the document number ("SPRZ412N – MAY").
 _YES_DOC_LINE_RE = re.compile(r"\b[A-Z]{4}\d{3}[A-Z]* \u2013 ")
 
@@ -232,6 +236,10 @@ def yes_matrix(text: str) -> Matrix:
     "Advisory Radio_01 \u2014 <title>", so the key is the advisory id instead.
     A column heading can name revisions that share the marks ("E/F"); a "Yes"
     under it covers each of them.
+
+    AM13E230x errata print "YES" and "NO" and give the advisory id
+    ("ADC_ERR_01") in the module column; such rows are keyed by that id, and a
+    title wrapped onto the line above the id is ignored.
     """
     out = Matrix()
     pages: list[tuple[list[Column], list[tuple[int, str]]]] = []
@@ -268,7 +276,7 @@ def yes_matrix(text: str) -> Matrix:
                     continue
                 pos = start
                 for word in chunk.split(" "):
-                    if word in (_YES, "\u2013", "-"):
+                    if word in _YES_WORDS or word in _NO_WORDS:
                         found.append((pos + len(word) / 2, word))
                     pos += len(word) + 1
             return found
@@ -288,6 +296,7 @@ def yes_matrix(text: str) -> Matrix:
 
         title: list[str] = []
         revs: list[str] = []
+        row_id: list[str] = []
 
         def cut(line: str, end: int | None = None) -> str:
             # A line shifted left by the extraction can put the title's first
@@ -307,6 +316,8 @@ def yes_matrix(text: str) -> Matrix:
             m = _YES_ID_RE.match(key)
             if m:
                 key = m.group(1)
+            if row_id:
+                key = row_id.pop()
             if key in out.rows:
                 out.problems.append(f"{key}: listed twice in the matrix")
             else:
@@ -323,12 +334,16 @@ def yes_matrix(text: str) -> Matrix:
                 revs = []
                 first = int(min(p for p, _w in m)) - 2
                 part = cut(line, first)
+                ident = line[: min(desc_col, first)].strip()
+                if _YES_ERR_ID_RE.match(ident):
+                    row_id.append(ident)
+                    part = part or ident  # the title is on the lines around it
                 if not part:
                     out.problems.append(f"line {i + 1}: marks with no title")
                     continue
                 title.append(part)
                 for pos, word in m:
-                    if word != _YES:
+                    if word not in _YES_WORDS:
                         continue
                     col = min(cols, key=lambda c: abs(c.center - pos))
                     if abs(col.center - pos) > 8:

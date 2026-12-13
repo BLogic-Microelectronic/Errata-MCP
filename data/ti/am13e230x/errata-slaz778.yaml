@@ -1,0 +1,839 @@
+# AM13E23019, AM13E23018 and AM13E23017 errata from TI SLAZ778A (revision
+# history "Changes from March 30, 2026 to November 13, 2026", so 2026-11-13).
+# Summaries are our own words; read the cited advisory before relying on them.
+# The document's text was read from the PDF supplied by the maintainer.
+# Table 1-1 (Advisories Matrix) lists 24 advisories for silicon revisions 0 and
+# A; LFOSC_ERR_01 and XTAL_ERR_01 are marked for 0 only, so they are fixed in A.
+# vendor_ref and source.section are the matrix ids; the advisory section spells
+# the UNICOMM I2C ids UNICOMMI2CC_ERR_01 and _02.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: ti-am13e230x-adc-adc-err-01
+  vendor_ref: ADC_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: &id001
+  - AM13E23019
+  - AM13E23018
+  - AM13E23017
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  title: Fractional ADCCLK divider degrades ADC performance
+  description_summary: Using a fractional SYSCLK-to-ADCCLK divider (ADCCTL2.PRESCALE) degrades ADC performance.
+  trigger_conditions:
+  - ADCCTL2.PRESCALE selects a fractional SYSCLK-to-ADCCLK divider
+  impact: performance
+  workaround:
+    status: available
+    summary: Use even PRESCALE values, which give integer dividers.
+    steps:
+    - Set ADCCTL2.PRESCALE only to even values so the ADC clock divider is an integer.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: ADC_ERR_01
+    page: 7
+  tags:
+  - adcclk
+  - prescaler
+- id: ti-am13e230x-crypto-aes-err-01
+  vendor_ref: AES_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: crypto
+  title: AES saved context ready interrupt is not generated correctly
+  description_summary: The AES saved context ready interrupt is not generated as expected; instead it fires when any AES register
+    is read or written.
+  trigger_conditions:
+  - The AES saved context ready interrupt is used
+  impact: functional
+  workaround:
+    status: available
+    summary: Poll the saved context ready status bit in CTRL instead of using the interrupt.
+    steps:
+    - Do not rely on the saved context ready interrupt.
+    - Poll the Saved Context Ready status bit in the AES CTRL register.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: AES_ERR_01
+    page: 8
+  tags:
+  - aes
+  - interrupt
+- id: ti-am13e230x-debug-debugss-err-01
+  vendor_ref: DEBUGSS_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: debug
+  title: Debug disabled in NONMAIN can be re-enabled with the password
+  description_summary: With debug disabled in the NONMAIN configuration (DEBUGACCESS = 0x5566), the device can still be accessed
+    with the programmed debug password, or the default one if none was programmed.
+  trigger_conditions:
+  - NONMAIN sets DEBUGACCESS = 0x5566 (debug disabled)
+  impact: security
+  workaround:
+    status: available
+    summary: Use debug-with-password and a unique random password, or disable the SW debug port entirely.
+    steps:
+    - 'Option 1: set DEBUGACCESS = 0xCCDD (debug enabled with password) and program a unique, cryptographically random 128-bit
+      password in PWDDEBUGLOCK; some debug commands and CFG-AP and SEC-AP access stay possible.'
+    - 'Option 2: disable the SW debug port with SWDP_MODE; this blocks all debug access but may affect failure analysis and
+      return flows.'
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: DEBUGSS_ERR_01
+    page: 9
+  tags:
+  - nonmain
+  - debug-lock
+  - password
+- id: ti-am13e230x-dma-dma-err-01
+  vendor_ref: DMA_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: dma
+  title: CPU and DMA accesses to ADC and SYSCTL registers in the same cycle conflict
+  description_summary: If the CPU and the DMA access ADCx, ADCxRESULT or SYSCTL registers in the same cycle, the current bus
+    owner's access is missed. For the ADC registers this applies only when both access the same ADC instance.
+  trigger_conditions:
+  - The CPU and the DMA access ADCx, ADCxRESULT or SYSCTL registers in the same cycle
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Avoid such conflicts by how peripherals are assigned, or have the CPU check the DMA status first.
+    steps:
+    - Assign accesses so that the CPU and the DMA never use the same ADC instance or SYSCTL at once.
+    - Otherwise have the CPU check the DMA status before accessing the shared register region.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: DMA_ERR_01
+    page: 10
+  tags:
+  - arbitration
+  - adc
+  - sysctl
+- id: ti-am13e230x-crypto-keystore-err-01
+  vendor_ref: KEYSTORE_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: crypto
+  title: KEYSTORE STATUS.STAT reads 0 or 1 regardless of key access
+  description_summary: STATUS.STAT resets to 1 and reads 0 after a debugger read, after the first CPU read or after reading
+    any other KEYSTORE register, so its value does not show key access.
+  trigger_conditions:
+  - Software reads KEYSTORE STATUS.STAT to learn whether a key is present
+  impact: functional
+  workaround:
+    status: available
+    summary: Treat STATUS.STAT = 0 as no error and check STATUS.VALID to see whether a slot holds a key.
+    steps:
+    - Read STATUS.STAT only as an error indication (0 means no error).
+    - Check STATUS.VALID to learn whether a key slot is valid.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: KEYSTORE_ERR_01
+    page: 11
+  tags:
+  - keystore
+- id: ti-am13e230x-clock-lfosc-err-01
+  vendor_ref: LFOSC_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  fixed_in_revision: A
+  peripheral: clock
+  title: LFOSC does not run in STANDBY, so synchronous wakeups fail
+  description_summary: 'The LFOSC does not turn on in STANDBY0 or STANDBY1, so LFCLK is missing: PD0 peripherals are gated
+    in STANDBY0, the WWDT cannot wake the device, debug wake and NRST POR or BOOTRST do not work, and current is higher. GPIO
+    and BOR threshold wakeups still work.'
+  trigger_conditions:
+  - The device enters STANDBY0 or STANDBY1 mode
+  - A wakeup source or peripheral relies on LFCLK
+  impact: functional
+  workaround:
+    status: available
+    summary: Use GPIO or BOR threshold wakeups in STANDBY, or use STOP mode instead.
+    steps:
+    - In STANDBY0 or STANDBY1, wake the device only with GPIO (asynchronous) or BOR threshold events.
+    - Or use STOP mode, where all synchronous and asynchronous wakeup sources work.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: LFOSC_ERR_01
+    page: 12
+  tags:
+  - lfclk
+  - standby
+  - wakeup
+- id: ti-am13e230x-debug-mtb-err-01
+  vendor_ref: MTB_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: debug
+  title: MTB_BASE register reads the MTB SRAM base shifted left by one bit
+  description_summary: Reading MTB_BASE gives the MTB_SRAM base address shifted by one bit; for example 0x80806000 is read
+    when the real base is 0x40403000.
+  trigger_conditions:
+  - Software or a tool reads MTB_BASE to locate the MTB SRAM
+  impact: functional
+  workaround:
+    status: available
+    summary: Shift the MTB_BASE value right by one bit; TI and IAR toolchains already do this.
+    steps:
+    - Read MTB_BASE (0xE004300C) and shift the value right by one bit to get the MTB SRAM base.
+    handled_by:
+    - component: ti-arm-compiler
+      note: TI toolchain, as the document states
+    - component: iar-ewarm
+      note: as the document states
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: MTB_ERR_01
+    page: 13
+  tags:
+  - mtb
+  - trace
+- id: ti-am13e230x-opamp-pga-err-01
+  vendor_ref: PGA_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: opamp
+  title: ADC-assisted PGA chopping does not work for ADCB and ADCC
+  description_summary: The PGA chopping option where the ADC SOC toggles CHOP_EXTCTRL automatically (MUXSEL PGA_CHOP = 10b)
+    does not work for ADCB and ADCC.
+  trigger_conditions:
+  - PGA_CHOP = 10b is selected for a PGA feeding ADCB or ADCC
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable chopping (00b) or control it manually through CHOP_EXTCTRL (11b) for ADCB and ADCC.
+    steps:
+    - For ADCB and ADCC, set PGA_CHOP to 00b (chopping off) or 11b (CHOP_EXTCTRL controlled by software).
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: PGA_ERR_01
+    page: 14
+  tags:
+  - pga
+  - chopping
+- id: ti-am13e230x-reset-rst-err-01
+  vendor_ref: RST_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: reset
+  title: NRST pulse shorter than 1 ms can hang the device
+  description_summary: A pulse on NRST shorter than 1 ms can leave the device held in reset until the next power cycle.
+  trigger_conditions:
+  - The device is reset by driving NRST low for less than 1 ms
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Make sure external circuitry holds NRST active for at least 1 ms.
+    steps:
+    - Hold NRST low for 1 ms or longer when resetting through the pin; power-up resets are not affected.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: RST_ERR_01
+    page: 15
+  tags:
+  - nrst
+  - hang
+- id: ti-am13e230x-clock-syspll-err-01
+  vendor_ref: SYSPLL_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: SYSPLL may lock to a wrong frequency when enabled
+  description_summary: When SYSPLLEN in SYSCTL HSCLKEN is set, the PLL search can fail and leave the SYSPLL at a frequency
+    far from the configured one. Once correct, it stays stable until the PLL is disabled and enabled again.
+  trigger_conditions:
+  - Software enables the SYSPLL (SYSPLLEN set to 1)
+  impact: functional
+  workaround:
+    status: available
+    summary: Check the SYSPLL frequency with the frequency clock counter after every enable, and re-enable the PLL when it
+      is wrong.
+    steps:
+    - After each SYSPLL enable, measure its output with the FCC, using LFCLK as the trigger source.
+    - 'Ratio check: count the SYSPLL output and its input clock and compare the ratio with the expected one (tolerance about
+      +/- 0.3 %); an example is in the AM13E230x SDK.'
+    - 'Or count check: compare the SYSPLL output count with the configured frequency, allowing +/- 5 to 10 %.'
+    - Add a software timeout while waiting for FCCDONE.
+    - If the result is outside the range, clear and set SYSPLLEN and check again.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: SYSPLL_ERR_01
+    page: 16
+  tags:
+  - pll
+  - fcc
+  - lock
+- id: ti-am13e230x-timer-timer-err-01
+  vendor_ref: TIMER_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-shot TIMER re-enable close to the zero event may be missed
+  description_summary: In one-shot mode, re-enabling the timer close to its zero event may be missed, because the hardware
+    takes one functional clock cycle to clear the enable bit.
+  trigger_conditions:
+  - The timer runs in one-shot mode
+  - Software re-enables it close to the zero event
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait one functional clock cycle before re-enabling, or clear CTRCTL.EN first and then set it.
+    steps:
+    - Wait at least one timer functional clock cycle before re-enabling the timer.
+    - Or disable the counter with CTRCTL.EN = 0 and then re-enable it with CTRCTL.EN = 1.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: TIMER_ERR_01
+    page: 18
+  tags:
+  - one-shot
+- id: ti-am13e230x-timer-timer-err-02
+  vendor_ref: TIMER_ERR_02
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: Writing 0 to CCLKCTL.CLKEN does not stop the timer
+  description_summary: Clearing the Clock Enable bit (CLKEN) in the Counter Clock Control register does not stop the timer.
+  trigger_conditions:
+  - Software clears CCLKCTL.CLKEN to stop the timer
+  impact: functional
+  workaround:
+    status: available
+    summary: Stop the timer by clearing CTRCTL.EN instead.
+    steps:
+    - Write 0 to the CTRCTL EN bit to stop the timer.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: TIMER_ERR_02
+    page: 19
+  tags:
+  - clock-enable
+- id: ti-am13e230x-timer-timer-err-03
+  vendor_ref: TIMER_ERR_03
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: The first repeat counter period has one zero event fewer
+  description_summary: In repeat counter mode the first repeat has one count fewer than the later ones, because later repeats
+    include the transition between 0 and the load value (RCLD = 3 gives 3 zero events, then 4).
+  trigger_conditions:
+  - The timer uses repeat counter mode (RCLD)
+  impact: functional
+  workaround:
+    status: available
+    summary: Load RCLD with one more than intended, then set the intended value in the REPC interrupt.
+    steps:
+    - Set the initial RCLD to the intended value plus 1.
+    - In the ISR for the repeat counter zero event (REPC), set RCLD to the intended value.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: TIMER_ERR_03
+    page: 20
+  tags:
+  - repeat-counter
+- id: ti-am13e230x-i2c-unicommi2c-err-01
+  vendor_ref: UNICOMMI2C_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C controller BUSY status is set 2 to 3 clocks late
+  description_summary: After a controller transfer is started with BURSTRUN or FRAME_START, BUSY takes about 2 to 3 I2C functional
+    clocks to assert, so polling it at once can see it clear; worse with large CLKDIV or high compiler optimisation.
+  trigger_conditions:
+  - Software polls BUSY right after starting an I2C controller transfer
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait 3 I2C functional clocks before polling BUSY.
+    steps:
+    - Insert a delay of 3 x clock_divider x (CPU clock / I2C clock source frequency) CPU cycles before polling BUSY (for example
+      120 cycles at 80 MHz with MFCLK 4 MHz and divider 2).
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: UNICOMMI2C_ERR_01
+    page: 21
+  tags:
+  - unicomm
+  - busy-flag
+- id: ti-am13e230x-i2c-unicommi2c-err-02
+  vendor_ref: UNICOMMI2C_ERR_02
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  title: RXDONE interrupt fires twice with software ACK control
+  description_summary: With controller ACKOEN enabled, writing CTR.ACK in the RXDONE interrupt sends the ACK or NACK but causes
+    another RXDONE interrupt at the following stop condition.
+  trigger_conditions:
+  - The I2C controller has ACKOEN enabled
+  - Software writes CTR.ACK, for example in the RXDONE interrupt
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable the RXDONE interrupt before writing CTR.ACK and enable it again before the next transfer.
+    steps:
+    - Disable the RXDONE interrupt before writing the CTR.ACK bit.
+    - Re-enable RXDONE before the next transmission.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: UNICOMMI2C_ERR_02
+    page: 22
+  tags:
+  - unicomm
+  - rxdone
+  - ack
+- id: ti-am13e230x-spi-unicommspi-err-01
+  vendor_ref: UNICOMMSPI_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI controller BUSY status is delayed by clock domain crossing
+  description_summary: The SPI busy bit is set in the SPI clock domain, so after data is loaded into the TXFIFO it can still
+    read low for a while, noticeably when the SPI clock is slow (LFCLK or CLKDIV above /1).
+  trigger_conditions:
+  - Software reads the SPI busy bit right after loading the TXFIFO
+  - The SPI clock source is slow or divided
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait at least the clock domain ratio before reading busy, or check the TXFIFO empty status instead.
+    steps:
+    - Delay at least the clock domain ratio before relying on the busy bit.
+    - Or check the TXFIFO empty STATUS bit instead of busy.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: UNICOMMSPI_ERR_01
+    page: 23
+  tags:
+  - unicomm
+  - busy-flag
+- id: ti-am13e230x-spi-unicommspi-err-02
+  vendor_ref: UNICOMMSPI_ERR_02
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI data size (DSS) must match on controller and peripheral
+  description_summary: If the controller and the peripheral use different data size (DSS) settings, an error occurs inside
+    the RXFIFO on the following SCLK pulses.
+  trigger_conditions:
+  - The SPI controller and peripheral are configured with different DSS settings
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use the same DSS setting on both sides.
+    steps:
+    - Configure the same data size (DSS) on the SPI controller and on the peripheral.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: UNICOMMSPI_ERR_02
+    page: 24
+  tags:
+  - unicomm
+  - data-size
+- id: ti-am13e230x-usart-unicommuart-err-01
+  vendor_ref: UNICOMMUART_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: A glitch in the idle period can drop the next address byte in IDLELINE mode
+  description_summary: A glitch at a specific time in the idle period can corrupt the receiver's idle detection so that it
+    drops the following address byte; not every glitch does this.
+  trigger_conditions:
+  - The UART uses IDLELINE mode
+  - A glitch occurs on Rx during the idle period
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Filter the Rx line externally; there is no internal mitigation.
+    steps:
+    - Add an external glitch or low-pass filter on the Rx line.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: UNICOMMUART_ERR_01
+    page: 25
+  tags:
+  - unicomm
+  - idle-line
+  - glitch
+- id: ti-am13e230x-usart-unicommuart-err-02
+  vendor_ref: UNICOMMUART_ERR_02
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: Glitches in the LIN break or sync field cause data loss
+  description_summary: In LIN mode a negative edge during the break field resets the counter and breaks break detection, and
+    a glitch in the sync field triggers false LINC0 or LINC1 interrupts and fails sync validation; data is lost.
+  trigger_conditions:
+  - The UART runs in LIN mode
+  - A glitch occurs on Rx during the break or sync field
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Filter the Rx line externally; there is no internal mitigation.
+    steps:
+    - Add an external glitch or low-pass filter on the Rx line.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: UNICOMMUART_ERR_02
+    page: 26
+  tags:
+  - unicomm
+  - lin
+  - glitch
+- id: ti-am13e230x-usart-unicommuart-err-03
+  vendor_ref: UNICOMMUART_ERR_03
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: LIN capture registers can only be written with CLKDIV 0
+  description_summary: When CLKDIV is not 0, writes to LINC0 or LINC1 have no effect.
+  trigger_conditions:
+  - The UART CLKDIV is not 0
+  - Software writes LINC0 or LINC1
+  impact: functional
+  workaround:
+    status: available
+    summary: Set CLKDIV to 0 while writing LINC0 or LINC1, then restore it.
+    steps:
+    - Set CLKDIV to 0.
+    - Write the LINC0 or LINC1 configuration.
+    - Restore CLKDIV to the wanted divider.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: UNICOMMUART_ERR_03
+    page: 27
+  tags:
+  - unicomm
+  - lin
+  - clkdiv
+- id: ti-am13e230x-usart-unicommuart-err-04
+  vendor_ref: UNICOMMUART_ERR_04
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing CTL0.TXE in the middle of a frame leaves TX low and BUSY set
+  description_summary: If CTL0.TXE is cleared while a packet is being sent, the packet does not complete, TX is held low and
+    BUSY stays 1 until TXE is set again.
+  trigger_conditions:
+  - Software clears CTL0.TXE while a UART frame is being transmitted
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait for BUSY to go low before clearing CTL0.TXE.
+    steps:
+    - Poll the BUSY status until it is low before setting CTL0.TXE to 0.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: UNICOMMUART_ERR_04
+    page: 28
+  tags:
+  - unicomm
+  - transmit-enable
+- id: ti-am13e230x-usart-unicommuart-err-05
+  vendor_ref: UNICOMMUART_ERR_05
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: CTS interrupt fires on both edges of the CTS line
+  description_summary: The CTS interrupt is raised on both the rising and the falling edge of CTS, not only the falling edge.
+  trigger_conditions:
+  - The UART CTS interrupt is used
+  impact: functional
+  workaround:
+    status: available
+    summary: Watch STAT.CTS becoming 1 to detect the falling CTS edge instead of the RIS bit.
+    steps:
+    - Instead of the CTS RIS bit, monitor STAT.CTS changing to 1, which marks a falling edge of CTS.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: UNICOMMUART_ERR_05
+    page: 29
+  tags:
+  - unicomm
+  - cts
+  - flow-control
+- id: ti-am13e230x-usart-unicommuart-err-06
+  vendor_ref: UNICOMMUART_ERR_06
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: Toggling LCRH.SENDIDLE twice within one fclk period is missed
+  description_summary: If LCRH.SENDIDLE is toggled and toggled back between two functional clock edges, the toggle is missed
+    and no new IDLELINE frame is sent.
+  trigger_conditions:
+  - Software toggles LCRH.SENDIDLE twice within one UART functional clock period
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait at least one functional clock period between SENDIDLE toggles.
+    steps:
+    - After toggling LCRH.SENDIDLE, wait at least one fclk period before toggling it again.
+  detectability: static
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: UNICOMMUART_ERR_06
+    page: 30
+  tags:
+  - unicomm
+  - idle-line
+- id: ti-am13e230x-clock-xtal-err-01
+  vendor_ref: XTAL_ERR_01
+  vendor: ti
+  family: am13e230x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  fixed_in_revision: A
+  peripheral: clock
+  title: Negative voltage on an analog input can stop the external crystal
+  description_summary: The external crystal oscillator fails to start or stops when a voltage below -1 V is applied to any
+    analog input pin.
+  trigger_conditions:
+  - A voltage below -1 V is applied to an analog input pin
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Keep analog inputs within specification; external diode clamps help.
+    steps:
+    - Do not apply out-of-specification negative voltage to any analog input pin.
+    - Use external diode clamps on analog inputs as mitigation.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ778
+    document_revision: A
+    date: '2026-11-13'
+    title: AM13E230x Silicon Revisions A, 0 Errata
+    url: https://www.ti.com/lit/pdf/SLAZ778
+    section: XTAL_ERR_01
+    page: 31
+  tags:
+  - xtal
+  - analog-input

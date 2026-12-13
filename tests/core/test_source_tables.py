@@ -403,6 +403,28 @@ def test_ti_simplelink_matrix_keyed_by_advisory_id():
     }
 
 
+def test_ti_am13_matrix_with_ids_and_yes_no_marks():
+    """AM13E230x errata (SLAZ778): "YES"/"NO" marks, the id in the module column."""
+    lines = [
+        "                         Table 1-1. Advisories Matrix",
+        "                                                                     SILICON REVISIONS",
+        "   MODULE IDENTIFIER           DESCRIPTION                               AFFECTED",
+        "                                                                     0               A",
+        "   ADC_ERR_01                  Degraded performance with fractional  YES              YES",
+        "                               Synchronous wakeup sources are not",
+        "   LFOSC_ERR_01                                                      YES               NO",
+        "                               functioning as expected",
+        "   XTAL_ERR_01                 External crystal interference         YES               NO",
+    ]
+    table = ti_table.matrix("\n".join(lines))
+    assert table.problems == []
+    assert table.rows == {
+        "ADC_ERR_01": ["0", "A"],
+        "LFOSC_ERR_01": ["0"],
+        "XTAL_ERR_01": ["0"],
+    }
+
+
 def test_ti_c2000_records_are_matched_by_their_titles(manifest, records):
     doc = manifest["SPRZ412"]
     recs = records["SPRZ412"]
