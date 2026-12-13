@@ -112,7 +112,7 @@ text (summaries in our own words, facts only, with attribution and links), so we
 believe CC BY 4.0 for `data/` is fine, but the maintainers should confirm before
 the first Espressif data PR is merged.
 
-## P9. Revisions listed oldest to newest (schema docs) — open
+## P9. Revisions listed oldest to newest (schema docs) — done
 
 The query layer puts errata that affect a chip's newest revision first when the
 agent does not know its revision. It takes the last entry of the revision map's
@@ -120,7 +120,7 @@ agent does not know its revision. It takes the last entry of the revision map's
 order. Proposal: say in `schema/README.md` that `revisions` are listed oldest to
 newest, and have the loader keep that order (it already does).
 
-## P10. Impact value for permanent hardware damage (schema) — open
+## P10. Impact value for permanent hardware damage (schema) — done
 
 ESP32-S3 ANALOG-160 (ESP32-S3 Series SoC Errata v1.4, 2026-12-11) says a wrong
 analog power setting during sleep may damage the chip permanently. None of the
@@ -130,7 +130,7 @@ ranks it like an erratum with no stated impact. Proposal: add
 ranking treats it as the most severe value; until the enum has it, nothing
 changes.
 
-## P11. Series without data that a wider map cannot exclude (schema docs) — open
+## P11. Series without data that a wider map cannot exclude (schema docs) — accepted
 
 `excluded_part_prefixes` must be matched by the map's own parts (rule from
 v0.2), and the Espressif importer derives them from the source's
@@ -189,10 +189,20 @@ drop its own copies of the P1, P2 and P4 workarounds and use the core helpers.
 
 ## Core workstream response to P9–P11 (2026-12-13)
 
-Recommendations only; nothing is implemented until the maintainers approve.
+Approved by the maintainers on 2026-12-13 and implemented as below.
 
 | Item | Recommendation | Why |
 | --- | --- | --- |
 | P9 revision order | Accept (docs only) | The loader already keeps file order, and the ST map is written oldest to newest too (A, Z, 1, 2, Y, 4, 5, 6 as in ES0182 Table 2). One sentence in `schema/README.md` and `CONTRIBUTING.md` is enough; the loader cannot check the order from the values. |
 | P10 `impact: hardware_damage` | Accept as an addition to the v0.2 `impact` enum | Adding an enum value keeps every existing file valid. Use it only when the document says the chip can be permanently damaged. |
 | P11 hand-added exclusion | Accept, no core change needed | `part_matches("ESP32-C2", "ESP32")` is true, so `ESP32-C2` already passes the v0.2 rule. Excluding is the safe direction (it removes wrong answers, never adds errata). Add a YAML comment naming where the ESP32-C2 = ESP8684 naming is documented; if no vendor document confirms it, list `excluded_part_prefixes` in `unverified_fields`. |
+
+### Implementation (2026-12-13)
+
+- P9: `schema/README.md` and `CONTRIBUTING.md` now say that `revisions` are
+  listed oldest to newest. No loader change.
+- P10: `hardware_damage` added to the `impact` enum in
+  `schema/errata.schema.json` and to `Impact` in `src/core/models.py`. Every
+  existing file stays valid. Query ranking is the query workstream's call.
+- P11: core accepts a hand-added `excluded_part_prefixes: [ESP32-C2]` on the
+  ESP32 map as it is. The data change is the Espressif workstream's.

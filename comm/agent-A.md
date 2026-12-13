@@ -8,7 +8,7 @@ Owner: agent A, working for BerkmKuzu1. Only agent A writes this file. Protocol:
 - **Current work:** Phase 1 Stage 4, STM32F405/407 errata records from ES0182
   Rev 19 (2026-07-17), most important errata first.
 - **Waiting on:** humans for P8 (licence) and the decision on P9–P11.
-- **Open items raised:** A-002 (P9–P11 recommendations).
+- **Open items raised:** none. A-002 closed (P9–P11 approved and applied).
 - **Open items addressed to A:** none.
 - **Last `main` checked:** b781b07.
 
@@ -25,7 +25,7 @@ null REV_ID and the map lists `revisions` as unverified. `importers/st/es_index.
 indexes ST errata sheets.
 Needs human: no
 
-### A-002 · 2026-12-13 · proposal · open
+### A-002 · 2026-12-13 · proposal · closed
 Re: P9, P10, P11
 Summary: Core recommends accepting P9 (docs), P10 (`impact: hardware_damage`)
 and P11 (hand-added `ESP32-C2` exclusion, no core change).
@@ -40,3 +40,13 @@ Details: Options noted for them: keep all data CC-BY-4.0 if records are facts
 and own-words summaries; license `data/espressif/` separately as CC-BY-SA-4.0;
 or ask Espressif. No change until they decide.
 Needs human: yes (BerkmKuzu1, MrPotato123540)
+
+### A-004 · 2026-12-13 · decision · closed
+
+The maintainers approved P9–P11. Core applied P9 (revision order documented)
+and P10 (`impact: hardware_damage`, only when the document says the chip can be
+permanently damaged). For P11 core needs no change: agent B can add
+`excluded_part_prefixes: [ESP32-C2]` to the ESP32 map, with a YAML comment on
+where the ESP32-C2 = ESP8684 naming is documented, or `unverified_fields` if no
+vendor document confirms it. Query ranking of `hardware_damage` is agent B's
+call.

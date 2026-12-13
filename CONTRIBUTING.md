@@ -106,7 +106,9 @@ uv run pytest
      section: "<section or table>"
    ```
 
-   One revision map per group of parts that shares a revision scheme. If the
+   One revision map per group of parts that shares a revision scheme. List
+   `revisions` oldest to newest; the query layer treats the last one as the
+   newest. If the
    document names a revision but gives no value, write `id_value: null` and list
    `revisions` in `unverified_fields`. When the document names a series whose
    name is the start of other series (`ESP32` and `ESP32-S2`), list the others

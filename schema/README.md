@@ -37,7 +37,7 @@ check on every pull request.
 | `trigger_conditions` | yes | List; all must hold for the problem to appear. |
 | `workaround` | yes | `status` (`available` / `partial` / `none`), `summary` (required unless `none`), optional `steps`, optional `handled_by` (v0.2): list of `{component, since?, note?}` naming software that already applies the workaround, only where the document says so. |
 | `detectability` | yes | `static` (visible in code/config), `revision_check` (depends only on silicon revision), `documentation_only`. |
-| `impact` | no (v0.2) | `data_corruption`, `hang_or_reset`, `functional`, `performance`, `security` or `cosmetic`. Only when the document states the effect. |
+| `impact` | no (v0.2) | `data_corruption`, `hang_or_reset`, `functional`, `performance`, `security`, `cosmetic` or `hardware_damage` (only when the document says the chip can be permanently damaged). Only when the document states the effect. |
 | `source` | yes | `document_id`, `document_revision`, `date` (YYYY-MM-DD), `url` (https), `section`; optional `title`, `page`, `archive_url` (v0.2, https link that pins the exact text when the vendor page changes in place). `section` is the locator printed in the document: a section number, or the erratum number when the document has no section numbers (e.g. web-first errata). |
 | `unverified_fields` | no | Fields that could not be confirmed from the document. v0.2 adds `partially_affected_revisions`, `impact`, `source.url` and `source.archive_url`. A field listed here must be present. |
 | `tags` | no | Free search keywords. |
@@ -50,6 +50,8 @@ Fields: `vendor`, `family`, `part_numbers`, optional `device_id`, `id_source`
 `name`, `id_value` — hex, decimal or `vX.Y` — optional `aliases` and `notes`),
 `source`, optional `unverified_fields`. An `id_value` of `null` means the document
 names the revision but gives no value; then `revisions` must be listed as unverified.
+List `revisions` oldest to newest: the loader keeps file order, and the query
+layer treats the last entry as the newest revision.
 
 Added in v0.2 (all optional):
 

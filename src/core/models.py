@@ -35,6 +35,7 @@ class Impact(str, Enum):
     PERFORMANCE = "performance"
     SECURITY = "security"
     COSMETIC = "cosmetic"
+    HARDWARE_DAMAGE = "hardware_damage"
 
 
 class IdEncoding(str, Enum):
