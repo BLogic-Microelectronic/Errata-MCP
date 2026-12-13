@@ -71,3 +71,30 @@ def test_stm32f405_gets_no_ethernet_errata(server):
     assert any("STM32F407xx" in n and "left out" in n for n in f405["notes"])
     f407 = call(server, chip="STM32F407VG", peripheral="ethernet")
     assert f407["count"] > 0
+
+
+def test_unconfirmed_register_value_names_the_candidate_revisions(server):
+    # ES0182 Table 2 lists 0x101F near revisions 4, 5 and 6, but the data leaves
+    # their values unconfirmed: the error must say so rather than just "unknown".
+    with pytest.raises(
+        ToolError, match=r"Revisions 4, 5, 6 have no confirmed register value"
+    ):
+        asyncio.run(
+            server.call_tool(
+                "get_errata", {"chip": "STM32F407VG", "silicon_revision": "0x101F"}
+            )
+        )
+
+
+def test_unknown_revision_message_does_not_repeat_the_value(server):
+    with pytest.raises(ToolError) as exc:
+        asyncio.run(
+            server.call_tool(
+                "get_errata", {"chip": "esp32", "silicon_revision": "v9.9"}
+            )
+        )
+    assert "(= v9.9)" not in str(exc.value)
+    with pytest.raises(ToolError, match=r"'901 \(= v9.1\)'"):
+        asyncio.run(
+            server.call_tool("get_errata", {"chip": "esp32", "silicon_revision": 901})
+        )

@@ -88,6 +88,26 @@ class AmbiguousRevisionError(UnknownRevisionError):
         )
 
 
+class UnconfirmedRevisionError(UnknownRevisionError):
+    """A value read from the chip that matches no revision, on a chip where some
+    revisions have no confirmed value in the source: the chip may be one of those."""
+
+    def __init__(
+        self, part_number: str, revision: str, known: list[str], unconfirmed: list[str]
+    ):
+        super().__init__(part_number, revision, known)
+        self.unconfirmed = unconfirmed
+        self.args = (
+            (
+                f"silicon revision {revision!r} matches no confirmed value for {part_number}. "
+                f"Revisions {', '.join(unconfirmed)} have no confirmed register value in the "
+                "source document, so the chip may be one of them. Give the revision name "
+                "from the package marking, or leave silicon_revision empty to get the errata "
+                f"for every revision. Known revisions: {', '.join(known)}"
+            ),
+        )
+
+
 def _compact(text: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", text.upper())
 
@@ -309,7 +329,7 @@ def resolve_revision(
         try:
             return dataset.get_revision(chip, text)
         except UnknownRevisionError:
-            raise UnknownRevisionError(part, f"{value} (= {text})", known) from None
+            raise UnknownRevisionError(part, _shown(value, text), known) from None
 
     rev = dataset.resolve_revision(chip, text)
     if rev is not None:
@@ -324,5 +344,19 @@ def resolve_revision(
             try:
                 return dataset.get_revision(chip, name)
             except UnknownRevisionError:
-                raise UnknownRevisionError(part, f"{value} (= {name})", known) from None
+                raise UnknownRevisionError(part, _shown(value, name), known) from None
+    unconfirmed = [r.name for r in chip.revisions if r.id_value is None]
+    if unconfirmed and _looks_like_register_value(text):
+        raise UnconfirmedRevisionError(part, str(value), known, unconfirmed)
     raise UnknownRevisionError(part, str(value), known)
+
+
+def _shown(value: str | int, read_as: str) -> str:
+    """The value as the agent gave it, with how it was read when that differs."""
+    given = str(value).strip()
+    return given if given.lower() == read_as.lower() else f"{given} (= {read_as})"
+
+
+def _looks_like_register_value(text: str) -> bool:
+    """A hex or decimal number, as read from a revision register."""
+    return bool(re.fullmatch(r"0[xX][0-9a-fA-F]+|[0-9]+", text))
