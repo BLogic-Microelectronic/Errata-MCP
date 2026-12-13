@@ -41,6 +41,10 @@ records:
     status: available
     summary: Code running from internal flash is not affected; current compilers do not emit the sequence,
       and a compiler vendor scan tool can find it in older builds.
+    steps:
+    - Code executed from the internal flash is not affected.
+    - Build with a current compiler release, which no longer generates this sequence.
+    - For code built with older compilers, use the compiler vendor's scanning tool to find the sequence.
   detectability: static
   source:
     document_id: ES096
@@ -71,6 +75,8 @@ records:
     status: available
     summary: 'Wake the core from WFE with an event instead of an interrupt: configure the EXTI line in
       event mode.'
+    steps:
+    - To wake the core from WFE, configure the external or internal EXTI line in event mode instead of interrupt mode.
   detectability: static
   source:
     document_id: ES096
@@ -131,6 +137,9 @@ records:
     status: available
     summary: Only relevant when both conditions hold; then put padding such as NOPs between the SVC and
       the faulting code.
+    steps:
+    - Only needed when the SVC handler does not return to the stacked return address and the instruction fetch after the SVC faults.
+    - In that case, insert padding such as NOP instructions between the SVC and the faulting code.
   detectability: static
   source:
     document_id: ES096
@@ -159,6 +168,8 @@ records:
     status: available
     summary: If the debug monitor is entered with no DFSR bit set, treat it as a BKPT in debug monitor
       mode.
+    steps:
+    - When the debug monitor is entered with no DFSR bit set, treat it as a BKPT executed in debug monitor mode.
   detectability: documentation_only
   source:
     document_id: ES096
@@ -189,6 +200,8 @@ records:
     status: available
     summary: 'Make sure no ISR is a single instruction: add a NOP before the BX or BLX that ends an empty
       handler.'
+    steps:
+    - 'Do not use a single-instruction ISR: in an empty handler, put a NOP or another instruction before the BX or BLX that exits.'
   detectability: static
   source:
     document_id: ES096
@@ -219,6 +232,8 @@ records:
   workaround:
     status: available
     summary: 'Keep the FLITF clock on in Sleep mode: leave FLITFEN in RCC_AHBENR at its reset value (set).'
+    steps:
+    - With two flash wait states and prefetch on, keep FLITFEN set in RCC_AHBENR (its reset value) so the FLITF clock runs in Sleep mode.
   detectability: static
   source:
     document_id: ES096
@@ -269,6 +284,8 @@ records:
   workaround:
     status: available
     summary: Disable the SysTick interrupt while debugging Stop mode.
+    steps:
+    - Disable the SysTick interrupt while debugging Stop mode.
   detectability: documentation_only
   source:
     document_id: ES096
@@ -295,6 +312,9 @@ records:
   workaround:
     status: available
     summary: Put the WFE in its own function with one NOP between the WFE and the BX LR.
+    steps:
+    - To debug Stop mode entered with WFE, put the WFE in a dedicated function.
+    - Place exactly one NOP between the WFE and the BX LR that returns.
   detectability: static
   source:
     document_id: ES096
@@ -323,6 +343,11 @@ records:
     status: available
     summary: Disable the wakeup sources, clear their flags, enable them again and only then enter Standby.
       A source still high then causes an immediate wakeup (power reset) instead of a missed one.
+    steps:
+    - Disable every wake-up source in use.
+    - Clear all related wake-up flags.
+    - Enable the wake-up sources again.
+    - Enter Standby mode; a source that is still high wakes the device at once with a power reset.
   detectability: documentation_only
   source:
     document_id: ES096
@@ -353,6 +378,9 @@ records:
     status: available
     summary: Fit an external 16 to 22 MΩ feedback resistor in parallel with the crystal; AN2867 covers
       crystal choice and layout.
+    steps:
+    - Fit an extra feedback resistor of 16 to 22 MΩ in parallel with the LSE crystal.
+    - See AN2867 for compatible crystals and board layout.
   detectability: documentation_only
   source:
     document_id: ES096
@@ -408,6 +436,8 @@ records:
   workaround:
     status: available
     summary: Use these lines as interrupts and enter low-power mode with WFI.
+    steps:
+    - To wake from Sleep or Stop on PVD or USB wake-up, use these lines as interrupts and enter the low-power mode with WFI.
   detectability: static
   source:
     document_id: ES096
@@ -441,6 +471,9 @@ records:
     status: partial
     summary: Do not update devices of these revisions in the field with firmware from those compilers;
       use revision Y or 1 parts for new designs built with them.
+    steps:
+    - Do not update revision Z or B devices in the field with firmware built by the affected compilers (IAR EWARM 5.20 and later, GNU 4.2.3 and later).
+    - For new designs built with those compilers, use revision Y or 1 devices.
   detectability: revision_check
   source:
     document_id: ES096
@@ -469,6 +502,9 @@ records:
     status: available
     summary: Ignore the value shifted out after Capture-IR; check all IR bits rather than the fixed 01
       pattern.
+    steps:
+    - Ignore the data shifted out after Capture-IR in the boundary scan flow.
+    - Check all instruction register bits, not only the two least significant bits.
   detectability: documentation_only
   source:
     document_id: ES096
@@ -495,6 +531,8 @@ records:
   workaround:
     status: available
     summary: Read BSY at least one cycle after setting STRT.
+    steps:
+    - Read BSY at least one cycle after setting STRT.
   detectability: static
   source:
     document_id: ES096
@@ -520,6 +558,8 @@ records:
   workaround:
     status: available
     summary: Wait 100 µs in software after LSIRDY is set.
+    steps:
+    - After LSIRDY is set, wait 100 µs in software before relying on the LSI frequency.
   detectability: static
   source:
     document_id: ES096
@@ -547,6 +587,9 @@ records:
   workaround:
     status: available
     summary: If CAN is used, remap it to other pins; if CAN is unused, set CAN_REMAP[1:0] to 01.
+    steps:
+    - When USART1_RTS is used and CAN is used, remap CAN to another pin configuration.
+    - When CAN is not used, set CAN_REMAP[1:0] to 01.
   detectability: static
   source:
     document_id: ES096
@@ -606,6 +649,8 @@ records:
   workaround:
     status: available
     summary: Set SSOE in SPI1_CR2 so the pin is driven as an output.
+    steps:
+    - Set SSOE in SPI1_CR2 so the pin is driven as an output for USART2_CK.
   detectability: static
   source:
     document_id: ES096
@@ -665,6 +710,8 @@ records:
   workaround:
     status: available
     summary: Set SSOE in SPI2_CR2 so the pin is driven as an output.
+    steps:
+    - Set SSOE in SPI2_CR2 so the pin is driven as an output for USART3_CK.
   detectability: static
   source:
     document_id: ES096
@@ -697,6 +744,10 @@ records:
     summary: 'While I2C2 is used: SMBA can be an output only with SPI2 as master with software NSS, and
       an input with SPI2 master or slave with software NSS; no other SPI2 setup works, and USART3 must
       not run in synchronous mode.'
+    steps:
+    - While I2C2 is used, use SMBA as an output only with SPI2 in master mode and software NSS.
+    - Use SMBA as an input only with SPI2 in master or slave mode and software NSS; no other SPI2 configuration works.
+    - Do not run USART3 in synchronous mode while I2C2 is used.
   detectability: static
   source:
     document_id: ES096
@@ -729,6 +780,9 @@ records:
     status: available
     summary: Do not use remapped SPI1 as master together with I2C1; turn off the I2C1 clock while SPI1
       is remapped.
+    steps:
+    - Do not use remapped SPI1 in master mode together with I2C1.
+    - Disable the I2C1 clock while SPI1 is remapped.
   detectability: static
   source:
     document_id: ES096
@@ -758,6 +812,8 @@ records:
   workaround:
     status: available
     summary: Use TIM3_CH2 on PB5 only as an input.
+    steps:
+    - Use TIM3_CH2 only in input mode.
   detectability: static
   source:
     document_id: ES096
@@ -789,6 +845,9 @@ records:
     status: available
     summary: Do not use that pin in alternate-function output mode for the other peripheral; use it as
       an input only.
+    steps:
+    - Do not use the I/O of USARTx_TX in alternate function output mode for another peripheral.
+    - Use it only as an input, with TE cleared in USARTx_CR1.
   detectability: static
   source:
     document_id: ES096
@@ -821,6 +880,8 @@ records:
     status: available
     summary: Remap TIM1_CH2 to other pins with the TIM1_REMAP bits in AFIO_MAPR when USART1_TX on PA9
       is used.
+    steps:
+    - When USART1_TX on PA9 is used, remap TIM1_CH2 with the TIM1_REMAP bits of AFIO_MAPR.
   detectability: static
   source:
     document_id: ES096
@@ -856,6 +917,8 @@ records:
     status: available
     summary: Do not clear GIFx while the channel is active; use the HTIFx, TCIFx and TEIFx flags and their
       own clear bits.
+    steps:
+    - While a channel is active, do not clear its GIFx flag; clear HTIFx, TCIFx and TEIFx through their own clear bits instead.
   detectability: static
   source:
     document_id: ES096
@@ -911,6 +974,9 @@ records:
     status: partial
     summary: Do cycle-by-cycle control with the output-clear function (OCxCE in TIMx_CCMRx) and keep the
       break input for fault protection only, with AOE cleared.
+    steps:
+    - Implement control loops with the output compare clear function (OCxCE in TIMx_CCMRx).
+    - Use the break input only for fault protection, with AOE cleared.
   detectability: static
   source:
     document_id: ES096
@@ -970,6 +1036,9 @@ records:
     status: partial
     summary: Clear the output with the BKIN input and AOE = 1, or mask the timer reset during the PWM
       on-time (for example with a spare compare channel in open-drain mode pulling the reset line low).
+    steps:
+    - Either clear the output through BKIN (or BKIN2) with automatic output enable (AOE = 1).
+    - Or mask the timer reset during the PWM on-time so it cannot come before the compare event, for example by pulling the reset line low with a spare compare channel's open-drain output.
   detectability: documentation_only
   source:
     document_id: ES096
@@ -999,6 +1068,9 @@ records:
     status: available
     summary: Enable an EXTI interrupt on the capture pin just before reading the capture register in the
       capture interrupt and disable it just after, so a missed capture is seen by EXTI.
+    steps:
+    - In the capture interrupt, enable an EXTI interrupt on the capture pin just before reading the capture register.
+    - Disable it just after the read, so a missed capture shows up as an EXTI event.
   detectability: documentation_only
   source:
     document_id: ES096
@@ -1079,6 +1151,8 @@ records:
   workaround:
     status: available
     summary: Run the APB clock above twice the IWDG clock frequency.
+    steps:
+    - Run the APB clock at more than twice the IWDG clock.
   detectability: documentation_only
   source:
     document_id: ES096
@@ -1106,6 +1180,8 @@ records:
   workaround:
     status: available
     summary: Run the APB clock above twice the IWDG clock frequency.
+    steps:
+    - Run the APB clock at more than twice the IWDG clock.
   detectability: documentation_only
   source:
     document_id: ES096
@@ -1134,6 +1210,8 @@ records:
   workaround:
     status: available
     summary: Wait for RVU and PVU in IWDG_SR to clear before entering Stop mode.
+    steps:
+    - Wait until RVU and PVU in IWDG_SR are cleared before entering Stop mode.
   detectability: static
   source:
     document_id: ES096
@@ -1164,6 +1242,11 @@ records:
     status: available
     summary: Use DMA (except for single-byte master reception), or give the I2C interrupts the highest
       priority; for EV6_1 and EV6_3 the sheet also gives an SCL-stretching sequence using the GPIO.
+    steps:
+    - Use the I2C with DMA, except when the master receives a single byte.
+    - Or give the I2C interrupts the highest priority so they cannot be interrupted.
+    - 'For EV6_1 (master receiving 2 bytes): when ADDR = 1, drive SCL low as a GPIO open-drain output, clear ADDR by reading SR1 then SR3, set ACK = 0, then give SCL back to the alternate function.'
+    - 'For EV6_3 (master receiving 1 byte): when ADDR = 1, set ACK = 0, drive SCL low as a GPIO open-drain output, clear ADDR by reading SR1 then SR3, set STOP = 1, then give SCL back to the alternate function.'
   detectability: documentation_only
   source:
     document_id: ES096
@@ -1194,6 +1277,10 @@ records:
     summary: Stretch SCL by switching it to GPIO open-drain low around the STOP and the read of Data N-1,
       or mask interrupts over that window, or handle RxNE with DMA or a top-priority interrupt so BTF
       never sets.
+    steps:
+    - Stretch SCL by driving it low as a GPIO open-drain output before setting STOP (or before reading Data N-2), and give it back to the alternate function after reading Data N-1.
+    - Or mask all active interrupts from setting STOP (or reading Data N-2) until Data N-1 has been read.
+    - Or handle RxNE with DMA or a top-priority interrupt so BTF never gets set.
   detectability: documentation_only
   source:
     document_id: ES096
@@ -1221,6 +1308,8 @@ records:
     status: available
     summary: Check writes at a higher level, for example with the SMBALERT pin, the alert response address
       protocol or the host notify protocol.
+    steps:
+    - 'Confirm writes at the target with a higher-level mechanism: the SMBALERT pin, the alert response address protocol or host notify.'
   detectability: documentation_only
   source:
     document_id: ES096
@@ -1250,6 +1339,9 @@ records:
     status: available
     summary: Use a timeout on SB after setting START, and on timeout or on BERR with START set, reset
       the peripheral with its SWRST bit.
+    steps:
+    - After setting START, wait for SB with a timeout.
+    - If the timeout expires, or BERR is seen while START is set, reset the peripheral with SWRST in I2C_CR2.
   detectability: documentation_only
   source:
     document_id: ES096
@@ -1280,6 +1372,9 @@ records:
   workaround:
     status: available
     summary: Run the bus at 88 kHz or below, or use Fast mode if the slave supports it.
+    steps:
+    - Run the bus at 88 kHz or below.
+    - Or use Fast mode if the slave supports it.
   detectability: static
   source:
     document_id: ES096
@@ -1310,6 +1405,10 @@ records:
     summary: Enable clock stretching if the master allows it; otherwise write DR quickly (high-priority
       interrupt or DMA), keep NOSTRETCH for slow buses, and use the sheet's OVR-based sequence for the
       first byte if it cannot be written in time.
+    steps:
+    - If the master allows it, enable clock stretching by clearing NOSTRETCH in I2C_CR1.
+    - Otherwise, write DR fast enough after TXE or ADDR, using a top-priority interrupt or DMA, and use NOSTRETCH mode only on a slow bus.
+    - 'If the first byte cannot be written before the next SCL rising edge: clear ADDR, wait for OVR, clear OVR and write the first byte; the master must discard the first byte it receives.'
   detectability: static
   source:
     document_id: ES096
@@ -1340,6 +1439,13 @@ records:
     status: available
     summary: Toggle SCL and SDA by hand as GPIO open-drain outputs in the order the sheet gives, restore
       them to alternate-function open-drain, then pulse SWRST and set PE again.
+    steps:
+    - Clear PE in I2Cx_CR1.
+    - Configure SCL and SDA as GPIO open-drain outputs driven high and check both read high in GPIOx_IDR.
+    - Drive SDA low and check it, then SCL low and check it.
+    - Drive SCL high and check it, then SDA high and check it.
+    - Configure SCL and SDA back as alternate function open-drain.
+    - Set and then clear SWRST in I2Cx_CR1, and set PE again.
   detectability: documentation_only
   source:
     document_id: ES096
@@ -1368,6 +1474,8 @@ records:
   workaround:
     status: available
     summary: Wait for RXNE before clearing PE.
+    steps:
+    - Wait for RXNE before clearing the parity error flag.
   detectability: static
   source:
     document_id: ES096
@@ -1421,6 +1529,8 @@ records:
   workaround:
     status: available
     summary: Check PE after each reception and before starting the next transmission.
+    steps:
+    - Check PE after each reception ends and before starting a transmission.
   detectability: static
   source:
     document_id: ES096
@@ -1504,6 +1614,10 @@ records:
     summary: Hold nRTS high through the GPIO registers until the data is read, or always read received
       data faster than the next byte arrives, for example with DMA. Needed only if the remote device breaks
       the protocol.
+    steps:
+    - Only needed when the other device breaks the protocol.
+    - After a reception, drive nRTS high through the GPIO registers until the USART is ready, then release it.
+    - Or make sure received data is always read before the next reception ends, for example with DMA.
   detectability: documentation_only
   source:
     document_id: ES096
@@ -1532,6 +1646,9 @@ records:
     status: available
     summary: 'Between deselection and the next selection, reset the CRC on both sides: clear SPE, clear
       and set CRCEN, then set SPE.'
+    steps:
+    - Between the slave deselection and the next selection, reset the CRC on both master and slave.
+    - To reset it, clear SPE, clear CRCEN, set CRCEN, then set SPE.
   detectability: static
   source:
     document_id: ES096
@@ -1561,6 +1678,8 @@ records:
   workaround:
     status: available
     summary: Use DMA for the SPI transfers where the application allows it.
+    steps:
+    - Where the application allows it, use DMA for the SPI transfers.
   detectability: static
   source:
     document_id: ES096
@@ -1614,6 +1733,8 @@ records:
   workaround:
     status: available
     summary: Set FRES (software reset) before setting FSUSP to clear the pending resume.
+    steps:
+    - Apply a software reset (FRES) before setting FSUSP, which clears a spurious resume condition.
   detectability: static
   source:
     document_id: ES096
@@ -1640,6 +1761,9 @@ records:
   workaround:
     status: available
     summary: Mask SUSP with SUSPM for 3 ms after starting resume, then clear SUSPM.
+    steps:
+    - When the device starts a remote wake-up resume, set SUSPM to mask the SUSP interrupt.
+    - Clear SUSPM 3 ms later.
   detectability: static
   source:
     document_id: ES096
@@ -1695,6 +1819,9 @@ records:
     status: available
     summary: Run APB1 at 13 MHz or more, or at 10 MHz or more with the reception buffer allocated larger
       than the maximum packet size.
+    steps:
+    - Run APB1 at 13 MHz or more.
+    - Or run APB1 at 10 MHz or more and program USB_COUNTn_RX (BLSIZE, NUM_BLOCK) to allocate more than the maximum packet size for reception.
   detectability: static
   source:
     document_id: ES096
