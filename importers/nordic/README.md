@@ -328,8 +328,26 @@ every new or changed anomaly page. Summaries must stay in our own words.
   give by address only; the steps copy the addresses.
 - DPPI (33) is filed under `system`, REGULATORS (15) under `power`, LFXO (26,
   31) under `clock`.
-- Not covered: engineering samples (Engineering A); nRF9151 is not in the data
-  yet.
+- Not covered: engineering samples (Engineering A).
+
+## nRF9151
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | LACA-A0A | nRF9151 Revision 1 Errata | v1.0 (2024-09-04) |
+
+- The files are in `data/nordic/nrf91/`. Ids start with `nordic-nrf91-151-`;
+  `source.document_id` is `nRF9151-Rev1-Errata`, and each record links its
+  anomaly page (`.../errata_nrf9151_rev1/.../anomaly_151_NN.html`).
+- The document lists the same 18 anomalies as the nRF9161 document, all
+  inherited from Engineering B and all for LACA-A0A, and the anomaly pages
+  read the same, so the summaries match the nRF9161 records. The date is the
+  only row of its revision history page (`err_151_changelog.html`). Read
+  2026-12-13.
+- The build code LACA-A0A is the same as the nRF9161's; the revision maps are
+  told apart by part number.
+- Not covered: engineering samples (Engineering B); the nRF9131 has no errata
+  document in this data.
 
 ## nRF9160
 

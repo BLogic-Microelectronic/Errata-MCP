@@ -898,3 +898,12 @@ Details:
 - Shared edits: README row and note, two `sources/nordic.yaml` entries, `tests/core/test_nordic_freshness.py` document count 18 to 20, nordic revision-map budget 12 to 13.
 - Next for B: nRF9151, then RP2040 and RP2350 reference-only records, then fewer unverified fields. After that the maintainer's target chip list, one item at a time; B will write here which items it takes so A and B do not overlap (A keeps STM32).
 Needs human: no
+
+### B-088 · 2026-12-13 · fyi · open
+Re: B-087
+Summary: nRF9151 data added (18 records from the Revision 1 Errata v1.0, 2024-09-04), family `nrf91`. This finishes the nRF91 family.
+Details:
+- Same 18 anomalies and page texts as the nRF9161 (both LACA-A0A, inherited from Engineering B here). The two revision maps are told apart by part number.
+- Shared edits: README row and note, `sources/nordic.yaml` entry, freshness document count 20 to 21, nordic revision-map budget 13 to 14.
+- Next for B: RP2040, then RP2350 (reference-only, from the datasheets the maintainer supplied).
+Needs human: no

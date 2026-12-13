@@ -1,0 +1,569 @@
+# nRF9151 anomalies from Nordic Semiconductor's errata document:
+#   nRF9151 Revision 1 Errata v1.0 (2024-09-04), build code LACA-A0A
+# Every record cites that document on docs.nordicsemi.com; the date is the v1.0
+# row of its revision history page (err_151_changelog.html). Summaries are our
+# own words; read the cited anomaly page before relying on them.
+# The document lists 18 anomalies, all inherited from Engineering B, all for
+# LACA-A0A, and has no configurations section. No later nRF9151 revision has an
+# errata document on docs.nordicsemi.com, so none is fixed.
+# Anomalies 1, 9 and 31 write registers the pages give by address only.
+# Not covered: engineering samples (Engineering B).
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: nordic-nrf91-151-i2s-stop-leaves-high-current
+  vendor_ref: Anomaly 1
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S draws about 900 uA after the STOP task
+  description_summary: After a running I2S is stopped with the STOP task, the chip keeps drawing about 900 uA, more
+    than specified.
+  trigger_conditions:
+  - I2S was running
+  - The STOP task is triggered to stop it
+  workaround:
+    status: available
+    summary: After STOP, write 1 to two undocumented registers of the I2S instance.
+    steps:
+    - Trigger the I2S STOP task.
+    - Write 1 to 0x50028038, then 1 to 0x5002803C (secure); in non-secure code use 0x40028038 and 0x4002803C.
+  detectability: static
+  impact: performance
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_1.html
+    section: Anomaly 1
+- id: nordic-nrf91-151-flash-ram-code-stalls-during-erase
+  vendor_ref: Anomaly 2
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: flash
+  title: Code running from RAM stalls while the NVMC erases a flash page
+  description_summary: The CPU halts while code executes from RAM during a flash erase, for as long as the erase
+    takes (see the NVMC electrical specification).
+  trigger_conditions:
+  - Code executes from RAM
+  - The NVMC is erasing flash
+  workaround:
+    status: none
+    summary: No workaround; plan for the CPU to be halted for the whole erase time.
+  detectability: documentation_only
+  impact: performance
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_2.html
+    section: Anomaly 2
+- id: nordic-nrf91-151-gpio-latch-set-on-pin-cnf
+  vendor_ref: Anomaly 4
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: gpio
+  title: GPIO LATCH bit is set when INPUT and SENSE are written together
+  description_summary: Writing PIN_CNF[n] with SENSE set to low level and INPUT set to Connect in one write sets
+    LATCH[n] to 1, with side effects that depend on how LATCH is used.
+  trigger_conditions:
+  - One write to PIN_CNF[n] sets SENSE to Low (3) and INPUT to Connect (0)
+  workaround:
+    status: available
+    summary: Configure PIN_CNF[n].INPUT before PIN_CNF[n].SENSE.
+    steps:
+    - Write PIN_CNF[n] with INPUT set to Connect first.
+    - Then write PIN_CNF[n] again to set SENSE.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_4.html
+    section: Anomaly 4
+- id: nordic-nrf91-151-power-sleepenter-sleepexit-after-reset
+  vendor_ref: Anomaly 6
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: power
+  title: POWER SLEEPENTER and SLEEPEXIT events are set after reset
+  description_summary: After a reset, EVENTS_SLEEPENTER and EVENTS_SLEEPEXIT in POWER already read as set, so an
+    interrupt enabled on them fires at once.
+  trigger_conditions:
+  - The device has been reset
+  - SLEEPENTER or SLEEPEXIT is used as an interrupt source
+  workaround:
+    status: available
+    summary: Clear both events after reset before enabling them as interrupt sources.
+    steps:
+    - After reset, clear NRF_POWER->EVENTS_SLEEPENTER and NRF_POWER->EVENTS_SLEEPEXIT.
+    - Only then enable them as interrupt sources.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_6.html
+    section: Anomaly 6
+- id: nordic-nrf91-151-uicr-code-access-after-uicr-wrong
+  vendor_ref: Anomaly 7
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: uicr
+  title: A code memory access right after a UICR access returns the UICR data
+  description_summary: When a CPU access to UICR is directly followed by a code memory access (from normal code
+    or an interrupt), the code memory access uses the value of the UICR read or write.
+  trigger_conditions:
+  - 'Two back-to-back CPU flash accesses: first to UICR, then to code memory'
+  - The second access can come from an interrupt handler
+  workaround:
+    status: available
+    summary: Read UICR with interrupts masked and a DSB before the next flash access; nrfx_nvmc_uicr_word_read (nRF
+      Connect SDK 2.5.0 and later) does this.
+    steps:
+    - Use nrfx_nvmc_uicr_word_read to read UICR where nrfx is available.
+    - 'Otherwise: note whether PRIMASK is already set, and disable interrupts if it is not.'
+    - Read the UICR register, then execute DSB.
+    - Re-enable interrupts only if this code disabled them, then access code memory.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_7.html
+    section: Anomaly 7
+- id: nordic-nrf91-151-adc-reduced-sfdr-dcdc-refresh
+  vendor_ref: Anomaly 9
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: adc
+  title: SAADC SFDR drops to 60 dBc in DC/DC refresh mode
+  description_summary: With the DC/DC regulator in refresh mode, the SAADC's typical spurious-free dynamic range
+    falls to 60 dBc.
+  trigger_conditions:
+  - The SAADC is used
+  - The DC/DC regulator is in refresh mode
+  workaround:
+    status: available
+    summary: Write 0 to an undocumented register (0x50004A38 secure, 0x40004A38 non-secure); the page does not say
+      when in the sequence.
+    steps:
+    - Write 0 to 0x50004A38 in secure code, or to 0x40004A38 in non-secure code.
+  detectability: revision_check
+  impact: performance
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_9.html
+    section: Anomaly 9
+- id: nordic-nrf91-151-power-regulators-default-ldo
+  vendor_ref: Anomaly 15
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: power
+  title: Supply regulators start in LDO mode instead of DC/DC after reset
+  description_summary: After reset the regulators stay in LDO mode, so the device draws more current; the device
+    is qualified with DC/DC, and qualifications made without it are void.
+  trigger_conditions:
+  - Startup from reset
+  workaround:
+    status: available
+    summary: Enable DC/DC in REGULATORS DCDCEN before starting the modem; MDK 8.21.1 and later do this.
+    steps:
+    - Set NRF_REGULATORS_S->DCDCEN (NRF_REGULATORS_NS in non-secure code) to Enabled.
+    - Start the modem only after DC/DC is enabled.
+  detectability: revision_check
+  impact: performance
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_15.html
+    section: Anomaly 15
+- id: nordic-nrf91-151-flash-icache-disable-skips-instruction
+  vendor_ref: Anomaly 21
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: flash
+  title: Turning off the NVMC instruction cache skips the next instruction
+  description_summary: The CPU does not execute the first instruction after the instruction cache is disabled, so
+    the program does not run as written.
+  trigger_conditions:
+  - Code writes NVMC ICACHECNF to disable the instruction cache
+  workaround:
+    status: available
+    summary: Disable the cache from a function aligned to the cache line size, with interrupts masked and an instruction
+      barrier on each side of the ICACHECNF write.
+    steps:
+    - Put the cache-disable code in a function aligned to the instruction cache line size.
+    - Disable interrupts, then execute ISB.
+    - Write 0 to NVMC ICACHECNF, then execute ISB again.
+    - Restore interrupts.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_21.html
+    section: Anomaly 21
+- id: nordic-nrf91-151-usart-tasks-resume-starts-uarte
+  vendor_ref: Anomaly 23
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: usart
+  title: UARTE transmits as soon as it is enabled after TASKS_RESUME or STARTRX/STARTTX
+  description_summary: The RESUME, STARTRX and STARTTX tasks are shared by UARTE, TWIM, TWIS and SPIM. Triggering
+    one changes a disabled UARTE's internal state, so it sets ERRORSRC bits and starts transmitting as soon as it
+    is enabled.
+  trigger_conditions:
+  - A shared serial instance's TASKS_RESUME, TASKS_STARTRX or TASKS_STARTTX was triggered while the UARTE was disabled
+  - The UARTE is then enabled
+  workaround:
+    status: available
+    summary: Before enabling the UARTE, check its undocumented TXENABLE and RXENABLE registers and stop the transmitter
+      and receiver if set.
+    steps:
+    - Read TXENABLE (offset 0x568 of the UARTE instance, e.g. 0x40008568 for UARTE0 non-secure); if it is 1, trigger
+      TASKS_STOPTX.
+    - Read RXENABLE (offset 0x564); if it is 1, enable the UARTE, trigger TASKS_STOPRX and wait until RXENABLE reads
+      0.
+    - Clear ERRORSRC.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_23.html
+    section: Anomaly 23
+- id: nordic-nrf91-151-flash-page-erase-crash-single-step
+  vendor_ref: Anomaly 24
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: flash
+  title: Single-stepping a page erase in a debug session crashes the CPU
+  description_summary: With a debugger connected and a debug power request active, single-stepping through an NVM
+    page erase crashes the application core and ends the debug session.
+  trigger_conditions:
+  - A debugger is connected and has made a debug system power request
+  - Application code runs an NVM page erase
+  - The debugger single-steps through the erase
+  workaround:
+    status: available
+    summary: Do not single-step through or set breakpoints around the page erase instruction.
+  detectability: documentation_only
+  impact: hang_or_reset
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_24.html
+    section: Anomaly 24
+- id: nordic-nrf91-151-clock-lfxo-start-idle-lockup
+  vendor_ref: Anomaly 26
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: clock
+  title: System locks up in System ON IDLE while waiting for LFCLKSTARTED
+  description_summary: Until the LFXO is running, LFCLK is not precise after reset; entering System ON IDLE while
+    waiting for EVENTS_LFCLKSTARTED can lock the system up.
+  trigger_conditions:
+  - The LFXO is enabled (LFCLKSTART triggered)
+  - The CPU enters System ON IDLE before EVENTS_LFCLKSTARTED
+  workaround:
+    status: available
+    summary: Do not enter System ON IDLE between LFCLKSTART and EVENTS_LFCLKSTARTED (about tSTART_LFXO from the
+      Product Specification). The LTE modem needs the LFXO as LFCLK source.
+    steps:
+    - Trigger TASKS_LFCLKSTART.
+    - Busy-wait for EVENTS_LFCLKSTARTED instead of WFI or WFE.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_26.html
+    section: Anomaly 26
+- id: nordic-nrf91-151-adc-scan-to-single-channel-lockup
+  vendor_ref: Anomaly 28
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: adc
+  title: SAADC locks up when switching from scan mode to one channel
+  description_summary: Changing from several channels to one locks the SAADC internally, and it stops generating
+    events, when burst is on or when burst is off with an acquisition time under 10 us.
+  trigger_conditions:
+  - The channel configuration changes from several channels to one
+  - BURST is enabled, or BURST is disabled and the acquisition time is under 10 us
+  workaround:
+    status: available
+    summary: Stop the SAADC with TASKS_STOP before changing the channel configuration.
+    steps:
+    - Write 1 to NRF_SAADC_S->TASKS_STOP (NRF_SAADC_NS in non-secure code).
+    - Then change the channel configuration.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_28.html
+    section: Anomaly 28
+- id: nordic-nrf91-151-debug-sysresetreq-ignored-nonsecure
+  vendor_ref: Anomaly 29
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: debug
+  title: A debugger cannot reset the system through SYSRESETREQ from non-secure code
+  description_summary: When the CPU runs non-secure code and AIRCR.SYSRESETREQ is set from the debugger, the reset
+    request is ignored.
+  trigger_conditions:
+  - The CPU runs non-secure code
+  - A debugger sets AIRCR.SYSRESETREQ
+  workaround:
+    status: available
+    summary: Halt the CPU, force secure state through DSCSR, then set SYSRESETREQ.
+    steps:
+    - Halt the CPU from the debugger.
+    - Write DSCSR with bit 17 (CDSKEY) cleared and bit 16 (CDS) set to force secure state.
+    - Set AIRCR.SYSRESETREQ.
+  detectability: documentation_only
+  impact: functional
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_29.html
+    section: Anomaly 29
+- id: nordic-nrf91-151-pwm-false-seqend-loopsdone-shortcut
+  vendor_ref: Anomaly 30
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: pwm
+  title: PWM raises false SEQEND[0] and SEQEND[1] events
+  description_summary: With a LOOPSDONE_SEQSTARTn shortcut on, a non-zero LOOP and SEQ[1].CNT of 1, the PWM raises
+    false SEQEND events that can trigger other tasks through PPI.
+  trigger_conditions:
+  - A LOOPSDONE_SEQSTARTn shortcut is enabled
+  - LOOP is not zero
+  - SEQ[1].CNT is 1
+  workaround:
+    status: available
+    summary: Do not use the LOOPSDONE_SEQSTARTn shortcuts in that configuration.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_30.html
+    section: Anomaly 30
+- id: nordic-nrf91-151-clock-lfxo-startup-fails
+  vendor_ref: Anomaly 31
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: clock
+  title: LFXO does not start, so the LTE modem does not work
+  description_summary: The LFXO is set up in a wrong mode and cannot start under any condition, so the LTE modem
+    does not work.
+  trigger_conditions:
+  - Any reset
+  workaround:
+    status: available
+    summary: After every reset, write 0 to 0x5000470C and then 1 to 0x50004710; MDK 8.29.0 does this.
+    steps:
+    - After reset, write 0x0 to 0x5000470C.
+    - Then write 0x1 to 0x50004710.
+  detectability: revision_check
+  impact: functional
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_31.html
+    section: Anomaly 31
+- id: nordic-nrf91-151-debug-debug-powerup-not-acknowledged
+  vendor_ref: Anomaly 32
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: debug
+  title: Debug power-up request is not acknowledged
+  description_summary: In the debug port CTRL/STAT register, CDBGPWRUPREQ powers the system up without setting CDBGPWRUPACK,
+    so a probe that waits for that acknowledge alone never finishes.
+  trigger_conditions:
+  - A debug session starts (every time)
+  workaround:
+    status: available
+    summary: Write both DBGPWRUPREQ and SYSPWRUPREQ in CTRL/STAT when powering up the debug domain.
+  detectability: documentation_only
+  impact: functional
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_32.html
+    section: Anomaly 32
+- id: nordic-nrf91-151-system-nonsecure-sees-secure-event
+  vendor_ref: Anomaly 33
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: system
+  title: Non-secure code can see that a secure DPPI event was published
+  description_summary: If a non-secure DPPI channel group subscribes to a secure channel, non-secure code can tell
+    that a secure event was published, though not which one.
+  trigger_conditions:
+  - A non-secure channel group's SUBSCRIBE_CHG[n].EN or .DIS is connected to a secure DPPI channel
+  workaround:
+    status: available
+    summary: Do not use DPPI from secure code, or put at least one secure channel in every channel group so that
+      non-secure code has no groups.
+  detectability: documentation_only
+  impact: security
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_33.html
+    section: Anomaly 33
+- id: nordic-nrf91-151-debug-approtect-lost-in-idle
+  vendor_ref: Anomaly 36
+  vendor: nordic
+  family: nrf91
+  part_numbers:
+  - nRF9151
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: debug
+  title: Access port closes after System ON IDLE
+  description_summary: The APPROTECT registers are not retained in System ON IDLE, so an access port opened by software
+    is closed again after WFI or WFE.
+  trigger_conditions:
+  - Access port protection has been opened
+  - The device enters System ON IDLE
+  workaround:
+    status: available
+    summary: For debugging, keep constant latency on (TASKS_CONSTLAT) so the registers are retained, or call nrf91_handle_approtect()
+      after each wake-up; a CTRL-AP reset or eraseall recovers a locked device.
+    steps:
+    - In debug builds, trigger NRF_POWER->TASKS_CONSTLAT at startup.
+    - Or, after each wake-up from WFI or WFE, call nrf91_handle_approtect() from the MDK.
+    - If the device is locked, use CTRL-AP reset, then CTRL-AP eraseall if it stays locked.
+  detectability: documentation_only
+  impact: functional
+  source:
+    document_id: nRF9151-Rev1-Errata
+    document_revision: v1.0
+    date: '2024-09-04'
+    title: nRF9151 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_36.html
+    section: Anomaly 36
