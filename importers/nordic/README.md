@@ -97,6 +97,24 @@ web fetch.
 - Not covered: engineering samples and the configuration entries of the
   revision 3 document (249, 256).
 
+## nRF52811
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | QFAA-Ax0, QCAA-Ax0, CAAA-Ax0 | nRF52811 Revision 1 Errata | v1.7 (2026-05-11) |
+| 2 | QFAA-Bxx, QCAA-Bxx, CAAA-Bxx | nRF52811 Revision 2 Errata | v1.4 (2026-05-11) |
+
+- Both documents list the same 44 anomalies, and revision 2 marks each one as
+  inherited from revision 1. Every record cites the revision 2 document and
+  affects revisions "1" and "2". Ids start with `nordic-nrf52-811-`.
+- Records reuse the nRF52840, nRF52832 or nRF52833 summary with the same number
+  where the nRF52811 page says the same; every such pair was read side by side.
+  217 (RAM calibration), 232 (802.15.4 disable time, filed under FICR in the
+  document, `radio` here) and 273 have their own text.
+- Nordic's compatibility matrix gives engineering revision A the build code
+  AA0, which reads as revision 1. Engineering samples are not covered, nor are
+  the configuration entries of the revision 2 document (249, 257).
+
 ## Updating
 
 Open each document's revision history page, compare the anomaly list with the
