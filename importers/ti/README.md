@@ -64,3 +64,29 @@ extractor; no importer script ships yet.
   GPIO_ERR_09 and SYSCTL_ERR_07 are new.
 - GPIO_ERR_03 is also in the debug-only table under "Rev A, C, D", though the
   sheet knows no revision A, so its revisions are unverified.
+
+## MSPM0G351x, MSPM0G151x, MSPM0G3529 (SLAZ758)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ758, MSPM0G351x, MSPM0G151x, MSPM0G351x-Q1, MSPM0G3529-Q1 Microcontrollers Errata | E (2026-07-28) | 71 |
+
+- Part patterns `MSPM0G351x`, `MSPM0G151x` and `MSPM0G3529`; the -Q1 parts
+  match by prefix. These do not overlap the SLAZ742 patterns `MSPM0G3x0x` and
+  `MSPM0G1x0x`, so MSPM0G3507 stays with SLAZ742.
+- Table 1-1 has columns Rev A, Rev C and Rev D. Revisions A (prototype parts
+  marked X) and C both read 0 and D reads 1 (section 5.1, Table 5-1); as on
+  MSPM0L, `id_source` is unverified.
+- ADC_ERR_10, RTC_ERR_01 and SYSPLL_ERR_01 have two marks and PMCU_ERR_10 one
+  mark whose columns the text extract does not show; they are recorded for A,
+  C and D with revisions unverified. SRAM_ERR_03 is Rev A only, as its text
+  says. UART_ERR_02 is listed without marks and the sheet says it does not
+  affect this device, so it has no record. GPIO_ERR_03 comes from the
+  debug-only table (Rev A, C, D).
+- Fifty-six advisories reuse SLAZ742H summaries and FLASH_ERR_03 reuses
+  SLAZ741E, after both texts were read; RST_ERR_02 and SYSPLL_ERR_01 have
+  their workarounds rewritten from SLAZ758. Fourteen are new: ADC_ERR_10,
+  AES_ERR_01/02, DMA_ERR_02, FLASH_ERR_01/09, GPIO_ERR_08, KEYSTORE_ERR_01,
+  PMCU_ERR_09/11/12, SRAM_ERR_03, SYSCTL_ERR_01 and SYSOSC_ERR_07.
+- AES and KEYSTORE records use `crypto`; `aes` is now a synonym of `crypto` in
+  `schema/peripherals.yaml`.
