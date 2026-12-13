@@ -438,3 +438,23 @@ def test_revision_as_json_integer_through_the_server():
     )
     assert not is_error, out
     assert out["silicon_revision"] == "v3.1"
+
+
+def test_search_names_peripheral_errata_left_out(tools):
+    """A UART erratum that misses the other words is named, not silently dropped."""
+    out = tools["search_errata"](query="uart fifo pointers")
+    ids = [r["id"] for r in out["results"]]
+    assert "fakesp-fk32-usart-fake-old-silicon" not in ids
+    note = next(n for n in out["notes"] if "more erratum for 'uart'" in n)
+    assert "fakesp-fk32-usart-fake-old-silicon" in note
+    assert "check_before_coding" in note
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["fifo pointers interrupted", "fakesp-fk32-usart-fake-fifo-count", "uart byte"],
+)
+def test_search_without_left_out_peripheral_errata_has_no_such_note(tools, query):
+    # No peripheral word, an exact reference, or every UART erratum already shown.
+    out = tools["search_errata"](query=query)
+    assert not any("did not match the other words" in n for n in out.get("notes", []))

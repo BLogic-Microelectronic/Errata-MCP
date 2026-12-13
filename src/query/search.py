@@ -12,6 +12,11 @@ Two rules keep unrelated records out:
   filter" does not return an ADC erratum that only mentions "analog";
 - with several words, records matching fewer than half of them are dropped
   when better matches exist.
+
+What the second rule drops for a named peripheral is still reported:
+``peripheral_only_matches`` returns those records, and the search tool names
+them in a note, because a symptom word the errata text lacks ("data lost")
+does not rule the erratum out.
 """
 
 from __future__ import annotations
@@ -189,3 +194,35 @@ def search(
             hits = [h for h in hits if h.matched_words >= floor]
     hits.sort(key=lambda h: (-h.matched_words, -h.score, h.record.id))
     return hits[:limit]
+
+
+def peripheral_only_matches(
+    records: list[ErrataRecord], query: str, shown: list[Hit]
+) -> tuple[list[str], list[ErrataRecord]]:
+    """Errata for the peripherals the query names that the search left out.
+
+    A query such as "uart data lost" keeps only records that match most of its
+    words, so a UART erratum whose text says nothing about lost data is dropped.
+    It may still be the cause. Returns (peripheral words in the query, records
+    whose peripheral or tags match every one of them but are not in ``shown``).
+    Prose-like words ("can") do not count as naming a peripheral here.
+    """
+    words = [
+        w
+        for w in dict.fromkeys(tokenize(query))
+        if is_peripheral_word(w) and w not in _PROSE_WORDS
+    ]
+    if not words:
+        return [], []
+    groups = [expand_name(w)[0] for w in words]
+    shown_ids = {h.record.id for h in shown}
+    left_out = [
+        r
+        for r in records
+        if r.id not in shown_ids
+        and all(
+            compact(r.peripheral) in g or any(compact(t) in g for t in r.tags)
+            for g in groups
+        )
+    ]
+    return words, left_out
