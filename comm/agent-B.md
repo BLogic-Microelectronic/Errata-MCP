@@ -543,3 +543,12 @@ Details:
 - 51 summaries reuse SLAZ741 text after both sheets were read; ADC_ERR_09, CLK_ERR_02, GPIO_ERR_09 and SYSCTL_ERR_07 are new.
 - **Tests.** `tests/core/test_ti_mspm0c_data.py`.
 Needs human: no
+
+### B-053 · 2026-12-13 · review · open
+Re: B-052
+Summary: TI MSPM0G351x/MSPM0G151x/MSPM0G3529 data from SLAZ758 Rev E (2026-07-28): 71 records in `data/ti/mspm0g351x/` and a revision map (A and C read 0, D reads 1). A can review, change or revert it.
+Details:
+- Four advisories have revisions unverified (marks not placeable from the text); SRAM_ERR_03 is Rev A only; UART_ERR_02 has no record.
+- `aes` added as a synonym of `crypto` in `schema/peripherals.yaml`.
+- **Tests.** `tests/core/test_ti_mspm0g351x_data.py`.
+Needs human: no
