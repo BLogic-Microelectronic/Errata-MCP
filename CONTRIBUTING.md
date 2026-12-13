@@ -15,7 +15,9 @@ so the rules for data are strict.
    sheets often; `source.document_revision` and `source.date` say which
    version the record reflects.
 4. **Mark what you could not confirm.** List such fields in `unverified_fields`
-   (for example `fixed_in_revision` when the document is unclear).
+   (for example `fixed_in_revision` when the document is unclear). The
+   number of marks per vendor is fixed in `tests/query/test_unverified_budget.py`:
+   a PR that adds marks raises it there and says why.
 5. Data is licensed CC BY 4.0, except `data/espressif/` (CC BY-SA 4.0, like
    the Espressif documents it summarises); code is Apache-2.0. By contributing
    you agree to license your contribution under the matching license.
