@@ -1,0 +1,656 @@
+# STM32F405xx/STM32F407xx errata from ST ES0182 Rev 19 (2026-07-17).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a text extractor, not the PDF itself.
+# Affected revisions come from the document's summary table (section 1).
+# STM32F415/417 parts are covered by the same document but are outside Phase 1.
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32f4-core-interrupted-load-to-sp
+  vendor_ref: Arm 752770
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: &id001
+  - A
+  - Z
+  - '1'
+  - '2'
+  - Y
+  - '4'
+  - '5'
+  - '6'
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M4 load into SP interrupted mid-transfer can misbehave
+  description_summary: If an interrupt arrives during the data phase of a single-word load whose destination
+    is SP, the load is executed again after the interrupt returns. With base-register writeback forms
+    the base register is updated twice, so SP can end up loaded from the wrong address.
+  trigger_conditions:
+  - A single-word LDR with SP (R13) as destination, typically in hand-written assembly
+  - An interrupt is taken during the data phase of that load
+  workaround:
+    status: available
+    summary: Load the value into a general-purpose register first, then move it into SP.
+    steps:
+    - Replace LDR SP, [...] with LDR Rx, [...] followed by MOV SP, Rx.
+  detectability: static
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+  tags:
+  - cortex-m4
+  - assembly
+- id: st-stm32f4-core-vdiv-vsqrt-short-isr
+  vendor_ref: Arm 776924
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: core
+  title: FPU VDIV/VSQRT result lost when a very short ISR interrupts it
+  description_summary: With lazy FPU context saving, a VDIV or VSQRT interrupted by an interrupt whose
+    handler returns within a few cycles may never write its result, leaving stale values in the FPU register
+    and FPSCR.
+  trigger_conditions:
+  - FPU enabled and lazy context save (FPCCR.LSPEN) left enabled
+  - VDIV or VSQRT writing a register in s0-s15
+  - An interrupt is taken and its handler has no floating-point instruction
+  - The exception return happens within 14 cycles of the VDIV/VSQRT
+  - Stack not in external memory with wait states
+  workaround:
+    status: available
+    summary: Disable lazy FPU context saving, or make every ISR longer than two instructions plus the
+      return.
+    steps:
+    - Clear FPCCR.LSPEN (bit 30, address 0xE000EF34), or
+    - ensure each ISR executes more than two instructions besides the exception return.
+  detectability: static
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.2
+  tags:
+  - fpu
+  - cortex-m4
+  - interrupt
+- id: st-stm32f4-core-store-before-exception-return
+  vendor_ref: Arm 838869
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: core
+  title: Buffered store before exception return can vector the wrong interrupt
+  description_summary: A store with immediate offset to bufferable memory just before the exception return
+    of a handler can let the interrupt controller acknowledge one interrupt while fetching another's vector,
+    so one handler runs twice and another interrupt's pending state is lost.
+  trigger_conditions:
+  - An interrupt handler ends with a store (immediate offset) to a bufferable address followed by the
+    exception-return BX
+  - The store completes at least two cycles after the BX
+  - Another interrupt of suitable priority is pending and a third one is asserted before the store completes
+  workaround:
+    status: available
+    summary: Disable default write buffering, or put a DSB between the final store and the exception return.
+    steps:
+    - If the MPU is not used, set DISDEFWBUF in the Auxiliary Control Register, or
+    - 'insert a DSB at the end of each interrupt handler (GCC: __asm volatile ("dsb 0xf":::"memory");).'
+  detectability: documentation_only
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.3
+  tags:
+  - cortex-m4
+  - interrupt
+  - nvic
+- id: st-stm32f4-flash-art-prefetch-rev-a
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: flash
+  title: ART accelerator prefetch queue does not work on revision A
+  description_summary: On revision A the prefetch queue of the ART accelerator is not supported. Instruction
+    and data caches and wait-state selection still work.
+  trigger_conditions:
+  - Revision A silicon
+  - Flash prefetch enabled
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - art
+  - prefetch
+- id: st-stm32f4-debug-device-id-rev-a
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: debug
+  title: Revision A reports the STM32F2 device ID and a wrong revision ID
+  description_summary: Revision A parts return the same MCU device ID as STM32F20x/F21x, and the revision
+    field reads 0x2000 instead of 0x1000, so software that identifies the chip from DBGMCU_IDCODE alone
+    gets it wrong.
+  trigger_conditions:
+  - Revision A silicon
+  - Software identifies the device or its revision from DBGMCU_IDCODE
+  workaround:
+    status: available
+    summary: On revision A, tell F2 from F4 by also checking the CPU core type (Cortex-M3 vs Cortex-M4).
+    steps:
+    - Read the device ID from DBGMCU_IDCODE.
+    - Read the CPU core type; Cortex-M4 means STM32F4.
+  detectability: revision_check
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+  tags:
+  - dbgmcu
+  - idcode
+- id: st-stm32f4-dma-apb-prescaler-change-blocks-transfer
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: dma
+  title: Lowering the APB clock during a DMA transfer blocks the transfer
+  description_summary: If the APB prescaler is changed from 1 to a higher divider while a DMA stream writes
+    to a peripheral on that APB bus, the transfer stalls and only a system reset recovers.
+  trigger_conditions:
+  - CPU changes the AHB/APB prescaler from 1 to 2, 4, 8 or 16
+  - A DMA transfer to peripherals on that APB bus is in progress
+  workaround:
+    status: available
+    summary: Wait until DMA transfers on that APB bus are finished before slowing its clock.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+  tags:
+  - clock
+  - rcc
+  - prescaler
+- id: st-stm32f4-clock-delay-after-clock-enable
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: clock
+  title: Peripheral registers not usable right after enabling its RCC clock
+  description_summary: After a peripheral clock is enabled in RCC, the peripheral becomes active only
+    a few bus cycles later, so an immediate register access may be lost.
+  trigger_conditions:
+  - A peripheral clock is enabled in RCC
+  - The peripheral's registers are accessed immediately afterwards
+  workaround:
+    status: available
+    summary: Wait for the clock to take effect before touching the peripheral.
+    steps:
+    - Execute a DSB after the RCC enable write, or
+    - 'insert NOPs: 2 for an AHB peripheral, 1 + AHB/APB prescaler for an APB peripheral, or'
+    - do a dummy read of a register of that peripheral right after enabling the clock.
+  detectability: static
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.13
+  tags:
+  - rcc
+- id: st-stm32f4-adc-internal-noise-accuracy
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: adc
+  title: Internal supply noise reduces ADC accuracy
+  description_summary: Noise generated on the internal supplies is always present in Run and Sleep modes
+    and can lower ADC conversion accuracy.
+  trigger_conditions:
+  - ADC conversions in Run or Sleep mode
+  workaround:
+    status: available
+    summary: Run flash with prefetch off and caches on, and average or filter ADC results; ST application
+      note AN4073 gives details.
+    steps:
+    - 'Configure the flash ART: prefetch off, instruction and data caches on.'
+    - Average or filter the ADC output codes.
+  detectability: documentation_only
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.15
+  tags:
+  - noise
+  - accuracy
+- id: st-stm32f4-dma-dma2-concurrent-ahb-apb2-corruption
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMA2 can repeat AHB transfers when AHB and APB2 requests run together
+  description_summary: When DMA2 serves AHB and APB2 peripherals at the same time, transfers on the AHB
+    peripheral port can be performed more than once. FIFO-based targets such as QUADSPI, FSMC FIFO devices
+    and DMA writes to GPIO registers can then get corrupted data; SRAM targets may see repeats without
+    corruption.
+  trigger_conditions:
+  - DMA2 handles concurrent requests from AHB and APB2 peripherals
+  - A DMA2 stream accesses QUADSPI, an FSMC FIFO device or GPIO registers through the AHB peripheral port
+  workaround:
+    status: available
+    summary: Route those DMA2 transfers through the DMA2 AHB memory port instead of the peripheral port.
+    steps:
+    - For QUADSPI and FSMC transfers, use the DMA2 memory port.
+    - For DMA writes to GPIO registers, use the DMA2 memory port.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.19
+  tags:
+  - dma2
+  - fsmc
+  - gpio
+- id: st-stm32f4-adc-sequence-change-during-conversion
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: adc
+  title: Changing the ADC sequence during a software-started conversion stops the ADC
+  description_summary: Writing ADC_SQRx or ADC_JSQRx while a conversion runs aborts that conversion and
+    the new sequence is not started automatically when conversions are started by software. Hardware-triggered
+    conversions pick the new sequence up at the next trigger.
+  trigger_conditions:
+  - Conversions started by software
+  - ADC_SQRx or ADC_JSQRx written while a conversion is running
+  workaround:
+    status: available
+    summary: After changing the sequence, start the conversion again by software.
+    steps:
+    - Set SWSTART in ADC_CR2 (spelled SWSART in the document) to restart the new sequence.
+  detectability: static
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - sequencer
+- id: st-stm32f4-dac-dma-request-not-cleared
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: dac
+  title: Clearing DMAEN does not clear a pending DAC DMA request
+  description_summary: When a DAC DMA transfer is stopped, a pending DMA request survives clearing the
+    channel DMAEN bit and disabling the DAC clock, and can be served unexpectedly once the DAC is enabled
+    again.
+  trigger_conditions:
+  - DAC channel used with DMA
+  - DAC operation stopped while a DMA request is pending
+  workaround:
+    status: available
+    summary: Check for an underrun, then fully stop and reconfigure the DAC, DMA and triggers before restarting.
+    steps:
+    - Check the DMAUDR flag.
+    - Clear the channel DMAEN bit.
+    - Disable the DAC clock.
+    - Reconfigure DAC, DMA and triggers.
+    - Restart.
+  detectability: static
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - dma
+  unverified_fields:
+  - workaround
+- id: st-stm32f4-dac-dma-underrun-flag-missed
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC DMA underrun flag can miss an underrun
+  description_summary: If an internal trigger arrives in the same clock cycle as a DMA request acknowledge,
+    DMAUDR is not set and the application is not told about the underrun.
+  trigger_conditions:
+  - DAC channel in DMA mode (DMAEN set)
+  - Software and hardware triggers used at the same time
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - dma
+  - underrun
+- id: st-stm32f4-i2c-spurious-bus-error-controller
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious I2C bus error in controller mode
+  description_summary: In controller mode the I2C can flag a bus error (BERR, with its interrupt if enabled)
+    that did not happen. The transfer itself is not disturbed.
+  trigger_conditions:
+  - I2C in controller (master) mode
+  workaround:
+    status: available
+    summary: On a bus error interrupt in controller mode, just clear BERR and carry on with the transfer.
+  detectability: documentation_only
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - berr
+- id: st-stm32f4-i2c-no-start-after-misplaced-stop
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C cannot generate Start after another controller's misplaced Stop
+  description_summary: If another controller puts a Stop on the bus in the middle of a byte while this
+    I2C sets START to become controller, the Start condition is not generated correctly. Such a Stop is
+    outside the I2C standard.
+  trigger_conditions:
+  - Multi-controller bus
+  - Another controller issues a Stop in the middle of a byte while START is being set
+  workaround:
+    status: available
+    summary: Recover with a software reset of the I2C peripheral.
+    steps:
+    - Set SWRST in I2C_CR1, then reconfigure the peripheral.
+  detectability: documentation_only
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+  tags:
+  - multi-master
+- id: st-stm32f4-usart-idle-not-detected-fast-transmitter
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART misses an idle frame when the transmitter clock is faster
+  description_summary: An idle frame followed by a character is not detected (IDLE stays clear) when the
+    remote transmitter runs slightly faster than the USART receiver clock.
+  trigger_conditions:
+  - USART receives an idle frame followed by a character
+  - Transmitter clock is faster than the receiver clock
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - idle
+- id: st-stm32f4-usart-pe-cleared-by-data-write
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART parity error flag can be cleared by a transmit write in full duplex
+  description_summary: In full-duplex mode, reading USART_SR for TXE or TC and then writing the data register
+    can clear a pending PE flag from the last reception, so software never sees the parity error.
+  trigger_conditions:
+  - USART in full-duplex mode with parity enabled
+  - Software reads USART_SR and writes the data register while a reception parity error is pending
+  workaround:
+    status: available
+    summary: Check PE after each reception completes and before starting the next transmission.
+  detectability: static
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - parity
+- id: st-stm32f4-spi-bsy-stays-high-when-disabled
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag can stay set after the SPI is disabled
+  description_summary: The BSY flag can remain set after SPI is disabled, which can hang code that waits
+    for BSY to clear.
+  trigger_conditions:
+  - Master transmit mode disabled while TXE is low, or
+  - master receive-only mode disabled before an SCK edge followed RXNE, or
+  - slave mode with NSS removed during a transfer
+  workaround:
+    status: available
+    summary: Disable the SPI only in a safe state, and do not rely on BSY in receive-only master mode.
+    steps:
+    - 'Master transmit: disable SPI only when TXE = 1 and BSY = 0.'
+    - 'Master receive-only: ignore BSY.'
+    - 'Slave: keep NSS asserted for the whole transfer.'
+  detectability: static
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+  tags:
+  - bsy
+- id: st-stm32f4-spi-crc-even-polynomial
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI hardware CRC is wrong with an even polynomial
+  description_summary: The SPI CRC unit computes a wrong CRC when the configured polynomial is even.
+  trigger_conditions:
+  - SPI CRC enabled
+  - Even CRC polynomial configured
+  workaround:
+    status: available
+    summary: Use an odd CRC polynomial.
+  detectability: static
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.3
+  tags:
+  - crc
+- id: st-stm32f4-usbotgfs-txfifo-corruption-interrupted-write
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS transmit FIFO corrupted when a FIFO write is interrupted
+  description_summary: In device mode, if a sequence of writes to a transmit FIFO is interrupted by accesses
+    to endpoint-specific OTG_FS registers, the next data written to the FIFO is corrupted.
+  trigger_conditions:
+  - OTG_FS in device mode
+  - A transmit FIFO write sequence is interrupted by accesses to OTG_FS endpoint registers (for example
+    from an interrupt handler)
+  workaround:
+    status: available
+    summary: Make transmit FIFO write sequences atomic with respect to other OTG_FS register accesses.
+  detectability: documentation_only
+  impact: data_corruption
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.14.1
+  tags:
+  - usb
+  - fifo
+- id: st-stm32f4-usbotgfs-rxfifo-overwrite-channels-disabled
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F405xx
+  - STM32F407xx
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS RxFIFO data overwritten when several host channels are disabled at once
+  description_summary: When the RxFIFO is only big enough for one packet and its status and is full, disabling
+    several IN channels at the same time makes the core write the channel-disabled status over the stored
+    packet.
+  trigger_conditions:
+  - OTG_FS host mode
+  - RxFIFO sized for one packet plus status and currently full
+  - More than one IN channel disabled at the same time
+  workaround:
+    status: available
+    summary: Make the RxFIFO larger, or disable IN channels one at a time once the RxFIFO is empty.
+    steps:
+    - Size the RxFIFO for at least 2 x MPSIZ plus 2 status entries, or
+    - before disabling each IN channel, check that RXFLVL in OTG_FS_GINTSTS is 0 and disable one channel
+      at a time.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: ES0182
+    document_revision: '19'
+    date: '2026-07-17'
+    title: STM32F405/407xx and STM32F415/417xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0182-stm32f405407xx-and-stm32f415417xx-device-errata-stmicroelectronics.pdf
+    section: 2.14.3
+  tags:
+  - usb
+  - fifo
+  - host
