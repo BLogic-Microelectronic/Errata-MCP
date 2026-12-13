@@ -32,6 +32,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from .peripherals import expand_name, match_kind
 from .ranking import sort_key
+from .schemas import CheckBeforeCodingAnswer, SearchErrataAnswer
 from .search import peripheral_only_matches, search
 
 F = TypeVar("F", bound=Callable[..., Any])
@@ -80,7 +81,7 @@ def make_query_tools(
     dataset: ErrataDataset,
     *,
     known_series: Mapping[str, tuple[str, ...]] = DEFAULT_KNOWN_SERIES,
-) -> dict[str, Callable[..., dict[str, Any]]]:
+) -> dict[str, Callable[..., Any]]:
     """Build the query tool functions bound to ``dataset``, keyed by tool name."""
 
     @_tool_errors
@@ -88,7 +89,7 @@ def make_query_tools(
         chip: str,
         peripheral: str,
         silicon_revision: str | int | None = None,
-    ) -> dict[str, Any]:
+    ) -> CheckBeforeCodingAnswer:
         """Call this BEFORE writing or changing code that uses a peripheral of a microcontroller.
 
         Returns the known silicon errata (vendor-acknowledged hardware bugs) that can
@@ -194,12 +195,12 @@ def make_query_tools(
             notes.append(HANDLED_BY_NOTE)
         out["notes"] = notes
         out["sources"] = _sources(dataset, info)
-        return out
+        return out  # type: ignore[return-value]
 
     @_tool_errors
     def search_errata(
         query: str, chip: str | None = None, limit: int = 10
-    ) -> dict[str, Any]:
+    ) -> SearchErrataAnswer:
         """Search errata by free text, e.g. "twai bus-off", "psram cache", "ADC DMA restart", or
         by an errata id, a vendor errata number such as "GPIO-3.14", or a document and
         section such as "ES0182 2.10.3" (a bare section works when chip is given).
@@ -248,7 +249,7 @@ def make_query_tools(
                 notes.append(_left_out_note(names, left_out))
         if notes:
             out["notes"] = notes
-        return out
+        return out  # type: ignore[return-value]
 
     return {"check_before_coding": check_before_coding, "search_errata": search_errata}
 
