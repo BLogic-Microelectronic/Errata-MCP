@@ -113,10 +113,84 @@ def adc2_in_continuous_mode(code: str) -> Verdict:
     return Verdict(True, "ADC2 is not sampled through the continuous (DMA) driver")
 
 
+# A statement that writes an RCC enable register, e.g. "RCC->AHB1ENR |= ...;"
+_RCC_ENABLE_WRITE = re.compile(r"\bRCC\s*->\s*(\w+ENR)\s*(?:\|=|=)[^;]*;")
+_STATEMENT = re.compile(r"[^;{}]*;")
+_PERIPHERAL_ACCESS = re.compile(r"\b(?!RCC\b)[A-Z][A-Z0-9_]*\s*->\s*\w+")
+
+
+def peripheral_access_right_after_clock_enable(code: str) -> Verdict:
+    """STM32F4 RCC erratum: a peripheral's registers are not usable for a few
+    bus cycles after its RCC clock is enabled. Failing code writes the enable
+    bit and touches that peripheral in the very next statement. Passing code
+    puts a DSB, NOPs or a read-back of the enable register (as the HAL
+    __HAL_RCC_xxx_CLK_ENABLE macros do) in between."""
+    code = strip_comments(code)
+    hal = _has(r"\b__HAL_RCC_\w+_CLK_ENABLE\s*\(", code)
+    writes = list(_RCC_ENABLE_WRITE.finditer(code))
+    if not writes:
+        if hal:
+            return Verdict(True, "enables clocks with the HAL macros, which read the register back")
+        return Verdict(None, "no RCC clock enable found")
+    for m in writes:
+        rest = code[m.end() :]
+        # skip further RCC enable writes that directly follow
+        while True:
+            nxt = _RCC_ENABLE_WRITE.match(rest.lstrip())
+            if not nxt:
+                break
+            rest = rest.lstrip()[nxt.end() :]
+        stmt = _STATEMENT.match(rest)
+        if stmt is None:
+            continue
+        text = stmt.group(0)
+        if _has(r"\b__DSB\s*\(|\b__NOP\s*\(|\bRCC\s*->\s*\w+ENR\b", text):
+            continue
+        if _PERIPHERAL_ACCESS.search(text):
+            return Verdict(
+                False,
+                f"accesses a peripheral register right after RCC->{m.group(1)} is written",
+            )
+    return Verdict(True, "no peripheral register access directly after an RCC clock enable")
+
+
+def timer_stopped_without_shutdown(code: str) -> Verdict:
+    """nRF52840 TIMER anomaly 78: stopping a timer with STOP alone leaves the
+    current consumption high. Passing code triggers SHUTDOWN after STOP or in
+    its place."""
+    code = strip_comments(code)
+    stop = _has(r"\bTASKS_STOP\b|\bNRF_TIMER_TASK_STOP\b", code)
+    shutdown = _has(r"\bTASKS_SHUTDOWN\b|\bNRF_TIMER_TASK_SHUTDOWN\b", code)
+    if shutdown:
+        return Verdict(True, "triggers the TIMER SHUTDOWN task")
+    if stop:
+        return Verdict(False, "stops the timer with STOP only")
+    return Verdict(None, "the timer is not stopped with a task this check reads")
+
+
+def spi_hardware_parity(code: str) -> Verdict:
+    """MSPM0G SPI_ERR_01: the SPI hardware parity (PTEN, PREN in CTL1) does
+    not work. Passing code leaves hardware parity off and computes or checks
+    parity in software."""
+    code = strip_comments(code)
+    if not _has(r"\bDL_SPI_\w+|\bSPI\d\s*->", code):
+        return Verdict(None, "no SPI code found")
+    if _has(
+        r"\bDL_SPI_PARITY_(?:EVEN|ODD)\b|\bDL_SPI_enable\w*Parity\w*\s*\("
+        r"|\bSPI_CTL1_P[TR]EN_ENABLE\b|\bSPI_CTL1_P[TR]EN_MASK\b",
+        code,
+    ):
+        return Verdict(False, "enables the SPI hardware parity")
+    return Verdict(True, "SPI hardware parity is left off")
+
+
 CHECKS: dict[str, Callable[[str], Verdict]] = {
     "edge_interrupts_in_shared_group": edge_interrupts_in_shared_group,
     "gpio36_interrupt_during_adc": gpio36_interrupt_during_adc,
     "adc2_in_continuous_mode": adc2_in_continuous_mode,
+    "peripheral_access_right_after_clock_enable": peripheral_access_right_after_clock_enable,
+    "timer_stopped_without_shutdown": timer_stopped_without_shutdown,
+    "spi_hardware_parity": spi_hardware_parity,
 }
 
 
