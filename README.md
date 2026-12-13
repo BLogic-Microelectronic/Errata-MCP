@@ -4,8 +4,9 @@ Machine-readable microcontroller **silicon errata** (chip bugs the vendor has
 officially acknowledged), served to AI coding agents over the
 [Model Context Protocol](https://modelcontextprotocol.io) (MCP).
 
-> Status: early development. Phase 1 covers STM32F405/407 and the ESP32
-> family; nRF52840, nRF52833, nRF52832, nRF52820, nRF52811, nRF52810 and nRF52805 are the first Nordic chips, and the MSPM0G (including MSPM0G351x/G151x and MSPM0G321x/G320x/G121x/G120x), MSPM0L (including MSPM0L111x, MSPM0L112x/L211x and MSPM0L122x/L222x), MSPM0C and MSPM0H lines the first TI chips. See [Data coverage](#data-coverage) for what is in the data today.
+> Status: early development, not yet released. The data covers chips from ST
+> (STM32), Espressif (ESP32), Nordic (nRF52) and TI (MSPM0); see
+> [Data coverage](#data-coverage) for the exact chips and document revisions.
 
 ## Why
 

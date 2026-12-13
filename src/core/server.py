@@ -10,6 +10,7 @@ import argparse
 import logging
 import sys
 from collections.abc import Callable, Iterable
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
@@ -29,6 +30,14 @@ INSTRUCTIONS = (
 )
 
 
+def _package_version() -> str:
+    """The installed errata-guard version, sent to clients as serverInfo.version."""
+    try:
+        return version("errata-guard")
+    except PackageNotFoundError:  # running from a source tree that is not installed
+        return "0+unknown"
+
+
 def build_server(
     dataset: ErrataDataset | None = None,
     *,
@@ -40,7 +49,7 @@ def build_server(
     group. Pass ``[]`` for none, or ``[("name", lambda: register)]`` in tests.
     """
     ds = dataset if dataset is not None else load_dataset()
-    server = MCPServer(name="errata-guard", instructions=INSTRUCTIONS)
+    server = MCPServer(name="errata-guard", version=_package_version(), instructions=INSTRUCTIONS)
     registry = ToolRegistry(server)
     _register_core_tools(registry, ds)
     exts = discover_extensions() if extensions is None else list(extensions)
