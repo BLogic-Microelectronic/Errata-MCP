@@ -287,3 +287,27 @@ def test_unknown_compound_name_matches_nothing(real):
 def test_search_reads_esp_idf_function_names(real, query, first):
     out = make_query_tools(real)["search_errata"](query=query)
     assert out["results"][0].get("vendor_ref") == first
+
+
+@pytest.mark.parametrize(
+    "chip,text,name",
+    [
+        ("ESP32", "Chip is ESP32-D0WD-V3 (revision v3.1)", "v3.1"),
+        ("ESP32-S3", "Chip is ESP32-S3 (QFN56) (revision v0.2)", "v0.2"),
+    ],
+)
+def test_revision_read_from_esptool_output(real, chip, text, name):
+    assert resolve_revision(real, resolve_chip(real, chip), text).name == name
+
+
+@pytest.mark.parametrize("text", ["v3.0 or v3.1", "Chip is ESP32 (revision v2.0)"])
+def test_revision_text_with_no_single_known_version_is_rejected(real, text):
+    from errata_guard.core import UnknownRevisionError
+
+    with pytest.raises(UnknownRevisionError):
+        resolve_revision(real, resolve_chip(real, "ESP32"), text)
+
+
+def test_empty_peripheral_is_an_error_that_lists_peripherals(real):
+    with pytest.raises(ToolError, match="Peripherals with errata on this chip: .*can"):
+        make_query_tools(real)["check_before_coding"](chip="ESP32", peripheral=" ")
