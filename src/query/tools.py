@@ -87,7 +87,7 @@ def make_query_tools(
     def check_before_coding(
         chip: str,
         peripheral: str,
-        silicon_revision: str | None = None,
+        silicon_revision: str | int | None = None,
     ) -> dict[str, Any]:
         """Call this BEFORE writing or changing code that uses a peripheral of a microcontroller.
 
@@ -107,7 +107,7 @@ def make_query_tools(
         info = resolve_chip(dataset, chip, known_series=known_series)
         rev = (
             resolve_revision(dataset, info, silicon_revision)
-            if silicon_revision
+            if silicon_revision not in (None, "")
             else None
         )
         words, read_as = expand_name(peripheral)

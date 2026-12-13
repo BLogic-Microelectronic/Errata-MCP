@@ -419,3 +419,22 @@ def test_search_by_document_section(tools, query, chip):
 def test_bare_section_needs_a_chip(tools):
     out = tools["search_errata"](query="2.5.1")
     assert "fakest-fk4-can-fake-mailbox" not in [r["id"] for r in out["results"]]
+
+
+def test_revision_as_json_integer_through_the_server():
+    """ESP-IDF reports the revision as an integer (301 = v3.1); an agent may send it as one."""
+    from errata_guard.core import load_dataset
+
+    ds = load_dataset()
+    if not any(c.vendor == "espressif" for c in ds.chips()):
+        pytest.skip("no Espressif data on this branch")
+    srv, _ = build_server(ds)
+    is_error, out = call(
+        srv,
+        "check_before_coding",
+        chip="ESP32",
+        peripheral="uart",
+        silicon_revision=301,
+    )
+    assert not is_error, out
+    assert out["silicon_revision"] == "v3.1"
