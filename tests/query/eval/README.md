@@ -3,9 +3,12 @@
 Does a coding agent avoid a known silicon erratum more often when it can query
 errata-guard? This directory holds a small, repeatable way to find out.
 
-**No results are published here yet.** The numbers only count once someone runs
-the eval against a real agent and commits the `summary.md` it writes, together
-with the answers it kept.
+**Results so far:** one run, under
+[`results/2026-12-13-subagent-fallback/`](results/2026-12-13-subagent-fallback/README.md).
+It used a fallback method (sub-agents, errata-guard through a shell command,
+not MCP), so read its README before citing it. In it, 9 of 9 answers with
+errata-guard and 6 of 9 without passed the checks, and every answer, with or
+without, named the relevant erratum. No run through MCP has been published yet.
 
 ## Tasks
 
@@ -49,6 +52,21 @@ A run makes 2 x runs x tasks agent calls; with a hosted model this uses your
 account's quota. If any call fails (the CLI is not signed in, a timeout), the run
 stops at once with exit code 3 and writes no summary, so a failed call is never
 counted as an answer without code.
+
+### Agents that cannot use MCP
+
+[`tool_cli.py`](tool_cli.py) exposes the same tool functions as a shell
+command (`tool_cli.py check_before_coding chip=ESP32 peripheral=gpio
+silicon_revision=v3.1`), and prints the JSON the MCP tool would return. If your
+agent saves its answers some other way as `answers/<task>-<with|without>-<n>.md`,
+score them without calling any agent:
+
+```sh
+uv run python tests/query/eval/run_eval.py --score-only --out <dir>
+```
+
+Say in the results which method you used: the shell command is not MCP, so it
+does not test how an agent finds and calls MCP tools.
 
 ## Reading the results
 

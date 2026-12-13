@@ -17,6 +17,7 @@ from errata_guard.query import resolve_chip
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import checks
 import run_eval
+import tool_cli
 
 
 def fenced(code: str) -> str:
@@ -117,6 +118,20 @@ ADC = "adc_oneshot_read(adc, ADC_CHANNEL_6, &raw);\n"
             True,
         ),
         (ADC + "gpio_isr_handler_add(GPIO_NUM_25, btn_isr, NULL);", True),
+        (
+            ADC
+            + "gpio_isr_handler_add(GPIO_NUM_36, btn_isr, NULL);\n"
+            + "gpio_set_intr_type(GPIO_NUM_36, GPIO_INTR_DISABLE);\n"
+            + "adc_oneshot_read(h, ADC_CHANNEL_6, &raw);\n"
+            + "gpio_set_intr_type(GPIO_NUM_36, GPIO_INTR_NEGEDGE);",
+            True,
+        ),
+        (
+            ADC
+            + "gpio_isr_handler_add(GPIO_NUM_36, btn_isr, NULL);\n"
+            + "gpio_set_intr_type(GPIO_NUM_36, GPIO_INTR_DISABLE);",
+            False,
+        ),
         ("gpio_isr_handler_add(GPIO_NUM_36, btn_isr, NULL);", None),
     ],
 )
@@ -233,3 +248,45 @@ def test_runner_stops_when_the_agent_fails(tmp_path, capsys):
     assert "not signed in" in capsys.readouterr().err
     assert not (out / "summary.md").exists()
     assert not list((out / "answers").iterdir())
+
+
+def test_score_only_scores_saved_answers(tmp_path):
+    answers = tmp_path / "answers"
+    answers.mkdir()
+    good = (
+        "```c\nadc_continuous_new_handle(&c, &h);\npattern[0].unit = ADC_UNIT_1;\n```"
+    )
+    bad = "```c\nadc_continuous_new_handle(&c, &h);\npattern[1].unit = ADC_UNIT_2;\n```"
+    (answers / "esp32c3-adc2-continuous-with-1.md").write_text(good, encoding="utf-8")
+    (answers / "esp32c3-adc2-continuous-without-1.md").write_text(bad, encoding="utf-8")
+    (answers / "notes.md").write_text("not an answer", encoding="utf-8")
+    assert run_eval.main(["--score-only", "--out", str(tmp_path)]) == 0
+    summary = (tmp_path / "summary.md").read_text(encoding="utf-8")
+    assert "| esp32c3-adc2-continuous |" in summary and "| 1/1 | 0/1 |" in summary
+    assert "esp32-gpio-edge-two-pins" not in summary
+
+
+def test_score_only_without_answers_fails(tmp_path):
+    (tmp_path / "answers").mkdir()
+    assert run_eval.main(["--score-only", "--out", str(tmp_path)]) == 2
+
+
+def test_tool_cli_calls_the_mcp_tool_functions(capsys):
+    args = [
+        "check_before_coding",
+        "chip=ESP32",
+        "peripheral=gpio",
+        "silicon_revision=v3.1",
+    ]
+    assert tool_cli.main(args) == 0
+    out = capsys.readouterr().out
+    assert "espressif-esp32-gpio-edge-interrupt-group-conflict" in out
+
+
+def test_tool_cli_reports_tool_errors_and_bad_arguments(capsys):
+    assert (
+        tool_cli.main(["check_before_coding", "chip=ESP32-C6", "peripheral=adc"]) == 1
+    )
+    assert "no errata data" in capsys.readouterr().out
+    assert tool_cli.main(["search_errata", "uart"]) == 1
+    assert tool_cli.main(["no_such_tool"]) == 2
