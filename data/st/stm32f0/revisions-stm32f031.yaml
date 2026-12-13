@@ -1,0 +1,30 @@
+# Silicon revisions of STM32F031x4/x6, from ES0236 Rev 5, Table 2 ("Device
+# variants"). Table 2 gives the markings A, 1 and 2 with REV_ID 0x1000,
+# so they share a value here. The DEV_ID of this group is not set here: no ST
+# document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f0
+part_numbers: [STM32F031x4, STM32F031x6]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0236 Table 2, note 2).
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+    notes: Same REV_ID as markings 1 and 2 (ES0236 Table 2); the package marking tells them apart.
+  - name: "1"
+    id_value: "0x1000"
+    notes: Same REV_ID as markings A and 2 (ES0236 Table 2); the package marking tells them apart.
+  - name: "2"
+    id_value: "0x1000"
+    notes: Same REV_ID as markings A and 1 (ES0236 Table 2); the package marking tells them apart.
+source:
+  document_id: ES0236
+  document_revision: "5"
+  date: 2020-11-27
+  title: STM32F031x4/x6 device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0236-stm32f031x4x6-device-errata-stmicroelectronics.pdf
+  section: Table 2

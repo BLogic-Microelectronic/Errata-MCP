@@ -488,3 +488,17 @@ needs its columns added to `COLUMNS`.
   column that no record names.
 - Limitations that read the same as in an existing sheet reuse its summary
   after a text comparison; the others have new summaries.
+
+## Status for STM32F031 (ES0236) and STM32F051 (ES0202)
+
+- `data/st/stm32f0/errata-es0236.yaml` holds all 51 limitations of ES0236
+  Rev 5 and `data/st/stm32f0/errata-es0202.yaml` all 55 of ES0202 Rev 6 (both
+  2020-11-27), read from the PDFs themselves (SHA-256 in `sources/st.yaml`).
+  The cross-check confirms every Table 3 row.
+- Table 3 of each sheet has a single column (A/1/2 for STM32F031, B/1/2 for
+  STM32F051, one REV_ID each: 0x1000 and 0x2000), so every record lists all
+  revisions and none has a fixed revision.
+- Documentation errata in Table 4 have no record.
+- ES0236 2.11.3 adds an I2S case to the delayed-SCK erratum (odd prescaler,
+  APB at half the system clock), so its summary says so. Neither sheet has
+  the SPI2 DMA remap sentence of the STM32F07x sheets.
