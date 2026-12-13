@@ -269,6 +269,11 @@ def test_select_for_target_keeps_only_matching_blocks():
             ("v1.0", "fixed"),
         ),
         (
+            "Fixed in chip revision :bdg-success:`v1.0` by pulling pin 24 up by default.",
+            ("v1.0", "fixed"),
+        ),
+        ("Fixed in chip revision :bdg-success:`v1.0` but not for X.", (None, "unknown")),
+        (
             "This issue has been fixed in some batches of chip revision :bdg-success:`v0.2`.",
             (None, "partial_batches"),
         ),

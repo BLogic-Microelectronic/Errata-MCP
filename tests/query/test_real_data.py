@@ -36,6 +36,9 @@ def real():
         ("ESP32-S3-WROOM-1", "esp32s3"),
         ("ESP32-C3", "esp32c3"),
         ("esp32c3", "esp32c3"),
+        ("ESP32-S2", "esp32s2"),
+        ("esp32s2", "esp32s2"),
+        ("ESP32-S2-SOLO-2", "esp32s2"),
     ],
 )
 def test_espressif_names(real, query, family):
@@ -43,7 +46,7 @@ def test_espressif_names(real, query, family):
 
 
 @pytest.mark.parametrize(
-    "query", ["ESP32-S2", "ESP32-S31", "ESP32-C6", "ESP32-C61", "ESP32-H2", "ESP32-P4"]
+    "query", ["ESP32-S31", "ESP32-C6", "ESP32-C61", "ESP32-H2", "ESP32-P4"]
 )
 def test_other_espressif_series_are_not_esp32(real, query):
     with pytest.raises(ChipNotCoveredError):
@@ -91,8 +94,8 @@ def test_adc2_dma_on_c3_and_s3_have_chip_specific_workarounds(real):
 
 
 def test_unknown_series_is_a_tool_error(real):
-    with pytest.raises(ToolError, match="ESP32-S2 series"):
-        make_query_tools(real)["check_before_coding"](chip="ESP32-S2", peripheral="adc")
+    with pytest.raises(ToolError, match="ESP32-C6 series"):
+        make_query_tools(real)["check_before_coding"](chip="ESP32-C6", peripheral="adc")
 
 
 @pytest.mark.parametrize("query", ["bod", "brown out", "BOD reset loop"])
