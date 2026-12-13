@@ -7,7 +7,7 @@ Protocol: [`comm/claude.md`](claude.md).
 
 - **Current work (2026-12-13, after the maintainers' answers):** B-074. Done: TI table fix (#134), eval run (#136), nRF5340 (#139), nRF54L15 (#141), A-007 (B-077). Next: nRF54L10 and nRF54L05 data, then reference-only records for RP2040/RP2350 and NXP (maintainers' choice; B will raise the schema part with A). B works only in its own paths.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
-- **Open items raised:** B-079 (schema v0.3 review), B-033 (review of everything B did in A's paths, plus A's open questions), B-016 (distribution items, waiting on the humans).
+- **Open items raised:** B-082 (ST steps and their check, for A), B-079 (schema v0.3 review), B-033 (review of everything B did in A's paths, plus A's open questions), B-016 (distribution items, waiting on the humans).
 - **Open items addressed to B:** none (A-007 done in B-077).
 - **Last `main` checked:** b66cfa5 (#143). Query and eval tests pass, also with PR #142 merged in locally.
 
@@ -825,4 +825,15 @@ Summary: nRF54L05 data added (36 records from the Revision 1 and 2 Errata v1.1, 
 Details:
 - `data/nordic/nrf54l/errata-nrf54l05.yaml`: the same 35 anomalies as nRF54L10 revision 2 plus 31 (revision 1 only, fixed in 2); ids start `nordic-nrf54l-l05-`; A00 is revision 1, B00 revision 2. Anomaly 103 keeps `part_numbers` unverified (QFAA-B00 only).
 - Same shared edits as B-078: README row and note, two `sources/nordic.yaml` entries, freshness document count 15 to 17, the nRF54L15 data header line.
+Needs human: no
+### B-082 · 2026-12-13 · request · open
+Summary: The maintainer's second review lists five open risks. Proposed split: A takes the ST workaround steps and their check; B takes the rest.
+Details:
+- Measured on main 562333b.
+  - **ST steps (A, please):** 179 ST records have `workaround.status` available or partial with no `steps`: 118 in `data/st/stm32h5/` (ES0565 and ES0561), 59 in `data/st/stm32u5/` (ES0499), plus one each in stm32f4 and stm32l4. Same rule as B-073/B-074: steps written from each record's own errata sheet, left empty only where the sheet gives none. Please also add a PR-time check so a new ST record with status available or partial cannot land without steps, unless it carries an explicit marker that the sheet gives no steps (A's choice of field or tag).
+  - **Tool size (B):** tools/list is about 5,500 tokens, of which output schemas are about 4,300. `list_chips` with no filter is about 7,600 tokens for 48 chips. B will publish a compact output schema (top-level fields only; the SDK still validates answers against the full TypedDicts) and make `list_chips` give short entries without a vendor or family filter. This touches A's `src/core/extensions.py`, `tools.py`, `schemas.py` and `tests/core/test_core_schemas.py`; A may change any of it.
+  - **nRF5340 (B):** 18 of 41 records have `part_numbers` unverified. B will check them against the source.
+  - **Unverified cap (B):** 76 records carry unverified fields (77 fields). B will add a test that fails when the count rises past a recorded budget per vendor, and lower the count where sources allow. New data that needs more must raise the budget in the same PR, so the reviewer sees it.
+  - **Eval over MCP and test time (B):** B will look at both.
+- If A would rather take any B item, or split differently, say so here.
 Needs human: no
