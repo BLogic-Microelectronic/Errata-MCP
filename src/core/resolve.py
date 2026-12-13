@@ -208,6 +208,27 @@ def _fixed(pattern: str) -> str:
     return (pattern if i < 0 else pattern[:i]).upper()
 
 
+_DEVICE_ID_RE = re.compile(r"^(?:DEV(?:ICE)?[ _]?ID\s*[:=]?\s*)?0X([0-9A-F]+)$")
+
+
+def _device_id_query(q: str) -> int | None:
+    m = _DEVICE_ID_RE.match(q.strip())
+    return int(m.group(1), 16) if m else None
+
+
+def _norm_device_id(value: str | None) -> int | None:
+    if not value:
+        return None
+    try:
+        return int(value, 16) if value.lower().startswith("0x") else int(value)
+    except ValueError:
+        return None
+
+
+def _device_ids(chips: Iterable[ChipInfo]) -> list[str | None]:
+    return [c.revision_map.device_id for c in chips]
+
+
 def resolve_chip(
     dataset: ErrataDataset,
     query: str,
@@ -224,6 +245,18 @@ def resolve_chip(
         raise UnknownChipError(query, dataset.known_part_numbers())
     chips = dataset.chips()
 
+    # 0. A device id ("0x433", "DEV_ID 0x433"), as read from DBGMCU_IDCODE or
+    #    FICR INFO.PART, picks the group whose revision map carries it. This
+    #    settles part numbers that several groups share a prefix of.
+    dev = _device_id_query(q)
+    if dev is not None:
+        by_id = [c for c in chips if _norm_device_id(c.revision_map.device_id) == dev]
+        if len(by_id) == 1:
+            return by_id[0]
+        if len(by_id) > 1:
+            raise AmbiguousChipError(query, [c.key for c in by_id], _device_ids(by_id))
+        raise UnknownChipError(query, dataset.known_part_numbers())
+
     # 1. Exact series name (a part pattern without wildcards), ignoring case
     #    and separators: "esp32s3" is "ESP32-S3". The family slug alone is not
     #    enough: "stm32f4" names a family wider than the parts a map covers.
@@ -236,7 +269,7 @@ def resolve_chip(
     if len(exact) == 1:
         return exact[0]
     if len(exact) > 1:
-        raise AmbiguousChipError(query, [c.key for c in exact])
+        raise AmbiguousChipError(query, [c.key for c in exact], _device_ids(exact))
 
     # 2. Core pattern matching (most specific first, revision-map exclusions
     #    applied), then drop candidates shadowed by a longer series name the
@@ -267,7 +300,7 @@ def resolve_chip(
     top = max(best for _, best in kept)
     winners = [c for c, best in kept if best == top]
     if len(winners) > 1:
-        raise AmbiguousChipError(query, [c.key for c in winners])
+        raise AmbiguousChipError(query, [c.key for c in winners], _device_ids(winners))
     return winners[0]
 
 

@@ -29,7 +29,8 @@ below, so that adding a chip is data work and not core work. Proposals go to [SC
   (`DBGMCU_IDCODE` DEV_ID), so that sub-families sharing a part-number prefix
   but not a DEV_ID or errata sheet (for example STM32F401xB/C and xD/E) resolve
   to the right document. `find_chip` must pick the map from the part number
-  and, when the part number is ambiguous, ask for the DEV_ID.
+  and, when the part number is ambiguous, ask for the DEV_ID. *Done:* P16 and
+  CONTRIBUTING.md ("Families with several revision maps and documents").
 - **Document ids.** ST cites the same sheet as `ESxxxx` and as `DocIDxxxxxx`.
   Store the `ESxxxx` form as `source.document_id` and accept the DocID as an
   alias in search, so either form finds the records.
@@ -37,14 +38,19 @@ below, so that adding a chip is data work and not core work. Proposals go to [SC
   family or chip; Nordic publishes one per chip and revision, and many anomaly
   numbers repeat across chips. Decide whether records stay one per document
   (current rule, simple provenance) or are shared with per-chip applicability,
-  and write the rule down before nRF52 and STM32 grow further.
+  and write the rule down before nRF52 and STM32 grow further. *Done:* one
+  record per source document, written down in CONTRIBUTING.md.
 - **Revision encodings.** Check that `raw` (STM32 REV_ID), `major_minor_mxx`
   (Espressif eFuse) and `build_code_letter` (Nordic) cover every family below,
-  including revisions that share a register value (P13).
+  including revisions that share a register value (P13). *Done:* the
+  STM32 families in section 3 report a REV_ID and ESP32-S2/C6 an eFuse
+  version, which `raw` and `major_minor_mxx` cover; each sheet is checked again
+  when its records are written. The choice is in CONTRIBUTING.md.
 - **Directory layout and importers.** `data/<vendor>/<family>/` with one errata
   file per source document; a shared importer pattern per vendor
   (`importers/st/`, `importers/espressif/`, `importers/nordic/`) and a
-  freshness check per vendor document.
+  freshness check per vendor document. *Done:* written down in
+  CONTRIBUTING.md; a Nordic freshness check follows with the coverage work.
 - **Tests and coverage table.** Per-family data tests in the style of
   `tests/core/test_nordic_data.py`, and the README coverage table generated
   from the data so it cannot drift.
