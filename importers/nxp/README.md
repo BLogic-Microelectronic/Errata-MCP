@@ -12,7 +12,8 @@ There is no importer script. The records were written by hand on 2026-12-13
 from the summary tables and section headings of each errata sheet, read twice
 on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` and
 `tests/query/test_nxp_lpc176x_data.py`, `tests/query/test_nxp_lpc177x8x_data.py`,
-`tests/query/test_nxp_lpc43x0_data.py` and `tests/query/test_nxp_lpc18x0_data.py`.
+`tests/query/test_nxp_lpc43x0_data.py`, `tests/query/test_nxp_lpc18x0_data.py`
+and `tests/query/test_nxp_lpc8xx_data.py`.
 
 | Chips | Document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -22,6 +23,8 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 | LPC177x/8x | ES_LPC177X_8X | Rev. 4.2 (2022-01-11) | 16 |
 | LPC43x0 | ES_LPC43X0 | Rev. 7.2 (2023-02-07) | 28 |
 | LPC18x0 | ES_LPC18X0 | Rev. 7.2 (2019-09-20) | 28 |
+| LPC845/844 | ES_LPC84X | Rev. 1.3 (2019-11-05) | 1 |
+| LPC804 | ES_LPC804 | Rev. 1.3 (2019-12-12) | 2 |
 
 ## LPC55S6x
 
@@ -141,6 +144,23 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
   the sections say so.
 - Peripheral classes are those of LPC43x0.
 
+## LPC84x and LPC804
+
+- Errata sheet ES_LPC84X Rev. 1.3: revision history "1.3 20191105", first
+  page and footers "5 November 2019". Table 1 has one revision, `1A` (boot
+  ROM 13.1); Table 2 has ROM.1 for `1A`; Tables 3 and 4 are empty. Data is in
+  `data/nxp/lpc84x/` (parts LPC845 and LPC844).
+- Errata sheet ES_LPC804 Rev. 1.3: first page, footers and "Date of release"
+  say "12 December 2019"; the revision history row says "20191211". The
+  records use the printed release date. Revisions `1A`, `1B` and `1C`; DPD.1
+  (`1A`, fixed in `1B`) and VDD.1 (`1A` and `1B`, fixed in `1C`). Data is in
+  `data/nxp/lpc804/`.
+- Both sheets tell revisions apart by the package marking only, so the
+  revision maps have null id values and list `revisions` as unverified, as
+  for LPC55S6x.
+- Peripheral classes: ROM.1 is `rom`; DPD.1 and VDD.1 are `power`.
+- Each sheet read twice on nxp.com on 2026-12-13.
+
 ## Not covered
 
 - i.MX RT1060: its two errata sheets (IMXRT1060CE_A Rev. 1.3 and
@@ -150,4 +170,6 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
   (IMXRT1020CE Rev. 3) and RT1015 (IMXRT1015CE Rev. 3) print only a month and
   year; RT1010 (IMXRT1010CE Rev. 1) and RT1160 (Rev. 1.1) only a copyright
   year. Checked on 2026-12-13.
+- KL25Z: the mask set errata KINETIS_L_2N97F (dated 23 JUL 2013) names only
+  "KINETIS_L" and no part, and no NXP page found ties KL25Z to a mask set.
 - Other NXP families.

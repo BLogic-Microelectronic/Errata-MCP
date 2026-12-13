@@ -1,0 +1,65 @@
+# NXP LPC804 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC804 ("LPC804 Errata sheet"), Rev. 1.3,
+# 2019-12-12 (first page, page footers and "Date of release" "12 December
+# 2019"; the revision history row reads "1.3 20191211", one day earlier; the
+# printed release date is used). Section 3 (Table 2) and section 4 (Table 3)
+# have one entry each; Table 4 is empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Device revisions (Table 1) are '1A', '1B' and '1C'. DPD.1 lists '1A' and
+#   section 3.1 says it is fixed in '1B'; VDD.1 lists '1A' and '1B' and
+#   section 4.1 says it is fixed in '1C'.
+# - part_numbers: the document's keywords are LPC804M101 and LPC804M111 in
+#   four packages and the WLCSP marking 804UK; LPC804 covers all of them.
+# - page is the page footer ("N of 8"); the sheet's contents list is one lower.
+# - Peripheral classes are ours: DPD (deep power-down wake-up) and VDD (supply
+#   ramp) are power.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc804-power-dpd-1
+  vendor_ref: DPD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc804
+  part_numbers:
+  - LPC804
+  affected_silicon_revisions:
+  - 1A
+  fixed_in_revision: 1B
+  peripheral: power
+  source:
+    document_id: ES_LPC804
+    document_revision: '1.3'
+    date: '2019-12-12'
+    title: LPC804 Errata sheet
+    url: https://www.nxp.com/docs/en/errata/ES_LPC804.pdf
+    section: '3.1'
+    page: 6
+- id: nxp-lpc804-power-vdd-1
+  vendor_ref: VDD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc804
+  part_numbers:
+  - LPC804
+  affected_silicon_revisions:
+  - 1A
+  - 1B
+  fixed_in_revision: 1C
+  peripheral: power
+  source:
+    document_id: ES_LPC804
+    document_revision: '1.3'
+    date: '2019-12-12'
+    title: LPC804 Errata sheet
+    url: https://www.nxp.com/docs/en/errata/ES_LPC804.pdf
+    section: '4.1'
+    page: 6
