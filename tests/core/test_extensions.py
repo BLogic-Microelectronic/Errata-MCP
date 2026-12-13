@@ -19,7 +19,9 @@ def test_extension_adds_tools(dataset):
     tool = next(t for t in asyncio.run(server.list_tools()) if t.name == "count_chips")
     assert tool.annotations.read_only_hint is True
     out = asyncio.run(server.call_tool("count_chips", {}))
-    assert '"count": 1' in out.content[0].text
+    # A dict answer goes out as compact JSON text and as structured content.
+    assert out.content[0].text == '{"count":1}'
+    assert out.structured_content == {"count": 1}
 
 
 def test_core_tool_names_are_reserved(dataset):
