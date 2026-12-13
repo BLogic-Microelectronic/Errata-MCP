@@ -85,4 +85,5 @@ so, and a revision without a value shows its own note.
 `tests/query/` uses the **fake** data in `tests/query/fixtures/`, which
 reproduces the naming problems of real vendors. `tests/query/test_real_data.py`
 runs the same checks on the bundled Espressif data and is skipped when that
-data is absent.
+data is absent. `tests/query/test_stdio.py` starts the installed server over
+stdio and calls the tools and the prompt with the MCP client.
