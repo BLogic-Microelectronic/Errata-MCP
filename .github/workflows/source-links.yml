@@ -1,0 +1,40 @@
+name: Source links check
+
+# Weekly read-only check that every source.url and source.archive_url in data/
+# still answers (HTTP 2xx or 3xx). A link that is gone or broken fails the run;
+# a site that turns automated clients away (HTTP 401, 403 or 429) is listed as
+# not checked and does not. Nothing is written to the repository. This workflow
+# does not run on pull requests, so it never blocks one: a failed scheduled run
+# is the warning.
+
+on:
+  schedule:
+    - cron: "7 7 * * 1"  # Mondays 07:07 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Fetch every source link in data/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --locked
+      - name: Fetch the links
+        shell: bash
+        run: |
+          set +e
+          uv run errata-guard-report --online --format markdown data | tee -a "$GITHUB_STEP_SUMMARY"
+          code=${PIPESTATUS[0]}
+          set -e
+          case "$code" in
+            0) echo "Every source link answered." ;;
+            1) echo "::warning::A source link in data/ is broken or gone; see the job summary."; exit 1 ;;
+            *) echo "::error::The report could not run (exit $code)."; exit "$code" ;;
+          esac

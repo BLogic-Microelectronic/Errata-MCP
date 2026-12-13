@@ -258,7 +258,9 @@ report (records with unverified fields per chip group, link problems) in the
 job summary. A link problem includes any source link that is not on the
 vendor's own document host (`SOURCE_HOSTS` in `src/core/report.py`).
 `errata-guard-report --online` also fetches every source URL; it needs the
-network, so CI does not run it.
+network, so it does not run on pull requests. The weekly "Source links check"
+workflow runs it: a broken or missing link fails the run, and a site that
+refuses automated clients (HTTP 401, 403 or 429) is listed as not checked.
 
 `sources/<vendor>.yaml` lists every vendor document the data cites, once,
 with its revision, date and link. For a PDF (ST, TI) it also keeps the file's
