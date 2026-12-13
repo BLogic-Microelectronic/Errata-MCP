@@ -55,7 +55,7 @@ class SourceRef:
 
     document_id: str
     document_revision: str
-    date: str  # ISO 8601, YYYY-MM-DD
+    date: str | None  # ISO 8601, YYYY-MM-DD; v0.4 also YYYY-MM, or None when the document is undated
     url: str
     section: str
     title: str | None = None
@@ -67,10 +67,17 @@ class SourceRef:
         """``document_id`` first, then any ``document_aliases`` (P17)."""
         return (self.document_id, *self.document_aliases)
 
+    @property
+    def date_precision(self) -> str:
+        """'day' for YYYY-MM-DD, 'month' for YYYY-MM, 'none' for an undated document (v0.4)."""
+        if self.date is None:
+            return "none"
+        return "month" if len(self.date) == 7 else "day"
+
     def citation(self) -> str:
         """Short human-readable citation, e.g. 'DOC-1 rev 3 (2024-01-31), section 2.1.4'."""
         text = (
-            f"{self.document_id} rev {self.document_revision} ({self.date}), "
+            f"{self.document_id} rev {self.document_revision} ({self.date or 'undated'}), "
             f"section {self.section}"
         )
         if self.page is not None:
@@ -80,7 +87,9 @@ class SourceRef:
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
         d["document_aliases"] = list(self.document_aliases)
-        return _drop_none(d)
+        out = _drop_none(d)
+        out["date"] = self.date  # kept when None: the document prints no date (v0.4)
+        return out
 
 
 @dataclass(frozen=True, slots=True)

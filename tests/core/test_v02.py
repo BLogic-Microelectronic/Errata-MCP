@@ -313,7 +313,7 @@ def test_unverified_needs_value(tmp_path):
 
 
 def test_v01_files_still_load(dataset):
-    assert SUPPORTED_SCHEMA_VERSIONS == ("0.1", "0.2", "0.3")
+    assert SUPPORTED_SCHEMA_VERSIONS == ("0.1", "0.2", "0.3", "0.4")
     assert dataset.revision_maps[0].id_encoding is IdEncoding.RAW
 
 

@@ -59,7 +59,7 @@ class Workaround(TypedDict):
 class SourceDocument(TypedDict):
     document_id: str
     document_revision: str
-    date: str
+    date: str | None  # YYYY-MM-DD, YYYY-MM, or None for an undated document (v0.4)
     title: str
 
 

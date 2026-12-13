@@ -13,12 +13,14 @@ from referencing import Registry, Resource
 
 from .errors import ValidationProblem
 
-SCHEMA_VERSION = "0.3"
+SCHEMA_VERSION = "0.4"
 
-# Versions a data file may declare. 0.2 only adds optional fields and 0.3 only
-# adds reference-only records, so 0.1 and 0.2 files are still read with the
-# current schema. A file with reference-only records must declare 0.3.
-SUPPORTED_SCHEMA_VERSIONS: tuple[str, ...] = ("0.1", "0.2", "0.3")
+# Versions a data file may declare. 0.2 only adds optional fields, 0.3 only
+# adds reference-only records and 0.4 only lets a source date be month-only or
+# null, so older files are still read with the current schema. A file with
+# reference-only records must declare 0.3 or later; a file whose sources carry
+# a month-only date or no date must declare 0.4.
+SUPPORTED_SCHEMA_VERSIONS: tuple[str, ...] = ("0.1", "0.2", "0.3", "0.4")
 
 FileKind = Literal["errata", "revision_map"]
 

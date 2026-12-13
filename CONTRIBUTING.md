@@ -65,7 +65,7 @@ uv run pytest
        source:
          document_id: <e.g. ES0182>
          document_revision: "<as printed>"
-         date: YYYY-MM-DD
+         date: YYYY-MM-DD   # as printed; YYYY-MM or null only if the document prints no day (schema 0.4)
          url: https://<vendor site>/<document>.pdf
          section: "<e.g. 2.1.8>"
    ```
@@ -109,7 +109,7 @@ uv run pytest
    source:
      document_id: <document>
      document_revision: "<as printed>"
-     date: YYYY-MM-DD
+     date: YYYY-MM-DD   # as printed; YYYY-MM or null only if the document prints no day (schema 0.4)
      url: https://…
      section: "<section or table>"
    ```
