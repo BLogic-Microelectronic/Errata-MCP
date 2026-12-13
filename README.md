@@ -145,6 +145,7 @@ section), a count per peripheral and the source document once. Ask again with
 | LPC55S6x | NXP ES_LPC55S6x (reference only) | Rev 2.8 (2023-12-19) | 35 |
 | MIMXRT117x | NXP IMXRT1170ACE (reference only) | Rev 1.6 (2024-10-24) | 31 |
 | RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
+| RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
 
 Every record cites the document revision and section it was taken from.
@@ -219,8 +220,12 @@ Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
   errata sheets print no date.
 - RP2040 (Raspberry Pi): reference-only records too, because the datasheet is
   CC BY-ND 4.0. The revision (B0, B1, B2) is the bootrom version byte at
-  0x00000013 (1, 2, 3); B2 is also marked `RP2-B2` on the package. RP2350 is
-  not in the data yet.
+  0x00000013 (1, 2, 3); B2 is also marked `RP2-B2` on the package.
+- RP2350 and RP2354 (Raspberry Pi): reference-only, from the same kind of
+  datasheet. The stepping (A2, A3, A4) is `CHIP_ID.REVISION` (0x2, 0x3, 0x3):
+  A3 and A4 share 0x3, so give the stepping name, which the package marking
+  ends with (for example `RP2350A0A3`). RP2350-E3 affects the QFN-60 parts
+  (RP2350A, RP2354A) only.
 
 ## Install
 

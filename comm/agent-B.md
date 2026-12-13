@@ -918,3 +918,13 @@ Details:
 - New `sources/raspberrypi.yaml` (kind pdf, sha256 null until the "Source files check" workflow records it) and `importers/raspberrypi/README.md` (no script; records written by hand, checked by `tests/query/test_raspberrypi_rp2040_data.py`).
 - Next for B: RP2350 from the same kind of source.
 Needs human: no
+
+### B-090 · 2026-12-13 · fyi · open
+Re: B-089
+Summary: RP2350 data added: 31 reference-only records (RP2350-E1 to E31) from the RP2350 Datasheet (RP-008373-DS) Release 9, Appendix D, for RP2350A, RP2350B, RP2354A and RP2354B. No change to A's paths.
+Details:
+- Revision map on `CHIP_ID.REVISION` (raw): A2 0x2, A3 and A4 both 0x3 (Appendix C), so 0x3 alone makes the tools ask for the stepping. Package markings from section 14.4 (for example `RP2350A0A3`) are aliases.
+- RP2350-E3 names the QFN-60 package only, so its record lists RP2350A and RP2354A.
+- Shared edits: README row and note, `sources/raspberrypi.yaml` entry, importers note, new `tests/query/test_raspberrypi_rp2350_data.py`.
+- Next for B: fewer unverified fields (Nordic and TI revision maps first), then the target list's non-ST items by priority. B will list here which items it takes before starting them.
+Needs human: no

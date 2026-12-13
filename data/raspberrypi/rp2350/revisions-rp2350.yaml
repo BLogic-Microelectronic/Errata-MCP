@@ -1,0 +1,48 @@
+# Silicon revisions (steppings) of the RP2350, from the Raspberry Pi RP2350
+# Datasheet (RP-008373-DS), Release 9, build date 2026-11-19, Appendix C
+# (Hardware revision history):
+# - A2 is CHIP_ID.REVISION 0x2 (C.1).
+# - A3 is CHIP_ID.REVISION 0x3 and bootrom version byte 0x3 (C.2).
+# - A4 is CHIP_ID.REVISION 0x3 and bootrom version byte 0x4 (C.3); A4 changes
+#   only the bootrom.
+# CHIP_ID.REVISION is the identifier the appendix gives for every stepping, so
+# it is id_source here. A3 and A4 share 0x3, so that value alone names both and
+# the tools ask for the stepping; the bootrom version byte at 0x00000013
+# (Table 464) or the package marking tells them apart. Section 14.4 says the
+# part number on the package is "RP2350", the package letter ("A" for QFN-60,
+# "B" for QFN-80), the package revision "0" and the die stepping ("A2", "A3" or
+# "A4"), so those markings are aliases. The section shows no marking for the
+# RP2354, so none is listed for it. The datasheet covers RP2350A, RP2350B,
+# RP2354A and RP2354B.
+# License of this map: CC BY 4.0 (see data/LICENSE); no datasheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: raspberrypi
+family: rp2350
+part_numbers: [RP2350A, RP2350B, RP2354A, RP2354B]
+id_source:
+  location: SYSINFO CHIP_ID register
+  field: REVISION
+  notes: >-
+    Appendix C gives 0x2 for A2 and 0x3 for both A3 and A4; the bootrom version
+    byte at 0x00000013 is 0x3 on A3 and 0x4 on A4. The SDK function
+    rp2350_chip_version() also reports the stepping.
+revisions:
+  - name: A2
+    id_value: "0x2"
+    aliases: [RP2350A0A2, RP2350B0A2]
+  - name: A3
+    id_value: "0x3"
+    aliases: [RP2350A0A3, RP2350B0A3]
+    notes: Bootrom version byte 0x3.
+  - name: A4
+    id_value: "0x3"
+    aliases: [RP2350A0A4, RP2350B0A4]
+    notes: Bootrom version byte 0x4; same hardware as A3.
+source:
+  document_id: RP-008373-DS
+  document_revision: Release 9
+  date: "2026-11-19"
+  title: RP2350 Datasheet
+  url: https://pip.raspberrypi.com/documents/RP-008373-DS
+  section: Appendix C

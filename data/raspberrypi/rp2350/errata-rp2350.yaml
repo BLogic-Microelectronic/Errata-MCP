@@ -1,0 +1,652 @@
+# Raspberry Pi RP2350 errata, reference only (schema v0.3).
+# Source: Raspberry Pi RP2350 Datasheet (RP-008373-DS), Release 9, build date
+# 2026-11-19 (colophon; Appendix E.1 "19 November 2026"). All 31 errata of
+# Appendix D (RP2350-E1 to RP2350-E31) are covered.
+#
+# The datasheet is licensed CC BY-ND 4.0, so these records keep facts only: the
+# erratum id, the affected and fixing steppings, our own peripheral class and
+# the appendix section. No title, description or workaround is stored; read
+# the entry in Appendix D. The maintainer chose this on 2026-12-13
+# (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies each entry's "Affects" row (A2, A3, A4).
+#   RP2350-E12 says it is mitigated on A3; it still lists A3 and A4 as affected.
+# - fixed_in_revision is the stepping the "Fixed by" row names (A3, A3
+#   bootrom, A4 bootrom); entries fixed only by documentation or software
+#   have null.
+# - The datasheet covers RP2350A, RP2350B, RP2354A and RP2354B (RP2354 adds
+#   2 MB of stacked flash). RP2350-E3 affects the QFN-60 package only
+#   (RP2350A, RP2354A); the others name no package.
+# - Peripheral classes are ours: ACCESSCTRL, Bus Fabric and SIO are system,
+#   Bootrom is rom, Hazard3 and RCP are core, OTP is efuse, the XIP cache is
+#   cache and USB is usb_otg.
+# License of these records: CC BY 4.0 (see data/LICENSE); no datasheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: raspberrypi-rp2350-system-e3
+  vendor_ref: RP2350-E3
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2354A
+  affected_silicon_revisions: &id001
+  - A2
+  fixed_in_revision: A3
+  peripheral: system
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.1.1
+- id: raspberrypi-rp2350-rom-e10
+  vendor_ref: RP2350-E10
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id001
+  fixed_in_revision: A3
+  peripheral: rom
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.2.1
+- id: raspberrypi-rp2350-rom-e13
+  vendor_ref: RP2350-E13
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id001
+  fixed_in_revision: A3
+  peripheral: rom
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.2.2
+- id: raspberrypi-rp2350-rom-e14
+  vendor_ref: RP2350-E14
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id001
+  fixed_in_revision: A3
+  peripheral: rom
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.2.3
+- id: raspberrypi-rp2350-rom-e15
+  vendor_ref: RP2350-E15
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id001
+  fixed_in_revision: A3
+  peripheral: rom
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.2.4
+- id: raspberrypi-rp2350-rom-e18
+  vendor_ref: RP2350-E18
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: &id002
+  - A2
+  - A3
+  fixed_in_revision: A4
+  peripheral: rom
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.2.5
+- id: raspberrypi-rp2350-rom-e19
+  vendor_ref: RP2350-E19
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id001
+  fixed_in_revision: A3
+  peripheral: rom
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.2.6
+- id: raspberrypi-rp2350-rom-e20
+  vendor_ref: RP2350-E20
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id001
+  fixed_in_revision: A3
+  peripheral: rom
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.2.7
+- id: raspberrypi-rp2350-rom-e21
+  vendor_ref: RP2350-E21
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id001
+  fixed_in_revision: A3
+  peripheral: rom
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.2.8
+- id: raspberrypi-rp2350-rom-e22
+  vendor_ref: RP2350-E22
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id001
+  fixed_in_revision: A3
+  peripheral: rom
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.2.9
+- id: raspberrypi-rp2350-rom-e23
+  vendor_ref: RP2350-E23
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id001
+  fixed_in_revision: A3
+  peripheral: rom
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.2.10
+- id: raspberrypi-rp2350-rom-e24
+  vendor_ref: RP2350-E24
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id002
+  fixed_in_revision: A4
+  peripheral: rom
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.2.11
+- id: raspberrypi-rp2350-rom-e25
+  vendor_ref: RP2350-E25
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id002
+  fixed_in_revision: A4
+  peripheral: rom
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.2.12
+- id: raspberrypi-rp2350-rom-e30
+  vendor_ref: RP2350-E30
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: &id003
+  - A2
+  - A3
+  - A4
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.2.13
+- id: raspberrypi-rp2350-system-e27
+  vendor_ref: RP2350-E27
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: system
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.3.1
+- id: raspberrypi-rp2350-dma-e5
+  vendor_ref: RP2350-E5
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: dma
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.4.1
+- id: raspberrypi-rp2350-dma-e8
+  vendor_ref: RP2350-E8
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: dma
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.4.2
+- id: raspberrypi-rp2350-gpio-e9
+  vendor_ref: RP2350-E9
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id001
+  fixed_in_revision: A3
+  peripheral: gpio
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.5.1
+- id: raspberrypi-rp2350-core-e4
+  vendor_ref: RP2350-E4
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.6.1
+- id: raspberrypi-rp2350-core-e6
+  vendor_ref: RP2350-E6
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.6.2
+- id: raspberrypi-rp2350-core-e7
+  vendor_ref: RP2350-E7
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.6.3
+- id: raspberrypi-rp2350-core-e29
+  vendor_ref: RP2350-E29
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.6.4
+- id: raspberrypi-rp2350-core-e31
+  vendor_ref: RP2350-E31
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.6.5
+- id: raspberrypi-rp2350-efuse-e16
+  vendor_ref: RP2350-E16
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id001
+  fixed_in_revision: A3
+  peripheral: efuse
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.7.1
+- id: raspberrypi-rp2350-efuse-e17
+  vendor_ref: RP2350-E17
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: efuse
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.7.2
+- id: raspberrypi-rp2350-efuse-e28
+  vendor_ref: RP2350-E28
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: efuse
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.7.3
+- id: raspberrypi-rp2350-core-e26
+  vendor_ref: RP2350-E26
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.8.1
+- id: raspberrypi-rp2350-system-e1
+  vendor_ref: RP2350-E1
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: system
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.9.1
+- id: raspberrypi-rp2350-system-e2
+  vendor_ref: RP2350-E2
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: system
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.9.2
+- id: raspberrypi-rp2350-cache-e11
+  vendor_ref: RP2350-E11
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: cache
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.10.1
+- id: raspberrypi-rp2350-usbotg-e12
+  vendor_ref: RP2350-E12
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2350
+  part_numbers:
+  - RP2350A
+  - RP2350B
+  - RP2354A
+  - RP2354B
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: RP-008373-DS
+    document_revision: Release 9
+    date: '2026-11-19'
+    title: RP2350 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008373-DS
+    section: Appendix D.11.1
