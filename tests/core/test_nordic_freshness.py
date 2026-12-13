@@ -34,11 +34,14 @@ def docs():
 
 
 def test_every_document_has_its_front_page(docs):
-    assert len(docs) == 17
+    assert len(docs) == 18
     c = docs["nRF52840-Rev3-Errata"]
     assert c.chip == "840"
     assert c.front_page.endswith(
         "/errata_nrf52840_rev3/page/err/nrf52840/rev3/latest/err_840.html"
+    )
+    assert docs["nRF9161-Rev1-Errata"].front_page.endswith(
+        "/errata_nrf9161_rev1/page/err/nrf9161/rev1/latest/err_161.html"
     )
 
 
