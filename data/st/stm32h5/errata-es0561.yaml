@@ -92,6 +92,11 @@ records:
     status: available
     summary: Enable the wakeup timer interrupt and clear its flag in the handler, or trigger from an RTC
       alarm or LPTIM instead.
+    steps:
+    - Enable the RTC wakeup timer interrupt and clear the wakeup timer flag in its handler before the
+      next trigger is needed, or
+    - Trigger the GPDMA from an RTC alarm or an LPTIM instead of the RTC wakeup timer, to avoid serving
+      an interrupt.
   detectability: static
   source:
     document_id: ES0561
@@ -148,6 +153,10 @@ records:
   workaround:
     status: available
     summary: Pull PA11/PA12 up or down in Stop, enable I/O retention in Standby, or fix their level externally.
+    steps:
+    - In Stop mode, configure PA11 or PA12 with pull-up or pull-down, and
+    - In Standby mode, enable the I/O retention feature, or
+    - Fix the level of PA11 and PA12 externally in hardware.
   detectability: static
   source:
     document_id: ES0561
@@ -207,6 +216,9 @@ records:
   workaround:
     status: available
     summary: Raise LATENCY in FLASH_ACR before the RWW operation and restore it afterwards.
+    steps:
+    - Before a read-while-write operation, program enough wait states in LATENCY[3:0] of FLASH_ACR.
+    - Restore the initial wait state setting once the RWW operation is finished.
   detectability: static
   source:
     document_id: ES0561
@@ -238,6 +250,8 @@ records:
   workaround:
     status: available
     summary: Use SWD instead of 4-wire JTAG.
+    steps:
+    - Debug through the SWD port instead of the full 4-wire JTAG port.
   detectability: static
   source:
     document_id: ES0561
@@ -268,6 +282,8 @@ records:
   workaround:
     status: available
     summary: Save the SRAM2 content before resetting the backup domain.
+    steps:
+    - Save the SRAM2 data elsewhere before performing a software reset of the backup domain.
   detectability: static
   source:
     document_id: ES0561
@@ -298,6 +314,9 @@ records:
   workaround:
     status: available
     summary: Select any other LPTIM clock source.
+    steps:
+    - Do not select pll2_p_ck as the LPTIMx kernel clock; program LPTIMxSEL[2:0] to any value other than
+      0b001.
   detectability: static
   source:
     document_id: ES0561
@@ -329,6 +348,9 @@ records:
   workaround:
     status: available
     summary: Keep IWDG_SW set and start the watchdog by software.
+    steps:
+    - Keep the IWDG_SW option bit set so the IWDG is controlled by software, and do not select the hardware-controlled
+      IWDG configuration.
   detectability: static
   source:
     document_id: ES0561
@@ -362,6 +384,9 @@ records:
   workaround:
     status: available
     summary: Keep WWDG_SW set and start the watchdog by software.
+    steps:
+    - Keep the WWDG_SW option bit set so the WWDG is controlled by software, and do not select the hardware-controlled
+      WWDG configuration.
   detectability: static
   source:
     document_id: ES0561
@@ -395,6 +420,16 @@ records:
     status: available
     summary: Let VDD and VBAT fall below 100 mV for over 200 ms, or detect a power-on reset early in boot
       (BORRSTF plus a check value or CRC in a backup register) and reset the backup domain by software.
+    steps:
+    - Let VDD and VBAT drop below 100 mV for more than 200 ms before each new power-on, or
+    - If shutdown mode is used, program at least one backup register beforehand with BKP_REG_VAL (16 bits
+      set, 16 cleared), or better with a CRC of RCC_BDCR and the RTC registers kept up to date.
+    - At the very start of boot, check BORRSTF in RCC_CSR; if set and shutdown mode is used, treat it
+      as power-on only if the backup register differs from BKP_REG_VAL and no tamper flag is set.
+    - On a power-on reset, set PWREN in the RCC and DBP in the PWR to enable backup domain access.
+    - Write 0x0001 0000 to RCC_BDCR (sets BDRST), read RCC_BDCR back, then write 0x0000 0000 to RCC_BDCR
+      to clear BDRST.
+    - Clear BORRSTF by setting the RMVF bit of RCC_CSR.
   detectability: documentation_only
   source:
     document_id: ES0561
@@ -425,6 +460,10 @@ records:
   workaround:
     status: available
     summary: Use only VOS3 or VOS0 while flash is accessed, and switch between them from SRAM.
+    steps:
+    - Do not select the VOS1 or VOS2 range while code is fetched or data read from flash memory.
+    - Use only VOS3 or VOS0 when accessing flash memory.
+    - Run the VOS3 to VOS0 switching sequence from SRAM so flash is not read during the transition.
   detectability: static
   source:
     document_id: ES0561
@@ -457,6 +496,11 @@ records:
     status: available
     summary: Open debug for HDPL3 from the first boot stage (HDPL1), by writing the debug-opening value
       to SBS_DBGCR, as ST's example code shows.
+    steps:
+    - In the first boot stage (HDPL1) code, check whether PRODUCT_STATE in FLASH_OPTSR_CUR is iROT-Provisioned.
+    - If so, enable the SBS clock and write 0x006FB4B4 to SBS_DBGCR to open debug when HDPL3 is reached.
+    - Run the code to debug at HDPL3 by incrementing the HDPL level twice (HAL_SBS_IncrementHDPLValue)
+      before reaching it.
   detectability: static
   source:
     document_id: ES0561
@@ -487,6 +531,9 @@ records:
   workaround:
     status: available
     summary: Use digital bypass (LSEBYP = 1, LSEEXT = 1).
+    steps:
+    - Do not use the analog LSE bypass (LSEBYP = 1, LSEEXT = 0).
+    - Use the digital LSE bypass instead by setting LSEBYP = 1 and LSEEXT = 1 in RCC_BDCR.
   detectability: static
   source:
     document_id: ES0561
@@ -559,6 +606,8 @@ records:
   workaround:
     status: available
     summary: Do not clear PLL1PEN while PLL1P is SYSCLK.
+    steps:
+    - Never clear PLL1PEN in RCC_PLL1CFGR while the PLL1P output is selected as SYSCLK.
   detectability: static
   source:
     document_id: ES0561
@@ -590,6 +639,8 @@ records:
   workaround:
     status: available
     summary: Use ADCDACSEL = 000 or 001 when the DAC is used.
+    steps:
+    - When the DAC is used, set ADCDACSEL[2:0] in RCC_CCIPR5 to 000 (rcc_hclk) or 001 (sys_ck).
   detectability: static
   source:
     document_id: ES0561
@@ -621,6 +672,9 @@ records:
   workaround:
     status: available
     summary: Clear IMR49 in EXTI_IMR2 before entering low-power mode.
+    steps:
+    - When LPTIM2_CH1 output is enabled and the system must enter a low-power mode, clear IMR49 in EXTI_IMR2
+      to mask EXTI interrupt input 49.
   detectability: static
   source:
     document_id: ES0561
@@ -655,6 +709,13 @@ records:
     status: available
     summary: Before flashing such firmware, run one regression with a dedicated firmware (Open to Provisioned
       to Regression), then boot with BOOT0 high and run DA discovery in Open state.
+    steps:
+    - On a virgin device, before flashing firmware that changes PRODUCT_STATE, program a dedicated firmware
+      for a regression.
+    - Have that firmware move PRODUCT_STATE from Open to Provisioned with a system reset, then from Provisioned
+      to Regression with another system reset.
+    - Tie BOOT0 to VDD, reset the target, then return BOOT0 to VSS.
+    - Run DA discovery in Open state and reset the target.
   detectability: documentation_only
   source:
     document_id: ES0561
@@ -689,6 +750,11 @@ records:
     status: available
     summary: Discard the first conversion, use JQM = 1, or with JQM = 0 change only the sequence and never
       the trigger selection or polarity.
+    steps:
+    - Discard the first conversion result after writing the new context, or
+    - Run the context queue with JQM = 1, or
+    - Keep JQM = 0 but change only the conversion sequence in ADC_JSQR, never the injected trigger selection
+      or trigger polarity.
   detectability: static
   source:
     document_id: ES0561
@@ -721,6 +787,8 @@ records:
   workaround:
     status: available
     summary: Where possible, write the new context in step with the arrival of its trigger.
+    steps:
+    - Where possible, write the new context to ADC_JSQR in step with the arrival of the new trigger.
   detectability: static
   source:
     document_id: ES0561
@@ -752,6 +820,9 @@ records:
   workaround:
     status: available
     summary: Convert only guarded channels while ADC_AWDy_OUT is used, or react only to its rising edge.
+    steps:
+    - While ADC_AWDy_OUT is enabled, convert only channels that are guarded by a watchdog, or
+    - If unguarded channels must also be converted, act only on the rising edge of ADC_AWDy_OUT.
   detectability: static
   source:
     document_id: ES0561
@@ -783,6 +854,8 @@ records:
   workaround:
     status: available
     summary: Set JADSTP only after JEOS is set in ADC_ISR.
+    steps:
+    - Before setting JADSTP in ADC_CR, check that the JEOS flag is set in ADC_ISR.
   detectability: static
   source:
     document_id: ES0561
@@ -844,6 +917,10 @@ records:
     status: available
     summary: With INPSEL = 001 keep PB0 out of analog mode, with 010 keep PB2 out of analog mode, and
       with 101 or 111 disable the DAC or do not connect its output internally.
+    steps:
+    - With PA0 selected as COMP input via INPSEL[2:0] = 001, configure PB0 in a mode other than analog.
+    - With INPSEL[2:0] = 010, configure PB2 in a mode other than analog.
+    - With INPSEL[2:0] = 101 or 111, disable the DAC or leave its output unconnected to any on-chip peripheral.
   detectability: static
   source:
     document_id: ES0561
@@ -910,6 +987,9 @@ records:
   workaround:
     status: available
     summary: Do not clear ENABLE; disable the timer by pulsing its LPTIMxRST bit in RCC.
+    steps:
+    - Do not clear the ENABLE bit in LPTIM_CR to disable an LPTIMx instance.
+    - Instead, set and then clear the matching LPTIMxRST bit in the RCC to reset the whole LPTIMx peripheral.
   detectability: static
   source:
     document_id: ES0561
@@ -942,6 +1022,9 @@ records:
   workaround:
     status: available
     summary: Keep ARR and CMP at or above KER_CLK / (2 x APB_CLK).
+    steps:
+    - Program ARR and CMP (decimal values) so that each is at least KER_CLK / (2 * APB_CLK), with KER_CLK
+      the LPTIM kernel clock and APB_CLK the LPTIM APB clock frequency.
   detectability: static
   source:
     document_id: ES0561
@@ -1000,6 +1083,12 @@ records:
     status: partial
     summary: Right after clearing CCxOF, disable the capture channel (CCxE) and re-enable it after at
       least PRESC x 3 kernel clock cycles.
+    steps:
+    - Immediately after clearing the CCxOF flag, clear the CCxE bit in LPTIM_CCMRx to disable that input
+      capture channel.
+    - Wait at least PRESC * 3 kernel clock cycles, PRESC being the decimal prescaler division factor (1
+      to 128).
+    - Set CCxE again to re-enable the capture channel.
   detectability: static
   source:
     document_id: ES0561
@@ -1122,6 +1211,9 @@ records:
     status: available
     summary: After clearing TSE, wait 7 ms and clear TSF when polling, or clear it as soon as it sets
       in interrupt mode.
+    steps:
+    - In polling mode, after clearing TSE in RTC_CR, wait 7 ms for TSF to be set and then clear it, or
+    - In interrupt mode, after clearing TSE, clear TSF as soon as it is set.
   detectability: static
   source:
     document_id: ES0561
@@ -1153,6 +1245,12 @@ records:
     status: partial
     summary: Raise I2CCLK (at least 4, 10 and 20 MHz for Standard, Fast and Fast-mode Plus at the minimum
       standard setup times) or lengthen the transmitter's setup time.
+    steps:
+    - Raise the I2C kernel clock frequency so that its period fits within the transmitter's minimum data
+      setup time, or
+    - Increase the transmitter's minimum data setup time.
+    - With standard minimum setup times, use an I2CCLK of at least 4 MHz in Standard mode (250 ns), 10
+      MHz in Fast mode (100 ns) and 20 MHz in Fast-mode Plus (50 ns).
   detectability: static
   source:
     document_id: ES0561
@@ -1183,6 +1281,9 @@ records:
   workaround:
     status: available
     summary: Clear BERR in the handler and carry on with the transfer.
+    steps:
+    - On a bus error interrupt in controller mode, clear the BERR flag in software.
+    - Continue handling the ongoing transfer normally; no further action is needed.
   detectability: static
   source:
     document_id: ES0561
@@ -1214,6 +1315,10 @@ records:
     status: available
     summary: On TIMEOUT, wait for the frame end; if STOPF is low, clear PE and wait three APB clocks before
       enabling the peripheral again.
+    steps:
+    - When TIMEOUT is set in I2C_ISR in target mode, wait until the frame is expected to have ended.
+    - Read STOPF in I2C_ISR; if it is low, clear PE in I2C_CR1 to reset the I2C kernel.
+    - Wait at least three APB clock cycles before enabling the I2C peripheral again.
   detectability: static
   source:
     document_id: ES0561
@@ -1248,6 +1353,13 @@ records:
     status: available
     summary: Enable the error interrupt and flush the RX FIFO on a CE1 plus overrun error; add a software
       timeout that stops reading the RX FIFO to force that error.
+    steps:
+    - Enable the error interrupt by setting ERRIE in I3C_IER.
+    - Implement a software timeout that fires when neither FCF nor ERRF is raised within an acceptable
+      time, then stop reading the RX-FIFO so that a data overrun is reported.
+    - In the error handler, when DOVR = 1 and CODERR[3:0] = 0001 (CE1), flush the RX-FIFO by setting RXFLUSH
+      in I3C_CFGR.
+    - Clear the CERRF error flag.
   detectability: static
   source:
     document_id: ES0561
@@ -1281,6 +1393,11 @@ records:
     status: available
     summary: Set NOARBH = 0 to insert the arbitrable header; if targets still need more time, increase
       SCLL_OD.
+    steps:
+    - Set NOARBH = 0 in I3C_CFGR so that the arbitrable header is inserted between the frame start and
+      the address.
+    - If the target still needs more time to respond to the address, increase SCLL_OD[7:0] in I3C_TIMINGR0
+      to lengthen the SCL low time of open-drain phases.
   detectability: static
   source:
     document_id: ES0561
@@ -1309,8 +1426,13 @@ records:
   - I3C initialized as controller (CRINIT) and then enabled (EN)
   workaround:
     status: available
-    summary: Enable the SDA GPIO pull-up for 1 ms before initializing and enabling the controller, then
-      disable it.
+    summary: Turn the SDA GPIO pull-up on for 1 ms and off again, then initialize (CRINIT) and enable
+      (EN) the controller.
+    steps:
+    - Enable the GPIO pull-up on the SDA alternate-function pin temporarily.
+    - After 1 ms, disable the SDA GPIO pull-up.
+    - Initialize the controller by setting CRINIT in I3C_CFGR while keeping EN cleared.
+    - Enable the I3C peripheral by setting EN in I3C_CFGR.
   detectability: static
   source:
     document_id: ES0561
@@ -1341,6 +1463,13 @@ records:
     status: available
     summary: Approximate C_REF with a spare timer started after the SETXTIME command and read when the
       IBI completes.
+    steps:
+    - Allocate a spare timer to approximate the IBI acknowledge time.
+    - Enter Asynchronous mode 0 with a SETXTIME CCC (broadcast or direct) whose subcommand byte is 0xDF.
+    - When FCF in I3C_EVR signals command completion, reset and start the timer.
+    - When IBIF in I3C_EVR signals a complete IBI, read the timer as C_TIM and approximate the timestamp
+      as C_TS = C_TIM - C_C2 x T_C1/T_C2 + 4.
+    - Leave Asynchronous mode 0 with a SETXTIME CCC using subcommand byte 0xFF, then free the timer.
   detectability: static
   source:
     document_id: ES0561
@@ -1371,6 +1500,9 @@ records:
   workaround:
     status: available
     summary: Use a clean receive line or filter out the glitches.
+    steps:
+    - Use a noise-free receive line, or
+    - Add a filter that removes glitches on a noisy receive line.
   detectability: documentation_only
   source:
     document_id: ES0561
@@ -1403,6 +1535,11 @@ records:
     status: available
     summary: Do not clear DMAT; if it must be cleared, toggle UE afterwards (only without reception),
       or send the next data by polling or interrupt.
+    steps:
+    - Avoid clearing DMAT, or
+    - If DMAT must be cleared after the DMA transfers end, clear and then set UE in USART_CR1 to restart
+      the peripheral (only when the receiver is not used), or
+    - Clear DMAT only if the next transmission uses polling or interrupts.
   detectability: static
   source:
     document_id: ES0561
@@ -1431,6 +1568,8 @@ records:
   workaround:
     status: available
     summary: Use 1.5 stop bits.
+    steps:
+    - Configure 1.5 stop bits instead of 0.5 stop bit in smartcard mode.
   detectability: static
   source:
     document_id: ES0561
@@ -1462,6 +1601,8 @@ records:
   workaround:
     status: available
     summary: Do not clear ABREN.
+    steps:
+    - Leave the ABREN bit in USART_CR2 set; do not clear it.
   detectability: static
   source:
     document_id: ES0561
@@ -1524,6 +1665,11 @@ records:
     status: available
     summary: Do not clear DMAT; if it must be cleared, toggle UE afterwards (only without reception),
       or send the next data by polling or interrupt.
+    steps:
+    - Avoid clearing DMAT, or
+    - If DMAT must be cleared after the DMA transfers end, clear and then set UE in LPUART_CR1 to restart
+      the peripheral (only when the receiver is not used), or
+    - Clear DMAT only if the next transmission uses polling or interrupts.
   detectability: static
   source:
     document_id: ES0561
@@ -1556,6 +1702,10 @@ records:
     status: partial
     summary: Raise the kernel clock or lower the baud rate, or oversample at a higher frequency on the
       receiver.
+    steps:
+    - On the transmitter, raise the ratio of LPUART kernel clock to baud rate by increasing the kernel
+      clock frequency or lowering the baud rate, or
+    - On the receiver, generate the baud rate from a higher frequency and use oversampling where supported.
   detectability: static
   source:
     document_id: ES0561
@@ -1620,6 +1770,9 @@ records:
   workaround:
     status: available
     summary: Wait between EOT and disabling SPI, or lower the PCLK to SCK ratio.
+    steps:
+    - Insert a delay between the EOT event and disabling the SPI, or
+    - Reduce the ratio between the PCLK and SCK frequencies (the two measures can be combined).
   detectability: static
   source:
     document_id: ES0561
@@ -1714,6 +1867,9 @@ records:
   workaround:
     status: available
     summary: Disable edge filtering or rely on retransmission.
+    steps:
+    - Clear EFBI in FDCAN_CCCR to disable edge filtering, or
+    - Rely on the transmitter retransmitting the frame.
   detectability: static
   source:
     document_id: ES0561
@@ -1745,6 +1901,12 @@ records:
     status: available
     summary: Keep one Tx FIFO element pending at a time, use only the Tx FIFO, or replace the FIFO with
       two dedicated Tx buffers used alternately.
+    steps:
+    - Keep only one Tx FIFO element pending at a time, requesting the next one each time TFE in FDCAN_IR
+      shows the Tx FIFO has emptied, or
+    - Send all messages, including the higher-priority one, from the Tx FIFO only, or
+    - 'Replace the Tx FIFO with two dedicated Tx buffers used alternately: request one via its ARx bit
+      in FDCAN_TXBAR, fill the other, and wait for completion (TOx in FDCAN_TXBTO) before requesting it.'
   detectability: static
   source:
     document_id: ES0561
@@ -1775,6 +1937,9 @@ records:
   workaround:
     status: available
     summary: Wait 800 ns (full speed) or 6.4 µs (low speed) before reading the buffer.
+    steps:
+    - After a CTR interrupt for an OUT transfer, wait 800 ns in full-speed mode or 6.4 µs in low-speed
+      mode before reading the buffer in USB SRAM.
   detectability: static
   source:
     document_id: ES0561
