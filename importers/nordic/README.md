@@ -115,6 +115,27 @@ web fetch.
   AA0, which reads as revision 1. Engineering samples are not covered, nor are
   the configuration entries of the revision 2 document (249, 257).
 
+## nRF52810
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | CAAA-Ax0, QFAA-Bx0, QCAA-Cx0 | nRF52810 Revision 1 Errata | v2.0 (2026-05-11) |
+| 2 | QFAA-Dx0, QCAA-Dx0, CAAA-Dx0 | nRF52810 Revision 2 Errata | v1.7 (2026-05-11) |
+| 3 | QFAA-Exx, QCAA-Exx, CAAA-Exx | nRF52810 Revision 3 Errata | v1.3 (2026-05-11) |
+
+- Revision 1 uses a different build-code letter for each package, so its map
+  entry lists `other_id_values` (SCHEMA_PROPOSALS P15).
+- The revision 2 and 3 documents list the same 35 anomalies (revision 3 marks
+  them all inherited from revision 2); those records cite revision 3 and
+  affect revisions "1" to "3". 150, 192 and 201 are only in the revision 1
+  document; they cite it, affect "1" and are fixed in "2". Ids start with
+  `nordic-nrf52-810-`.
+- Every record reuses the nRF52840 or nRF52832 summary with the same number,
+  after reading both pages; 192 and 201 name S112 v6.0.0 in `handled_by`.
+- Engineering revision A (build codes AA0, BB0, CB0) is not covered and reads
+  as revision 1. The configuration entry of the revision 3 document (249) is
+  not covered.
+
 ## Updating
 
 Open each document's revision history page, compare the anomaly list with the
