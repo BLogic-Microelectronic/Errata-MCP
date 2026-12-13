@@ -1,0 +1,43 @@
+name: Espressif upstream check
+
+# Weekly read-only check that data/espressif matches Espressif's
+# esp-chip-errata repository. The importer only clones that repository into a
+# temporary directory to compare; nothing is written anywhere. This workflow
+# does not run on pull requests, so it never blocks one: a failed scheduled
+# run is the warning.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"  # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Compare data/espressif with upstream
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --locked
+      - name: Compare with upstream
+        run: |
+          script=importers/espressif/esp_errata_import.py
+          if ! grep -q -- '--fetch' "$script" 2>/dev/null; then
+            echo "::notice::$script has no --fetch option yet; nothing to check."
+            exit 0
+          fi
+          set +e
+          uv run python "$script" --fetch
+          code=$?
+          set -e
+          case "$code" in
+            0) echo "data/espressif is current with upstream." ;;
+            1) echo "::warning::data/espressif differs from upstream esp-chip-errata; a person needs to review it."; exit 1 ;;
+            *) echo "::error::Upstream comparison failed (exit $code): parse error or failed clone."; exit "$code" ;;
+          esac
