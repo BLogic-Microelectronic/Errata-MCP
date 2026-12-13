@@ -1182,7 +1182,9 @@ records:
       the sheet lists.
     steps:
     - Sequence the ADC instances by hardware or software triggers so their conversions do not overlap.
-    - 'Or use a configuration the document lists as safe: ADC1/ADC2 or ADC3/ADC4 in normal mode or a dual mode other than alternate trigger, with the asynchronous clock and prescaler 1 or with the synchronous clock; ADC3, ADC4 and ADC5 in normal mode with prescaler 1; or all ADCs in normal mode on the same clock source with prescaler 1 (asynchronous) or the same prescaler (synchronous).'
+    - Or run ADC1/ADC2 or ADC3/ADC4 in normal mode or a dual mode other than alternate trigger, with the asynchronous clock and prescaler 1, or with the synchronous clock.
+    - Or run ADC3, ADC4 and ADC5 in normal mode with prescaler 1.
+    - Or run all ADCs in normal mode on the same clock source, with prescaler 1 (asynchronous clock) or the same prescaler for all (synchronous clock).
     - With the synchronous clock and an ADC prescaler of 2 or 4, make the trigger source clock prescaler a multiple of the ADC prescaler.
   detectability: static
   source:
