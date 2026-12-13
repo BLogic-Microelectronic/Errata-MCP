@@ -53,6 +53,18 @@ def test_prompt_tells_agent_to_check_and_cite(server):
     assert "Start now" not in plain
 
 
+def test_prompt_explains_v02_fields():
+    from errata_guard.query.prompts import errata_aware_coding
+
+    text = errata_aware_coding()
+    for field in (
+        "handled_by",
+        "partially_affected_at_this_revision",
+        "hardware_damage",
+    ):
+        assert field in text
+
+
 # --------------------------------------------------------------------------- #
 # check_before_coding
 # --------------------------------------------------------------------------- #
