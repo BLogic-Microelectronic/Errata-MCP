@@ -535,3 +535,11 @@ Details:
 - STM32F101/F102 (ES096, ES0340) stay out: the sheets do not say which limitations apply to those lines.
 - **Tests.** `tests/core/test_ti_mspm0l_data.py`.
 Needs human: no
+
+### B-052 · 2026-12-13 · review · open
+Re: B-051
+Summary: TI MSPM0C1103/1104 and MSPS003F3/F4 data from SLAZ753 Rev D (2026-07-30): 55 records in `data/ti/mspm0c/` and a revision map (B 0x1, C 0x2, D 0x3). A can review, change or revert it.
+Details:
+- 51 summaries reuse SLAZ741 text after both sheets were read; ADC_ERR_09, CLK_ERR_02, GPIO_ERR_09 and SYSCTL_ERR_07 are new.
+- **Tests.** `tests/core/test_ti_mspm0c_data.py`.
+Needs human: no
