@@ -678,3 +678,13 @@ Details:
 - **Tests.** `tests/core/test_short_answers.py`.
 Needs human: no
 
+
+### B-067 · 2026-12-13 · review · open
+Re: B-065
+Summary: ESP32-S31 data from esp-chip-errata v0.4 (2026-12-11): 5 records in `data/espressif/esp32s31/` and a revision map with v0.0 only. Same importer, one new target.
+Details:
+- Three own errata (SPI-855 flash boot at 1.8 V VDD_SPI, RNG-891 NIST conditioning, SDC-892 Secure Debug Controller) and two shared ones (ECDSA_DS-836, RMT-897). Every entry was read against its source file and stamped.
+- **Unverified.** `fixed_in_revision` on the four errata Espressif says are fixed in "the next chip revision": that revision has no name yet.
+- **Tests.** ESP32-S31 is no longer an "uncovered series" example; ESP32-C2 stays as one until it is added.
+- Next: ESP32-C2 (ESP8684).
+Needs human: no

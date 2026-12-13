@@ -48,6 +48,8 @@ def call(server, **args):
         ("esp32p4", "ESP32-P4"),
         ("esp32c5", "ESP32-C5"),
         ("esp32c61", "ESP32-C61"),
+        ("esp32s31", "ESP32-S31"),
+        ("ESP32-S31", "ESP32-S31"),
         ("esp32", "ESP32"),
         ("ESP32-D0WD-V3", "ESP32"),
     ],
@@ -57,7 +59,7 @@ def test_esp_idf_target_names_find_their_series(server, query, series):
     assert series in out["chip"]["part_numbers"]
 
 
-@pytest.mark.parametrize("query", ["esp32c2", "ESP32-C2", "ESP32-S31"])
+@pytest.mark.parametrize("query", ["esp32c2", "ESP32-C2"])
 def test_series_without_data_are_an_error(server, query):
     with pytest.raises(ToolError, match="no errata data|known part numbers"):
         asyncio.run(server.call_tool("get_errata", {"chip": query}))
