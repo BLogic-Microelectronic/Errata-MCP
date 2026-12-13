@@ -1,0 +1,43 @@
+# Silicon revisions of STM32H745xI/G, STM32H755xI, STM32H747xI/G and STM32H757xI,
+# from ES0445 Rev 7, Table 2 ("Device variants"), which gives all four lines one
+# set of revisions.
+#
+# Table 2 gives one REV_ID to several markings: U and V read 0x2003, and T, 4, 5
+# and 6 read 0x2007. A REV_ID read from the chip cannot tell these revisions
+# apart; the package marking can (Table 2, note 1). The DEV_ID of this group is
+# not set here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32h7
+part_numbers: [STM32H745xI, STM32H745xG, STM32H755xI, STM32H747xI, STM32H747xG, STM32H757xI]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0445 Table 2, note 2).
+revisions:
+  - name: U
+    id_value: "0x2003"
+    notes: Same REV_ID as revision V (ES0445 Table 2); the package marking tells them apart.
+  - name: V
+    id_value: "0x2003"
+    notes: Same REV_ID as revision U (ES0445 Table 2); the package marking tells them apart.
+  - name: T
+    id_value: "0x2007"
+    notes: Same REV_ID as revisions 4, 5 and 6 (ES0445 Table 2); the package marking tells them apart.
+  - name: "4"
+    id_value: "0x2007"
+    notes: Same REV_ID as revisions T, 5 and 6 (ES0445 Table 2); the package marking tells them apart.
+  - name: "5"
+    id_value: "0x2007"
+    notes: Same REV_ID as revisions T, 4 and 6 (ES0445 Table 2); the package marking tells them apart.
+  - name: "6"
+    id_value: "0x2007"
+    notes: Same REV_ID as revisions T, 4 and 5 (ES0445 Table 2); the package marking tells them apart.
+source:
+  document_id: ES0445
+  document_revision: "7"
+  date: 2026-10-30
+  title: STM32H745xI/G, STM32H755xI, STM32H747xI/G, STM32H757xI device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0445-stm32h745xig-stm32h755xi-stm32h747xig-stm32h757xi-device-errata-stmicroelectronics.pdf
+  section: Table 2

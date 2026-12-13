@@ -359,7 +359,10 @@ def test_unclear_chip_in_search_query_searches_every_chip(real, query, note):
 def test_can_as_an_english_word_does_not_match_prose(real):
     search = make_query_tools(real)["search_errata"]
     out = search(query="can bus off", limit=50)
-    assert out["count"] > 0 and all(e["peripheral"] == "can" for e in out["results"])
+    assert out["count"] > 0 and out["results"][0]["peripheral"] == "can"
+    # Any other record is there for its other words, not for "can" in its prose.
+    others = {e["id"] for e in out["results"] if e["peripheral"] != "can"}
+    assert others <= {e["id"] for e in search(query="bus off", limit=50)["results"]}
     # As a modal verb it does not hide the real subject of the query.
     refs = {
         e.get("vendor_ref") for e in search(query="the read can hang uart")["results"]
