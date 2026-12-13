@@ -193,6 +193,27 @@ with the `pdftotext -layout` output; `--only` limits the check to the named shee
 - `schema/peripherals.yaml` gains `dfsdm`, `firewall`, `sai` and `swpmi`, and
   the synonym `tsc` (touch).
 
+## Status for STM32H745/H747/H755/H757 (ES0445)
+
+- `data/st/stm32h7/errata-es0445.yaml` holds all 116 limitations of ES0445
+  Rev 7 (30 October 2026), Table 3, read from the PDF on 2026-12-13. Table 3
+  has one column ("T, U, V, 4, 5, 6"), so every record lists all six
+  revisions. The documentation errata of Table 4 have no record.
+- 105 sections have the same text as an ES0392 section; their records reuse
+  the ES0392 summary with the ES0445 section number (`gen/st/es0445_map.txt`
+  in the working copy lists the pairs). The Cortex-M4 core (2.2.x), the
+  Cortex-M4 FMC access (2.3.14), DSI (2.14.x), 2.3.5 and 2.3.6 have their own
+  summaries.
+- 2.3.5 (no 480 MHz) names revisions Y, W, V and X, which ES0445 does not
+  list; it follows Table 3 and marks `affected_silicon_revisions` unverified.
+- 2.2.4 and 2.2.5 repeat 2.2.1 and 2.2.2 in the sheet itself; each has a record.
+- 2.13.1 (LTDC) and 2.25.12 (Ethernet TSO header) have an empty description
+  in Rev 7; their summaries come from the title and workaround.
+- `data/st/stm32h7/revisions-stm32h745.yaml` comes from Table 2: U and V are
+  0x2003, and T, 4, 5 and 6 are 0x2007. Revisions that share a REV_ID carry a
+  note. No `device_id` is set.
+- `schema/peripherals.yaml` gains `dsi`, with the synonym `dsihost`.
+
 ## Status for STM32H742/H743/H750/H753 (ES0392)
 
 - `data/st/stm32h7/errata-es0392.yaml` holds all 158 limitations of ES0392

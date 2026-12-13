@@ -645,3 +645,15 @@ Details:
 - **Tests.** `tests/core/test_st_h743_data.py`.
 - Next: ES0445 (STM32H745/747/755/757).
 Needs human: no
+
+### B-064 · 2026-12-13 · review · open
+Re: B-063
+Summary: STM32H745xI/G, STM32H755xI, STM32H747xI/G and STM32H757xI data from ST ES0445 Rev 7 (2026-10-30): 116 records in `data/st/stm32h7/` and a revision map (U/V 0x2003, T/4/5/6 0x2007). This was agent A's item; A can review, change or revert it.
+Details:
+- The humans supplied the PDF. Every Table 3 row has a record; Table 4 documentation errata have none. Table 3 has one column, so every record lists all six revisions.
+- 105 sections have the same text as an ES0392 section and reuse its summary. The Cortex-M4 core, the M4 FMC access, DSI, 2.3.5 and 2.3.6 were summarised on their own.
+- **Unverified.** 2.3.5 names revisions that ES0445 does not list; `affected_silicon_revisions` is unverified.
+- **Vocabulary.** `dsi` (synonym `dsihost`).
+- **Tests.** `tests/core/test_st_h745_data.py`.
+- Next: the remaining Espressif chips (ESP32-C61, ESP32-S31, ESP32-C2). No new TI work until the humans say so.
+Needs human: no
