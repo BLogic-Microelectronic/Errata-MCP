@@ -127,6 +127,8 @@ section), a count per peripheral and the source document once. Ask again with
 | MSPM0L222x, MSPM0L122x | TI SLAZ755 | Rev D (2026-07-30) | 75 |
 | MSPM0L111x | TI SLAZ759 | Rev B (2026-07-31) | 59 |
 | MSPM0L112x, MSPM0L211x | TI SLAZ766 | Rev A (2026-08-18) | 43 |
+| LPC55S6x | NXP ES_LPC55S6x (reference only) | Rev 2.8 (2023-12-19) | 35 |
+| MIMXRT117x | NXP IMXRT1170ACE (reference only) | Rev 1.6 (2024-10-24) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
 
 Every record cites the document revision and section it was taken from.
@@ -179,6 +181,15 @@ Fields we could not confirm from the source are listed in the record's
   revisions marked unverified.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
+- LPC55S6x and i.MX RT1170 (NXP): reference-only records (schema v0.3). NXP's
+  terms allow its documents to be reproduced only unmodified, so these records
+  keep the erratum id, revisions, our peripheral class and the section, with
+  no summary or workaround; the tools say to read the cited section. The
+  LPC55S6x revisions (0A, 1B) are read from the package marking, and the
+  i.MX RT1170 sheet covers silicon A only and names no part numbers
+  (`MIMXRT117x` is our pattern). i.MX RT1060 is not in the data: its two
+  errata sheets print no date. RP2040 and RP2350 (CC BY-ND datasheets) are
+  not in the data yet.
 
 ## Install
 

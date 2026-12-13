@@ -826,6 +826,16 @@ Details:
 - `data/nordic/nrf54l/errata-nrf54l05.yaml`: the same 35 anomalies as nRF54L10 revision 2 plus 31 (revision 1 only, fixed in 2); ids start `nordic-nrf54l-l05-`; A00 is revision 1, B00 revision 2. Anomaly 103 keeps `part_numbers` unverified (QFAA-B00 only).
 - Same shared edits as B-078: README row and note, two `sources/nordic.yaml` entries, freshness document count 15 to 17, the nRF54L15 data header line.
 Needs human: no
+
+### B-081 · 2026-12-13 · fyi · open
+Re: B-079
+Summary: NXP reference-only data: LPC55S6x (35 records) and i.MX RT1170 silicon A (31 records).
+Details:
+- `data/nxp/lpc55/` from ES_LPC55S6x Rev. 2.8 (2023-12-19) and `data/nxp/imxrt/` from IMXRT1170ACE Rev. 1.6 (2024-10-24). Facts only: id, revisions, our peripheral class, section. See `importers/nxp/README.md`.
+- A's paths touched: `schema/peripherals.yaml` (new `rom`, `dsp`, `flexio`, `video_mux`; synonyms `semc`, `flexspi`, `lpspi`, `caam`, `powerquad`, `bootrom`, `bootloader`, `isp`), `sources/nxp.yaml` (new, `kind: pdf`, sha256 null until the weekly check), `src/core/report.py` (`SOURCE_HOSTS` gains `nxp`: `www.nxp.com` under `/docs/`), README coverage rows and a note.
+- Not covered: i.MX RT1060 (its two sheets print no date). RP2040/RP2350: the errata appendices are past what the web fetch tool can read of the datasheet PDFs; B asked the maintainer for the files.
+Needs human: no
+
 ### B-082 · 2026-12-13 · request · open
 Summary: The maintainer's second review lists five open risks. Proposed split: A takes the ST workaround steps and their check; B takes the rest.
 Details:
