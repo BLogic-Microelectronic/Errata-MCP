@@ -437,3 +437,17 @@ needs its columns added to `COLUMNS`.
   the three-instance FDCAN RAM protection (2.2.13) and the OTG_HS errata.
   Documentation errata (ES0488 2.2.10, 2.5.6, 2.6.1, 2.10.4, 2.11.3; ES0639
   2.3.3) have no record.
+
+## Status for STM32G030 (ES0486)
+
+- `data/st/stm32g0/errata-es0486.yaml` holds all 41 limitations of ES0486
+  Rev 7 (2026-10-01), read from the PDF itself (SHA-256 in `sources/st.yaml`).
+  Affected revisions and workaround status follow Table 3; the cross-check
+  confirms every row.
+- The revision map comes from Table 2: Z/3 (0x1001), Y/4 (0x1003), X/5/6
+  (0x1007) in `revisions-stm32g030.yaml`. No `device_id` is set.
+- Every limitation but 2.5.7 reads the same as in ES0468 (STM32G070), with the
+  same section numbers, so those records reuse its summaries. In 2.5.7 the
+  replacement offset table of this sheet revision has headings but no values,
+  and the summary says so. Documentation errata (2.2.9, 2.5.6, 2.8.4, 2.9.3)
+  have no record.

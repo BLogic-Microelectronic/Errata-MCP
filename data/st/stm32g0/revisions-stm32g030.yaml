@@ -1,0 +1,43 @@
+# Silicon revisions of STM32G030xx, from ES0486 Rev 7, Table 2 ("Device
+# variants"). Table 2 lists markings Z and 3 with REV_ID 0x1001, Y and 4 with
+# 0x1003, and X, 5 and 6 with 0x1007, so the markings of a group share a value
+# here. The DEV_ID of this group is not set here: no ST document read for this
+# file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32g0
+part_numbers: [STM32G030xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0486 Table 2).
+revisions:
+  - name: "Z"
+    id_value: "0x1001"
+    notes: Same REV_ID as marking 3 (ES0486 Table 2); the package marking tells them apart.
+  - name: "3"
+    id_value: "0x1001"
+    notes: Same REV_ID as marking Z (ES0486 Table 2); the package marking tells them apart.
+  - name: "Y"
+    id_value: "0x1003"
+    notes: Same REV_ID as marking 4 (ES0486 Table 2); the package marking tells them apart.
+  - name: "4"
+    id_value: "0x1003"
+    notes: Same REV_ID as marking Y (ES0486 Table 2); the package marking tells them apart.
+  - name: "X"
+    id_value: "0x1007"
+    notes: Same REV_ID as markings 5 and 6 (ES0486 Table 2); the package marking tells them apart.
+  - name: "5"
+    id_value: "0x1007"
+    notes: Same REV_ID as markings X and 6 (ES0486 Table 2); the package marking tells them apart.
+  - name: "6"
+    id_value: "0x1007"
+    notes: Same REV_ID as markings X and 5 (ES0486 Table 2); the package marking tells them apart.
+source:
+  document_id: ES0486
+  document_revision: "7"
+  date: 2026-10-01
+  title: STM32G030x6/x8 device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0486-stm32g030x6x8-device-errata-stmicroelectronics.pdf
+  section: Table 2
