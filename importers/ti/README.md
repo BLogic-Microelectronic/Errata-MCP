@@ -268,6 +268,34 @@ below), in our own words.
   ones (MEM#11, MEM#19) `rom`, the Hibernation RTC ones `rtc`, and QEI#01
   `timer`, as the schema has no EEPROM or QEI peripheral.
 
+## TM4C129x (SPMZ850)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SPMZ850, Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata | G (2017-03) | 83 |
+
+- Written from a text copy the maintainer supplied; `source.url` is TI's
+  literature link. Section is the advisory id (`HIB#16`).
+- The sheet prints "October 2013–Revised March 2017" and no day, so the date
+  is `2017-03` and the files declare schema 0.4. No day is filled in.
+- Part pattern `TM4C129x`. Revisions 1, 2 and 3 come from DID0 MAJOR and MINOR
+  (Table 1: dies A0, A1, A2) and are written `0.0`, `0.1` and `0.2`.
+- Each advisory's "Revision(s) Affected" line gives its revisions;
+  `fixed_in_revision` is the first later revision that is not affected. ELEC#03
+  affects revision 2 only. SSI#03 affects every SSI module on revision 1 and
+  SSI1 only on revisions 2 and 3, so it lists all three.
+- HIB#17 also applies only to date codes before 0x38 (August 2013); that is in
+  its description. Its matrix mark carries that footnote (`X (1)`), which
+  `ti_table.py` reads as an X.
+- Peripheral choices follow TM4C123x: EEPROM advisories use `flash`, ROM ones
+  `rom`, Hibernation `rtc` (or `power` for HIB#17), QEI `timer`, and debug
+  unlock ones `debug`. ONEWIRE#01 uses `onewire`, added to the vocabulary in
+  this change (synonym `one_wire`).
+- SYSCTL#22, SYSCTL#23 (flash SysCtlClockFreqSet from TivaWare 2.1.3) and
+  MEM#11 (flash EEPROMInit from TivaWare 2.1) are recorded in
+  `workaround.handled_by`. EPI#01 and HIB#16 need the application to call new
+  TivaWare APIs, so they are not.
+
 ## TMS320F2837xD (SPRZ412)
 
 | Document | Revision (date) | Records |

@@ -329,7 +329,15 @@ def test_stm32_shared_rev_id_answers_for_both_revisions(st):
 def test_stm32_i2c_search_stays_on_i2c(st):
     out = make_query_tools(st)["search_errata"](query="I2C analog filter")
     assert out["count"] >= 1
-    assert all(r["peripheral"] == "i2c" for r in out["results"])
+    results = out["results"]
+    # The best match is an I2C record. A record filed under another peripheral
+    # may appear only if it is about the I2C filter itself: ST files the
+    # STM32F071/F072 erratum where SPI2 and TIM15 inputs pass through the I2C
+    # input filter under GPIO (A-011).
+    assert results[0]["peripheral"] == "i2c"
+    for r in results:
+        if r["peripheral"] != "i2c":
+            assert "i2c" in r["id"] and "filter" in r["id"], r["id"]
 
 
 @pytest.mark.parametrize(

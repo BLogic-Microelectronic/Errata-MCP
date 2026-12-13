@@ -96,7 +96,9 @@ def test_revision_filter_keeps_only_affected_and_loses_nothing(real, tools):
 
 
 def test_every_entry_cites_a_dated_source(real, tools):
-    date = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+    # A full date, or (schema 0.4) a month-only date or none when the sheet
+    # prints no day; the citation then says "undated".
+    date = re.compile(r"^\d{4}-\d{2}(-\d{2})?$")
     by_id = {r.id: r for r in real.records}
     for part, _info, peripheral in _cases(real):
         out = tools["check_before_coding"](chip=part, peripheral=peripheral)
@@ -104,11 +106,15 @@ def test_every_entry_cites_a_dated_source(real, tools):
             src = by_id[e["id"]].source
             assert e["source_url"].startswith("https://"), e["id"]
             assert src.document_revision, e["id"]
-            assert date.match(src.date), (e["id"], src.date)
             assert src.document_revision in e["source"], (e["id"], e["source"])
-            assert src.date in e["source"], (e["id"], e["source"])
+            if src.date is None:
+                assert "undated" in e["source"], (e["id"], e["source"])
+            else:
+                assert date.match(src.date), (e["id"], src.date)
+                assert src.date in e["source"], (e["id"], e["source"])
         for s in out["sources"]:
-            assert s["document_revision"] and date.match(s["date"]), s
+            assert s["document_revision"], s
+            assert s["date"] is None or date.match(s["date"]), s
 
 
 def test_answers_are_deterministic(real, tools):
