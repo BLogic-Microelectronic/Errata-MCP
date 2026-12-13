@@ -432,6 +432,12 @@ def _load(data_dir: str | Path | None, *, check_schema: bool) -> ErrataDataset:
                 problems.extend(
                     _check_location(file, f"/records/{i}", r.vendor, r.family, vendor_dir, family_dir)
                 )
+                if r.reference_only and str(doc["schema_version"]) != "0.3":
+                    problems.append(
+                        ValidationProblem(
+                            file, f"/records/{i}/reference_only", "needs schema_version '0.3' in this file"
+                        )
+                    )
                 located.append(_Located(r, file, f"/records/{i}"))
 
     for path in sorted(root.rglob("*.yml")):
@@ -614,7 +620,41 @@ def _source_from_doc(d: dict[str, Any]) -> SourceRef:
     )
 
 
+# Fixed text for reference-only records (schema v0.3). It is ours and says only
+# that the source has to be read; nothing in it comes from the vendor document.
+REFERENCE_ONLY_TITLE = "{ref}: reference only, read the source document"
+REFERENCE_ONLY_DESCRIPTION = (
+    "Reference-only record: errata-guard keeps this erratum's identifier, affected "
+    "revisions and a link, but no summary or workaround, because the document's terms "
+    "do not allow one. Read the cited section of the source document."
+)
+
+
+def _reference_record_from_doc(d: dict[str, Any]) -> ErrataRecord:
+    return ErrataRecord(
+        id=d["id"],
+        vendor=d["vendor"],
+        family=d["family"],
+        part_numbers=tuple(d["part_numbers"]),
+        affected_silicon_revisions=tuple(d["affected_silicon_revisions"]),
+        fixed_in_revision=d["fixed_in_revision"],
+        peripheral=d["peripheral"],
+        title=REFERENCE_ONLY_TITLE.format(ref=d["vendor_ref"]),
+        description_summary=REFERENCE_ONLY_DESCRIPTION,
+        trigger_conditions=(),
+        workaround=Workaround(status=WorkaroundStatus.NOT_SUMMARIZED),
+        detectability=Detectability.DOCUMENTATION_ONLY,
+        source=_source_from_doc(d["source"]),
+        vendor_ref=d["vendor_ref"],
+        unverified_fields=tuple(d.get("unverified_fields", ())),
+        tags=tuple(d.get("tags", ())),
+        reference_only=True,
+    )
+
+
 def _record_from_doc(d: dict[str, Any]) -> ErrataRecord:
+    if d.get("reference_only"):
+        return _reference_record_from_doc(d)
     w = d["workaround"]
     return ErrataRecord(
         id=d["id"],

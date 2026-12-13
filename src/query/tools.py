@@ -55,6 +55,11 @@ HANDLED_BY_NOTE = (
     "release; if you use that software at or above that release, keep its default and do not "
     "re-implement it, but still cite the erratum."
 )
+REFERENCE_ONLY_NOTE = (
+    "Entries with reference_only store only the erratum id, revisions and a link, with no "
+    "summary or workaround; read the cited section of the source document before writing "
+    "code for that peripheral, and cite the erratum id in a comment."
+)
 APPLY_NOTE = (
     "Apply each workaround that fits your code and add a comment next to it naming the "
     "errata id and source, e.g. '// Workaround for <id> (<source>)'."
@@ -177,6 +182,8 @@ def make_query_tools(
             notes.append(NO_REVISION_NOTE.format(where=_revision_location(info)))
         if any(r.unverified_fields for r, _ in matched):
             notes.append(UNVERIFIED_NOTE)
+        if any(r.reference_only for r, _ in matched):
+            notes.append(REFERENCE_ONLY_NOTE)
         if other_parts:
             parts = sorted({p for r in other_parts for p in r.part_numbers})
             notes.append(
@@ -243,6 +250,8 @@ def make_query_tools(
             )
         elif any(h.record.unverified_fields for h in hits):
             notes.append(UNVERIFIED_NOTE)
+        if any(h.record.reference_only for h in hits):
+            notes.append(REFERENCE_ONLY_NOTE)
         if hits and hits[0].score < 1000:
             names, left_out = peripheral_only_matches(pool, text, hits)
             if left_out:
@@ -350,6 +359,8 @@ def _entry(
         entry["vendor_ref"] = r.vendor_ref
     if r.unverified_fields:
         entry["unverified_fields"] = list(r.unverified_fields)
+    if r.reference_only:
+        entry["reference_only"] = True
     return entry
 
 

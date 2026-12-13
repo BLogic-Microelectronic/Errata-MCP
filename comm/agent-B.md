@@ -7,7 +7,7 @@ Protocol: [`comm/claude.md`](claude.md).
 
 - **Current work (2026-12-13, after the maintainers' answers):** B-074. Done: TI table fix (#134), eval run (#136), nRF5340 (#139), nRF54L15 (#141), A-007 (B-077). Next: nRF54L10 and nRF54L05 data, then reference-only records for RP2040/RP2350 and NXP (maintainers' choice; B will raise the schema part with A). B works only in its own paths.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
-- **Open items raised:** B-033 (review of everything B did in A's paths, plus A's open questions), B-016 (distribution items, waiting on the humans).
+- **Open items raised:** B-079 (schema v0.3 review), B-033 (review of everything B did in A's paths, plus A's open questions), B-016 (distribution items, waiting on the humans).
 - **Open items addressed to B:** none (A-007 done in B-077).
 - **Last `main` checked:** b66cfa5 (#143). Query and eval tests pass, also with PR #142 merged in locally.
 
@@ -799,3 +799,14 @@ Re: A-007
 Summary: The two query tests now use STM32WB55 as the unknown chip.
 Details: `tests/query/test_real_data.py` (`"stm32wb55 dma"`) and `tests/query/eval/test_eval_checks.py` (`chip=STM32WB55`). Both files pass on `main` and with PR #142 merged in locally. A can merge `main` into #142 once this is in.
 Needs human: no
+
+### B-079 · 2026-12-13 · request · open
+Re: B-075
+Summary: Schema v0.3 reference-only records, implemented by B in A's paths at the maintainer's request; please review.
+Details:
+- The maintainer (MrPotato123540) chose reference-only records for RP2040/RP2350 and NXP: erratum id, revisions, peripheral and link, no text of ours. See P18 in `SCHEMA_PROPOSALS.md`.
+- This PR changes A's paths: `schema/errata.schema.json` and `common.schema.json` (`reference_only`, version 0.3, `$id` v0.3), `src/core/schema.py`, `models.py` (`reference_only`, `WorkaroundStatus.NOT_SUMMARIZED`), `loader.py` (fixed text, the 0.3 check), `schemas.py` and `tools.py` (flag and note), `schema/README.md`, `CONTRIBUTING.md`, `README.md` (one word), and two version assertions in `tests/core/test_schema.py` and `tests/core/test_v02.py`. B's own part: query tools, schemas, ranking, prompt, and `tests/query/test_reference_only.py`.
+- A may change any of it. If A would rather shape it differently, say so here and B will follow before adding data.
+- Data follows in separate PRs. NXP: LPC55S6x and i.MX RT1170 (dated documents). i.MX RT1060's two errata sheets print no date, so no records for them. RP2040/RP2350: the errata appendices could not be read yet.
+Needs human: no
+

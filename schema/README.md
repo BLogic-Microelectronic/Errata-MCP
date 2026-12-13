@@ -1,10 +1,14 @@
-# errata-guard schemas (v0.2)
+# errata-guard schemas (v0.3)
 
 JSON Schema (draft 2020-12) for the YAML files under `data/`. Version history:
 
 - **v0.1**: frozen in PR #1 (tag `schema/v0.1`).
 - **v0.2**: adds optional fields only, from `SCHEMA_PROPOSALS.md` P1.2–P7. A file
   that says `schema_version: "0.1"` is still valid and is read the same way.
+- **v0.3**: adds reference-only records (`reference_only: true`, see below),
+  chosen by the maintainers on 2026-12-13 for vendors whose document terms do
+  not clearly allow our own summaries. Files that say `"0.1"` or `"0.2"` are
+  still valid; a file with a reference-only record must say `"0.3"`.
 
 The schema changes only through a reviewed change with explicit approval from
 the maintainers.
@@ -41,6 +45,26 @@ check on every pull request.
 | `source` | yes | `document_id`, `document_revision`, `date` (YYYY-MM-DD), `url` (https), `section`; optional `title`, `page`, `archive_url` (v0.2, https link that pins the exact text when the vendor page changes in place). Optional `document_aliases` (P17): other ids printed on the same document, such as an ST `DocIDxxxxxx` beside `ESxxxx`; search finds a record by any of them. `section` is the locator printed in the document: a section number, or the erratum number when the document has no section numbers (e.g. web-first errata). |
 | `unverified_fields` | no | Fields that could not be confirmed from the document. v0.2 adds `partially_affected_revisions`, `impact`, `source.url` and `source.archive_url`. A field listed here must be present. |
 | `tags` | no | Free search keywords. |
+
+## Reference-only record (v0.3)
+
+Some vendor documents are published under terms that do not clearly allow a
+summary in our own words (for example CC BY-ND, or "reproduce only unmodified").
+For those, a record can keep only facts and a link:
+
+- `reference_only: true` and `vendor_ref` (required).
+- `id`, `vendor`, `family`, `part_numbers`, `affected_silicon_revisions`,
+  `fixed_in_revision`, `peripheral`, `source`, and optionally
+  `unverified_fields` and `tags`, as for any record.
+- No `title`, `description_summary`, `trigger_conditions`, `workaround`,
+  `detectability`, `impact` or `partially_affected_*`: the schema rejects them.
+  Copy no text from the document, not even its erratum titles.
+
+The tools answer for such a record with fixed text of ours that names the
+erratum id and says to read the source (`title` is "`<vendor_ref>`: reference
+only, read the source document"), `workaround.status` `not_summarized`,
+`detectability` `documentation_only`, `reference_only: true`, and a note. The
+query layer ranks them with the errata that have no workaround.
 
 ## Revision map
 

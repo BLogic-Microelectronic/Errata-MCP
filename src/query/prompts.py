@@ -34,6 +34,9 @@ its source, for example:
 instead of staying silent.
 5. Treat values in unverified_fields as uncertain and say so. Never invent an \
 erratum or a workaround that errata-guard did not return.
+6. An erratum marked reference_only has no summary or workaround in errata-guard: \
+tell the user its id and source link, and that the cited section must be read; do not \
+guess what it says.
 Use search_errata to look up a symptom or an errata number, and get_workaround(id) \
 for the full details of one erratum.{peripheral_hint}
 """

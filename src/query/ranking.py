@@ -21,7 +21,7 @@ from __future__ import annotations
 from errata_guard.core import ChipInfo, ErrataRecord
 
 _DETECTABILITY = {"static": 0, "revision_check": 1, "documentation_only": 2}
-_WORKAROUND = {"none": 0, "partial": 1, "available": 2}
+_WORKAROUND = {"none": 0, "not_summarized": 0, "partial": 1, "available": 2}
 _IMPACT = {
     "hardware_damage": -1,
     "security": 0,

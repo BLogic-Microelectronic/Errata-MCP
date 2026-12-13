@@ -16,7 +16,7 @@ from typing_extensions import NotRequired, TypedDict
 # The values of errata_guard.core.models.Detectability, WorkaroundStatus and
 # Impact (a test checks that they stay equal).
 Detectability = Literal["static", "revision_check", "documentation_only"]
-WorkaroundStatus = Literal["available", "partial", "none"]
+WorkaroundStatus = Literal["available", "partial", "none", "not_summarized"]
 Impact = Literal[
     "data_corruption",
     "hang_or_reset",
@@ -85,6 +85,7 @@ class ErratumEntry(TypedDict):
     partially_affected_at_this_revision: NotRequired[bool]
     vendor_ref: NotRequired[str]
     unverified_fields: NotRequired[list[str]]
+    reference_only: NotRequired[bool]
 
 
 class NotAffectingEntry(TypedDict):
@@ -126,6 +127,7 @@ class SearchResult(TypedDict):
     unverified_fields: NotRequired[list[str]]
     chip: ChipFamilyRef
     vendor_ref: NotRequired[str]
+    reference_only: NotRequired[bool]
     workaround: NotRequired[str]
 
 
