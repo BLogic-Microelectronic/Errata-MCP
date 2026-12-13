@@ -1,0 +1,25 @@
+# Silicon revisions of STM32U59xxx and STM32U5Axxx, from ES0553 Rev 6, Table 2
+# ("Device variants"). Table 2 lists marking X with REV_ID 0x3001, marking W
+# with REV_ID 0x3003. The DEV_ID of this group is not set here: no ST document
+# read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32u5
+part_numbers: [STM32U595xx, STM32U599xx, STM32U5A5xx, STM32U5A9xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0553 Table 2).
+revisions:
+  - name: "X"
+    id_value: "0x3001"
+  - name: "W"
+    id_value: "0x3003"
+source:
+  document_id: ES0553
+  document_revision: "6"
+  date: 2026-06-30
+  title: STM32U59xxx and STM32U5Axxx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0553-stm32u59xxx-and-stm32u5axxx-device-errata-stmicroelectronics.pdf
+  section: Table 2
