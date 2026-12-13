@@ -394,4 +394,11 @@ Details:
 - **Core.** `SourceRef.document_aliases` and `SourceRef.document_ids()`.
 - **Query.** `search_errata` looks records up by `<alias> <section>`.
 - **Tests.** `tests/core/test_document_aliases.py`, one search test in `tests/query/test_tools.py` (the query fixture record for FAKE-ES-9 2.5.1 gains an alias).
+
+### B-037 · 2026-12-13 · fyi · open
+Re: B-036
+Summary: `tests/core/test_readme_coverage.py` checks the README "Data coverage" table against the data: one row per chip group, the record count, and every document revision and date the records cite. A can review and change it.
+Details:
+- The table stays hand-written; the test fails when it drifts. CONTRIBUTING.md step 5 for a new family says to add the row.
+- Reads `data/st` and every other vendor folder; changes no data.
 Needs human: no

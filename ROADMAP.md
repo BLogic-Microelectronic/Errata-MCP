@@ -51,10 +51,16 @@ below, so that adding a chip is data work and not core work. Proposals go to [SC
   file per source document; a shared importer pattern per vendor
   (`importers/st/`, `importers/espressif/`, `importers/nordic/`) and a
   freshness check per vendor document. *Done:* written down in
-  CONTRIBUTING.md; a Nordic freshness check follows with the coverage work.
+  CONTRIBUTING.md. Still open: a freshness check for the Nordic errata
+  documents, like `importers/st/st_freshness.py`. docs.nordicsemi.com could
+  not be read as raw HTML from the environment that wrote the nRF52 data, so
+  the parser waits until someone can test it against the real pages.
 - **Tests and coverage table.** Per-family data tests in the style of
   `tests/core/test_nordic_data.py`, and the README coverage table generated
-  from the data so it cannot drift.
+  from the data so it cannot drift. *Done:* every family has data tests
+  (`tests/core/test_nordic_*`, `tests/query/test_real_data*.py`), and
+  `tests/core/test_readme_coverage.py` fails when the README table and the
+  data disagree on chip groups, record counts or cited revisions.
 
 ## 3. Chip backlog
 
