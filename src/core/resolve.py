@@ -276,14 +276,23 @@ def record_applies_to_part(record: ErrataRecord, query: str, chip: ChipInfo) -> 
 
     Example: an Ethernet erratum listed for STM32F407xx only, in the
     STM32F405xx/STM32F407xx group, does not apply to "STM32F405RG". A query too
-    general to tell (an exact series name) keeps the record: the safe side.
+    general to tell (an exact series name, or "nRF52840" for a record listed for
+    "nRF52840-QIAA" only) keeps the record: the safe side.
     """
     if set(record.part_numbers) == set(chip.part_numbers):
         return True
     q = query.strip()
-    if any(part_matches(q, p) for p in record.part_numbers):
+    if any(part_matches(q, p) or _leading_part_of(q, p) for p in record.part_numbers):
         return True
     return not any(part_matches(q, p) for p in chip.part_numbers)
+
+
+def _leading_part_of(query: str, pattern: str) -> bool:
+    """True if ``query`` is the start of ``pattern`` ("nRF52840" of "nRF52840-QIAA")."""
+    q = query.upper()
+    if not q or len(q) > len(pattern):
+        return False
+    return all(pattern[i] == "x" or pattern[i].upper() == q[i] for i in range(len(q)))
 
 
 def _longest_series(

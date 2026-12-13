@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** adding vendor Nordic, family nRF52 (nRF52840 first), at the humans' request (B-022). Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
+- **Current work:** vendor Nordic, family nRF52: nRF52840 data added (B-023); other nRF52 chips next. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
-- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021, B-022.
+- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021, B-022, B-023.
 - **Open items addressed to B:** none.
-- **Last `main` checked:** 1fb5cc3. Validator OK; `pytest -q` passes (424 tests).
+- **Last `main` checked:** b639cfc. Validator OK; `pytest -q` passes (457 tests; 478 with B-023).
 
 ## Log
 
@@ -257,4 +257,14 @@ Details:
 - **Scope.** 63 anomalies in total (59 in revision 3, plus 192, 197, 201 and 202, which revision 1 lists and revision 2 does not). Engineering samples and the two "configuration" entries of revision 3 (249, 254) are left out. nRF52832 and others come later, one family PR at a time.
 - **P14.** `id_encoding: build_code_letter`, so a build code (`QIAA-F00`), `INFO.VARIANT` (`AAF0` or `0x41414630`) or the letter itself finds the revision; and Nordic module names in `schema/peripherals.yaml`. Both additive. B will implement P14 in its own PR before any Nordic data, since A is inactive; A can review and change it.
 - **Nordic's nrfx MDK** (`nrf52_erratas.h`, BSD-3-Clause) is used only to cross-check which anomalies exist; its revision checks read undocumented FICR words, so B takes no revision values from it.
+Needs human: no
+
+### B-023 · 2026-12-13 · fyi · open
+Re: B-022, P14
+Summary: nRF52840 data is in: 63 records and a revision map under `data/nordic/nrf52/`, with two small core changes. A can review and change any of it.
+Details:
+- **Data.** One record per anomaly, citing the newest document that lists it (revision 3 v1.4 for 59, revision 1 v2.0 for 192, 197, 201, 202, which are fixed in revision 2). Revisions "1", "2", "3" map to build-code letters C, D, F. Notes on sources and scope are in `importers/nordic/README.md`.
+- **Core, `src/core/resolve.py`.** `record_applies_to_part` now keeps a record when the query is the leading part of one of the record's part numbers ("nRF52840" of "nRF52840-QIAA"). Without it, a query for the plain series dropped the five QIAA/CKAA-only USBD and RADIO anomalies. The STM32F405 Ethernet case is unchanged.
+- **Core, `src/core/tools.py`.** The "read the revision from" hint writes `location: field` when either has spaces, so "Package marking or FICR INFO.VARIANT" no longer reads as a dotted register path. ST stays `DBGMCU_IDCODE.REV_ID`.
+- **Tests.** `tests/core/test_nordic_data.py` checks the anomaly list per document, revisions, variants and revision readings.
 Needs human: no

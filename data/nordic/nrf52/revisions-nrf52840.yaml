@@ -1,0 +1,49 @@
+# Silicon revisions of the nRF52840, from Nordic Semiconductor's errata documents.
+# Each document names the build codes it covers in its introduction:
+#   Revision 3 Errata v1.4 (2026-05-11): QFAA-Fx0, QIAA-Fx0, CKAA-Fx0
+#   Revision 2 Errata v1.8 (2026-05-11): QIAA-Dx0, CKAA-Dx0
+#   Revision 1 Errata v2.0 (2026-05-11): QIAA-Cx0, CKAA-Cx0
+# The nRF52840 Compatibility Matrix, Table 1 ("nRF52840 SoC revisions and
+# variants"), gives the same mapping; its page shows no version or date, so it is
+# not cited as the source. "x" in a build code is a digit 0-9 on production parts.
+# Engineering samples (Engineering A-D: build codes AA0, BB0, CA0, DA0) are not
+# covered.
+#
+# The revision is the first letter of the build code (hardware version), printed
+# on the package marking after the package and function variant codes
+# (e.g. QIAA-F00). The Product Specification describes FICR INFO.VARIANT as the
+# last two letters of the package variant and the first two characters of the
+# build code in ASCII (e.g. 'AAF0'). device_id and id_source come from the
+# Product Specification, not from the errata document cited below, so they are
+# listed in unverified_fields.
+schema_version: "0.2"
+kind: revision_map
+vendor: nordic
+family: nrf52
+part_numbers: [nRF52840]
+device_id: "0x52840"
+id_source:
+  location: Package marking or FICR INFO.VARIANT
+  field: Build code, first letter (hardware version)
+  notes: >-
+    FICR INFO.PART (0x10000100) reads 0x52840. FICR INFO.VARIANT (0x10000104)
+    holds the variant and build code in ASCII, e.g. 'AAF0' for revision 3.
+id_encoding: build_code_letter
+revisions:
+  - name: "1"
+    id_value: C
+    notes: Build code Cx0; QIAA and CKAA only (Revision 1 Errata v2.0).
+  - name: "2"
+    id_value: D
+    notes: Build code Dx0; QIAA and CKAA only (Revision 2 Errata v1.8).
+  - name: "3"
+    id_value: F
+    notes: Build code Fx0; QFAA, QIAA and CKAA (Revision 3 Errata v1.4).
+source:
+  document_id: nRF52840-Rev3-Errata
+  document_revision: v1.4
+  date: "2026-05-11"
+  title: nRF52840 Revision 3 Errata
+  url: https://docs.nordicsemi.com/r/bundle/errata_nrf52840_rev3/page/err/nrf52840/rev3/latest/err_840.html
+  section: Introduction
+unverified_fields: [device_id, id_source]
