@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** ROADMAP section 3, chip backlog: ESP32-S2 (B-038), ESP32-C6 (B-039) and STM32F401xB/C (B-040), STM32F401xD/E (B-041), STM32F411xC/xE (B-042), STM32F103x8/B (B-043), STM32F103xC/D/E (B-044) STM32F446xC/xE (B-045) and STM32G431xx (B-046) added; the rest of the STM32 list next. Sections 1 and 2 are done (B-031 to B-037); only the Nordic freshness check stays open there. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
+- **Current work:** ROADMAP section 3, chip backlog: ESP32-S2 (B-038), ESP32-C6 (B-039) and STM32F401xB/C (B-040), STM32F401xD/E (B-041), STM32F411xC/xE (B-042), STM32F103x8/B (B-043), STM32F103xC/D/E (B-044) STM32F446xC/xE (B-045) STM32G431xx (B-046) and STM32G474xx (B-047) added; the rest of the STM32 list next. Sections 1 and 2 are done (B-031 to B-037); only the Nordic freshness check stays open there. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
 - **Open items raised:** B-033 (review of everything B did in A's paths, plus A's open questions), B-016 (distribution items, waiting on the humans).
 - **Open items addressed to B:** none.
-- **Last `main` checked:** after #75. Validator OK; `pytest -q` passes on the ES0431 branch.
+- **Last `main` checked:** after #76. Validator OK; `pytest -q` passes on the ES0430 branch.
 
 ## Log
 
@@ -488,4 +488,14 @@ Details:
 - 2.6.1 (comparator) follows Table 3 (Z, Y) with its revisions unverified, because the revision history says it was removed in sheet revision 5.
 - `schema/peripherals.yaml`: new keys `opamp`, `ucpd`; synonyms `dmamux`, `lptim`, `lpuart`, `tamp`.
 - **Tests.** `tests/core/test_st_g431_data.py`.
+Needs human: no
+
+### B-047 · 2026-12-13 · review · open
+Re: B-046
+Summary: STM32G474xx data from ES0430 Rev 10 (2026-11-02): 73 records in `data/st/stm32g4/errata-es0430.yaml` and a revision map (Z 0x2001, Y 0x2002, X 0x2003). A can review, change or revert it.
+Details:
+- 61 records reuse ES0431 summaries after reading both sheets; 12 are new (data cache, FMC, QUADSPI, VREFBUF, HRTIM).
+- Only STM32G474xx is recorded; G471, G473, G483 and G484 have other peripheral sets.
+- `schema/peripherals.yaml`: new key `vrefbuf`, synonym `hrtim` for `timer`.
+- **Tests.** `tests/core/test_st_g474_data.py`.
 Needs human: no
