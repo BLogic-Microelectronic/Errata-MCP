@@ -47,13 +47,15 @@ def real():
         ("esp32p4", "esp32p4"),
         ("ESP32-C5", "esp32c5"),
         ("esp32c5", "esp32c5"),
+        ("ESP32-C61", "esp32c61"),
+        ("esp32c61", "esp32c61"),
     ],
 )
 def test_espressif_names(real, query, family):
     assert resolve_chip(real, query).family == family
 
 
-@pytest.mark.parametrize("query", ["ESP32-S31", "ESP32-C61", "ESP32-C2"])
+@pytest.mark.parametrize("query", ["ESP32-S31", "ESP32-C2"])
 def test_other_espressif_series_are_not_esp32(real, query):
     with pytest.raises(ChipNotCoveredError):
         resolve_chip(real, query)
@@ -148,6 +150,15 @@ def test_p4_v3_1_drops_mspi_errata_but_keeps_apm_and_power(real):
         chip="ESP32-P4", peripheral="power", silicon_revision="v3.2"
     )
     assert [e["vendor_ref"] for e in power["errata"]] == ["ANALOG-898"]
+
+
+def test_c61_psram_erratum_has_no_fix_yet(real):
+    check = make_query_tools(real)["check_before_coding"]
+    out = check(chip="ESP32-C61", peripheral="psram", silicon_revision="v1.0")
+    assert [e["vendor_ref"] for e in out["errata"]] == ["CPU-718"]
+    assert out["errata"][0]["fixed_in_revision"] is None
+    # "esp32c61" must not be read as ESP32-C6.
+    assert check(chip="esp32c61", peripheral="psram")["chip"]["family"] == "esp32c61"
 
 
 def test_c5_v1_2_fixes_psram_but_not_ecdsa_bypass(real):

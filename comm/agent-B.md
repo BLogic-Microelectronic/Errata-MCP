@@ -657,3 +657,13 @@ Details:
 - **Tests.** `tests/core/test_st_h745_data.py`.
 - Next: the remaining Espressif chips (ESP32-C61, ESP32-S31, ESP32-C2). No new TI work until the humans say so.
 Needs human: no
+
+### B-065 · 2026-12-13 · review · open
+Re: B-064
+Summary: ESP32-C61 data from esp-chip-errata (ESP32-C61 Series SoC Errata v1.0, 2025-11-20): 1 record (CPU-718, PSRAM read-after-write, shared with ESP32-C5) and a revision map v0.0, v0.1, v0.2, v1.0.
+Details:
+- The source lists `03-errata-description/esp32c61/*.rst`, which matches no file because the only erratum is shared. The importer now lets a wildcard match nothing; a plain file name that matches nothing is still an error.
+- **Unverified.** `fixed_in_revision` (the source says only "next chip revision").
+- **Tests.** C61 moves from the "no data" examples to the series-name tests; `test_c61_psram_erratum_has_no_fix_yet`.
+- Next: ESP32-S31, then ESP32-C2.
+Needs human: no

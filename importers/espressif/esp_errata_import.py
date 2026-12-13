@@ -66,6 +66,7 @@ TARGETS: dict[str, tuple[str, str]] = {
     "esp32h2": ("esp32h2", "ESP32-H2"),
     "esp32p4": ("esp32p4", "ESP32-P4"),
     "esp32c5": ("esp32c5", "ESP32-C5"),
+    "esp32c61": ("esp32c61", "ESP32-C61"),
 }
 
 # Editorial fields copied into a record, in output order.
@@ -237,7 +238,10 @@ def errata_files(source: Path, target: str) -> list[str]:
             for p in desc_root.rglob("*.rst")
             if fnmatch.fnmatch(p.relative_to(desc_root).as_posix(), rel)
         ]
-        if not matches:
+        # A wildcard may match nothing: ESP32-C61 has only shared descriptions,
+        # so 03-errata-description/esp32c61/*.rst is empty. A plain file name
+        # that matches nothing is still an error.
+        if not matches and not any(c in rel for c in "*?["):
             raise ImportErrorReport(f"{conf}: {pat} matches no file")
         keys.update(
             p.relative_to(desc_root).with_suffix("").as_posix() for p in matches
