@@ -46,7 +46,9 @@ uv run python tests/query/eval/run_eval.py \
 ```
 
 A run makes 2 x runs x tasks agent calls; with a hosted model this uses your
-account's quota.
+account's quota. If any call fails (the CLI is not signed in, a timeout), the run
+stops at once with exit code 3 and writes no summary, so a failed call is never
+counted as an answer without code.
 
 ## Reading the results
 
