@@ -102,9 +102,10 @@ below), in our own words.
 - Table 1-1 has columns Rev A, Rev C and Rev D. Revisions A (prototype parts
   marked X) and C both read 0 and D reads 1 (section 5.1, Table 5-1); as on
   MSPM0L, `id_source` is unverified.
-- ADC_ERR_10, RTC_ERR_01 and SYSPLL_ERR_01 have two marks and PMCU_ERR_10 one
-  mark whose columns the text extract does not show; they are recorded for A,
-  C and D with revisions unverified. SRAM_ERR_03 is Rev A only, as its text
+- In the PDF's Table 1-1, ADC_ERR_10 and SYSPLL_ERR_01 are marked for A and C
+  (fixed in D), PMCU_ERR_10 for A only (fixed in C) and RTC_ERR_01 for C and
+  D. The text extract did not show these columns; they were read from the PDF
+  by `importers/source_tables.py`. SRAM_ERR_03 is Rev A only, as its text
   says. UART_ERR_02 is listed without marks and the sheet says it does not
   affect this device, so it has no record. GPIO_ERR_03 comes from the
   debug-only table (Rev A, C, D).
@@ -144,9 +145,10 @@ below), in our own words.
   They do not overlap the SLAZ741 patterns `MSPM0L110x` and `MSPM0L13xx`.
 - The functional table has columns Rev A and Rev B; revision A reads 0x0 and
   B reads 0x1 (section 5.1, Table 5-1). `id_source` is unverified as on MSPM0L.
-- ADC_ERR_06, LCD_ERR_01, LFSS_ERR_01 and LFSS_ERR_02 have one mark whose
-  column the text extract does not show, and their text names no revision;
-  they are recorded for A and B with revisions unverified. I2C_ERR_01 is
+- ADC_ERR_06, LCD_ERR_01, LFSS_ERR_01 and LFSS_ERR_02 are marked for Rev A
+  only in the PDF's table, so they are recorded for A, fixed in B. The text
+  extract did not show the column; it was read from the PDF by
+  `importers/source_tables.py`. I2C_ERR_01 is
   listed without marks and the sheet says it does not affect this device, so
   it has no record.
 - Summaries were reused where the texts match: 49 from SLAZ741E, 8 from

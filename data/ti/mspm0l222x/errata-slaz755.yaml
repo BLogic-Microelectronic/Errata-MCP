@@ -4,9 +4,9 @@
 # SLAZ755 also covers MSPM0L222x-Q1 and MSPM0L122x-Q1; those part numbers start
 # with the same characters, so the patterns below match them too.
 # Affected revisions come from the functional advisory table (columns Rev A and
-# Rev B). ADC_ERR_06, LCD_ERR_01, LFSS_ERR_01 and LFSS_ERR_02 have one mark
-# whose column the extracted text does not show; they are recorded for A and B
-# with revisions unverified. I2C_ERR_01 is listed without marks and the sheet
+# Rev B). ADC_ERR_06, LCD_ERR_01, LFSS_ERR_01 and LFSS_ERR_02 are marked for
+# Rev A only in the PDF's table, so they are recorded for A, fixed in B.
+# I2C_ERR_01 is listed without marks and the sheet
 # says it does not affect this device, so it has no record. GPIO_ERR_03 is a
 # debug-only advisory listed for A and B.
 schema_version: '0.2'
@@ -52,8 +52,9 @@ records:
   vendor: ti
   family: mspm0l222x
   part_numbers: *id001
-  affected_silicon_revisions: *id002
-  fixed_in_revision: null
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
   peripheral: adc
   title: Rare +/-64 LSB jumps in ADC output codes
   description_summary: Conversions occasionally jump by a fixed +/-64 LSB without any change at the input,
@@ -81,8 +82,6 @@ records:
   tags:
   - accuracy
   - outlier
-  unverified_fields: &id003
-  - affected_silicon_revisions
 - id: ti-mspm0l222x-crypto-aes-err-01
   vendor_ref: AES_ERR_01
   vendor: ti
@@ -892,8 +891,9 @@ records:
   vendor: ti
   family: mspm0l222x
   part_numbers: *id001
-  affected_silicon_revisions: *id002
-  fixed_in_revision: null
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
   peripheral: lcd
   title: Low-power current takes longer to settle when the LCD module is off
   description_summary: With the LCD module off, the device takes longer to reach the datasheet IDD in
@@ -919,14 +919,14 @@ records:
   tags:
   - power-consumption
   - low-power
-  unverified_fields: *id003
 - id: ti-mspm0l222x-power-lfss-err-01
   vendor_ref: LFSS_ERR_01
   vendor: ti
   family: mspm0l222x
   part_numbers: *id001
-  affected_silicon_revisions: *id002
-  fixed_in_revision: null
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
   peripheral: power
   title: VBAT current rises when VDD is below VBAT
   description_summary: Extra current flows from VBAT when VBAT is higher than VDD.
@@ -949,14 +949,14 @@ records:
   tags:
   - vbat
   - power-consumption
-  unverified_fields: *id003
 - id: ti-mspm0l222x-power-lfss-err-02
   vendor_ref: LFSS_ERR_02
   vendor: ti
   family: mspm0l222x
   part_numbers: *id001
-  affected_silicon_revisions: *id002
-  fixed_in_revision: null
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
   peripheral: power
   title: VBAT current rises with LFXT and IWDT running together
   description_summary: VBAT current increases markedly when the IWDT is enabled while LFXT is the VBAT-domain
@@ -983,7 +983,6 @@ records:
   - iwdt
   - lfxt
   - power-consumption
-  unverified_fields: *id003
 - id: ti-mspm0l222x-system-lfss-err-03
   vendor_ref: LFSS_ERR_03
   vendor: ti

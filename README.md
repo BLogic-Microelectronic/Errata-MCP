@@ -148,13 +148,9 @@ Fields we could not confirm from the source are listed in the record's
   answers from SLAZ741; SLAZ754 names no single part numbers that could be
   excluded from that pattern.
 - MSPM0G351x, MSPM0G151x and MSPM0G3529: revisions A (prototypes) and C both
-  read 0 (SLAZ758E Table 5-1), so 0 alone is refused as ambiguous. ADC_ERR_10,
-  RTC_ERR_01, SYSPLL_ERR_01 and PMCU_ERR_10 have revisions marked unverified.
+  read 0 (SLAZ758E Table 5-1), so 0 alone is refused as ambiguous.
 - MSPM0H3215 and MSPM0H3216: SLAZ763 lists only revision A and does not cover
   the -Q1 parts, so a lookup for MSPM0H3216-Q1 finds no chip.
-- MSPM0L222x and MSPM0L122x: ADC_ERR_06, LCD_ERR_01, LFSS_ERR_01 and
-  LFSS_ERR_02 have one mark in SLAZ755D's table that could not be placed, so
-  they are listed for A and B with revisions unverified.
 - MSPM0L111x: revisions A and B both read 0x0 (SLAZ759B section 5), so that
   value alone is refused as ambiguous; every advisory affects both anyway.
 - MSPM0L112x and MSPM0L211x: SLAZ766 lists only revision A. Its literature

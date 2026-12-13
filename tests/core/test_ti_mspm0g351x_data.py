@@ -32,9 +32,18 @@ def test_slaz758_is_complete(real):
     }
     assert "UART_ERR_02" not in refs  # listed without marks for this device
     assert list(refs["SRAM_ERR_03"].affected_silicon_revisions) == ["A"]
-    for ref in ("ADC_ERR_10", "RTC_ERR_01", "SYSPLL_ERR_01", "PMCU_ERR_10"):
-        assert "affected_silicon_revisions" in refs[ref].unverified_fields
-    others = [r for r in recs if r.vendor_ref != "SRAM_ERR_03"]
+    # Table 1-1 of SLAZ758E marks these four for fewer than all three revisions.
+    table = {
+        "ADC_ERR_10": (["A", "C"], "D"),
+        "PMCU_ERR_10": (["A"], "C"),
+        "RTC_ERR_01": (["C", "D"], None),
+        "SYSPLL_ERR_01": (["A", "C"], "D"),
+    }
+    for ref, (revs, fixed) in table.items():
+        assert list(refs[ref].affected_silicon_revisions) == revs
+        assert refs[ref].fixed_in_revision == fixed
+    assert not any("affected_silicon_revisions" in r.unverified_fields for r in recs)
+    others = [r for r in recs if r.vendor_ref not in {"SRAM_ERR_03", *table}]
     assert all(list(r.affected_silicon_revisions) == ["A", "C", "D"] for r in others)
     assert refs["AES_ERR_02"].peripheral == "crypto"
 

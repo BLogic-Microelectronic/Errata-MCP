@@ -31,13 +31,15 @@ def test_slaz755_is_complete(real):
     assert {(r.source.document_revision, str(r.source.date)) for r in recs} == {
         ("D", "2026-07-30")
     }
-    assert all(list(r.affected_silicon_revisions) == ["A", "B"] for r in recs)
-    unverified = {
-        ref
-        for ref, r in refs.items()
-        if "affected_silicon_revisions" in r.unverified_fields
-    }
-    assert unverified == {"ADC_ERR_06", "LCD_ERR_01", "LFSS_ERR_01", "LFSS_ERR_02"}
+    # Table 1 of SLAZ755D marks these four for Rev A only.
+    rev_a_only = {"ADC_ERR_06", "LCD_ERR_01", "LFSS_ERR_01", "LFSS_ERR_02"}
+    for ref, r in refs.items():
+        if ref in rev_a_only:
+            assert list(r.affected_silicon_revisions) == ["A"]
+            assert r.fixed_in_revision == "B"
+        else:
+            assert list(r.affected_silicon_revisions) == ["A", "B"]
+        assert "affected_silicon_revisions" not in r.unverified_fields
     assert refs["SYSCTL_ERR_04"].workaround.status == "none"
 
 
