@@ -258,3 +258,16 @@ needs its columns added to `COLUMNS`.
   0x1000, Y 0x1003, 1 0x1007, 3 0x2001, and 4, 5 and B all 0x2003.
 - The sheet is longer than a single read of the text extractor; the revision
   history at its end was read in a second pass.
+
+## Status for STM32G071xx (ES0418)
+
+- `data/st/stm32g0/errata-es0418.yaml` holds all 54 limitations of ES0418
+  Rev 6 (2026-09-29), read from the PDF itself (SHA-256 in `sources/st.yaml`).
+  Affected revisions and workaround status follow Table 3; the cross-check
+  confirms every row.
+- Table 3 has three columns: Rev. B, Rev. Y/1/2 and Rev. X/3. Table 2 gives
+  markings Y, 1 and 2 the REV_ID 0x2001 and X and 3 the REV_ID 0x2003 (B is
+  0x2000), so `revisions-stm32g071.yaml` lists each marking with its shared
+  value. No `device_id` is set.
+- The documentation errata 2.2.10, 2.6.6, 2.11.4 and 2.12.3 are not in Table 3
+  and have no record. Section 2.1 (Cortex-M0+) lists no erratum.
