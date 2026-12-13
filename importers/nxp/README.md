@@ -11,7 +11,8 @@ and the tools tell agents to read the cited section.
 There is no importer script. The records were written by hand on 2026-12-13
 from the summary tables and section headings of each errata sheet, read twice
 on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` and
-`tests/query/test_nxp_lpc176x_data.py` and `tests/query/test_nxp_lpc177x8x_data.py`.
+`tests/query/test_nxp_lpc176x_data.py`, `tests/query/test_nxp_lpc177x8x_data.py`
+and `tests/query/test_nxp_lpc43x0_data.py`.
 
 | Chips | Document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -19,6 +20,7 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 | i.MX RT1170 (silicon A) | IMXRT1170ACE | Rev. 1.6 (2024-10-24) | 31 |
 | LPC1769/68/67/66/65/64/63 | ES_LPC176X | Rev. 10.6 (2022-01-11) | 18 |
 | LPC177x/8x | ES_LPC177X_8X | Rev. 4.2 (2022-01-11) | 16 |
+| LPC43x0 | ES_LPC43X0 | Rev. 7.2 (2023-02-07) | 28 |
 
 ## LPC55S6x
 
@@ -93,9 +95,39 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
   PBOOST and DPD are `power`, USB is `usb_otg`, WDT is `watchdog`, Note.1 is
   `gpio`.
 
+## LPC43x0
+
+- Errata sheet ES_LPC43X0 Rev. 7.2: revision history "7.2 20230207", page
+  footers "February 7, 2023". Read three times on nxp.com on 2026-12-13.
+- Section 3 (Table 2, 25 functional problems) and section 4 (Table 3, three
+  AC/DC deviations). Table 4 (errata notes) is empty. Data is in
+  `data/nxp/lpc43x0/` (family `lpc43x0`).
+- Revisions (section 1, Table 1): field R of the last marking line is `A`
+  (initial), `C`, `D` or `F`. No register value is given.
+- The tables list revision identifiers, not a "fixed" column. OTP.2 says it
+  is fixed in `D`, USBROM.1 that it exists in `A` only; elsewhere
+  `fixed_in_revision` is the first later revision not listed, null where the
+  row runs to `F`. IDDA.1 lists `C`, `D` and `F`, not `A`.
+- ISP.2 lists `C` only with boot ROM 11.2 and SRAM.1 lists `C` only with a
+  date code of 1315 or earlier. A reference-only record cannot hold the
+  condition, so both keep `C` as affected.
+- Table 3 lists PWR.1 under section 4.2; its text is section 4.3, which the
+  record cites.
+- `part_numbers` are the five base part numbers from the document keywords.
+  The sheet does not narrow any entry to some parts. EMC.2 and RTC.1 are about
+  the LQFP144 package and USB.1 about USB0 only; the sections say so.
+- Peripheral classes: BOOT, ISP and USBROM are `rom`, EMC is `fsmc`, IAP is
+  `flash`, IDDA, PMC, IBAT and PWR are `power`, MCPWM is `pwm`, OTP is
+  `efuse`, SPIFI is `qspi`, SRAM is `ram`, USB (USB0, high-speed OTG) is
+  `usb_otg_hs`, SD/MMC is `sdio`.
+
 ## Not covered
 
 - i.MX RT1060: its two errata sheets (IMXRT1060CE_A Rev. 1.3 and
   IMXRT1060CE_B Rev. 1.1) print no release date, only a copyright year, so
   they cannot be cited with a full date.
+- i.MX RT1050 (IMXRT1050CE Rev. 3), RT1024 (IMXRT1024CE Rev. 2), RT1020
+  (IMXRT1020CE Rev. 3) and RT1015 (IMXRT1015CE Rev. 3) print only a month and
+  year; RT1010 (IMXRT1010CE Rev. 1) and RT1160 (Rev. 1.1) only a copyright
+  year. Checked on 2026-12-13.
 - Other NXP families.

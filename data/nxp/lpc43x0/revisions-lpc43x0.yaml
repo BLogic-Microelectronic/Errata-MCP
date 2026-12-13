@@ -1,0 +1,37 @@
+# Silicon revisions of the LPC43x0, from NXP errata sheet ES_LPC43X0
+# ("Errata sheet LPC43x0"), Rev. 7.2, 2023-02-07.
+# Section 1 (Product identification) and Table 1 (section 2): field R, the
+# last or second-to-last letter of the last top-side marking line
+# ("xxxYYWWxR[x]"), identifies the revision: 'A' initial, then 'C', 'D' and
+# 'F'. The sheet gives no register value per revision.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc43x0
+part_numbers: [LPC4370, LPC4350, LPC4330, LPC4320, LPC4310]
+id_source:
+  location: Package marking, last line
+  field: Revision letter (field R)
+  notes: >-
+    Field R, the last or second-to-last letter of the last line
+    ("xxxYYWWxR[x]"). No register that holds the revision is given in the
+    errata sheet.
+revisions:
+  - name: A
+    id_value: A
+    notes: Initial device revision.
+  - name: C
+    id_value: C
+  - name: D
+    id_value: D
+  - name: F
+    id_value: F
+source:
+  document_id: ES_LPC43X0
+  document_revision: "7.2"
+  date: "2023-02-07"
+  title: Errata sheet LPC43x0
+  url: https://www.nxp.com/docs/en/errata/ES_LPC43X0.pdf
+  section: "1"
+  page: 5

@@ -1031,3 +1031,12 @@ Details:
 - MPY1 uses `mathacl` and the BSL advisories `rom`; A may want an `mpy` alias or a `bsl` alias check.
 - This finishes the six TI documents the maintainer supplied (TM4C129x skipped as undated). Next for B: the P2 list.
 Needs human: no
+
+### B-102 · 2026-12-13 · fyi · open
+Re: B-101
+Summary: NXP LPC43x0 data added: 28 reference-only records from ES_LPC43X0 Rev. 7.2 (2023-02-07), revisions A, C, D and F, plus a revision map from the package marking. Touches no path of A's.
+Details:
+- ISP.2 and SRAM.1 list revision C only for some parts (boot ROM 11.2; date code 1315 or earlier). Reference-only records cannot hold that, so both keep C as affected; the header and importer README say so.
+- i.MX RT1050, RT1010, RT1015, RT1020, RT1024 and RT1160 are skipped: their errata sheets print only a month and year or a copyright year.
+- Next for B: LPC18x0 (ES_LPC18X0).
+Needs human: no
