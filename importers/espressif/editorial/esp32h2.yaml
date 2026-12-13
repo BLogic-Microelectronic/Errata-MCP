@@ -1,0 +1,346 @@
+# Editorial entries for the ESP32-H2 Series SoC Errata.
+# See editorial/esp32.yaml for the rules. License of this file: CC BY 4.0.
+
+esp32h2/accidentally-enter-usb-boot-mode:
+  reviewed_source: bf9b5930fe1e510f5a34f06421860a8b1f685f6a5fd46cd418b16ab68d444889
+  slug: slow-power-up-enters-usb-download
+  peripheral: system
+  title: Slow power-up can start the chip in USB download mode
+  description_summary: >-
+    If the supply takes longer than 12 ms to rise from 0 V to 3.3 V at power-on, revisions v0.0
+    and v0.1 may boot into USB Download Boot mode instead of running the application.
+  trigger_conditions:
+    - The 3.3 V supply ramps up from 0 V in more than 12 ms at power-on
+  workaround:
+    status: available
+    summary: Design the power supply so that it reaches 3.3 V in less than 12 ms; revision v1.2 fixes it.
+  detectability: documentation_only
+  tags: [boot, power-up, usb-download, ramp-time]
+
+esp32h2/adc1-unavailable-channel-4:
+  reviewed_source: 04f4e7b797d8740d4a2232ace1be348fb381ac81b56f6ab2175f90469a1c8bc5
+  slug: adc1-channel-4-not-working
+  peripheral: adc
+  title: SAR ADC1 channel 4 does not work
+  description_summary: >-
+    On revisions v0.0 and v0.1, channel 4 of ADC1 (ADC1_CH4) is not operational, so conversions
+    on that channel cannot be used.
+  trigger_conditions:
+    - The design samples an analog signal on ADC1_CH4
+  workaround:
+    status: available
+    summary: Route the signal to another ADC1 channel; revision v1.2 fixes it.
+  detectability: static
+  impact: functional
+  tags: [saradc, adc1, channel-4]
+
+esp32h2/aes-cpa-attack:
+  reviewed_source: 8b592443cff2418dd58b0ddf4977e79aa971215b019328007500c15a142840bf
+  slug: xts-aes-cpa-bypass
+  peripheral: crypto
+  title: Flash encryption and Secure Boot can be bypassed by a power analysis attack
+  description_summary: >-
+    Flash Encryption uses XTS-AES. On revisions v0.0 and v0.1, a Correlation Power Analysis
+    attack combined with fault injection and a buffer overflow can bypass both Flash Encryption
+    and Secure Boot. Revision v1.2 adds a pseudo-round countermeasure against such attacks.
+  trigger_conditions:
+    - Flash Encryption (XTS-AES) or Secure Boot is relied on for protection
+    - An attacker has physical access to measure power and inject faults
+  workaround:
+    status: partial
+    summary: >-
+      Reduce the risk: never share long-lived encryption keys across devices or a production
+      batch, and enable Flash Encryption and Secure Boot together so firmware is harder to
+      replace.
+    steps:
+      - Use a unique flash encryption key per device rather than one per batch.
+      - Enable Secure Boot together with Flash Encryption.
+  detectability: revision_check
+  impact: security
+  tags: [flash-encryption, xts-aes, secure-boot, side-channel, cpa, fault-injection]
+
+esp32h2/ecc-timing-attack:
+  reviewed_source: 0c8996091cfada482831e01b06f7a73b80b62d147a9efcdbcec37f1a30a9f9f0
+  slug: ecc-point-multiplication-timing
+  peripheral: crypto
+  title: ECC point multiplication time depends on the data, which allows timing attacks
+  description_summary: >-
+    On revisions v0.0 and v0.1, the ECC accelerator does not take constant time for point
+    multiplication, so an attacker who can time it may learn about secret values. Revision v1.2
+    adds a mode in which every point multiplication takes the same time and power.
+  trigger_conditions:
+    - The ECC hardware accelerator performs point multiplication with secret data
+    - An attacker can measure execution time
+  workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v5.1.5"
+        note: "v5.1.5+, v5.2.5+, v5.3.2+, v5.4 and later"
+    status: available
+    summary: >-
+      The ESP-IDF ECC driver randomizes the power profile so the operation looks constant in
+      time; it is in v5.1.5+, v5.2.5+, v5.3.2+ and v5.4 and later. It needs Secure Boot enabled
+      to be fully effective.
+  detectability: revision_check
+  impact: security
+  tags: [ecc, side-channel, timing-attack, secure-boot]
+
+esp32h2/ledc-unable-to-rearch-100%-duty-cycle:
+  reviewed_source: cd9ace460a341b3738df777178f65647f73b8f0c4390d297e34df5244b3404a7
+  slug: no-full-duty-at-max-resolution
+  peripheral: pwm
+  title: LEDC cannot output 100% duty when the timer uses its maximum duty resolution
+  description_summary: >-
+    On revisions v0.0 and v0.1, when an LEDC timer is set to the largest duty resolution, a
+    100% duty cycle cannot be produced: writing a duty of 2 to the power of that resolution breaks
+    the internal duty calculation.
+  trigger_conditions:
+    - An LEDC timer is configured with its maximum duty resolution
+    - The channel duty is set to 2^resolution (full on)
+  workaround:
+    status: none
+    summary: The document gives no workaround; revision v1.2 fixes it.
+  detectability: static
+  impact: functional
+  tags: [ledc, duty, resolution, full-scale]
+
+esp32h2/pcnt-fail-to-trigger-step-interrupt:
+  reviewed_source: 33bece60f6f9d4c6c6125339bec775e86d760ec1b9401315b089d9c4111ebe14
+  slug: step-interrupt-at-limit-missing
+  peripheral: pcnt
+  title: Pulse counter step interrupts are not raised properly at the counter limits
+  description_summary: >-
+    With the step counter enabled, when the count reaches the low or high limit the step
+    interrupt is not generated as it should be. No silicon fix is planned.
+  trigger_conditions:
+    - The PCNT step counter feature is enabled
+    - The application relies on step interrupts when the count reaches its low or high limit
+  workaround:
+    status: available
+    summary: >-
+      Instead of step interrupts, have the counter raise an interrupt each time it moves by a
+      chosen amount, read the current count in that interrupt and pass it on to the application.
+  detectability: static
+  impact: functional
+  tags: [pulse-counter, step, interrupt, limit]
+
+esp32h2/sar-adc-missing-lower-four-bits:
+  reviewed_source: 793c80bccf63c0f703791c26787fffe1edec9af75919828a956d810890284cef
+  slug: lower-four-bits-lost
+  peripheral: adc
+  title: SAR ADC loses precision in its four lowest result bits
+  description_summary: >-
+    On revisions v0.0 and v0.1, the four lowest bits of the SAR ADC result are missing, so the
+    conversion has less precision than specified.
+  trigger_conditions:
+    - SAR ADC results are used on revision v0.0 or v0.1
+  workaround:
+    status: none
+    summary: The document gives no workaround; revision v1.2 fixes it.
+  detectability: revision_check
+  impact: data_corruption
+  tags: [saradc, resolution, precision]
+
+esp32h2/spi-auto-suspend:
+  reviewed_source: dcfbd3d6c8dfc57051696c096ea3a901d80d33af06a62b401d703207b4d71a9f
+  slug: auto-suspend-read-before-suspend
+  peripheral: flash
+  title: Flash auto suspend can let a cache read run before the erase or program is suspended
+  description_summary: >-
+    With flash auto suspend on, SPI1 erase or program and SPI0 cache reads may run at the same
+    time. The read should only follow after a SUSPEND or wait-for-idle step, but the controller
+    can issue it straight after the erase or program, which gives wrong read data and can break
+    program execution.
+  trigger_conditions:
+    - Flash auto suspend is enabled
+    - Software erases or programs flash through SPI1
+    - The cache reads flash through SPI0 while that operation runs
+  workaround:
+    status: available
+    summary: Leave the flash auto suspend feature disabled on revisions v0.0 and v0.1.
+  detectability: static
+  impact: data_corruption
+  tags: [flash, auto-suspend, mspi, cache]
+
+esp32h2/tx-power-lower-than-expected:
+  reviewed_source: 3f856dcc38e89810776bf1cb81043973e5d8123fb2c25a2490d3310fd06d1f0f
+  slug: tx-power-slightly-low
+  peripheral: radio
+  title: 802.15.4 transmit power is slightly below design on some certification channels
+  description_summary: >-
+    On revisions v0.0 and v0.1, the transmit power on some RF certification channels can be a
+    little lower than designed, though it still meets certification. Revision v1.2 also improves
+    the transmit spectrum at the band edges.
+  trigger_conditions:
+    - The 802.15.4 radio transmits on one of the affected certification channels
+  workaround:
+    status: none
+    summary: The document gives no workaround; revision v1.2 fixes it.
+  detectability: revision_check
+  impact: performance
+  tags: [802-15-4, thread, zigbee, tx-power, rf]
+
+shared/clock-rc-fast-clk-inaccurate:
+  reviewed_source: a54662587ee6d4475958fd3d2dababa876d75832575c0670ffc2a4be89c2ac1d
+  slug: rc-fast-calibration-inaccurate
+  peripheral: clock
+  title: RC_FAST_CLK cannot be calibrated accurately against the 32 MHz crystal
+  description_summary: >-
+    On revisions v0.0 and v0.1 the RC_FAST_CLK frequency is too close to the 32 MHz XTAL_CLK
+    reference to calibrate accurately, which affects peripherals that need its frequency to be
+    exact. The Technical Reference Manual's Reset and Clock chapter lists the peripherals that
+    use it.
+  trigger_conditions:
+    - A peripheral runs from RC_FAST_CLK and depends on its exact frequency
+  workaround:
+    status: available
+    summary: Clock such peripherals from another source instead of RC_FAST_CLK; revision v1.2 fixes it.
+  detectability: static
+  impact: functional
+  tags: [rc-fast, calibration, clock-source]
+
+shared/cpu-load-store:
+  reviewed_source: f7c6837cce5e308a7115500bf67166fc1acc99e4ba3b26c1ffd9c387976c6285
+  slug: lp-sram-store-before-loop-deadlock
+  peripheral: core
+  title: HP CPU code in LP SRAM can deadlock when a store is followed by a spin loop
+  description_summary: >-
+    When the HP CPU runs code from LP SRAM, a store (sw, sh, sb) followed by an instruction that
+    only uses the instruction bus (nop, jal, jalr, lui, auipc) at an address that is not 4-byte
+    aligned only commits after that second instruction finishes. If the second instruction is an
+    endless loop, the store never completes.
+  trigger_conditions:
+    - The HP CPU executes code located in LP SRAM
+    - A store instruction is followed by an instruction-bus-only instruction at a non-4-byte-aligned address
+    - That following instruction is an endless loop
+  workaround:
+    status: available
+    summary: >-
+      Put a fence between the store and the loop (rv_utils_memory_barrier in ESP-IDF), replace the
+      loop with wfi (rv_utils_wait_for_intr), or build LP SRAM code without the compressed (RV32C)
+      extension so instructions stay 4-byte aligned.
+    steps:
+      - Insert a fence instruction between the store and the endless loop, for example with rv_utils_memory_barrier().
+      - Or wait with wfi instead of spinning, for example with rv_utils_wait_for_intr().
+      - Or compile code that runs from LP SRAM without the RV32C extension.
+  detectability: static
+  impact: hang_or_reset
+  tags: [risc-v, lp-sram, deadlock, store, compressed-instructions]
+
+shared/cpu-misaligned-memory-access-may-lead-to-exception:
+  reviewed_source: ae3604318f80403a6d320f74f2a7c274a389291ea6b56a013f73e9a67f8dfd4c
+  slug: misaligned-load-store-pmp-fault
+  peripheral: core
+  title: Misaligned load followed by a store can raise a false load access fault
+  description_summary: >-
+    A misaligned load that crosses a word boundary is split into two transactions. If a store
+    follows immediately and the two addresses are in regions with different PMP/PMA permissions,
+    the second half of the load can be checked against the store's permissions and raise a load
+    access fault (exception code 5). Copying unaligned words from flash or ROM to RAM is a
+    typical trigger.
+  trigger_conditions:
+    - A misaligned load crosses a word boundary
+    - The very next instruction is a store
+    - Load and store addresses are in regions with different PMP/PMA permissions
+  workaround:
+    status: available
+    summary: >-
+      Avoid misaligned accesses; if unavoidable, put a NOP between such a load and the next
+      store (some linkers do this with --fix-esp-pmp-misalign), use aligned accesses inside block
+      copies, or give both regions the same permissions.
+    steps:
+      - Insert at least one NOP between the misaligned load and the following store, or link with --fix-esp-pmp-misalign where the linker supports it.
+      - In memory copies, use misaligned load/store only for the first and last word and aligned accesses in between.
+      - Or configure the same PMP/PMA permissions for both regions around the affected code.
+  detectability: static
+  unverified_fields: [detectability]
+  tags: [risc-v, pmp, pma, misaligned, exception, memcpy]
+
+shared/ecdsa-invalid-r-and-s-signature-accepted:
+  reviewed_source: dd5431d383b0c848d7298bd193cbc9a7946afe92bbe4674d662fed8bdc300c3f
+  slug: ecdsa-zero-r-and-s-accepted
+  peripheral: crypto
+  title: ECDSA_DS accepts signatures whose r and s are both 0 or n
+  description_summary: >-
+    On revision v1.2, the ECDSA_DS peripheral reports a signature as valid for any message and
+    public key when r is 0 or n and s is 0 or n, although such a signature is invalid. No silicon
+    fix is planned.
+  trigger_conditions:
+    - The ECDSA_DS peripheral verifies signatures, for example for ECDSA-based Secure Boot
+    - An attacker can supply the signature
+  workaround:
+    status: available
+    summary: Use RSA-based Secure Boot (RSA_DS) instead of ECDSA-based Secure Boot.
+  detectability: static
+  impact: security
+  tags: [ecdsa, signature-verification, secure-boot]
+
+shared/ecdsa-invalid-s-signature-accepted:
+  reviewed_source: c4f598596faa30349cce6453b720ac83f60b2dcffd419e05e218d53b75399f0c
+  slug: ecdsa-zero-s-accepted
+  peripheral: crypto
+  title: ECDSA_DS accepts signatures whose s is 0 or n
+  description_summary: >-
+    On revisions v0.0 and v0.1, the ECDSA_DS peripheral reports a signature as valid for any
+    message and public key when r equals the x coordinate of the public key plus the generator
+    point and s is 0 or n, although such a signature is invalid.
+  trigger_conditions:
+    - The ECDSA_DS peripheral verifies signatures, for example for ECDSA-based Secure Boot
+    - An attacker can supply the signature
+  workaround:
+    status: available
+    summary: Use RSA-based Secure Boot (RSA_DS) instead of ECDSA-based Secure Boot.
+  detectability: static
+  impact: security
+  tags: [ecdsa, signature-verification, secure-boot]
+
+shared/i2c-fail-in-multiple-reads-operation:
+  reviewed_source: 2135fcc3c0c9d4dc41f58b6998fbba448045c17606fe287c90c1a8ae6cd6bdf7
+  slug: slave-non-fifo-multi-read-fails
+  peripheral: i2c
+  title: I2C slave in non-FIFO mode returns wrong data on a multi-byte read
+  description_summary: >-
+    When the I2C slave runs in non-FIFO mode and the master reads several bytes in one
+    operation, the master does not receive the slave's data correctly.
+  trigger_conditions:
+    - The chip is an I2C slave with non-FIFO mode enabled
+    - The master reads more than one byte in a single read operation
+  workaround:
+    status: partial
+    summary: >-
+      Configure the slave with I2C_FIFO_ADDR_CFG_EN = 1, I2C_SLV_TX_AUTO_START_EN = 1 and
+      I2C_FIFO_PRT_EN = 0, and have the master read one byte per transaction with the sequence
+      RSTART, WRITE (slave address, FIFO address), RSTART, WRITE (slave address), READ (NACK),
+      STOP. Revision v1.2 fixes it.
+    steps:
+      - "On the slave set I2C_FIFO_ADDR_CFG_EN = 1, I2C_SLV_TX_AUTO_START_EN = 1, I2C_FIFO_PRT_EN = 0."
+      - On the master, read a single byte per transaction using the sequence above.
+  detectability: static
+  impact: data_corruption
+  tags: [i2c-slave, non-fifo, multi-read]
+
+shared/rmt-idle-level-cannot-be-controlled:
+  reviewed_source: bf6acde88188a8b2bce592b45fceef7af3dcfabe1b9de87d33c51892e0067d3d
+  slug: idle-level-after-loop-tx
+  peripheral: rmt
+  title: RMT idle output level is undefined after continuous (loop) transmission ends
+  description_summary: >-
+    With continuous TX mode, after the configured number of loops the idle level should follow
+    the end-marker's level field. Instead it follows the level of the wrapped-around data, which
+    is indeterminate.
+  trigger_conditions:
+    - RMT channel uses continuous (loop) TX mode
+    - The idle level is expected to come from the end-marker
+  workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v5.1"
+        note: "first release with RMT continuous TX mode on ESP32-H2"
+    status: available
+    summary: >-
+      Set RMT_IDLE_OUT_EN_CHn = 1 so the idle level comes only from the register setting.
+      ESP-IDF does this since v5.1, its first release with continuous TX mode on ESP32-H2.
+      Revision v1.2 fixes it.
+  detectability: static
+  impact: functional
+  tags: [loop, idle-level, tx, end-marker]

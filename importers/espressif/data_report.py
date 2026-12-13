@@ -40,6 +40,7 @@ import urllib.request
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import unquote
 
 import yaml
 
@@ -49,7 +50,7 @@ DEFAULT_DATA_DIR = REPO_ROOT / "data"
 DOCS_PREFIX = "https://docs.espressif.com/projects/esp-chip-errata/en/latest/"
 ARCHIVE_RE = re.compile(
     r"^https://github\.com/espressif/esp-chip-errata/blob/"
-    r"(?P<commit>[0-9a-f]{40})/(?P<path>docs/en/[A-Za-z0-9_./-]+\.rst)$"
+    r"(?P<commit>[0-9a-f]{40})/(?P<path>docs/en/(?:[A-Za-z0-9_./-]|%[0-9A-F]{2})+\.rst)$"
 )
 
 
@@ -159,7 +160,7 @@ def page_rst(url: str, family: str) -> str | None:
     rest = url.removeprefix(f"{DOCS_PREFIX}{family}/")
     if not rest.startswith("03-errata-description/") or not rest.endswith(".html"):
         return None
-    return f"docs/en/{rest.removesuffix('.html')}.rst"
+    return f"docs/en/{unquote(rest.removesuffix('.html'))}.rst"
 
 
 def source_problems(links: list[Link], source: Path) -> list[str]:
@@ -171,7 +172,7 @@ def source_problems(links: list[Link], source: Path) -> list[str]:
         if not m:
             continue  # already reported by static_problems
         where = f"{link.file}: {link.owner}"
-        commit, path = m["commit"], m["path"]
+        commit, path = m["commit"], unquote(m["path"])
         if commit not in checked_commits:
             checked_commits[commit] = (
                 _git(source, "cat-file", "-e", f"{commit}^{{commit}}").returncode == 0

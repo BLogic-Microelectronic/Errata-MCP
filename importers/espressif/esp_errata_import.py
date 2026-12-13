@@ -43,6 +43,7 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import yaml
 from errata_guard.core import Impact, canonical_peripheral
@@ -62,6 +63,7 @@ TARGETS: dict[str, tuple[str, str]] = {
     "esp32c3": ("esp32c3", "ESP32-C3"),
     "esp32s2": ("esp32s2", "ESP32-S2"),
     "esp32c6": ("esp32c6", "ESP32-C6"),
+    "esp32h2": ("esp32h2", "ESP32-H2"),
 }
 
 # Editorial fields copied into a record, in output order.
@@ -375,7 +377,7 @@ def tags_for_target(text: str, target: str) -> list[str]:
 # Parsing errata and tables
 # --------------------------------------------------------------------------- #
 
-_HEADING_RE = re.compile(r"^\[([A-Z][A-Z0-9_]*-[0-9][0-9.]*)\]\s+(.+?)\s*$")
+_HEADING_RE = re.compile(r"^\[([A-Z0-9][A-Z0-9_.]*-[0-9][0-9.]*)\]\s+(.+?)\s*$")
 # The fix sentence comes first; a note may follow it (e.g. CPU-3.3), and the
 # sentence may say how it was fixed ("... `v1.0` by pulling pin 24 up", ESP32-S2
 # SYSTEM-117).
@@ -462,7 +464,7 @@ def parse_flat_tables(text: str) -> list[list[list[str]]]:
 
 
 _SPAN_RE = re.compile(r":[rc]span:`\d+`\s*")
-_DOC_RE = re.compile(r":doc:`/03-errata-description/([^`]+)`")
+_DOC_RE = re.compile(r":doc:`(?:/|\.\./)03-errata-description/([^`]+)`")
 
 
 def parse_summary(source: Path, target: str) -> tuple[list[str], dict[str, SummaryRow]]:
@@ -526,7 +528,11 @@ def parse_revision_identification(
         / "efuse-field-identification.rst"
     )
     text = path.read_text(encoding="utf-8")
-    fields = [ln.strip()[2:].replace("\\_", "_") for ln in text.splitlines() if ln.startswith("- ")]
+    fields = [
+        ln.strip()[2:].replace("\\_", "_")
+        for ln in text.splitlines()
+        if ln.startswith("- ")
+    ]
     tables = parse_flat_tables(text)
     if not tables:
         raise ImportErrorReport(f"{path}: no flat-table")
@@ -707,7 +713,8 @@ def build_record(
     unverified = list(ed.get("unverified_fields", []))
     if e.fix_kind == "unknown" and "fixed_in_revision" not in unverified:
         unverified.append("fixed_in_revision")
-    url = f"{doc.base_url}/03-errata-description/{e.key}.html"
+    # Percent-encode the file name: some sources use "%" in it (ESP32-H2 LEDC-253).
+    url = f"{doc.base_url}/03-errata-description/{quote(e.key)}.html"
     rec: dict[str, Any] = {
         "id": record_id(doc.family, ed["peripheral"], ed["slug"]),
         "vendor_ref": e.vendor_ref,
@@ -726,7 +733,9 @@ def build_record(
     if ed.get("impact"):
         rec["impact"] = ed["impact"]
     archive = (
-        GITHUB_BLOB.format(commit=commit, path=f"03-errata-description/{e.key}.rst")
+        GITHUB_BLOB.format(
+            commit=commit, path=f"03-errata-description/{quote(e.key)}.rst"
+        )
         if commit
         else None
     )
