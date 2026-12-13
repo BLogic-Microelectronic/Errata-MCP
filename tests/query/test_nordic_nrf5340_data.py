@@ -86,10 +86,12 @@ def test_build_code_only_anomalies(dataset):
         n = number(r)
         if n in CLAA_ONLY:
             expect = ["nRF5340-CLAA"]
+        elif n in QKAA_ONLY:
+            expect = ["nRF5340-QKAA"]
         else:
             expect = ["nRF5340"]
         assert list(r.part_numbers) == expect
-        assert ("part_numbers" in r.unverified_fields) == (n in QKAA_ONLY)
+        assert "part_numbers" not in r.unverified_fields
 
 
 def test_no_workaround_records(dataset):
@@ -112,7 +114,9 @@ def test_revision_readings(tools, revision, expected):
 
 def test_package_variants(tools):
     assert tools["get_errata"](chip="nRF5340-QKAA")["count"] == 39
-    assert tools["get_errata"](chip="nRF5340-CLAA")["count"] == 41
+    claa = tools["get_errata"](chip="nRF5340-CLAA")
+    assert claa["count"] == 23  # the 18 QKAA-D00 anomalies are left out, with a note
+    assert any("18 errata in this chip group apply only to nRF5340-QKAA" in n for n in claa["notes"])
 
 
 def test_check_before_coding_qspi(query_tools):

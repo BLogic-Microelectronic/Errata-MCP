@@ -181,10 +181,12 @@ nRF52840-Rev3-Errata=err_840.html` with a saved copy of the page.
   (`err_340_changelog.html`); the nRF5340 document was not re-dated with the
   nRF52 documents in 2026.
 - The pages of anomalies 6, 43, 44, 47, 55, 65, 70, 71, 75, 76, 87, 99, 112,
-  113, 117, 119, 121 and 122, all marked as inherited from Engineering D, name
-  build code QKAA-D00 only. That may be carried over from Engineering D; the
-  pages do not say CLAA-D00 is unaffected, so these records list plain
-  `nRF5340` with `part_numbers` unverified, and a CLAA query still finds them.
+  113, 117, 119, 121 and 122, all marked as inherited from Engineering D, say
+  they apply to build code QKAA-D00, and the "New and inherited anomalies"
+  page gives the same build code, so these records list `nRF5340-QKAA`
+  (checked 2026-12-13; until then they listed plain `nRF5340` with
+  `part_numbers` unverified). A query for `nRF5340-CLAA` leaves them out and
+  says so in a note; a query for plain `nRF5340` keeps them.
   154 and 162 (WLCSP dimensions) name CLAA-D00 only and list `nRF5340-CLAA`.
 - Each anomaly page names its domains (application, network). Where only one
   is named, the record's first trigger condition says so.
