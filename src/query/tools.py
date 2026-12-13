@@ -8,6 +8,7 @@ list the valid choices, so the agent can retry with a correct value.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Mapping
 from functools import wraps
 from typing import Any, TypeVar
@@ -25,6 +26,8 @@ from .peripherals import expand, match_kind
 from .ranking import sort_key
 from .resolve import (
     DEFAULT_KNOWN_SERIES,
+    ChipNotCoveredError,
+    chips_in_text,
     record_applies_to_part,
     resolve_chip,
     resolve_revision,
@@ -183,22 +186,31 @@ def make_query_tools(
         by an errata id, a vendor errata number such as "GPIO-3.14", or a document and
         section such as "ES0182 2.10.3" (a bare section works when chip is given).
 
-        chip: optional part number or series to search only that chip's errata.
+        chip: optional part number or series to search only that chip's errata. A chip named
+        in the query itself ("ESP32-S3 psram") is used the same way when chip is not given.
         limit: maximum number of results (1-50, default 10).
         Call get_workaround(id) for the full steps of a result.
         """
         limit = max(1, min(int(limit), 50))
+        notes: list[str] = []
+        part = chip
         info = resolve_chip(dataset, chip, known_series=known_series) if chip else None
+        text = query
+        if info is None:
+            info, part, text, chip_notes = _chip_from_query(
+                dataset, query, known_series
+            )
+            notes += chip_notes
         pool = (
             [
                 r
                 for r in dataset.records_for_chip(info)
-                if record_applies_to_part(r, chip, info)
+                if record_applies_to_part(r, part, info)
             ]
-            if info and chip
+            if info and part
             else list(dataset.records)
         )
-        hits = search(pool, query, limit=limit, bare_section=info is not None)
+        hits = search(pool, text, limit=limit, bare_section=info is not None)
         out: dict[str, Any] = {
             "query": query,
             "chip": _chip_ref(info) if info else None,
@@ -206,17 +218,70 @@ def make_query_tools(
             "results": [_search_entry(h.record) for h in hits],
         }
         if not hits:
-            out["notes"] = [
-                (
-                    "No errata matched. Try fewer or different words (peripheral names such as "
-                    "'adc', 'uart', 'twai' work best), or call check_before_coding for one peripheral."
-                )
-            ]
+            notes.append(
+                "No errata matched. Try fewer or different words (peripheral names such as "
+                "'adc', 'uart', 'twai' work best), or call check_before_coding for one peripheral."
+            )
         elif any(h.record.unverified_fields for h in hits):
-            out["notes"] = [UNVERIFIED_NOTE]
+            notes.append(UNVERIFIED_NOTE)
+        if notes:
+            out["notes"] = notes
         return out
 
     return {"check_before_coding": check_before_coding, "search_errata": search_errata}
+
+
+CHIP_FROM_QUERY_NOTE = (
+    "The query names {word}, so only errata for that chip were searched; pass chip= to "
+    "choose the chip yourself."
+)
+SEVERAL_CHIPS_NOTE = (
+    "The query names several chips ({words}), so errata for every chip were searched. Pass "
+    "chip= with one part number to search only that chip."
+)
+UNRESOLVED_CHIP_NOTE = (
+    "{error}. Errata for every chip were searched; pass chip= with one of the known part "
+    "numbers to search only that chip."
+)
+
+
+def _chip_from_query(
+    dataset: ErrataDataset,
+    query: str,
+    known_series: Mapping[str, tuple[str, ...]],
+) -> tuple[ChipInfo | None, str | None, str, list[str]]:
+    """Use a chip named inside a search query as the chip filter.
+
+    Returns (chip group, part word, query without the chip words, notes). A
+    query that names only a series without data ("ESP32-C6 psram") raises the
+    same error as the chip argument would: answering it with ESP32 errata
+    would mislead. Several chips, or a chip-like word that names no single
+    covered group, keep the search over every chip, with a note.
+    """
+    named = chips_in_text(dataset, query, known_series=known_series)
+    groups = {c.key: c for _, c in named.found}
+    if len(groups) == 1 and not named.errors:
+        rest = query
+        for word in named.words:
+            rest = re.sub(
+                rf"(?<![A-Za-z0-9]){re.escape(word)}(?![A-Za-z0-9_\-])", " ", rest
+            )
+        if rest.strip():
+            word = named.words[0]
+            note = CHIP_FROM_QUERY_NOTE.format(word=repr(word))
+            return next(iter(groups.values())), word, rest, [note]
+        return None, None, query, []
+    if not groups and named.errors:
+        for exc in named.errors:
+            if isinstance(exc, ChipNotCoveredError):
+                raise exc
+    if len(groups) > 1 or (groups and named.errors):
+        words = [w for w, _ in named.found] + [e.part_number for e in named.errors]
+        listed = ", ".join(repr(w) for w in dict.fromkeys(words))
+        return None, None, query, [SEVERAL_CHIPS_NOTE.format(words=listed)]
+    if named.errors:
+        return None, None, query, [UNRESOLVED_CHIP_NOTE.format(error=named.errors[0])]
+    return None, None, query, []
 
 
 # --------------------------------------------------------------------------- #

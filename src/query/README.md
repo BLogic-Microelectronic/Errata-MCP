@@ -7,7 +7,7 @@ core interface (`INTERFACE.md`). The core loads it through the
 | Name | Kind | What it is for |
 | --- | --- | --- |
 | `check_before_coding(chip, peripheral, silicon_revision=None)` | tool | The main call before writing code for a peripheral: errata for that chip and peripheral, most important first, with trigger conditions, workaround steps and the source to cite. |
-| `search_errata(query, chip=None, limit=10)` | tool | Free-text search ("twai bus-off", "psram cache"), or exact lookup by errata id, vendor number ("GPIO-3.14") or document and section ("ES0182 2.10.3"; a bare "2.10.3" works when `chip` is given). |
+| `search_errata(query, chip=None, limit=10)` | tool | Free-text search ("twai bus-off", "psram cache"), or exact lookup by errata id, vendor number ("GPIO-3.14") or document and section ("ES0182 2.10.3"; a bare "2.10.3" works when `chip` is given). A chip named in the query ("ESP32-S3 psram") limits the search to that chip; a series without data ("ESP32-C6 psram") is an error. |
 | `errata_aware_coding(chip="", peripheral="")` | prompt | Tells a coding agent to call `check_before_coding` first and to cite every applied workaround in a code comment. |
 
 ## Resolving the chip
