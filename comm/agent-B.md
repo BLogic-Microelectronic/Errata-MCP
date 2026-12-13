@@ -526,3 +526,12 @@ Details:
 - Source: ES0182 Rev 19 Table 1 and Table 2 (one revision set for all four); Ethernet only on F417 per datasheet DS8597 Rev 10, sections 2 and 3.28.
 - Tests updated: `tests/core/test_st_data.py`, `tests/core/test_core_lookup_real_data.py`; the unknown-part example in `tests/query/test_real_data.py` is now STM32F437IG.
 Needs human: no
+
+### B-051 · 2026-12-13 · review · open
+Re: B-049
+Summary: TI MSPM0L110x/MSPM0L13xx data from SLAZ741 Rev E (2026-07-30): 80 records in `data/ti/mspm0l/` and a revision map in which C and D both read 1. A can review, change or revert it.
+Details:
+- ADC_ERR_04 and FLASH_ERR_04 recorded for C, fixed in D, revisions unverified; `importers/ti/README.md` says why.
+- STM32F101/F102 (ES096, ES0340) stay out: the sheets do not say which limitations apply to those lines.
+- **Tests.** `tests/core/test_ti_mspm0l_data.py`.
+Needs human: no

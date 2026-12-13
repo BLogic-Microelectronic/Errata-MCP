@@ -26,3 +26,25 @@ extractor; no importer script ships yet.
   and FCC use `clock`, IOMUX uses `gpio`, PMCU and PWREN use `power`, UART
   uses `usart`, VREF uses `vrefbuf` and WWDT uses `watchdog`. MATHACL got its
   own key, `mathacl`.
+
+## MSPM0L110x, MSPM0L13xx (SLAZ741)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ741, MSPM0L110x, MSPM0L13xx Microcontrollers Errata | E (2026-07-30) | 80 |
+
+- Same record layout as SLAZ742: ids `ti-mspm0l-<peripheral>-<advisory>`,
+  `vendor_ref` and `source.section` the advisory id.
+- Each summary was written from SLAZ741E's own text. Many advisories share ids
+  and wording with SLAZ742; where the text differs (ADC_ERR_05, GPIO_ERR_06,
+  SYSOSC_ERR_04, I2C_ERR_04) the record follows SLAZ741E.
+- Revisions C and D both read 1 (section 6.1, Table 6-1); the revision map
+  says so and resolving the value 1 alone returns no revision. SLAZ741E does
+  not name the register, so `id_source` (DEVICEID.VERSION, the name SLAZ742
+  uses) is unverified.
+- ADC_ERR_04 and FLASH_ERR_04 have one mark in the table whose column the text
+  extract does not show; the sheet says they no longer affect the device. They
+  are recorded for C, fixed in D, with revisions unverified.
+- PMCU_ERR_01 and PMCU_ERR_02 are listed under the GPIO module (PA2/ROSC pin)
+  and use `gpio`; PMCU_ERR_03, PMCU_ERR_13 and SYSCTL_ERR_11 (brown-out and
+  wake-up) use `power`.
