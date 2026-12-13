@@ -25,8 +25,9 @@ Matching is done in three steps:
    series. The longer series can be another chip group in the data, an
    `excluded_part_prefixes` entry, or one of the Espressif series listed in
    `esp-chip-errata`. Such a query raises `ChipNotCoveredError`, which names
-   the series. This also covers `ESP32-C2`, which the ESP32 map cannot exclude
-   because the source calls that series ESP8684 (SCHEMA_PROPOSALS.md P11).
+   the series. The ESP32 map excludes `ESP32-C2` (P11; the source files the
+   ESP8684 errata under that name); the vendor series list keeps guarding
+   series a map does not exclude.
 3. The most specific remaining pattern wins. Only an exact tie raises
    `AmbiguousChipError`.
 
@@ -61,8 +62,9 @@ See `ranking.py`. Without a revision, errata that affect the newest revision
 come first. Then:
 
 1. direct matches come before related ones;
-2. stated `impact` comes next: security, data corruption and hang/reset
-   first, then functional or unstated, then performance, then cosmetic;
+2. stated `impact` comes next: permanent hardware damage first, then
+   security, data corruption and hang/reset, then functional or unstated,
+   then performance, then cosmetic;
 3. then `static` before `revision_check` before `documentation_only`;
 4. then errata with no workaround before those with a partial or full one.
 

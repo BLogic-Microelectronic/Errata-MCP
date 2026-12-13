@@ -6,8 +6,9 @@ Earlier keys win:
    before errata that only affect older silicon (old silicon is rarely used);
 2. direct peripheral match before a related (tag) match;
 3. impact, when the record states it (schema v0.2, only set when the vendor
-   document states the effect): security, data corruption and hangs/resets
-   first; then functional or unstated; then performance; then cosmetic;
+   document states the effect): permanent hardware damage first; then
+   security, data corruption and hangs/resets; then functional or unstated;
+   then performance; then cosmetic;
 4. detectability: ``static`` (the code can avoid it) before ``revision_check``
    before ``documentation_only``;
 5. workaround: ``none`` before ``partial`` before ``available`` (an erratum with
@@ -22,6 +23,7 @@ from errata_guard.core import ChipInfo, ErrataRecord
 _DETECTABILITY = {"static": 0, "revision_check": 1, "documentation_only": 2}
 _WORKAROUND = {"none": 0, "partial": 1, "available": 2}
 _IMPACT = {
+    "hardware_damage": -1,
     "security": 0,
     "data_corruption": 0,
     "hang_or_reset": 0,

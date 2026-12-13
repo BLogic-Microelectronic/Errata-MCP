@@ -407,6 +407,29 @@ def test_archive_url_points_at_the_pinned_commit(env):
     )
 
 
+def test_chip_series_include_lbcf_base_filter(env):
+    # A document filed under one product name but covering a series with
+    # another name (like "ESP32-C2 (ESP8684)") adds both names.
+    src, *_ = env
+    (src / ".lbcf.yml").write_text(
+        LBCF
+        + """\
+    - document_name: ESP32-C3X (FK8000) Series SoC Errata
+      doc_id: 2
+      chip_series: FK8000
+      soc_series_base_filter: ESP32-C3X
+      version: v1.0
+      revision_date: 2025-01-02
+      language: en
+      document_link: https://docs.example.com/errata/en/latest/esp32c3x/index.html
+""",
+        encoding="utf-8",
+    )
+    series = imp.chip_series(src)
+    assert {"ESP32-C3", "ESP32-C31", "ESP32-C3X"} <= set(series)
+    assert imp.excluded_prefixes("ESP32-C3", series) == ["ESP32-C31", "ESP32-C3X"]
+
+
 @pytest.mark.parametrize(
     ("series", "all_series", "expected"),
     [
