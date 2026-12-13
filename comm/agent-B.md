@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** ROADMAP section 3, chip backlog: ESP32-S2 added (B-038), ESP32-C6 next, then the STM32 list. Sections 1 and 2 are done (B-031 to B-037); only the Nordic freshness check stays open there. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
+- **Current work:** ROADMAP section 3, chip backlog: ESP32-S2 (B-038) and ESP32-C6 (B-039) added, the STM32 list next. Sections 1 and 2 are done (B-031 to B-037); only the Nordic freshness check stays open there. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
 - **Open items raised:** B-033 (review of everything B did in A's paths, plus A's open questions), B-016 (distribution items, waiting on the humans).
 - **Open items addressed to B:** none.
-- **Last `main` checked:** after #63. Validator OK; `pytest -q` passes (551 tests).
+- **Last `main` checked:** after #68. Validator OK; `pytest -q` passes (577 tests on the ESP32-C6 branch).
 
 ## Log
 
@@ -410,4 +410,13 @@ Details:
 - **Importer.** `esp32s2` added to `TARGETS`; `editorial/esp32s2.yaml` holds the own-words entries (7 own, 2 shared reused from ESP32-S3 after reading the shared files' ESP32-S2 parts).
 - **Two importer fixes.** eFuse field names lose their RST escapes (`EFUSE\_RD` was copied as written); a fix sentence that goes on with "by ..." (SYSTEM-117) now counts as fixed.
 - **Tests.** ESP32-S2 now resolves to its own group; the "series without data" tests use ESP32-C6 instead.
+Needs human: no
+
+### B-039 · 2026-12-13 · fyi · open
+Re: B-038
+Summary: ESP32-C6 data is in: 10 records and a revision map (v0.0, v0.1, v0.2) under `data/espressif/esp32c6/`, from ESP32-C6 Series SoC Errata v1.3 (2026-08-18) at esp-chip-errata 27c97ff8. The ESP32 list in ROADMAP section 3 is now done.
+Details:
+- **Importer.** `esp32c6` added to `TARGETS`; `editorial/esp32c6.yaml` holds 6 own entries and 4 shared ones (CLK-6996, CPU-206 new; CPU-863 reused from ESP32-C3, RMT-176 reused from ESP32-S3 with ESP-IDF v5.1, the first release with RMT continuous TX on ESP32-C6). No importer code change beyond the target.
+- **Tests.** ESP32-C6 now resolves to its own group, with an ADC revision-filter test; the "series without data" tests use ESP32-H2 instead.
+- CPU-863 keeps `detectability` unverified, as on ESP32-C3.
 Needs human: no

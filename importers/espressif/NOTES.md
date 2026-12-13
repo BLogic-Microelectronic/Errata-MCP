@@ -1,7 +1,7 @@
 # Espressif errata: discovery notes (stage 0)
 
-Scope of phase 1: ESP32, ESP32-S3, ESP32-C3. ESP32-S2 was added on 2026-12-13
-(ROADMAP section 3). Everything below was read from the
+Scope of phase 1: ESP32, ESP32-S3, ESP32-C3. ESP32-S2 and ESP32-C6 were added on
+2026-12-13 (ROADMAP section 3). Everything below was read from the
 sources listed at the end. Nothing is inferred unless it says so.
 
 ## 1. The source: `espressif/esp-chip-errata`
@@ -61,6 +61,7 @@ Solution    ^^^^   ":bdg-warning:`No fix` scheduled." or
 | ESP32-S3 | ESP32-S3 Series SoC Errata | v1.4 | 2026-12-11 | 9 (4 own + 5 shared) |
 | ESP32-C3 | ESP32-C3 Series SoC Errata | v1.4 | 2026-12-11 | 4 (1 own + 3 shared) |
 | ESP32-S2 | ESP32-S2 Series SoC Errata | v1.2 | 2024-08-19 | 9 (7 own + 2 shared) |
+| ESP32-C6 | ESP32-C6 Series SoC Errata | v1.3 | 2026-08-18 | 10 (6 own + 4 shared) |
 
 ## 2. Silicon revisions
 
@@ -76,6 +77,7 @@ change keeps software compatibility (`01-chip-identification/index.rst`).
 | ESP32-S3 | v0.0, v0.1, v0.2 |
 | ESP32-C3 | v0.0, v0.1, v0.2, v0.3, v0.4, v1.1 |
 | ESP32-S2 | v0.0, v1.0 |
+| ESP32-C6 | v0.0, v0.1, v0.2 |
 
 ESP-IDF's `COMPATIBILITY.md` also lists an ESP32 **v2.0**, which the errata
 document does not. We will not add v2.0 to the revision map until an Espressif
@@ -91,6 +93,8 @@ From the errata document (eFuse table):
   `EFUSE_RD_MAC_SPI_SYS_5_REG[23]` + `EFUSE_RD_MAC_SPI_SYS_3_REG[20:18]`.
 - ESP32-S2: major = `EFUSE_RD_MAC_SPI_SYS_3_REG[19:18]`, minor =
   `EFUSE_RD_MAC_SPI_SYS_3_REG[20]` + `EFUSE_RD_MAC_SPI_SYS_4_REG[6:4]`.
+- ESP32-C6: major = `EFUSE_RD_MAC_SPI_SYS_3_REG[23:22]`, minor =
+  `EFUSE_RD_MAC_SPI_SYS_3_REG[21:18]`.
 
 In practice nobody decodes those bits by hand. Cross-checked in Espressif code:
 

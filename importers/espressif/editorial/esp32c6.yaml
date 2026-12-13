@@ -1,0 +1,217 @@
+# Editorial entries for the ESP32-C6 Series SoC Errata.
+# See editorial/esp32.yaml for the rules. License of this file: CC BY 4.0.
+
+esp32c6/clock-rc32k-not-oscillate:
+  reviewed_source: aa664c6ee27d402e584f587b9e8c0f54b3b2afdbb3f720ed49fa8bd051fd2d7f
+  slug: rc32k-fails-at-low-temperature
+  peripheral: clock
+  title: Internal 32 kHz RC oscillator (RC32K) may not start at low temperature
+  description_summary: >-
+    At low temperature the internal 32 kHz slow RC oscillator (RC32K_CLK) may fail to oscillate,
+    so modules clocked from it stop working. The Technical Reference Manual's Reset and Clock
+    chapter lists which modules can use RC32K_CLK.
+  trigger_conditions:
+    - RC32K_CLK is selected as a clock source (for example as the slow clock)
+    - The chip runs at low temperature
+  workaround:
+    status: available
+    summary: >-
+      Use the 136 kHz internal slow RC oscillator (RC_SLOW_CLK) instead. Espressif advisory
+      AR2024-011 covers using RC32K and changing the slow clock source through OTA.
+  detectability: static
+  impact: functional
+  tags: [rc32k, slow-clock, low-temperature, rtc-clock]
+
+esp32c6/reset-rwdt-reset:
+  reviewed_source: f1cce57566d2a24dd7726fc44b3241baa18afe69ac58623d6c2bedada23a37fb
+  slug: rwdt-reset-reason-wrong
+  peripheral: reset
+  title: Reset reason is unreliable after an RTC watchdog reset
+  description_summary: >-
+    On revision v0.0, when the RTC watchdog (RWDT) resets the system the reset source is not
+    latched correctly, so the reported reset reason is undefined and may be wrong.
+  trigger_conditions:
+    - The RTC watchdog triggers a system reset
+    - Software reads the reset reason afterwards
+  workaround:
+    status: none
+    summary: The document gives no workaround; revision v0.1 fixes it.
+  detectability: revision_check
+  impact: functional
+  tags: [rwdt, watchdog, reset-reason]
+
+esp32c6/sar-adc-access-dma:
+  reviewed_source: 2b1dba0d95c83f6467729dc38811b9509b9e8f4664925f5faf4a02a7746f5f03
+  slug: gdma-duplicate-samples-clock-ratio
+  peripheral: adc
+  title: SAR ADC DMA stores each sample several times when APB_CLK differs from AHB_CLK
+  description_summary: >-
+    When the SAR ADC writes through GDMA and AHB_CLK and APB_CLK run at different frequencies,
+    each access is repeated in proportion to the clock ratio, so the same data is stored several
+    times and buffer space is wasted.
+  trigger_conditions:
+    - SAR ADC results are transferred through GDMA
+    - APB_CLK is divided down from AHB_CLK (PCR_APB_DIV_NUM not 0)
+  workaround:
+    status: available
+    summary: While the SAR ADC is in use, keep APB_CLK equal to AHB_CLK by leaving PCR_APB_DIV_NUM at 0, its default.
+    steps:
+      - Set PCR_APB_DIV_NUM to 0 (divide by 1) whenever the SAR ADC uses DMA.
+  detectability: static
+  impact: data_corruption
+  tags: [saradc, gdma, dma, clock-divider]
+
+esp32c6/sar-adc-missing-lower-four-bits:
+  reviewed_source: f128ca5ca897a665bf77e3d24ca71b47530c27e2f65aa2785e7e186fc9cd7742
+  slug: lower-four-bits-lost
+  peripheral: adc
+  title: SAR ADC loses precision in its four lowest result bits
+  description_summary: >-
+    On revisions v0.0 and v0.1, the four lowest bits of the SAR ADC result are missing, so the
+    conversion has less precision than specified.
+  trigger_conditions:
+    - SAR ADC results are used on revision v0.0 or v0.1
+  workaround:
+    status: none
+    summary: The document gives no workaround; revision v0.2 fixes it.
+  detectability: revision_check
+  impact: data_corruption
+  tags: [saradc, resolution, precision]
+
+esp32c6/spi-auto-suspend:
+  reviewed_source: e5ceb5b1bd6d87e2817155305811198e360167510fe7638b23bcd637c3d6fcf1
+  slug: auto-suspend-read-before-suspend
+  peripheral: flash
+  title: Flash auto suspend can let a cache read run before the erase or program is suspended
+  description_summary: >-
+    With flash auto suspend on, SPI1 erase or program and SPI0 cache reads may run at the same
+    time. The read should only follow after a SUSPEND or wait-for-idle step, but the controller
+    can issue it straight after the erase or program, which gives wrong read data and can break
+    program execution.
+  trigger_conditions:
+    - Flash auto suspend is enabled
+    - Software erases or programs flash through SPI1
+    - The cache reads flash through SPI0 while that operation runs
+  workaround:
+    status: available
+    summary: Leave the flash auto suspend feature disabled on revisions v0.0 and v0.1.
+  detectability: static
+  impact: data_corruption
+  tags: [flash, auto-suspend, mspi, cache]
+
+esp32c6/wifi-ftm:
+  reviewed_source: bf4c75a7b11a0a43e16c171e7cbfe072f6f050825d9e3b6ed0bb4c8729477e75
+  slug: ftm-initiator-unsupported
+  peripheral: wifi
+  title: Chip cannot act as 802.11mc FTM initiator
+  description_summary: >-
+    The T3 timestamp (when the initiator's ACK leaves) used in 802.11mc Fine Time Measurement is
+    not captured correctly, so revisions v0.0 and v0.1 cannot be the FTM initiator.
+  trigger_conditions:
+    - Wi-Fi Fine Time Measurement (802.11mc) is used with this chip as initiator
+  workaround:
+    status: none
+    summary: The document gives no workaround; revision v0.2 fixes it.
+  detectability: static
+  impact: functional
+  tags: [wifi, ftm, 802-11mc, ranging]
+
+shared/clock-rc-fast-clk-inaccurate:
+  reviewed_source: a54662587ee6d4475958fd3d2dababa876d75832575c0670ffc2a4be89c2ac1d
+  slug: rc-fast-calibration-inaccurate
+  peripheral: clock
+  title: RC_FAST_CLK cannot be calibrated accurately against the 40 MHz crystal
+  description_summary: >-
+    On revision v0.0 the RC_FAST_CLK frequency is too close to the 40 MHz XTAL_CLK reference to
+    calibrate accurately, which affects peripherals that need its frequency to be exact. The
+    Technical Reference Manual's Reset and Clock chapter lists the peripherals that use it.
+  trigger_conditions:
+    - A peripheral runs from RC_FAST_CLK and depends on its exact frequency
+  workaround:
+    status: available
+    summary: Clock such peripherals from another source instead of RC_FAST_CLK.
+  detectability: static
+  impact: functional
+  tags: [rc-fast, calibration, clock-source]
+
+shared/cpu-load-store:
+  reviewed_source: f7c6837cce5e308a7115500bf67166fc1acc99e4ba3b26c1ffd9c387976c6285
+  slug: lp-sram-store-before-loop-deadlock
+  peripheral: core
+  title: HP CPU code in LP SRAM can deadlock when a store is followed by a spin loop
+  description_summary: >-
+    When the HP CPU runs code from LP SRAM, a store (sw, sh, sb) followed by an instruction that
+    only uses the instruction bus (nop, jal, jalr, lui, auipc) at an address that is not 4-byte
+    aligned only commits after that second instruction finishes. If the second instruction is an
+    endless loop, the store never completes.
+  trigger_conditions:
+    - The HP CPU executes code located in LP SRAM
+    - A store instruction is followed by an instruction-bus-only instruction at a non-4-byte-aligned address
+    - That following instruction is an endless loop
+  workaround:
+    status: available
+    summary: >-
+      Put a fence between the store and the loop (rv_utils_memory_barrier in ESP-IDF), replace the
+      loop with wfi (rv_utils_wait_for_intr), or build LP SRAM code without the compressed (RV32C)
+      extension so instructions stay 4-byte aligned.
+    steps:
+      - Insert a fence instruction between the store and the endless loop, for example with rv_utils_memory_barrier().
+      - Or wait with wfi instead of spinning, for example with rv_utils_wait_for_intr().
+      - Or compile code that runs from LP SRAM without the RV32C extension.
+  detectability: static
+  impact: hang_or_reset
+  tags: [risc-v, lp-sram, deadlock, store, compressed-instructions]
+
+shared/cpu-misaligned-memory-access-may-lead-to-exception:
+  reviewed_source: ae3604318f80403a6d320f74f2a7c274a389291ea6b56a013f73e9a67f8dfd4c
+  slug: misaligned-load-store-pmp-fault
+  peripheral: core
+  title: Misaligned load followed by a store can raise a false load access fault
+  description_summary: >-
+    A misaligned load that crosses a word boundary is split into two transactions. If a store
+    follows immediately and the two addresses are in regions with different PMP/PMA permissions,
+    the second half of the load can be checked against the store's permissions and raise a load
+    access fault (exception code 5). Copying unaligned words from flash or ROM to RAM is a
+    typical trigger.
+  trigger_conditions:
+    - A misaligned load crosses a word boundary
+    - The very next instruction is a store
+    - Load and store addresses are in regions with different PMP/PMA permissions
+  workaround:
+    status: available
+    summary: >-
+      Avoid misaligned accesses; if unavoidable, put a NOP between such a load and the next
+      store (some linkers do this with --fix-esp-pmp-misalign), use aligned accesses inside block
+      copies, or give both regions the same permissions.
+    steps:
+      - Insert at least one NOP between the misaligned load and the following store, or link with --fix-esp-pmp-misalign where the linker supports it.
+      - In memory copies, use misaligned load/store only for the first and last word and aligned accesses in between.
+      - Or configure the same PMP/PMA permissions for both regions around the affected code.
+  detectability: static
+  unverified_fields: [detectability]
+  tags: [risc-v, pmp, pma, misaligned, exception, memcpy]
+
+shared/rmt-idle-level-cannot-be-controlled:
+  reviewed_source: bf6acde88188a8b2bce592b45fceef7af3dcfabe1b9de87d33c51892e0067d3d
+  slug: idle-level-after-loop-tx
+  peripheral: rmt
+  title: RMT idle output level is undefined after continuous (loop) transmission ends
+  description_summary: >-
+    With continuous TX mode, after the configured number of loops the idle level should follow
+    the end-marker's level field. Instead it follows the level of the wrapped-around data, which
+    is indeterminate.
+  trigger_conditions:
+    - RMT channel uses continuous (loop) TX mode
+    - The idle level is expected to come from the end-marker
+  workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v5.1"
+        note: "first release with RMT continuous TX mode on ESP32-C6"
+    status: available
+    summary: >-
+      Set RMT_IDLE_OUT_EN_CHn = 1 so the idle level comes only from the register setting.
+      ESP-IDF does this since v5.1, its first release with continuous TX mode on ESP32-C6.
+  detectability: static
+  impact: functional
+  tags: [loop, idle-level, tx, end-marker]
