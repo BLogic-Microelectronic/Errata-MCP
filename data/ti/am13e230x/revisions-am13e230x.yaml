@@ -1,0 +1,30 @@
+# Silicon revisions of the AM13E230x, from TI SLAZ778A Table 2-1 ("Revision
+# Identification"). Software reads USERID.MAJORREV at 0x60111008. The package
+# marking's silicon revision code is blank for revision 0 (TMX) and "A" for
+# revision A (TMS).
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: am13e230x
+part_numbers:
+- AM13E23019
+- AM13E23018
+- AM13E23017
+id_source:
+  location: USERID (0x60111008)
+  field: MAJORREV
+revisions:
+- name: '0'
+  id_value: '0'
+  notes: Package marking revision code blank; TMX.
+- name: A
+  id_value: '1'
+  notes: Package marking revision code A; TMS.
+source:
+  document_id: SLAZ778
+  document_revision: A
+  date: '2026-11-13'
+  title: AM13E230x Silicon Revisions A, 0 Errata
+  url: https://www.ti.com/lit/pdf/SLAZ778
+  section: '2.3'
