@@ -45,7 +45,7 @@ def slaz742():
 
 def test_every_ti_document_is_cited_with_one_url():
     docs = ti_freshness.cited_documents(DATA)
-    assert len(docs) == 9
+    assert len(docs) == 10
     assert all(len(c.urls) == 1 and len(c.revisions) == 1 for c in docs.values())
 
 
@@ -116,7 +116,38 @@ def test_a_mention_is_skipped_only_for_the_revision_it_was_checked_on():
     assert "GPIO_ERR_05" not in advisories
     text = document("SLAZ741", "E", advisories) + "see workaround GPIO_ERR_05\n"
     assert ti_freshness.compare(cited, text) == []
-    newer = document("SLAZ741", "F", advisories, older="E") + "see workaround GPIO_ERR_05\n"
+    newer = (
+        document("SLAZ741", "F", advisories, older="E") + "see workaround GPIO_ERR_05\n"
+    )
     assert "advisories in the document with no record: GPIO_ERR_05" in (
         ti_freshness.compare(cited, newer)
     )
+
+
+def test_msp430_ids_are_read_from_the_advisory_table():
+    slaz440 = ti_freshness.cited_documents(DATA)["SLAZ440"]
+    rev = next(iter(slaz440.revisions))
+    ids = sorted(slaz440.advisories)
+    rows = [f"    {a:<22} \u2713       \u2713       \u2713" for a in ids]
+    head = [
+        "1 Functional Advisories",
+        "                          Rev C",
+        "                                  Rev B",
+        "                                          Rev A",
+        "     Errata Number",
+    ]
+    text = "\n".join(
+        [f"SLAZ440{rev} - OCTOBER 2012 - REVISED MAY 2021", *head, *rows, ""]
+    )
+    assert ti_freshness.compare(slaz440, text) == []
+    extra = text.replace(
+        rows[0],
+        rows[0] + "\n    USCI99                 \u2713       \u2713       \u2713",
+    )
+    assert ti_freshness.compare(slaz440, extra) == [
+        "advisories in the document with no record: USCI99"
+    ]
+    missing = text.replace(rows[0] + "\n", "")
+    assert ti_freshness.compare(slaz440, missing) == [
+        f"records whose advisory is not in the document: {ids[0]}"
+    ]

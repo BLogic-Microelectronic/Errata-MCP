@@ -1,0 +1,756 @@
+# MSP430G2553 errata from TI SLAZ440K (revision history "Changes from April 24,
+# 2019 to May 17, 2021", so 2021-05-17). Summaries are our own words; read the
+# cited advisory before relying on them.
+# The document's text was read from the PDF supplied by the maintainer.
+# Tables 1 to 4 list 20 advisories (18 functional, EEM20 debug only, CPU4 fixed
+# by compiler) and mark revisions C, B and A for every one, so none is fixed.
+# Section 5: the revision is the letter on the package marking; the device has
+# no memory-mapped hardware revision.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: ti-msp430g2-clock-bcl12
+  vendor_ref: BCL12
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: Changing RSEL across 12/13 or DCOCTL at RSEL 15 can pause or stop the DCO
+  description_summary: Switching the BCSCTL1 RSELx value from above 13 to below 12, or from below 12 to above 13,
+    can stop the DCO clock for about 20 us before the new frequency starts, and in some cases the DCO stops for
+    good until a power cycle. With RSELx at 15, changing the DCOx or MODx bits in DCOCTL can do the same.
+  trigger_conditions:
+  - RSELx changes from above 13 to below 12, or from below 12 to above 13
+  - Or DCOCTL (DCOx, MODx) is changed while RSELx is 15
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Go through an intermediate RSEL value (13 when going down, the default 7 when going up or before touching
+      DCOCTL at RSEL 15); stepping RSEL one value at a time is the most reliable.
+    steps:
+    - 'Going from RSEL above 13 to below 12: set RSEL to 13 first, then to the target.'
+    - 'Going from RSEL below 12 to above 13: set RSEL to its default 7 first, then to the target.'
+    - 'With RSEL at 15: set RSEL to 7 before changing DCOx or MODx in DCOCTL, then set RSEL again in a separate
+      step.'
+    - For the most reliable result, change RSEL one step at a time.
+    - The three-step startup (clear DCOCTL, load BCSCTL1, load DCOCTL) is safe only right after a reset, while RSEL
+      is still 7.
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: BCL12
+  tags:
+  - dco
+  - rsel
+- id: ti-msp430g2-core-cpu4
+  vendor_ref: CPU4
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: core
+  title: PUSH cannot use the constant generator values 4 and 8
+  description_summary: 'The PUSH instruction cannot take the constant generator values 4 and 8 (0, 1, 2 and -1 work).
+    PUSH #4 and PUSH #8 are encoded with immediate addressing instead, which takes two words and five cycles rather
+    than one word and three cycles.'
+  trigger_conditions:
+  - 'Code uses PUSH #4 or PUSH #8'
+  impact: functional
+  workaround:
+    status: available
+    summary: 'The compilers avoid it: IAR EW430 from v6.20 by default (earlier versions with --hw_workaround=CPU4),
+      the TI MSP430 compiler from v1.1 and MSP430-GCC from 4.9 build 167.'
+    steps:
+    - With IAR EW430 v2.x to before v6.20, add the compiler option --hw_workaround=CPU4.
+    - 'In hand-written assembly, account for PUSH #4 and PUSH #8 taking two words and five cycles.'
+    handled_by:
+    - component: iar-ew430
+      since: v6.20
+    - component: ti-msp430-compiler
+      since: v1.1
+    - component: msp430-gcc
+      since: 4.9 build 167
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: CPU4
+  tags:
+  - push
+  - compiler
+- id: ti-msp430g2-debug-eem20
+  vendor_ref: EEM20
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: debug
+  title: The debugger can clear read-sensitive interrupt flags
+  description_summary: When the debugger stops the device, in single-step or free-run mode, interrupt flags that
+    clear on read can be cleared.
+  trigger_conditions:
+  - A debugger halts the CPU (single-stepping or free run)
+  - Interrupt flags that are cleared by a read are pending
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: EEM20
+  tags:
+  - debugger
+- id: ti-msp430g2-power-sys15
+  vendor_ref: SYS15
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: power
+  title: LPM3 and LPM4 current is too high after SMCLK switches just before entry
+  description_summary: If SMCLK is switched from the DCO to VLO or LFXT1 right before the instruction that enters
+    LPM3 or LPM4, the current in those modes can exceed the specified limits.
+  trigger_conditions:
+  - SMCLK source is switched from DCO to VLO or LFXT1
+  - LPM3 or LPM4 is entered immediately afterwards
+  impact: performance
+  workaround:
+    status: available
+    summary: After switching the clock, wait at least four cycles of the new clock before entering LPM3 or LPM4.
+    steps:
+    - After switching SMCLK to VLO or LFXT1, wait at least four cycles of that clock.
+    - Then enter LPM3 or LPM4.
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: SYS15
+  tags:
+  - low-power
+  - smclk
+- id: ti-msp430g2-timer-ta12
+  vendor_ref: TA12
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer_A compare interrupt is lost when CCRx is bumped by one with a slow timer clock
+  description_summary: With Timer_A clocked much slower than MCLK (TACLK or ACLK) and a channel in compare mode,
+    incrementing CCRx by one in the compare interrupt happens before TAR moves on, so the compare at TAR = CCRx
+    + 1 does not raise its interrupt.
+  trigger_conditions:
+  - Timer_A runs from a clock much slower than MCLK (external TACLK or ACLK)
+  - A capture/compare channel is in compare mode
+  - CCRx is incremented by one when its compare interrupt occurs
+  impact: functional
+  workaround:
+    status: available
+    summary: Switch the channel to capture mode before incrementing CCRx and back to compare mode afterwards.
+    steps:
+    - Set the channel to capture mode.
+    - Increment CCRx.
+    - Set the channel back to compare mode.
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: TA12
+  tags:
+  - timer_a
+  - compare
+- id: ti-msp430g2-timer-ta16
+  vendor_ref: TA16
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: timer
+  title: First TAR increment after a clear ignores the input divider
+  description_summary: After TAR is cleared (POR or TACLR), its first increment happens on the first rising edge
+    of the selected clock whatever ID0 and ID1 are set to; later increments follow the divider.
+  trigger_conditions:
+  - Timer_A input divider IDx is not 00
+  - TAR has just been cleared by POR or TACLR
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: TA16
+  tags:
+  - timer_a
+  - divider
+- id: ti-msp430g2-timer-ta21
+  vendor_ref: TA21
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: timer
+  title: TAIFG is set wrongly after Timer_A is cleared at TACCR0 and restarted in Up mode
+  description_summary: In Up mode TAIFG should only be set when the timer counts from TACCR0 to zero, but if the
+    timer is stopped at TAR = TACCR0, cleared with TACLR and restarted in Up mode, the next TACLK rising edge sets
+    TAIFG.
+  trigger_conditions:
+  - Timer_A is stopped with TAR equal to TACCR0
+  - TAR is cleared by setting TACLR
+  - The timer is restarted in Up mode
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: TA21
+  tags:
+  - timer_a
+  - up-mode
+- id: ti-msp430g2-timer-tab22
+  vendor_ref: TAB22
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: timer
+  title: A watchdog reset can corrupt TACTL/TBCTL and TAIV/TBIV
+  description_summary: When the watchdog in watchdog mode causes a PUC while a Timer_A or Timer_B capture/compare
+    register is being incremented or decremented, TACTL/TBCTL and TAIV/TBIV can be changed unintentionally, even
+    if the timer is not running.
+  trigger_conditions:
+  - The Watchdog Timer in watchdog mode generates a PUC
+  - A TACCRx or TBCCRx register is being incremented or decremented at that time
+  impact: functional
+  workaround:
+    status: available
+    summary: After reset, initialise TACTL/TBCTL with a MOV instruction (not BIS or BIC); that also clears TAIV/TBIV.
+    steps:
+    - 'After a reset, write TACTL (or TBCTL) with MOV.W #VAL, using 0 if the timer is unused.'
+    - Do not rely on BIS or BIC to initialise the register.
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: TAB22
+  tags:
+  - timer_a
+  - timer_b
+  - watchdog
+- id: ti-msp430g2-i2c-usci20
+  vendor_ref: USCI20
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: USCI I2C multi-master transmitter can disturb the bus
+  description_summary: As an I2C master transmitter in a multi-master system, the USCI can disturb the bus when
+    two masters drive SCL, a slave stretches the ACK low phase while giving NACK, then gives ACK after the USCI
+    released SCL, and the transmit buffer is still empty when the other master pulls SCL low; the USCI waits in
+    SCL high until the buffer is written and then interferes with the bus.
+  trigger_conditions:
+  - USCI in I2C master-transmitter mode with another master on the bus
+  - A slave stretches the SCL low phase of an ACK while driving NACK, then drives ACK after SCL is released
+  - The transmit buffer is not loaded before the other master drives SCL low
+  impact: functional
+  workaround:
+    status: available
+    summary: 'Avoid one of the conditions: no clock stretching in the ACK phase, load the transmit buffer in time,
+      or do not use multi-master transmit.'
+    steps:
+    - Make sure the slave does not stretch the SCL low phase of an ACK period,
+    - or load the transmit buffer in time,
+    - or do not use the multi-master transmitter mode.
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: USCI20
+  tags:
+  - usci_b
+  - multi-master
+- id: ti-msp430g2-i2c-usci22
+  vendor_ref: USCI22
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master receiver with 10-bit addressing receives instead of sending the second address byte
+  description_summary: In I2C master-receive mode with a 10-bit slave address, if the slave NACKs the second address
+    byte and the master sends a repeated start whose first address byte is ACKed, the master skips the second address
+    byte, starts receiving and sets UCBxRXIFG.
+  trigger_conditions:
+  - USCI_B in I2C master-receive mode with 10-bit slave addressing
+  - The slave NACKs the second address byte
+  - The master sends a repeated start (UCTXSTT=1) and the first address byte is ACKed
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: 'Do not use a repeated start here: set UCTXSTP in the NACK interrupt before the next start.'
+    steps:
+    - In the NACK interrupt, set UCTXSTP=1 instead of issuing a repeated start.
+    - Then start the next transfer with UCTXSTT=1.
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: USCI22
+  tags:
+  - usci_b
+  - 10-bit-address
+- id: ti-msp430g2-usart-usci23
+  vendor_ref: USCI23
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: UART break with automatic baud rate detection sends no stop bit
+  description_summary: With USCI_A in UART mode with automatic baud rate detection, a break started (UCTXBRK=1)
+    during a transmission is not followed by a high stop bit; the line stays low into the synch period.
+  trigger_conditions:
+  - USCI_A in UART mode with automatic baud rate detection
+  - UCTXBRK is set while a transmission is in progress
+  impact: functional
+  workaround:
+    status: available
+    summary: Send break/synch as the User's Guide describes after UCSWRST, or set UCTXBRK only while the UART is
+      idle.
+    steps:
+    - Follow the User's Guide sequence for sending a break/synch field after UCSWRST=1,
+    - or wait until UCBUSY=0 before setting UCTXBRK=1.
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: USCI23
+  tags:
+  - usci_a
+  - lin
+  - autobaud
+- id: ti-msp430g2-usart-usci24
+  vendor_ref: USCI24
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: Automatic baud rate detection reports 0x5555 instead of 0x0002
+  description_summary: With USCI_A in UART mode with automatic baud rate detection and oversampling (UCOS16=1),
+    a measured baud rate that should give UCAxBRx = 0x0002 is written as 0x5555.
+  trigger_conditions:
+  - USCI_A in UART mode with automatic baud rate detection
+  - Oversampling mode UCOS16=1
+  - The measured rate corresponds to UCAxBRx = 0x0002
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: When the break/synch is detected (UCBRK set), check UCAxBRx for 0x5555 and write 0x0002.
+    steps:
+    - When UCBRK is set after automatic baud rate detection, read UCAxBR0 and UCAxBR1.
+    - If they read 0x5555, write 0x0002.
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: USCI24
+  tags:
+  - usci_a
+  - autobaud
+- id: ti-msp430g2-i2c-usci25
+  vendor_ref: USCI25
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: TXIFG stays set after a NACK when a restart is pending
+  description_summary: With USCI_B as I2C master transmitter set to send a restart (UCTXSTT=1, UCTXSTP=0), TXIFG
+    is not cleared when a NACK is received.
+  trigger_conditions:
+  - USCI_B as I2C master transmitter
+  - A restart is requested (UCTXSTT=1 and UCTXSTP=0)
+  - A NACK is received
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear TXIFG in software in the NACKIFG interrupt.
+    steps:
+    - In the NACKIFG interrupt service routine, clear TXIFG.
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: USCI25
+  tags:
+  - usci_b
+  - nack
+- id: ti-msp430g2-i2c-usci26
+  vendor_ref: USCI26
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C bus free time between stop and start can be too short in multi-master use
+  description_summary: In a multi-master I2C system, if UCTXSTT is set while another transaction is running, the
+    USCI issues its start as soon as the bus is released, so the bus free time tBUF (4.7 us standard mode, 1.3 us
+    fast mode) can be violated.
+  trigger_conditions:
+  - Multi-master I2C system
+  - UCTXSTT is set while an I2C transaction is in progress
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: USCI26
+  tags:
+  - usci_b
+  - multi-master
+  - timing
+- id: ti-msp430g2-i2c-usci29
+  vendor_ref: USCI29
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Clearing an I2C flag at the wrong moment calls the TRAPINT vector
+  description_summary: If UCBxTXIFG, UCSTPIFG, UCSTTIFG or UCNACKIFG is cleared automatically by bus activity (TXIFG
+    on the SCL edge after a NACK, the others by a following start) within about 6 CPU cycles after the interrupt
+    request and before it is serviced, the CPU jumps to the reserved TRAPINT vector.
+  trigger_conditions:
+  - USCI I2C interrupts on UCBxTXIFG, UCSTPIFG, UCSTTIFG or UCNACKIFG are enabled
+  - The flag is cleared automatically by bus activity within about 6 CPU cycles of the request
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Poll those flags instead of using their interrupts, or define an ISR for TRAPINT_VECTOR that just returns.
+    steps:
+    - Poll UCBxTXIFG, UCSTPIFG, UCSTTIFG and UCNACKIFG instead of enabling their interrupts,
+    - or define an interrupt service routine for TRAPINT_VECTOR that does nothing and returns.
+    - With IDEs older than IAR v4.22 or CCS v4.2, also define TRAPINT_VECTOR (offset 0) in the device header.
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: USCI29
+  tags:
+  - usci_b
+  - interrupt
+  - trapint
+- id: ti-msp430g2-i2c-usci30
+  vendor_ref: USCI30
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Reading the I2C receive buffer during the 7th bit of the next byte breaks the transfer
+  description_summary: As an I2C receiver, if UCBxRXBUF is still unread while the 7th bit of the next byte arrives
+    and is read inside that window, a master may send an unwanted repeated start or go idle, and a slave may go
+    idle and NACK; the byte is lost in both cases.
+  trigger_conditions:
+  - USCI_B in I2C master-receive or slave-receive mode
+  - UCBxRXBUF is read during the 7th bit of the following byte
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Read UCBxRXBUF promptly (in the RX interrupt or by DMA), or wait until UCSCLLOW has been set for more
+      than three bit clocks before reading it.
+    steps:
+    - Service UCBxRXIFG promptly, or let DMA read UCBxRXBUF.
+    - Otherwise, before reading UCBxRXBUF (except for the last byte), poll UCSCLLOW in UCBxSTAT until it is set.
+    - Keep checking for more than 3 bit-clock periods, then read UCBxRXBUF.
+    - Read the last byte of the transaction directly.
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: USCI30
+  tags:
+  - usci_b
+  - rx
+- id: ti-msp430g2-i2c-usci34
+  vendor_ref: USCI34
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C multi-master transmit can lose the first bytes while waiting for the bus
+  description_summary: As a multi-master I2C transmitter (UCMM=1, UCTR=1) with UCTXSTT set while the bus is busy,
+    the USCI waits for the bus and may update TXIFG from other traffic; bytes written to TXBUF in that time are
+    lost and the transmit pointer in the ISR moves on.
+  trigger_conditions:
+  - Multi-master I2C mode (UCMM=1) as transmitter (UCTR=1)
+  - UCTXSTT is set while the bus is busy
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Load TXBUF only once the start has been sent (UCTXSTT reads 0); reset the transmit pointer while it
+      is still set.
+    steps:
+    - In the transmit ISR, if UCTXSTT is still set, reset the transmit data pointer to the start of the buffer.
+    - Write TXBUF only when UCTXSTT reads 0.
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: USCI34
+  tags:
+  - usci_b
+  - multi-master
+- id: ti-msp430g2-i2c-usci35
+  vendor_ref: USCI35
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master start setup and hold times are violated above 50 kHz in standard mode
+  description_summary: In I2C master mode, the setup and hold times of a (repeated) start can be violated when SCL
+    is above 50 kHz in standard mode (100 kbps), so a slave can read wrong data or stall the bus by clock stretching.
+  trigger_conditions:
+  - USCI_B as I2C master in standard mode
+  - SCL above 50 kHz
+  - A (repeated) start condition is generated
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: When using repeated starts in standard mode, keep SCL below 50 kHz.
+    steps:
+    - If repeated start is used, set SCL below 50 kHz in I2C standard mode.
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: USCI35
+  tags:
+  - usci_b
+  - timing
+  - repeated-start
+- id: ti-msp430g2-spi-usci40
+  vendor_ref: USCI40
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave with UCCKPH=1 shifts every byte after the first by one bit
+  description_summary: In SPI slave mode with UCCKPH=1, every byte after the first is shifted by one bit (direction
+    set by UCMSB), because writing TXBUF preloads the internal shift register asynchronously.
+  trigger_conditions:
+  - USCI_A in SPI slave mode
+  - Clock phase select UCCKPH=1
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Write TXBUF again before using SPI and after each transmission; to repeat the same data write back
+      the value read.
+    steps:
+    - Reinitialise UCAxTXBUF before SPI use and after each transmission.
+    - 'To send the same data again, write back the value read: UCAxTXBUF = UCAxTXBUF.'
+  detectability: static
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: USCI40
+  tags:
+  - usci_a
+  - spi-slave
+- id: ti-msp430g2-clock-xosc5
+  vendor_ref: XOSC5
+  vendor: ti
+  family: msp430g2
+  part_numbers:
+  - MSP430G2553
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: Oscillator fault detection can miss a failing LF crystal
+  description_summary: With LFXT1 in low-frequency mode (XTS=0), the oscillator fault detection may not notice a
+    failing crystal, so OFIFG is not set.
+  trigger_conditions:
+  - LFXT1 in low-frequency mode (XTS=0)
+  - The crystal fails
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ440
+    document_revision: K
+    date: '2021-05-17'
+    title: MSP430G2553 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ440
+    section: XOSC5
+  tags:
+  - lfxt1
+  - oscillator-fault

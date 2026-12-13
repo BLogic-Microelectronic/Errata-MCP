@@ -31,9 +31,20 @@ from dataclasses import dataclass, field
 
 CHECK = "✓"
 
-_ID_RE = re.compile(r"^\s*([A-Z][A-Z0-9_/]*_ERR_\d+)\b")
+# MSPM0 ids name the module and number ("ADC_ERR_01", "CRC/CRCP_ERR_01");
+# MSP430 ids run them together ("BCL12", "USCI40", "CPU4").
+_ID_RE = re.compile(
+    rf"^\s*([A-Z][A-Z0-9_/]*_ERR_\d+\b|[A-Z][A-Z0-9]*?[A-Z]\d+(?=[\s{CHECK}]*$))"
+)
 _START_RE = re.compile(r"^\d+\s+Functional Advisories\s*$")
-_END_RE = re.compile(r"^\d+\s+Advisory Descriptions\s*$")
+# MSP430 documents put the nomenclature section (package marking names such as
+# "RHB32") between the tables and the advisory descriptions.
+_END_RE = re.compile(
+    r"^\d+\s+(?:Advisory Descriptions|Nomenclature, Package Symbolization\b.*)\s*$"
+)
+# How far above "Errata Number" a heading set on its own lines may start
+# (MSP430 tables print "Rev C", "Rev B", "Rev A" staggered over blank lines).
+_HEADING_LOOKBACK = 12
 _CHUNK_RE = re.compile(r"\S+(?: \S+)*")
 _REV_TOKEN_RE = re.compile(r"^[A-Z0-9]{1,2}$")
 
@@ -86,8 +97,29 @@ def _columns(lines: list[str], i: int) -> list[Column]:
                 if start < c.end and end > c.start and text not in c.text:
                     c.text = f"{c.text} {text}" if j > i else f"{text} {c.text}"
                     break
+    for c in _staggered_columns(lines, i):
+        if not any(c.start < o.end and c.end > o.start for o in cols):
+            cols.append(c)
     # "Rev B," above "C, D": the line above was read first; keep reading order.
     cols.sort(key=lambda c: c.center)
+    return cols
+
+
+def _staggered_columns(lines: list[str], i: int) -> list[Column]:
+    """Headings on lines of their own above "Errata Number", blank lines between.
+
+    Only lines whose every chunk starts with "Rev" count; the first other
+    non-blank line ends the heading. Columns the lines next to the heading
+    already gave are kept.
+    """
+    cols: list[Column] = []
+    for j in range(i - 1, max(-1, i - 1 - _HEADING_LOOKBACK), -1):
+        chunks = _chunks(lines[j])
+        if not chunks:
+            continue
+        if not all(text.startswith("Rev") for _, _, text in chunks):
+            break
+        cols.extend(Column((a + b) / 2, a, b, text) for a, b, text in chunks)
     return cols
 
 

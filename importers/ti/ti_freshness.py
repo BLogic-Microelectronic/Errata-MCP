@@ -10,6 +10,8 @@ with the data:
   pages ("SLAZ742H"), against the ``document_revision`` the records cite;
 * the advisory ids (``ADC_ERR_01`` and the like) in the document against the
   ``vendor_ref`` of the records, so added or removed advisories are listed.
+  MSP430 ids (``BCL12``) have no fixed pattern in running text, so for them
+  the rows of the advisory tables (``ti_table.py``) are taken.
 
 Nothing is written. A difference is a warning for a person, who then reads the
 new revision and updates the records by hand.
@@ -24,6 +26,7 @@ a document could not be fetched or read.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import re
 import subprocess
 import sys
@@ -36,6 +39,18 @@ from typing import NamedTuple
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
+
+
+def _load_ti_table():
+    path = Path(__file__).resolve().parent / "ti_table.py"
+    spec = importlib.util.spec_from_file_location("errata_guard_ti_table", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # dataclasses look the module up
+    spec.loader.exec_module(module)
+    return module
+
+
+ti_table = _load_ti_table()
 
 USER_AGENT = (
     "errata-guard-ti-freshness (+https://github.com/BLogic-Microelectronic/Errata-MCP)"
@@ -113,8 +128,9 @@ def document_revision(document_id: str, text: str) -> str | None:
 
 
 def _key(advisory: str) -> tuple[str, int]:
-    name, _, num = advisory.rpartition("_")
-    return name, int(num)
+    """Sort by module, then number: "ADC_ERR_02" < "ADC_ERR_10", "TA12" < "TAB22"."""
+    m = re.match(r"^(.*?)_?(\d+)$", advisory)
+    return (m.group(1), int(m.group(2))) if m else (advisory, -1)
 
 
 def compare(cited: Cited, text: str) -> list[str]:
@@ -129,14 +145,15 @@ def compare(cited: Cited, text: str) -> list[str]:
             f"the document is now {cited.document_id}{rev if rev != '-' else ''}"
         )
     in_doc = set(ADVISORY_RE.findall(text))
+    # MSP430 ids (BCL12) come from the advisory tables; _ERR_ ids keep the
+    # running-text search above, which already handles their quirks.
+    in_doc |= {a for a in ti_table.matrix(text).rows if "_ERR_" not in a}
     in_doc -= set(NOT_AFFECTED_RE.findall(text)) - cited.advisories
     in_doc -= set(MENTIONED_ONLY.get((cited.document_id, rev), {})) - cited.advisories
     # A table cell can wrap an id over two lines ("MATHACL_ERR_0" / "1"); an id
     # that is the start of a longer one with the same name is such a fragment.
     known = in_doc | cited.advisories
-    in_doc = {
-        a for a in in_doc if not any(b != a and b.startswith(a) for b in known)
-    }
+    in_doc = {a for a in in_doc if not any(b != a and b.startswith(a) for b in known)}
     added = sorted(in_doc - cited.advisories, key=_key)
     removed = sorted(cited.advisories - in_doc, key=_key)
     if added:

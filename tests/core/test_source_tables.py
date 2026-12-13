@@ -66,7 +66,8 @@ def st_text(doc, records, change=None, drop=(), extra=()):
         ]
         partial = r.partially_affected_revisions or ()
         cells = [
-            c + "/-" if any(v in partial for v in col) else c for c, col in zip(cells, columns)
+            c + "/-" if any(v in partial for v in col) else c
+            for c, col in zip(cells, columns)
         ]
         if change and change[0] == section:
             cells = change[1]
@@ -119,9 +120,12 @@ def test_st_rows_cells_footnotes_and_table4_ignored():
         ]
     )
     rows = st_table.limitations(text)
-    assert rows == {"2.2.22": ["-", "N"], "2.2.23": ["A", "A"],
+    assert rows == {
+        "2.2.22": ["-", "N"],
+        "2.2.23": ["A", "A"],
         "2.2.24": ["N", "-"],
-        "2.7.1": ["P", "P"]}
+        "2.7.1": ["P", "P"],
+    }
     assert st_table.affected(["-", "N"], [["A"], ["Z"]]) == ["Z"]
     assert st_table.affected(["P", "-", "P"], [["Y", "W"], ["X"], ["T", "V"]]) == [
         "Y",
@@ -179,9 +183,13 @@ def test_st_wrong_revision_cell_is_reported(manifest, records):
 
 
 def test_st_missing_fixed_within_mark_is_reported(manifest, records):
-    report = run_st("ES0565", manifest, records, change=("2.2.19", ["A", "A", "-", "-"]))
+    report = run_st(
+        "ES0565", manifest, records, change=("2.2.19", ["A", "A", "-", "-"])
+    )
     assert any("2.2.19" in p and "partly affected" in p for p in report.problems)
-    report = run_st("ES0565", manifest, records, change=("2.7.1", ["A", "A/-", "A", "A"]))
+    report = run_st(
+        "ES0565", manifest, records, change=("2.7.1", ["A", "A/-", "A", "A"])
+    )
     assert any("2.7.1" in p and "partly affected" in p for p in report.problems)
 
 
@@ -265,6 +273,35 @@ def test_ti_heading_split_over_two_lines():
         ]
     )
     assert ti_table.matrix(text).rows == {"ADC_ERR_05": ["B", "C", "D"]}
+
+
+def test_ti_msp430_staggered_heading_and_ids():
+    """MSP430 errata (SLAZ440): one "Rev X" per line above the heading, ids like BCL12."""
+    lines = [
+        "1 Functional Advisories",
+        "\u2713 The check mark indicates that the issue is present in the specified revision.",
+        "",
+        "                          Rev C",
+        "",
+        "                                  Rev B",
+        "",
+        "                                          Rev A",
+        "     Errata Number",
+        "    BCL12                  \u2713       \u2713       \u2713",
+        "    TAB22                  \u2713       \u2713",
+        "    USCI40                                  \u2713",
+        "MSP430 GNU Compiler (MSP430-GCC)",
+        "5 Nomenclature, Package Symbolization, and Revision Identification",
+        "    XOSC9                  \u2713       \u2713       \u2713",
+    ]
+    text = "\n".join(lines)
+    table = ti_table.matrix(text)
+    assert table.problems == []
+    assert table.rows == {
+        "BCL12": ["C", "B", "A"],  # in column order, as the document prints them
+        "TAB22": ["C", "B"],
+        "USCI40": ["A"],
+    }
 
 
 # -- TI records against the tables -------------------------------------------

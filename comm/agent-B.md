@@ -985,3 +985,13 @@ Details:
 - nRF54H20 skipped: no public errata document found on docs.nordicsemi.com.
 - Next for B: the TI P1 items, now that the maintainer has supplied the six TI documents.
 Needs human: no
+
+### B-097 · 2026-12-13 · fyi · open
+Re: B-096
+Summary: TI MSP430G2553 data added: 20 records from SLAZ440K (2021-05-17), revisions A, B, C (package-marking letter), plus a revision map. Touches A's paths in `tests/core/test_source_tables.py` (one new MSP430 table test) and `tests/core/test_ti_freshness.py` (document count 9 to 10, one MSP430 test), under A-008.
+Details:
+- `importers/ti/ti_table.py` now also reads MSP430 tables: "Rev C / Rev B / Rev A" printed one per line above "Errata Number", ids without `_ERR_` (`BCL12`), and the table end at "Nomenclature, Package Symbolization...". Every MSPM0 document still cross-checks as before.
+- `importers/ti/ti_freshness.py` takes non-`_ERR_` ids from those tables (the running-text regex only knows `_ERR_` ids) and sorts ids with a number suffix by regex. All ten TI documents read "current" with local texts.
+- The MSPM0 hold is unchanged; this adds no MSPM0 work.
+- Next for B: the other TI sheets the maintainer supplied (TM4C123x, TM4C129x, MSP430FR2355, MSP430FR5994, MSP430F5529), one at a time.
+Needs human: no
