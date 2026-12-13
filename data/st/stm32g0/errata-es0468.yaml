@@ -1,0 +1,1490 @@
+# STM32G070xx errata from ST ES0468 Rev 6 (2026-09-29).
+# Summaries are our own words; read the cited section before relying on them.
+# Affected revisions and workaround status come from Table 2 of this sheet
+# (its summary of limitations), whose columns are Rev. B, Rev. Y/1/2 and Rev. X/3;
+# Table 1 gives each group of markings one REV_ID (see revisions-stm32g070.yaml).
+# The documentation errata (2.2.9, 2.5.6, 2.8.4,
+# 2.9.3) are not limitations and have no record.
+# Section 2.1 (Cortex-M0+ core) points to Arm's documentation and lists no
+# erratum of its own.
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32g0-070-lsi-unstable-after-vdd-reset
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSI can run unstable and fast when it clocks the RTC or the LSE CSS
+  description_summary: If LSI clocks the RTC or the clock security system on LSE, and the VDD domain is
+    reset while the backup domain is not, LSI may lose its 50 % duty cycle and run well above 32 kHz.
+  trigger_conditions:
+  - LSI clocks the RTC, or LSECSSON is set (CSS on LSE uses LSI)
+  - 'VDD domain reset without a backup domain reset: exit from Shutdown, VDD off and on with a separate
+    VBAT, or a VDD dip shorter than 1 ms below VDD(min) with VBAT tied to VDD'
+  workaround:
+    status: partial
+    summary: Clock the RTC from LSE or HSE/32 without the LSE CSS, or reset the backup domain at each
+      VDD power-up.
+    steps:
+    - Use LSE or HSE/32 as RTC clock and leave the CSS on LSE off, or
+    - if LSI clocks the RTC or LSECSSON is set, reset the backup domain whenever PWRRSTF shows a VDD power-up;
+      with a separate VBAT, then restore the RTC setup, backup registers and tamper setup.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - lsi
+  - rtc
+  - css
+- id: st-stm32g0-070-wufx-spurious-on-config
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: power
+  title: Wakeup flag WUFx can be set while its wakeup pin is being configured
+  description_summary: Configuring a wakeup pin WKUPx may set its WUFx flag spuriously, depending on the
+    pin's level and configuration.
+  trigger_conditions:
+  - Configuring a WKUPx wakeup pin
+  workaround:
+    status: available
+    summary: Clear the pin's WUFx flag after configuring the pin.
+    steps:
+    - After configuring WKUPx, clear the matching WUFx flag before relying on it.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+  tags:
+  - wakeup
+  - low-power
+- id: st-stm32g0-070-rdp1-boot0-pin-flash-boot
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Y
+  peripheral: flash
+  title: Boot from main flash selected by the PA14-BOOT0 pin fails under RDP Level 1
+  description_summary: With read protection at Level 1 and the boot source taken from the PA14-BOOT0 pin,
+    booting from main flash can be treated as an unauthorized access and user code does not run. Selecting
+    main flash through the option bits (nBOOT_SEL and nBOOT0 set) works.
+  trigger_conditions:
+  - Flash read protection at Level 1
+  - Boot source selected through the PA14-BOOT0 pin, not through option bits
+  workaround:
+    status: none
+    summary: None in the sheet; boot selection through option bits (nBOOT_SEL and nBOOT0 both set) is
+      not affected.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+  tags:
+  - boot
+  - rdp
+  - option-bytes
+- id: st-stm32g0-070-dmamux-exti-sync-trigger
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Y
+  peripheral: dma
+  title: DMAMUX synchronization and trigger inputs from EXTI do not work
+  description_summary: The EXTI inputs of the DMAMUX synchronization and trigger multiplexers are wired
+    to it_exti_per(y) instead of the exti[15:0] lines, so EXTI cannot synchronize or trigger DMAMUX.
+  trigger_conditions:
+  - DMAMUX synchronization or request-generator trigger set to an EXTI line
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+  tags:
+  - dmamux
+  - exti
+- id: st-stm32g0-070-flash-zero-over-ones-fails
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: flash
+  title: Programming all zeros over a location already programmed with all ones fails
+  description_summary: Programming a double word with 0x0000000000000000 at a flash location that was
+    programmed with 0xFFFFFFFFFFFFFFFF fails and sets PROGERR in FLASH_SR. Erased, never-programmed locations
+    accept any value.
+  trigger_conditions:
+  - Writing 0x0000000000000000 to a double word previously programmed with 0xFFFFFFFFFFFFFFFF
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+  tags:
+  - flash-programming
+- id: st-stm32g0-070-hsidiv-stop-entry-wakeup
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: power
+  title: With HSIDIV not 000, Stop entry from HSE and wakeup by peripherals fail
+  description_summary: When the HSI divider HSIDIV[2:0] is not 000, the device does not enter Stop mode
+    if SYSCLK runs from HSE, and peripherals that request a clock cannot wake it from Stop.
+  trigger_conditions:
+  - HSIDIV[2:0] different from 000
+  - Stop mode entered with SYSCLK on HSE, or wakeup expected from a peripheral's clock request
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+  tags:
+  - stop-mode
+  - low-power
+  - hsi
+- id: st-stm32g0-070-pc13-disturbs-lse
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: clock
+  title: Toggling PC13 disturbs the LSE clock
+  description_summary: Signal transitions on the PC13 port disturb the LSE oscillator.
+  trigger_conditions:
+  - PC13 toggling while LSE runs
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+  tags:
+  - lse
+  - gpio
+- id: st-stm32g0-070-option-byte-mismatch-lock
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Y
+  peripheral: flash
+  title: An option byte mismatch can lock the device against reprogramming
+  description_summary: Detecting an option byte mismatch, for example after a failed modification, sets
+    BOOT_LOCK and RDP Level 1 or higher, which disables the debug interface and prevents reprogramming.
+    Later device versions set RDP Level 1 with BOOT_LOCK low and keep debug available.
+  trigger_conditions:
+  - Option byte modification fails or is corrupted
+  workaround:
+    status: partial
+    summary: Modify option bytes only in conditions where they cannot be corrupted.
+    steps:
+    - Make sure supply and reset are stable while option bytes are changed, so that no mismatch occurs.
+  detectability: documentation_only
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+  tags:
+  - option-bytes
+  - debug
+- id: st-stm32g0-070-rtc-domain-missed-por
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC domain may miss its power-on reset after a shallow supply drop
+  description_summary: If the RTC domain supply falls into a window of a few mV between about 100 mV and
+    700 mV during power-off and then rises again, the domain reset can be missed and its registers hold
+    random values, which may drive LSCO on PA2 or disturb RTC functions.
+  trigger_conditions:
+  - Power-off where VDD and VBAT do not fall below about 100 mV before the next power-on
+  workaround:
+    status: available
+    summary: Let VDD and VBAT fall below 100 mV for over 200 ms before power-on, or reset the RTC domain
+      by software at boot after a power-on reset.
+    steps:
+    - Keep VDD and VBAT below 100 mV for more than 200 ms before a new power-on, or
+    - at the very start of boot, check BORRSTF in RCC_CSR; when it is set (power-on reset), continue with
+      the next steps.
+    - Set PWREN in the RCC to clock the PWR, then set DBP in the PWR to allow RTC domain access.
+    - Write 0x00010000 to RCC_BDCR (BDRST set, other bits cleared), read RCC_BDCR back to stretch the
+      reset, then write 0x00000000 to it.
+    - Clear BORRSTF by setting RMVF in RCC_CSR.
+  detectability: documentation_only
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.10
+  tags:
+  - rtc
+  - backup-domain
+  - power-on-reset
+- id: st-stm32g0-070-vrefint-error-short-low-power
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  fixed_in_revision: X
+  peripheral: power
+  title: Leaving a low-power mode within 400 us can leave the internal reference in error
+  description_summary: Exiting Low-power run, Stop 1 or Standby less than 400 us after entry may leave
+    the internal voltage reference in an erroneous state until the next low-power entry or a power-on
+    reset. LSI or HSI may stall, BOR resets or PVD events may occur, and analog peripherals may misbehave.
+  trigger_conditions:
+  - Low-power run, Stop 1 or Standby lasting less than 400 us
+  workaround:
+    status: available
+    summary: Stay at least 400 us in the low-power mode, or pass through Low-power run for 400 us before
+      Stop 1 or Standby.
+    steps:
+    - Keep at least 400 us between entering Low-power run, Stop 1 or Standby and returning to Run, or
+    - when Stop 1 or Standby may be shorter, enter Low-power run first, stay there at least 400 us, then
+      enter Stop 1 or Standby.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+  tags:
+  - low-power
+  - vrefint
+  - stop-mode
+  - standby
+- id: st-stm32g0-070-extra-current-first-low-power
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  fixed_in_revision: X
+  peripheral: power
+  title: Extra current for a while after the first low-power entry
+  description_summary: The first entry into Low-power run, Stop 1 or Standby more than 20 ms after a power-on
+    reset may draw a few microamperes extra for several hundred milliseconds before current returns to
+    nominal.
+  trigger_conditions:
+  - First Low-power run, Stop 1 or Standby entry more than 20 ms after power-on reset
+  workaround:
+    status: available
+    summary: Within 20 ms of power-on reset, enter Low-power run for at least 400 us and return to Run.
+    steps:
+    - 'Within the first 20 ms after power-on reset: enter Low-power run, stay at least 400 us, return
+      to Run.'
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.2.12
+  tags:
+  - low-power
+  - current-consumption
+- id: st-stm32g0-070-gif-clear-misses-transfer-error
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: dma
+  title: Clearing GIFx at the moment of a transfer error stops channel disable and TEIFx
+  description_summary: If software clears a channel's global flag GIFx (CGIFx in DMA_IFCR) in the same
+    cycle as a transfer error, the channel is not disabled automatically and TEIFx is not set. ST's HAL
+    does not clear GIFx on an active channel.
+  trigger_conditions:
+  - Software writes CGIFx while the channel is active
+  - A transfer error occurs in the same clock cycle
+  workaround:
+    status: available
+    summary: Do not clear GIFx on an active channel; use the HTIFx, TCIFx and TEIFx flags and their clear
+      bits.
+    steps:
+    - Clear only HTIFx, TCIFx and TEIFx (CHTIFx, CTCIFx, CTEIFx) while a channel is active, never CGIFx.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - dma-flags
+- id: st-stm32g0-070-sofx-lost-on-cfr-write
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX sync overrun flag SOFx can be lost while DMAMUX_CFR is written
+  description_summary: An overrun on one DMAMUX channel does not set its SOFx flag if it happens while
+    software writes DMAMUX_CFR to clear another channel's flag. This matters when several channels use
+    synchronization mode and can overrun.
+  trigger_conditions:
+  - Several DMAMUX channels in synchronization mode that can overrun
+  - Software clears a SOFx flag through DMAMUX_CFR
+  workaround:
+    status: none
+    summary: None; avoid synchronization mode on concurrent channels when two or more can overrun.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - dmamux
+  - overrun
+- id: st-stm32g0-070-ofx-missed-last-request
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: dma
+  title: Request generator overrun flag OFx missed at the last request, then one request only
+  description_summary: A trigger event that arrives in the last clock cycle of the trigger overrun condition,
+    while the last generated request is being served, does not set OFx; the next trigger then produces
+    a single DMA request whatever GNBREQ says. Only when GNBREQ[4:0] > 00001.
+  trigger_conditions:
+  - DMAMUX request generator with GNBREQ[4:0] greater than 00001
+  - Trigger event coinciding with the end of serving the last generated request
+  workaround:
+    status: none
+    summary: Make the trigger period longer than the time needed to serve all programmed requests.
+    steps:
+    - Choose a trigger period that leaves the DMA time to serve all GNBREQ+1 requests before the next
+      trigger.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.4.2
+  tags:
+  - dmamux
+  - overrun
+- id: st-stm32g0-070-ofx-lost-on-rgcfr-write
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: dma
+  title: Request generator overrun flag OFx can be lost while DMAMUX_RGCFR is written
+  description_summary: An overrun on one request generator channel does not set its OFx flag if it happens
+    while software writes DMAMUX_RGCFR to clear another channel's flag.
+  trigger_conditions:
+  - Several DMAMUX request generator channels that can overrun
+  - Software clears an OFx flag through DMAMUX_RGCFR
+  workaround:
+    status: none
+    summary: None; avoid request generator mode on concurrent channels when two or more can overrun.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.4.3
+  tags:
+  - dmamux
+  - overrun
+- id: st-stm32g0-070-wrong-request-on-cxcr-sync-write
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: dma
+  title: A DMAMUX_CxCR write that enables sync can route the old request
+  description_summary: A single DMAMUX_CxCR write that sets SE, changes DMAREQ_ID and SYNC_ID but leaves
+    a non-zero SPOL unchanged, made two AHB cycles after a sync event on the old sync input, routes the
+    previously selected DMA request.
+  trigger_conditions:
+  - SE = 0 with SPOL[1:0] not 00 before the write
+  - One write sets SE, changes DMAREQ_ID and SYNC_ID, keeps SPOL
+  - A sync event on the old input two AHB cycles before the write
+  workaround:
+    status: available
+    summary: Keep SPOL at 00 while SE is 0, and set SPOL in the same write that sets SE.
+    steps:
+    - Whenever SE is 0, keep SPOL[1:0] at 00.
+    - Enable synchronization with one DMAMUX_CxCR write that sets SE and a non-zero SPOL together.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.4.4
+  tags:
+  - dmamux
+- id: st-stm32g0-070-ovr-missed-eoc-clear
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC overrun flag may stay low if EOC is cleared as a new conversion ends
+  description_summary: If EOC is cleared, by reading ADC_DR or by software, in the same APB cycle as a
+    new result is written to ADC_DR, data is lost to the overrun but OVR may not be set.
+  trigger_conditions:
+  - EOC cleared in the same APB cycle as the end of a new conversion
+  workaround:
+    status: partial
+    summary: Clear EOC within one conversion period of the last conversion end, away from the next one.
+    steps:
+    - Read ADC_DR or clear EOC less than one ADC conversion cycle after the previous conversion ended.
+  detectability: documentation_only
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - overrun
+  - eoc
+- id: st-stm32g0-070-cfgr1-write-resets-res
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: adc
+  title: Writing ADC_CFGR1 while the ADC is enabled resets RES[1:0]
+  description_summary: Any write to ADC_CFGR1 while ADEN is set resets the resolution bitfield RES[1:0]
+    to 00 (12-bit).
+  trigger_conditions:
+  - ADC_CFGR1 written while ADEN = 1
+  workaround:
+    status: available
+    summary: Disable the ADC before writing ADC_CFGR1.
+    steps:
+    - Set ADDIS and wait for ADEN to clear.
+    - Write ADC_CFGR1.
+    - Set ADEN.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.5.2
+  tags:
+  - resolution
+  - configuration
+- id: st-stm32g0-070-awd1-single-mode-sequence
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: adc
+  title: AWD1 misses a threshold on a non-first channel in Single mode
+  description_summary: In Single conversion mode with a sequence of channels, AWD1 does not detect a threshold
+    crossing on a monitored channel that is not the first of the sequence.
+  trigger_conditions:
+  - ADC in Single mode converting a sequence
+  - AWD1 monitors a channel other than the first
+  workaround:
+    status: available
+    summary: Convert a single channel, or put the monitored channel first in the sequence.
+    steps:
+    - Use a one-channel sequence, or
+    - configure the AWD1 channel as the first of the sequence.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.5.3
+  tags:
+  - analog-watchdog
+- id: st-stm32g0-070-cfgr2-write-resets-ckmode
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: adc
+  title: Writing ADC_CFGR2 while the ADC is enabled resets CKMODE[1:0]
+  description_summary: Any write to ADC_CFGR2 while ADEN is set resets the clock mode bitfield CKMODE[1:0]
+    to 00.
+  trigger_conditions:
+  - ADC_CFGR2 written while ADEN = 1
+  workaround:
+    status: available
+    summary: Disable the ADC before writing ADC_CFGR2.
+    steps:
+    - Set ADDIS and wait for ADEN to clear.
+    - Write ADC_CFGR2.
+    - Set ADEN.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.5.4
+  tags:
+  - clock
+  - configuration
+- id: st-stm32g0-070-sampling-one-cycle-longer
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC sampling of 1.5 or 3.5 cycles can take one cycle more
+  description_summary: With a sampling time of 1.5 or 3.5 cycles, a single conversion or the first conversion
+    of a sequence samples for one extra cycle.
+  trigger_conditions:
+  - Sampling time set to 1.5 or 3.5 cycles
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.5.5
+  tags:
+  - sampling-time
+  - timing
+- id: st-stm32g0-070-offset-out-of-spec-low-vref
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Y
+  peripheral: adc
+  title: ADC offset may exceed the datasheet when VREF+ is below 3.0 V
+  description_summary: Below 3.0 V on VREF+, calibration may not fully cancel the offset; CALFACT then
+    reads 0x00 or 0x7F and the offset error exceeds the datasheet maximum. The sheet gives replacement
+    EO and ET limits.
+  trigger_conditions:
+  - VREF+ (= VDDA) below 3.0 V
+  - CALFACT reads 0x00 or 0x7F after calibration
+  workaround:
+    status: available
+    summary: Use VDDA and VREF+ above 3 V, measure only differences or AC signals with headroom, or measure
+      VREF+ or VSSA and correct the offset in software.
+    steps:
+    - Run VDDA and VREF+ above 3 V, or
+    - measure differences between DC levels or AC signals with headroom larger than the maximum offset,
+      or
+    - wire VREF+ and VSSA to ADC GPIO inputs; if CALFACT is 0x00, measure VREF+, take 4096 minus the result
+      as offset and add it to later results; if CALFACT is 0x7F, measure VSSA and subtract that offset.
+      Average several conversions.
+  detectability: revision_check
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.5.7
+  tags:
+  - calibration
+  - offset
+  - accuracy
+- id: st-stm32g0-070-opm-trigger-missed-msm
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-pulse master timer misses a trigger at ARR in reset + trigger mode with MSM
+  description_summary: With cascaded one-pulse timers and the master in combined reset + trigger mode
+    with MSM set, a trigger arriving when the counter equals ARR produces no pulse.
+  trigger_conditions:
+  - OPM = 1, SMS[3:0] = 1000 and MSM = 1 on the master timer
+  - Trigger arrives while CNT equals ARR
+  workaround:
+    status: partial
+    summary: Keep MSM cleared unless cycle-accurate synchronization is required.
+    steps:
+    - Leave MSM = 0 in TIMx_SMCR when cycle-level synchronization of slaves is not needed; this also lowers
+      trigger latency.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - one-pulse
+  - master-slave
+- id: st-stm32g0-070-consecutive-compare-missed
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: timer
+  title: Second of two compare matches in consecutive cycles is missed
+  description_summary: When a CCR change makes the counter match CCR in two consecutive timer clock cycles
+    (ARR then 0 in edge-aligned mode, ARR-1 then ARR at the crest or 1 then 0 at the valley in center-aligned
+    mode with RCR = 0), the second compare event is lost. In toggle mode the output toggles once per period;
+    in center mode the compare flag and interrupt are missing.
+  trigger_conditions:
+  - CCR changed so that two compare matches fall on consecutive counter cycles at ARR/0, the crest or
+    the valley
+  - Typically toggle mode used to make a one-clock-wide pulse
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - output-compare
+  - toggle
+- id: st-stm32g0-070-ocref-clr-with-slave-reset
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: timer
+  title: Output compare clear misbehaves with an external counter reset
+  description_summary: 'In slave Reset, combined reset + trigger, or combined gated + reset mode, ocref_clr
+    is not generated correctly: if the output was cleared by ocref_clr and the counter reset comes before
+    the compare event, the PWM output stays inactive for one extra period.'
+  trigger_conditions:
+  - Slave mode Reset, combined reset + trigger, or combined gated + reset
+  - Output cleared by ocref_clr, then counter reset before the programmed compare event
+  workaround:
+    status: partial
+    summary: Clear the output with the break input and AOE = 1, or mask the counter reset during the PWM
+      on time.
+    steps:
+    - Use BKIN (or BKIN2) to clear the output, with automatic output enable (AOE = 1), or
+    - prevent the timer reset during the PWM on time, for example with a spare open-drain compare output
+      pulling the reset line low.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+  tags:
+  - pwm
+  - ocref-clr
+  - slave-mode
+- id: st-stm32g0-070-bidir-break-short-pulse
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: timer
+  title: Bidirectional break mode fails with break pulses under two kernel clocks
+  description_summary: With BKBID or BK2BID set, the break I/O is not forced low when the break pulse
+    is shorter than two tim_ker_clk periods; software break events are not reflected on the pin either.
+  trigger_conditions:
+  - Bidirectional break mode (BKBID or BK2BID in TIMx_BDTR)
+  - Break pulse narrower than two tim_ker_clk periods, or a software break event
+  workaround:
+    status: none
+    summary: None; where latency is acceptable, use the break interrupt to check the input and force it
+      low in software.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.6.4
+  tags:
+  - break
+  - pwm
+- id: st-stm32g0-070-tim16-tim17-clocked-by-sysclk
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Y
+  peripheral: timer
+  title: TIM16 and TIM17 run from SYSCLK instead of TIMPCLK
+  description_summary: TIM16 and TIM17 are clocked by SYSCLK rather than the timer clock, so AHB and APB
+    prescalers do not affect them; they work correctly while SYSCLK/PCLK is at most four.
+  trigger_conditions:
+  - TIM16 or TIM17 in use
+  - AHB or APB prescaler set
+  workaround:
+    status: none
+    summary: None; keep the SYSCLK to PCLK ratio at four or less.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.6.5
+  tags:
+  - clock
+  - prescaler
+- id: st-stm32g0-070-init-reentry-calendar-corrupt
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Re-entering RTC init mode one to two RTCCLK cycles after leaving can corrupt the calendar
+  description_summary: If INIT in RTC_ICSR is set one to two RTCCLK cycles after being cleared, INITF
+    can rise at once, drop for one RTCCLK period and rise again; calendar writes in that period are ignored
+    or corrupt calendar registers.
+  trigger_conditions:
+  - INIT set again within two RTCCLK cycles after being cleared
+  workaround:
+    status: available
+    summary: After leaving init mode, clear BYPSHAD and wait for RSF before entering it again.
+    steps:
+    - After exiting initialization, clear BYPSHAD if set, then wait for RSF before setting INIT again.
+    - Write all calendar registers in one initialization session.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - calendar
+  - initialization
+- id: st-stm32g0-070-tamper3-flag-lse-failure
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: No internal tamper 3 flag on LSE failure when timestamp on tamper is on
+  description_summary: With TAMPTS set, an LSE failure (internal tamper 3) still erases or blocks backup
+    registers and secrets, but ITAMP3F and ITAMP3MF are not set; RTC and TAMP resume when LSE restarts.
+  trigger_conditions:
+  - TAMPTS set in RTC_CR
+  - Internal tamper 3 (LSE failure detection) enabled and LSE stops
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.7.2
+  tags:
+  - tamper
+  - lse
+  - timestamp
+- id: st-stm32g0-070-sda-setup-shorter-than-kernel-clock
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA sampled wrongly when data setup time is shorter than one I2C kernel clock
+  description_summary: If tSU;DAT on the bus is shorter than one I2CCLK period, the previous SDA value
+    is sampled, which can corrupt a received address, data byte or acknowledge.
+  trigger_conditions:
+  - Transmitter data setup time below one I2C kernel clock period
+  workaround:
+    status: partial
+    summary: Raise the I2C kernel clock or the transmitter's setup time.
+    steps:
+    - With the standard minimum setup times, use I2CCLK of at least 4 MHz in Standard mode, 10 MHz in
+      Fast mode and 20 MHz in Fast-mode Plus, or
+    - increase the transmitter's minimum data setup time.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - timing
+  - kernel-clock
+- id: st-stm32g0-070-spurious-berr-controller
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious bus error flag in controller mode
+  description_summary: In controller mode BERR in I2C_SR can be set and a bus error interrupt raised spuriously;
+    the transfer itself is not affected.
+  trigger_conditions:
+  - I2C in controller mode
+  workaround:
+    status: available
+    summary: Clear BERR in software and continue the transfer.
+    steps:
+    - On a bus error interrupt in controller mode, clear BERR; no other action is needed.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - bus-error
+  - controller
+- id: st-stm32g0-070-spurious-controller-transfer-addr-match
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Controller transfer started anyway after own target address match
+  description_summary: In a multi-controller bus, if the device sets START while another controller is
+    addressing it, and after ADDR it does not write I2C_CR2 (or writes it less than three kernel clocks
+    before clearing ADDR), it starts a controller transfer when the bus frees, with whatever I2C_CR2 holds;
+    a late write can leave the peripheral in an unpredictable state.
+  trigger_conditions:
+  - Device acts as controller and target on the same bus
+  - START set before the own address match (ADDR) occurs
+  - I2C_CR2 not rewritten, or written under three kernel clocks before ADDR is cleared
+  workaround:
+    status: partial
+    summary: On ADDR, rewrite I2C_CR2 with START low in the order the sheet gives for SBC = 0 or SBC =
+      1.
+    steps:
+    - 'SBC = 0: set ADDRCF, then write I2C_CR2 with START low before the Stop condition.'
+    - 'SBC = 1: write I2C_CR2 with the target setup and START low, wait over three kernel clocks, set
+      ADDRCF, then write I2C_CR2 again with its current value before the Stop condition.'
+    - Polling BUSY before setting START is not a reliable fix.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.8.3
+  tags:
+  - multi-controller
+  - target
+- id: st-stm32g0-070-ovr-missed-underrun
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: OVR not set on target underrun when TXDR is written at the wrong moment
+  description_summary: In target transmit with NOSTRETCH = 1, an underrun sends 0xFF but OVR is not set
+    if I2C_TXDR is written between two kernel clocks before and three APB clocks after the start of the
+    next byte.
+  trigger_conditions:
+  - Target transmitter with clock stretching disabled (NOSTRETCH = 1)
+  - I2C_TXDR written right around the start of the next data byte
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.8.5
+  tags:
+  - target
+  - underrun
+  - nostretch
+- id: st-stm32g0-070-tx-stall-after-first-byte
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Transmission stalls after the first byte for some APB to kernel clock ratios
+  description_summary: If TXDATA holds no first byte, two bytes are requested in a row; when the first
+    is written within two kernel clocks of the request and APB/I2CCLK is between 1.5 and 3, the second
+    write is not seen and the peripheral stalls (with clock stretching) until PE is cleared or it is reset.
+  trigger_conditions:
+  - First byte not preloaded in I2C_TXDR
+  - APB clock to I2C kernel clock ratio between 1.5 and 3
+  - Clock stretching enabled (NOSTRETCH = 0)
+  workaround:
+    status: available
+    summary: Preload the first byte, or keep the APB to I2CCLK ratio below 1.5 or above 3.
+    steps:
+    - Write the first data byte to I2C_TXDR before the transfer starts, or
+    - set the APB clock so that APB/I2CCLK is below 1.5 or above 3.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.8.6
+  tags:
+  - dma
+  - clock-ratio
+- id: st-stm32g0-070-sda-held-smbus-timeout-target
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Target keeps SDA low after an SMBus timeout
+  description_summary: When tTIMEOUT or tLOW:SEXT expires while the target drives SDA low for an acknowledge,
+    TIMEOUT is reported but SDA is not released, stalling the bus so the controller cannot issue RESTART
+    or STOP.
+  trigger_conditions:
+  - SMBus target mode with timeout detection
+  - Timeout expires while the target acknowledges
+  workaround:
+    status: available
+    summary: On TIMEOUT in target mode, wait for the frame end; if STOPF is low, clear PE, wait three
+      APB clocks and re-enable.
+    steps:
+    - When TIMEOUT in I2C_ISR is set in target mode, wait until the frame should have ended.
+    - If STOPF is low, clear PE in I2C_CR1.
+    - Wait at least three APB clock cycles, then set PE again.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.8.7
+  tags:
+  - smbus
+  - timeout
+  - target
+- id: st-stm32g0-070-spi-slave-early-tc
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: usart
+  title: TC set before the last bit in USART SPI slave mode at low baud rates
+  description_summary: In SPI slave mode, when the baud rate is low compared with the kernel and APB clocks,
+    TC can be set before the last bit is shifted out; disabling the USART on TC then corrupts that bit.
+  trigger_conditions:
+  - USART in SPI slave mode
+  - Low baud rate relative to USART kernel and APB clocks
+  - Peripheral disabled as soon as TC is set
+  workaround:
+    status: available
+    summary: After TC, wait until the clock line has been idle for more than half a clock period.
+    steps:
+    - On TC, wait until SCK has stayed idle for more than half a communication clock period before treating
+      the transmission as finished.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - spi-mode
+  - slave
+- id: st-stm32g0-070-glitch-in-stop-bit
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: usart
+  title: A short low glitch in the second half of the stop bit corrupts received data
+  description_summary: In every mode except synchronous slave, a glitch to zero shorter than half a bit
+    during the second half of the stop bit can corrupt the received data.
+  trigger_conditions:
+  - Noisy receive line
+  - Mode other than synchronous slave
+  workaround:
+    status: available
+    summary: Use a clean receive line or filter out the glitches.
+    steps:
+    - Keep the RX line free of glitches, or add a filter that removes them.
+  detectability: documentation_only
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - noise
+  - receive
+- id: st-stm32g0-070-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during a reception can lose or corrupt data
+  description_summary: Disabling auto baud rate (clearing ABREN in USART_CR2) after a detection, while
+    data is being received, can make the receiver miss or corrupt data.
+  trigger_conditions:
+  - Auto baud rate detection used
+  - ABREN cleared while a reception is ongoing
+  workaround:
+    status: available
+    summary: Do not clear ABREN.
+    steps:
+    - Leave ABREN set once auto baud rate has been used.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.9.4
+  tags:
+  - auto-baud
+- id: st-stm32g0-070-ne-set-with-onebit
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: usart
+  title: Noise error flag set although ONEBIT is set
+  description_summary: With ONEBIT set in USART_CR3 (one-sample method), NE should stay clear, but it
+    is set when noise is detected on the start bit.
+  trigger_conditions:
+  - ONEBIT = 1 in USART_CR3
+  - Noise on the start bit
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.9.5
+  tags:
+  - noise
+  - onebit
+- id: st-stm32g0-070-bsy-stays-high-on-disable
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY can stay high after the SPI is disabled
+  description_summary: BSY may remain set after disabling the SPI in master transmit with TXE low, in
+    master receive-only before an SCK edge follows RXNE, or in slave mode when NSS is removed mid-transfer.
+  trigger_conditions:
+  - SPI disabled in master transmit with TXE = 0, in master receive-only right after RXNE, or in slave
+    mode with NSS released during a transfer
+  workaround:
+    status: available
+    summary: Disable in master transmit only when TXE = 1 and BSY = 0, ignore BSY in receive-only, and
+      keep NSS asserted during slave transfers.
+    steps:
+    - 'Master transmit: disable SPI only when TXE = 1 and BSY = 0.'
+    - 'Master receive-only: do not rely on BSY.'
+    - 'Slave: do not release NSS during a transfer.'
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - bsy
+  - disable
+- id: st-stm32g0-070-bsy-unreliable-slave-end
+  vendor: st
+  family: stm32g0
+  part_numbers:
+  - STM32G070xx
+  affected_silicon_revisions:
+  - B
+  - Y
+  - '1'
+  - '2'
+  - X
+  - '3'
+  fixed_in_revision: null
+  peripheral: spi
+  title: BSY may stay high at the end of a slave transfer
+  description_summary: In slave mode BSY can sporadically remain set after a transfer when the CPU clock
+    and the master's SCK coincide, so BSY cannot be trusted to detect the end of a transaction.
+  trigger_conditions:
+  - SPI slave mode
+  - Software uses BSY alone to detect the end of a transfer
+  workaround:
+    status: available
+    summary: Detect the end with NSS or RXNE, or with BSY plus a timeout in transmit-only mode.
+    steps:
+    - With hardware NSS from the master, use the NSS signal.
+    - When receiving, use RXNE.
+    - In transmit-only mode, use BSY together with a timeout started at the TXE of the last frame; or
+      write the last data, wait for TXE, clear SPE before the frame ends, then wait for BSY low.
+  detectability: static
+  source:
+    document_id: ES0468
+    document_revision: '6'
+    date: '2026-09-29'
+    title: STM32G070CB/KB/RB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0468-stm32g070cbkbrb-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - bsy
+  - slave
