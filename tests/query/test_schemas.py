@@ -1,4 +1,4 @@
-"""The query tools publish a specific outputSchema and lose nothing in structuredContent.
+"""The query tools publish a compact outputSchema and lose nothing in structuredContent.
 
 The server fills structuredContent by validating each answer against the tool's
 return type (src/query/schemas.py) and silently drops keys the type does not
@@ -45,7 +45,7 @@ def test_output_schema_lists_the_answer_fields(server, name):
     assert schema["type"] == "object"
     assert {"chip", "count", "notes"} <= set(schema["properties"])
     assert "count" in schema["required"]
-    assert "$defs" in schema  # the nested entries are described too
+    assert "$defs" not in schema  # top-level fields only; answers still checked in full
 
 
 def test_literal_values_follow_the_core_enums():

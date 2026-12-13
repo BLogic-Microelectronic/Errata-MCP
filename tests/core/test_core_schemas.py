@@ -48,7 +48,42 @@ def test_output_schemas_name_the_answer_fields(server):
         schema = tools[name].output_schema
         assert schema["type"] == "object", name
         assert expected[name] <= set(schema["properties"]), name
-        assert "$defs" in schema, name  # nested entries are described too
+        assert "$defs" not in schema, name  # top-level fields only (compact_output_schema)
+
+
+def test_tools_list_stays_small(server):
+    """tools/list may go to the model in every session: keep it near 2,500 tokens."""
+    listed = [t.model_dump(exclude_none=True, by_alias=True) for t in asyncio.run(server.list_tools())]
+    assert len(json.dumps(listed, separators=(",", ":"))) < 10_000
+
+
+def test_compact_output_schema_keeps_top_level_fields():
+    from errata_guard.core.extensions import compact_output_schema
+
+    full = {
+        "$defs": {"Item": {"type": "object", "properties": {"x": {"type": "string"}}}},
+        "type": "object",
+        "title": "Answer",
+        "description": "Answer of t.",
+        "properties": {
+            "items": {"type": "array", "items": {"$ref": "#/$defs/Item"}, "title": "Items"},
+            "chip": {"anyOf": [{"$ref": "#/$defs/Item"}, {"type": "null"}]},
+            "kind": {"type": "string", "enum": ["a", "b"], "title": "Kind"},
+            "notes": {"type": "array", "items": {"type": "string"}},
+        },
+        "required": ["items", "kind"],
+    }
+    assert compact_output_schema(full) == {
+        "type": "object",
+        "description": "Answer of t.",
+        "properties": {
+            "items": {"type": "array", "items": {"type": "object"}},
+            "chip": {"type": ["object", "null"]},
+            "kind": {"type": "string", "enum": ["a", "b"]},
+            "notes": {"type": "array", "items": {"type": "string"}},
+        },
+        "required": ["items", "kind"],
+    }
 
 
 def test_literal_values_follow_the_model_enums():
