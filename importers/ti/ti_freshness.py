@@ -117,10 +117,11 @@ def document_revision(document_id: str, text: str) -> str | None:
 
     TI prints the literature number with its revision letter on every page
     ("SLAZ742H"); the revision history also names older letters, but fewer
-    times, so the most frequent letter is the current one. ``"-"`` stands for
-    a first edition that has no letter yet.
+    times, so the most frequent letter is the current one. After "Z" TI uses
+    two letters ("SLAZ314AD"). ``"-"`` stands for a first edition that has no
+    letter yet.
     """
-    found = re.findall(rf"\b{re.escape(document_id)}([A-Z]?)\b", text)
+    found = re.findall(rf"\b{re.escape(document_id)}([A-Z]{{0,2}})\b", text)
     if not found:
         return None
     letter = Counter(found).most_common(1)[0][0]

@@ -53,7 +53,7 @@ _END_RE = re.compile(
 )
 # How far above "Errata Number" a heading set on its own lines may start
 # (MSP430 tables print "Rev C", "Rev B", "Rev A" staggered over blank lines).
-_HEADING_LOOKBACK = 12
+_HEADING_LOOKBACK = 24
 _CHUNK_RE = re.compile(r"\S+(?: \S+)*")
 _REV_TOKEN_RE = re.compile(r"^[A-Z0-9]{1,2}$")
 

@@ -412,3 +412,35 @@ def test_main_with_text_and_unreadable_documents(tmp_path, manifest, records, ca
     # ... and only a warning when the change does not touch it
     reports = source_tables.run(DATA, None, False, {}, set(), {"ES0182"})
     assert reports[0].error and not reports[0].required
+
+
+def test_ti_msp430_heading_far_above_errata_number():
+    # SLAZ314AD prints its eight "Rev X" headings over 16 lines, some blank.
+    head = [
+        " " * 48 + "Rev G",
+        " " * 24 + "Rev K",
+        "",
+        "",
+        "",
+        " " * 40 + "Rev H",
+        "",
+        "",
+        "",
+        "",
+        " " * 32 + "Rev I",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "     Errata Number",
+    ]
+    rows = [
+        "    ADC42" + " " * 16 + "✓" + " " * 7 + "✓" + " " * 7 + "✓" + " " * 7 + "✓",
+        "    ADC25" + " " * 24 + "✓" + " " * 7 + "✓" + " " * 7 + "✓",
+    ]
+    text = "\n".join(["1 Functional Advisories", *head, *rows, "", "Nomenclature, Package Symbolization"])
+    m = ti_table.matrix(text)
+    assert sorted(m.rows["ADC42"]) == ["G", "H", "I", "K"]
+    assert sorted(m.rows["ADC25"]) == ["G", "H", "I"]
+    assert not m.problems
