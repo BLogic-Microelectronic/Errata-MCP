@@ -205,6 +205,10 @@ def _peripheral_name(name: str) -> str:
 
 def _revision_location(chip: ChipInfo) -> str:
     ids = chip.revision_map.id_source
+    if " " in ids.location or " " in ids.field:
+        # Prose such as "Package marking or FICR INFO.VARIANT": a dotted
+        # register path would read wrongly.
+        return f"{ids.location}: {ids.field}"
     return f"{ids.location}.{ids.field}"
 
 
