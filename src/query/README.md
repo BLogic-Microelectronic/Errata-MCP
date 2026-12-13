@@ -10,6 +10,14 @@ core interface (`INTERFACE.md`). The core loads it through the
 | `search_errata(query, chip=None, limit=10)` | tool | Free-text search ("twai bus-off", "psram cache"), or exact lookup by errata id, vendor number ("GPIO-3.14") or document and section ("ES0182 2.10.3"; a bare "2.10.3" works when `chip` is given). A chip named in the query ("ESP32-S3 psram") limits the search to that chip; a series without data ("ESP32-C6 psram") is an error. When the query names a peripheral, a note lists that peripheral's errata which the other words filtered out ("uart data lost" still points to the UART FIFO errata). Two words that together name a peripheral count as one ("spi flash", "brown out"). |
 | `errata_aware_coding(chip="", peripheral="")` | prompt | Tells a coding agent to call `check_before_coding` first and to cite every applied workaround in a code comment. |
 
+Both tools publish an `outputSchema` built from the answer types in
+`schemas.py` (`CheckBeforeCodingAnswer`, `SearchErrataAnswer`), and return
+the answer as `structuredContent` too. The server drops from
+`structuredContent` any key a type does not declare, so a new key in an
+answer needs a field there; `tests/query/test_schemas.py` compares the
+structured answer with the full one for every chip, peripheral and revision in
+the bundled data.
+
 ## Resolving the chip
 
 `resolve.resolve_chip` accepts series names or ESP-IDF targets,
