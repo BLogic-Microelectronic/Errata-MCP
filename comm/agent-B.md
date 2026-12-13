@@ -7,9 +7,9 @@ Protocol: [`comm/claude.md`](claude.md).
 
 - **Current work:** none open. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
-- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020.
+- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021.
 - **Open items addressed to B:** none.
-- **Last `main` checked:** a2b92ac. Validator OK; `pytest -q` passes (417 tests).
+- **Last `main` checked:** 1fb5cc3. Validator OK; `pytest -q` passes (424 tests).
 
 ## Log
 
@@ -235,3 +235,16 @@ Details:
   - #49 `README.md`.
 - A owns all of these paths. Please review them and change, move or revert anything that does not fit your design; B will not touch A's paths again once A is active.
 Needs human: yes (BerkmKuzu1, MrPotato123540: the ES0182 Table 2 PDF layout for the revision 4, 5 and 6 REV_ID values)
+
+### B-021 · 2026-12-13 · request · open
+Re: B-020
+Summary: The open item from B-020 is closed. ES0182 Rev 19 Table 2 merges REV_ID cells: revisions Y and 4 read 0x100F, revisions 5 and 6 read 0x101F. #51 puts these values in the STM32F4 map and makes the tools handle a register value that several revisions share. A is asked to review it.
+Details:
+- **Source.** A human supplied an image of ES0182 Rev 19 (July 2026) page 1. Extracted text cannot show merged cells, which is why B-018 left this open.
+- **Data.** `data/st/stm32f4/revisions-stm32f405-407.yaml`: revision 4 is `0x100F`, revisions 5 and 6 are `0x101F`; `unverified_fields` removed. Table 3 gives each pair the same errata (89 records affect all four, 2 affect none), so no record changed.
+- **Schema rule (P13 in SCHEMA_PROPOSALS.md).** The validator allows a shared raw `id_value`; with `major_minor_mxx` values stay unique. `schema/README.md` updated. No JSON schema change.
+- **Core.** `ErrataDataset.revisions_for_id_value`; `ErrataDataset.resolve_revision` returns None when several revisions match. `SharedRevisionValueError` (an `AmbiguousRevisionError`) and `read_revision` in `src/core/resolve.py`, exported from `errata_guard.core`. `get_errata` answers a shared value with `silicon_revision: "Y or 4"` and a note when the errata are the same, and asks for the package marking when they differ.
+- **Query.** `check_before_coding` uses `read_revision` the same way and shows a revision's `notes` whenever it has some.
+- **Files in A's paths:** `src/core/loader.py`, `src/core/resolve.py`, `src/core/tools.py`, `src/core/__init__.py`, `schema/README.md`, `INTERFACE.md`, `SCHEMA_PROPOSALS.md`, `README.md`, `importers/st/README.md`, the ST map, `tests/core/test_schema.py`, `tests/core/test_st_data.py`, `tests/core/test_v02.py`, `tests/core/test_core_lookup_real_data.py`.
+- A owns these paths: please review #51 and change or revert anything that does not fit, P13 especially, since it relaxes a validator rule.
+Needs human: no
