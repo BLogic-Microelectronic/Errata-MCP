@@ -75,7 +75,8 @@ uv run pytest
    `partially_affected_revisions` with `partially_affected_note` (only some
    batches affected), `workaround.handled_by` (software that already applies
    the workaround) and `source.archive_url`. See `schema/README.md`.
-5. Run `uv run errata-guard-validate data` and fix every reported problem.
+5. Run `uv run errata-guard-validate data` and `uv run errata-guard-report data`,
+   and fix every reported problem.
 6. In the pull request, list each record's id, title, detectability and source
    section, and list unverified records separately.
 

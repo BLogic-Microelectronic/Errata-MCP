@@ -1,0 +1,255 @@
+"""Data report for CI: source-link checks and the count of unverified fields.
+
+Run over one or more data directories (default: the bundled ``data/``)::
+
+    errata-guard-report                      # text report
+    errata-guard-report --format markdown    # for a GitHub job summary
+    errata-guard-report --online             # also fetch every distinct URL
+
+Link checks, all offline unless ``--online`` is given:
+
+* every ``source.url`` and ``source.archive_url`` (records and revision maps)
+  is an https URL with a host name, no user name or password and no spaces;
+* the records citing one document (``source.document_id``) all cite the same
+  ``document_revision`` and ``date``, so a partly updated import is caught;
+* the records citing one document link to one host (and one archive host);
+* with ``--online``: each distinct URL answers with HTTP 2xx or 3xx.
+
+The unverified count lists, per chip group, how many records name fields in
+``unverified_fields`` and which, and the revision map's own unverified fields.
+It never changes the exit status: it is there for a person to confirm.
+
+Exit status: 0 when no link problem was found, 1 when one was, 2 on usage
+errors (a directory that does not exist, data that does not load).
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import urllib.error
+import urllib.request
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from .errors import DataValidationError
+from .loader import ErrataDataset, default_data_dir, load_dataset
+from .models import SourceRef
+
+USER_AGENT = (
+    "errata-guard-report (+https://github.com/BLogic-Microelectronic/Errata-MCP)"
+)
+
+
+@dataclass(frozen=True)
+class LinkProblem:
+    owner: str  # record id, or "revision map <chip key>"
+    message: str
+
+
+@dataclass
+class GroupCount:
+    """Unverified fields in one chip group."""
+
+    key: str
+    records: int = 0
+    unverified_records: int = 0
+    fields: Counter[str] = field(default_factory=Counter)
+    map_fields: tuple[str, ...] = ()
+
+
+def _sources(ds: ErrataDataset) -> list[tuple[str, SourceRef]]:
+    out = [(r.id, r.source) for r in ds.records]
+    for chip in ds.chips():
+        out.append((f"revision map {chip.key}", chip.revision_map.source))
+    return out
+
+
+def url_problem(url: str) -> str | None:
+    """Why ``url`` is not a usable https link, or None."""
+    if any(c.isspace() for c in url):
+        return "contains white space"
+    parts = urlsplit(url)
+    if parts.scheme != "https":
+        return "is not https"
+    if not parts.hostname or "." not in parts.hostname:
+        return "has no host name"
+    if parts.username is not None or parts.password is not None:
+        return "contains a user name or password"
+    return None
+
+
+def check_links(ds: ErrataDataset) -> list[LinkProblem]:
+    """The offline link checks described in the module docstring."""
+    problems: list[LinkProblem] = []
+    for owner, src in _sources(ds):
+        for name, url in (("url", src.url), ("archive_url", src.archive_url)):
+            if url is None:
+                continue
+            why = url_problem(url)
+            if why:
+                problems.append(LinkProblem(owner, f"source.{name} {url!r} {why}"))
+
+    by_doc: dict[str, list[tuple[str, SourceRef]]] = defaultdict(list)
+    for r in ds.records:
+        by_doc[r.source.document_id].append((r.id, r.source))
+    for doc, cited in sorted(by_doc.items()):
+        editions = Counter((s.document_revision, s.date) for _, s in cited)
+        if len(editions) > 1:
+            listed = ", ".join(
+                f"rev {rev} ({date}): {n}"
+                for (rev, date), n in sorted(editions.items())
+            )
+            problems.append(
+                LinkProblem(
+                    doc, f"records cite more than one edition of {doc}: {listed}"
+                )
+            )
+        for name in ("url", "archive_url"):
+            hosts = Counter(
+                urlsplit(u).hostname
+                for _, s in cited
+                if (u := getattr(s, name)) is not None
+            )
+            if len(hosts) > 1:
+                listed = ", ".join(
+                    f"{h}: {n}" for h, n in sorted(hosts.items(), key=str)
+                )
+                problems.append(
+                    LinkProblem(
+                        doc,
+                        f"records citing {doc} link source.{name} to several hosts: {listed}",
+                    )
+                )
+    return problems
+
+
+def check_online(urls: Iterable[str], timeout: float = 20.0) -> list[LinkProblem]:
+    """Fetch each distinct URL once; a problem for anything but HTTP 2xx/3xx."""
+    problems: list[LinkProblem] = []
+    for url in sorted(set(urls)):
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                status = resp.status
+        except urllib.error.HTTPError as exc:
+            status = exc.code
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            problems.append(LinkProblem(url, f"could not be fetched: {exc}"))
+            continue
+        if not 200 <= status < 400:
+            problems.append(LinkProblem(url, f"answered HTTP {status}"))
+    return problems
+
+
+def unverified_counts(ds: ErrataDataset) -> list[GroupCount]:
+    out: list[GroupCount] = []
+    for chip in ds.chips():
+        g = GroupCount(chip.key, map_fields=tuple(chip.revision_map.unverified_fields))
+        for r in ds.records_for_chip(chip):
+            g.records += 1
+            if r.unverified_fields:
+                g.unverified_records += 1
+                g.fields.update(r.unverified_fields)
+        out.append(g)
+    return out
+
+
+def _fields_text(g: GroupCount) -> str:
+    return ", ".join(f"{f} ({n})" for f, n in sorted(g.fields.items())) or "none"
+
+
+def render_text(
+    name: str, groups: list[GroupCount], problems: list[LinkProblem]
+) -> str:
+    lines = [f"{name}:"]
+    for g in groups:
+        lines.append(
+            f"  {g.key}: {g.unverified_records} of {g.records} records with unverified fields "
+            f"[{_fields_text(g)}]; revision map unverified: {', '.join(g.map_fields) or 'none'}"
+        )
+    total = sum(g.records for g in groups)
+    unv = sum(g.unverified_records for g in groups)
+    lines.append(f"  total: {unv} of {total} records with unverified fields")
+    if problems:
+        lines.append(f"  link problems ({len(problems)}):")
+        lines.extend(f"    {p.owner}: {p.message}" for p in problems)
+    else:
+        lines.append("  link checks: OK")
+    return "\n".join(lines)
+
+
+def render_markdown(
+    name: str, groups: list[GroupCount], problems: list[LinkProblem]
+) -> str:
+    total = sum(g.records for g in groups)
+    unv = sum(g.unverified_records for g in groups)
+    lines = [
+        f"### errata-guard data report: `{name}`",
+        "",
+        f"{unv} of {total} records have fields marked unverified.",
+        "",
+        "| Chip group | Records | With unverified fields | Fields | Revision map unverified |",
+        "| --- | ---: | ---: | --- | --- |",
+    ]
+    for g in groups:
+        lines.append(
+            f"| `{g.key}` | {g.records} | {g.unverified_records} | {_fields_text(g)} | "
+            f"{', '.join(g.map_fields) or 'none'} |"
+        )
+    lines.append("")
+    if problems:
+        lines.append(f"**Link problems ({len(problems)}):**")
+        lines.append("")
+        lines.extend(f"- `{p.owner}`: {p.message}" for p in problems)
+    else:
+        lines.append("Link checks: OK.")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="errata-guard-report",
+        description="Check source links and count unverified fields in errata-guard data.",
+    )
+    parser.add_argument(
+        "dirs", nargs="*", type=Path, help="data directories (default: bundled data/)"
+    )
+    parser.add_argument("--format", choices=("text", "markdown"), default="text")
+    parser.add_argument(
+        "--online",
+        action="store_true",
+        help="also fetch every distinct URL (needs the network)",
+    )
+    args = parser.parse_args(argv)
+
+    dirs: list[Path] = args.dirs or [default_data_dir()]
+    missing = [d for d in dirs if not d.is_dir()]
+    if missing:
+        parser.error(f"not a directory: {', '.join(map(str, missing))}")
+
+    failed = False
+    for d in dirs:
+        try:
+            ds = load_dataset(d)
+        except DataValidationError as exc:
+            print(
+                f"{d}: data does not load ({len(exc.problems)} problem(s)); run errata-guard-validate",
+                file=sys.stderr,
+            )
+            return 2
+        problems = check_links(ds)
+        if args.online:
+            urls = [u for _, s in _sources(ds) for u in (s.url, s.archive_url) if u]
+            problems += check_online(urls)
+        render = render_markdown if args.format == "markdown" else render_text
+        print(render(str(d), unverified_counts(ds), problems))
+        failed = failed or bool(problems)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

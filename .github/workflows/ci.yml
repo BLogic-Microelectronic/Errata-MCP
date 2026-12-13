@@ -25,6 +25,9 @@ jobs:
         run: uv sync --locked
       - name: Validate data/ and test fixtures
         run: uv run errata-guard-validate --format github data tests/fixtures/data
+      - name: Check source links and count unverified fields
+        shell: bash
+        run: uv run errata-guard-report --format markdown data tests/fixtures/data | tee -a "$GITHUB_STEP_SUMMARY"
 
   test:
     name: Tests (Python ${{ matrix.python-version }})
