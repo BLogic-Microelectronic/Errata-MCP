@@ -65,6 +65,12 @@ Synonyms come from the core vocabulary (`schema/peripherals.yaml`):
 example, ESP32 CPU-3.21 (interrupted UART FIFO read hangs the bus) shows up
 under `uart`.
 
+A name that is not in any group is read part by part: ESP-IDF component and
+driver names such as `adc_continuous`, `esp_sleep`, `spi_flash_mmap` or
+`driver/uart` match every group one of their parts (or two adjacent parts)
+names, after a leading `esp`, `driver`, `hal`, `ll` or `soc`. The answer lists
+those groups in `peripheral_read_as` and says so in a note.
+
 ## Order of results
 
 See `ranking.py`. Without a revision, errata that affect the newest revision

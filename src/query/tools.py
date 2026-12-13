@@ -22,7 +22,7 @@ from errata_guard.core import (
 )
 from mcp.server.mcpserver.exceptions import ToolError
 
-from .peripherals import expand, match_kind
+from .peripherals import expand_name, match_kind
 from .ranking import sort_key
 from .resolve import (
     DEFAULT_KNOWN_SERIES,
@@ -97,7 +97,8 @@ def make_query_tools(
 
         chip: part number or series, e.g. "ESP32-S3", "esp32c3", "STM32F407VG".
         peripheral: block you are coding for, e.g. "adc", "uart", "i2c", "can"/"twai",
-          "pwm"/"ledc", "gpio". Synonyms are understood.
+          "pwm"/"ledc", "gpio". Synonyms are understood, and so are compound names such
+          as ESP-IDF's "adc_continuous" or "esp_sleep" (the answer says how they were read).
         silicon_revision: if known, e.g. "v3.1", ESP-IDF's 301, STM32 REV_ID "0x1001"
           or revision letter "Z". Leave empty if unknown.
 
@@ -109,7 +110,7 @@ def make_query_tools(
             if silicon_revision
             else None
         )
-        words = expand(peripheral)
+        words, read_as = expand_name(peripheral)
 
         matched: list[tuple[ErrataRecord, str]] = []
         not_affecting: list[ErrataRecord] = []
@@ -134,11 +135,17 @@ def make_query_tools(
         out: dict[str, Any] = {
             "chip": _chip_ref(info),
             "peripheral": peripheral.strip().lower(),
+            **({"peripheral_read_as": list(read_as)} if read_as else {}),
             "silicon_revision": rev.name if rev else None,
             "count": len(matched),
             "errata": [_entry(r, kind, info, rev) for r, kind in matched],
         }
         notes: list[str] = []
+        if read_as:
+            notes.append(
+                f"'{peripheral.strip()}' is not a peripheral name errata-guard knows; it was "
+                f"read as {', '.join(read_as)}. Call again with another name if that is wrong."
+            )
         if matched:
             notes.append(APPLY_NOTE)
         else:

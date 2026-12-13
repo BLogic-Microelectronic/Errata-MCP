@@ -246,3 +246,35 @@ def test_can_as_an_english_word_does_not_match_prose(real):
         e.get("vendor_ref") for e in search(query="the read can hang uart")["results"]
     }
     assert "CPU-3.21" in refs
+
+
+@pytest.mark.parametrize(
+    "chip,name,read_as,ref",
+    [
+        ("ESP32-S3", "adc_continuous", ["adc"], "ADC-183"),
+        ("ESP32", "esp_sleep", ["power"], "RES-3.1"),
+        ("ESP32", "esp_psram", ["psram"], "CPU-3.2"),
+        ("ESP32", "driver/uart", ["usart"], "UART-3.17"),
+        ("ESP32", "spi_flash_mmap", ["spi", "flash"], "WDT-3.15"),
+    ],
+)
+def test_compound_peripheral_names_are_read_part_by_part(
+    real, chip, name, read_as, ref
+):
+    out = make_query_tools(real)["check_before_coding"](chip=chip, peripheral=name)
+    assert out["peripheral_read_as"] == read_as
+    assert ref in {e.get("vendor_ref") for e in out["errata"]}
+    assert any("was read as" in n for n in out["notes"])
+
+
+@pytest.mark.parametrize("name", ["twai", "deep sleep", "gptimer", "esp_pm_lock"])
+def test_known_or_partly_known_names(real, name):
+    out = make_query_tools(real)["check_before_coding"](chip="ESP32", peripheral=name)
+    assert ("peripheral_read_as" in out) == (name == "esp_pm_lock")
+
+
+def test_unknown_compound_name_matches_nothing(real):
+    out = make_query_tools(real)["check_before_coding"](
+        chip="ESP32", peripheral="foo_bar"
+    )
+    assert out["count"] == 0 and "peripheral_read_as" not in out
