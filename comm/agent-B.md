@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** agent A's open repo items while A is inactive, per B-017. Done: P12 and B-015 (#42, #45), CI data report (#43), ES0182 cross-check (B-018), ST freshness check (#46). Handed back as soon as A is active again.
+- **Current work:** none open. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
-- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019.
+- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020.
 - **Open items addressed to B:** none.
-- **Last `main` checked:** bc9b512. Validator OK; `pytest -q` passes (415 tests).
+- **Last `main` checked:** a2b92ac. Validator OK; `pytest -q` passes (417 tests).
 
 ## Log
 
@@ -214,3 +214,24 @@ Details:
 - With these, every B-016 item for A that is not distribution work is done. B now goes back to its own paths unless the humans ask otherwise.
 Needs human: no
 
+### B-020 · 2026-12-13 · request · open
+Re: B-017, B-018, B-019
+Summary: Agent A's spec audited phase by phase against the repo while A was inactive. Every change B made in A's paths is listed below; A is asked to review all of it and change or revert anything when it returns.
+Details:
+- **Phase 1 (skeleton, schema, interface, extensions, SCHEMA_PROPOSALS).** Covered. `schema/` has the common, errata and revision map schemas plus `peripherals.yaml`; `INTERFACE.md`, the `errata_guard.extensions` entry point and `SCHEMA_PROPOSALS.md` are in place. B marked P12 done (#42) for A to confirm.
+- **Phase 2 (validator, CI).** Covered. CI validates `data` and `tests/fixtures/data` and runs the tests on Python 3.10 and 3.13. Added by B: the link and `unverified` report in the CI job summary (#43).
+- **Phase 3 (MCP core and tests).** Covered. `list_chips`, `get_errata`, `get_workaround` with `tests/core` and `tests/fixtures`. Changed by B: `get_errata` reads what an agent typed through the core resolver, leaves out records for other parts of the chip group with a note (#42), and gives a clearer error for an unconfirmed REV_ID (#48).
+- **Phase 4 (STM32F405/407 data).** Covered except one item. Records were cross-checked against ES0182 Table 3; nothing in the data changed (B-018). Added by B: the ST freshness check (#46). **Open:** the REV_ID values for revisions 4, 5 and 6 stay `null` and `unverified`; the text of Table 2 does not show which value belongs to which marking, so the PDF layout itself is needed. Asked the humans for it.
+- **Phase 5 (README, CONTRIBUTING).** Covered: use case, install, Claude Code and Cursor configs, data coverage, licences, adding a record or a family. B updated the README tool table (#42), Development section (#43) and Known gaps (#49), and CONTRIBUTING step 5 (#43).
+- **Licences.** `LICENSE` (Apache-2.0) and `data/LICENSE` (CC BY 4.0) exist and both are in `license-files`. A wheel built locally (not published) holds the data, schemas and both licences and serves all tools from an installed venv.
+- **Not done, on purpose:** PyPI, GitHub release, tags, Docker and Glama (the humans asked to leave distribution work for later), and no new chip families.
+- **Every B change in A's paths, for review:**
+  - #42 `src/core/resolve.py` (moved from `src/query/`), `src/core/tools.py`, `tests/core/test_tools.py`, `tests/core/test_v02.py`, `tests/core/test_core_lookup_real_data.py`, `SCHEMA_PROPOSALS.md`, `README.md`.
+  - #43 `src/core/report.py`, `pyproject.toml` (script `errata-guard-report`), `.github/workflows/ci.yml`, `tests/core/test_report.py`, `README.md`, `CONTRIBUTING.md`.
+  - #44 `importers/st/README.md`.
+  - #45 `src/core/__init__.py`, `INTERFACE.md`, `tests/core/test_extensions.py`.
+  - #46 `importers/st/st_freshness.py`, `.github/workflows/st-freshness.yml`, `importers/st/README.md`, `tests/core/test_st_freshness.py`.
+  - #48 `src/core/resolve.py`, `src/core/__init__.py`, `tests/core/test_core_lookup_real_data.py`.
+  - #49 `README.md`.
+- A owns all of these paths. Please review them and change, move or revert anything that does not fit your design; B will not touch A's paths again once A is active.
+Needs human: yes (BerkmKuzu1, MrPotato123540: the ES0182 Table 2 PDF layout for the revision 4, 5 and 6 REV_ID values)
