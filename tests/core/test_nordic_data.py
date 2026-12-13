@@ -92,7 +92,11 @@ def tools(dataset):
 
 
 def nordic(dataset):
-    return [r for r in dataset.records if r.vendor == "nordic"]
+    return [
+        r
+        for r in dataset.records
+        if r.vendor == "nordic" and r.part_numbers[0].startswith("nRF52840")
+    ]
 
 
 def number(record) -> int:

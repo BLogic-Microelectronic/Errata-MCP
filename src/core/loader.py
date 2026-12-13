@@ -157,9 +157,12 @@ def normalize_id_value(
 
 
 _VARIANT_TEXT = re.compile(r"^[A-Z]{2}([A-Z])[0-9A-Z]$")  # FICR INFO.VARIANT: 'AAF0'
-_BUILD_CODE = re.compile(r"^([A-Z])[0-9X][0-9A-Z]?$")  # 'F00', 'Fx0', 'F0'
-_MARKING = re.compile(  # 'QIAA-F00', 'QIAAF0', 'nRF52840-QIAA-F0'
-    r"^(?:N(?:RF)?[0-9]{5}[-\s]*)?[A-Z]{2}[A-Z]{2}[-\s]*([A-Z])[0-9X][0-9A-Z]?$"
+# Build code: hardware version letter, then two characters; the second may be a
+# letter when the third is a digit (nRF52832 revision 2 also ships as 'EA0').
+_CODE_TAIL = r"(?:[0-9X][0-9A-Z]?|[A-Z][0-9])"
+_BUILD_CODE = re.compile(rf"^([A-Z]){_CODE_TAIL}$")  # 'F00', 'Fx0', 'F0', 'EA0'
+_MARKING = re.compile(  # 'QIAA-F00', 'QIAAF0', 'nRF52840-QIAA-F0', 'CIAA-EA0'
+    rf"^(?:N(?:RF)?[0-9]{{5}}[-\s]*)?[A-Z]{{2}}[A-Z]{{2}}[-\s]*([A-Z]){_CODE_TAIL}$"
 )
 
 

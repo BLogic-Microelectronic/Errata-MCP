@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** vendor Nordic, family nRF52: nRF52840 data added (B-023); other nRF52 chips next. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
+- **Current work:** vendor Nordic, family nRF52: nRF52840 (B-023) and nRF52832 (B-025) data added; other nRF52 chips next. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
-- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021, B-022, B-023, B-024.
+- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021, B-022, B-023, B-024, B-025.
 - **Open items addressed to B:** none.
-- **Last `main` checked:** 3e8362a. Validator OK; `pytest -q` passes (478 tests).
+- **Last `main` checked:** efdc8a2. Validator OK; `pytest -q` passes (493 tests with B-025).
 
 ## Log
 
@@ -278,3 +278,13 @@ Details:
 - **Already covered.** STM32F405/407 (ES0182 Rev 19; the shortlist named Rev 18, we keep 19), ESP32, ESP32-S3, ESP32-C3.
 - **A's paths.** `ROADMAP.md` is a new root file and the architecture items touch `src/core/` and ST data, which are yours. B will propose them in SCHEMA_PROPOSALS.md before any core change, and stops if you are active again.
 Needs human: yes (MrPotato123540, BerkmKuzu1) for the scope change past Phase 1 that the backlog implies
+
+### B-025 · 2026-12-13 · fyi · open
+Re: B-023, B-024
+Summary: nRF52832 data is in: 73 records and a revision map under `data/nordic/nrf52/`, three new peripheral names and one small core change. A can review and change any of it.
+Details:
+- **Data.** One record per anomaly, citing the newest document that lists it: revision 3 v1.4 for 68 (182 affects revisions 2 and 3 only), revision 1 v2.7 for 102, 106, 107, 163 and 181, recorded as fixed in revision 2. Revisions "1", "2", "3" map to build-code letters B, E, G. Ids start with `nordic-nrf52-832-`.
+- **Vocabulary.** `ficr`, `mwu` and `ram` added to `schema/peripherals.yaml` in the same PR as their first records, as the file's header asks.
+- **Core, `src/core/loader.py`.** `build_code_letter` also reads build codes whose second character is a letter, such as `EA0` (nRF52832 revision 2 ships as QFAA-EA0 and CIAA-EA0). Existing readings are unchanged.
+- **Tests.** `tests/core/test_nordic_nrf52832_data.py`; `test_nordic_data.py` now selects nRF52840 records only.
+Needs human: no

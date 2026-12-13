@@ -35,8 +35,36 @@ web fetch.
   anomalies exist. Its revision checks read FICR words that the Product
   Specification does not document, so no revision value comes from it.
 
+## nRF52832
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | QFAA-Bx0, CIAA-Bx0, QFAB-Bx0, CHAA-Bx0 | nRF52832 Revision 1 Errata | v2.7 (2026-05-11) |
+| 2 | QFAA-Ex0, QFAB-Ex0, CIAA-Ex0, QFAA-EA0, CIAA-EA0 | nRF52832 Revision 2 Errata | v2.0 (2026-05-11) |
+| 3 | QFAA-Gx0, QFAB-Gx0, CIAA-Gx0 | nRF52832 Revision 3 Errata | v1.4 (2026-05-11) |
+
+- Record ids start with `nordic-nrf52-832-`, so they never clash with the
+  nRF52840 ids. `source.document_id` is `nRF52832-RevN-Errata`.
+- Revisions 2 and 3 list the same 68 anomalies. Revision 1 lists 72: those
+  without 182, plus 102, 106, 107, 163 and 181, which are recorded as fixed in
+  revision 2. Anomaly 182 (revisions 2 and 3) says the fixes for 102, 106 and
+  107 take effect only after a register bit is set.
+- Where an nRF52832 anomaly page says the same as the nRF52840 page with the
+  same number, the record reuses the nRF52840 summary; every such pair was
+  read side by side. The others, and 192, 201 and 252 where the pages differ,
+  have their own text.
+- Anomaly 91 applies to CIAA only, 138 to QFAA and QFAB, 163 to QFAB only.
+- The revision 1 document names build code CHAA-Bx0 in its introduction, but
+  none of the anomaly pages we read lists it, so the data says nothing specific
+  about CHAA.
+- Build codes such as `EA0` (a letter in the second place) are read by
+  `build_code_letter` too.
+- Not covered: engineering samples and the configuration entry of the
+  revision 3 document (249).
+
 ## Updating
 
 Open each document's revision history page, compare the anomaly list with the
-records (tests/core/test_nordic_data.py holds the expected numbers) and read
+records (tests/core/test_nordic_data.py and test_nordic_nrf52832_data.py hold the
+expected numbers) and read
 every new or changed anomaly page. Summaries must stay in our own words.
