@@ -1,14 +1,15 @@
 name: Nordic errata document check
 
-# Weekly read-only check that data/nordic still matches the Nordic errata
-# documents it cites: each document's front page on docs.nordicsemi.com is read
-# and its anomaly links compared with the records. Nothing is written. This
-# workflow does not run on pull requests, so it never blocks one: a failed
-# scheduled run is the warning.
+# Read-only check that data/nordic still matches the Nordic errata documents
+# it cites: each document's front page on docs.nordicsemi.com is read and its
+# anomaly links compared with the records. Nothing is written.
+#
+# Manual only: docs.nordicsemi.com answered GitHub's runners with HTTP 403 on
+# the first run (2026-12-13), so a weekly schedule would only fail. Run it from
+# the Actions tab, or run importers/nordic/nordic_freshness.py where the site
+# can be read.
 
 on:
-  schedule:
-    - cron: "59 6 * * 1"  # Mondays 06:59 UTC
   workflow_dispatch:
 
 permissions:

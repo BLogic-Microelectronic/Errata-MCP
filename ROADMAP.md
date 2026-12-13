@@ -52,11 +52,11 @@ below, so that adding a chip is data work and not core work. Proposals go to [SC
   (`importers/st/`, `importers/espressif/`, `importers/nordic/`) and a
   freshness check per vendor document. *Done:* written down in
   CONTRIBUTING.md. Weekly checks exist for ST (`st_freshness.py`), TI
-  (`ti_freshness.py`), Nordic (`nordic_freshness.py`) and Espressif. Still
+  (`ti_freshness.py`) and Espressif; Nordic has `nordic_freshness.py`. Still
   open: the Nordic check compares only the anomaly list, because a front page
-  has no version number, and it has not yet been run against the real pages
-  (this sandbox cannot read docs.nordicsemi.com as raw HTML); its first
-  workflow run shows whether the links are in the served HTML.
+  has no version number, and it has not run against the real pages yet:
+  docs.nordicsemi.com answers GitHub's runners with HTTP 403, so its workflow
+  is manual only.
 - **Tests and coverage table.** Per-family data tests in the style of
   `tests/core/test_nordic_data.py`, and the README coverage table generated
   from the data so it cannot drift. *Done:* every family has data tests

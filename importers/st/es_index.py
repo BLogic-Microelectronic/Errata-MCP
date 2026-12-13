@@ -32,7 +32,7 @@ MONTHS = {
 }
 
 # "ES0182 - Rev 19 - July 2026"
-_COVER_RE = re.compile(r"\b(ES\d{4})\s*-\s*Rev\s+(\d+)\s*-\s*([A-Z][a-z]+)\s+(\d{4})\b")
+_COVER_RE = re.compile(r"\b(ES\d{3,4})\s*-\s*Rev\s+(\d+)\s*-\s*([A-Z][a-z]+)\s+(\d{4})\b")
 # Revision history row: "17-Jul-2026   19   Added ..."
 _HISTORY_RE = re.compile(r"^\s*(\d{1,2})-([A-Z][a-z]{2})-(\d{4})\s+(\d+)\b", re.M)
 # Peripheral heading "2.13   bxCAN" and erratum heading "2.13.1   Title ..."

@@ -40,7 +40,8 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 USER_AGENT = (
     "errata-guard-ti-freshness (+https://github.com/BLogic-Microelectronic/Errata-MCP)"
 )
-ADVISORY_RE = re.compile(r"\b([A-Z][A-Z0-9]*_ERR_\d+)\b")
+# Module names may hold underscores ("RTC_A_ERR_02").
+ADVISORY_RE = re.compile(r"\b([A-Z][A-Z0-9_]*?_ERR_\d+)\b")
 
 
 class Cited(NamedTuple):
@@ -116,6 +117,12 @@ def compare(cited: Cited, text: str) -> list[str]:
             f"the document is now {cited.document_id}{rev if rev != '-' else ''}"
         )
     in_doc = set(ADVISORY_RE.findall(text))
+    # A table cell can wrap an id over two lines ("MATHACL_ERR_0" / "1"); an id
+    # that is the start of a longer one with the same name is such a fragment.
+    known = in_doc | cited.advisories
+    in_doc = {
+        a for a in in_doc if not any(b != a and b.startswith(a) for b in known)
+    }
     added = sorted(in_doc - cited.advisories, key=_key)
     removed = sorted(cited.advisories - in_doc, key=_key)
     if added:

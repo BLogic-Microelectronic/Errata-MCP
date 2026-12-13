@@ -86,3 +86,18 @@ def test_main_with_offline_text(tmp_path, slaz742, capsys):
     )
     assert ti_freshness.main(["--only", "SLAZ742", "--text", f"SLAZ742={path}"]) == 0
     assert "SLAZ742: current" in capsys.readouterr().out
+
+
+def test_module_names_with_underscores_are_whole_ids():
+    assert ti_freshness.ADVISORY_RE.findall("RTC_A_ERR_02 and ADC_ERR_01") == [
+        "RTC_A_ERR_02",
+        "ADC_ERR_01",
+    ]
+
+
+def test_an_id_wrapped_over_two_lines_is_not_a_new_advisory(slaz742):
+    rev = next(iter(slaz742.revisions))
+    advisories = sorted(slaz742.advisories)
+    text = document("SLAZ742", rev, advisories) + "MATHACL_ERR_0\n1\n"
+    assert any(a.startswith("MATHACL_ERR_0") for a in advisories)
+    assert ti_freshness.compare(slaz742, text) == []
