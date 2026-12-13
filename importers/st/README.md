@@ -357,3 +357,21 @@ needs its columns added to `COLUMNS`.
 - Where ES0548 describes an erratum in the same words as ES0418, ES0487,
   ES0499 or ES0587, the record reuses that summary. The documentation errata
   2.2.8 and 2.12.3 are not in Table 3 and have no record.
+
+## Status for STM32G070CB/KB/RB (ES0468) and STM32G0B0CE/KE/RE/VE (ES0547)
+
+- `data/st/stm32g0/errata-es0468.yaml` holds all 41 limitations of ES0468
+  Rev 6 and `errata-es0547.yaml` all 44 of ES0547 Rev 4 (both 2026-09-29),
+  read from the PDFs themselves (SHA-256 in `sources/st.yaml`). These two
+  sheets have no separate table of part numbers, so their summary of
+  limitations is Table 2 and their documentation errata are in Table 3;
+  `st_table.py` accepts either numbering. The cross-check confirms every row.
+- ES0468's columns are Rev. B, Rev. Y/1/2 and Rev. X/3, with REV_IDs 0x2000,
+  0x2001 and 0x2003 from Table 1 (`revisions-stm32g070.yaml`). ES0547's are
+  Rev. A, Rev. Z/3 and Rev. Y/4, with 0x1000, 0x1001 and 0x1003
+  (`revisions-stm32g0b0.yaml`). No `device_id` is set.
+- Where a section reads the same as in ES0418, ES0487 or ES0548, the record
+  reuses that summary and its steps. The RTC domain power-on reset erratum
+  (ES0468 2.2.10, ES0547 2.2.9) lacks ES0418's Shutdown-mode check and has its
+  own entry. Documentation errata (ES0468 2.2.9, 2.5.6, 2.8.4, 2.9.3; ES0547
+  2.2.6, 2.10.3) have no record.

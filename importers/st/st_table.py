@@ -47,8 +47,10 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0340", "17"): [["Z"], ["1"], ["Y"], ["2"], ["3"], ["X"]],
     ("ES0392", "16"): [["Y", "W"], ["X"], ["T", "V", "4", "5", "6"]],
     ("ES0418", "6"): [["B"], ["Y", "1", "2"], ["X", "3"]],
+    ("ES0468", "6"): [["B"], ["Y", "1", "2"], ["X", "3"]],
     ("ES0487", "7"): [["Z", "3"], ["Y", "4"], ["X", "5", "6"]],
     ("ES0499", "12"): [["X"], ["W"], ["U"]],
+    ("ES0547", "4"): [["A"], ["Z", "3"], ["Y", "4"]],
     ("ES0548", "4"): [["A"], ["Z", "3"], ["Y", "4"]],
     ("ES0561", "6"): [["A"], ["Z"], ["Y"]],
     ("ES0565", "9"): [["A"], ["Z"], ["X"], ["W", "4"]],
@@ -58,8 +60,10 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0445", "7"): [["T", "U", "V", "4", "5", "6"]],
 }
 
-_TABLE3 = "Table 3. Summary of device limitations"
-_TABLE4 = "Table 4. Summary of device documentation errata"
+# Most sheets number these tables 3 and 4; sheets with no separate table of
+# part numbers (ES0468, ES0547) number them 2 and 3.
+_TABLE3 = re.compile(r"Table \d+\. Summary of device limitations")
+_TABLE4 = re.compile(r"Table \d+\. Summary of device documentation errata")
 _SECTION2_RE = re.compile(r"^\s*2\s+Description of device errata\s*$")
 # A row starts with an optional function name, then the section number "2.x.y".
 _ROW_RE = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_/ ]*?\s{2,})?(2\.\d+\.\d+)\b(.*)$")
@@ -75,12 +79,12 @@ def limitations(text: str) -> dict[str, list[str]]:
     rows: dict[str, list[str]] = {}
     inside = False
     for line in text.splitlines():
-        if _TABLE3 in line:
+        if _TABLE3.search(line):
             inside = True
             continue
         if not inside:
             continue
-        if _TABLE4 in line or _SECTION2_RE.match(line):
+        if _TABLE4.search(line) or _SECTION2_RE.match(line):
             break
         m = _ROW_RE.match(line)
         if not m:
