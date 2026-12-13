@@ -94,10 +94,12 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32G081xx | ST ES0412 | Rev 6 (2026-09-29) | 54 |
 | STM32G061xx | ST ES0546 | Rev 4 (2026-09-29) | 47 |
 | STM32G0C1xx | ST ES0549 | Rev 4 (2026-09-29) | 58 |
+| STM32G041xx | ST ES0488 | Rev 7 (2026-10-01) | 46 |
 | STM32H503xB | ST ES0561 | Rev 6 (2026-04-03) | 57 |
 | STM32H562xx, STM32H563xx, STM32H573xx | ST ES0565 | Rev 9 (2026-11-02) | 110 |
 | STM32H523xx, STM32H533xx | ST ES0621 | Rev 3 (2026-01-05) | 84 |
 | STM32H543xx, STM32H553xx | ST ES0683 | Rev 1 (2026-06-26) | 45 |
+| STM32H5Exxx, STM32H5Fxxx | ST ES0639 | Rev 1 (2026-02-19) | 51 |
 | STM32G431xx | ST ES0431 | Rev 10 (2026-11-02) | 62 |
 | STM32G474xx | ST ES0430 | Rev 10 (2026-11-02) | 73 |
 | STM32U575xx, STM32U585xx | ST ES0499 | Rev 12 (2026-06-24) | 99 |

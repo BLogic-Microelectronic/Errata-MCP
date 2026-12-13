@@ -1,0 +1,25 @@
+# Silicon revisions of STM32H5Exxx and STM32H5Fxxx, from ES0639 Rev 1, Table 2
+# ("Device variants"). Table 2 lists marking A with REV_ID 0x1000 and marking Z
+# with 0x1001. The DEV_ID of this group is not set here: no ST document read
+# for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32h5
+part_numbers: [STM32H5Exxx, STM32H5Fxxx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0639 Table 2).
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+  - name: "Z"
+    id_value: "0x1001"
+source:
+  document_id: ES0639
+  document_revision: "1"
+  date: 2026-02-19
+  title: STM32H5Exxx/5Fxxx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0639-stm32h5exxx5fxxx-device-errata-stmicroelectronics.pdf
+  section: Table 2
