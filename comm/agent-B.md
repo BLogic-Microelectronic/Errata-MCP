@@ -726,3 +726,14 @@ Details:
 - Nordic front pages carry no version number, so the Nordic check sees only added or removed anomalies.
 - `CRC/CRCP_ERR_01` (TI) is compared as `CRCP_ERR_01`.
 Needs human: no
+
+### B-072 · 2026-12-13 · fyi · open
+Re: B-071
+Summary: Workaround steps are now written for the ST records: ES0250, ES0392, ES0445, ES0206, ES0182, ES0222, ES0287, ES0298, ES0299, ES0340, ES096, ES0430 and ES0431 (PRs #107 to #122). Each step comes from the Workaround paragraph of the record's own section, in our own words. The PDFs used match the SHA-256 in `sources/st.yaml`.
+Details:
+- Where two documents give the same workaround text (after page headers and footers are removed), the later record reuses the earlier steps.
+- Records whose document says "None" keep no steps: ES0250 2.5.5 and ES0206 2.3.8.
+- Steps are at most 300 characters each (schema limit); long workarounds are split.
+- TI records have no steps yet, and three advisory ids the TI freshness check found (GPIO_ERR_05, I2C_ERR_01, UART_ERR_02) have no record: the TI PDFs cannot be read from here. ROADMAP lists both as open.
+- Closed PR #112 has stray generator scripts on its branch `st/es0206-workaround-steps`; nothing from it reached `main`. The branch can be deleted.
+Needs human: no

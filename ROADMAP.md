@@ -107,6 +107,14 @@ date, so both wait for a corrected or fuller revision. SLAZ754 Rev B
 (MSPM0L130x-Q1) is left out for the same reason: it gives only "August 2025". Other MSPM0 parts with
 their own errata sheets are not started.
 
+Open TI items. The 503 TI records with a workaround have a summary but no
+`workaround.steps`: neither this sandbox nor the maintainers can currently
+download the TI PDFs, and steps are written only from the document. The first
+weekly TI freshness run (2026-12-13) found three advisory ids in the documents
+that have no record yet: GPIO_ERR_05 (SLAZ741), I2C_ERR_01 (SLAZ755) and
+UART_ERR_02 (SLAZ758). They are unchecked and are not added until someone can
+read those documents.
+
 ## Not planned yet
 
 Distribution work (PyPI package, git tags, GitHub releases, Dockerfile, Glama
