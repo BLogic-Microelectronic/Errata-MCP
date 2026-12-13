@@ -1,0 +1,41 @@
+name: ST errata sheet check
+
+# Weekly read-only check that data/st still matches the ST errata sheets it
+# cites: same document revision, same erratum sections. The sheet is read from
+# st.com into a temporary directory; nothing is written. This workflow does not
+# run on pull requests, so it never blocks one: a failed scheduled run is the
+# warning.
+
+on:
+  schedule:
+    - cron: "41 6 * * 1"  # Mondays 06:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Compare data/st with the ST errata sheets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q poppler-utils
+          uv sync --locked
+      - name: Compare with the current sheets
+        run: |
+          set +e
+          uv run python importers/st/st_freshness.py
+          code=$?
+          set -e
+          case "$code" in
+            0) echo "data/st is current with the ST errata sheets." ;;
+            1) echo "::warning::an ST errata sheet differs from data/st; a person needs to read the new revision."; exit 1 ;;
+            *) echo "::error::Could not fetch or read an ST errata sheet (exit $code)."; exit "$code" ;;
+          esac
