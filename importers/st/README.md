@@ -466,3 +466,25 @@ needs its columns added to `COLUMNS`.
   2.2.9 and 2.6.6 as in ES0468 (STM32G070), so the records reuse those
   summaries. Documentation errata (ES0544 2.2.7, 2.10.3; ES0545 2.2.8, 2.12.3)
   have no record.
+
+## Status for STM32F070 (ES0291)
+
+- `data/st/stm32f0/errata-es0291.yaml` holds all 45 limitations of ES0291
+  Rev 4 (2020-12-03), read from the PDF itself (SHA-256 in
+  `sources/st.yaml`). Documentation errata (2.4.2, 2.6.2, 2.9.4, 2.11.4,
+  2.12.1) have no record.
+- Table 3 of this sheet has one status column per part group, not per
+  revision: STM32F070x6 (A, 1) and STM32F070xB (Y, 1, 2). The same marking
+  means a different die in each group, so each group has its own revision map
+  from Table 2: `revisions-stm32f070x6.yaml` (A/1, 0x1000) and
+  `revisions-stm32f070xb.yaml` (Y/1/2, 0x2001).
+- A record lists the part groups whose columns mark it, and the union of
+  their revisions as affected; `fixed_in_revision` is left empty because no
+  single revision order spans the groups. The loader accepts a revision
+  named by at least one of the maps that cover the record's parts.
+- `PART_COLUMNS` in `st_table.py` names the part group of each column, and
+  the cross-check compares each record's parts, affected revisions and
+  workaround status against the columns it selects, and reports a marked
+  column that no record names.
+- Limitations that read the same as in an existing sheet reuse its summary
+  after a text comparison; the others have new summaries.

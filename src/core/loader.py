@@ -592,18 +592,25 @@ def _check_cross_file(located: list[_Located], maps: list[RevisionMap]) -> list[
         if not covering:
             out.append(ValidationProblem(file, f"{loc}/part_numbers", "no revision map covers these parts"))
             continue
-        for m in covering:
-            names = {n.upper(): rev.name for rev in m.revisions for n in rev.names()}
-            canonical = {rev.name for rev in m.revisions}
-            for rev_name in r.affected_silicon_revisions:
-                if rev_name not in canonical:
-                    hint = f" (use {names[rev_name.upper()]!r})" if rev_name.upper() in names else ""
-                    out.append(ValidationProblem(file, f"{loc}/affected_silicon_revisions", f"revision {rev_name!r} not defined for {list(m.part_numbers)}{hint}"))
-            if r.fixed_in_revision is not None:
-                if r.fixed_in_revision not in canonical:
-                    out.append(ValidationProblem(file, f"{loc}/fixed_in_revision", f"revision {r.fixed_in_revision!r} not defined for {list(m.part_numbers)}"))
-                if r.fixed_in_revision in r.affected_silicon_revisions:
-                    out.append(ValidationProblem(file, f"{loc}/fixed_in_revision", "is also listed as affected"))
+        # A record whose parts fall under several revision maps names the
+        # revisions of all of them: ES0291 gives STM32F070x6 revisions A, 1
+        # and STM32F070xB revisions Y, 1, 2, so one STM32F070 erratum lists A,
+        # 1, Y and 2. Each name must then be a revision of at least one of those
+        # maps; with one map, of that map.
+        canonical = {rev.name for m in covering for rev in m.revisions}
+        names = {n.upper(): rev.name for m in covering for rev in m.revisions for n in rev.names()}
+        where = list(covering[0].part_numbers) if len(covering) == 1 else [
+            p for m in covering for p in m.part_numbers
+        ]
+        for rev_name in r.affected_silicon_revisions:
+            if rev_name not in canonical:
+                hint = f" (use {names[rev_name.upper()]!r})" if rev_name.upper() in names else ""
+                out.append(ValidationProblem(file, f"{loc}/affected_silicon_revisions", f"revision {rev_name!r} not defined for {where}{hint}"))
+        if r.fixed_in_revision is not None:
+            if r.fixed_in_revision not in canonical:
+                out.append(ValidationProblem(file, f"{loc}/fixed_in_revision", f"revision {r.fixed_in_revision!r} not defined for {where}"))
+            if r.fixed_in_revision in r.affected_silicon_revisions:
+                out.append(ValidationProblem(file, f"{loc}/fixed_in_revision", "is also listed as affected"))
 
         if "source.page" in r.unverified_fields and r.source.page is None:
             out.append(ValidationProblem(file, f"{loc}/unverified_fields", "lists source.page but there is no page"))
