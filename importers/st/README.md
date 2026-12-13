@@ -344,3 +344,16 @@ needs its columns added to `COLUMNS`.
   the record reuses the ES0499 summary, with revision names changed to this
   sheet's. The documentation errata 2.2.3, 2.2.13, 2.5.3 and 2.11.1 are not in
   Table 3 and have no record.
+
+## Status for STM32G0B1xB/xC/xE (ES0548)
+
+- `data/st/stm32g0/errata-es0548.yaml` holds all 58 limitations of ES0548
+  Rev 4 (2026-09-29), read from the PDF itself (SHA-256 in `sources/st.yaml`).
+  Affected revisions and workaround status follow Table 3; the cross-check
+  confirms every row.
+- Table 3 has three columns, Rev. A, Rev. Z/3 and Rev. Y/4. Table 2 gives A
+  REV_ID 0x1000, Z and 3 0x1001, and Y and 4 0x1003
+  (`revisions-stm32g0b1.yaml`). No `device_id` is set.
+- Where ES0548 describes an erratum in the same words as ES0418, ES0487,
+  ES0499 or ES0587, the record reuses that summary. The documentation errata
+  2.2.8 and 2.12.3 are not in Table 3 and have no record.

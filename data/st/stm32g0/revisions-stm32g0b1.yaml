@@ -1,0 +1,36 @@
+# Silicon revisions of STM32G0B1xx, from ES0548 Rev 4, Table 2 ("Device
+# variants"). Table 2 lists marking A with REV_ID 0x1000, markings Z and 3 with
+# 0x1001, and Y and 4 with 0x1003, so the markings of a group share a value
+# here. The DEV_ID of this group is not set here: no ST document read for this
+# file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32g0
+part_numbers: [STM32G0B1xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0548 Table 2).
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+  - name: "Z"
+    id_value: "0x1001"
+    notes: Same REV_ID as marking 3 (ES0548 Table 2); the package marking tells them apart.
+  - name: "3"
+    id_value: "0x1001"
+    notes: Same REV_ID as marking Z (ES0548 Table 2); the package marking tells them apart.
+  - name: "Y"
+    id_value: "0x1003"
+    notes: Same REV_ID as marking 4 (ES0548 Table 2); the package marking tells them apart.
+  - name: "4"
+    id_value: "0x1003"
+    notes: Same REV_ID as marking Y (ES0548 Table 2); the package marking tells them apart.
+source:
+  document_id: ES0548
+  document_revision: "4"
+  date: 2026-09-29
+  title: STM32G0B1xB/xC/xE device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0548-stm32g0b1xbxcxe-device-errata-stmicroelectronics.pdf
+  section: Table 2
