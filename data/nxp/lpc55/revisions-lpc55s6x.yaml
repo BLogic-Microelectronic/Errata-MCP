@@ -1,0 +1,27 @@
+# Silicon revisions of the LPC55S6x, from NXP errata sheet ES_LPC55S6x
+# Rev. 2.8 (2023-12-19). The sheet tells the revisions apart by the top-side
+# package marking (the last characters of the date-code line) and gives no
+# register value, so id_value is null and revisions are listed as unverified.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc55
+part_numbers: [LPC55S6x]
+id_source:
+  location: Package marking
+  field: Revision code at the end of the date-code line
+  notes: >-
+    No register that holds the revision is given in the errata sheet.
+revisions:
+  - name: "0A"
+    id_value: null
+  - name: "1B"
+    id_value: null
+source:
+  document_id: ES_LPC55S6x
+  document_revision: "2.8"
+  date: "2023-12-19"
+  url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+  section: "2"
+unverified_fields: [revisions]

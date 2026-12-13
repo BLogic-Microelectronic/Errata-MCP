@@ -1,0 +1,590 @@
+# NXP LPC55S6x errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC55S6x, Rev. 2.8, 2023-12-19 (date printed in
+# the footer and in the revision history). It covers device revisions 0A and
+# 1B. Sections 3 (functional problems) and 5 (errata notes) are covered;
+# section 4 (AC/DC deviations) lists none.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected and fixed revisions, our
+# own peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section. The maintainer chose this on
+# 2026-12-13 (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - CMP.1: the sheet says the fix is planned for 1B, so fixed_in_revision is
+#   unverified.
+# - ROM.9: the fix comes with a later ROM bootloader version, not with a
+#   silicon revision, so fixed_in_revision is null.
+# - ROM.10, ROM.11, ROM.12: revision 1B parts from some date codes only. The
+#   sheet gives two different start date codes for ROM.10 (Table 3 and section
+#   5.3); the records treat all of 1B as affected, the safe reading.
+# - Peripheral names are our own classes: ROM and ISP entries are rom,
+#   PowerQuad is dsp, the USB entries are usb_otg.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: "0.3"
+kind: errata
+records:
+  - id: nxp-lpc55-rom-rom-1
+    vendor_ref: "ROM.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.1"
+      page: 4
+  - id: nxp-lpc55-rom-rom-2
+    vendor_ref: "ROM.2"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.2"
+      page: 5
+  - id: nxp-lpc55-rom-rom-3
+    vendor_ref: "ROM.3"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.3"
+      page: 5
+  - id: nxp-lpc55-rom-rom-4
+    vendor_ref: "ROM.4"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.4"
+      page: 6
+  - id: nxp-lpc55-rom-rom-5
+    vendor_ref: "ROM.5"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.5"
+      page: 6
+  - id: nxp-lpc55-comparator-cmp-1
+    vendor_ref: "CMP.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: comparator
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.6"
+      page: 7
+    unverified_fields: [fixed_in_revision]
+  - id: nxp-lpc55-rom-rom-6
+    vendor_ref: "ROM.6"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: null
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.7"
+      page: 7
+  - id: nxp-lpc55-power-vdd-1
+    vendor_ref: "VDD.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: power
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.8"
+      page: 8
+  - id: nxp-lpc55-usbotg-usb-1
+    vendor_ref: "USB.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: usb_otg
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.9"
+      page: 9
+  - id: nxp-lpc55-usbotg-usb-2
+    vendor_ref: "USB.2"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: usb_otg
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.10"
+      page: 9
+  - id: nxp-lpc55-usbotg-usb-3
+    vendor_ref: "USB.3"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: usb_otg
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.11"
+      page: 9
+  - id: nxp-lpc55-usbotg-usb-4
+    vendor_ref: "USB.4"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: usb_otg
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.12"
+      page: 10
+  - id: nxp-lpc55-adc-adc-1
+    vendor_ref: "ADC.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: adc
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.13"
+      page: 11
+  - id: nxp-lpc55-adc-adc-2
+    vendor_ref: "ADC.2"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: adc
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.14"
+      page: 11
+  - id: nxp-lpc55-adc-adc-3
+    vendor_ref: "ADC.3"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: adc
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.15"
+      page: 12
+  - id: nxp-lpc55-gpio-gpio-1
+    vendor_ref: "GPIO.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: gpio
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.16"
+      page: 12
+  - id: nxp-lpc55-i2s-i2s-1
+    vendor_ref: "I2S.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: i2s
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.17"
+      page: 12
+  - id: nxp-lpc55-crypto-aes-1
+    vendor_ref: "AES.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: crypto
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.18"
+      page: 13
+  - id: nxp-lpc55-dsp-powerquad-1
+    vendor_ref: "Powerquad.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: dsp
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.19"
+      page: 13
+  - id: nxp-lpc55-dsp-powerquad-2
+    vendor_ref: "Powerquad.2"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A"]
+    fixed_in_revision: "1B"
+    peripheral: dsp
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.20"
+      page: 14
+  - id: nxp-lpc55-power-wakeio-1
+    vendor_ref: "WAKEIO.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: power
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.21"
+      page: 14
+  - id: nxp-lpc55-usbotg-usb-5
+    vendor_ref: "USB.5"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: usb_otg
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.22"
+      page: 15
+  - id: nxp-lpc55-usbotg-usb-6
+    vendor_ref: "USB.6"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: usb_otg
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.23"
+      page: 15
+  - id: nxp-lpc55-usbotg-usb-7
+    vendor_ref: "USB.7"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: usb_otg
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.24"
+      page: 16
+  - id: nxp-lpc55-debug-dm-ap-1
+    vendor_ref: "DM-AP.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: debug
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.25"
+      page: 16
+  - id: nxp-lpc55-power-vbat-dcdc-1
+    vendor_ref: "VBAT_DCDC.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: power
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.26"
+      page: 17
+  - id: nxp-lpc55-rom-rom-8
+    vendor_ref: "ROM.8"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.27"
+      page: 17
+  - id: nxp-lpc55-rom-rom-9
+    vendor_ref: "ROM.9"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.28"
+      page: 17
+  - id: nxp-lpc55-clock-pll-1
+    vendor_ref: "PLL.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: clock
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.29"
+      page: 18
+  - id: nxp-lpc55-rom-rom-13
+    vendor_ref: "ROM.13"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "3.30"
+      page: 18
+  - id: nxp-lpc55-rom-isp-1
+    vendor_ref: "ISP.1"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "5.1"
+      page: 19
+  - id: nxp-lpc55-rom-rom-7
+    vendor_ref: "ROM.7"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["0A", "1B"]
+    fixed_in_revision: null
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "5.2"
+      page: 19
+  - id: nxp-lpc55-rom-rom-10
+    vendor_ref: "ROM.10"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["1B"]
+    fixed_in_revision: null
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "5.3"
+      page: 20
+    tags: [date-code]
+  - id: nxp-lpc55-rom-rom-11
+    vendor_ref: "ROM.11"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["1B"]
+    fixed_in_revision: null
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "5.4"
+      page: 20
+    tags: [date-code]
+  - id: nxp-lpc55-rom-rom-12
+    vendor_ref: "ROM.12"
+    reference_only: true
+    vendor: nxp
+    family: lpc55
+    part_numbers: [LPC55S6x]
+    affected_silicon_revisions: ["1B"]
+    fixed_in_revision: null
+    peripheral: rom
+    source:
+      document_id: ES_LPC55S6x
+      document_revision: "2.8"
+      date: "2023-12-19"
+      url: https://www.nxp.com/docs/en/nxp/errata/LPC55S6x_ES.pdf
+      section: "5.5"
+      page: 20
+    tags: [date-code]
