@@ -13,7 +13,10 @@ from the summary tables and section headings of each errata sheet, read twice
 on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` and
 `tests/query/test_nxp_lpc176x_data.py`, `tests/query/test_nxp_lpc177x8x_data.py`,
 `tests/query/test_nxp_lpc43x0_data.py`, `tests/query/test_nxp_lpc18x0_data.py`,
-`tests/query/test_nxp_lpc8xx_data.py` and `tests/query/test_nxp_mcxa_data.py`.
+`tests/query/test_nxp_lpc8xx_data.py`, `tests/query/test_nxp_mcxa_data.py` and
+`tests/query/test_nxp_kinetisk_data.py`. A sheet that prints only a month (or
+no date) is cited with `YYYY-MM` (or null) under schema v0.4 (P21); no day is
+filled in.
 
 | Chips | Document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -27,6 +30,7 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 | LPC804 | ES_LPC804 | Rev. 1.3 (2019-12-12) | 2 |
 | MCX A17x (mask 0P25N) | MCXA174VLL_0P25N | Rev. 1.1 (2026-04-29) | 9 |
 | MCX A15x/A14x (mask 0P29K) | MCXA156VLL_0P29K | Rev. 2.0 (2025-11-24) | 13 |
+| Kinetis K64F/K63F/K24F (mask 1N83J) | Kinetis_K_1N83J | Rev. 1 (2017-09) | 34 |
 
 ## LPC55S6x
 
@@ -182,6 +186,29 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 - Peripheral classes: Core and the Arm Cortex-M33 errata are `core`, the
   DWT/ETM entry is `debug`, LPSPI is `spi`, LPUART is `usart`, FlexCAN is
   `can`, CDOG is `watchdog`, the ISP pin entries are `rom`.
+
+## Kinetis K (mask 1N83J)
+
+- Mask set errata Kinetis_K_1N83J Rev. 1: the first page and footers print
+  "Rev. 1 SEP 2017" and no day; the revision history lists the initial
+  release of 13 JAN 2014 and the 14 errata added for Rev. 1. The date is
+  `2017-09` (schema 0.4).
+  Read twice on nxp.com on 2026-12-13.
+- Data is in `data/nxp/kinetisk/` (family `kinetisk`; an underscore is not
+  allowed in record ids). The only revision is the mask set; the sheet does
+  not say how to read it, so the id value is null and `revisions` and
+  `id_source` are unverified, as for MCX A. No erratum names a fix.
+- `part_numbers` are the 15 products the sheet lists for mask 1N83J: MK64FN1M0
+  and MK64FX512 (FRDM-K64F carries an MK64FN1M0VLL12), MK63FN1M0 and
+  MK24FN1M0 parts.
+- All 34 errata of the summary table; the locator is the erratum id and the
+  page its entry starts on. The closing page prints the document number as
+  "KINETIS_K_1N88J", which does not match the mask named everywhere else;
+  the records use the 1N83J name and link.
+- Peripheral classes: AWIC and LLWU are `power`, CJTAG and JTAG `debug`, Core
+  `core`, eDMA `dma`, FTM and PIT `timer`, I2C `i2c`, MCG `clock`, SDHC
+  `sdio`, SUBFAMID `system`, UART `usart`, USB and USBOTG `usb_otg`, WDOG
+  `watchdog`. The module name is kept as a tag.
 
 ## Not covered
 

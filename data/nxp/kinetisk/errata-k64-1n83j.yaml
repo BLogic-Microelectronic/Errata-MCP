@@ -1,0 +1,1217 @@
+# NXP Kinetis K64/K63/K24 (mask 1N83J) errata, reference only (schema v0.4).
+# Source: NXP Kinetis_K_1N83J, Mask Set Errata for Mask 1N83J, Rev. 1, printed
+# as "Rev. 1 SEP 2017" with no day, so the date is 2017-09 (schema 0.4; no day
+# is filled in). All 34 errata of the summary table are covered; read twice on
+# nxp.com on 2026-12-13.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, the mask set, our own peripheral
+# class, the erratum id as the locator and its page. No title, description or
+# workaround is stored; read the entry (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - The sheet covers one mask set and names no fix, so affected_silicon_revisions
+#   is that mask set and fixed_in_revision is null.
+# - part_numbers are the products the sheet lists for mask 1N83J (MK64F, MK63F
+#   and MK24F parts).
+# - page is the page footer where the erratum's entry starts.
+# - The closing page prints the document number as "KINETIS_K_1N88J"; the
+#   title, header and footers all name mask 1N83J, which is used here.
+# - Peripheral classes are ours, from the module of each entry: AWIC and LLWU
+#   are power, CJTAG and JTAG debug, eDMA dma, FTM and PIT timer, MCG clock,
+#   SDHC sdio, SUBFAMID system, UART usart, USB and USBOTG usb_otg, WDOG
+#   watchdog. The module name is kept as a tag.
+# License: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: '0.4'
+kind: errata
+records:
+- id: nxp-kinetisk-power-1n83j-e8992
+  vendor_ref: e8992
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e8992
+    page: 3
+  tags:
+  - awic
+- id: nxp-kinetisk-debug-1n83j-e6990
+  vendor_ref: e6990
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: debug
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e6990
+    page: 3
+  tags:
+  - cjtag
+- id: nxp-kinetisk-core-1n83j-e6939
+  vendor_ref: e6939
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e6939
+    page: 3
+  tags:
+  - core
+- id: nxp-kinetisk-core-1n83j-e9004
+  vendor_ref: e9004
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e9004
+    page: 4
+  tags:
+  - core
+- id: nxp-kinetisk-core-1n83j-e9005
+  vendor_ref: e9005
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e9005
+    page: 5
+  tags:
+  - core
+- id: nxp-kinetisk-core-1n83j-e6940
+  vendor_ref: e6940
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e6940
+    page: 5
+  tags:
+  - core
+- id: nxp-kinetisk-dma-1n83j-e6933
+  vendor_ref: e6933
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: dma
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e6933
+    page: 6
+  tags:
+  - edma
+- id: nxp-kinetisk-timer-1n83j-e9265
+  vendor_ref: e9265
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: timer
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e9265
+    page: 6
+  tags:
+  - ftm
+- id: nxp-kinetisk-i2c-1n83j-e6749
+  vendor_ref: e6749
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e6749
+    page: 7
+  tags:
+  - i2c
+- id: nxp-kinetisk-debug-1n83j-e6573
+  vendor_ref: e6573
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: debug
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e6573
+    page: 7
+  tags:
+  - jtag
+- id: nxp-kinetisk-power-1n83j-e8010
+  vendor_ref: e8010
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e8010
+    page: 7
+  tags:
+  - llwu
+- id: nxp-kinetisk-power-1n83j-e7950
+  vendor_ref: e7950
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e7950
+    page: 8
+  tags:
+  - llwu
+- id: nxp-kinetisk-clock-1n83j-e7993
+  vendor_ref: e7993
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e7993
+    page: 8
+  tags:
+  - mcg
+- id: nxp-kinetisk-clock-1n83j-e7735
+  vendor_ref: e7735
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e7735
+    page: 8
+  tags:
+  - mcg
+- id: nxp-kinetisk-timer-1n83j-e7914
+  vendor_ref: e7914
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: timer
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e7914
+    page: 9
+  tags:
+  - pit
+- id: nxp-kinetisk-sdio-1n83j-e3981
+  vendor_ref: e3981
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: sdio
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e3981
+    page: 9
+  tags:
+  - sdhc
+- id: nxp-kinetisk-sdio-1n83j-e3982
+  vendor_ref: e3982
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: sdio
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e3982
+    page: 9
+  tags:
+  - sdhc
+- id: nxp-kinetisk-sdio-1n83j-e4627
+  vendor_ref: e4627
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: sdio
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e4627
+    page: 10
+  tags:
+  - sdhc
+- id: nxp-kinetisk-sdio-1n83j-e3983
+  vendor_ref: e3983
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: sdio
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e3983
+    page: 11
+  tags:
+  - sdhc
+- id: nxp-kinetisk-system-1n83j-e7534
+  vendor_ref: e7534
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: system
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e7534
+    page: 11
+  tags:
+  - subfamid
+- id: nxp-kinetisk-usart-1n83j-e7028
+  vendor_ref: e7028
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e7028
+    page: 11
+  tags:
+  - uart
+- id: nxp-kinetisk-usart-1n83j-e7027
+  vendor_ref: e7027
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e7027
+    page: 11
+  tags:
+  - uart
+- id: nxp-kinetisk-usart-1n83j-e6472
+  vendor_ref: e6472
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e6472
+    page: 12
+  tags:
+  - uart
+- id: nxp-kinetisk-usart-1n83j-e4647
+  vendor_ref: e4647
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e4647
+    page: 12
+  tags:
+  - uart
+- id: nxp-kinetisk-usart-1n83j-e7090
+  vendor_ref: e7090
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e7090
+    page: 12
+  tags:
+  - uart
+- id: nxp-kinetisk-usart-1n83j-e7029
+  vendor_ref: e7029
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e7029
+    page: 13
+  tags:
+  - uart
+- id: nxp-kinetisk-usart-1n83j-e7031
+  vendor_ref: e7031
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e7031
+    page: 13
+  tags:
+  - uart
+- id: nxp-kinetisk-usart-1n83j-e5704
+  vendor_ref: e5704
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e5704
+    page: 13
+  tags:
+  - uart
+- id: nxp-kinetisk-usart-1n83j-e7091
+  vendor_ref: e7091
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e7091
+    page: 14
+  tags:
+  - uart
+- id: nxp-kinetisk-usart-1n83j-e7092
+  vendor_ref: e7092
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e7092
+    page: 14
+  tags:
+  - uart
+- id: nxp-kinetisk-usbotg-1n83j-e8807
+  vendor_ref: e8807
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e8807
+    page: 14
+  tags:
+  - usb
+- id: nxp-kinetisk-usbotg-1n83j-e7919
+  vendor_ref: e7919
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e7919
+    page: 15
+  tags:
+  - usbotg
+- id: nxp-kinetisk-usbotg-1n83j-e8101
+  vendor_ref: e8101
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e8101
+    page: 15
+  tags:
+  - usbotg
+- id: nxp-kinetisk-watchdog-1n83j-e9646
+  vendor_ref: e9646
+  reference_only: true
+  vendor: nxp
+  family: kinetisk
+  part_numbers:
+  - MK64FN1M0VMD12
+  - MK64FN1M0VLQ12
+  - MK64FN1M0VDC12
+  - MK64FN1M0VLL12
+  - MK64FN1M0CAJ12
+  - MK64FX512VMD12
+  - MK64FX512VLQ12
+  - MK64FX512VDC12
+  - MK64FX512VLL12
+  - MK63FN1M0VMD12
+  - MK63FN1M0VLQ12
+  - MK24FN1M0VLQ12
+  - MK24FN1M0VDC12
+  - MK24FN1M0VLL12
+  - MK24FN1M0CAJ12
+  affected_silicon_revisions:
+  - 1N83J
+  fixed_in_revision: null
+  peripheral: watchdog
+  source:
+    document_id: Kinetis_K_1N83J
+    document_revision: '1'
+    date: 2017-09
+    title: Mask Set Errata for Mask 1N83J
+    url: https://www.nxp.com/docs/en/errata/Kinetis_K_1N83J.pdf
+    section: e9646
+    page: 15
+  tags:
+  - wdog

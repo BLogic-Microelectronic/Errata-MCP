@@ -101,15 +101,17 @@ def test_rt1170_ids(dataset):
 
 def test_every_nxp_record_is_reference_only(dataset):
     recs = [r for r in dataset.records if r.vendor == "nxp"]
-    assert len(recs) == 181  # LPC55S6x 35, i.MX RT1170 31, LPC176x 18, LPC177x/8x 16,
-    # LPC43x0 28, LPC18x0 28, LPC84x 1, LPC804 2, MCX A17x 9, MCX A15x/A14x 13
+    assert len(recs) == 215  # LPC55S6x 35, i.MX RT1170 31, LPC176x 18, LPC177x/8x 16,
+    # LPC43x0 28, LPC18x0 28, LPC84x 1, LPC804 2, MCX A17x 9, MCX A15x/A14x 13,
+    # Kinetis K 1N83J 34
     assert all(r.reference_only for r in recs)
 
 
 def test_data_files_hold_no_text_fields():
     for path in sorted((DATA_DIR / "nxp").glob("*/errata-*.yaml")):
         doc = yaml.safe_load(path.read_text(encoding="utf-8"))
-        assert doc["schema_version"] == "0.3"
+        # 0.4 where the sheet prints only a month or no date (P21).
+        assert doc["schema_version"] in ("0.3", "0.4")
         for rec in doc["records"]:
             assert rec["reference_only"] is True
             assert not set(TEXT_FIELDS) & set(rec), (path.name, rec["id"])
