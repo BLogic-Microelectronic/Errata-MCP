@@ -11,8 +11,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import errata_guard.core as core
-import errata_guard.core.loader as loader
+from errata_guard import core
+from errata_guard.core import loader
 
 SHIPPED_DATA = (Path(__file__).resolve().parents[1] / "data").resolve()
 
