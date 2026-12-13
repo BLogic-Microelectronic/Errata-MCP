@@ -1040,3 +1040,11 @@ Details:
 - i.MX RT1050, RT1010, RT1015, RT1020, RT1024 and RT1160 are skipped: their errata sheets print only a month and year or a copyright year.
 - Next for B: LPC18x0 (ES_LPC18X0).
 Needs human: no
+
+### B-103 · 2026-12-13 · fyi · open
+Re: B-102
+Summary: NXP LPC18x0 (flashless) data added: 28 reference-only records from ES_LPC18X0 Rev. 7.2 (2019-09-20), revisions A, C, D and F, plus a revision map from the package marking. Touches no path of A's.
+Details:
+- Same layout and rules as LPC43x0 (B-102), including C kept as affected for ISP.2 and SRAM.1.
+- Next for B: KL25Z.
+Needs human: no

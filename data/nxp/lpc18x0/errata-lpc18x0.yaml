@@ -1,0 +1,715 @@
+# NXP LPC18x0 (flashless) errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC18X0 ("Errata sheet LPC18x0"), Rev. 7.2,
+# 2019-09-20 (revision history "7.2 20190920"; page footers "20 September
+# 2019"). Sections 3 (functional problems, Table 2) and 4 (AC/DC deviations,
+# Table 3) are covered: 24 + 4 entries. Table 4 (errata notes) is empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revision identifiers of Tables 2
+#   and 3 for device revisions 'A', 'C', 'D' and 'F' (Table 1, section 2).
+#   IDDA.1 lists 'C', 'D' and 'F' only, not 'A'.
+# - Two Table 2 rows narrow revision 'C': ISP.2 lists 'C' only with boot ROM
+#   version 11.2, and SRAM.1 lists 'C' only with a date code of 1315 or
+#   earlier. A reference-only record cannot hold that condition, so both keep
+#   'C' as affected; a later 'C' part may not be.
+# - The sheet gives no "fixed" column. OTP.2 says it is fixed in revision
+#   'D' and USBROM.1 that it exists in revision 'A' only. Elsewhere
+#   fixed_in_revision is the first later revision the table does not list;
+#   null where the row runs to 'F'.
+# - part_numbers are the base part numbers of the document's keywords,
+#   without the package suffix. The sheet does not narrow any entry to some
+#   parts, so every record lists all four. Some entries are about one package
+#   (EMC.1 and RTC.1 name LQFP144) or one controller (USB.1 is USB0 only);
+#   the cited section says so.
+# - page is the page footer ("N of 39") where the section starts; the sheet's
+#   contents list is one lower.
+# - Peripheral classes are ours: BOOT, ISP and USBROM are rom, EMC is fsmc,
+#   IAP is flash, IDDA, PMC, IBAT and PWR are power, MCPWM is pwm, OTP is
+#   efuse, SPIFI is qspi, SRAM is ram, USB (USB0, high-speed OTG) is
+#   usb_otg_hs, SD/MMC is sdio.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc18x0-rom-boot-1
+  vendor_ref: BOOT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: C
+  peripheral: rom
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.1'
+    page: 7
+- id: nxp-lpc18x0-can-c-can-1
+  vendor_ref: C_CAN.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.2'
+    page: 8
+- id: nxp-lpc18x0-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.3'
+    page: 9
+- id: nxp-lpc18x0-flash-iap-1
+  vendor_ref: IAP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: flash
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.4'
+    page: 10
+- id: nxp-lpc18x0-power-idda-1
+  vendor_ref: IDDA.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.5'
+    page: 11
+- id: nxp-lpc18x0-rom-isp-1
+  vendor_ref: ISP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.6'
+    page: 12
+- id: nxp-lpc18x0-rom-isp-2
+  vendor_ref: ISP.2
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.7'
+    page: 13
+- id: nxp-lpc18x0-pwm-mcpwm-1
+  vendor_ref: MCPWM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: pwm
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.8'
+    page: 14
+- id: nxp-lpc18x0-efuse-otp-1
+  vendor_ref: OTP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: efuse
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.9'
+    page: 15
+- id: nxp-lpc18x0-efuse-otp-2
+  vendor_ref: OTP.2
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  fixed_in_revision: D
+  peripheral: efuse
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.10'
+    page: 16
+- id: nxp-lpc18x0-power-pmc-1
+  vendor_ref: PMC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.11'
+    page: 18
+- id: nxp-lpc18x0-qspi-spifi-1
+  vendor_ref: SPIFI.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: C
+  peripheral: qspi
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.12'
+    page: 19
+- id: nxp-lpc18x0-ram-sram-1
+  vendor_ref: SRAM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  fixed_in_revision: D
+  peripheral: ram
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.13'
+    page: 20
+- id: nxp-lpc18x0-usbotghs-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.14'
+    page: 22
+- id: nxp-lpc18x0-rom-usbrom-1
+  vendor_ref: USBROM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: C
+  peripheral: rom
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.15'
+    page: 23
+- id: nxp-lpc18x0-rom-usbrom-2
+  vendor_ref: USBROM.2
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.16'
+    page: 25
+- id: nxp-lpc18x0-rom-usbrom-3
+  vendor_ref: USBROM.3
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.17'
+    page: 27
+- id: nxp-lpc18x0-rom-usbrom-4
+  vendor_ref: USBROM.4
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.18'
+    page: 29
+- id: nxp-lpc18x0-fsmc-emc-1
+  vendor_ref: EMC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: fsmc
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.19'
+    page: 31
+- id: nxp-lpc18x0-sdio-sd-mmc-1
+  vendor_ref: SD/MMC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: sdio
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.20'
+    page: 32
+- id: nxp-lpc18x0-reset-reset-1
+  vendor_ref: RESET.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: reset
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.21'
+    page: 33
+- id: nxp-lpc18x0-reset-reset-2
+  vendor_ref: RESET.2
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: reset
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.22'
+    page: 34
+- id: nxp-lpc18x0-reset-reset-3
+  vendor_ref: RESET.3
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: reset
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.23'
+    page: 35
+- id: nxp-lpc18x0-rtc-rtc-1
+  vendor_ref: RTC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: rtc
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '3.24'
+    page: 36
+- id: nxp-lpc18x0-power-ibat-1
+  vendor_ref: IBAT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '4.1'
+    page: 37
+- id: nxp-lpc18x0-power-ibat-2
+  vendor_ref: IBAT.2
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: C
+  peripheral: power
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '4.2'
+    page: 37
+- id: nxp-lpc18x0-power-pwr-1
+  vendor_ref: PWR.1
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: C
+  peripheral: power
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '4.3'
+    page: 37
+- id: nxp-lpc18x0-power-pwr-2
+  vendor_ref: PWR.2
+  reference_only: true
+  vendor: nxp
+  family: lpc18x0
+  part_numbers:
+  - LPC1850
+  - LPC1830
+  - LPC1820
+  - LPC1810
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: C
+  peripheral: power
+  source:
+    document_id: ES_LPC18X0
+    document_revision: '7.2'
+    date: '2019-09-20'
+    title: Errata sheet LPC18x0
+    url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+    section: '4.4'
+    page: 38

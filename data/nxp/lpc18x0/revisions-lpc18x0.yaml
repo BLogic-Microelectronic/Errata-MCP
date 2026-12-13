@@ -1,0 +1,35 @@
+# Silicon revisions of the LPC18x0, from NXP errata sheet ES_LPC18X0
+# ("Errata sheet LPC18x0"), Rev. 7.2, 2019-09-20.
+# Section 1 (Product identification) and Table 1 (section 2): field R of the
+# third top-side marking line ("xxxYYWWxR[x]") identifies the revision: 'A'
+# initial, then 'C', 'D' and 'F'. The sheet gives no register value per revision.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc18x0
+part_numbers: [LPC1850, LPC1830, LPC1820, LPC1810]
+id_source:
+  location: Package marking, third line
+  field: Revision letter (field R)
+  notes: >-
+    Field R of the third line ("xxxYYWWxR[x]"). No register that holds the
+    revision is given in the errata sheet.
+revisions:
+  - name: A
+    id_value: A
+    notes: Initial device revision.
+  - name: C
+    id_value: C
+  - name: D
+    id_value: D
+  - name: F
+    id_value: F
+source:
+  document_id: ES_LPC18X0
+  document_revision: "7.2"
+  date: "2019-09-20"
+  title: Errata sheet LPC18x0
+  url: https://www.nxp.com/docs/en/errata/ES_LPC18X0.pdf
+  section: "1"
+  page: 5
