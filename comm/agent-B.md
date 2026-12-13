@@ -708,6 +708,14 @@ Details:
 - **Tests.** No real Espressif series is uncovered any more, so the "series without data" tests on real data now check that ESP32-C2/ESP8684 find the C2 group. The fake-series tests in `tests/query/test_resolve.py` still cover the not-covered path. `src/core/resolve.py` docstring no longer names ESP32-C2 as its example (core is A's area; A can change or revert this).
 Needs human: no
 
+### B-070 · 2026-12-13 · review · open
+Re: B-068
+Summary: Source safety, asked for by the humans. (1) `main` is protected (CONTRIBUTING says so, PR #103). (2) `errata-guard-report` reports any source link that is not on the vendor's own document host (`SOURCE_HOSTS` in `src/core/report.py`, PR #104). (3) A source manifest: `sources/<vendor>.yaml` lists every cited document once with revision, date and URL, plus SHA-256 for PDFs and the git commit for Espressif. CI runs `importers/sources.py --check`; a weekly "Source files check" workflow downloads each PDF and compares the SHA-256.
+Details:
+- `src/core/report.py` is A's area; A can change or revert the host list.
+- The PDF SHA-256 values start as `null`: this sandbox cannot reach st.com or ti.com. The first workflow run prints them, and a follow-up pull request records them.
+- Nordic documents are web pages with no single file, so only revision and date are compared.
+- Next: weekly TI and Nordic revision checks like the ST one, then workaround steps for ST and TI records.
 ### B-071 · 2026-12-13 · review · open
 Re: B-070
 Summary: Weekly freshness checks for TI and Nordic, like the ST one. `importers/ti/ti_freshness.py` reads each cited PDF and compares the revision letter after the literature number and the advisory ids with the records. `importers/nordic/nordic_freshness.py` reads each document's front page and compares its anomaly links with the records.

@@ -248,14 +248,22 @@ tests/                         tests; tests/fixtures holds fake data only
 uv sync
 uv run errata-guard-validate data tests/fixtures/data   # schema + cross-file checks
 uv run errata-guard-report data                         # source links, unverified fields
+uv run python importers/sources.py --check              # sources/ matches data/
 uv run pytest
 ```
 
-CI runs all three on every pull request and push to `main`, and puts the
+CI runs all four on every pull request and push to `main`, and puts the
 report (records with unverified fields per chip group, link problems) in the
 job summary. A link problem includes any source link that is not on the
-vendor's own document host (`SOURCE_HOSTS` in `src/core/report.py`). `errata-guard-report --online` also fetches every source URL; it
-needs the network, so CI does not run it.
+vendor's own document host (`SOURCE_HOSTS` in `src/core/report.py`).
+`errata-guard-report --online` also fetches every source URL; it needs the
+network, so CI does not run it.
+
+`sources/<vendor>.yaml` lists every vendor document the data cites, once,
+with its revision, date and link. For a PDF (ST, TI) it also keeps the file's
+SHA-256 and the day it was taken; for Espressif, the git commit the records
+were imported from. The weekly "Source files check" workflow downloads each
+PDF and fails when a file changed under the same link.
 
 ## License
 

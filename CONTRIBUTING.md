@@ -172,6 +172,12 @@ These rules keep a new chip in a known family a data change, not a core change
   `src/core/report.py` (for example `www.st.com` for ST). A new vendor, or a
   vendor that moves its documents, is added there in the same pull request;
   CI reports any other link as a problem.
+- **Source manifest.** A pull request that cites a new document, or a new
+  revision of one, updates `sources/<vendor>.yaml` in the same change: the
+  document's revision, date and URL must match the records exactly (CI runs
+  `importers/sources.py --check`). For a PDF, set `sha256` and
+  `sha256_checked` back to `null` when the revision changes; the next run of
+  the "Source files check" workflow prints the new SHA-256 to record.
 
 ## Code changes
 

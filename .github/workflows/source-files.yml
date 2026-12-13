@@ -1,0 +1,40 @@
+name: Source files check
+
+# Weekly read-only check of the PDF files listed in sources/: each URL is
+# downloaded into memory and its SHA-256 compared with the one recorded in the
+# manifest. A file that still has no recorded SHA-256 is printed so a person
+# can record it in a pull request. Nothing is written to the repository. This
+# workflow does not run on pull requests, so it never blocks one: a failed
+# scheduled run is the warning.
+
+on:
+  schedule:
+    - cron: "53 6 * * 1"  # Mondays 06:53 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Compare source files with sources/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --locked
+      - name: Download and hash the source PDFs
+        shell: bash
+        run: |
+          set +e
+          uv run python importers/sources.py --fetch | tee -a "$GITHUB_STEP_SUMMARY"
+          code=${PIPESTATUS[0]}
+          set -e
+          case "$code" in
+            0) echo "Every source PDF matches sources/ (or has no SHA-256 recorded yet)." ;;
+            1) echo "::warning::a source PDF changed under the same URL; a person needs to read it."; exit 1 ;;
+            *) echo "::error::Could not fetch a source PDF (exit $code)."; exit "$code" ;;
+          esac
