@@ -76,11 +76,46 @@ that contradicts itself (for example, tags that disagree with the summary table)
   cannot read the Solution text, it also adds `fixed_in_revision` to
   `unverified_fields`.
 
+## Data report: unverified fields and source links
+
+`data_report.py` reads `data/espressif/` and changes nothing.
+
+```sh
+# Unverified fields per chip, and the link checks that need no network
+uv run python importers/espressif/data_report.py
+
+# Also check that each archive_url file exists at the pinned commit, and that
+# each errata page url names the same file (needs a full checkout, not --depth 1)
+uv run python importers/espressif/data_report.py --source /tmp/esp-chip-errata
+
+# Also request every URL (needs network to docs.espressif.com and github.com)
+uv run python importers/espressif/data_report.py --online
+
+# The table below
+uv run python importers/espressif/data_report.py --format markdown
+```
+
+Exit status: 0 when the link checks that ran passed, 1 when one failed, 2 on
+usage errors. Unverified fields are reported but never fail the run.
+
+Fields that could not be confirmed from the source (current data; a test keeps
+this table in step with `data/espressif/`):
+
+<!-- unverified-table:start -->
+| Family | Records | Records with unverified fields | Fields | Revision map |
+| --- | ---: | ---: | --- | --- |
+| esp32 | 33 | 3 | detectability (2), fixed_in_revision (1) | none |
+| esp32c3 | 4 | 1 | detectability (1) | none |
+| esp32s3 | 9 | 1 | detectability (1) | none |
+| **all** | 46 | 5 | detectability (4), fixed_in_revision (1) | |
+<!-- unverified-table:end -->
+
 ## Tests
 
 ```sh
 uv run pytest importers/espressif/tests
 ```
 
-The tests build a small **fake** source tree. CI currently runs only `tests/`,
-so run these tests by hand.
+The tests build a small **fake** source tree and fake data. CI runs them with
+the rest of the suite (`testpaths` in `pyproject.toml`). Nothing in them uses
+the network.
