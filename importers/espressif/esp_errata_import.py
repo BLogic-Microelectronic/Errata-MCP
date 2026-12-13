@@ -67,6 +67,7 @@ TARGETS: dict[str, tuple[str, str]] = {
     "esp32p4": ("esp32p4", "ESP32-P4"),
     "esp32c5": ("esp32c5", "ESP32-C5"),
     "esp32c61": ("esp32c61", "ESP32-C61"),
+    "esp32s31": ("esp32s31", "ESP32-S31"),
 }
 
 # Editorial fields copied into a record, in output order.

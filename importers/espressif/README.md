@@ -2,7 +2,7 @@
 
 Builds `data/espressif/<family>/` from
 [espressif/esp-chip-errata](https://github.com/espressif/esp-chip-errata) for
-the chips: ESP32, ESP32-S3, ESP32-C3, ESP32-S2, ESP32-C6, ESP32-H2, ESP32-P4, ESP32-C5 and ESP32-C61. Background and the source format
+the chips: ESP32, ESP32-S3, ESP32-C3, ESP32-S2, ESP32-C6, ESP32-H2, ESP32-P4, ESP32-C5, ESP32-C61 and ESP32-S31. Background and the source format
 are in [NOTES.md](NOTES.md).
 
 ## How it works
@@ -113,7 +113,8 @@ this table in step with `data/espressif/`):
 | esp32p4 | 16 | 1 | fixed_in_revision (1) | none |
 | esp32s2 | 9 | 0 | none | none |
 | esp32s3 | 9 | 1 | detectability (1) | none |
-| **all** | 104 | 10 | detectability (6), fixed_in_revision (4) | |
+| esp32s31 | 5 | 4 | fixed_in_revision (4) | none |
+| **all** | 109 | 14 | detectability (6), fixed_in_revision (8) | |
 <!-- unverified-table:end -->
 
 ## Tests

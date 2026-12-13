@@ -1,0 +1,104 @@
+# Editorial entries for the ESP32-S31 Series SoC Errata.
+# See editorial/esp32.yaml for the rules. License of this file: CC BY 4.0.
+
+esp32s31/vdd-spi-1v8-boot-unavailable:
+  reviewed_source: 05ada0e91198b8589f6f44825b73dd2f3cc94403ac99d042e31571b58d5980bf
+  slug: no-flash-boot-at-1v8-vdd-spi
+  peripheral: flash
+  title: The chip cannot boot from flash with a 1.8 V VDD_SPI supply
+  description_summary: >-
+    The default EXT_LDO_DREF setting does not give 1.8 V, so on revision v0.0 the chip cannot boot
+    from flash when VDD_SPI is meant to run at 1.8 V. A fix is planned for the next revision.
+  trigger_conditions:
+    - Board design that powers the flash from VDD_SPI at 1.8 V
+    - Boot from flash
+  workaround:
+    status: available
+    summary: Boot from flash with VDD_SPI at 3.3 V.
+  detectability: static
+  impact: functional
+  tags: [vdd-spi, boot, ldo, spi]
+
+esp32s31/trng-nist-conditioning-skipped-every-32-cycles:
+  reviewed_source: 5886a4ee166f540934c24a3afa28dffc6803ed6595c48b82a71fa14ef3aadcf0
+  slug: trng-nist-conditioning-skipped
+  peripheral: rng
+  title: The RNG NIST path outputs raw noise without conditioning once every 32 RNG clock cycles
+  description_summary: >-
+    On revision v0.0, once every 32 RNG clock cycles the NIST path skips its conditioning step and
+    outputs the raw noise-source data. Espressif notes that NIST SP 800-90B makes conditioning
+    optional, so these numbers can still be used; CRC random numbers are not affected. A fix is
+    planned for the next revision.
+  trigger_conditions:
+    - Random numbers taken from the NIST path of the RNG
+  workaround:
+    status: none
+    summary: Espressif says no workaround is required.
+  detectability: static
+  tags: [trng, nist, conditioning, entropy]
+
+esp32s31/sdc-invalid-r-and-s-signature-accepted:
+  reviewed_source: b2db217884be1ca511591df048a4fe26ec32196c085fba114f36ff55f5ba7891
+  slug: sdc-accepts-invalid-ecdsa-signature
+  peripheral: debug
+  title: Secure Debug Controller accepts ECDSA signatures whose r and s are 0 or n
+  description_summary: >-
+    On revision v0.0, when the Secure Debug Controller (SDC) checks a certificate, it accepts an
+    ECDSA signature with r and s each 0 or n. Anyone with the authorized public key from the
+    certificate plaintext can then pass SDC authentication without the private key. The root cause
+    is the same as ECDSA_DS-836. A fix is planned for the next revision.
+  trigger_conditions:
+    - Secure Debug Controller enabled
+    - An attacker can present a certificate with the authorized public key and an invalid signature
+  workaround:
+    status: partial
+    summary: >-
+      If SDC is not used, burn EFUSE_SDC_ENA to 2'b11 to disable it permanently. Espressif gives no
+      workaround for designs that use SDC.
+  detectability: static
+  impact: security
+  tags: [sdc, secure-debug, ecdsa, signature-verification, efuse]
+
+shared/ecdsa-invalid-r-and-s-signature-accepted:
+  reviewed_source: dd5431d383b0c848d7298bd193cbc9a7946afe92bbe4674d662fed8bdc300c3f
+  slug: ecdsa-zero-r-and-s-accepted
+  peripheral: crypto
+  title: ECDSA_DS accepts signatures whose r and s are both 0 or n
+  description_summary: >-
+    On revision v0.0, the ECDSA_DS peripheral reports a signature as valid for any message and
+    public key when r is 0 or n and s is 0 or n, although such a signature is invalid. A fix is
+    planned for the next revision.
+  trigger_conditions:
+    - The ECDSA_DS peripheral verifies signatures, for example for ECDSA-based Secure Boot
+    - An attacker can supply the signature
+  workaround:
+    status: available
+    summary: Use RSA-based Secure Boot (RSA_DS) instead of ECDSA-based Secure Boot.
+  detectability: static
+  impact: security
+  tags: [ecdsa, signature-verification, secure-boot]
+
+shared/rmt-false-memory-empty-or-full-status:
+  reviewed_source: b5293cfbd422c0f38b505f5027d97697adcbde45857802e26166e6e96fd86c63
+  slug: false-mem-empty-full-async-clock
+  peripheral: rmt
+  title: RMT can falsely see its channel memory as empty or full when its clock is asynchronous to APB
+  description_summary: >-
+    The RMT keeps each channel's memory empty/full state in the APB clock domain and passes it to
+    the RMT clock domain. With an RMT clock source asynchronous to APB, that state can be wrong
+    for one RMT clock cycle as the address advances. It is rare, raises no error interrupt and
+    cannot be detected by software. Revision v0.0 is affected and no fix is planned.
+  trigger_conditions:
+    - RMT clock source is asynchronous to the APB clock
+    - A channel transmits or receives in normal (non-wrap) mode
+  workaround:
+    status: available
+    summary: >-
+      Use wrap mode (TX with an end-marker and threshold refills; RX with RMT_RX_LIM set to the
+      block size and the threshold interrupt), or stay in normal mode only with the channel and
+      memory configurations the document lists.
+    steps:
+      - "Option A: set RMT_MEM_TX_WRAP_EN_CHn or RMT_MEM_RX_WRAP_EN_CHm. TX: end the data with an end-marker (period 0) inside the block; for longer data refill from the TX threshold interrupt. RX: set RMT_RX_LIM_CHm to the block size and use the RX threshold interrupt to detect overflow."
+      - "Option B (ESP32-S31): keep normal mode only for TX channel 3 with RMT_MEM_SIZE 1 (RAM words 0x90-0xBF), RX channel 6 with RMT_MEM_SIZE 2 (0x120-0x17F) or RX channel 7 with RMT_MEM_SIZE 1 (0x150-0x17F)."
+  detectability: static
+  tags: [clock-source, wrap-mode, tx, rx]
