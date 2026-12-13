@@ -1,0 +1,1666 @@
+# TMS320F28004x errata from TI SPRZ439I (revision history "Changes from
+# February 23, 2024 to August 31, 2026", so 2026-08-31). Summaries are our own
+# words; read the cited advisory before relying on them.
+# The document's text was read from the PDF supplied by the maintainer.
+# Table 1-2 (Advisories Matrix) lists 44 advisories for silicon revisions 0, A,
+# B and D (there is no revision C); each record's revisions are its "Yes"
+# columns, and fixed_in_revision is the next revision when a later one is not
+# affected. TI gives these advisories no identifiers, so records have no
+# vendor_ref; source.section is the chapter that holds the advisory, and
+# importers/ti/titles/SPRZ439.yaml maps each record to its title in the
+# matrix. The usage notes (section 3.1) are not advisories and are left out.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: ti-f28004x-core-fpu-cpu-register-move-operation
+  vendor: ti
+  family: f28004x
+  part_numbers: &id001
+  - TMS320F280049
+  - TMS320F280049-Q1
+  - TMS320F280049C
+  - TMS320F280049C-Q1
+  - TMS320F280048-Q1
+  - TMS320F280048C-Q1
+  - TMS320F280045
+  - TMS320F280041
+  - TMS320F280041-Q1
+  - TMS320F280041C
+  - TMS320F280041C-Q1
+  - TMS320F280040-Q1
+  - TMS320F280040C-Q1
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: core
+  title: An FPU-to-CPU register move after a 2p FPU instruction can read the old register value
+  description_summary: MPYF32, ADDF32, SUBF32 and MACF32 forward their result in the E3 pipeline phase. If a stall hits E3,
+    a following MOV32 that copies the same destination register to a CPU register (ACC, P, T, XAR0 to XAR7) reads the value
+    from before the 2p instruction. FPU-to-FPU moves are not affected.
+  trigger_conditions:
+  - A 2p instruction (MPYF32, ADDF32, SUBF32 or MACF32) writes an FPU register
+  - That register is then moved to a CPU register within the 2p delay window
+  - A pipeline stall occurs in the E3 phase
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: 'Treat these instructions as 3p: put three NOPs or unrelated instructions before the FPU-to-CPU read; C28x code
+      generation tools v6.2.0 and later do this and check assembly.'
+    steps:
+    - In assembly, place three NOPs or non-conflicting instructions between MPYF32, ADDF32, SUBF32 or MACF32 and a MOV32 that
+      reads its destination into a CPU register.
+    - Build with C28x Code Generation Tools v6.2.0 or later, which emit the right sequence and flag it in assembly (v6.0.5
+      and v6.1.2 emit it but do not check assembly).
+    handled_by:
+    - component: ti-c28x-cgt
+      since: v6.2.0
+      note: generates the correct sequence and detects the error in assembly; v6.0.5 and v6.1.2 only generate it
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 12
+  tags:
+  - fpu
+  - pipeline
+  - compiler
+- id: ti-f28004x-dfsdm-sdfm-dynamically-changing-threshold-settings
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: dfsdm
+  title: Changing SDFM comparator settings at run time triggers false comparator events
+  description_summary: Changing the SDFM comparator filter type, lower or upper threshold (LLT, HLT) or comparator OSR (COSR)
+    while running triggers spurious comparator events, which can raise a CPU interrupt, a CLA task, ePWM X-BAR and GPIO output
+    X-BAR events if those are configured.
+  trigger_conditions:
+  - SDFM comparator filter type, LLT, HLT or COSR is changed at run time
+  - Comparator interrupts, CLA tasks or X-BAR events are enabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable the comparator filter, wait for it to settle, change the settings, wait again and enable it.
+    steps:
+    - Disable the SDFM comparator filter.
+    - Wait at least the comparator filter latency plus 3 SD-Cx clock cycles.
+    - 'Change the comparator settings: filter type, COSR, lower or upper threshold.'
+    - Wait at least the comparator filter latency plus 5 SD-Cx clock cycles.
+    - Enable the comparator filter again.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 15
+  tags:
+  - sdfm
+  - comparator
+  - spurious-event
+- id: ti-f28004x-dfsdm-sdfm-dynamically-changing-data-filter
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: dfsdm
+  title: Changing SDFM data filter settings at run time triggers false data-ready events
+  description_summary: Changing the SDFM data filter type or DOSR while running triggers spurious data-filter-ready events,
+    which raise the configured CPU interrupt, CLA task or DMA trigger.
+  trigger_conditions:
+  - SDFM data filter type or DOSR is changed at run time with the filter enabled
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Disable the data filter, wait for it to settle, change its settings, wait again and enable it.
+    steps:
+    - Disable the SDFM data filter.
+    - Wait at least the data filter latency plus 3 SD-Cx clock cycles.
+    - Change the data filter settings, such as filter type and DOSR.
+    - Wait at least the data filter latency plus 5 SD-Cx clock cycles.
+    - Enable the data filter again.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 15
+  tags:
+  - sdfm
+  - data-ready
+  - spurious-event
+- id: ti-f28004x-dfsdm-sdfm-two-back-writes-sdcparmx
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: dfsdm
+  title: Two quick writes to SDCPARMx event fields can corrupt the SDFM state machine
+  description_summary: Writing the SDCPARMx fields CEVT1SEL, CEVT2SEL and HZEN twice within three SD-modulator clock cycles
+    can corrupt the SDFM state machine. This gives spurious comparator events, which can raise CPU interrupts, CLA tasks,
+    ePWM X-BAR and GPIO output X-BAR events if those are configured.
+  trigger_conditions:
+  - Software writes SDCPARMx CEVT1SEL, CEVT2SEL or HZEN twice within three SD-modulator clock cycles
+  impact: functional
+  workaround:
+    status: available
+    summary: Leave at least three SD-modulator clock cycles between writes, or set all these fields in one write.
+    steps:
+    - Set CEVT1SEL, CEVT2SEL and HZEN of SDCPARMx in a single register write.
+    - If separate writes are needed, leave at least three SD-modulator clock cycles between them.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 16
+  tags:
+  - sdfm
+  - comparator
+  - spurious-event
+- id: ti-f28004x-dfsdm-sdfm-manchester-mode-2-does
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: dfsdm
+  title: SDFM Manchester mode can give large filter errors with noise, clock ratios or duty-cycle skew
+  description_summary: Manchester mode recovers the clock over a 1024-transition calibration window sampled with SYSCLK. A
+    single noise event on SDx_Dy, a Manchester bit rate close to an integer multiple of SYSCLK, or a rising/falling edge delay
+    difference over one SYSCLK can corrupt the decoded clock and cause large errors in the filter results.
+  trigger_conditions:
+  - The SDFM is used in Manchester mode (mode 2)
+  - Noise on SDx_Dy, a Manchester clock near an integer multiple of SYSCLK, or edge delay skew above one SYSCLK
+  impact: data_corruption
+  workaround:
+    status: partial
+    summary: Prefer mode 0; if Manchester mode is kept, avoid noise and integer SYSCLK ratios with precision clocks, keep
+      edge skew within one SYSCLK and make the application tolerant of bad results.
+    steps:
+    - 'Recommended: do not use Manchester mode; use mode 0, which performs best in noisy conditions.'
+    - Otherwise keep the Manchester bitstream free of noise and use precision clock sources for the modulator and the device
+      so the Manchester clock (and its long pulses) is not an integer multiple of SYSCLK.
+    - Keep the rising and falling edge delays (high and low pulse lengths) within one SYSCLK of each other.
+    - Design the application algorithm to tolerate occasional wrong SDFM results.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 16
+  tags:
+  - sdfm
+  - manchester
+- id: ti-f28004x-timer-eqep-position-counter-incorrectly-reset
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: timer
+  title: eQEP position counter can be reset wrongly when direction changes during the index pulse
+  description_summary: With QEPCTL[PCRM] = 00 (reset on index event), the eQEP uses the quadrature edge remembered at the
+    first index to reset QPOSCNT. If the direction changes while the index input is active, QPOSCNT can be reset wrongly,
+    off by up to 4 counts, and error flags may be set afterwards. The next index without a direction change works correctly.
+  trigger_conditions:
+  - eQEP uses QEPCTL[PCRM] = 00 (position counter reset on index event)
+  - The direction of motion changes while the index input is active
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Do not use PCRM = 0 where direction can change during the index and the error matters; use another reset mode
+      such as index event initialization (IEI).
+    steps:
+    - If direction can change while the index is active and a counter error matters, do not use QEPCTL[PCRM] = 00.
+    - Use another position counter reset option, such as index event initialization (IEI), which does not have this problem.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 17
+  tags:
+  - eqep
+  - index
+  - position-counter
+- id: ti-f28004x-timer-eqep-inputs-gpio-asynchronous-mode
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: timer
+  title: eQEP misbehaves if its input pins use GPIO asynchronous mode
+  description_summary: 'The eQEP expects its inputs to be synchronized to SYSCLKOUT. If an eQEP input pin is set to asynchronous
+    input mode in GPxQSELn, the module may not work: for example QPOSCNT may not reset or latch and input pulses may be missed.'
+  trigger_conditions:
+  - An eQEP input pin is configured as asynchronous (GPxQSELn = 11b)
+  impact: functional
+  workaround:
+    status: available
+    summary: Configure eQEP input pins for synchronous input, with or without qualification (the reset default).
+    steps:
+    - Set GPxQSELn for every eQEP input pin to any option other than 11b (asynchronous).
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 17
+  tags:
+  - eqep
+  - gpio-qualification
+- id: ti-f28004x-power-vdd-supply-during-vddio-up
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: power
+  title: VDD can rise to about 0.5 V when VDDIO powers up first
+  description_summary: A leakage current from VDDIO to VDD while VDD is below about 0.5 V lifts VDD to about 0.5 V when VDDIO
+    is powered. It is seen with the internal VREG or an external 1.2-V regulator when VDD powers up about 1 ms or more after
+    VDDIO, or when VDDIO ramps in more than 1 ms with the internal VREG. Device function is not affected once the 1.2-V supply
+    starts to ramp.
+  trigger_conditions:
+  - VDDIO powers up about 1 ms or more before VDD from an external regulator
+  - Or the internal VREG is used and VDDIO takes more than 1 ms to ramp
+  workaround:
+    status: available
+    summary: If the early VDD voltage disturbs supervisor circuits, shorten the delay between the 3.3-V and 1.2-V rails, or
+      with the internal VREG ramp VDDIO within 1 ms.
+    steps:
+    - With external supplies, keep the delay between ramping the 3.3-V VDDIO and 1.2-V VDD rails as short as possible.
+    - With the internal VREG, make the 3.3-V VDDIO supply ramp in 1 ms or less.
+    - Follow the power sequencing requirements in the TMS320F28004x data sheet.
+  detectability: documentation_only
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 18
+  tags:
+  - power-up
+  - sequencing
+  - vreg
+- id: ti-f28004x-timer-ecap-hrfrc-not-eallow-protected
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: timer
+  title: The eCAP HRFRC register can be written without EALLOW
+  description_summary: The HRFRC register is not EALLOW-protected, so EALLOW and EDIS are not needed to write it. On other
+    devices HRFRC is protected.
+  trigger_conditions:
+  - Software writes HRFRC
+  workaround:
+    status: none
+    summary: No workaround is needed; TI recommends still using EALLOW and EDIS around HRFRC writes so the code works on devices
+      where it is protected.
+  detectability: documentation_only
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 19
+  tags:
+  - ecap
+  - eallow
+- id: ti-f28004x-clock-pll-not-lock-first-lock
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: clock
+  title: The PLL may report lock at power up without producing a clock
+  description_summary: 'At device power up the PLL may not start properly: PLLSTS[LOCKS] is set but the PLL gives no clock.
+    If the SYSPLL is then selected as the CPU clock, the CPU stops executing. The problem is rare and can come back on a later
+    power-up; once the PLL runs, it can be disabled and re-enabled without trouble.'
+  trigger_conditions:
+  - The PLL is configured for the first time after power up
+  - Software relies on PLLSTS[LOCKS] alone before selecting the PLL as the CPU clock
+  impact: hang_or_reset
+  workaround:
+    status: partial
+    summary: Repeat the lock sequence until the PLL frequency checks out with the DCC before switching the CPU to it; C2000Ware
+      SysCtl_setClock() does this. TI says the workaround lowers the rate of occurrence.
+    steps:
+    - On the first PLL configuration after power up, disable the PLL, start it, wait for PLLSTS[LOCKS] and check the PLL frequency
+      with the dual clock comparator (DCC).
+    - Repeat that sequence until the PLL is confirmed running, then select it as the CPU clock source.
+    - Use C2000Ware SysCtl_setClock(), which includes this; SysCtl_IsPLLValid() shows the DCC check.
+    - At system level, a supervisor can also reset the device if it stops responding.
+    handled_by:
+    - component: c2000ware
+      note: SysCtl_setClock() includes the workaround
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 20
+  tags:
+  - pll
+  - lock
+  - power-up
+- id: ti-f28004x-flash-execution-fapi-setactiveflashbank-without-disabling
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: flash
+  title: Fapi_setActiveFlashBank() can cause an ITRAP if flash prefetch is still enabled
+  description_summary: Fapi_setActiveFlashBank() disables the flash prefetch mechanism. Prefetch must only be disabled by
+    code running from RAM with no active fetch from flash; any flash execution while the disable is in progress can cause
+    an ITRAP.
+  trigger_conditions:
+  - Fapi_setActiveFlashBank() is called while flash prefetch is enabled
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Disable prefetch from RAM before calling Fapi_setActiveFlashBank() and re-enable it afterwards; the C2000Ware
+      5.02.00.00 and later flash API examples show how.
+    steps:
+    - Before calling Fapi_setActiveFlashBank(), disable flash prefetch with code that runs from RAM.
+    - Call Fapi_setActiveFlashBank(); it may then run from flash, but not from the bank being erased or programmed.
+    - Re-enable prefetch afterwards, again from code in RAM.
+    - See flashapi_ex1_programming.c in C2000Ware 5.02.00.00 or later (F28003x example) for Flash_DisablePrefetch_SW_Workaround()
+      and Flash_EnablePrefetch_SW_Workaround().
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 21
+  tags:
+  - flash-api
+  - prefetch
+  - itrap
+- id: ti-f28004x-power-lpm-standby-low-mode-not-supported
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: power
+  title: STANDBY low-power mode is not supported
+  description_summary: The STANDBY low-power mode cannot be used on this device.
+  trigger_conditions:
+  - The application enters STANDBY low-power mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Use IDLE or HALT instead; with IDLE, lower SYSCLK and gate peripheral clocks to save more power.
+    steps:
+    - Use the IDLE or HALT low-power mode as described in the TMS320F28004x technical reference manual.
+    - With IDLE, optionally lower SYSCLK by switching it to OSCCLK (SYSPLLCTL1[PLLCLKEN] = 0) or raising the SYSCLKDIVSEL
+      divider.
+    - With IDLE, optionally disable unused peripheral clocks in the PCLKCRx registers.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 22
+  tags:
+  - lpm
+  - standby
+- id: ti-f28004x-clock-dcc-single-shot-mode-operation
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: clock
+  title: A single-shot DCC measurement can end early and give invalid results
+  description_summary: In single-shot mode, DCCSTATUS[DONE] or DCCSTATUS[ERROR] can be set too early. The DCC results are
+    then invalid.
+  trigger_conditions:
+  - The dual clock comparator (DCC) runs in single-shot mode
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Check the counters when DONE or ERROR is set and run the DCC again if they show an early end.
+    steps:
+    - 'If DCCSTATUS[DONE] = 1 and DCCCNT1, DCCCNT0 or DCCVALID0 is greater than 0, the run ended early: run the DCC again.'
+    - 'If DCCSTATUS[ERROR] = 1 with DCCCNT1 > 0 and DCCVALID0 > 0, the run ended early: run the DCC again.'
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 23
+  tags:
+  - dcc
+  - single-shot
+- id: ti-f28004x-reset-bor-vddio-between-2-45
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: reset
+  title: The BOR can pulse XRSn repeatedly while VDDIO is between 2.45 V and 3.0 V
+  description_summary: With VDDIO between 2.45 V and 3.0 V the brown-out reset can assert and release XRSn repeatedly. The
+    device itself stays in reset, does not run application code or bootloaders and holds its pins in their reset state until
+    VDDIO rises above 3.0 V, but other devices driven by XRSn see the pulses.
+  trigger_conditions:
+  - VDDIO is between 2.45 V and 3.0 V (power up, power down or a brown-out)
+  - XRSn is used as a reset for other devices
+  impact: functional
+  workaround:
+    status: available
+    summary: Ignore the pulses in the device itself; do not drive other devices from XRSn, or meet the VDDIO ramp limits so
+      the pulses do not occur.
+    steps:
+    - The extra XRSn pulses do not affect the F28004x itself and can be ignored.
+    - If they would upset other components, do not use XRSn to reset them; use an external voltage supervisor.
+    - 'Power up: meet the tVDDIO-RAMP requirement in the data sheet''s recommended operating conditions.'
+    - 'Power down: let VDDIO pass from 3.0 V to 2.45 V within 25 us, or size the RC on XRSn so it stays below a system threshold.'
+  detectability: documentation_only
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 24
+  tags:
+  - bor
+  - xrsn
+  - brown-out
+- id: ti-f28004x-i2c-sda-scl-open-drain-output
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C SDA and SCL briefly drive high for up to 5 ns when released
+  description_summary: SDA and SCL use push-pull 3-state buffers. A timing skew makes them drive high for 0 to 5 ns when going
+    from low to high impedance. This causes ringing that can glitch SCL, and brief contention with a target driving SDA low
+    for ACK, a clock-stretching target on SCL, or another controller during arbitration.
+  trigger_conditions:
+  - SCL or SDA switches from driven low to high impedance
+  impact: hardware_damage
+  workaround:
+    status: available
+    summary: Fit series termination resistors and the pull-up resistors close to the SCL and SDA pins, and keep ringing under
+      50 ns through PCB design.
+    steps:
+    - Insert series termination resistors on SCL and SDA, placed close to the device pins.
+    - Place the SCL and SDA pull-up resistors close to the pins too, connected as in the document's Figure 3-4.
+    - Lay out the traces so any ringing dies out within 50 ns.
+  detectability: documentation_only
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 25
+  tags:
+  - open-drain
+  - contention
+  - pcb
+- id: ti-f28004x-i2c-target-transmitter-mode-standard-mode
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: i2c
+  title: As a Standard-mode target transmitter, the I2C can release SCL before SDA data is valid
+  description_summary: The I2C is a Fast-mode device and stretches SCL by a fixed 6 module clock periods. With a Standard-mode
+    controller, the I2C specification needs tSU:DAT plus tr(max) before SCL is released; if SDA rises too slowly, SCL is released
+    before the data is ready.
+  trigger_conditions:
+  - The device is an I2C target transmitter on a Standard-mode bus
+  - The SDA rise time is longer than allowed for the chosen I2C module clock (Table 3-1)
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use a pull-up strong enough to meet the rise time for the module clock; as a less preferred option, run the module
+      clock at 4.8 MHz only in this target role.
+    steps:
+    - 'Preferred: size the SDA pull-up so the rise time meets Table 3-1 for the module clock (607 ns at 7 MHz down to 250
+      ns at 12 MHz); Table 3-2 gives Rp for bus capacitances of 100 to 400 pF.'
+    - 'Not preferred: if SDA needs 1000 ns rise time, set the I2C module clock to 4.8 MHz; this is allowed only when the device
+      is the target on a Standard-mode bus, despite the 7 to 12 MHz data sheet range.'
+  detectability: documentation_only
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 27
+  tags:
+  - target
+  - standard-mode
+  - rise-time
+- id: ti-f28004x-pwm-epwm-glitch-occur-trip-remains
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: pwm
+  title: An ePWM output glitch can occur if a trip ends just after the blanking window
+  description_summary: If an ePWM trip event is still active and ends less than three ePWM clocks after the blanking window
+    finishes, the ePWM output can glitch, with or without a trip interrupt.
+  trigger_conditions:
+  - The ePWM blanking window is used
+  - A trip event stays active until up to 3 ePWM clocks after the blanking window ends
+  impact: functional
+  workaround:
+    status: available
+    summary: Make the blanking window longer or shorter so trips do not end right at its close.
+    steps:
+    - Extend or shorten the blanking window so a trip event cannot end within 3 ePWM clocks after it closes.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 29
+  tags:
+  - epwm
+  - blanking-window
+  - trip
+- id: ti-f28004x-pwm-epwm-trip-events-not-filtered
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: pwm
+  title: The ePWM blanking window does not blank trips in its first 3 cycles
+  description_summary: Trip events are not blanked during the first 3 cycles after a blanking window starts, so DCEVTFILT
+    can still follow DCxEVTy. If DCEVTFILT is enabled this reaches the trip zone, TZ interrupts, ADC SOC or the PWM output.
+  trigger_conditions:
+  - The ePWM blanking window is used with DCEVTFILT enabled
+  - A trip event occurs in the first 3 cycles of the blanking window
+  impact: functional
+  workaround:
+    status: available
+    summary: Start the blanking window 3 cycles before blanking is needed, if needed in the previous period.
+    steps:
+    - Start the blanking window 3 cycles earlier than the point where blanking must begin.
+    - If blanking is needed at a period boundary, start the window 3 cycles before the next period begins; blanking windows
+      continue across period boundaries.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 29
+  tags:
+  - epwm
+  - blanking-window
+  - trip
+- id: ti-f28004x-pwm-epwm-one-shot-cbc-trip
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: pwm
+  title: A one-shot or CBC trip from DCxEVTy.force on the async path is missed
+  description_summary: DCxEVTy.force can feed the one-shot and cycle-by-cycle trip events. With DCxCTL[EVT1/2FRCSYNCSEL] =
+    1 (async path) the one-shot or cycle-by-cycle trip condition is not set and the trip event is missed.
+  trigger_conditions:
+  - DCxEVTy.force is used for a one-shot or cycle-by-cycle trip
+  - DCxCTL[EVT1/2FRCSYNCSEL] = 1 (async path) without the event latch
+  impact: functional
+  workaround:
+    status: available
+    summary: On the async path also set EVT1/2LATSEL = 1, or use the sync path (EVT1/2FRCSYNCSEL = 0).
+    steps:
+    - 'Async path: set DCxCTL EVT1/2FRCSYNCSEL = 1 together with EVT1/2LATSEL = 1 so the trip condition is latched.'
+    - 'Sync path: set EVT1/2FRCSYNCSEL = 0.'
+    - On devices without EVT1/2LATSEL, the sync path is the only option.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 30
+  tags:
+  - epwm
+  - trip
+  - digital-compare
+- id: ti-f28004x-clock-intosc-vddio-powered-without-vdd
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: clock
+  title: Powering VDDIO without VDD makes INTOSC1 and INTOSC2 drift down permanently
+  description_summary: If VDDIO is on while VDD is off, INTOSC1 and INTOSC2 drift down in frequency; the drift adds up, stays,
+    and is faster at high temperature. The frequency can fall below the data sheet minimum, so a PLL clocked from INTOSC2
+    runs the system slower than expected. Data sheet revision D (SPRS945D) now requires VDDIO and VDD to go on and off together
+    with an external VDD supply.
+  trigger_conditions:
+  - An external VDD supply is used
+  - VDDIO is powered while VDD is not
+  impact: performance
+  workaround:
+    status: available
+    summary: Use the internal VREG or DC-DC, or keep an external VDD powered together with VDDIO, or clock the PLL from the
+      external crystal.
+    steps:
+    - Use the internal VREG or internal DC-DC, which keeps VDD powered whenever VDDIO is.
+    - With an external VDD source, always power VDDIO and VDD on and off together.
+    - Use the X1/X2 crystal oscillator as the PLL clock source; it does not drift with supply sequencing.
+  detectability: documentation_only
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 31
+  tags:
+  - intosc
+  - sequencing
+  - drift
+- id: ti-f28004x-fsi-rx-fifo-spurious-overrun
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: fsi
+  title: The FSI receiver flags a buffer overrun when its last FIFO word is written
+  description_summary: The FSI receive buffer asserts overrun as soon as its last (16th) location is written, although no
+    data was lost.
+  trigger_conditions:
+  - 16 data words reach the FSI receive buffer before the first word is read
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep at most 15 words unread, or for full 16-word frames ignore the overrun flag and check the word count instead.
+    steps:
+    - 'Option 1: arrange the link so at most 15 data words are received before the first is read; overrun is then reliable.'
+    - 'Option 2 (16-word NWORD frames): ignore RX_EVT_STS.BUF_OVERRUN.'
+    - On RX_EVT_STS.FRAME_DONE, check that RX_BUF_PTR_STS.CURR_WORD_CNT is 16.
+    - Move the data out of the RX buffer with DMA or software, then check that CURR_WORD_CNT is 0.
+    - Clear the FRAME_DONE flag by writing 1 to RX_EVT_CLR.FRAME_DONE.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 32
+  tags:
+  - fsi
+  - fifo
+  - overrun
+- id: ti-f28004x-can-during-dcan-fifo-mode-received
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: can
+  title: DCAN FIFO mode can store received messages out of order
+  description_summary: In DCAN FIFO mode, messages with the same arbitration and mask IDs should be stored in the order received
+    and read through IF1/IF2, but some can be placed out of order. Applications that depend on message order cannot use FIFO
+    mode this way.
+  trigger_conditions:
+  - DCAN message objects are used as a receive FIFO read through IF1/IF2
+  - The application relies on the order of received messages
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Read the FIFO with the DMA through the IF3 register.
+    steps:
+    - 'Set up the DMA to read out the FIFO via IF3: each message received into the FIFO is also copied to IF3 and a DMA request
+      is generated.'
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 33
+  tags:
+  - dcan
+  - fifo
+  - ordering
+- id: ti-f28004x-rom-boot-calling-sci-bootloader-application
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: rom
+  title: The ROM SCI bootloader fails to autobaud if SCIHBAUD is not zero
+  description_summary: The ROM SCI bootloader locks the baud rate by autobaud and expects SCIHBAUD at its reset value of zero.
+    If an application has set SCIHBAUD to a non-zero value and then calls the bootloader, autobaud does not lock and the bootloader
+    does not run.
+  trigger_conditions:
+  - The application calls the ROM SCI bootloader
+  - SCIHBAUD was changed to a non-zero value
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear SCIHBAUD to zero before calling the ROM SCI bootloader.
+    steps:
+    - Write 0 to SCIHBAUD before calling the ROM SCI bootloader.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 34
+  tags:
+  - bootloader
+  - sci
+  - autobaud
+- id: ti-f28004x-rom-boot-mpost-longer-boot-time
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: rom
+  title: Boot takes about 5 seconds when MPOST is enabled
+  description_summary: When the memory power-on self-test (MPOST) is enabled through user OTP, the boot ROM runs it from the
+    10 MHz INTOSC, and boot takes around 5 seconds.
+  trigger_conditions:
+  - MPOST is enabled in user OTP
+  impact: performance
+  workaround:
+    status: available
+    summary: Do not use the boot ROM MPOST; run the memory self-tests during application start-up instead.
+    steps:
+    - Leave boot ROM MPOST disabled in user OTP.
+    - Perform the needed memory self-tests as part of application initialization.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 34
+  tags:
+  - mpost
+  - boot-time
+  - otp
+- id: ti-f28004x-ram-memory-prefetching-beyond-valid-memory
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: ram
+  title: CPU prefetch past the end of valid memory can fetch an invalid opcode
+  description_summary: The C28x prefetches instructions beyond the ones in its pipeline. Code within 8 words of the end of
+    M1 or GS3, or within 16 words of the end of flash, makes the CPU prefetch from invalid memory and get an invalid opcode,
+    or in flash an uncorrectable ECC error.
+  trigger_conditions:
+  - Code is placed within 8 words of the end of M1 or GS3, or within 16 words of the end of flash
+  - No valid memory block follows that address range
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Keep code out of M1 0x7F8-0x7FF, GS3 0x13FF8-0x13FFF and flash 0x9FFF0-0x9FFFF.
+    steps:
+    - Do not place code at M1 0x07F8-0x07FF or GS3 0x13FF8-0x13FFF (8-word prefetch queue).
+    - Do not place code at flash 0x9FFF0-0x9FFFF (16-word prefetch queue).
+    - Prefetching across a boundary into another valid memory block is fine (for example M0 into M1).
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 35
+  tags:
+  - prefetch
+  - linker
+- id: ti-f28004x-clock-system-control-register-configuration-restrictions
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: clock
+  title: Writing CLKSRCCTL1 twice without a delay can hang the system
+  description_summary: Writing the CLKSRCCTL1 register more than once without a delay between the writes can hang the system,
+    which then needs an XRSn or watchdog reset. Whether it happens depends on the ratio of SYSCLK to the clock selected by
+    OSCCLKSRCSEL. Under a debugger, the program counter is found at the boot ROM reset vector after a pause.
+  trigger_conditions:
+  - CLKSRCCTL1 is written more than once with no delay between writes
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Follow the System Control Register Configuration Restrictions section of the F28004x technical reference manual
+      (SPRUI33).
+    steps:
+    - Apply the restrictions in the System Control Register Configuration Restrictions section of the TMS320F28004x technical
+      reference manual (SPRUI33) when writing CLKSRCCTL1.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 36
+  tags:
+  - system-control
+  - clksrcctl1
+- id: ti-f28004x-adc-interrupts-stop-intxcont-continue-interrupt
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC interrupts can stop for good when an interrupt and a flag clear happen at the same time
+  description_summary: With ADCINTSELxNx[INTxCONT] = 0, no further ADC interrupt is raised while ADCINTFLG is set. If an ADC
+    interrupt occurs in the same cycle as software writes ADCINTFLGCLR, ADCINTFLG stays set and blocks every later ADC interrupt.
+  trigger_conditions:
+  - ADCINTSELxNx[INTxCONT] = 0 (continue-to-interrupt mode off)
+  - A new ADC interrupt occurs at the same time as software writes ADCINTFLGCLR
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Turn on continue-to-interrupt mode, or make sure the ISR always clears the flag in time, or clear it twice when
+      ADCINTOVF shows an overflow.
+    steps:
+    - 'Option 1: set INT1CONT and INT2CONT in ADCINTSEL1N2 and INT3CONT and INT4CONT in ADCINTSEL3N4 to 1.'
+    - 'Option 2: make sure the ADC ISR always runs and clears ADCINTFLG before the next ADC interrupt can occur.'
+    - 'Option 3: in the ISR, right after writing ADCINTFLGCLR, read ADCINTOVF; if it is set, write ADCINTFLGCLR again (a conversion
+      interrupt was lost), then clear ADCINTOVF via ADCINTOVFCLR or leave it for an overflow handler.'
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 37
+  tags:
+  - interrupt
+  - intxcont
+- id: ti-f28004x-adc-degraded-performance-adcclk-fractional-divider
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  title: Fractional SYSCLK-to-ADCCLK dividers degrade ADC performance
+  description_summary: Odd ADCCTL2.PRESCALE values give fractional ADCCLK dividers (for example SYSCLK/1.5 or /2.5), which
+    degrade ADC performance on this device. Even values give integer dividers and normal performance.
+  trigger_conditions:
+  - ADCCTL2.PRESCALE is set to an odd value (fractional divider)
+  impact: performance
+  workaround:
+    status: available
+    summary: Use even PRESCALE values only.
+    steps:
+    - Set ADCCTL2.PRESCALE to an even value (integer divider such as SYSCLK/1.0 or /2.0).
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 38
+  tags:
+  - adcclk
+  - prescale
+- id: ti-f28004x-adc-dma-read-stale-result
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  title: A DMA triggered by ADCINT can read the previous ADC result
+  description_summary: ADCINT can be set before ADCRESULT is latched, and the DMA can read ADCRESULT 3 cycles after the trigger.
+    The DMA then reads the old result if the ADC uses late interrupt mode with tINT(LATE) 3 or more cycles before tLAT (ADCCTL2[PRESCALE]
+    > 2), the DMA is idle, triggered by ADCINT and reads that result first. CLA tasks, CPU ISRs and CPU polling always read
+    the right value.
+  trigger_conditions:
+  - The ADC is in late interrupt mode with tINT(LATE) 3 or more cycles before tLAT (ADCCTL2[PRESCALE] > 2)
+  - An idle DMA channel is triggered by ADCINT
+  - The DMA reads the ADCRESULT of that ADCINT as its first access
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Trigger two DMA channels from the same ADCINT; the first does a dummy transfer so the second reads the new result.
+    steps:
+    - Configure a first DMA channel triggered by the ADCINT to perform a dummy transfer.
+    - Configure a second DMA channel on the same ADCINT to read ADCRESULT; the delay from the first channel makes it read
+      the new result.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 38
+  tags:
+  - dma
+  - late-interrupt
+- id: ti-f28004x-clb-back-push-pull-instructions-more
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: clb
+  title: Back-to-back CLB HLC PUSH or PULL instructions fail with more than one active channel
+  description_summary: The CLB high level controller (HLC) does not support back-to-back PUSH or back-to-back PULL instructions
+    when more than one HLC channel is active.
+  trigger_conditions:
+  - More than one CLB HLC channel is active
+  - HLC code has two PUSH or two PULL instructions in a row
+  impact: functional
+  workaround:
+    status: available
+    summary: Reorder HLC code so each PUSH, and each PULL, is followed by a different instruction.
+    steps:
+    - Follow every HLC PUSH instruction with a non-PUSH instruction.
+    - Follow every HLC PULL instruction with a non-PULL instruction.
+    - With only one active HLC channel, no change is needed.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 39
+  tags:
+  - clb
+  - hlc
+- id: ti-f28004x-comparator-cmpss-compxlatch-not-clear-properly
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: comparator
+  title: CMPSS COMPxLATCH can set again right after it is cleared
+  description_summary: COMPxLATCH is set from the digital filter output with a latency of 1 + FILTER_PRESCALE + FILTER_THRESH
+    x FILTER_PRESCALE module clocks. After a clear by software or PWMSYNC, the path before the latch can lag by that latency;
+    if the filter output is still 1, the latch is set again on the next clock.
+  trigger_conditions:
+  - COMPxLATCH is cleared by software (COMPSTSCLR) or by PWMSYNC
+  - The digital filter output is still 1, or the trip condition ends less than LATENCY cycles before the clear
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear the latch only after the digital filter output is 0, flushing the filter if needed, and with PWMSYNC end
+      the trip at least LATENCY cycles before PWMSYNC.
+    steps:
+    - 'Software clear: read COMPSTS to confirm the digital filter output is 0 before clearing COMPxLATCH.'
+    - If the LATENCY delay is too long, flush the filter FIFO by reinitializing the digital filter via CTRIPxFILCTL.
+    - 'PWMSYNC clear: design the application so the comparator trip condition ends at least LATENCY cycles before PWMSYNC
+      is generated.'
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 40
+  tags:
+  - cmpss
+  - latch
+  - digital-filter
+- id: ti-f28004x-gpio-x2-gpio18-pin-pullup-current
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: gpio
+  title: X2/GPIO18 sources about 1.8 mA of pull-up current during power up
+  description_summary: During power up a pull-up current of about 1.8 mA flows on X2/GPIO18. The pin returns to input mode
+    and works as described by the time XRSn goes high.
+  trigger_conditions:
+  - The device powers up with a circuit connected to X2/GPIO18
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 41
+  tags:
+  - power-up
+  - pull-up
+  - x2
+- id: ti-f28004x-gpio-open-drain-configuration-drive-short
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: gpio
+  title: An open-drain GPIO can drive high for up to 10 ns when it switches
+  description_summary: With open-drain mode set in GPxODR, a timing issue can make the pin drive high for 0 to 10 ns when
+    entering or leaving high impedance. If another open-drain driver pulls low at that moment, the two contend, stressing
+    both devices and giving an intermediate level a receiver may read as high.
+  trigger_conditions:
+  - A GPIO uses open-drain mode via GPxODR
+  - Another driver on the same line can pull it low
+  impact: hardware_damage
+  workaround:
+    status: available
+    summary: If contention matters, do not use GPxODR; emulate open drain by driving a static 0 and toggling the direction
+      bit.
+    steps:
+    - Disable the pull-up if not wanted (GPxPUD = 1) and turn off open-drain mode (GPxODR = 0).
+    - Set the output latch to 0 with GPxCLEAR before enabling the output.
+    - To drive low, set GPxDIR = 1; to release the line (logic 1), set GPxDIR = 0.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 41
+  tags:
+  - open-drain
+  - contention
+- id: ti-f28004x-usart-lin-inconsistent-sync-field-error
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: usart
+  title: LIN does not flag a wrong sync field value
+  description_summary: If the received LIN sync field is any value other than 0x55, the ISFE flag (SCIFLR.ISFE) and interrupt
+    are not set; the frame ends with no data and no RX interrupt. A missing or out-of-tolerance sync field can still be detected,
+    but a wrong value cannot.
+  trigger_conditions:
+  - The LIN module receives a frame whose sync field is not 0x55
+  - The application relies on ISFE to detect it
+  impact: functional
+  workaround:
+    status: available
+    summary: 'Detect the lost frame with a timeout: poll RXRDY with a software timeout, or start a CPU timer on the falling
+      edge of LINRX and stop it in the RX ISR.'
+    steps:
+    - 'Method 1: poll SCIFLR.BUSY until set, then poll SCIFLR.RXRDY with a software timeout; a timeout means a bad sync field.'
+    - 'Method 2: configure XINT to interrupt on the high-to-low edge of LINRX (LIN busy) and start a CPU timer in that ISR.'
+    - Stop the timer in the LIN RX ISR when a frame is received correctly.
+    - If the CPU timer ISR runs instead, the frame was lost because of a sync field error.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 42
+  tags:
+  - lin
+  - sync-field
+  - isfe
+- id: ti-f28004x-clock-xtal-xtalcr-swh-0-not-supported
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: clock
+  title: The crystal oscillator does not work on revision D if XTALCR[SWH] is 0
+  description_summary: Early technical reference manuals documented XTALCR[2] as SWH (0 for 2 to 10 MHz, 1 for 10 to 20 MHz);
+    the field is now reserved. On revisions 0, A and B the crystal works with either setting but may start slower with 0;
+    on revision D it does not run with 0. The crystal range is 10 to 20 MHz.
+  trigger_conditions:
+  - Software writes 0 to XTALCR[2] (SWH)
+  impact: functional
+  workaround:
+    status: available
+    summary: Leave XTALCR[2] at its hardware default of 1.
+    steps:
+    - Do not modify XTALCR[2]; keep it at the default value 1.
+  detectability: static
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '3.2'
+    page: 43
+  tags:
+  - xtal
+  - crystal
+  - xtalcr
+- id: ti-f28004x-adc-analog-subsystem-software-configuration-shared
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: adc
+  title: Some TMX devices need ANAREFPP set by software for internal reference mode
+  description_summary: Smaller packages gang the VREFHI pins, and ANAREFPP bits disable all but one of the ganged references
+    so internal reference mode works. The boot ROM writes these bits on TMS devices, but on some TMX devices it does not.
+  trigger_conditions:
+  - The device is a TMX sample in a 100-pin PZ, 64-pin PM or 56-pin RSH package
+  - The ADC is configured for internal reference mode
+  impact: functional
+  workaround:
+    status: available
+    summary: On TMX devices, write ANAREFPP once before configuring internal reference mode.
+    steps:
+    - '100-pin PZ package: write 0x0002 to ANAREFPP before configuring the references.'
+    - '64-pin PM or 56-pin RSH package: write 0x0003 to ANAREFPP before configuring the references.'
+  detectability: revision_check
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '5.2'
+    page: 45
+  tags:
+  - tmx
+  - vrefhi
+  - internal-reference
+- id: ti-f28004x-adc-analog-trim-some-tmx-devices
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: adc
+  title: Some TMX samples have no analog trims programmed
+  description_summary: Some TMX samples lack analog trim values. Zero trims degrade the ADC offset, reference and linearity,
+    the buffered DAC offset, PGA gain and offset, and internal oscillator accuracy and drift. The ADC reference, ADC linearity,
+    DAC offset and PGA trims have no workaround.
+  trigger_conditions:
+  - The device is a TMX sample
+  - Its analog trim registers read all zeros
+  impact: performance
+  workaround:
+    status: partial
+    summary: Generate a missing ADC offset trim with the zero offset calibration and tune a zero oscillator trim by hand;
+      this improves but may not restore data sheet performance.
+    steps:
+    - Generate a missing ADC offset trim with the ADC Zero Offset Calibration procedure in the TMS320F28004x technical reference
+      manual.
+    - If the internal oscillator trim is zero, adjust its lowest 10 bits between 1 and 1023 while watching SYSCLK on XCLOCKOUT.
+  detectability: revision_check
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '5.2'
+    page: 45
+  tags:
+  - tmx
+  - analog-trim
+- id: ti-f28004x-opamp-pga-output-filter-path-not-supported
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: opamp
+  title: The PGA output filter resistor path must not be used
+  description_summary: The PGA has a built-in series resistor path (RFILTER) for a low-pass filter at the PGA_OF pin. On the
+    affected revisions this path must not be used or enabled. Other functions on PGA_OF, such as ADC inputs A2 and B6 on PGA1_OF,
+    still work.
+  trigger_conditions:
+  - The PGA RFILTER path to PGA_OF is enabled
+  impact: functional
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '5.2'
+    page: 47
+  tags:
+  - pga
+  - filter
+- id: ti-f28004x-rom-flash-api-library-fpu32-twiddle
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: rom
+  title: The ROM lacks the flash API library and the 1024-point RFFT twiddle table
+  description_summary: On the affected revisions the ROM does not contain the flash API library or the FPU32 twiddle factor
+    table for the 1024-point RFFT.
+  trigger_conditions:
+  - Code calls the flash API or uses the 1024-point RFFT twiddle table from ROM
+  impact: functional
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '5.2'
+    page: 47
+  tags:
+  - flash-api
+  - rfft
+- id: ti-f28004x-system-revid-some-tmx-revision-devices
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: system
+  title: Some early TMX revision A devices report revision 0 in REVID
+  description_summary: Some early TMX revision A devices read 0x0000_0000 (revision 0) in REVID at 0x0005_D00C instead of
+    0x0000_0001. Software that tells revision 0 from A by REVID gets it wrong; nothing else is affected. Lot trace codes 65AVVDW
+    and 66ALSXW are affected.
+  trigger_conditions:
+  - Software uses REVID to tell revision 0 from revision A
+  - The device is an early TMX revision A part (lot trace code 65AVVDW or 66ALSXW)
+  impact: functional
+  workaround:
+    status: available
+    summary: Identify the revision from the package marking, which is correct.
+    steps:
+    - Use the silicon revision in the package marking instead of REVID on these parts.
+  detectability: revision_check
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '5.2'
+    page: 47
+  tags:
+  - revid
+  - tmx
+- id: ti-f28004x-gpio-parasitic-path-vss-maximum-vih
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: gpio
+  title: Overvoltage on some GPIO inputs can turn on a parasitic path to VSS
+  description_summary: A voltage above VIH max (VDDIO + 0.3 V) on GPIO16, 17, 24 to 27, 35 (TDI), 37 (TDO) or 40 to 43 can
+    turn on an internal path to VSS that disturbs the pin, more likely at high temperature. It stays until the pin is driven
+    below VIL. Output-only pins are not affected.
+  trigger_conditions:
+  - One of the listed pins is an input or bidirectional pin
+  - Overshoot, noise or another supply domain pushes it above VDDIO + 0.3 V
+  impact: functional
+  workaround:
+    status: available
+    summary: 'Put a series resistor close to the input pin: 100 ohm or more for overshoot or noise, 220 ohm or more for sustained
+      overvoltage.'
+    steps:
+    - For overshoot from a low-impedance driver or external noise transients, insert a series resistor of 100 ohm or more
+      close to the pin.
+    - For possibly sustained overvoltage from another voltage domain or supply sequencing, use 220 ohm or more.
+  detectability: documentation_only
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '5.2'
+    page: 48
+  tags:
+  - overvoltage
+  - vih
+  - parasitic
+- id: ti-f28004x-gpio-pins-drive-high-during-power
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  fixed_in_revision: A
+  peripheral: gpio
+  title: Some GPIOs briefly drive high during power up
+  description_summary: During power up GPIO0 to GPIO5, GPIO11, GPIO13, GPIO29 and GPIO33 are temporarily outputs driving high.
+    They return to input mode by the time XRSn goes high.
+  trigger_conditions:
+  - The device powers up with circuits on GPIO0 to 5, 11, 13, 29 or 33 that react to a high level
+  impact: functional
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '6.2'
+    page: 49
+  tags:
+  - power-up
+  - glitch
+- id: ti-f28004x-gpio-signal-latch-up-vss
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  fixed_in_revision: A
+  peripheral: gpio
+  title: ESD structures on some GPIOs can latch the pin to VSS during operation
+  description_summary: The ESD structures on GPIO16, 17, 24 to 27, 35 (TDI), 37 (TDO) and 40 to 43 can turn on in normal operation
+    and pull the pin to VSS, adding about 40 mA on VDDIO per output pin. Not seen below 70 C; more likely with lightly loaded,
+    fast-switching pins, in any mode or mux function, also on unbonded pins that are toggled. Toggling the pin at a lower
+    temperature ends it.
+  trigger_conditions:
+  - One of the listed pins switches fast, at high temperature
+  impact: functional
+  workaround:
+    status: available
+    summary: Avoid these pins or high temperature, or slow the edges with 300 pF or more to ground, or for inputs a total
+      series resistance of 1 kohm or more.
+    steps:
+    - Do not use the listed pins on revision 0, or avoid high-temperature operation.
+    - For inputs or outputs, place a capacitor of 300 pF or more from each pin to ground, close to the device.
+    - For inputs, add series resistance so the driver plus resistor is 1 kohm or more; this can allow a smaller capacitor.
+  detectability: documentation_only
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '6.2'
+    page: 50
+  tags:
+  - latch-up
+  - esd
+- id: ti-f28004x-pwm-epwm-event-latch-dcxevtxlat-dc
+  vendor: ti
+  family: f28004x
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  fixed_in_revision: A
+  peripheral: pwm
+  title: The ePWM DCxEVTxLAT latch can lose an asynchronous trip event
+  description_summary: DCxEVTxLAT should hold a captured asynchronous trigger until a clear event, but because the trigger
+    is asynchronous to the latch clock the latch can be cleared when the trigger deasserts, losing the event.
+  trigger_conditions:
+  - A DC event-based cycle-by-cycle trip uses the event latch (DCxEVTxLAT)
+  - The asynchronous path is selected
+  impact: functional
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: SPRZ439
+    document_revision: I
+    date: '2026-08-31'
+    title: TMS320F28004x Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ439
+    section: '6.2'
+    page: 51
+  tags:
+  - epwm
+  - trip
+  - digital-compare

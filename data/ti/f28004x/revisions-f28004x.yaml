@@ -1,0 +1,45 @@
+# Silicon revisions of the TMS320F28004x, from TI SPRZ439I Table 2-1
+# ("Determining Silicon Revision From Lot Trace Code"). Software reads the
+# REVID register at 0x5D00C. There is no revision C. Revisions 0 and A were
+# TMX, B was TMX and TMS, D is TMS. Some early TMX revision A parts read the
+# revision 0 value (see the REVID advisory in the same document).
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: f28004x
+part_numbers:
+- TMS320F280049
+- TMS320F280049-Q1
+- TMS320F280049C
+- TMS320F280049C-Q1
+- TMS320F280048-Q1
+- TMS320F280048C-Q1
+- TMS320F280045
+- TMS320F280041
+- TMS320F280041-Q1
+- TMS320F280041C
+- TMS320F280041C-Q1
+- TMS320F280040-Q1
+- TMS320F280040C-Q1
+id_source:
+  location: REVID (0x5D00C)
+  field: REVID
+  notes: Some early TMX revision A devices (lot trace codes 65AVVDW and 66ALSXW) read the revision 0 value; the package marking
+    is correct (SPRZ439I REVID advisory).
+revisions:
+- name: '0'
+  id_value: '0x00000000'
+- name: A
+  id_value: '0x00000001'
+- name: B
+  id_value: '0x00000002'
+- name: D
+  id_value: '0x00000004'
+source:
+  document_id: SPRZ439
+  document_revision: I
+  date: '2026-08-31'
+  title: TMS320F28004x Real-Time MCUs Silicon Errata
+  url: https://www.ti.com/lit/pdf/SPRZ439
+  section: '2'
