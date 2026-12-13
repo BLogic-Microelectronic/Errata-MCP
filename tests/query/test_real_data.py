@@ -180,3 +180,11 @@ def test_stm32_i2c_search_stays_on_i2c(st):
     out = make_query_tools(st)["search_errata"](query="I2C analog filter")
     assert out["count"] >= 1
     assert all(r["peripheral"] == "i2c" for r in out["results"])
+
+
+@pytest.mark.parametrize(
+    ("query", "chip"), [("ES0182 2.10.3", None), ("2.10.3", "STM32F407VG")]
+)
+def test_stm32_lookup_by_es0182_section(st, query, chip):
+    out = make_query_tools(st)["search_errata"](query=query, chip=chip)
+    assert out["count"] == 1 and out["results"][0]["peripheral"] == "i2c"

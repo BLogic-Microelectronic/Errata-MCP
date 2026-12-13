@@ -369,3 +369,22 @@ def test_search_drops_weak_partial_matches(qdata):
     # word of three while a better record matches two.
     ids = [h.record.id for h in search(records, "fifo count byte")]
     assert ids == ["fakesp-fk32-usart-fake-fifo-count"]
+
+
+@pytest.mark.parametrize(
+    ("query", "chip"),
+    [
+        ("FAKE-ES-9 2.5.1", None),
+        ("fake-es-9 section 2.5.1", None),
+        ("FAKE-ES-9 §2.5.1", None),
+        ("2.5.1", "FK407VG"),  # bare section only when the chip is given
+    ],
+)
+def test_search_by_document_section(tools, query, chip):
+    out = tools["search_errata"](query=query, chip=chip)
+    assert [r["id"] for r in out["results"]] == ["fakest-fk4-can-fake-mailbox"]
+
+
+def test_bare_section_needs_a_chip(tools):
+    out = tools["search_errata"](query="2.5.1")
+    assert "fakest-fk4-can-fake-mailbox" not in [r["id"] for r in out["results"]]

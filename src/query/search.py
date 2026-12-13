@@ -114,12 +114,47 @@ def _word_hits(word: str, fields: dict[str, str], record: ErrataRecord) -> int:
     return score
 
 
-def search(records: list[ErrataRecord], query: str, limit: int = 10) -> list[Hit]:
-    """Records matching ``query``, best first. An exact id or vendor number wins outright."""
+_SECTION_WORDS = re.compile(r"\b(?:section|sect|sec)\b\.?|§", re.IGNORECASE)
+
+
+def _normalize_ref(text: str) -> str:
+    """'ES0182 section 2.10.3', 'es0182 §2.10.3' and 'ES0182  2.10.3' compare equal."""
+    return " ".join(_SECTION_WORDS.sub(" ", text).lower().split())
+
+
+def _references(r: ErrataRecord, bare_section: bool) -> set[str]:
+    """Exact names a record can be looked up by."""
+    refs = {r.id.lower()}
+    if r.vendor_ref:
+        refs.add(_normalize_ref(r.vendor_ref))
+    if r.source.section:
+        refs.add(_normalize_ref(f"{r.source.document_id} {r.source.section}"))
+        if bare_section:
+            refs.add(_normalize_ref(r.source.section))
+    return refs
+
+
+def search(
+    records: list[ErrataRecord],
+    query: str,
+    limit: int = 10,
+    *,
+    bare_section: bool = False,
+) -> list[Hit]:
+    """Records matching ``query``, best first.
+
+    An exact reference wins outright: the errata id, the vendor's errata number
+    ("GPIO-3.14"), or the source document and section ("ES0182 2.10.3", for
+    vendors that number errata by section). With ``bare_section`` (the search is
+    limited to one chip) the section alone ("2.10.3") also counts.
+    """
     q = query.strip().lower()
     if not q:
         return []
-    exact = [r for r in records if q in (r.id.lower(), (r.vendor_ref or "").lower())]
+    nq = _normalize_ref(q)
+    exact = [
+        r for r in records if q == r.id.lower() or nq in _references(r, bare_section)
+    ]
     if exact:
         return [Hit(r, 1, 1000) for r in exact][:limit]
 

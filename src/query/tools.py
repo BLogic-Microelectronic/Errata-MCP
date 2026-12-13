@@ -165,7 +165,8 @@ def make_query_tools(
         query: str, chip: str | None = None, limit: int = 10
     ) -> dict[str, Any]:
         """Search errata by free text, e.g. "twai bus-off", "psram cache", "ADC DMA restart", or
-        by an errata id or vendor errata number such as "GPIO-3.14".
+        by an errata id, a vendor errata number such as "GPIO-3.14", or a document and
+        section such as "ES0182 2.10.3" (a bare section works when chip is given).
 
         chip: optional part number or series to search only that chip's errata.
         limit: maximum number of results (1-50, default 10).
@@ -174,7 +175,7 @@ def make_query_tools(
         limit = max(1, min(int(limit), 50))
         info = resolve_chip(dataset, chip, known_series=known_series) if chip else None
         pool = dataset.records_for_chip(info) if info else list(dataset.records)
-        hits = search(pool, query, limit=limit)
+        hits = search(pool, query, limit=limit, bare_section=info is not None)
         out: dict[str, Any] = {
             "query": query,
             "chip": _chip_ref(info) if info else None,
