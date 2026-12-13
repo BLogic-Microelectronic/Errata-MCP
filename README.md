@@ -144,6 +144,7 @@ section), a count per peripheral and the source document once. Ask again with
 | MSPM0L112x, MSPM0L211x | TI SLAZ766 | Rev A (2026-08-18) | 43 |
 | LPC55S6x | NXP ES_LPC55S6x (reference only) | Rev 2.8 (2023-12-19) | 35 |
 | MIMXRT117x | NXP IMXRT1170ACE (reference only) | Rev 1.6 (2024-10-24) | 31 |
+| RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
 
 Every record cites the document revision and section it was taken from.
@@ -215,7 +216,10 @@ Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
   LPC55S6x revisions (0A, 1B) are read from the package marking, and the
   i.MX RT1170 sheet covers silicon A only and names no part numbers
   (`MIMXRT117x` is our pattern). i.MX RT1060 is not in the data: its two
-  errata sheets print no date. RP2040 and RP2350 (CC BY-ND datasheets) are
+  errata sheets print no date.
+- RP2040 (Raspberry Pi): reference-only records too, because the datasheet is
+  CC BY-ND 4.0. The revision (B0, B1, B2) is the bootrom version byte at
+  0x00000013 (1, 2, 3); B2 is also marked `RP2-B2` on the package. RP2350 is
   not in the data yet.
 
 ## Install

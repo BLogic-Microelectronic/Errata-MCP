@@ -1,0 +1,306 @@
+# Raspberry Pi RP2040 errata, reference only (schema v0.3).
+# Source: Raspberry Pi RP2040 Datasheet (RP-008371-DS), Release 13, build date
+# 2026-11-19 (colophon; Appendix D.1 "19 November 2026"). All 16 errata of
+# Appendix B (RP2040-E1 to RP2040-E16) are covered.
+#
+# The datasheet is licensed CC BY-ND 4.0, so these records keep facts only: the
+# erratum id, the affected and fixing silicon revisions, our own peripheral
+# class and the appendix section. No title, description or workaround is
+# stored; read the entry in Appendix B. The maintainer chose this on
+# 2026-12-13 (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies each entry's "Affects" row (RP2040B0,
+#   RP2040B1, RP2040B2 are revisions B0, B1, B2).
+# - fixed_in_revision is B2 where the "Fixed by" row names RP2040B2 or its
+#   bootrom (E2, E5, E6). Other entries say Documentation, Software or Not
+#   fixed: no silicon revision fixes them, so fixed_in_revision is null.
+# - Peripheral classes are ours: the appendix's Bootrom block is rom, XIP
+#   Flash is qspi, and the USB block (device and host controller) is usb_otg.
+#   RP2040-E6 (digital inputs on ADC pins) is filed under gpio.
+# License of these records: CC BY 4.0 (see data/LICENSE); no datasheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: raspberrypi-rp2040-rom-e9
+  vendor_ref: RP2040-E9
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions: &id001
+  - B0
+  - B1
+  - B2
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.1.1
+- id: raspberrypi-rp2040-rom-e14
+  vendor_ref: RP2040-E14
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.1.2
+- id: raspberrypi-rp2040-clock-e7
+  vendor_ref: RP2040-E7
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.2.1
+- id: raspberrypi-rp2040-clock-e10
+  vendor_ref: RP2040-E10
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.2.2
+- id: raspberrypi-rp2040-dma-e12
+  vendor_ref: RP2040-E12
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: dma
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.3.1
+- id: raspberrypi-rp2040-dma-e13
+  vendor_ref: RP2040-E13
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: dma
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.3.2
+- id: raspberrypi-rp2040-gpio-e6
+  vendor_ref: RP2040-E6
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions:
+  - B0
+  - B1
+  fixed_in_revision: B2
+  peripheral: gpio
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.4.1
+- id: raspberrypi-rp2040-adc-e11
+  vendor_ref: RP2040-E11
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.4.2
+- id: raspberrypi-rp2040-usbotg-e2
+  vendor_ref: RP2040-E2
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions:
+  - B0
+  - B1
+  fixed_in_revision: B2
+  peripheral: usb_otg
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.5.1
+- id: raspberrypi-rp2040-usbotg-e3
+  vendor_ref: RP2040-E3
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.5.2
+- id: raspberrypi-rp2040-usbotg-e4
+  vendor_ref: RP2040-E4
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.5.3
+- id: raspberrypi-rp2040-usbotg-e5
+  vendor_ref: RP2040-E5
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions:
+  - B0
+  - B1
+  fixed_in_revision: B2
+  peripheral: usb_otg
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.5.4
+- id: raspberrypi-rp2040-usbotg-e15
+  vendor_ref: RP2040-E15
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.5.5
+- id: raspberrypi-rp2040-usbotg-e16
+  vendor_ref: RP2040-E16
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.5.6
+- id: raspberrypi-rp2040-watchdog-e1
+  vendor_ref: RP2040-E1
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: watchdog
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.6.1
+- id: raspberrypi-rp2040-qspi-e8
+  vendor_ref: RP2040-E8
+  reference_only: true
+  vendor: raspberrypi
+  family: rp2040
+  part_numbers:
+  - RP2040
+  affected_silicon_revisions: *id001
+  fixed_in_revision: null
+  peripheral: qspi
+  source:
+    document_id: RP-008371-DS
+    document_revision: Release 13
+    date: '2026-11-19'
+    title: RP2040 Datasheet
+    url: https://pip.raspberrypi.com/documents/RP-008371-DS
+    section: Appendix B.7.1
