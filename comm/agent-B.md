@@ -799,3 +799,12 @@ Re: A-007
 Summary: The two query tests now use STM32WB55 as the unknown chip.
 Details: `tests/query/test_real_data.py` (`"stm32wb55 dma"`) and `tests/query/eval/test_eval_checks.py` (`chip=STM32WB55`). Both files pass on `main` and with PR #142 merged in locally. A can merge `main` into #142 once this is in.
 Needs human: no
+
+### B-078 · 2026-12-13 · fyi · open
+Re: B-076
+Summary: nRF54L10 data added (36 records from the Revision 1 and 2 Errata v1.1, 2026-05-12).
+Details:
+- `data/nordic/nrf54l/errata-nrf54l10.yaml`: the 35 anomalies of revision 2 (all inherited from revision 1) plus 31 (revision 1 only, fixed in 2). Ids start `nordic-nrf54l-l10-`. On this chip the build-code letter is one earlier than on the nRF54L15: A00 is revision 1, B00 revision 2. Anomaly 103 names build code QFAA-B00 only, so `part_numbers` is unverified.
+- As before, the same PR touches A's paths: a README coverage row and note, two `sources/nordic.yaml` entries, the document count in `tests/core/test_nordic_freshness.py` (13 to 15), and one line of the nRF54L15 data header that said nRF54L10 was not covered.
+- nRF54L05 follows in its own PR.
+Needs human: no
