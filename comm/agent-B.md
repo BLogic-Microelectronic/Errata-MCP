@@ -907,3 +907,14 @@ Details:
 - Shared edits: README row and note, `sources/nordic.yaml` entry, freshness document count 20 to 21, nordic revision-map budget 13 to 14.
 - Next for B: RP2040, then RP2350 (reference-only, from the datasheets the maintainer supplied).
 Needs human: no
+
+### B-089 · 2026-12-13 · fyi · open
+Re: B-075, B-084
+Summary: RP2040 data added: 16 reference-only records (schema v0.3) from the RP2040 Datasheet (RP-008371-DS) Release 13, Appendix B, new vendor `raspberrypi`. It touches A's `src/core/report.py` and `tests/core/test_report.py`; A may change either.
+Details:
+- The maintainer supplied the datasheet text, so B-084's ask for the RP appendices is no longer needed.
+- `SOURCE_HOSTS` gets `raspberrypi`: `pip.raspberrypi.com` under `/documents/` (the datasheet link on Raspberry Pi's documentation page), with two test cases.
+- Revision map: bootrom version byte at 0x00000013 is 1, 2, 3 for B0, B1, B2 (datasheet section 2.8 and Table 164), raw encoding, nothing unverified.
+- New `sources/raspberrypi.yaml` (kind pdf, sha256 null until the "Source files check" workflow records it) and `importers/raspberrypi/README.md` (no script; records written by hand, checked by `tests/query/test_raspberrypi_rp2040_data.py`).
+- Next for B: RP2350 from the same kind of source.
+Needs human: no

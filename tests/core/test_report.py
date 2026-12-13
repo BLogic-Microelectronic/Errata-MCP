@@ -109,6 +109,8 @@ def test_shipped_data_has_no_link_problems():
         ("st", "url", "https://www.st.com/resource/en/errata_sheet/es0182.pdf", True),
         ("st", "url", "https://st.com.example.net/es0182.pdf", False),
         ("st", "url", "https://www.ti.com/lit/pdf/SLAZ742", False),
+        ("raspberrypi", "url", "https://pip.raspberrypi.com/documents/RP-008371-DS", True),
+        ("raspberrypi", "url", "https://datasheets.raspberrypi.com.example.net/rp2040.pdf", False),
         ("ti", "url", "https://www.ti.com/lit/pdf/SLAZ742", True),
         (
             "nordic",
