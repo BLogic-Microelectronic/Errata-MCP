@@ -35,10 +35,36 @@ class DataValidationError(ErrataGuardError):
 class UnknownChipError(ErrataGuardError, LookupError):
     """No chip group matches the given part number."""
 
+    # Above this many known part numbers the message names only the closest ones:
+    # the whole list runs to over a thousand characters of an agent's context.
+    MAX_LISTED = 12
+
     def __init__(self, part_number: str, known: list[str]):
         self.part_number = part_number
         self.known = known
-        super().__init__(f"unknown chip {part_number!r}; known part numbers: {', '.join(known)}")
+        super().__init__(f"unknown chip {part_number!r}; {_known_hint(part_number, known, self.MAX_LISTED)}")
+
+
+def _squash(text: str) -> str:
+    return "".join(c for c in text.upper() if c.isalnum())
+
+
+def _known_hint(part_number: str, known: list[str], limit: int) -> str:
+    """The known part numbers closest to the query: those sharing its longest
+    leading run of characters (at least four), or all of them when few."""
+    if len(known) <= limit:
+        return f"known part numbers: {', '.join(known)}"
+    query = _squash(part_number)
+    for n in range(len(query), 3, -1):
+        near = [k for k in known if _squash(k).startswith(query[:n])]
+        if near:
+            shown = ", ".join(near[:limit])
+            more = f" and {len(near) - limit} more" if len(near) > limit else ""
+            return (
+                f"known part numbers starting with {query[:n]!r}: {shown}{more}. "
+                f"list_chips lists all {len(known)} chip names."
+            )
+    return f"no known part number starts like it; list_chips lists all {len(known)} chip names."
 
 
 class AmbiguousChipError(ErrataGuardError, LookupError):
