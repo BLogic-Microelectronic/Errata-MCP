@@ -18,6 +18,13 @@ those are judged from the document text.
 
 Needs `pdftotext` (poppler-utils) for PDF input.
 
+`st_freshness.py` checks that `data/st/` still matches the sheets it cites: it
+reads each sheet from the cited `source.url` and reports a newer revision, or
+erratum sections added or removed, by number. It writes nothing. The
+`st-freshness.yml` workflow runs it every Monday and on demand, not on pull
+requests. Offline: `python importers/st/st_freshness.py --text ES0182=es0182.txt`
+with the `pdftotext -layout` output.
+
 ## Status for STM32F405/407 (ES0182)
 
 - `data/st/stm32f4/revisions-stm32f405-407.yaml` comes from ES0182 Rev 19
