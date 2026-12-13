@@ -68,8 +68,12 @@ class ChipNotCoveredError(UnknownChipError):
         self.args = (
             (
                 f"{part_number!r} is the {series} series, which errata-guard has no errata data for "
-                f"(it is not the same chip as a shorter-named series). Known part numbers: "
-                f"{', '.join(known)}"
+                f"(it is not the same chip as a shorter-named series, so do not use their errata). "
+                + (
+                    f"Known part numbers: {', '.join(known)}"
+                    if len(known) <= self.MAX_LISTED
+                    else f"list_chips lists the {len(known)} chip names that have data."
+                )
             ),
         )
 

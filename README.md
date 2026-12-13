@@ -71,6 +71,11 @@ Shape of a `get_errata` answer (values elided):
 }
 ```
 
+Without a peripheral, a chip with more than 30 errata gets short entries
+(id, title, peripheral, affected revisions, workaround status, impact and
+section), a count per peripheral and the source document once. Ask again with
+`peripheral` for full entries, or call `get_workaround(id)` for one erratum.
+
 ## Data coverage
 
 | Chips | Source document | Revision (date) | Records |

@@ -81,7 +81,9 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
           "uart" are accepted. Leave empty for all.
 
         Each entry has a one-line workaround; call get_workaround(id) for the
-        steps and trigger conditions.
+        steps and trigger conditions. Without a peripheral, a chip with many
+        errata gets short entries (no workaround text or source link) and a
+        count per peripheral; ask again with a peripheral for full entries.
         """
         info = resolve_chip(dataset, chip)
         given = silicon_revision is not None and str(silicon_revision).strip() != ""
@@ -98,6 +100,7 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
                 records.append(record)
             else:
                 other_parts.append(record)
+        short = not peripheral and len(records) > SHORT_ENTRIES_ABOVE
         out: dict[str, Any] = {
             "chip": {
                 "vendor": info.vendor,
@@ -107,7 +110,7 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
             "silicon_revision": reading.label if reading else None,
             "peripheral": _peripheral_name(peripheral) if peripheral else None,
             "count": len(records),
-            "errata": [_entry(r) for r in records],
+            "errata": [_short_entry(r) if short else _entry(r) for r in records],
         }
         notes = []
         if reading and reading.note:
@@ -136,6 +139,13 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
             notes.append(HANDLED_BY_NOTE)
         if any(r.unverified_fields for r in records):
             notes.append(UNVERIFIED_NOTE)
+        if short:
+            out["by_peripheral"] = _count_by_peripheral(records)
+            out["documents"] = _documents(records)
+            notes.append(
+                f"{len(records)} errata, so entries are short: pass peripheral= for full "
+                "entries with workarounds, or call get_workaround(id) for one erratum."
+            )
         if notes:
             out["notes"] = notes
         return out
@@ -233,6 +243,57 @@ def _chip_view(chip: ChipInfo) -> dict[str, Any]:
     if m.unverified_fields:
         view["unverified_fields"] = list(m.unverified_fields)
     return view
+
+
+# Without a peripheral filter, chips with more errata than this get short entries:
+# a full answer for a 158-erratum chip is about 30,000 tokens of an agent's context.
+SHORT_ENTRIES_ABOVE = 30
+
+
+# Fields a short entry keeps from ErrataRecord.summary(): enough to tell whether an
+# erratum touches the code at hand; the rest is one get_workaround(id) away.
+_SHORT_KEYS = (
+    "id",
+    "title",
+    "peripheral",
+    "affected_silicon_revisions",
+    "partially_affected_revisions",
+    "workaround_status",
+    "handled_by",
+    "impact",
+    "unverified_fields",
+)
+
+
+def _short_entry(record: ErrataRecord) -> dict[str, Any]:
+    full = record.summary()
+    entry = {k: full[k] for k in _SHORT_KEYS if k in full}
+    entry["section"] = record.source.section
+    return entry
+
+
+def _documents(records: list[ErrataRecord]) -> list[dict[str, str]]:
+    """Each source document once; short entries give only their section."""
+    seen: dict[tuple[str, str], dict[str, str]] = {}
+    for r in records:
+        s = r.source
+        seen.setdefault(
+            (s.document_id, s.document_revision),
+            {
+                "document_id": s.document_id,
+                "document_revision": s.document_revision,
+                "date": s.date,
+                "url": s.url,
+            },
+        )
+    return list(seen.values())
+
+
+def _count_by_peripheral(records: list[ErrataRecord]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for r in records:
+        counts[r.peripheral] = counts.get(r.peripheral, 0) + 1
+    return dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
 
 
 def _entry(record: ErrataRecord) -> dict[str, Any]:
