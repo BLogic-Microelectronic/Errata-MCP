@@ -152,3 +152,48 @@ def test_link_off_the_vendor_host_is_a_problem(data_copy):
     edit(data_copy, "https://example.com/", "https://example.org/")
     problems = check_links(load_dataset(data_copy))
     assert any("is not on a acme source host" in p.message for p in problems)
+
+
+class _Answer:
+    def __init__(self, status: int):
+        self.status = status
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def _fake_urlopen(statuses: dict[str, int]):
+    import urllib.error
+
+    def urlopen(req, timeout=None):
+        status = statuses[req.full_url]
+        if status >= 400:
+            raise urllib.error.HTTPError(req.full_url, status, "x", {}, None)
+        return _Answer(status)
+
+    return urlopen
+
+
+def test_check_online_keeps_refusals_apart(monkeypatch):
+    import urllib.request
+
+    from errata_guard.core.report import check_online
+
+    statuses = {
+        "https://a.example/ok": 200,
+        "https://a.example/moved": 301,
+        "https://a.example/gone": 404,
+        "https://b.example/bot": 403,
+        "https://b.example/slow": 429,
+    }
+    monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen(statuses))
+    refused: list[str] = []
+    problems = check_online(statuses, refused=refused)
+    assert [p.owner for p in problems] == ["https://a.example/gone"]
+    assert refused == ["https://b.example/bot (HTTP 403)", "https://b.example/slow (HTTP 429)"]
+
+    # Without a list to collect them, refusals are problems as before.
+    assert len(check_online(statuses)) == 3

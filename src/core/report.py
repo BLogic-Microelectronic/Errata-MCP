@@ -15,7 +15,9 @@ Link checks, all offline unless ``--online`` is given:
 * the records citing one document link to one host (and one archive host);
 * every link points to a host the vendor publishes its documents on
   (``SOURCE_HOSTS``): ``www.st.com`` for ST, ``www.ti.com`` for TI, and so on;
-* with ``--online``: each distinct URL answers with HTTP 2xx or 3xx.
+* with ``--online``: each distinct URL answers with HTTP 2xx or 3xx. HTTP 401,
+  403 and 429 (a site refusing automated clients) are listed as not checked
+  and do not fail the run.
 
 The unverified count lists, per chip group, how many records name fields in
 ``unverified_fields`` and which, and the revision map's own unverified fields.
@@ -163,8 +165,22 @@ def check_links(ds: ErrataDataset) -> list[LinkProblem]:
     return problems
 
 
-def check_online(urls: Iterable[str], timeout: float = 20.0) -> list[LinkProblem]:
-    """Fetch each distinct URL once; a problem for anything but HTTP 2xx/3xx."""
+# Answers that mean the site turned an automated client away (bot protection,
+# rate limits), not that the document is gone. Some vendor sites answer GitHub's
+# runners this way; such a URL is listed as not checked instead of failing.
+REFUSED_STATUSES = frozenset({401, 403, 429})
+
+
+def check_online(
+    urls: Iterable[str],
+    timeout: float = 20.0,
+    refused: list[str] | None = None,
+) -> list[LinkProblem]:
+    """Fetch each distinct URL once; a problem for anything but HTTP 2xx/3xx.
+
+    When ``refused`` is a list, URLs answered with a status in
+    REFUSED_STATUSES are appended to it instead of being reported as problems.
+    """
     problems: list[LinkProblem] = []
     for url in sorted(set(urls)):
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -176,7 +192,9 @@ def check_online(urls: Iterable[str], timeout: float = 20.0) -> list[LinkProblem
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             problems.append(LinkProblem(url, f"could not be fetched: {exc}"))
             continue
-        if not 200 <= status < 400:
+        if refused is not None and status in REFUSED_STATUSES:
+            refused.append(f"{url} (HTTP {status})")
+        elif not 200 <= status < 400:
             problems.append(LinkProblem(url, f"answered HTTP {status}"))
     return problems
 
@@ -278,11 +296,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             return 2
         problems = check_links(ds)
+        refused: list[str] = []
         if args.online:
             urls = [u for _, _, s in _sources(ds) for u in (s.url, s.archive_url) if u]
-            problems += check_online(urls)
+            problems += check_online(urls, refused=refused)
         render = render_markdown if args.format == "markdown" else render_text
         print(render(str(d), unverified_counts(ds), problems))
+        if refused:
+            bullet = "- " if args.format == "markdown" else "  "
+            print(
+                f"\nNot checked: {len(refused)} URL(s) refused automated access "
+                "(the site blocks bots or rate-limits; open them in a browser):"
+            )
+            print("\n".join(f"{bullet}{u}" for u in refused))
         failed = failed or bool(problems)
     return 1 if failed else 0
 
