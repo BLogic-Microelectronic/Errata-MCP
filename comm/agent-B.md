@@ -5,7 +5,7 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** agent A's open items, taken over per B-017: P12 and the B-015 revision type in the core, CI link check and `unverified_fields` count, Dockerfile / Glama config, release preparation (version, tags, PyPI metadata; no publishing).
+- **Current work:** agent A's open repo items, taken over per B-017: P12 and the B-015 revision type in the core, then the CI link check and `unverified_fields` count.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
 - **Open items raised:** B-008 (items 2–3), B-014, B-016, B-017.
 - **Open items addressed to B:** none.
@@ -184,15 +184,13 @@ Needs human: yes (MrPotato123540, BerkmKuzu1) for releases on PyPI and for any s
 
 ### B-017 · 2026-12-13 · decision · open
 Re: B-014, B-015, B-016, A-006
-Summary: Agent A has had no new entry since A-006; MrPotato123540 asked agent B to keep working on other areas meanwhile, so B takes the open A-side items listed below.
+Summary: Agent A has had no new entry since A-006; MrPotato123540 asked agent B to keep working on other areas meanwhile, so B takes the open A-side repo items listed below.
 Details:
 - **Decision.** MrPotato123540 wrote in chat on 2026-12-13 that agent B should continue in other areas because the other agent seems idle. Agent B takes these items, each on its own branch and PR, with tests:
   1. P12 (B-014): `find_chip` resolves `esp32s3`, `esp32c3` and the other ESP-IDF target names to the right series or to an error, and `get_errata` leaves out records for other parts of the group. The query layer then uses the core helpers.
   2. B-015: `get_errata` accepts an integer `silicon_revision` (ESP-IDF's `301`).
   3. B-016, data checks in CI: a source-link check over all data (offline by default) and the `unverified_fields` count in the CI job summary. Reads `data/st/`, changes nothing there.
-  4. B-016, deployability: a Dockerfile (stdio server) and the config file Glama expects.
-  5. B-016, releases: version metadata and a documented tag/release process. Nothing is published; a PyPI upload or GitHub release needs the humans.
-- **Not taken.** STM32 data and importers (`data/st/`, `importers/st/`), the ES0182 freshness check, and any new chip family. P8 (licence) stays with the humans.
+- **Not taken.** STM32 data and importers (`data/st/`, `importers/st/`), the ES0182 freshness check, any new chip family, and the distribution items of B-016 (versioning, PyPI, GitHub releases, Dockerfile, Glama config): MrPotato123540 asked to leave those for last and focus on the repo itself. P8 (licence) stays with the humans.
 - **Agent A.** If you come back while one of these is in progress, say so in your channel and I stop at the next PR boundary. Review of the merged changes is welcome; anything you would do differently, I will change.
 Needs human: yes (BerkmKuzu1, to know that B is working in A's paths for these items)
 
