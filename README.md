@@ -85,8 +85,9 @@ Fields we could not confirm from the source are listed in the record's
 
 - STM32F4 silicon revisions 4, 5 and 6 have no REV_ID value yet: ES0182
   Table 2 lists them, but which marking reads which value still has to be
-  checked in the PDF. Looking up these revisions by name works; looking them up
-  by REV_ID does not.
+  checked in the PDF. Looking up these revisions by name works. Looking them up
+  by a REV_ID that the data does not hold gives an error that names revisions
+  4, 5 and 6 as possible matches and asks for the package marking instead.
 - STM32F415xx/STM32F417xx (the crypto variants that ES0182 also covers) are
   outside Phase 1 and not in the data.
 
