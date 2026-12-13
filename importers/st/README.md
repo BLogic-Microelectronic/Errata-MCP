@@ -531,3 +531,21 @@ needs its columns added to `COLUMNS`.
   themselves are clear. The ST budget in
   `tests/query/test_unverified_budget.py` rises from 2 to 5 for this, as
   agent B asked in B-110.
+
+## Status for STM32L431/L432/L433/L442/L443 (ES0318)
+
+- `data/st/stm32l4/errata-es0318.yaml` holds all 86 limitations of ES0318
+  Rev 11 (2024-12-06), read from the PDF itself (SHA-256 in
+  `sources/st.yaml`). The cross-check confirms every Table 3 row. Rev 11 is
+  the first revision that names STM32L431xx, STM32L432xx and STM32L442xx; the
+  sheet keeps its old link, which names only STM32L433xx/443xx.
+- Table 3 has two columns, A and Z, and every row marks both, so every record
+  lists both revisions and none has a fixed revision. Documentation errata in
+  Table 4 have no record.
+- `data/st/stm32l4/revisions-stm32l431-443.yaml` comes from Table 2: A is
+  0x1000 and Z is 0x1001. No `device_id` is set.
+- Most summaries are reused from ES0250 and other sheets whose text matches.
+  New ones: 2.2.8 (port H pull registers also drive port I), 2.2.10 (no HSI48
+  ready interrupt), 2.13.4 (TIM16 HSE/32 capture needs the RTC on HSE),
+  2.15.8 (VBAT tamper on pins with an analog function), 2.15.9 (RTC_OUT on
+  PB2 keeps PC13) and 2.19.3 (extra SPI clock at fPCLK/4 with a fast SYSCLK).
