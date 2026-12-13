@@ -64,6 +64,8 @@ records:
   workaround:
     status: available
     summary: Leave the flash auto suspend feature disabled on revision v0.0.
+    steps:
+    - Disable the flash auto suspend feature.
   detectability: static
   impact: hang_or_reset
   source:
@@ -168,6 +170,8 @@ records:
     status: available
     summary: Keep RTC peripherals powered during light sleep; the document says this does not raise power
       consumption.
+    steps:
+    - Do not power down the RTC peripherals in Light-sleep mode.
   detectability: static
   impact: data_corruption
   source:
@@ -248,6 +252,11 @@ records:
     summary: Ignore the first two TOUCH_SCAN_DONE_INT interrupts, then disable that interrupt and stop
       relying on it. ESP-IDF and its Touch Element component already do this; code that drives the touch
       sensor directly must do it itself.
+    steps:
+    - Ignore the first two TOUCH_SCAN_DONE_INT interrupts.
+    - Then disable TOUCH_SCAN_DONE_INT and do not use it again.
+    - If you drive the low-level touch sensor directly, copy how the ESP-IDF Touch Element component does
+      this.
   detectability: static
   impact: functional
   source:

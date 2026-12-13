@@ -34,6 +34,9 @@ records:
     status: available
     summary: After detecting that bus-off recovery completed, enter and leave reset mode once to reset
       internal state before transmitting.
+    steps:
+    - When the error warning interrupt shows that bus-off recovery has completed, put the controller into
+      reset mode and take it out again, so its internal signals are reset.
   detectability: static
   impact: data_corruption
   source:
@@ -113,6 +116,9 @@ records:
     status: available
     summary: Do not treat the error-warning interrupt as end of recovery; check the STATUS_NODE_BUS_OFF
       bit.
+    steps:
+    - During bus-off recovery, do not take the error warning interrupt as proof that recovery has finished.
+    - Check the STATUS_NODE_BUS_OFF bit to confirm that bus-off recovery is complete.
   detectability: static
   impact: functional
   source:
@@ -230,6 +236,9 @@ records:
     status: available
     summary: Switch to listen-only mode when entering reset mode to freeze REC, and restore the wanted
       mode before leaving reset mode or once bus-off recovery completes.
+    steps:
+    - When entering reset mode, set LISTEN_ONLY_MODE so the receive error counter (REC) stays frozen.
+    - Restore the intended operating mode before leaving reset mode, or when bus-off recovery completes.
   detectability: static
   impact: functional
   source:
@@ -319,6 +328,8 @@ records:
     status: available
     summary: Reset the TWAI controller in software to recover the FIFO. ESP-IDF v4.3 and newer do this
       automatically.
+    steps:
+    - Reset the TWAI controller in software to recover the RX FIFO.
   detectability: static
   impact: data_corruption
   source:
@@ -483,6 +494,11 @@ records:
     status: available
     summary: While a transmission is pending, check STATUS_TRANSMIT_BUFFER on every INTERRUPT_REG read;
       if it is set but TWAI_TRANSMIT_INT_ST is not, treat it as the lost transmit interrupt.
+    steps:
+    - While a requested transmission has not completed, read STATUS_TRANSMIT_BUFFER every time INTERRUPT_REG
+      is read.
+    - If STATUS_TRANSMIT_BUFFER is set while TWAI_TRANSMIT_INT_ST is not, treat it as a lost transmit
+      interrupt.
   detectability: static
   impact: functional
   source:
@@ -517,6 +533,10 @@ records:
     status: partial
     summary: The ESP-IDF I2S driver (v3.0 and newer) uses the right formula for v0.0, but the range and
       precision of APLL frequencies stays limited on that revision.
+    steps:
+    - Set the Audio PLL frequency through the ESP-IDF I2S driver (v3.0 or newer), which uses the frequency
+      formula of chip revision v0.0.
+    - Expect the range and precision of Audio PLL frequencies to stay limited on revision v0.0.
   detectability: static
   impact: functional
   source:
@@ -556,6 +576,10 @@ records:
     status: available
     summary: Either turn Wi-Fi off when the APLL drives the RMII clock, or take the 50 MHz clock from
       the external PHY or an external oscillator.
+    steps:
+    - To generate the RMII reference clock from the internal APLL, keep Wi-Fi disabled.
+    - To run Ethernet and Wi-Fi together, take the reference clock from the external PHY or an external
+      clock source.
   detectability: static
   impact: functional
   source:
@@ -978,6 +1002,8 @@ records:
   workaround:
     status: available
     summary: Ignore GPIO36 and GPIO39 input (and interrupts from them) while powering on those blocks.
+    steps:
+    - While power is being enabled for any of the affected peripherals, ignore input from GPIO36 and GPIO39.
   detectability: static
   impact: functional
   source:
@@ -1023,6 +1049,10 @@ records:
     status: available
     summary: Configure pulls on these pads through the RTC_GPIO registers. The ESP-IDF GPIO driver does
       this automatically since v2.1.
+    steps:
+    - Set the pull-up and pull-down of these pads through the RTC_GPIO registers, for both the GPIO and
+      the RTC_GPIO function.
+    - Or use the ESP-IDF GPIO driver v2.1 or newer, which does this for you.
   detectability: static
   impact: functional
   source:
@@ -1068,6 +1098,9 @@ records:
     status: available
     summary: Avoid that combination of fade direction, scale and duty. The ESP-IDF LEDC driver does this
       automatically since v3.1.
+    steps:
+    - Never let decremental fade mode, a scale register value of 1 and a duty equal to 2 to the power
+      of the timer's duty resolution (LEDC_HSTIMERx_DUTY_RES or LEDC_LSTIMERx_DUTY_RES) occur together.
   detectability: static
   impact: functional
   source:
@@ -1221,6 +1254,8 @@ records:
     status: available
     summary: Keep RTC peripherals powered during light sleep; the document says this does not raise power
       consumption.
+    steps:
+    - Do not power down the RTC peripherals in Light-sleep mode.
   detectability: static
   impact: data_corruption
   source:

@@ -35,6 +35,9 @@ records:
     status: partial
     summary: Avoid unauthorized accesses to PSRAM or flash; if the bus stalls, only a system reset recovers
       it.
+    steps:
+    - Avoid unauthorized accesses to PSRAM or flash.
+    - If the bus is already stuck, reset the system; that is the only way to recover.
   detectability: static
   impact: hang_or_reset
   source:
@@ -79,6 +82,10 @@ records:
     status: partial
     summary: Per-peripheral read restriction is not possible. To block reads of a region, clear its bit
       in PMS_DMA_AXI_PDMA_DUMMY_R_PMS_REG, which applies to all six peripherals together.
+    steps:
+    - To block GDMA-AXI reads of an address region, set that region's bit to 0 in PMS_DMA_AXI_PDMA_DUMMY_R_PMS_REG.
+    - Expect that bit to apply to LCD_CAM, GP-SPI2, GP-SPI3, PARLIO, AES and SHA together; reads cannot
+      be restricted per peripheral.
   detectability: static
   impact: security
   source:
@@ -117,6 +124,8 @@ records:
   workaround:
     status: available
     summary: Use RSA-based Secure Boot (RSA_DS) instead of ECDSA-based Secure Boot.
+    steps:
+    - Use RSA_DS Secure Boot instead of ECDSA_DS Secure Boot.
   detectability: static
   impact: security
   source:
@@ -153,6 +162,8 @@ records:
   workaround:
     status: available
     summary: Use RSA-based Secure Boot (RSA_DS) instead of ECDSA-based Secure Boot.
+    steps:
+    - Use RSA_DS Secure Boot instead of ECDSA_DS Secure Boot.
   detectability: static
   impact: security
   source:
@@ -188,6 +199,9 @@ records:
   workaround:
     status: available
     summary: Use AHB DMA channel 1 or 2 for memory-to-memory transfers, not channel 0.
+    steps:
+    - Do not use memory-to-memory channel 0.
+    - Run all memory-to-memory transfers on channel 1 or channel 2.
   detectability: static
   impact: security
   source:
@@ -229,6 +243,10 @@ records:
     summary: Program rom_download_xpd_on only when Secure Download Mode is really needed, and after programming
       it do a full power-on reset before entering download over USB UART. An esptool that checks the eFuse
       avoids sending a second power-on sequence outside Secure Download Mode.
+    steps:
+    - Program the rom_download_xpd_on eFuse bit only when Secure Download Mode is really needed.
+    - After programming that bit, if firmware is downloaded over the USB UART interface, do a full power-on
+      reset before entering download mode.
   detectability: documentation_only
   impact: hang_or_reset
   source:
@@ -314,6 +332,12 @@ records:
     summary: Do not enable Secure Download Mode, or add a board-level switch to power the flash externally
       during download. Continuous external power can stop the flash from powering down in sleep, so switch
       back to internal power before sleep.
+    steps:
+    - Do not enable Secure Download Mode.
+    - Or add a board-level switch between internal and external flash power, so the flash stays powered
+      during download.
+    - With that switch, go back to internal flash power before entering sleep, since constant external
+      power can keep the flash from powering down.
   detectability: static
   impact: functional
   source:
@@ -391,6 +415,9 @@ records:
     status: available
     summary: Keep the peripheral power domain on in Light-sleep when the output regulators power external
       parts.
+    steps:
+    - If the output regulators supply external parts on the board, keep the peripheral power domain on
+      in Light-sleep mode.
   detectability: static
   impact: functional
   source:
@@ -429,6 +456,9 @@ records:
     status: available
     summary: Keep VDD_LP powered when using VDD_BAT, or do not connect VDD_LP to a rail that other devices
       share.
+    steps:
+    - When VDD_BAT is used, keep VDD_LP powered.
+    - Or do not connect VDD_LP to other supplies, so there is no leakage path.
   detectability: static
   impact: functional
   source:
@@ -513,6 +543,9 @@ records:
     status: available
     summary: Make all masters that can issue unaligned accesses, such as USB or SDMMC, use 4-byte aligned
       accesses.
+    steps:
+    - In software, force 4-byte aligned accesses for every master that can issue unaligned ones (for example
+      1- or 2-byte bursts), such as USB or SDMMC.
   detectability: static
   impact: data_corruption
   source:
@@ -606,6 +639,9 @@ records:
     summary: Set RMT_IDLE_OUT_EN_CHn = 1 so the idle level comes only from the register setting. ESP-IDF
       does this since v5.2, its first release with continuous TX mode on ESP32-P4. Revision v3.0 fixes
       it.
+    steps:
+    - Set RMT_IDLE_OUT_EN_CHn to 1 so the idle level is controlled only by the register.
+    - ESP-IDF v5.2 and later already configure this.
   detectability: static
   impact: functional
   source:

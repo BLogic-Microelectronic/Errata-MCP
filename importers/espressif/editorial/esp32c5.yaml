@@ -16,6 +16,8 @@ esp32c5/ecc-memory-power-down-bypasses-verification:
   workaround:
     status: available
     summary: Verify signatures with RSA_DS instead of ECDSA_DS.
+    steps:
+      - Use RSA_DS rather than ECDSA_DS for signature verification.
   detectability: static
   impact: security
   tags: [ecc, ecdsa, signature-verification, power-down, secure-boot]
@@ -34,6 +36,8 @@ esp32c5/flash-manual-encryption-failure:
   workaround:
     status: available
     summary: Set the CPU frequency to 160 MHz or lower while doing manual flash encryption.
+    steps:
+      - Set the CPU frequency to 160 MHz or lower before doing manual flash encryption.
   detectability: static
   impact: functional
   tags: [flash-encryption, manual-encryption, cpu-frequency, 240mhz]
@@ -79,6 +83,9 @@ esp32c5/internal-sram-corruption-after-dppd-power-down:
     summary: >-
       Do not enable power-down of the digital peripheral power domain on v1.0 chips. ESP-IDF
       disables it for v1.0 since v5.5.
+    steps:
+      - On v1.0 chips, keep the digital peripheral power domain from powering down.
+      - ESP-IDF v5.5 and later already disable that power-down for v1.0 chips.
   detectability: static
   impact: data_corruption
   tags: [sram, ram, power-domain, power-down, light-sleep, lockup]
