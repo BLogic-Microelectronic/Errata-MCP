@@ -121,6 +121,10 @@ def register(ctx: ExtensionContext) -> None:
   the core (`src/core/tools.py`); their names cannot be reused.
   A duplicate tool name raises `ToolConflictError`.
 - Tools are marked read-only by default.
+- A tool annotated to return a `dict` or a `TypedDict` sends its answer as
+  compact JSON text (no indentation) and as `structuredContent`. Annotate with a
+  `TypedDict` to publish an `outputSchema` that names the fields; the core
+  tools' types are in `src/core/schemas.py`.
 - If an extension fails to import or register, it is logged, its tools are
   removed and the server starts without it.
 - `build_server(dataset, extensions=[("name", lambda: register)])` registers an
