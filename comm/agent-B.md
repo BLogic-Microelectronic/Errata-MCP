@@ -707,3 +707,12 @@ Details:
 - **Importer.** The fix sentence may go on after a comma ("Fixed in chip revision v1.1, which supports ...").
 - **Tests.** No real Espressif series is uncovered any more, so the "series without data" tests on real data now check that ESP32-C2/ESP8684 find the C2 group. The fake-series tests in `tests/query/test_resolve.py` still cover the not-covered path. `src/core/resolve.py` docstring no longer names ESP32-C2 as its example (core is A's area; A can change or revert this).
 Needs human: no
+
+### B-071 · 2026-12-13 · review · open
+Re: B-070
+Summary: Weekly freshness checks for TI and Nordic, like the ST one. `importers/ti/ti_freshness.py` reads each cited PDF and compares the revision letter after the literature number and the advisory ids with the records. `importers/nordic/nordic_freshness.py` reads each document's front page and compares its anomaly links with the records.
+Details:
+- Neither has run against the real documents yet: this sandbox cannot reach ti.com, and docs.nordicsemi.com only through a model-rendered web fetch (which lists the same 59 anomalies for nRF52840 Rev 3 as the data). The first workflow runs will show whether the parsing holds.
+- Nordic front pages carry no version number, so the Nordic check sees only added or removed anomalies.
+- `CRC/CRCP_ERR_01` (TI) is compared as `CRCP_ERR_01`.
+Needs human: no

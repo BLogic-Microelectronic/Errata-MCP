@@ -1,0 +1,38 @@
+name: Nordic errata document check
+
+# Weekly read-only check that data/nordic still matches the Nordic errata
+# documents it cites: each document's front page on docs.nordicsemi.com is read
+# and its anomaly links compared with the records. Nothing is written. This
+# workflow does not run on pull requests, so it never blocks one: a failed
+# scheduled run is the warning.
+
+on:
+  schedule:
+    - cron: "59 6 * * 1"  # Mondays 06:59 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Compare data/nordic with the Nordic errata documents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --locked
+      - name: Compare with the current documents
+        run: |
+          set +e
+          uv run python importers/nordic/nordic_freshness.py
+          code=$?
+          set -e
+          case "$code" in
+            0) echo "data/nordic is current with the Nordic errata documents." ;;
+            1) echo "::warning::a Nordic errata document differs from data/nordic; a person needs to read it."; exit 1 ;;
+            *) echo "::error::Could not fetch or read a Nordic errata page (exit $code)."; exit "$code" ;;
+          esac
