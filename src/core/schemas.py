@@ -133,7 +133,7 @@ class ShortErratumEntry(TypedDict):
 class DocumentRef(TypedDict):
     document_id: str
     document_revision: str
-    date: str
+    date: str | None  # YYYY-MM-DD, YYYY-MM, or None for an undated document (v0.4)
     url: str
 
 
@@ -162,7 +162,7 @@ class SourceCitation(TypedDict):
     url: str
     document_id: str
     document_revision: str
-    date: str
+    date: str | None  # YYYY-MM-DD, YYYY-MM, or None for an undated document (v0.4)
     section: str
     archive_url: NotRequired[str]
 

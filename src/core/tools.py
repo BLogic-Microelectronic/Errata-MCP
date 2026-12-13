@@ -315,9 +315,9 @@ def _short_entry(record: ErrataRecord) -> dict[str, Any]:
     return entry
 
 
-def _documents(records: list[ErrataRecord]) -> list[dict[str, str]]:
+def _documents(records: list[ErrataRecord]) -> list[dict[str, str | None]]:
     """Each source document once; short entries give only their section."""
-    seen: dict[tuple[str, str], dict[str, str]] = {}
+    seen: dict[tuple[str, str], dict[str, str | None]] = {}
     for r in records:
         s = r.source
         seen.setdefault(

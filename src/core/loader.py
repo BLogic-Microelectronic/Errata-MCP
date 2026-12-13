@@ -434,6 +434,7 @@ def _load(data_dir: str | Path | None, *, check_schema: bool) -> ErrataDataset:
         if doc["kind"] == "revision_map":
             m = _revision_map_from_doc(doc)
             problems.extend(_check_location(file, "", m.vendor, m.family, vendor_dir, family_dir))
+            problems.extend(_check_date_version(file, "/source/date", m.source, doc))
             problems.extend(_check_revision_map(file, m))
             maps.append(m)
         else:
@@ -442,12 +443,13 @@ def _load(data_dir: str | Path | None, *, check_schema: bool) -> ErrataDataset:
                 problems.extend(
                     _check_location(file, f"/records/{i}", r.vendor, r.family, vendor_dir, family_dir)
                 )
-                if r.reference_only and str(doc["schema_version"]) != "0.3":
+                if r.reference_only and str(doc["schema_version"]) not in ("0.3", "0.4"):
                     problems.append(
                         ValidationProblem(
                             file, f"/records/{i}/reference_only", "needs schema_version '0.3' in this file"
                         )
                     )
+                problems.extend(_check_date_version(file, f"/records/{i}/source/date", r.source, doc))
                 located.append(_Located(r, file, f"/records/{i}"))
 
     for path in sorted(root.rglob("*.yml")):
@@ -471,7 +473,7 @@ _SafeBase = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
 class _DataLoader(_SafeBase):  # type: ignore[valid-type,misc]
-    """Safe YAML loader that keeps dates as strings (the schema wants 'YYYY-MM-DD')."""
+    """Safe YAML loader that keeps dates as strings (the schema wants 'YYYY-MM-DD' or, v0.4, 'YYYY-MM')."""
 
 
 _DataLoader.yaml_implicit_resolvers = {
@@ -626,11 +628,18 @@ def _check_cross_file(located: list[_Located], maps: list[RevisionMap]) -> list[
     return out
 
 
+def _check_date_version(file: Path, loc: str, source: SourceRef, doc: dict[str, Any]) -> list[ValidationProblem]:
+    """A month-only date or no date (v0.4) needs schema_version 0.4 in the file."""
+    if source.date_precision != "day" and str(doc["schema_version"]) != "0.4":
+        return [ValidationProblem(file, loc, "a month-only date or no date needs schema_version '0.4' in this file")]
+    return []
+
+
 def _source_from_doc(d: dict[str, Any]) -> SourceRef:
     return SourceRef(
         document_id=d["document_id"],
         document_revision=str(d["document_revision"]),
-        date=str(d["date"]),
+        date=None if d["date"] is None else str(d["date"]),
         url=d["url"],
         section=str(d["section"]),
         title=d.get("title"),

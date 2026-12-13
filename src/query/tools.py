@@ -417,9 +417,9 @@ def _revision_location(info: ChipInfo) -> str:
     return f"{text} ({ids.notes})" if ids.notes else text
 
 
-def _sources(dataset: ErrataDataset, info: ChipInfo) -> list[dict[str, str]]:
+def _sources(dataset: ErrataDataset, info: ChipInfo) -> list[dict[str, str | None]]:
     """The documents this chip's answers come from (errata documents and revision map)."""
-    seen: dict[tuple[str, str], dict[str, str]] = {}
+    seen: dict[tuple[str, str], dict[str, str | None]] = {}
     for src in [r.source for r in dataset.records_for_chip(info)] + [
         info.revision_map.source
     ]:

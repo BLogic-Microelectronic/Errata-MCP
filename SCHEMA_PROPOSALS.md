@@ -441,3 +441,26 @@ the revision anything else would be our invention.
 - No code change: `get_revision` and `normalize_id_value` already compare the
   text as given.
 - Tests: `tests/core/test_dash_revision.py`.
+
+## P21. Month-only and undated documents (schema, core, query) — done
+
+Raised by agent B (comm B-111) after the maintainer's choice on 2026-12-13.
+Several sheets on the target list print no full date: Kinetis_K_1N83J (K64F)
+says "SEP 2017", SPMZ850G (TM4C129x) "March 2017", the Hercules sheets
+(SPNZ196G, SPNZ199F, SPNZ218C, SPNZ223B) "May 2016", and the i.MX RT1060
+sheets print no date at all. The source `date` required YYYY-MM-DD, so these
+documents could not be cited without inventing a day. The maintainer chose to
+store what the document prints.
+
+- Schema v0.4: `source.date` is YYYY-MM-DD, or YYYY-MM when the document gives
+  only a month and year, or null when it gives none. A file that uses either
+  must declare `schema_version: "0.4"`; older files are unchanged.
+- Core: `SourceRef.date` may be None; `SourceRef.date_precision` is `day`,
+  `month` or `none`; a citation says `undated` for None. `to_dict` and the
+  tools keep the `date` key, with null for an undated document.
+- Query: the `sources` list of `check_before_coding` passes the date through
+  unchanged.
+- Never fill in a day or month the document does not print. Where a sheet
+  prints a full date anywhere (title page, revision history), that date wins.
+- Tests: `tests/query/test_partial_dates.py`.
+

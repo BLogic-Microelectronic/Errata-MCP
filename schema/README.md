@@ -1,4 +1,4 @@
-# errata-guard schemas (v0.3)
+# errata-guard schemas (v0.4)
 
 JSON Schema (draft 2020-12) for the YAML files under `data/`. Version history:
 
@@ -8,7 +8,12 @@ JSON Schema (draft 2020-12) for the YAML files under `data/`. Version history:
 - **v0.3**: adds reference-only records (`reference_only: true`, see below),
   chosen by the maintainers on 2026-12-13 for vendors whose document terms do
   not clearly allow our own summaries. Files that say `"0.1"` or `"0.2"` are
-  still valid; a file with a reference-only record must say `"0.3"`.
+  still valid; a file with a reference-only record must say `"0.3"` or later.
+- **v0.4**: a source `date` may be `YYYY-MM` when the document prints only a
+  month and year, or `null` when it prints no date (the document is then known
+  by its revision only), chosen by the maintainer on 2026-12-13 (P21). Nothing
+  fills in a day or month the document does not print. Older files are still
+  valid; a file with such a date must say `"0.4"`.
 
 The schema changes only through a reviewed change with explicit approval from
 the maintainers.
@@ -42,7 +47,7 @@ check on every pull request.
 | `workaround` | yes | `status` (`available` / `partial` / `none`), `summary` (required unless `none`), optional `steps`, optional `handled_by` (v0.2): list of `{component, since?, note?}` naming software that already applies the workaround, only where the document says so. |
 | `detectability` | yes | `static` (visible in code/config), `revision_check` (depends only on silicon revision), `documentation_only`. |
 | `impact` | no (v0.2) | `data_corruption`, `hang_or_reset`, `functional`, `performance`, `security`, `cosmetic` or `hardware_damage` (only when the document says the chip can be permanently damaged). Only when the document states the effect. |
-| `source` | yes | `document_id`, `document_revision`, `date` (YYYY-MM-DD), `url` (https), `section`; optional `title`, `page`, `archive_url` (v0.2, https link that pins the exact text when the vendor page changes in place). Optional `document_aliases` (P17): other ids printed on the same document, such as an ST `DocIDxxxxxx` beside `ESxxxx`; search finds a record by any of them. `section` is the locator printed in the document: a section number, or the erratum number when the document has no section numbers (e.g. web-first errata). |
+| `source` | yes | `document_id`, `document_revision`, `date` (YYYY-MM-DD; v0.4: YYYY-MM for a month-only document, null for an undated one), `url` (https), `section`; optional `title`, `page`, `archive_url` (v0.2, https link that pins the exact text when the vendor page changes in place). Optional `document_aliases` (P17): other ids printed on the same document, such as an ST `DocIDxxxxxx` beside `ESxxxx`; search finds a record by any of them. `section` is the locator printed in the document: a section number, or the erratum number when the document has no section numbers (e.g. web-first errata). |
 | `unverified_fields` | no | Fields that could not be confirmed from the document. v0.2 adds `partially_affected_revisions`, `impact`, `source.url` and `source.archive_url`. A field listed here must be present. |
 | `tags` | no | Free search keywords. |
 
