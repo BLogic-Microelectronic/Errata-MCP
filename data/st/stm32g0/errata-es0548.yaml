@@ -431,6 +431,9 @@ records:
   workaround:
     status: partial
     summary: Disable the wakeup capability of any pin that must be reconfigured after leaving Standby.
+    steps:
+    - Disable the wakeup capability of every GPIO that must stay configurable through the GPIO registers
+      after wakeup from Standby.
   detectability: static
   source:
     document_id: ES0548
@@ -1714,6 +1717,9 @@ records:
   workaround:
     status: available
     summary: Disable edge filtering or rely on retransmission.
+    steps:
+    - Disable edge filtering (clear EFBI in FDCAN_CCCR), or
+    - Let the faulty frame be recovered by its retransmission.
   detectability: static
   source:
     document_id: ES0548
@@ -1747,6 +1753,14 @@ records:
     status: available
     summary: Keep one FIFO element pending at a time, use only the Tx FIFO, or replace the FIFO by two
       alternating dedicated Tx buffers.
+    steps:
+    - 'Keep at most one Tx FIFO element pending: request the next Tx FIFO element only after the previous
+      one is sent and TFE in FDCAN_IR is set, or'
+    - Send all messages, including the higher-priority one, from the Tx FIFO only, or
+    - 'Replace the Tx FIFO with two dedicated Tx buffers (for example 4 and 5) used alternately: write
+      the next message to one buffer while the other is requested via its ARn bit in FDCAN_TXBAR.'
+    - With alternating buffers, wait for each transmission to complete (IR bit in FDCAN_IR, TOn bit in
+      FDCAN_TXBTO) before requesting the other buffer.
   detectability: static
   source:
     document_id: ES0548
@@ -1779,6 +1793,9 @@ records:
   workaround:
     status: available
     summary: 'Wait before reading the packet from USB SRAM: 800 ns in full speed, 6.4 us in low speed.'
+    steps:
+    - 'After a CTR interrupt for an OUT transfer, wait before reading the buffer from USB SRAM: 800 ns
+      in Full Speed mode, 6.4 µs in Low Speed mode.'
   detectability: static
   source:
     document_id: ES0548
@@ -1815,6 +1832,12 @@ records:
     summary: For a single-direction or double-buffered endpoint, trust only the bits of the configured
       direction, then clear all four; for an endpoint used both ways the failing transaction cannot be
       identified, so clear all four and let the host retry both.
+    steps:
+    - For an endpoint configured as IN, OUT or double buffer, when ERR_TX, ERR_RX, VTTX and VTRX are all
+      set, treat only the bits of the configured direction as valid.
+    - After evaluating them, clear all four bits.
+    - For an endpoint configured as both IN and OUT, clear all four bits and let the host resend both
+      transactions automatically.
   detectability: static
   source:
     document_id: ES0548
@@ -1848,6 +1871,8 @@ records:
   workaround:
     status: available
     summary: Mask the SOF interrupt during the USB reset.
+    steps:
+    - Mask the SOF interrupt while the USB reset that drives the L2 resume is in progress.
   detectability: static
   source:
     document_id: ES0548
@@ -1883,6 +1908,10 @@ records:
     status: available
     summary: Count consecutive errors in software from ERR_TX and ERR_RX and stop the transaction after
       three.
+    steps:
+    - Keep a software counter of transaction errors signaled by the ERR_TX and ERR_RX bits of the EPnR
+      registers.
+    - Stop the transaction once three consecutive errors have been counted.
   detectability: static
   source:
     document_id: ES0548
