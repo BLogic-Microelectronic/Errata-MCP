@@ -188,3 +188,22 @@ def test_stm32_i2c_search_stays_on_i2c(st):
 def test_stm32_lookup_by_es0182_section(st, query, chip):
     out = make_query_tools(st)["search_errata"](query=query, chip=chip)
     assert out["count"] == 1 and out["results"][0]["peripheral"] == "i2c"
+
+
+@pytest.mark.parametrize("word", ["interrupt", "interrupts", "isr", "irq"])
+def test_interrupt_words_find_interrupt_errata_on_both_vendors(real, word):
+    tools = make_query_tools(real)
+    esp = tools["check_before_coding"](chip="ESP32", peripheral=word)
+    refs = {e.get("vendor_ref") for e in esp["errata"]}
+    assert {"GPIO-3.14", "TWAI-3.13.4", "UART-3.17"} <= refs
+    st = tools["check_before_coding"](chip="STM32F407VG", peripheral=word)
+    ids = {e["id"] for e in st["errata"]}
+    assert "st-stm32f4-core-store-before-exception-return" in ids
+
+
+@pytest.mark.parametrize("word", ["sleep", "deep sleep", "deep_sleep", "light sleep"])
+def test_sleep_words_find_both_sleep_modes(real, word):
+    out = make_query_tools(real)["check_before_coding"](chip="ESP32", peripheral=word)
+    refs = {e.get("vendor_ref") for e in out["errata"]}
+    # deep-sleep wake (RES-3.1, ULP-3.19) and light-sleep (RTC-126) errata
+    assert {"RES-3.1", "ULP-3.19", "RTC-126"} <= refs

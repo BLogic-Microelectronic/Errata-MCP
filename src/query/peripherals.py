@@ -39,7 +39,21 @@ SEARCH_EXTRAS: tuple[frozenset[str], ...] = tuple(
         {"fsmc", "fmc"},
         {"timer", "tim", "timers"},
         {"rtc"},
-        {"power", "pwr", "pmu", "sleep", "low_power"},
+        {
+            "power",
+            "pwr",
+            "pmu",
+            "sleep",
+            "low_power",
+            "deep_sleep",
+            "light_sleep",
+            "sleep_mode",
+            "stop_mode",
+            "standby",
+        },
+        # Interrupt handling: Espressif records tag "interrupts", ST records
+        # "interrupt" and "nvic"; EXTI is ST's external interrupt controller.
+        {"exti", "interrupt", "interrupts", "irq", "isr", "intr", "nvic"},
         {"clock", "rcc", "clk", "pll", "apll"},
         {"reset", "bor", "brownout"},
         {"watchdog", "wdt", "iwdg", "wwdg"},
