@@ -12,6 +12,11 @@ The documentation errata are in a separate table (Table 4) and are not
 limitations, so they are not read here. A cell may carry a footnote mark, as in
 ``N(1)`` or ``N (1)``; the mark is dropped.
 
+Some sheets (ES0565 Rev 9) also print ``A/-``, ``P/-`` or ``N/-``: the
+limitation applies to early parts of that revision and is fixed on later parts
+of the same revision. Such a cell is kept as written; :func:`status_letter`
+gives its workaround letter and :func:`partly_affected` its revisions.
+
 The text is ``pdftotext -layout`` output. The table's revision columns are not
 read from the column headers, whose layout differs between sheets; they are
 listed in ``COLUMNS`` per document revision, as read from the sheet by a person.
@@ -43,6 +48,7 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0392", "16"): [["Y", "W"], ["X"], ["T", "V", "4", "5", "6"]],
     ("ES0418", "6"): [["B"], ["Y", "1", "2"], ["X", "3"]],
     ("ES0499", "12"): [["X"], ["W"], ["U"]],
+    ("ES0565", "9"): [["A"], ["Z"], ["X"], ["W", "4"]],
     ("ES0430", "10"): [["Z"], ["Y"], ["X"]],
     ("ES0431", "10"): [["Z"], ["Y"], ["X"]],
     ("ES0445", "7"): [["T", "U", "V", "4", "5", "6"]],
@@ -53,7 +59,7 @@ _TABLE4 = "Table 4. Summary of device documentation errata"
 _SECTION2_RE = re.compile(r"^\s*2\s+Description of device errata\s*$")
 # A row starts with an optional function name, then the section number "2.x.y".
 _ROW_RE = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_/ ]*?\s{2,})?(2\.\d+\.\d+)\b(.*)$")
-_CELL_RE = re.compile(r"^([ANP-])\s?(?:\(\d+\))?$")
+_CELL_RE = re.compile(r"^([ANP](?:/-)?|-)\s?(?:\(\d+\))?$")
 
 
 def limitations(text: str) -> dict[str, list[str]]:
@@ -86,6 +92,16 @@ def limitations(text: str) -> dict[str, list[str]]:
             cells.append(c.group(1))
         rows[m.group(1)] = cells[::-1]
     return rows
+
+
+def status_letter(cell: str) -> str:
+    """The workaround letter of a cell ("A/-" -> "A")."""
+    return cell[0]
+
+
+def partly_affected(cells: list[str], columns: list[list[str]]) -> list[str]:
+    """The revisions whose cell is "A/-", "P/-" or "N/-", in column order."""
+    return [rev for cell, col in zip(cells, columns, strict=True) if cell.endswith("/-") for rev in col]
 
 
 def affected(cells: list[str], columns: list[list[str]]) -> list[str]:

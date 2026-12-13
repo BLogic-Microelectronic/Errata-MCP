@@ -286,3 +286,20 @@ needs its columns added to `COLUMNS`.
   STM32U585QII; the record says so in its summary and triggers.
 - The documentation errata 2.2.23, 2.6.9, 2.6.15, 2.7.1, 2.8.3, 2.14.1 and
   2.15.1 are not in Table 3 and have no record.
+
+## Status for STM32H562xx/STM32H563xx/STM32H573xx (ES0565)
+
+- `data/st/stm32h5/errata-es0565.yaml` holds all 110 limitations of ES0565
+  Rev 9 (2026-11-02), read from the PDF itself (SHA-256 in `sources/st.yaml`).
+  Affected revisions and workaround status follow Table 3; the cross-check
+  confirms every row, including the partly affected revisions.
+- Table 3 has four columns: Rev. A, Rev. Z, Rev. X and Rev. "W, 4". Table 2
+  gives markings W and 4 the same REV_ID (0x100F), so
+  `revisions-stm32h563.yaml` lists both with that value. No `device_id` is set.
+- ES0565 marks a limitation fixed within a revision with cells such as `A/-`
+  (2.2.19, 2.2.22, 2.2.35 to 2.2.40). The parser reads the status from the
+  first letter, and those records list the revision in
+  `partially_affected_revisions` with the condition ST gives (a system flash
+  security package version or a date code) in `partially_affected_note`.
+- The documentation errata 2.2.24, 2.4.3 and 2.9.1 are not in Table 3 and have
+  no record.

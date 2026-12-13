@@ -1,0 +1,1432 @@
+# nRF5340 anomalies from Nordic Semiconductor's errata document:
+#   nRF5340 Revision 1 Errata v1.9 (2024-03-15), build codes QKAA-D00, CLAA-D00
+# Every record cites that document on docs.nordicsemi.com; the date is the v1.9
+# row of its revision history page. Summaries are our own words; read the cited
+# anomaly page before relying on them.
+# Nordic publishes no nRF5340 Revision 2 errata document on docs.nordicsemi.com,
+# and the nRF5340 compatibility matrix lists revision 1 as the only production
+# revision, so every record affects revision "1" and none is fixed.
+# The document lists 41 anomalies and has no configurations section.
+# The pages of anomalies 6, 43, 44, 47, 55, 65, 70, 71, 75, 76, 87, 99, 112, 113,
+# 117, 119, 121 and 122 (inherited from Engineering D) name build code QKAA-D00
+# only. These were inherited from Engineering D, which may be why only one build
+# code is named; the pages do not say CLAA-D00 is unaffected, so the records list
+# nRF5340 with part_numbers unverified. 154 and 162 (WLCSP package dimensions)
+# name CLAA-D00 only; their records list nRF5340-CLAA.
+# Each anomaly page names the domains (application, network) it applies to;
+# single-domain anomalies say so in trigger_conditions.
+# Not covered: engineering samples (Engineering A, Engineering D).
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: nordic-nrf53-flash-icache-disable-skips-instruction
+  vendor_ref: Anomaly 6
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: flash
+  title: Turning off the NVMC instruction cache skips the next instruction
+  description_summary: On the network core, the instruction that follows the write disabling the NVMC instruction
+    cache is not executed, so the program does not run as written.
+  trigger_conditions:
+  - Code runs on the network core (the anomaly page lists the network domain only)
+  - Code writes NVMC ICACHECNF to disable the instruction cache
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Disable the cache from a function aligned to the cache line size, with interrupts masked and an
+      instruction barrier on each side of the ICACHECNF write.
+    steps:
+    - Put the cache-disable code in a function aligned to the instruction cache line size.
+    - Disable interrupts, then execute ISB.
+    - Write 0 to NVMC ICACHECNF, then execute ISB again.
+    - Restore the previous interrupt state.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_6.html
+    section: Anomaly 6
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-qspi-xip-register-access-halts-cpu
+  vendor_ref: Anomaly 43
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Accessing QSPI registers after XIP can halt the application CPU
+  description_summary: Once the QSPI has been used for execute-in-place, reading or writing any QSPI register
+    at offset 0x600 or above can stop the application CPU.
+  trigger_conditions:
+  - The QSPI has been initialised, started and used for XIP
+  - Firmware then reads or writes a QSPI register at offset 0x600 or higher
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Trigger QSPI TASKS_ACTIVATE after XIP use and before touching QSPI registers at offset 0x600 or
+      above.
+    steps:
+    - After using XIP, trigger QSPI TASKS_ACTIVATE before accessing any QSPI register at offset 0x600 or higher.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_43.html
+    section: Anomaly 43
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-usart-uarte-shared-tasks-disturb-disabled
+  vendor_ref: Anomaly 44
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: usart
+  title: Shared RESUME and START tasks disturb a disabled UARTE
+  description_summary: UARTE shares its task registers with TWIM, TWIS and SPIM. Triggering TASKS_RESUME, TASKS_STARTRX
+    or TASKS_STARTTX changes the internal state of a UARTE that is disabled, so when it is enabled later ERRORSRC
+    bits can already be set and it can start transmitting without having been started.
+  trigger_conditions:
+  - TASKS_RESUME, TASKS_STARTRX or TASKS_STARTTX is triggered on the shared instance while the UARTE is disabled
+  - The UARTE is enabled afterwards
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Before enabling the UARTE, read its RXENABLE and TXENABLE status registers and stop any direction
+      that reads as enabled.
+    steps:
+    - Before enabling the UARTE, read TXENABLE; if it reads 1, trigger TASKS_STOPTX.
+    - If RXENABLE reads 1, enable the UARTE, trigger TASKS_STOPRX, wait until RXENABLE reads 0, then clear
+      ERRORSRC.
+    - RXENABLE and TXENABLE are at offsets 0x564 and 0x568 from the UARTE instance's base address (the page
+      lists them for UARTE0 to UARTE3, secure and non-secure).
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_44.html
+    section: Anomaly 44
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-i2c-twim-400khz-scl-low-short
+  vendor_ref: Anomaly 47
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: TWIM at 400 kHz holds SCL low for less than the I2C minimum
+  description_summary: At 400 kHz the TWIM keeps SCL low for 1.25 us, below the 1.3 us that the I2C specification
+    requires, so I2C devices that rely on the full low period may fail to communicate.
+  trigger_conditions:
+  - TWIM runs at 400 kHz
+  - A connected device needs an SCL low period of at least 1.3 us
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: If a device fails at 400 kHz, run the bus at 390 kHz by writing 0x06200000 to FREQUENCY.
+    steps:
+    - Write 0x06200000 to TWIM FREQUENCY (390 kHz), which gives an SCL low period above 1.3 us.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_47.html
+    section: Anomaly 47
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-reset-resetreas-extra-bits-after-pin-reset
+  vendor_ref: Anomaly 55
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: reset
+  title: RESETREAS shows extra reset reasons after a pin reset
+  description_summary: After a pin reset, RESETREAS can have other reason bits set besides RESETPIN, so firmware
+    that branches on the reset reason may take the wrong action.
+  trigger_conditions:
+  - A pin reset has occurred
+  - Firmware evaluates RESETREAS
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: When RESETPIN is set, ignore the other reason bits and clear them; clear RESETREAS between resets.
+    steps:
+    - After any reset, if RESETREAS has RESETPIN set, write RESETREAS with every bit except RESETPIN set, to
+      clear the other bits (NRF_RESET_S on the application core, NRF_RESET on the network core).
+    - Clear the RESETREAS bits between resets.
+    handled_by:
+    - component: nrf-mdk
+      since: 8.29.0
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_55.html
+    section: Anomaly 55
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-adc-channel-change-lockup-burst-off
+  vendor_ref: Anomaly 65
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: adc
+  title: SAADC locks up when channels change with BURST off and short TACQ
+  description_summary: On the application core, changing the SAADC from one channel to several while BURST
+    is disabled and the acquisition time is below 10 us makes the SAADC lock up internally, and its expected
+    events are not generated. (Nordic's title calls this a switch from scan mode to no-scan mode.)
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - The channel configuration changes from a single channel to multiple channels
+  - BURST is disabled
+  - The acquisition time is less than 10 us
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Trigger the SAADC STOP task before changing the channel configuration.
+    steps:
+    - Before changing the channel configuration, trigger TASKS_STOP (NRF_SAADC_S in secure code, NRF_SAADC_NS
+      in non-secure code).
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_65.html
+    section: Anomaly 65
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-nfc-fielddetected-too-early
+  vendor_ref: Anomaly 70
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: nfc
+  title: NFCT FIELDDETECTED can arrive too early
+  description_summary: FIELDDETECTED can be raised before the field is usable, mostly with strong fields. A
+    FIELDLOST event then resets the NFCT state and, in some cases, the peer cannot be reached, so the transfer
+    has to be restarted.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - An NFC field is present, especially a strong one
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: After FIELDDETECTED, wait 1 ms with a timer before triggering NFCT TASKS_ACTIVATE.
+    steps:
+    - On EVENTS_FIELDDETECTED, start a 1 ms timer and trigger TASKS_ACTIVATE only when it expires.
+    handled_by:
+    - component: nrfx
+      since: 2.0.0
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_70.html
+    section: Anomaly 70
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-nfc-frame-delay-short-after-slp-req
+  vendor_ref: Anomaly 71
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: nfc
+  title: NFCT frame delay is too short after SLP_REQ
+  description_summary: If the reader sends ALL_REQ after SLP_REQ sooner than the FRAMEDELAYMAX setting, the
+    tag's reply breaks the protocol timing and the reader may reject it.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - The time between the reader's SLP_REQ and ALL_REQ is shorter than FRAMEDELAYMAX
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Keep FRAMEDELAYMAX at its default value while the NFCT is in IDLE or SLEEP_A.
+    steps:
+    - Do not change FRAMEDELAYMAX from its default while the NFCT is in the IDLE or SLEEP_A state.
+    handled_by:
+    - component: nrfx
+      since: 2.0.0
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_71.html
+    section: Anomaly 71
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-pwm-false-seqend-loopsdone-shortcut
+  vendor_ref: Anomaly 75
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: pwm
+  title: PWM raises false SEQEND[0] and SEQEND[1] events
+  description_summary: With a LOOPSDONE_SEQSTARTn shortcut enabled, LOOP non-zero and SEQ[1].CNT equal to 1,
+    the PWM generates SEQEND[0] and SEQEND[1] when it should not, and tasks connected to them through the (D)PPI
+    fire falsely.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - A LOOPSDONE_SEQSTARTn shortcut is enabled
+  - LOOP is not zero
+  - SEQ[1].CNT is 1
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Do not use the LOOPSDONE_SEQSTARTn shortcuts when LOOP is non-zero and SEQ[1].CNT is 1.
+    steps:
+    - Avoid the LOOPSDONE_SEQSTARTn shortcuts in that configuration.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_75.html
+    section: Anomaly 75
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-system-dppi-secure-event-visible
+  vendor_ref: Anomaly 76
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: system
+  title: Non-secure code can see that a secure DPPI event was published
+  description_summary: When a non-secure DPPI channel group has a SUBSCRIBE_CHG[n].EN or .DIS connected to
+    a secure DPPI channel, non-secure code can tell that a secure event was published on that channel, though
+    not which event it was.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - A non-secure DPPI channel group subscribes (SUBSCRIBE_CHG[n].EN or .DIS) to a secure DPPI channel
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Either do not use DPPI in secure mode, or put at least one secure channel in every channel group
+      so that all groups become secure.
+    steps:
+    - 'Option 1: do not use DPPI from secure code.'
+    - 'Option 2: include at least one secure DPPI channel in every CHG[n]; the groups then become secure and
+      non-secure code can still use DPPI tasks and events but has no channel groups.'
+  detectability: static
+  impact: security
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_76.html
+    section: Anomaly 76
+  tags:
+  - dppi
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-radio-rssi-needs-compensation
+  vendor_ref: Anomaly 87
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: radio
+  title: RADIO RSSI varies with temperature and input level
+  description_summary: On the network core, RSSISAMPLE changes with temperature and with the input power level,
+    so RSSI is outside its specified accuracy unless it is compensated.
+  trigger_conditions:
+  - Code runs on the network core (the anomaly page lists the network domain only)
+  - Always, when RSSI is measured
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Correct each RSSI sample with the compensation formula on the anomaly page, using a temperature
+      reading from the TEMP peripheral.
+    steps:
+    - Read the temperature from the TEMP peripheral (TEMP register, steps of 0.25 degrees C).
+    - Apply the page's correction formula to RSSISAMPLE and the temperature, then round the result to uint8_t.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_87.html
+    section: Anomaly 87
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-qspi-mode3-fails-at-96mhz
+  vendor_ref: Anomaly 99
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QSPI SPI mode 3 does not work at 96 MHz
+  description_summary: QSPI in SPI mode 3 does not work at 96 MHz; mode 3 can be used only between 6 MHz and
+    48 MHz.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - QSPI uses SPI mode 3 at 96 MHz
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Run mode 3 at 6 MHz to 48 MHz, or use mode 0, which works across the full speed range.
+    steps:
+    - With SPI mode 3, set the QSPI clock between 6 MHz and 48 MHz.
+    - Or use SPI mode 0 at any supported speed.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_99.html
+    section: Anomaly 99
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-i2s-rx-24bit-in-32-upper-bits-wrong
+  vendor_ref: Anomaly 112
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S receives wrong upper bits for 24-bit samples in 32-bit half-frames
+  description_summary: With CONFIG.SWIDTH set to 24BitIn32, received 32-bit words hold incorrect data in bits
+    25 to 31.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - I2S CONFIG.SWIDTH is 24BitIn32
+  - Data is received
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Keep the low 24 bits of each received word and rebuild the top 8 bits by sign-extending the 24th
+      bit.
+    steps:
+    - For each received 32-bit word, keep the first 24 bits unchanged.
+    - Overwrite the 8 most significant bits with copies of the 24th bit (sign extension).
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_112.html
+    section: Anomaly 112
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-radio-modecnf0-dtx-readback
+  vendor_ref: Anomaly 113
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: radio
+  title: RADIO MODECNF0 DTX reads back a wrong value
+  description_summary: Reading the DTX field of RADIO MODECNF0 does not return the configured value.
+  trigger_conditions:
+  - Code runs on the network core (the anomaly page lists the network domain only)
+  - Firmware reads MODECNF0.DTX
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Treat MODECNF0.DTX as write-only.
+    steps:
+    - Only write MODECNF0.DTX; do not rely on the value read back.
+  detectability: static
+  impact: cosmetic
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_113.html
+    section: Anomaly 113
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-radio-mode-change-needs-trim-copy
+  vendor_ref: Anomaly 117
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: radio
+  title: Changing RADIO MODE needs an extra configuration write
+  description_summary: After RADIO.MODE is written, the modulation index is lower than expected unless an extra
+    value is copied. Bluetooth modulation characteristics and IEEE 802.15.4 error vector magnitude suffer,
+    so qualification tests can fail and packet loss can rise.
+  trigger_conditions:
+  - Code runs on the network core (the anomaly page lists the network domain only)
+  - RADIO.MODE is written
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: After every write to RADIO.MODE, copy a factory word that depends on the mode to address 0x41008588.
+    steps:
+    - For modes Nrf_2Mbit, Ble_2Mbit and Ieee802154_250Kbit, copy the 32-bit word at 0x01FF0084 to 0x41008588.
+    - For any other mode, copy the 32-bit word at 0x01FF0080 to 0x41008588.
+  detectability: static
+  impact: performance
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_117.html
+    section: Anomaly 117
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-gpio-latch-write-delay
+  vendor_ref: Anomaly 119
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: gpio
+  title: GPIO LATCH writes take several CPU cycles to take effect
+  description_summary: A LATCH bit cleared by writing 1 to it can still read as 1 if LATCH is read right after
+    the write, because the write needs a few CPU cycles to take effect.
+  trigger_conditions:
+  - Code runs on the network core (the anomaly page lists the network domain only)
+  - LATCH is read immediately after it is written
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Leave at least 4 CPU cycles between writing LATCH and reading it, for example with 4 dummy reads.
+    steps:
+    - After writing LATCH, read it 4 times (or otherwise wait 4 CPU cycles) before using its value.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_119.html
+    section: Anomaly 119
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-qspi-configuration-needs-extra-steps
+  vendor_ref: Anomaly 121
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QSPI needs extra configuration steps to work reliably
+  description_summary: Without additional configuration the QSPI is unstable or does not work at all.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - Always, when the QSPI is configured
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Set IFTIMING.RXDELAY to 6 and adjust bits 16 and 17 of IFCONFIG0 according to the QSPI speed.
+    steps:
+    - Set QSPI IFTIMING.RXDELAY to 6.
+    - For 96 MHz operation, set bits 16 and 17 of IFCONFIG0.
+    - For operation between 6 MHz and 48 MHz, clear bit 17 and set bit 16 of IFCONFIG0.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_121.html
+    section: Anomaly 121
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-debug-ctrlap-eraseall-repeat-no-effect
+  vendor_ref: Anomaly 122
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: debug
+  title: Repeated CTRL-AP ERASEALL triggers have no effect
+  description_summary: Only the first CTRLAP.ERASEALL trigger erases the device; later triggers do nothing
+    unless a pin reset comes in between.
+  trigger_conditions:
+  - CTRLAP.ERASEALL is triggered more than once
+  - Build code QKAA-D00 (the only build code the anomaly page lists)
+  workaround:
+    status: available
+    summary: Apply a pin reset between successive ERASEALL triggers.
+    steps:
+    - Do a pin reset before each further CTRLAP.ERASEALL trigger.
+  detectability: documentation_only
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_122.html
+    section: Anomaly 122
+  unverified_fields:
+  - part_numbers
+- id: nordic-nrf53-qspi-degrades-radio-performance
+  vendor_ref: Anomaly 133
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QSPI activity degrades radio performance
+  description_summary: While the QSPI reads or writes, the radio loses RX sensitivity and TX modulation gain,
+    so radio performance is severely degraded when both run at the same time.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - The radio receives or transmits while the QSPI reads or writes
+  workaround:
+    status: available
+    summary: Keep VDD between 1.7 V and 2.0 V, which limits the RX sensitivity loss to 3 dB, or do not run
+      QSPI and the radio at the same time.
+    steps:
+    - 'Option 1: supply VDD between 1.7 V and 2.0 V (RX sensitivity loss stays within 3 dB across channels).'
+    - 'Option 2: schedule QSPI transfers so that they never overlap radio activity.'
+  detectability: static
+  impact: performance
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_133.html
+    section: Anomaly 133
+- id: nordic-nrf53-radio-iradio-tx3-spec-value
+  vendor_ref: Anomaly 134
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: radio
+  title: Product Specification v1.1 understates radio TX current IRADIO_TX3
+  description_summary: Radio current when transmitting at 0 dBm in Bluetooth LE 1 Mbps mode, with HFXO64M and
+    the LDO regulator, is higher than Product Specification v1.1 states; v1.2 and later give the corrected
+    value.
+  trigger_conditions:
+  - Code runs on the network core (the anomaly page lists the network domain only)
+  - The radio transmits at 0 dBm in BLE 1 Mbps mode with HFXO64M and LDO
+  - Current figures are taken from Product Specification v1.1
+  workaround:
+    status: none
+    summary: The document gives no workaround. Its consequence note says Product Specification v1.2 and later
+      have the corrected value.
+  detectability: documentation_only
+  impact: performance
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_134.html
+    section: Anomaly 134
+- id: nordic-nrf53-spi-spim4-no-output
+  vendor_ref: Anomaly 135
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPIM4 gives no output if the CPU sleeps before it starts
+  description_summary: If CPU sleep is entered after SPIM4 is enabled but before it starts transmitting, SPIM4
+    produces no output and does not work.
+  trigger_conditions:
+  - SPIM4 is enabled
+  - CPU sleep is triggered before SPIM4 starts transmitting
+  workaround:
+    status: available
+    summary: Write 1 to address 0x5000AC04 before enabling SPIM4 and write 0 there after disabling it.
+    steps:
+    - Before enabling SPIM4, write 1 to the 32-bit word at 0x5000AC04.
+    - After disabling SPIM4, write 0 to the same address.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_135.html
+    section: Anomaly 135
+- id: nordic-nrf53-qspi-vdd-above-2v-96mhz
+  vendor_ref: Anomaly 136
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QSPI at 96 MHz needs VDD of 2.0 V or below
+  description_summary: With VDD above 2.0 V and the QSPI clock at 96 MHz, digital timing is not met and the
+    QSPI may not work. Whether it fails depends on temperature, voltage and the individual device.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - VDD is above 2.0 V
+  - The QSPI clock is 96 MHz
+  workaround:
+    status: available
+    summary: Supply VDD between 1.7 V and 2.0 V, or run the QSPI at 48 MHz.
+    steps:
+    - 'Option 1: keep VDD between 1.7 V and 2.0 V.'
+    - 'Option 2: set the QSPI clock to 48 MHz.'
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_136.html
+    section: Anomaly 136
+- id: nordic-nrf53-clock-lfrc-calibration-skipped
+  vendor_ref: Anomaly 137
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: clock
+  title: LFRC calibration can be skipped without a DONE event
+  description_summary: 'An LFRC calibration may not run: the DONE event never comes and the LFRC can stay outside
+    its specified frequency tolerance. This happens when the other core requests a higher-priority low-frequency
+    source during the calibration, or when the source was switched away from a higher-priority one shortly
+    before the calibration started.'
+  trigger_conditions:
+  - The LFRC is used with calibration
+  - The other CPU requests LFSYNTH or LFXO during calibration, or the clock source was switched from LFSYNTH
+    or LFXO shortly before calibration started
+  workaround:
+    status: available
+    summary: Repeat the calibration every 1 ms until the DONE event is generated.
+    steps:
+    - If DONE has not arrived, start the calibration again every 1 ms until it does.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_137.html
+    section: Anomaly 137
+- id: nordic-nrf53-comparator-lpcomp-extra-current
+  vendor_ref: Anomaly 138
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: comparator
+  title: LPCOMP can draw much more current than specified
+  description_summary: In System ON, the LPCOMP can consume significantly more current than the Product Specification
+    states; the excess depends on voltage and temperature and varies between devices.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - LPCOMP is used in System ON
+  workaround:
+    status: none
+    summary: The document gives no workaround.
+  detectability: static
+  impact: performance
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_138.html
+    section: Anomaly 138
+- id: nordic-nrf53-clock-soft-reset-during-lfrc-calibration
+  vendor_ref: Anomaly 140
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: clock
+  title: Soft reset during LFRC calibration blocks LFCLK start and watchdog
+  description_summary: If the application core soft resets while an LFCLK calibration is in progress, PCLK32KI
+    stops and LFCLK can no longer be started, so the watchdog does not run.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - LFCLK calibration has been started
+  - The application core soft resets before the calibration completes
+  workaround:
+    status: available
+    summary: In application core startup code, detect a reset during calibration and start and stop LFCLK once
+      from LFSYNT before switching back to LFRC.
+    steps:
+    - At startup, check bit 31 of the 32-bit word at 0x50032420; if it is set, a reset happened during calibration.
+    - In that case set CLOCK LFCLKSRC to LFSYNT, trigger TASKS_LFCLKSTART and wait for EVENTS_LFCLKSTARTED.
+    - Clear EVENTS_LFCLKSTARTED, trigger TASKS_LFCLKSTOP, then set LFCLKSRC back to LFRC.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_140.html
+    section: Anomaly 140
+- id: nordic-nrf53-radio-i-s10-spec-value
+  vendor_ref: Anomaly 152
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: radio
+  title: Product Specification v1.2 understates compound current I_S10
+  description_summary: The compound current I_S10 is above the 9.1 mA that Product Specification v1.2 gives.
+    That case has both CPUs running CoreMark from flash and the radio transmitting at +3 dBm in Bluetooth LE
+    1 Mbps mode, with the application core on HFXO at 128 MHz and the network core on HFXO at 64 MHz.
+  trigger_conditions:
+  - Power budgets use I_S10 from Product Specification v1.2 or older
+  workaround:
+    status: available
+    summary: Use 9.9 mA for I_S10 with Product Specification v1.2 and older.
+    steps:
+    - Budget 9.9 mA for I_S10 in place of the value in Product Specification v1.2 or older.
+  detectability: documentation_only
+  impact: performance
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_152.html
+    section: Anomaly 152
+- id: nordic-nrf53-gpio-gpiote-lowpower-in-missed-idle
+  vendor_ref: Anomaly 153
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: gpio
+  title: GPIOTE IN events with LowPower latency are missed in System ON IDLE
+  description_summary: In System ON IDLE with HFCLK stopped, GPIOTE IN events configured with LATENCY set to
+    LowPower are not registered, so waking on them does not work.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - The system is in System ON IDLE with HFCLK not running
+  - Wake-up relies on GPIOTE IN events with LATENCY = LowPower
+  workaround:
+    status: available
+    summary: Detect input changes with the PORT event, or with IN events configured with LATENCY = LowLatency.
+    steps:
+    - Use the GPIOTE PORT event, or set LATENCY to LowLatency for IN events.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_153.html
+    section: Anomaly 153
+- id: nordic-nrf53-system-wlcsp-dimension-l
+  vendor_ref: Anomaly 154
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340-CLAA
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: system
+  title: WLCSP package dimension L is wrong in Product Specification v1.2
+  description_summary: The WLCSP dimensions table in Product Specification v1.2 gives a wrong value for L,
+    so a PCB layout based on it can place the nRF5340-CLAA too close to other components.
+  trigger_conditions:
+  - Build code CLAA-D00, the WLCSP package (the only build code the anomaly page lists)
+  - The PCB layout uses dimension L from Product Specification v1.2
+  workaround:
+    status: available
+    summary: Use 1.9907 mm for L.
+    steps:
+    - Use L = 1.9907 mm in place of the value in Product Specification v1.2.
+  detectability: documentation_only
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_154.html
+    section: Anomaly 154
+  tags:
+  - package
+  - wlcsp
+- id: nordic-nrf53-radio-ed-rssiscale-value
+  vendor_ref: Anomaly 155
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: radio
+  title: Product Specification gives a wrong ED_RSSISCALE value
+  description_summary: Using ED_RSSISCALE = 5, the value in Product Specification v1.2 or earlier, maps IEEE
+    802.15.4 energy detection results wrongly, so the device is not 802.15.4 compliant.
+  trigger_conditions:
+  - Code runs on the network core (the anomaly page lists the network domain only)
+  - IEEE 802.15.4 energy detection is used
+  - ED_RSSISCALE is taken from Product Specification v1.2 or earlier
+  workaround:
+    status: available
+    summary: Use the ED_RSSISCALE value given in Product Specification v1.3 or later; the errata page itself
+      gives no number.
+    steps:
+    - Scale energy detection results with the ED_RSSISCALE value from Product Specification v1.3 or later.
+  detectability: documentation_only
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_155.html
+    section: Anomaly 155
+- id: nordic-nrf53-crypto-ccm-cte-packet-decrypt-fails
+  vendor_ref: Anomaly 157
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: crypto
+  title: CCM on-the-fly decryption fails for direction finding packets
+  description_summary: When a received Bluetooth packet has the CP bit set in its header and carries the CTEInfo
+    byte, CCM reports a MIC check failure in MICSTATUS and the decrypted data is wrong, so direction finding
+    packets are rejected.
+  trigger_conditions:
+  - Code runs on the network core (the anomaly page lists the network domain only)
+  - CCM decrypts on the fly
+  - The received packet header has the CP bit set and a CTEInfo byte
+  workaround:
+    status: available
+    summary: Start CCM CRYPT from RADIO BCMATCH instead of RADIO ADDRESS, and set RADIO BCC to 3.
+    steps:
+    - Replace the (D)PPI connection from RADIO EVENTS_ADDRESS to CCM TASKS_CRYPT with one from RADIO EVENTS_BCMATCH
+      to CCM TASKS_CRYPT.
+    - Set the RADIO BCC register to 3.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_157.html
+    section: Anomaly 157
+- id: nordic-nrf53-radio-power-register-clears-trim
+  vendor_ref: Anomaly 158
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: radio
+  title: Toggling RADIO POWER clears the RADIO trim values
+  description_summary: Setting RADIO POWER to Disabled and back to Enabled loses the trim values that SystemInit()
+    wrote, and they are not reloaded, so radio performance is degraded.
+  trigger_conditions:
+  - Code runs on the network core (the anomaly page lists the network domain only)
+  - RADIO POWER is set to Disabled and then to Enabled
+  workaround:
+    status: available
+    summary: After setting POWER to Enabled and before writing any other RADIO register, copy the RADIO trim
+      entries from FICR again.
+    steps:
+    - Walk the FICR TRIMCNF entries (at most 32), stopping at an entry whose ADDR is 0xFFFFFFFF.
+    - For each entry whose ADDR lies in the RADIO register block, write its DATA to ADDR.
+  detectability: static
+  impact: performance
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_158.html
+    section: Anomaly 158
+- id: nordic-nrf53-qspi-clock-config-data-corruption
+  vendor_ref: Anomaly 159
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QSPI data can be corrupted in some clock configurations
+  description_summary: QSPI transfers and signalling are unreliable, and data can be corrupted, when a transfer
+    runs with CLOCK HFCLK192MCTRL.HCLK192M not 0 or HFCLKCTRL.HCLK not 1 (the page reads these as PCLK192M
+    not at 192 MHz or HCLK128M not at 64 MHz).
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - A QSPI transfer runs while HFCLK192MCTRL.HCLK192M is not 0 or HFCLKCTRL.HCLK is not 1
+  workaround:
+    status: available
+    summary: Keep HFCLK192MCTRL.HCLK192M at 0 and HFCLKCTRL.HCLK at 1 during QSPI transfers.
+    steps:
+    - During QSPI transfers, set CLOCK HFCLK192MCTRL.HCLK192M to 0 and HFCLKCTRL.HCLK to 1.
+    - To save power while the QSPI is disabled, set HFCLK192MCTRL.HCLK192M to 2.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_159.html
+    section: Anomaly 159
+- id: nordic-nrf53-power-dcdc-vregmain-vregradio-malfunction
+  vendor_ref: Anomaly 160
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: power
+  title: VREGMAIN and VREGRADIO can malfunction in DC/DC mode
+  description_summary: With VREGMAIN or VREGRADIO in DC/DC mode the device can behave erratically, more likely
+    below room temperature, ending in a CPU lockup reset, a watchdog reset or an unresponsive device. The workaround
+    raises some CPU current figures in the Product Specification by 5 to 10 percent.
+  trigger_conditions:
+  - VREGMAIN or VREGRADIO is in DC/DC mode
+  workaround:
+    status: available
+    summary: Write a set of register values on both cores and limit how often the CPU switches between active
+      and sleep.
+    steps:
+    - On the application core, before enabling DC/DC on VREGMAIN or VREGRADIO, write 0x7E to 0x5000470C and
+      0x5000493C, 0x7F to 0x50002118, and 0 to 0x50039E04, 0x50039E08, 0x50101110, 0x50002124, 0x5000212C and
+      0x502012A0, in that order.
+    - On the network core, at boot, write 0x7F to 0x41002118 and 0 to 0x41080E04, 0x41080E08, 0x41002124, 0x4100212C
+      and 0x41101110, in that order.
+    - Do not let a CPU switch between active and sleep (WFI/WFE) more than five times in any 200 us.
+    handled_by:
+    - component: nrf-mdk
+      since: 8.53.0
+      note: register writes only, not the sleep limit
+    - component: nrf-connect-sdk
+      since: 2.3.0
+      note: register writes and the sleep limit, through k_cpu_idle() and k_cpu_atomic_idle() with CONFIG_SYS_CLOCK_EXISTS=y
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_160.html
+    section: Anomaly 160
+- id: nordic-nrf53-reset-network-core-forceoff-incomplete
+  vendor_ref: Anomaly 161
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: reset
+  title: Network core is not fully reset after Force-OFF
+  description_summary: If the network core is in System ON IDLE when it is put in Force-OFF, or the device
+    enters System OFF, the network core CPU and peripherals are not reset. After release the CPU does not start
+    from the reset vector and the peripherals can behave erratically.
+  trigger_conditions:
+  - The network core is in System ON IDLE when it enters Force-OFF, or the device enters System OFF
+  - The application core later releases the network core from Force-OFF
+  workaround:
+    status: available
+    summary: When releasing the network core, the application core pulses FORCEOFF with a write to 0x50005618
+      around it.
+    steps:
+    - Write 1 to the 32-bit word at 0x50005618.
+    - Set RESET NETWORK.FORCEOFF to Release and wait at least 5 us.
+    - Set NETWORK.FORCEOFF to Hold and wait at least 1 us.
+    - Set NETWORK.FORCEOFF to Release, then write 0 to 0x50005618.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_161.html
+    section: Anomaly 161
+- id: nordic-nrf53-system-wlcsp-dimension-a3
+  vendor_ref: Anomaly 162
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340-CLAA
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: system
+  title: WLCSP package dimension A3 is wrong in the Product Specification
+  description_summary: Product Specification v1.3 and earlier give a wrong A3 value in the WLCSP dimensions
+    table; the nRF5340-CLAA wafer thickness does not match the package height stated there.
+  trigger_conditions:
+  - Build code CLAA-D00, the WLCSP package (the only build code the anomaly page lists)
+  - Package dimension A3 is taken from Product Specification v1.3 or earlier
+  workaround:
+    status: available
+    summary: Use A3 = 0.266 mm minimum, 0.294 mm nominal and 0.322 mm maximum.
+    steps:
+    - 'Use the corrected A3 values: min 0.266 mm, nom 0.294 mm, max 0.322 mm.'
+  detectability: documentation_only
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_162.html
+    section: Anomaly 162
+  tags:
+  - package
+  - wlcsp
+- id: nordic-nrf53-adc-vdd-reference-gain-error
+  vendor_ref: Anomaly 163
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: adc
+  title: SAADC gain error is out of specification with VDD as reference
+  description_summary: With a supply of 2.1 V or less, REFSEL set to VDD1_4 and GAIN set to Gain1 or Gain1_2,
+    the SAADC gain error is outside the expected range; the minimum of EG1/2 and EG1 can be as low as -4 percent.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - The supply voltage is 2.1 V or lower
+  - CH[n].CONFIG.REFSEL is VDD1_4
+  - CH[n].CONFIG.GAIN is Gain1 or Gain1_2
+  workaround:
+    status: available
+    summary: Use the internal reference.
+    steps:
+    - Set CH[n].CONFIG.REFSEL to the internal reference.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_163.html
+    section: Anomaly 163
+- id: nordic-nrf53-core-network-core-malfunction-after-sleep
+  vendor_ref: Anomaly 165
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: core
+  title: Network core can malfunction after both CPUs sleep
+  description_summary: 'When both CPUs sleep in low-power submode and the network core wakes on certain events,
+    the network core can hard-fault, lock up or become unresponsive. It depends on the device and temperature:
+    short sleeps (under 30 ms) are most at risk, sleeps over 150 ms are unlikely to fail, and the page estimates
+    about 150 failures per million wake-ups at -40 C falling to about 1 at +25 C.'
+  trigger_conditions:
+  - Both CPUs are sleeping (WFI/WFE) and both cores are in low-power submode
+  - Peripherals are disabled or idle (LPCOMP, NFC field sensing, GPIOTE inputs, RTC and WDT may run)
+  - The network core reacts to a GPIOTE PORT event, an RTC event, a watchdog timeout, LFCLKSTARTED, a power-fail
+    warning, or SPIS or TWIS activity
+  workaround:
+    status: partial
+    summary: Use nRF Connect SDK 2.5 or later and avoid the riskier network core wake-up sources; this lowers
+      the failure rate (to about 0.05 per million wake-ups on average) but does not remove it.
+    steps:
+    - Use nRF Connect SDK v2.5 or later, which wakes the network core safely from the RTC and adds a recovery
+      mechanism on the application core (it uses DPPI and IPC channels, an RTC and the WDT).
+    - Do not wake the network core from GPIOTE PORT events, SPIS or TWIS, the power-fail warning or LFCLKSTARTED.
+    - If the network core still locks up or stops responding, rely on the SDK's recovery mechanism.
+    handled_by:
+    - component: nrf-connect-sdk
+      since: '2.5'
+      note: reduces the failure rate; does not remove it
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_165.html
+    section: Anomaly 165
+- id: nordic-nrf53-power-ldo-vregmain-malfunction
+  vendor_ref: Anomaly 166
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: power
+  title: VREGMAIN can malfunction in LDO mode
+  description_summary: With VREGMAIN in LDO mode, the application core can hard-fault, lock up, become unresponsive
+    or behave erratically when its CPU enters or leaves sleep while HFCLKCTRL and HFCLK192MCTRL are not Div1
+    and USBD and SAADC are disabled. The workaround raises several typical currents in Product Specification
+    v1.3 (for example ION_IDLE1,LDO from 3.3 uA to 105 uA).
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - VREGMAIN is in LDO mode
+  - HFCLKCTRL is not Div1 (the core is not at 128 MHz)
+  - HFCLK192MCTRL is not Div1
+  - USBD and SAADC are disabled
+  - The application CPU enters or leaves sleep (WFI/WFE)
+  workaround:
+    status: available
+    summary: When VREGMAIN is used in LDO mode, write three register values after every application core reset.
+    steps:
+    - After any application core reset, write 0x00009375 to 0x50300C00, then 0 to 0x503000E4, then 0x00009375
+      to 0x50300C00 again.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_166.html
+    section: Anomaly 166
+- id: nordic-nrf53-usbd-flashaccerr-after-reenable
+  vendor_ref: Anomaly 167
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: usbd
+  title: SPU raises FLASHACCERR after USBD is re-enabled
+  description_summary: If flash region 0 is write-protected by the SPU and the USBD moved an odd number of
+    bytes by EasyDMA before being disabled, the SPU raises EVENTS_FLASHACCERR when a USBD EasyDMA transfer
+    starts after the USBD is enabled again.
+  trigger_conditions:
+  - Code runs on the application core (the anomaly page lists the application domain only)
+  - SPU configuration blocks writes to flash region 0
+  - The total number of bytes moved by USBD EasyDMA is odd when the USBD is disabled
+  - The USBD is enabled again and an EasyDMA transfer is started
+  workaround:
+    status: available
+    summary: If the EasyDMA byte total is odd, send a 1-byte dummy transfer on IN endpoint 0 before disabling
+      the USBD.
+    steps:
+    - Before disabling the USBD, if the EasyDMA byte total is odd, set up a 1-byte transfer on EP IN0.
+    - Trigger TASKS_STARTEPIN[0] and wait for EVENTS_ENDEPIN[0].
+    handled_by:
+    - component: nrf-connect-sdk
+      since: 2.5.0
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_167.html
+    section: Anomaly 167
+- id: nordic-nrf53-core-malfunction-after-sleep-wakeup
+  vendor_ref: Anomaly 168
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: core
+  title: CPU can malfunction when woken shortly after entering idle
+  description_summary: If a network or application core CPU is woken shortly after it and all peripherals enter
+    IDLE, by an RTC, GPIOTE PORT, LPCOMP, NFCT field detect, WDT, POWER, CLOCK, USBREG or IPC event, that core
+    can hard-fault, lock up, become unresponsive or behave erratically.
+  trigger_conditions:
+  - The CPU and all peripherals have entered IDLE
+  - The CPU is woken shortly afterwards by RTC, GPIOTE PORT, LPCOMP, NFCT field detect, WDT, POWER, CLOCK,
+    USBREG or IPC
+  workaround:
+    status: available
+    summary: On both cores, enter sleep with interrupts disabled and SEVONPEND set, and add NOPs after WFE/WFI.
+    steps:
+    - Set SEVONPEND in SCB->SCR.
+    - Disable interrupts (__disable_irq()), then execute WFE or WFI.
+    - 'Execute 8 NOPs, or 26 when the application core runs WFE/WFI from RAM at 128 MHz (other RAM configurations:
+      see the nRF Connect SDK release notes).'
+    - Enable interrupts again (__enable_irq()).
+    handled_by:
+    - component: nrf-connect-sdk
+      since: 2.5.1
+      note: enabled by default on both cores when code runs from flash
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_168.html
+    section: Anomaly 168
+- id: nordic-nrf53-spi-spis-miso-valid-timing
+  vendor_ref: Anomaly 169
+  vendor: nordic
+  family: nrf53
+  part_numbers:
+  - nRF5340
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPIS MISO valid time in the Product Specification is wrong
+  description_summary: The SPIS timing tSPIS,VSO in Product Specification v1.3.1 and earlier does not match
+    measured values, so transfers can fail if the master's setup time is met only with the published figure.
+  trigger_conditions:
+  - SPIS timing from Product Specification v1.3.1 or earlier is used in the design
+  workaround:
+    status: available
+    summary: 'Design with the corrected values: CLK edge to MISO valid at most 53 ns, or at most 40 ns with
+      the GPIO in high drive mode.'
+    steps:
+    - Check the SPI master's setup requirement against tSPIS,VSO = 53 ns max (40 ns max in high drive mode).
+  detectability: documentation_only
+  impact: functional
+  source:
+    document_id: nRF5340-Rev1-Errata
+    document_revision: v1.9
+    date: '2024-03-15'
+    title: nRF5340 Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf5340_rev1/page/err/nrf5340/rev1/latest/anomaly_340_169.html
+    section: Anomaly 169

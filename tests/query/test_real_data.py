@@ -381,7 +381,7 @@ def test_c2_in_search_query_narrows_to_c2(real):
 
 @pytest.mark.parametrize(
     "query,note",
-    [("esp32 vs esp32-s3 psram", "several chips"), ("stm32u575 dma", "unknown chip")],
+    [("esp32 vs esp32-s3 psram", "several chips"), ("stm32wb55 dma", "unknown chip")],
 )
 def test_unclear_chip_in_search_query_searches_every_chip(real, query, note):
     out = make_query_tools(real)["search_errata"](query=query)

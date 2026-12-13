@@ -64,6 +64,10 @@ def st_text(doc, records, change=None, drop=(), extra=()):
             else "-"
             for col in columns
         ]
+        partial = r.partially_affected_revisions or ()
+        cells = [
+            c + "/-" if any(v in partial for v in col) else c for c, col in zip(cells, columns)
+        ]
         if change and change[0] == section:
             cells = change[1]
         lines.append(
@@ -127,6 +131,28 @@ def test_st_rows_cells_footnotes_and_table4_ignored():
     ]
 
 
+def test_st_cells_fixed_within_a_revision():
+    text = "\n".join(
+        [
+            "Table 3. Summary of device limitations",
+            "    System   2.2.19    Fixed during revision Z     A    A/-    -      -",
+            "             2.2.22    Fixed during revision X     N    N      N/-    -",
+            "             2.2.35    Fixed during revision X     P    P      P/-    -",
+        ]
+    )
+    rows = st_table.limitations(text)
+    assert rows == {
+        "2.2.19": ["A", "A/-", "-", "-"],
+        "2.2.22": ["N", "N", "N/-", "-"],
+        "2.2.35": ["P", "P", "P/-", "-"],
+    }
+    columns = [["A"], ["Z"], ["X"], ["W", "4"]]
+    assert st_table.affected(rows["2.2.19"], columns) == ["A", "Z"]
+    assert st_table.partly_affected(rows["2.2.19"], columns) == ["Z"]
+    assert st_table.partly_affected(rows["2.2.22"], columns) == ["X"]
+    assert [st_table.status_letter(c) for c in rows["2.2.35"] if c != "-"] == ["P"] * 3
+
+
 def test_every_cited_st_document_revision_has_columns(manifest):
     for doc_id, doc in manifest.items():
         if doc_id.startswith("ES"):
@@ -136,7 +162,7 @@ def test_every_cited_st_document_revision_has_columns(manifest):
 # -- ST records against Table 3 ----------------------------------------------
 
 
-@pytest.mark.parametrize("doc_id", ["ES0182", "ES0392", "ES096"])
+@pytest.mark.parametrize("doc_id", ["ES0182", "ES0392", "ES096", "ES0565"])
 def test_st_records_match_a_table_built_from_them(doc_id, manifest, records):
     report = run_st(doc_id, manifest, records)
     assert report.problems == []
@@ -150,6 +176,13 @@ def test_st_wrong_revision_cell_is_reported(manifest, records):
         change=("2.1.1", ["-", "A", "A", "A", "A", "A", "A", "A"]),
     )
     assert any("2.1.1" in p and "affected revisions" in p for p in report.problems)
+
+
+def test_st_missing_fixed_within_mark_is_reported(manifest, records):
+    report = run_st("ES0565", manifest, records, change=("2.2.19", ["A", "A", "-", "-"]))
+    assert any("2.2.19" in p and "partly affected" in p for p in report.problems)
+    report = run_st("ES0565", manifest, records, change=("2.7.1", ["A", "A/-", "A", "A"]))
+    assert any("2.7.1" in p and "partly affected" in p for p in report.problems)
 
 
 def test_st_wrong_workaround_letter_is_reported(manifest, records):

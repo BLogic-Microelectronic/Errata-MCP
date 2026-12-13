@@ -164,8 +164,73 @@ nRF52840-Rev3-Errata=err_840.html` with a saved copy of the page.
   engineering samples. The configuration entry of the revision 2 document
   (249) is not covered.
 
+## nRF5340
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | QKAA-D00, CLAA-D00 | nRF5340 Revision 1 Errata | v1.9 (2024-03-15) |
+
+- The files are in `data/nordic/nrf53/` (family `nrf53`). Ids start with
+  `nordic-nrf53-`; `source.document_id` is `nRF5340-Rev1-Errata`, and each
+  record links its anomaly page (`.../errata_nrf5340_rev1/.../anomaly_340_NN.html`).
+- The document lists 41 anomalies and no configuration entries. Every record
+  affects revision "1" and has no fix: no nRF5340 Revision 2 errata document
+  was found on docs.nordicsemi.com, and the compatibility matrix's IC revision
+  overview lists revision 1 as the only production revision.
+- The date is the v1.9 row of the document's revision history page
+  (`err_340_changelog.html`); the nRF5340 document was not re-dated with the
+  nRF52 documents in 2026.
+- The pages of anomalies 6, 43, 44, 47, 55, 65, 70, 71, 75, 76, 87, 99, 112,
+  113, 117, 119, 121 and 122, all marked as inherited from Engineering D, name
+  build code QKAA-D00 only. That may be carried over from Engineering D; the
+  pages do not say CLAA-D00 is unaffected, so these records list plain
+  `nRF5340` with `part_numbers` unverified, and a CLAA query still finds them.
+  154 and 162 (WLCSP dimensions) name CLAA-D00 only and list `nRF5340-CLAA`.
+- Each anomaly page names its domains (application, network). Where only one
+  is named, the record's first trigger condition says so.
+- Records are written fresh from the nRF5340 pages; the anomaly numbers are
+  the nRF5340 document's own and do not match nRF52 numbers.
+- DPPI (76) is filed under `system` and the WLCSP package anomalies (154, 162)
+  under `system` with tags, since the peripheral vocabulary has no DPPI or
+  package name. CTRL-AP (122) is `debug`, REGULATORS `power`, DEVICE (165) and
+  CPU (168) `core`.
+- The revision map takes the build codes from the errata document. Where the
+  build code appears on the package and in FICR comes from the Product
+  Specification, which was not read, so `id_source` is unverified and no
+  `device_id` is given. Engineering D (build code DB0) shares the letter D with
+  revision 1; engineering samples (Engineering A and D) are not covered.
+
 ## Updating
 
 Open each document's revision history page, compare the anomaly list with the
 records (the tests/core/test_nordic_*.py files hold the expected numbers) and read
 every new or changed anomaly page. Summaries must stay in our own words.
+
+## nRF54L15
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | QFAA-B00, CAAA-B00 | nRF54L15 Revision 1 Errata | v1.1 (2026-05-12) |
+| 2 | QFAA-C00, CAAA-C00, QDAA-C00, QGAA-C00 | nRF54L15 Revision 2 Errata | v1.1 (2026-05-12) |
+
+- Data is in `data/nordic/nrf54l/` (family `nrf54l`). Ids start with
+  `nordic-nrf54l-`; `source.document_id` is `nRF54L15-RevN-Errata`. Anomaly
+  pages are named `anomaly_l15_NN.html` and the front page `err_l15.html`.
+- Revision 2 lists 35 anomalies and marks every one as inherited from
+  revision 1; those records cite revision 2 and affect "1" and "2". Revision 1
+  lists the same 35 plus 31 (System ON sleep current) and 33 (radiated
+  emissions from P1.09 to P1.12), which the revision 2 document lists as fixed;
+  they cite revision 1, affect "1" and are fixed in "2".
+- Revision 1 lists anomaly 33 for build code CAAA-B00 only, without saying
+  that QFAA is unaffected, so its record stays on `nRF54L15` with
+  `part_numbers` in `unverified_fields`.
+- Anomalies 16, 17 and 18 concern the VPR processor; their trigger conditions
+  say so. 16 and 30 name nRF Connect SDK releases in `handled_by`.
+- The revision map reads the revision from the build code letter (B for
+  revision 1, C for revision 2). No Product Specification was read, so it has
+  no `device_id` and `id_source` is unverified. Engineering B (build codes BA0
+  and BB0) is not covered and reads as revision 1.
+- Not covered: engineering samples and the configuration entry of both
+  documents (56, RADIO regulatory limits with an external FEM or PA).
+- nRF54L10 and nRF54L05 have errata documents of their own (revisions 1 and 2
+  each, `errata_nrf54l10_revN`, `errata_nrf54l05_revN`); they are not covered.

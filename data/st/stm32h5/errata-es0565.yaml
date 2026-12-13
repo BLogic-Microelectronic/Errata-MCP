@@ -1,0 +1,3845 @@
+# STM32H562xx, STM32H563xx and STM32H573xx errata from ST ES0565 Rev 9 (2026-11-02).
+# Summaries are our own words; read the cited section before relying on them.
+# Affected revisions and workaround status come from Table 3, whose columns are
+# Rev. A, Rev. Z, Rev. X and Rev. "W, 4" (REV_IDs in revisions-stm32h563.yaml).
+# A cell such as "A/-" means the limitation was fixed within that revision;
+# those records list the revision in partially_affected_revisions with ST's
+# condition in partially_affected_note. The documentation errata (2.2.24, 2.4.3,
+# 2.9.1) are not limitations and have no record.
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32h5-563-mpu-permission-fault-before-unaligned
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: core
+  title: MPU permission fault is raised instead of an unaligned-access UsageFault on device memory
+  description_summary: When an unaligned load or store to device memory also hits an MPU region that forbids
+    the access, the Cortex-M33 raises a MemManage fault rather than the UNALIGNED UsageFault.
+  trigger_conditions:
+  - MPU enabled
+  - Unaligned load or store to a location the MPU marks as device memory
+  - The single region hit forbids the access (unprivileged or read-only)
+  workaround:
+    status: none
+    summary: None. ST notes that Armv7-M allowed this, so software is not expected to depend on it.
+  detectability: documentation_only
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+  tags:
+  - mpu
+  - fault
+- id: st-stm32h5-563-lse-disturbed-by-pc13
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSE crystal frequency can be wrong while PC13 toggles on LQFP and VFQFPN packages
+  description_summary: On LQFP and VFQFPN packages, toggling PC13 as input or output (RTC_OUT1, for example)
+    can disturb the LSE crystal oscillator. LSE bypass and the WLCSP and UFBGA packages are not affected.
+  trigger_conditions:
+  - LQFP or VFQFPN package
+  - LSE crystal oscillator in use (not bypass)
+  - PC13 toggling
+  workaround:
+    status: none
+    summary: None. ST advises not toggling PC13 while LSE is used on these packages.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - lse
+  - rtc
+  - package
+- id: st-stm32h5-563-rtc-wut-trigger-is-interrupt
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: GPDMA and TIM16 triggers from the RTC wakeup timer use its interrupt line
+  description_summary: The GPDMA1, GPDMA2 and TIM16 tim_ti1_in3 trigger inputs are wired to the RTC wakeup
+    timer interrupt instead of rtc_wut_trg, so the trigger repeats only after the wakeup flag is cleared.
+  trigger_conditions:
+  - GPDMA1, GPDMA2 or TIM16 triggered by the RTC wakeup timer
+  workaround:
+    status: available
+    summary: Enable the wakeup timer interrupt and clear its flag in the handler, or trigger from an RTC
+      alarm or LPTIM instead.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+  tags:
+  - rtc
+  - dma
+  - trigger
+- id: st-stm32h5-563-hse-oscillator-not-working
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: clock
+  title: HSE does not work with a crystal or ceramic resonator
+  description_summary: On revision A the HSE oscillator does not run with an external crystal or resonator.
+    HSE bypass with an external clock on PH0, HSI and CSI work.
+  trigger_conditions:
+  - HSE used as oscillator with a crystal or resonator
+  workaround:
+    status: none
+    summary: None. Use HSE bypass or an internal oscillator.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+  tags:
+  - hse
+- id: st-stm32h5-563-icache-refill-after-sram-ahb-error
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: flash
+  title: ICACHE refill from SRAM can corrupt the next access after an SRAM AHB error
+  description_summary: If the SRAM protection controller (MPCBB) returns an AHB error during an ICACHE
+    refill, for a TrustZone or privilege violation or an unmapped address, the following access may be
+    handled wrongly.
+  trigger_conditions:
+  - Code fetched from SRAM through ICACHE
+  - Fetch that violates security or privilege attributes, or hits an unmapped address
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+  tags:
+  - cache
+  - sram
+  - trustzone
+- id: st-stm32h5-563-standby-exit-only-by-por
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: power
+  title: Device leaves Standby mode only through a power-on reset
+  description_summary: On revision A, Standby mode can be exited only by a power-on reset; other wakeup
+    sources do not work.
+  trigger_conditions:
+  - Standby mode used with any wakeup source other than power-on reset
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+  tags:
+  - standby
+  - wakeup
+- id: st-stm32h5-563-sramx-rst-immediate-erase
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: flash
+  title: Clearing an SRAMx_RST option bit erases that SRAM at once
+  description_summary: On revision A, clearing SRAMx_RST starts the SRAMx erase immediately, which can
+    cause an exception or random behavior if the application uses that SRAM. The erase happens once after
+    a reset with the bit set.
+  trigger_conditions:
+  - SRAMx_RST option bit cleared while the application uses SRAMx
+  workaround:
+    status: available
+    summary: Reset the device right after clearing SRAMx_RST.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+  tags:
+  - option-bytes
+  - sram
+- id: st-stm32h5-563-pa11-pa12-floating-current
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: gpio
+  title: Floating PA11 or PA12 adds about 40 µA in Stop and Standby
+  description_summary: Leaving PA11 or PA12 floating in Stop or Standby mode draws roughly 40 µA extra.
+  trigger_conditions:
+  - PA11 or PA12 floating
+  - Stop or Standby mode
+  workaround:
+    status: available
+    summary: Pull PA11/PA12 up or down in Stop, enable I/O retention in Standby, or fix their level externally.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+  tags:
+  - consumption
+  - low-power
+- id: st-stm32h5-563-product-state-early-samples
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: system
+  title: Early samples lock if PRODUCT_STATE leaves Open
+  description_summary: On revision A early samples, with the secure native services ID (read at 0x0BF9
+    6000) equal to 0xA7CA 2047 or 0xFFFF FFFF, setting PRODUCT_STATE to anything but Open locks the device.
+  trigger_conditions:
+  - Early sample with SNS ID 0xA7CA 2047 or 0xFFFF FFFF
+  - PRODUCT_STATE not Open
+  workaround:
+    status: partial
+    summary: Keep PRODUCT_STATE at Open on early samples.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+  tags:
+  - product-state
+  - samples
+- id: st-stm32h5-563-flash-rww-latency
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: X
+  peripheral: flash
+  title: Flash zero-wait frequency drops to 32 MHz during read-while-write in VOS0/VOS1
+  description_summary: With VOS0 or VOS1, reading one flash bank while writing or erasing the other (including
+    option byte and OTP writes in bank 1) is limited to 32 MHz at zero wait states.
+  trigger_conditions:
+  - VOS0 or VOS1 voltage scaling
+  - Read-while-write between the two flash banks
+  workaround:
+    status: available
+    summary: Raise LATENCY in FLASH_ACR before the RWW operation and restore it afterwards.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.9
+  tags:
+  - flash-latency
+  - rww
+- id: st-stm32h5-563-product-state-regression-edata
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: X
+  peripheral: flash
+  title: Product state regression to Open fails with high-cycle data flash enabled
+  description_summary: With EDATA1_EN or EDATA2_EN set, product state regression back to Open is not possible.
+  trigger_conditions:
+  - High-cycle data flash enabled (EDATA1_EN or EDATA2_EN)
+  - Regression to Open needed
+  workaround:
+    status: none
+    summary: None. Disable high-cycle data before leaving the Open state.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.10
+  tags:
+  - product-state
+  - edata
+- id: st-stm32h5-563-jtag-needs-njtrst-pin
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: debug
+  title: Four-wire JTAG loses the debugger if PB4 is not kept as NJTRST
+  description_summary: With the full JTAG port, the debug connection drops when PB4 (NJTRST) is used as
+    GPIO or another alternate function. SWD is not affected.
+  trigger_conditions:
+  - Debugging over 4-wire JTAG
+  - PB4 configured as GPIO or another alternate function
+  workaround:
+    status: available
+    summary: Use SWD instead of 4-wire JTAG.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+  tags:
+  - jtag
+  - swd
+- id: st-stm32h5-563-boot0-esd-sensitive
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: X
+  peripheral: system
+  title: BOOT0 pin fails the 2000 V human body model ESD test
+  description_summary: On revisions A and Z, BOOT0 fails the human body model ESD test below 2000 V on
+    all packages, while every other pin passes.
+  trigger_conditions:
+  - Board relying on 2 kV HBM ESD robustness of BOOT0
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.12
+  tags:
+  - esd
+  - boot0
+- id: st-stm32h5-563-flash-endurance-1k
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: X
+  peripheral: flash
+  title: Flash endurance is only 1 kcycle up to 85 °C
+  description_summary: On revisions A and Z, flash endurance is limited to 1000 cycles up to 85 °C ambient
+    instead of 100 000 cycles up to 125 °C.
+  trigger_conditions:
+  - Application erases or programs flash more than 1000 times
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.13
+  tags:
+  - endurance
+- id: st-stm32h5-563-backup-reset-erases-sram2
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: power
+  title: Backup domain reset also erases SRAM2
+  description_summary: With VSWRST in RCC_BDCR and DBP in PWR_DBPCR both set, a backup domain reset erases
+    SRAM2 too.
+  trigger_conditions:
+  - VSWRST and DBP set together
+  workaround:
+    status: available
+    summary: 'Reset the backup domain before using SRAM2: check no SRAM erase runs, reset the domain,
+      wait for the SRAM2 erase to end, then store data.'
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.14
+  tags:
+  - backup-domain
+  - sram
+- id: st-stm32h5-563-iwdg-hw-breaks-da-stirot
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: X
+  peripheral: watchdog
+  title: Hardware IWDG (IWDG_SW cleared) can make debug authentication or STiRoT fail
+  description_summary: With IWDG_SW cleared the IWDG runs from reset and cannot be stopped, which can
+    break the ST-DA debug authentication (no secure reopening or regression) and STiRoT boot.
+  trigger_conditions:
+  - IWDG_SW option bit cleared
+  workaround:
+    status: available
+    summary: Keep IWDG_SW set (software-controlled IWDG).
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.15
+  tags:
+  - iwdg
+  - debug-authentication
+  - stirot
+- id: st-stm32h5-563-wwdg-hw-breaks-da-stirot
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: Hardware WWDG (WWDG_SW cleared) can make debug authentication or STiRoT fail
+  description_summary: With WWDG_SW cleared the WWDG runs from reset and cannot be stopped, which can
+    break the ST-DA debug authentication and STiRoT boot.
+  trigger_conditions:
+  - WWDG_SW option bit cleared
+  workaround:
+    status: available
+    summary: Keep WWDG_SW set (software-controlled WWDG).
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.16
+  tags:
+  - wwdg
+  - debug-authentication
+  - stirot
+- id: st-stm32h5-563-lse-low-drive-not-functional
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSE low drive mode (LSEDRV = 00) must not be used
+  description_summary: In low drive mode the LSE oscillator may fail to start or may stop, so ST forbids
+    LSEDRV = 00.
+  trigger_conditions:
+  - LSEDRV = 00 in RCC_BDCR
+  workaround:
+    status: none
+    summary: None. Use a higher LSE drive setting.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.17
+  tags:
+  - lse
+- id: st-stm32h5-563-flash-read-fails-vos1-vos2
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: X
+  peripheral: flash
+  title: Flash reads can fail with ECC double errors in VOS1 and VOS2
+  description_summary: On revisions A and Z, reading or executing from flash in VOS1 or VOS2 may fail
+    with an ECC double error and an NMI.
+  trigger_conditions:
+  - VOS[1:0] = 01 or 10 in PWR_VOSCR
+  - Code or data read from flash
+  workaround:
+    status: available
+    summary: Use only VOS3 or VOS0 while flash is accessed, and switch between them from SRAM.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.18
+  tags:
+  - vos
+  - ecc
+- id: st-stm32h5-563-partial-regression-bad-config
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  partially_affected_revisions:
+  - Z
+  partially_affected_note: Revision Z parts with SFSP 2.4.0 (0x0204 0000 at 0x0BF9 60CC) are affected;
+    parts with SFSP 2.5.0 are not.
+  fixed_in_revision: X
+  peripheral: system
+  title: Partial regression from Closed to TZ-Closed can leave a wrong device configuration
+  description_summary: With TrustZone enabled (TZEN = 0xB4), a partial regression from Closed to TZ-Closed
+    may misconfigure the device. Only parts with system flash security package 2.4.0 are concerned.
+  trigger_conditions:
+  - TZEN = 0xB4
+  - Partial regression (Closed to TZ-Closed)
+  workaround:
+    status: available
+    summary: Use full regression instead.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.19
+  tags:
+  - product-state
+  - regression
+  - trustzone
+- id: st-stm32h5-563-backup-reset-missed-vbat
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: power
+  title: Backup domain reset can be missed after a VBAT power-off
+  description_summary: A VBAT drop that stops in the 100-700 mV window before rising can leave the backup
+    domain unreset, with random register values that may raise a tamper event blocking SRAM2 and PKA or
+    upset other backup functions.
+  trigger_conditions:
+  - VBAT mode
+  - VBAT power-off stopping in the 100-700 mV window
+  workaround:
+    status: available
+    summary: Let VBAT fall below 100 mV for over 200 ms, or detect a backup domain power-on early in boot
+      and reset the domain by software.
+    steps:
+    - Keep VBAT below 100 mV for more than 200 ms before power-on, or
+    - keep a marker (half set, half cleared bits) or a CRC of RCC_BDCR and RTC/TAMP registers in a backup
+      register;
+    - 'at the start of boot, if BORRSTF is set in RCC_RSR, the marker or CRC no longer matches and no
+      tamper flag is set: set DBP, pulse VSWRST (write 0x0001 0000 to RCC_BDCR, read it back, write 0)
+      and clear BORRSTF with RMVF.'
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.20
+  tags:
+  - backup-domain
+  - vbat
+  - reset
+- id: st-stm32h5-563-no-debug-irot-provisioned-tz-off
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: debug
+  title: Debug of HDPL3 code is blocked in iROT-Provisioned state with TrustZone disabled
+  description_summary: With TrustZone disabled and PRODUCT_STATE iROT-Provisioned, code running at HDPL
+    3 should be debuggable but cannot be.
+  trigger_conditions:
+  - TrustZone disabled
+  - PRODUCT_STATE = iROT-Provisioned
+  - Debugging HDPL3 code
+  workaround:
+    status: available
+    summary: Open debug from the first boot stage (HDPL1) by writing the debug-open value to SBS_DBGCR,
+      then step HDPL up to 3 before the code to debug.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.21
+  tags:
+  - product-state
+  - hdp
+- id: st-stm32h5-563-flash-1mbyte-misconfigured
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  partially_affected_revisions:
+  - X
+  partially_affected_note: Revision X STM32H562xG and STM32H563xG parts with a date code before week 35
+    of 2023 are affected; parts made after that are not.
+  fixed_in_revision: W
+  peripheral: flash
+  title: 1-Mbyte STM32H562xG/H563xG parts are configured as 2-Mbyte flash
+  description_summary: 'Only on STM32H562xG and STM32H563xG built before week 35 of 2023: the flash is
+    set up as two 1-Mbyte banks instead of two 512-Kbyte banks (bootloader version at 0x0BF9 FAFE reads
+    0xE4 instead of 0xE5). Bank 2 erase, mass erase, bank swap and Bank 2 protection may then misbehave.'
+  trigger_conditions:
+  - STM32H562xG or STM32H563xG
+  - Date code before week 35, 2023
+  - Erase, swap or protection operations on Bank 2
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.22
+  tags:
+  - flash-banks
+  - date-code
+- id: st-stm32h5-563-vector-catch-nonsecure-not-halting
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: debug
+  title: Reset vector catch may not halt before non-secure code when debug is closed for secure code
+  description_summary: When PRODUCT_STATE is not Open, debug is reachable only through a reset vector
+    catch, and the CPU may not stop before the first non-secure handler instruction, running on into non-secure
+    code.
+  trigger_conditions:
+  - PRODUCT_STATE other than Open
+  - Debugging through reset vector catch
+  workaround:
+    status: available
+    summary: Put a software breakpoint at the first non-secure instruction; its address is in NSBOOTADD
+      of FLASH_NSBOOTR_CUR.
+  detectability: documentation_only
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.23
+  tags:
+  - vector-catch
+  - trustzone
+- id: st-stm32h5-563-lse-analog-bypass-unreliable
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSE analog bypass mode may not work
+  description_summary: With LSEBYP = 1 and LSEEXT = 0 (analog bypass), the LSE clock might misbehave.
+  trigger_conditions:
+  - LSEBYP = 1 and LSEEXT = 0 in RCC_BDCR
+  workaround:
+    status: available
+    summary: Use digital bypass (LSEBYP = 1, LSEEXT = 1).
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.25
+  tags:
+  - lse
+  - bypass
+- id: st-stm32h5-563-octospi-hclk-kernel-clock
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI can corrupt memory data when clocked from a prescaled HCLK
+  description_summary: When HCLK is slower than SYSCLK (HPRE above 0b0111) its duty cycle is not 50 %,
+    and using rcc_hclk4 as OCTOSPI kernel clock may cause memory data failures.
+  trigger_conditions:
+  - OCTOSPI1SEL selects rcc_hclk4
+  - HCLK prescaled below SYSCLK
+  workaround:
+    status: available
+    summary: Select another kernel clock such as pll1_q_ck or pll2_r_ck when HCLK differs from SYSCLK.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.26
+  tags:
+  - octospi
+  - clock
+- id: st-stm32h5-563-pll1p-sysclk-not-protected
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: clock
+  title: PLL1P can be disabled by software while it drives SYSCLK
+  description_summary: The disable protection meant for PLL1P while it is SYSCLK acts on PLL1Q instead,
+    so clearing PLL1PEN with SW = 0b11 deadlocks the system.
+  trigger_conditions:
+  - SW[1:0] = 0b11 (PLL1P as SYSCLK)
+  - PLL1PEN cleared
+  workaround:
+    status: available
+    summary: Do not clear PLL1PEN while PLL1P is SYSCLK.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.27
+  tags:
+  - pll
+  - sysclk
+- id: st-stm32h5-563-eth-rx-sleep-clock-control
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet Rx clock in Sleep mode depends on the Tx clock enables
+  description_summary: ETHRXLPEN has no effect; the Ethernet Rx clock in Sleep mode can be off unless
+    ETHTXEN and ETHTXLPEN are set.
+  trigger_conditions:
+  - Ethernet receive needed in Sleep mode
+  workaround:
+    status: available
+    summary: Keep ETHTXEN = 1 in RCC_AHB1ENR and ETHTXLPEN = 1 in RCC_AHB1LPENR when the Rx clock is needed
+      in Sleep.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.28
+  tags:
+  - sleep
+  - rcc
+- id: st-stm32h5-563-adcdacsel-not-secured-by-dac
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: system
+  title: ADC/DAC kernel clock selection stays non-secure when only the DAC is secure
+  description_summary: ADCDACSEL in RCC_CCIPR5 is secured when the ADC is secure, but not when only the
+    DAC is.
+  trigger_conditions:
+  - DAC secure while the ADC is non-secure
+  workaround:
+    status: available
+    summary: Make the ADC secure to secure ADCDACSEL.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.29
+  tags:
+  - trustzone
+  - rcc
+- id: st-stm32h5-563-soc-id-missing-discovery
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  fixed_in_revision: W
+  peripheral: system
+  title: Discovery function returns 0 as SoC ID on STM32H562/563
+  description_summary: On STM32H562 and STM32H563 (no crypto) with system flash security package 2.6.0
+    or earlier, the discovery function reports device ID 0x00, so the SoC ID cannot be read back once
+    the device is closed.
+  trigger_conditions:
+  - STM32H562 or STM32H563 with SFSP 2.6.0 or earlier
+  - SoC ID needed for a device-specific certificate chain
+  workaround:
+    status: partial
+    summary: Record each device's SoC ID before closing it.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.30
+  tags:
+  - debug-authentication
+  - soc-id
+- id: st-stm32h5-563-dac-output-wrong-kernel-clock
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC output is wrong with kernel clocks other than rcc_hclk or sys_ck
+  description_summary: The DAC output voltage may be incorrect unless ADCDACSEL in RCC_CCIPR5 selects
+    rcc_hclk (000) or sys_ck (001).
+  trigger_conditions:
+  - DAC used
+  - ADCDACSEL other than 000 or 001
+  workaround:
+    status: available
+    summary: Use ADCDACSEL = 000 or 001 when the DAC is used.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.31
+  tags:
+  - clock
+- id: st-stm32h5-563-lptim2-ch1-blocks-low-power
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM2_CH1 output can keep the device out of low-power modes
+  description_summary: With the LPTIM2_CH1 output enabled, EXTI input 49, unmasked by default (IMR49 =
+    1), can raise a wakeup request that prevents entry into low-power modes.
+  trigger_conditions:
+  - LPTIM2_CH1 output enabled
+  - IMR49 left at its reset value 1
+  - Low-power mode entry
+  workaround:
+    status: available
+    summary: Clear IMR49 in EXTI_IMR2 before entering low-power mode.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.32
+  tags:
+  - lptim
+  - exti
+  - low-power
+- id: st-stm32h5-563-flash-first-erase-freezes-cpu
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: flash
+  title: First flash erase or program after power-on or Standby blocks flash for about 120 µs
+  description_summary: The first erase or program after power-on or a Standby exit makes flash unreachable
+    for about 120 µs, and any fetch or read from flash in that time, even from the other bank, stalls
+    the CPU. Later operations are not affected.
+  trigger_conditions:
+  - First flash erase or program after power-on or Standby exit
+  - CPU fetches or reads flash during it
+  workaround:
+    status: available
+    summary: If the stall matters, run the vector table, critical handlers and the first erase/program
+      from SRAM.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.33
+  tags:
+  - flash-programming
+  - latency
+- id: st-stm32h5-563-fdcan-ram-protection-misaligned
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN2 message RAM is partly protected by FDCAN1's TrustZone and privilege settings
+  description_summary: Each FDCAN uses 848 bytes of contiguous SRAM, which does not match the 1-Kbyte
+    protection granularity, so the lower 176 bytes of FDCAN2's RAM follow FDCAN1SEC and FDCAN1PRIV. Different
+    settings can block FDCAN2 or expose its RAM.
+  trigger_conditions:
+  - FDCAN1 and FDCAN2 with different security or privilege settings
+  workaround:
+    status: available
+    summary: Give FDCAN1 and FDCAN2 the same security and privilege levels.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.34
+  tags:
+  - fdcan
+  - trustzone
+- id: st-stm32h5-563-da-provisioning-from-app-tz-off
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  partially_affected_revisions:
+  - X
+  partially_affected_note: Revision X parts with system flash security package (SFSP) 2.6.0 or earlier
+    are affected; parts with SFSP 2.7.0 (0x0207 0000 at 0x0BF9 60CC) are not.
+  fixed_in_revision: W
+  peripheral: system
+  title: Debug authentication provisioned by the application does not work with TrustZone disabled
+  description_summary: With TZEN disabled, provisioning debug authentication from the application leaves
+    the feature not working properly. Fixed in SFSP 2.7.0.
+  trigger_conditions:
+  - TZEN disabled
+  - Debug authentication provisioned by application code
+  - SFSP 2.6.0 or earlier
+  workaround:
+    status: available
+    summary: Provision debug authentication only through RSSLib->DataProvisioning().
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.35
+  tags:
+  - debug-authentication
+- id: st-stm32h5-563-da-soc-id-filter-missing
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  partially_affected_revisions:
+  - X
+  partially_affected_note: Revision X parts with system flash security package (SFSP) 2.6.0 or earlier
+    are affected; parts with SFSP 2.7.0 (0x0207 0000 at 0x0BF9 60CC) are not.
+  fixed_in_revision: W
+  peripheral: system
+  title: Debug authentication cannot restrict certificates or passwords by SoC ID on STM32H562/563
+  description_summary: On STM32H562 and STM32H563 with SFSP 2.6.0 or earlier, regression and debug opening
+    tied to one device's SoC ID do not work.
+  trigger_conditions:
+  - STM32H562 or STM32H563
+  - SFSP 2.6.0 or earlier
+  - Certificates or passwords filtered by SoC ID
+  workaround:
+    status: available
+    summary: Configure regression and debug opening without SoC ID filtering.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.36
+  tags:
+  - debug-authentication
+  - soc-id
+- id: st-stm32h5-563-stirot-rejects-pattern
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  partially_affected_revisions:
+  - X
+  partially_affected_note: Revision X parts with system flash security package (SFSP) 2.6.0 or earlier
+    are affected; parts with SFSP 2.7.0 (0x0207 0000 at 0x0BF9 60CC) are not.
+  fixed_in_revision: W
+  peripheral: system
+  title: STiRoT cannot install an image containing a specific 16-byte pattern
+  description_summary: On STM32H573 with SFSP 2.6.0 or earlier, STiRoT fails to install an application
+    binary that contains the sequence 0x00000000FFFFFFFF00000000FFFFFFFF.
+  trigger_conditions:
+  - STM32H573 with SFSP 2.6.0 or earlier
+  - STiRoT installs an image containing that sequence
+  workaround:
+    status: available
+    summary: Check images and avoid that sequence.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.37
+  tags:
+  - stirot
+  - secure-boot
+- id: st-stm32h5-563-stirot-hang-tamper-at-startup
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  partially_affected_revisions:
+  - X
+  partially_affected_note: Revision X parts with system flash security package (SFSP) 2.6.0 or earlier
+    are affected; parts with SFSP 2.7.0 (0x0207 0000 at 0x0BF9 60CC) are not.
+  fixed_in_revision: W
+  peripheral: system
+  title: STiRoT hangs if tamper 9 or 15 triggers during startup
+  description_summary: On STM32H573 with SFSP 2.6.0 or earlier, a tamper 9 or 15 event during startup
+    leaves STiRoT looping forever; only removing all supplies, VBAT included, recovers. ST advises the
+    application to disable those tampers early.
+  trigger_conditions:
+  - STM32H573 with SFSP 2.6.0 or earlier
+  - STiRoT boot
+  - Tamper 9 or 15 event during startup
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.38
+  tags:
+  - stirot
+  - tamp
+- id: st-stm32h5-563-stirot-backup-erased-non-lsi-rtc
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  partially_affected_revisions:
+  - X
+  partially_affected_note: Revision X parts with system flash security package (SFSP) 2.6.0 or earlier
+    are affected; parts with SFSP 2.7.0 (0x0207 0000 at 0x0BF9 60CC) are not.
+  fixed_in_revision: W
+  peripheral: system
+  title: Backup domain is erased at reset when STiRoT is used and the RTC clock is not LSI
+  description_summary: STiRoT boot forces LSI as RTC/TAMP clock; if the application selects another source,
+    the backup domain is erased at the next reset. Fixed in SFSP 2.7.0.
+  trigger_conditions:
+  - STiRoT boot
+  - RTC/TAMP clock source changed from LSI
+  - SFSP 2.6.0 or earlier
+  workaround:
+    status: available
+    summary: After reset, restore the backup domain data and the RTC clock source.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.39
+  tags:
+  - stirot
+  - backup-domain
+  - rtc
+- id: st-stm32h5-563-stirot-no-tampers
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  partially_affected_revisions:
+  - X
+  partially_affected_note: Revision X parts with system flash security package (SFSP) 2.6.0 or earlier
+    are affected; parts with SFSP 2.7.0 (0x0207 0000 at 0x0BF9 60CC) are not.
+  fixed_in_revision: W
+  peripheral: system
+  title: Tamper detection cannot be used together with STiRoT
+  description_summary: With SFSP 2.6.0 or earlier, an application needing tamper detection cannot boot
+    through STiRoT.
+  trigger_conditions:
+  - STiRoT boot
+  - Tamper functions needed
+  - SFSP 2.6.0 or earlier
+  workaround:
+    status: available
+    summary: Boot through OEMiRoT instead.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.40
+  tags:
+  - stirot
+  - tamp
+- id: st-stm32h5-563-pa1-hysteresis-follows-pa0
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: gpio
+  title: PA1 input hysteresis is on only when PA0 is an input
+  description_summary: 'On revision A, PA1''s input hysteresis is controlled by PA0''s mode: it is enabled
+    exactly when PA0 is configured as input.'
+  trigger_conditions:
+  - PA1 used as input
+  - PA0 not configured as input
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - hysteresis
+- id: st-stm32h5-563-fmc-dummy-reads-sync-burst
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC adds two dummy reads at the end of synchronous memory bursts
+  description_summary: Every burst read from a synchronous memory ends with two extra read accesses whose
+    data the FMC discards; nothing fails functionally.
+  trigger_conditions:
+  - Burst read from a synchronous memory through the FMC
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - fmc
+- id: st-stm32h5-563-fmc-nand-busy-wrong-data
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC can read wrong data from a busy NAND with minimal MEMSET or ATTHOLD
+  description_summary: With a read pending, the NAND controller can miss the R/B (NWAIT) signal asserted
+    after chip select deassertion and sample wrong data, when MEMSET is 0x00 or ATTHOLD is 0x00 or 0x01.
+  trigger_conditions:
+  - NAND memory on the FMC
+  - MEMSET = 0x00, or ATTHOLD = 0x00 or 0x01
+  workaround:
+    status: available
+    summary: Set MEMSET above 0x00 or ATTHOLD above 0x01.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.2
+  tags:
+  - fmc
+  - nand
+- id: st-stm32h5-563-octospi-mm-write-error-dqse-clear
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI memory-mapped writes return errors when DQSE is cleared
+  description_summary: Clearing DQSE in OCTOSPI_WCCR, as for memories without a DQS pin, makes every memory-mapped
+    write answer with an error.
+  trigger_conditions:
+  - OCTOSPI memory-mapped writes
+  - DQSE = 0 in OCTOSPI_WCCR
+  workaround:
+    status: partial
+    summary: Set DQSE for memory-mapped writes even when the memory has no DQS pin.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - octospi
+- id: st-stm32h5-563-octospi-tcf-twice-on-abort
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI sets TCF twice when a memory-mapped write is aborted as a burst arrives
+  description_summary: If ABORT is set during a memory-mapped write and a burst request arrives in the
+    cycle BUSY falls, TCF is set when BUSY falls and again when the burst ends; the burst gets the expected
+    HardFault.
+  trigger_conditions:
+  - ABORT set during memory-mapped writes
+  - Burst request in the cycle BUSY falls
+  workaround:
+    status: available
+    summary: Send no memory-mapped writes after requesting an abort, or clear TCF after the HardFault
+      before restarting.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.2
+  tags:
+  - octospi
+  - abort
+- id: st-stm32h5-563-octospi-mode3-deadlock-upper-64-bytes
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI can deadlock in clock mode 3 after accessing the last 64 bytes of memory
+  description_summary: In clock mode 3, a memory-mapped request to a non-sequential address one memory
+    clock after an access or prefetch to the top 64 bytes of the memory may deadlock.
+  trigger_conditions:
+  - CKMODE = 1 (clock mode 3)
+  - Memory-mapped access to the top 64 bytes followed by a non-sequential request
+  workaround:
+    status: available
+    summary: Use clock mode 0 (recommended), avoid the top 64 bytes, or set DEVSIZE larger than the real
+      memory.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.3
+  tags:
+  - octospi
+  - deadlock
+- id: st-stm32h5-563-octospi-no-wrap-without-dqs
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI sends no wrap instruction when DQS is disabled
+  description_summary: Without DQS, the configured memory wrap instruction is replaced by two ordinary
+    reads, with a small performance cost.
+  trigger_conditions:
+  - Wrap reads configured (OCTOSPI_WPxxx)
+  - DQS disabled
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.4
+  tags:
+  - octospi
+  - performance
+- id: st-stm32h5-563-octospi-misaligned-ar-before-mm
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Misaligned address left in OCTOSPI_AR before switching to memory-mapped mode can deadlock or
+    corrupt writes
+  description_summary: Writing a misaligned address to OCTOSPI_AR in indirect write mode with DQSE = 1,
+    then switching to memory-mapped mode without triggering the write, may deadlock the first memory-mapped
+    request or corrupt the first memory-mapped writes.
+  trigger_conditions:
+  - FMODE = 00 and DQSE = 1
+  - OCTOSPI_AR written with an odd address (two bytes per cycle) or one not a multiple of four (four bytes
+    per cycle)
+  - Switch to memory-mapped mode without triggering the indirect write
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.5
+  tags:
+  - octospi
+- id: st-stm32h5-563-octospi-out-of-range-write-deadlock
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Consecutive memory-mapped writes running past the memory end can deadlock OCTOSPI
+  description_summary: While one memory-mapped write is still in progress, a non-consecutive write near
+    the end of memory followed by a consecutive write at or past 2^(DEVSIZE+1) may get no error response
+    and stall the next request forever.
+  trigger_conditions:
+  - Memory-mapped writes near the end of the configured memory size
+  - A consecutive write sequence crossing that boundary
+  workaround:
+    status: partial
+    summary: Keep consecutive memory-mapped write sequences inside the memory boundary.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.6
+  tags:
+  - octospi
+  - deadlock
+- id: st-stm32h5-563-octospi-indirect-write-256mbyte
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI indirect writes above 256 Mbytes wrap into the first 256 Mbytes
+  description_summary: In indirect write mode, an address above 256 Mbytes is written inside the first
+    256 Mbytes instead, corrupting memory. Indirect reads are not affected.
+  trigger_conditions:
+  - Indirect write to an address above 256 Mbytes
+  workaround:
+    status: none
+    summary: None. Keep indirect writes within the first 256 Mbytes.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.7
+  tags:
+  - octospi
+- id: st-stm32h5-563-octospi-msel-rmw-not-cleared
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Read-modify-write does not clear MSEL in OCTOSPI_CR
+  description_summary: Once set, MSEL stays set when software clears it with a read-modify-write.
+  trigger_conditions:
+  - Clearing MSEL with a read-modify-write of OCTOSPI_CR
+  workaround:
+    status: available
+    summary: Clear bits 7 and 30 of OCTOSPI_CR in one write.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.8
+  tags:
+  - octospi
+- id: st-stm32h5-563-octospi-abort-no-ahb-error-on-burst
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Setting OCTOSPI ABORT gives no AHB error for an undefined-length incremental burst
+  description_summary: Setting ABORT in OCTOSPI_CR during a request should end it with an AHB error. When
+    the ongoing request is an undefined-length incremental AHB burst, no error is returned; other transfer
+    types do get one.
+  trigger_conditions:
+  - ABORT set while a request is ongoing
+  - Ongoing request is an undefined-length incremental AHB burst
+  workaround:
+    status: partial
+    summary: Where possible, let the transfer finish before setting ABORT.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.9
+  tags:
+  - octospi
+  - abort
+- id: st-stm32h5-563-octospi-wrap-then-linear-read-corruption
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Linear read after a wrap read to the same MSB address can return wrong data
+  description_summary: A linear read that starts at the same MSB address as a wrap transaction just before
+    it is taken as sequential, so it is served from the wrap's prefetched data and returns corrupted data.
+  trigger_conditions:
+  - Wrap transaction (usually an ICACHE line refill)
+  - Next master does a linear read to the same MSB address
+  workaround:
+    status: none
+    summary: None, since prefetch cannot be disabled. Masters other than the cache should not read linearly
+      from the address a wrap just used.
+  detectability: documentation_only
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.10
+  tags:
+  - octospi
+  - cache
+  - data-corruption
+- id: st-stm32h5-563-octospi-octaram-8mbyte-limit
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI reaches only 8 Mbytes of a Macronix OctaRAM memory
+  description_summary: With MTYP = 011 (Macronix OctaRAM), only 13 row-address bits are sent, so only
+    8 Mbytes of the memory can be accessed. PSRAM and HyperRAM memories are not limited.
+  trigger_conditions:
+  - MTYP[2:0] = 011 in OCTOSPI_DCR1
+  - OctaRAM memory larger than 8 Mbytes
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.11
+  tags:
+  - octospi
+  - octaram
+- id: st-stm32h5-563-octospi-octaram-write-refresh-latency
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI ignores the extra latency an OctaRAM requests for a write during a refresh
+  description_summary: In OctaRAM mode the controller does not sample DQS in the instruction phase, so
+    it misses the extra latency some OctaRAM memories (ISSI, for example) request when a write collides
+    with a refresh. The write data is corrupted. Memories that add latency only for reads are not affected.
+  trigger_conditions:
+  - MTYP[2:0] = 011 (OctaRAM)
+  - Memory that adds write latency on a refresh collision
+  - Variable latency mode in the memory
+  workaround:
+    status: partial
+    summary: Configure the memory for fixed latency.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.12
+  tags:
+  - octospi
+  - octaram
+  - data-corruption
+- id: st-stm32h5-563-sdmmc-end-bit-not-checked
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDMMC does not check the end bit of command responses and received data
+  description_summary: A response or data block whose only error is a wrong end bit is not reported. The
+    received content itself is correct, so communication does not fail.
+  trigger_conditions:
+  - SDMMC receiving command responses or data
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - sdmmc
+- id: st-stm32h5-563-adc-jsqr-context-starts-without-trigger
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: adc
+  title: Writing a new ADC_JSQR context can start conversions without waiting for the trigger
+  description_summary: With the injected context queue enabled and never empty, writing a new context
+    that changes the injected trigger selection or polarity can start that context at once instead of
+    on its trigger, once the previous sequence is complete.
+  trigger_conditions:
+  - JQDIS = 0 and JQM = 0 in ADC_CFGR
+  - New ADC_JSQR context changes the trigger selection or polarity
+  - Previous injected sequence complete, no conversion ongoing
+  workaround:
+    status: available
+    summary: Discard the first conversion, use JQM = 1, or with JQM = 0 change only the sequence and never
+      the trigger selection or polarity.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - adc
+  - injected
+- id: st-stm32h5-563-adc-jsqr-two-contexts-merged
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: adc
+  title: Two queued ADC injected contexts can merge into one and lose conversions
+  description_summary: Writing a longer context to ADC_JSQR right after the previous one completes can
+    make the two contexts run as one, so an element of the first context is skipped.
+  trigger_conditions:
+  - JQDIS = 0 and JQM = 0 in ADC_CFGR
+  - New context written just after the previous one completes
+  - New context longer than the previous one
+  workaround:
+    status: available
+    summary: Where possible, write the new context in step with the arrival of its trigger.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.2
+  tags:
+  - adc
+  - injected
+- id: st-stm32h5-563-adc-dual-interleaved-unexpected-regular
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: adc
+  title: Back-to-back injected conversions in dual interleaved mode can start an unrequested regular conversion
+  description_summary: In dual ADC mode, if a second injected conversion starts exactly as the first ends,
+    a regular conversion can start without any regular trigger.
+  trigger_conditions:
+  - DUAL[4:0] = 00011 (interleaved simultaneous) or 00111 (interleaved)
+  - Two consecutive injected conversions, the second starting as the first ends
+  workaround:
+    status: available
+    summary: Keep the time between injected triggers longer than the injected conversion time; in interleaved-only
+      mode, also run injected conversions from one ADC only.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.3
+  tags:
+  - adc
+  - dual-mode
+- id: st-stm32h5-563-adc-awd-out-reset-by-unguarded
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC_AWDy_OUT is reset by conversions of channels the watchdog does not guard
+  description_summary: The analog watchdog output should be reset only by the next guarded conversion
+    inside the thresholds, but the end of any non-guarded regular or injected conversion also resets it.
+  trigger_conditions:
+  - ADC_AWDy_OUT in use
+  - Channels not guarded by that watchdog also converted
+  workaround:
+    status: available
+    summary: Convert only guarded channels while ADC_AWDy_OUT is used, or react only to its rising edge.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.4
+  tags:
+  - adc
+  - watchdog
+- id: st-stm32h5-563-adc-injected-data-wrong-jdr
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: adc
+  title: Injected result can land in ADC_JDR1 instead of JDR2-4 after JADSTP
+  description_summary: With the AHB clock more than ten times the ADC clock, setting JADSTP exactly when
+    an injected result becomes available stores it in ADC_JDR1 instead of ADC_JDR2/3/4.
+  trigger_conditions:
+  - AHB clock / ADC clock ratio above 10
+  - JADSTP set at the end of an injected conversion
+  workaround:
+    status: available
+    summary: Set JADSTP only after JEOS is set in ADC_ISR.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.5
+  tags:
+  - adc
+  - injected
+- id: st-stm32h5-563-adc-dual-regular-slave-data-shift
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC slave data can be shifted in dual regular simultaneous mode
+  description_summary: In dual regular simultaneous mode, the slave ADC data can be shifted when one DMA
+    channel reads the results with overrun mode enabled.
+  trigger_conditions:
+  - Dual regular simultaneous mode
+  - One DMA channel reads the data
+  - OVRMOD = 0 in ADC_CFGR
+  workaround:
+    status: available
+    summary: Set OVRMOD = 1 (disables the ADC_DR FIFO), or read master and slave data with two DMA channels.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.6
+  tags:
+  - adc
+  - dual-mode
+  - dma
+- id: st-stm32h5-563-vrefbuf-slow-discharge
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: vrefbuf
+  title: VREF+ capacitor discharges slowly when VREFBUF is turned off
+  description_summary: The pull-down resistor on the VREFBUF output is missing, so the capacitor on VREF+
+    discharges slowly after the buffer is switched off.
+  trigger_conditions:
+  - VREFBUF output switched off with a capacitor on VREF+
+  workaround:
+    status: available
+    summary: Wait long enough for the capacitor to discharge after switching VREFBUF off.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - vrefbuf
+- id: st-stm32h5-563-tim-bidirectional-break-short-pulse
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: timer
+  title: Bidirectional break mode fails with break pulses shorter than two kernel clocks
+  description_summary: With BKBID or BK2BID set, a break input pulse shorter than two tim_ker_clk periods
+    does not force the break I/O low. Software break events are generated internally but are not reflected
+    on the break inputs either.
+  trigger_conditions:
+  - BKBID or BK2BID set in TIMx_BDTR
+  - Break pulse shorter than two tim_ker_clk periods, or a software break event
+  workaround:
+    status: none
+    summary: None. If some latency is acceptable, enable the break interrupt and force the break input
+      low from software.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - tim
+  - break
+- id: st-stm32h5-563-tim-usb-sof-itr12-sync
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: timer
+  title: USB SOF may not reach TIM2 and TIM5 correctly through ITR12
+  description_summary: The USB SOF signal on internal trigger ITR12 of TIM2 and TIM5 might not be synchronized
+    properly.
+  trigger_conditions:
+  - TIM2 or TIM5 triggered by USB SOF through ITR12
+  workaround:
+    status: available
+    summary: Route USB SOF (PA8) externally to the timer ETR pin.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - tim
+  - usb
+  - trigger
+- id: st-stm32h5-563-lptim-stuck-interrupt-on-disable
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: timer
+  title: Disabling LPTIM near an interrupt can leave the device stuck instead of entering Stop
+  description_summary: Clearing ENABLE in LPTIM_CR in a short window around an LPTIM interrupt can freeze
+    the wakeup interrupt active, so the device cannot enter any Stop mode and stays in the interrupt handler.
+    All LPTIM instances; rare.
+  trigger_conditions:
+  - ENABLE cleared in LPTIM_CR close to an LPTIM interrupt
+  - Stop mode entered afterwards
+  workaround:
+    status: available
+    summary: Do not clear ENABLE; disable the timer by pulsing its LPTIMxRST bit in RCC.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32h5-563-lptim-arrm-cmpm-slow-apb
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM ARRM and CMPM can stay clear in one-shot mode with a slow APB clock
+  description_summary: In one-shot mode with an odd repetition value and an APB clock slower than the
+    kernel clock, ARRM and CMPM may not be set at the end of the counting cycle.
+  trigger_conditions:
+  - One-shot mode
+  - APB clock slower than the LPTIM kernel clock
+  - Odd value in REP[7:0]
+  workaround:
+    status: available
+    summary: Keep ARR and CMP at or above KER_CLK / (2 x APB_CLK).
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - lptim
+- id: st-stm32h5-563-lptim-dier-write-clears-flag
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: timer
+  title: Writing an LPTIM_DIER bit clears the matching LPTIM_ISR flag
+  description_summary: Changing any interrupt enable bit in LPTIM_DIER makes hardware clear the corresponding
+    status flag in LPTIM_ISR.
+  trigger_conditions:
+  - Interrupt enable bit changed in LPTIM_DIER while its flag is set
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+  tags:
+  - lptim
+  - interrupt
+- id: st-stm32h5-563-lptim-overcapture-stops
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: timer
+  title: LPTIM overcapture detection stops if CCxOF is cleared during a capture
+  description_summary: 'Clearing CCxOF while a new input capture pulse is active disables later overcapture
+    detection: no flag and no interrupt.'
+  trigger_conditions:
+  - Input capture with overcapture detection
+  - CCxOF cleared while a capture pulse is active
+  workaround:
+    status: partial
+    summary: Right after clearing CCxOF, disable the capture channel (CCxE) and re-enable it after at
+      least PRESC x 3 kernel clock cycles.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.4
+  tags:
+  - lptim
+  - input-capture
+- id: st-stm32h5-563-lptim-pll2-clock-source
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM gets no kernel clock when pll2_p_ck is selected
+  description_summary: Selecting pll2_p_ck (LPTIMxSEL = 001 in RCC_CCIPR2) leaves LPTIMx without a kernel
+    clock, so it does not work.
+  trigger_conditions:
+  - LPTIMxSEL[2:0] = 001
+  workaround:
+    status: available
+    summary: Select any other LPTIM clock source.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.5
+  tags:
+  - lptim
+  - rcc
+- id: st-stm32h5-563-iwdg-early-wakeup-stop
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG early wakeup interrupt does not wake the device from Stop
+  description_summary: The independent watchdog early wakeup interrupt cannot bring the system out of
+    Stop mode.
+  trigger_conditions:
+  - IWDG early wakeup interrupt used as a Stop mode wakeup source
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+  tags:
+  - iwdg
+  - stop-mode
+  - wakeup
+- id: st-stm32h5-563-rtc-subsecond-alarm-debug
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm flag keeps setting while the core is halted in debug
+  description_summary: The subsecond alarm downcounter keeps running when the core stops in debug, even
+    with the RTC set to stop in debug. If a subsecond alarm matched just before a breakpoint, ALRAF/ALRBF
+    is set again and again and cannot be cleared.
+  trigger_conditions:
+  - Subsecond alarm (MASKSS non-zero)
+  - Core halted in debug (breakpoint or semihosted printf)
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+  tags:
+  - rtc
+  - alarm
+  - debug
+- id: st-stm32h5-563-tamp15-raised-on-system-reset
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: rtc
+  title: A system reset can raise tamper event 15
+  description_summary: Tamper event 15 may be raised by a system reset, which makes TAMP15 unusable.
+  trigger_conditions:
+  - TAMP15 in use
+  - System reset
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.13.2
+  tags:
+  - tamp
+  - reset
+- id: st-stm32h5-563-rtc-tsf-set-on-timestamp-disable
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Disabling the RTC timestamp sets TSF with falling-edge detection
+  description_summary: With falling-edge timestamp detection and no edge seen yet, clearing TSE sets TSF
+    in RTC_SR. Other detection settings are not affected.
+  trigger_conditions:
+  - Timestamp on falling edge
+  - No edge has occurred
+  - TSE cleared in RTC_CR
+  workaround:
+    status: available
+    summary: After clearing TSE, wait 7 ms and clear TSF when polling, or clear it as soon as it sets
+      in interrupt mode.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.13.3
+  tags:
+  - rtc
+  - timestamp
+- id: st-stm32h5-563-i2c-setup-time-sampling
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C samples the wrong SDA value if the data setup time is under one kernel clock
+  description_summary: When tSU;DAT is shorter than one I2C kernel clock period, the previous SDA level
+    is sampled, so an address, data byte or acknowledge can be received wrongly.
+  trigger_conditions:
+  - Transmitter data setup time shorter than one I2CCLK period
+  workaround:
+    status: partial
+    summary: Raise I2CCLK (at least 4, 10 and 20 MHz for Standard, Fast and Fast-mode Plus at the minimum
+      standard setup times) or lengthen the transmitter's setup time.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.14.1
+  tags:
+  - i2c
+  - timing
+- id: st-stm32h5-563-i2c-spurious-berr-controller
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C controller can flag a spurious bus error
+  description_summary: In controller mode a bus error may be detected for no reason, setting BERR and
+    raising the interrupt if enabled. The transfer itself continues normally.
+  trigger_conditions:
+  - I2C in controller mode
+  workaround:
+    status: available
+    summary: Clear BERR in the handler and carry on with the transfer.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.14.2
+  tags:
+  - i2c
+- id: st-stm32h5-563-i2c-sda-held-after-smbus-timeout
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C target keeps SDA low after an SMBus timeout
+  description_summary: If an SMBus timeout (tTIMEOUT or tLOW:SEXT) expires while the target drives SDA
+    low for an acknowledge, the timeout is reported but SDA is not released, stalling the bus.
+  trigger_conditions:
+  - Target mode with SMBus timeouts enabled
+  - Timeout expiry while the target acknowledges
+  workaround:
+    status: available
+    summary: On TIMEOUT, wait for the frame end; if STOPF is low, clear PE and wait three APB clocks before
+      enabling the peripheral again.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.14.3
+  tags:
+  - i2c
+  - smbus
+- id: st-stm32h5-563-i3c-legacy-i2c-read-extra-bytes
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: i3c
+  title: I3C controller can read extra bytes in a legacy I2C read with T-bit stalling
+  description_summary: With STALLT set, the controller does not NACK the last byte of a legacy I2C read;
+    if the I2C target wrongly holds SDA low there, the controller keeps clocking and fills the RX FIFO
+    with dummy bytes until an overrun.
+  trigger_conditions:
+  - I3C controller doing a legacy I2C read
+  - STALLT set in I3C_TIMINGR2
+  - Target drives SDA low on the ninth bit at the end of the read
+  workaround:
+    status: available
+    summary: Enable the error interrupt and flush the RX FIFO on a CE1 plus overrun error; add a software
+      timeout that stops reading the RX FIFO to force that error.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.15.1
+  tags:
+  - i3c
+  - i2c
+- id: st-stm32h5-563-i3c-no-address-ack-stall
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: i3c
+  title: I3C controller does not stall SCL on the address ACK after a frame start
+  description_summary: The SCL stall programmed with STALLA and STALL[7:0] is not applied on the address
+    ACK/NACK phase when the address follows a frame start rather than a repeated start.
+  trigger_conditions:
+  - I3C controller
+  - STALLA = 1 and STALL[7:0] non-zero
+  - Address emitted right after a frame start
+  workaround:
+    status: available
+    summary: Set NOARBH = 0 to insert the arbitrable header; if targets still need more time, increase
+      SCLL_OD.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.15.2
+  tags:
+  - i3c
+- id: st-stm32h5-563-i3c-spurious-0x7f-frame-on-enable
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: i3c
+  title: Enabling the I3C controller can emit an unexpected 0x7F frame
+  description_summary: After initialization as controller, setting EN can make the controller see SDA
+    low, start a frame and send an unacknowledged 0x7F read address. Nothing else is affected.
+  trigger_conditions:
+  - I3C initialized as controller (CRINIT) and then enabled (EN)
+  workaround:
+    status: available
+    summary: Enable the SDA GPIO pull-up for 1 ms before initializing and enabling the controller, then
+      disable it.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.15.3
+  tags:
+  - i3c
+- id: st-stm32h5-563-i3c-no-ibi-timestamp-async0
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: i3c
+  title: I3C controller gives no timestamp on IBI acknowledge in asynchronous mode 0
+  description_summary: The controller cannot timestamp an acknowledged IBI (C_REF), so in timing-control
+    asynchronous mode 0 the target data cannot be time-correlated.
+  trigger_conditions:
+  - I3C controller using timing control asynchronous mode 0
+  workaround:
+    status: available
+    summary: Approximate C_REF with a spare timer started after the SETXTIME command and read when the
+      IBI completes.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.15.4
+  tags:
+  - i3c
+  - timestamp
+- id: st-stm32h5-563-usart-glitch-in-stop-bit
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART can receive corrupted data after a glitch in the stop bit
+  description_summary: In every mode except synchronous slave, a low glitch shorter than half a bit in
+    the second half of the stop bit can corrupt the received data.
+  trigger_conditions:
+  - Noisy RX line
+  - Any mode except synchronous slave
+  workaround:
+    status: available
+    summary: Use a clean receive line or filter out the glitches.
+  detectability: documentation_only
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.16.1
+  tags:
+  - usart
+  - noise
+- id: st-stm32h5-563-usart-dmat-toggle-stops-dma
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART stops issuing DMA requests after DMAT is cleared and set again
+  description_summary: With DMA transmission, clearing and setting DMAT in USART_CR3 to prepare the next
+    transfer stops further DMA requests, so nothing is sent.
+  trigger_conditions:
+  - DMA transmission (DMAT = 1)
+  - DMAT cleared and set again
+  workaround:
+    status: available
+    summary: Do not clear DMAT; if it must be cleared, toggle UE afterwards (only without reception),
+      or send the next data by polling or interrupt.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.16.2
+  tags:
+  - usart
+  - dma
+- id: st-stm32h5-563-usart-smartcard-half-stop-bit
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: usart
+  title: USART smartcard mode receives wrong data with 0.5 stop bit
+  description_summary: In smartcard mode with 0.5 stop bit, the receiver reads wrong data.
+  trigger_conditions:
+  - Smartcard mode
+  - 0.5 stop bit
+  workaround:
+    status: available
+    summary: Use 1.5 stop bits.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.16.3
+  tags:
+  - usart
+  - smartcard
+- id: st-stm32h5-563-usart-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during reception can corrupt USART data
+  description_summary: Disabling auto baud rate (clearing ABREN in USART_CR2) after a detection while
+    a reception is ongoing can lose or corrupt received data.
+  trigger_conditions:
+  - Auto baud rate detection used
+  - ABREN cleared while receiving
+  workaround:
+    status: available
+    summary: Do not clear ABREN.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.16.4
+  tags:
+  - usart
+  - auto-baud
+- id: st-stm32h5-563-usart-ne-set-with-onebit
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART sets the noise flag with ONEBIT set
+  description_summary: With the one-sample-bit method (ONEBIT = 1), NE should stay clear but is set when
+    noise is seen on the start bit.
+  trigger_conditions:
+  - ONEBIT = 1 in USART_CR3
+  - Noise on the start bit
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.16.5
+  tags:
+  - usart
+  - noise
+- id: st-stm32h5-563-lpuart-dmat-toggle-stops-dma
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART stops issuing DMA requests after DMAT is cleared and set again
+  description_summary: With DMA transmission, clearing and setting DMAT in LPUART_CR3 to prepare the next
+    transfer stops further DMA requests, so nothing is sent.
+  trigger_conditions:
+  - DMA transmission (DMAT = 1)
+  - DMAT cleared and set again
+  workaround:
+    status: available
+    summary: Do not clear DMAT; if it must be cleared, toggle UE afterwards (only without reception),
+      or send the next data by polling or interrupt.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.17.1
+  tags:
+  - lpuart
+  - dma
+- id: st-stm32h5-563-lpuart-tx-jitter-low-brr
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART transmit jitter with a kernel clock to baud ratio between 3 and 4
+  description_summary: The transmitter does not reset its bit-length sequence between bytes; with a non-integer
+    kernel clock to baud ratio between 3 and 4 (32.768 kHz at 9600 baud, for example), the jitter can
+    desynchronize the receiver and corrupt data.
+  trigger_conditions:
+  - LPUART kernel clock / baud rate not an integer and between 3 and 4
+  workaround:
+    status: partial
+    summary: Raise the kernel clock or lower the baud rate, or oversample at a higher frequency on the
+      receiver.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.17.2
+  tags:
+  - lpuart
+  - baud-rate
+- id: st-stm32h5-563-spi-rdy-late-high-sck
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave RDY output can be too late at high serial clock rates
+  description_summary: With the RDY function enabled (RDIOM), the slave may not signal Not ready in time
+    when SCK exceeds 2, 6 or 14 times the APB clock for 8-15, 16-23 or 24-32-bit data, leading to overrun
+    or underrun.
+  trigger_conditions:
+  - SPI slave with RDY enabled (RDIOM in SPI_CFG2)
+  - SCK above the stated multiple of the APB clock for the data size
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.18.1
+  tags:
+  - spi
+  - rdy
+- id: st-stm32h5-563-spi-output-truncated-after-eot
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: spi
+  title: Disabling SPI right after EOT can truncate the last output signals
+  description_summary: With a fast PCLK and slow SCK, disabling SPI immediately after EOT can cut the
+    outputs short; a master with CPHA = 0 can emit an asymmetric last SCK pulse and the other node may
+    miss the last bit.
+  trigger_conditions:
+  - TSIZE > 0
+  - SPI disabled immediately after EOT
+  - High PCLK to SCK ratio
+  workaround:
+    status: available
+    summary: Wait between EOT and disabling SPI, or lower the PCLK to SCK ratio.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.18.2
+  tags:
+  - spi
+- id: st-stm32h5-563-spi-tifre-false-pcm-long
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: spi
+  title: TIFRE is set wrongly in slave PCM long frame mode with FIXCH = 1
+  description_summary: In slave PCM long frame mode with fixed channel length, TIFRE reports frame errors
+    that did not happen.
+  trigger_conditions:
+  - I2S/PCM slave mode
+  - PCM long frame (I2SSTD = 11, PCMSYNC = 1)
+  - FIXCH = 1
+  workaround:
+    status: none
+    summary: None. Ignore TIFRE.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.18.3
+  tags:
+  - spi
+  - i2s
+- id: st-stm32h5-563-spi-tifre-never-set-fixch0
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: spi
+  title: TIFRE is never set in slave PCM/I2S mode with FIXCH = 0
+  description_summary: Early frame errors are not detected and TIFRE stays clear in slave I2S/PCM mode
+    when FIXCH = 0.
+  trigger_conditions:
+  - I2S/PCM slave mode
+  - FIXCH = 0
+  workaround:
+    status: none
+    summary: None. Ignore TIFRE.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.18.4
+  tags:
+  - spi
+  - i2s
+- id: st-stm32h5-563-fdcan-edge-filter-desync
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN with edge filtering can desynchronize on the first bit of a frame
+  description_summary: With EFBI set, if the end of the integration phase coincides with a falling edge
+    on FDCAN_Rx, the first bit is received wrongly, the CRC fails and an error frame is sent. Standard
+    frames are not affected.
+  trigger_conditions:
+  - EFBI set in FDCAN_CCCR
+  - Falling edge at the end of the integration phase
+  workaround:
+    status: available
+    summary: Disable edge filtering or rely on retransmission.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.19.1
+  tags:
+  - fdcan
+- id: st-stm32h5-563-fdcan-tx-fifo-order-inverted
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN can send two Tx FIFO messages in the wrong order
+  description_summary: When dedicated Tx buffers and a Tx FIFO are both used and the buffer messages have
+    higher priority, two consecutive Tx FIFO messages may be swapped on the bus.
+  trigger_conditions:
+  - TFQM = 0 in FDCAN_TXBC (Tx buffers plus Tx FIFO)
+  - Tx buffer messages with higher priority than the FIFO messages
+  workaround:
+    status: available
+    summary: Keep one Tx FIFO element pending at a time, use only the Tx FIFO, or replace the FIFO with
+      two dedicated Tx buffers used alternately.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.19.2
+  tags:
+  - fdcan
+- id: st-stm32h5-563-usb-ctr-before-sram-update
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB CTR interrupt fires before the OUT buffer in USB SRAM is fully written
+  description_summary: For OUT transfers, CTR triggers slightly before the last USB SRAM writes complete,
+    so software reacting quickly can read incomplete buffer contents.
+  trigger_conditions:
+  - USB device OUT transfers
+  - Buffer read immediately on the CTR interrupt
+  workaround:
+    status: available
+    summary: Wait 800 ns (full speed) or 6.4 µs (low speed) before reading the buffer.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.20.1
+  tags:
+  - usb
+- id: st-stm32h5-563-ucpd-txhrst-underflow-crc
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ucpd
+  title: UCPD TXHRST on a transmit underflow can corrupt the next packet's CRC
+  description_summary: Issuing TXHRST at the moment a write data underflow is detected during transmission
+    can corrupt the CRC of the next packet.
+  trigger_conditions:
+  - Software writes to UCPD_TXDR
+  - TXHRST issued as an underflow is detected
+  workaround:
+    status: available
+    summary: Feed the transmitter by DMA (TXDMAEN); a corrupted packet is then retransmitted.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.21.1
+  tags:
+  - ucpd
+  - usb-pd
+- id: st-stm32h5-563-ucpd-multi-error-kcode-invalid
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ucpd
+  title: UCPD rejects ordered sets with several errors in one K-code
+  description_summary: Several errors confined to one K-code raise RXERR instead of RXSOP3OF4, so the
+    ordered set is reported invalid although the Power Delivery standard allows it. The device remains
+    compliant with the standard.
+  trigger_conditions:
+  - Received ordered set with multiple errors in a single K-code
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.21.2
+  tags:
+  - ucpd
+  - usb-pd
+- id: st-stm32h5-563-eth-wrr-priority-ratio-violated
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet DMA weighted round robin serves the low-priority channel too long
+  description_summary: 'In weighted round robin arbitration, after a low-priority request is served with
+    both Tx and Rx pending, the MAC keeps serving low-priority requests and ignores PR. With an 8:1 ratio
+    the counter also rolls over at 7. Performance only: Rx overflow or Tx starvation or underflow can
+    result.'
+  trigger_conditions:
+  - DA = 0 in ETH_DMAMR (weighted round robin)
+  - Tx and Rx DMA requests pending together
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.1
+  tags:
+  - ethernet
+  - dma
+  - performance
+- id: st-stm32h5-563-eth-rx-dma-stuck-after-bus-error-timestamp
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet Rx DMA may not restart after a bus error with Rx timestamping on
+  description_summary: A bus error while reading the context descriptor skips the timestamp write and
+    leaves a stale timestamp buffered, so after restart the Rx DMA transfers no packets.
+  trigger_conditions:
+  - Rx timestamping enabled
+  - Bus error during a descriptor read
+  workaround:
+    status: available
+    summary: Issue a soft reset, reconfigure the controller and rebuild the descriptors (adds latency).
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.2
+  tags:
+  - ethernet
+  - dma
+  - ptp
+- id: st-stm32h5-563-eth-tx-dma-tso-bus-error
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet Tx DMA mishandles TSO/USO headers after a bus error
+  description_summary: If a bus error hits the TSO/USO header transfer, restarting the Tx DMA without
+    a soft reset fails or corrupts the first segmented packet.
+  trigger_conditions:
+  - TSO or USO segmentation enabled
+  - Bus error during the header transfer
+  - Tx DMA restarted with ST without a soft reset
+  workaround:
+    status: none
+    summary: Issue a soft reset, reconfigure the controller and rebuild the descriptors.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.3
+  tags:
+  - ethernet
+  - dma
+  - tso
+- id: st-stm32h5-563-eth-wrr-tx-rx-weights
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet DMA does not honour the PR ratio when Tx and Rx priorities differ
+  description_summary: With weighted round robin, different TXPR and PR weights and simultaneous Tx and
+    Rx requests, the programmed ratio is not followed. This matters only when host bus bandwidth is close
+    to the Ethernet traffic rate.
+  trigger_conditions:
+  - DA = 0 in ETH_DMAMR
+  - Different weights in TXPR and PR
+  - Tx and Rx requesting together
+  workaround:
+    status: available
+    summary: Use fixed-priority arbitration (DA = 1) with Rx above Tx and run Tx in store-and-forward
+      mode.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.4
+  tags:
+  - ethernet
+  - dma
+  - performance
+- id: st-stm32h5-563-eth-l4-inverse-filter-corrupt
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet L4 inverse filtering passes some corrupted IP packets
+  description_summary: Corrupted IP packets too short to hold the L4 source or destination port should
+    not match, but inverse filtering reports a match and forwards them. Perfect filtering behaves correctly.
+  trigger_conditions:
+  - L4 port inverse filtering
+  - Corrupted IP packets with a too short payload
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.5
+  tags:
+  - ethernet
+  - filtering
+- id: st-stm32h5-563-eth-ptp-status-cleared-shadow-write
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Writing a CSR at offset 0x20 can clear Ethernet timestamp interrupt status
+  description_summary: With RCWE set, writing ones to any CSR whose address ends in 0x20 also clears the
+    matching TSSOVF, AUXTSTRIG, TSTARGT0 and TSTRGTERR0 bits of ETH_MACTSSR, so the handler can lose the
+    interrupt source.
+  trigger_conditions:
+  - RCWE set in ETH_MACCSRSWCR
+  - Timestamp interrupts enabled
+  - Write to a CSR with address offset 0x20
+  workaround:
+    status: available
+    summary: Handle and clear the MAC timestamp events first in the interrupt handler.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.6
+  tags:
+  - ethernet
+  - ptp
+  - interrupt
+- id: st-stm32h5-563-eth-bus-error-corrupts-mac-packet
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: A bus error at packet start can corrupt an ARP, PTP or Pause frame the MAC is sending
+  description_summary: A bus error with the start of a new packet while the MAC sends an internally generated
+    frame aborts it as a runt with a bad FCS, and it is not resent. Very unlikely.
+  trigger_conditions:
+  - MAC sending an internally generated frame (ARP, PTP, Pause)
+  - Bus error on the first beat of a new packet
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.7
+  tags:
+  - ethernet
+- id: st-stm32h5-563-eth-spurious-rx-watchdog
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Setting RWTU with RWT at zero raises a spurious Ethernet receive watchdog interrupt
+  description_summary: A non-zero RWTU[1:0] while RWT[7:0] is zero in ETH_DMACRXIWTR causes a spurious
+    receive watchdog timeout interrupt.
+  trigger_conditions:
+  - RWTU[1:0] non-zero while RWT[7:0] = 0
+  workaround:
+    status: available
+    summary: Write RWT first with RWTU at zero, then write RWTU in a second access.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.8
+  tags:
+  - ethernet
+  - interrupt
+- id: st-stm32h5-563-eth-flexible-pps-interval
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet flexible PPS interval is wrong with fine correction and a large clock drift
+  description_summary: Fine correction of the IEEE 1588 time, combined with a large drift from the grandmaster
+    clock, gives a wrong flexible PPS pulse-train interval, so devices synchronized to it can drift.
+  trigger_conditions:
+  - Fine time correction method
+  - Flexible PPS output in pulse train mode
+  - Large frequency drift from the grandmaster
+  workaround:
+    status: available
+    summary: Use the coarse correction method.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.9
+  tags:
+  - ethernet
+  - ptp
+- id: st-stm32h5-563-eth-rmii-10m-fake-dribble
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet drops packets in RMII 10 Mbit/s mode on a fake dribble and CRC error
+  description_summary: At 10 Mbit/s over RMII a fake extra nibble can be added, flagging dribble and CRC
+    errors, so the error-packet drop mechanism discards good packets.
+  trigger_conditions:
+  - RMII at 10 Mbit/s
+  - Error-packet drop enabled
+  workaround:
+    status: available
+    summary: Set FEP in ETH_MTLRXQOMR and accept packets flagged with both dribble and CRC errors.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.10
+  tags:
+  - ethernet
+  - rmii
+- id: st-stm32h5-563-eth-arp-offload-byte-swap
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet ARP offload compares the sender address byte-swapped
+  description_summary: The loopback check of ARP offload compares the request's SHA with Address0 byte-swapped,
+    so the device fails to answer valid requests and answers its own looped-back ones.
+  trigger_conditions:
+  - ARP offload enabled (ETH_MACARPAR set)
+  workaround:
+    status: available
+    summary: Answer ARP requests in software, using the byte-swapped comparison.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.11
+  tags:
+  - ethernet
+  - arp
+- id: st-stm32h5-563-cec-missed-messages-normal-rx
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: cec
+  title: HDMI-CEC in normal receive mode buffers messages for other addresses and then rejects its own
+  description_summary: In normal receive mode a message for another address is stored, leaving the peripheral
+    as if its buffer were full, so later messages to its own address are NACKed with RXOVR. Only with
+    several CEC nodes; listen mode works.
+  trigger_conditions:
+  - Normal receive mode
+  - Multi-node CEC bus
+  workaround:
+    status: available
+    summary: Use listen mode (LSTEN) and discard messages addressed to others.
+  detectability: static
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.23.1
+  tags:
+  - cec
+- id: st-stm32h5-563-cec-unexpected-txerr
+  vendor: st
+  family: stm32h5
+  part_numbers:
+  - STM32H562xx
+  - STM32H563xx
+  - STM32H573xx
+  affected_silicon_revisions:
+  - A
+  - Z
+  - X
+  - W
+  - '4'
+  fixed_in_revision: null
+  peripheral: cec
+  title: HDMI-CEC can flag TXERR when the line rises slowly
+  description_summary: With several powered-off devices on the line, the CEC voltage may not reach VIH
+    within two CEC clock cycles after release, so TXERR is set.
+  trigger_conditions:
+  - Many powered-off devices on the HDMI-CEC line
+  workaround:
+    status: available
+    summary: Limit the number of devices so the line reaches VIH within about 61 µs (10-90% rise time
+      at most 111.5 µs).
+  detectability: documentation_only
+  source:
+    document_id: ES0565
+    document_revision: '9'
+    date: '2026-11-02'
+    title: STM32H562xx/563xx/573xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0565-stm32h562xx563xx573xx-device-errata-stmicroelectronics.pdf
+    section: 2.23.2
+  tags:
+  - cec
