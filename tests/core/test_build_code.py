@@ -113,9 +113,56 @@ def test_id_value_must_be_one_letter(tmp_path, bad):
     ), found
 
 
-def test_letters_are_unique(tmp_path):
+@pytest.fixture
+def shared(tmp_path):
+    """P19: two revisions with one build-code letter (nRF9160 B0A and B1A)."""
     root = write(
         tmp_path,
-        {"rev.yaml": revmap(["GIZMO"], [("'2'", "F"), ("'3'", "F")], extra=ENC)},
+        {
+            "rev.yaml": revmap(["GIZMO"], [("'1'", "B"), ("'2'", "B")], extra=ENC),
+            "errata.yaml": errata_file(
+                record("acme-gizmo-adc-1", ["GIZMO"], ["1", "2"]),
+                record("acme-gizmo-adc-2", ["GIZMO"], ["1"]),
+            ),
+        },
     )
-    assert any("same value as revision '2'" in p for p in problems(root))
+    return root
+
+
+def test_letters_may_be_shared(shared):
+    dataset = load_dataset(shared)
+    chip = dataset.find_chip("GIZMO")
+    assert [r.name for r in dataset.revisions_for_id_value(chip, "SICA-B1A")] == ["1", "2"]
+    assert dataset.resolve_revision(chip, "B") is None
+
+
+def test_shared_letter_asks_for_the_name(shared):
+    server, _ = build_server(load_dataset(shared), extensions=[])
+    with pytest.raises(ToolError, match="revisions 1 and 2 the same value"):
+        asyncio.run(
+            server.call_tool("get_errata", {"chip": "GIZMO", "silicon_revision": "SICA-B0A"})
+        )
+    out = asyncio.run(server.call_tool("get_errata", {"chip": "GIZMO", "silicon_revision": "1"}))
+    assert "acme-gizmo-adc-2" in str(out)
+
+
+def test_full_marking_as_alias_names_one_revision(tmp_path):
+    from errata_guard.core import resolve_revision
+
+    from .test_other_id_values import revmap as revmap_text
+
+    revs = (
+        "  - {name: '1', id_value: B, aliases: [SICA-B0A]}\n"
+        "  - {name: '2', id_value: B, aliases: [SICA-B1A, SIBA-B1A]}\n"
+    )
+    root = write(
+        tmp_path,
+        {
+            "rev.yaml": revmap_text(revs),
+            "errata.yaml": errata_file(record("acme-gizmo-adc-1", ["GIZMO"], ["1", "2"])),
+        },
+    )
+    dataset = load_dataset(root)
+    chip = dataset.find_chip("GIZMO")
+    assert resolve_revision(dataset, chip, "SIBA-B1A").name == "2"
+    assert resolve_revision(dataset, chip, "sica-b0a").name == "1"

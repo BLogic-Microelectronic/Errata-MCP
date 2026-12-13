@@ -73,13 +73,6 @@ def test_to_dict_lists_other_values(gizmo):
     "revisions,expected",
     [
         (
-            (
-                "  - {name: '1', id_value: A, other_id_values: [D]}\n"
-                "  - {name: '2', id_value: D}\n"
-            ),
-            "/revisions/1/id_value same value as revision '1'",
-        ),
-        (
             "  - {name: '1', id_value: A, other_id_values: [A]}\n",
             "/revisions/0/other_id_values/0 same value as revision '1'",
         ),

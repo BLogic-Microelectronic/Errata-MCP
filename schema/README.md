@@ -92,7 +92,9 @@ Added in v0.2 (all optional):
   letter of a build code, as Nordic names them (nRF52840 revision 3 is build
   code `Fx0`). Each `id_value` is that upper-case letter; a tool accepts the
   letter, a build code (`F00`), a marking line (`QIAA-F00`) or FICR
-  `INFO.VARIANT` (`AAF0`, or the word `0x41414630`).
+  `INFO.VARIANT` (`AAF0`, or the word `0x41414630`). Two revisions may share a
+  letter (P19); a value with that letter then names both, and the tools ask for
+  the revision name.
 - `other_id_values` on a revision (P15): more values that also mean that
   revision, written like `id_value` (nRF52810 revision 1 is build code `A`, `B`
   or `C` depending on the package). Requires a non-null `id_value`; the same
@@ -124,8 +126,10 @@ The loader (`errata_guard.core.load_dataset`) and the validator also check:
   part numbers overlap, and names only revisions defined there;
 - revision maps of one family do not claim the same parts (after exclusions);
 - revision names and aliases are unique within a map, and so are ID values
-  with `id_encoding: major_minor_mxx` or `build_code_letter` (a raw register value may be shared:
-  ES0182 gives revisions Y and 4 one REV_ID);
+  with `id_encoding: major_minor_mxx` (a raw register value may be shared:
+  ES0182 gives revisions Y and 4 one REV_ID; so may a build-code letter, P19:
+  nRF9160 revisions 1 and 2 are build codes B0A and B1A); no revision lists
+  the same value twice;
 - `peripheral` is a canonical name from `peripherals.yaml`;
 - `partially_affected_revisions` is a subset of `affected_silicon_revisions`;
 - `excluded_part_prefixes` match the map's parts without covering them;

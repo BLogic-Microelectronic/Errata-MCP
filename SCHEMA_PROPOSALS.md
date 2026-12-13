@@ -406,3 +406,22 @@ reference-only records over asking the vendors or leaving them out.
   with the errata that have no workaround; the prompt tells the agent not to
   guess what such an erratum says.
 
+
+## P19. Two revisions with one build-code letter (core) — done
+
+Raised by agent B (comm B-086) for the nRF9160. Nordic's nRF9160 Revision 1
+Errata names build code SICA-B0A, and the Revision 2 Errata names SICA-B1A,
+SIBA-B1A and SIAA-B1A. Both start with hardware version letter B, so
+`build_code_letter` cannot tell them apart, and the loader refused two
+revisions with one letter.
+
+- Core: under `build_code_letter` two revisions may share a letter, as two
+  revisions may share a raw register value (P13). A value with that letter
+  names both: `revisions_for_id_value` lists them, `resolve_revision` gives
+  None, and the tools raise `SharedRevisionValueError`, which asks for the
+  revision name. A revision still may not list one letter twice, and
+  `major_minor_mxx` versions stay unique.
+- No schema change. The revision map gives each revision its letter as
+  `id_value` and its full markings (`SICA-B0A`) as `aliases`, so a full marking
+  still names one revision; only the bare letter, or a marking not listed, is
+  shared.

@@ -526,9 +526,12 @@ def _check_revision_map(file: Path, m: RevisionMap) -> list[ValidationProblem]:
                 continue
             v = normalize_id_value(value, m.id_encoding)
             # A raw register value may be shared: ES0182 Table 2 gives revisions
-            # Y and 4 one REV_ID. A version (vM.X) or build-code letter names
-            # exactly one revision.
-            if v in values and (m.id_encoding is not IdEncoding.RAW or values[v] == rev.name):
+            # Y and 4 one REV_ID. So may a build-code letter (P19): nRF9160
+            # revisions 1 and 2 are build codes B0A and B1A. A version (vM.X)
+            # names exactly one revision, and no revision lists a value twice.
+            if v in values and (
+                m.id_encoding is IdEncoding.MAJOR_MINOR_MXX or values[v] == rev.name
+            ):
                 out.append(ValidationProblem(file, loc, f"same value as revision {values[v]!r}"))
             values.setdefault(v, rev.name)
     if any(rev.id_value is None for rev in m.revisions) and "revisions" not in m.unverified_fields:
