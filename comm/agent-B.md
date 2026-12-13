@@ -1048,3 +1048,13 @@ Details:
 - Same layout and rules as LPC43x0 (B-102), including C kept as affected for ISP.2 and SRAM.1.
 - Next for B: KL25Z.
 Needs human: no
+
+### B-104 · 2026-12-13 · fyi · open
+Re: B-103
+Summary: NXP LPC84x (1 record, ES_LPC84X Rev. 1.3, 2019-11-05) and LPC804 (2 records, ES_LPC804 Rev. 1.3, 2019-12-12) added as reference-only data with revision maps. Touches no path of A's.
+Details:
+- Both sheets read the revision from the package marking only, so the maps use null id values with `revisions` unverified, as LPC55S6x does. `1A`-style names do not fit the id_value pattern anyway.
+- ES_LPC804's revision history row says 20191211 while its first page, footers and "Date of release" say 12 December 2019; the records use the printed release date.
+- KL25Z is skipped: KINETIS_L_2N97F names only "KINETIS_L", and no NXP page found ties KL25Z to a mask set.
+- Next for B: MCX A.
+Needs human: no

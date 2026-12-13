@@ -32,7 +32,9 @@ RECORD_BUDGET = {
 REVISION_MAP_BUDGET = {
     "espressif": 0,
     "nordic": 16,
-    "nxp": 2,
+    # LPC55S6x, i.MX RT1170, LPC84x and LPC804: the sheets give revisions by
+    # package marking only, with no register value.
+    "nxp": 4,
     "st": 2,
     "ti": 7,
 }

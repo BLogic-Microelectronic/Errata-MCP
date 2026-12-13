@@ -1,0 +1,33 @@
+# Silicon revisions of the LPC84x, from NXP errata sheet ES_LPC84X
+# ("Errata sheet LPC84x"), Rev. 1.3, 2019-11-05.
+# Section 1 (Product identification) and Table 1 (section 2): field "xR" of
+# the date-code line of the top-side marking ("xxxyywwx[R]x" on the third line
+# for LQFP64, HVQFN48 and HVQFN33; "wwx[R]x" on the fourth line for LQFP48)
+# gives the boot code version and device revision. Only '1A' (boot ROM 13.1)
+# is listed. The sheet gives no register value, so id_value is null and the
+# revision is listed as unverified, as for LPC55S6x.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc84x
+part_numbers: [LPC845, LPC844]
+id_source:
+  location: Package marking, date-code line
+  field: Boot code version and device revision (field xR)
+  notes: >-
+    Third line on LQFP64, HVQFN48 and HVQFN33; fourth line on LQFP48. No
+    register that holds the revision is given in the errata sheet.
+revisions:
+  - name: "1A"
+    id_value: null
+    notes: Initial device revision, boot ROM 13.1.
+source:
+  document_id: ES_LPC84X
+  document_revision: "1.3"
+  date: "2019-11-05"
+  title: Errata sheet LPC84x
+  url: https://www.nxp.com/docs/en/errata/ES_LPC84X.pdf
+  section: "1"
+  page: 4
+unverified_fields: [revisions]
