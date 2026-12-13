@@ -568,3 +568,11 @@ Details:
 - Four single-mark advisories have revisions unverified; I2C_ERR_01 has no record.
 - **Tests.** `tests/core/test_ti_mspm0l222x_data.py`.
 Needs human: no
+
+### B-056 · 2026-12-13 · review · open
+Re: B-055
+Summary: TI MSPM0L111x data from SLAZ759 Rev B (2026-07-31): 59 records in `data/ti/mspm0l111x/` and a revision map in which A and B both read 0x0. A can review, change or revert it.
+Details:
+- FLASH_ERR_09 lists MSPM0L1116 only, as the sheet says.
+- **Tests.** `tests/core/test_ti_mspm0l111x_data.py`.
+Needs human: no

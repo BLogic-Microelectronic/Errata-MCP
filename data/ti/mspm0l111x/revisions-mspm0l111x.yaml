@@ -1,0 +1,32 @@
+# Silicon revisions of MSPM0L111x, from TI SLAZ759B section 5 ("Device
+# Nomenclature"), Die Revisions. The revision letter on the package maps to a
+# value in the device constants memory that software or a debug probe can read.
+#
+# Both revisions A and B read 0x0, so the value read from the chip cannot tell
+# them apart; the package marking can. Every SLAZ759B advisory affects both.
+# The sheet does not name the register; DEVICEID.VERSION is the name SLAZ742
+# uses for the same value on MSPM0G, so id_source is unverified.
+schema_version: "0.2"
+kind: revision_map
+vendor: ti
+family: mspm0l111x
+part_numbers: [MSPM0L111x]
+id_source:
+  location: DEVICEID
+  field: VERSION
+  notes: Device constants memory (SLAZ759B section 5); register name taken from SLAZ742.
+revisions:
+  - name: A
+    id_value: "0x0"
+    notes: Same value as revision B (SLAZ759B section 5); the package marking tells them apart.
+  - name: B
+    id_value: "0x0"
+    notes: Same value as revision A (SLAZ759B section 5); the package marking tells them apart.
+source:
+  document_id: SLAZ759
+  document_revision: "B"
+  date: 2026-07-31
+  title: MSPM0L111x Microcontrollers Errata
+  url: https://www.ti.com/lit/pdf/SLAZ759
+  section: "5, Die Revisions"
+unverified_fields: [id_source]

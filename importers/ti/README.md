@@ -130,3 +130,22 @@ extractor; no importer script ships yet.
   SLAZ763B. PMCU_ERR_09 differs from the SLAZ758 advisory of the same number
   (NRST held over 1 s) and has its own summary. Twelve advisories are new,
   among them LCD, LFSS, LFXT, RTC_A and TAMPERIO ones.
+
+## MSPM0L111x (SLAZ759)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ759, MSPM0L111x Microcontrollers Errata | B (2026-07-31) | 59 |
+
+- Part pattern `MSPM0L111x`; it does not overlap the SLAZ741 pattern
+  `MSPM0L110x`.
+- The functional table has a single "Rev A, B" column that marks all 59
+  advisories. Revisions A and B both read 0x0 (section 5, Die Revisions), so
+  the value alone is refused as ambiguous; `id_source` is unverified.
+- FLASH_ERR_09 names MSPM0L1116 (not MSPM0L1117) as affected, so that record
+  lists `MSPM0L1116` only.
+- GPIO_ERR_06 and SPI_ERR_05 share numbers with other MSPM0 sheets but give
+  different workarounds here, and SYSOSC_ERR_04 gives none, so they have their
+  own summaries. GPIO_ERR_05, PMCU_ERR_14 (GPIO-triggered DMA, under `dma`) and
+  SYSCTL_ERR_10 are new. The rest reuse SLAZ742H (44), SLAZ741E (2), SLAZ753D
+  (CLK_ERR_02) and SLAZ758E (5) summaries after both texts were read.
