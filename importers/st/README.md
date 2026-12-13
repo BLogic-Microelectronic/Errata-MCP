@@ -88,6 +88,23 @@ with the `pdftotext -layout` output; `--only` limits the check to the named shee
   unconfirmed rather than guessed. A look at the printed table settles it.
 - No `device_id` is set, as for the F401 groups.
 
+## Status for STM32F446xC/xE (ES0298)
+
+- `data/st/stm32f4/errata-es0298.yaml` holds all 83 limitations of ES0298
+  Rev 8 (25 February 2025), Table 3, read on 2026-12-13. Every limitation
+  applies to revisions A and 1 with the same workaround status. Sections that
+  ES0182 also has reuse its summaries after both were read; the data-cache,
+  NAND and continuous-clock items reuse wording first written from ES0206.
+  QUADSPI (2.4), FMPI2C (2.12, peripheral `i2c` with tag `fmpi2c`), HDMI-CEC
+  (2.18), the FSMC write-FIFO item (2.3.4) and the I2S PCM item (2.14.3) are
+  new. The documentation errata 2.8.2, 2.12.6 and 2.12.10 get no record.
+- `data/st/stm32f4/revisions-stm32f446.yaml` names revisions A and 1. The text
+  read from Table 2 lists A, the REV_ID 0x1000 and then 1, without showing
+  whether the value is shared; every `id_value` is null and `revisions` is
+  unverified, as for the F411 map.
+- `schema/peripherals.yaml` gains `cec` (synonym `hdmi_cec`) and the synonyms
+  `quadspi` for `qspi` and `fmpi2c` for `i2c`.
+
 ## Status for STM32F103x8/xB (ES096)
 
 - `data/st/stm32f1/errata-es096.yaml` holds the 58 limitations of ES096
