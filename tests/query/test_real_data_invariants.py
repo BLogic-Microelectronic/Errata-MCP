@@ -134,8 +134,16 @@ def test_search_by_document_section(real, tools):
     records = [r for r in real.records if not r.vendor_ref and r.source.section]
     if not records:
         pytest.skip("no records located by section on this branch")
+    # C2000 errata (SPRZ412) have no advisory ids and cite the chapter, which
+    # several records share: those are found together at the top.
+    groups: dict[tuple[str, str], list] = {}
     for r in records:
-        query = f"{r.source.document_id} {r.source.section}"
-        out = tools["search_errata"](query=query, chip=r.part_numbers[0])
-        ids = [x["id"] for x in out["results"]]
-        assert ids and ids[0] == r.id, (query, ids[:3])
+        groups.setdefault((r.source.document_id, r.source.section), []).append(r)
+    for (doc, section), group in groups.items():
+        query = f"{doc} {section}"
+        for r in group:
+            out = tools["search_errata"](
+                query=query, chip=r.part_numbers[0], limit=len(group) + 5
+            )
+            ids = [x["id"] for x in out["results"]]
+            assert r.id in ids[: len(group)], (query, r.id, ids[:3])

@@ -207,9 +207,10 @@ def check_ti(
     if not table.rows:
         report.problems.append("no advisory table rows found in the document")
         return
+    titles = ti_table.record_titles(doc["document_id"])
     by_ref: dict[str, list[Any]] = defaultdict(list)
     for r in records:
-        by_ref[r.vendor_ref or ""].append(r)
+        by_ref[ti_table.advisory_of(r, titles)].append(r)
     for advisory, revs in sorted(table.rows.items()):
         if revs and advisory not in by_ref:
             report.problems.append(
@@ -302,6 +303,9 @@ def changed_documents(
     for name in out:
         if name in CHECKER_FILES or name in {f"sources/{v}.yaml" for v in VENDORS}:
             return None
+        if name.startswith("importers/ti/titles/") and name.endswith(".yaml"):
+            docs.add(Path(name).stem)  # a record-to-title map of one document
+            continue
         if not name.startswith(tuple(f"data/{v}/" for v in VENDORS)):
             continue
         path = REPO_ROOT / name

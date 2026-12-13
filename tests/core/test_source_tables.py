@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -334,6 +335,76 @@ def test_ti_tm4c_matrix_with_x_marks():
         "MEM#07": ["7"],
         "SYSCTL#20": ["6"],
     }
+
+
+def _yes_row(module, title, marks):
+    """One C2000 matrix line: module, title, then a mark under 0, A, B and C."""
+    cells = "".join(f"{m:^7}" for m in marks)
+    return f" {module:<16}{title:<62}{cells}".rstrip()
+
+
+YES_HEAD = [
+    "                                      Table 1-2. Advisories Matrix",
+    "                                                                               SILICON REVISIONS",
+    "    MODULE             DESCRIPTION",
+    "                                                                                 0      A      B      C",
+]
+
+
+def test_ti_c2000_yes_matrix_with_wrapped_titles():
+    """C2000 errata (SPRZ412): titles as keys, wrapped rows, dashes, pages."""
+    lines = YES_HEAD + [
+        _yes_row("", "Analog Trim of Some TMX Devices", ["Yes", "Yes", "Yes", ""]),
+        _yes_row("ADC", "ADC: Interrupts may Stop if INTxCONT (Continue-to-Interrupt", ["Yes"] * 4),
+        _yes_row("", "Mode) is not Set", []),
+        _yes_row("Flash", "Flash: A Single-Bit ECC Error May Cause Endless Calls to Single-", ["Yes"] * 4),
+        _yes_row("", "Bit-Error ISR", []),
+        "SPRZ412N – DECEMBER 2013 – REVISED MAY 2024        TMS320F2837xD Silicon Errata     3",
+        "Submit Document Feedback",
+        "                                 Table 1-2. Advisories Matrix (continued)",
+        "                                                                                 0      A      B      C",
+        _yes_row("McBSP", "McBSP: McBSP Transmit in SPI Slave Mode", ["Yes", "Yes", "\u2013", "\u2013"]),
+        "Submit Document Feedback",
+        "Advisory    ADC: Not a matrix row                                        Yes",
+    ]
+    table = ti_table.matrix("\n".join(lines))
+    assert table.problems == []
+    assert table.rows == {
+        "Analog Trim of Some TMX Devices": ["0", "A", "B"],
+        "ADC: Interrupts may Stop if INTxCONT (Continue-to-Interrupt Mode) is not Set": [
+            "0", "A", "B", "C"
+        ],
+        "Flash: A Single-Bit ECC Error May Cause Endless Calls to Single-Bit-Error ISR": [
+            "0", "A", "B", "C"
+        ],
+        "McBSP: McBSP Transmit in SPI Slave Mode": ["0", "A"],
+    }
+
+
+def test_ti_c2000_records_are_matched_by_their_titles(manifest, records):
+    doc = manifest["SPRZ412"]
+    recs = records["SPRZ412"]
+    titles = ti_table.record_titles("SPRZ412")
+    assert len(titles) == len(recs) == 59
+    order = ["0", "A", "B", "C"]
+
+    def text(change=None):
+        lines = list(YES_HEAD)
+        for r in recs:
+            revs = (change or {}).get(r.id, r.affected_silicon_revisions)
+            first_line, *more = textwrap.wrap(titles[r.id], 60, break_on_hyphens=False)
+            lines.append(_yes_row("", first_line, ["Yes" if v in revs else "" for v in order]))
+            lines += [_yes_row("", part, []) for part in more]
+        return "\n".join(lines) + "\n"
+
+    report = source_tables.Report("SPRZ412")
+    source_tables.check_ti(doc, recs, text(), report)
+    assert report.problems == []
+
+    first = recs[0]
+    report = source_tables.Report("SPRZ412")
+    source_tables.check_ti(doc, recs, text({first.id: ["C"]}), report)
+    assert any(first.id in p and "the table marks C" in p for p in report.problems)
 
 
 # -- TI records against the tables -------------------------------------------
