@@ -150,7 +150,9 @@ Fields we could not confirm from the source are listed in the record's
   nRF52 chips are not in the data yet.
 - nRF5340: revision 1 is the only production revision; the build code
   (`QKAA-D00`, `CLAA-D00`) is read as on nRF52. Where it is printed or stored
-  was not checked, so the revision map marks `id_source` unverified.
+  was not checked, so the revision map marks `id_source` unverified. 18
+  anomalies inherited from Engineering D name build code `QKAA-D00` only, so
+  a query for `nRF5340-CLAA` leaves them out and says so.
 - nRF54L15: the revision comes from the build code (`QFAA-B00` is revision 1,
   `QFAA-C00` revision 2), as on nRF52; `id_source` is unverified.
 - nRF54L10 and nRF54L05: the build-code letter is one earlier than on the
