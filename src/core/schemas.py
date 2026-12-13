@@ -64,11 +64,21 @@ class ChipView(TypedDict):
     unverified_fields: NotRequired[list[str]]
 
 
+class ChipShortView(TypedDict):
+    """One chip group in an unfiltered list_chips answer (no revisions or source)."""
+
+    vendor: str
+    family: str
+    part_numbers: list[str]
+    errata_count: int
+
+
 class ListChipsAnswer(TypedDict):
     """Answer of list_chips."""
 
-    chips: list[ChipView]
+    chips: list[ChipView | ChipShortView]
     count: int
+    notes: NotRequired[list[str]]
 
 
 class HandledBy(TypedDict):

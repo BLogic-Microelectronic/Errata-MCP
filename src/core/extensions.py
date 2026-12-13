@@ -23,6 +23,10 @@ Rules enforced here:
 - tools are marked read-only by default (the server never changes anything);
 - a tool that returns a dict (or a TypedDict) sends its answer as compact JSON
   text next to the structured answer, which keeps agents' context small;
+- the published outputSchema is cut to the answer's top-level fields
+  (``compact_output_schema``), because clients may send tools/list to the
+  model in every session; answers are still checked against the full return
+  type on the server;
 - an extension that fails to import or register is logged and skipped, so one
   broken extension never takes the server down. Its tools are all removed.
 """
@@ -87,6 +91,49 @@ def _compact_json(fn: F) -> F:
     return wrapper  # type: ignore[return-value]
 
 
+def _compact_property(prop: dict[str, Any]) -> dict[str, Any]:
+    """One top-level property: its type, enum and description, nested shapes left open."""
+    if "$ref" in prop:
+        out: dict[str, Any] = {"type": "object"}
+    elif "anyOf" in prop:
+        types: list[str] = []
+        for option in prop["anyOf"]:
+            t = "object" if "$ref" in option else option.get("type")
+            if isinstance(t, str) and t not in types:
+                types.append(t)
+        out = {"type": types[0] if len(types) == 1 else types} if types else {}
+    else:
+        out = {k: prop[k] for k in ("type", "enum") if k in prop}
+        if prop.get("type") == "array":
+            items = prop.get("items", {})
+            out["items"] = {"type": "object"} if "$ref" in items or "anyOf" in items else {
+                k: items[k] for k in ("type", "enum") if k in items
+            }
+    if "description" in prop:
+        out["description"] = prop["description"]
+    return out
+
+
+def compact_output_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """The answer's top-level fields only: types, enums and which are required.
+
+    Nested entries (an erratum, a chip, a revision) are published as plain
+    objects. The full shape stays in the tool's return type (src/core/schemas.py,
+    src/query/schemas.py), which the SDK checks each answer against.
+    """
+    out: dict[str, Any] = {
+        "type": "object",
+        "properties": {
+            name: _compact_property(prop) for name, prop in schema.get("properties", {}).items()
+        },
+    }
+    if schema.get("required"):
+        out["required"] = list(schema["required"])
+    if schema.get("description"):
+        out["description"] = schema["description"]
+    return out
+
+
 class ToolRegistry:
     """Tracks which tool names are taken and by whom, on one server."""
 
@@ -117,6 +164,9 @@ class ToolRegistry:
             description=description,
             annotations=annotations or READ_ONLY,
         )
+        tool = self.server._tool_manager.get_tool(tool_name)  # the SDK has no public setter
+        if tool is not None and tool.fn_metadata.output_schema is not None:
+            tool.fn_metadata.output_schema = compact_output_schema(tool.fn_metadata.output_schema)
         self.owners[tool_name] = owner
         return tool_name
 
