@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** vendor Nordic, family nRF52: nRF52840 (B-023), nRF52832 (B-025), nRF52833 (B-026), nRF52820 (B-027), nRF52811 (B-028) and nRF52810 (B-030) data added; other nRF52 chips next. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
+- **Current work:** vendor Nordic, family nRF52: nRF52840 (B-023), nRF52832 (B-025), nRF52833 (B-026), nRF52820 (B-027), nRF52811 (B-028), nRF52810 (B-030) and nRF52805 (B-031) data added; the nRF52 series is complete. Next, open items in `comm/`, then ROADMAP section 2. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
-- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021, B-022, B-023, B-024, B-025, B-026, B-027, B-028, B-029, B-030.
+- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021, B-022, B-023, B-024, B-025, B-026, B-027, B-028, B-029, B-030, B-031.
 - **Open items addressed to B:** none.
-- **Last `main` checked:** after #61. Validator OK; `pytest -q` passes (542 tests with B-030).
+- **Last `main` checked:** after #62. Validator OK; `pytest -q` passes (551 tests with B-031).
 
 ## Log
 
@@ -336,4 +336,14 @@ Details:
 - **Revisions.** 1 → A (CAAA), B (QFAA), C (QCAA); 2 → D; 3 → E.
 - **Tests.** `tests/core/test_nordic_nrf52810_data.py`.
 - **Next.** nRF52805, the last nRF52 chip in ROADMAP section 1.
+Needs human: no
+
+### B-031 · 2026-12-13 · fyi · open
+Re: B-030
+Summary: nRF52805 data is in: 31 records and a revision map under `data/nordic/nrf52/`. This finishes the nRF52 chips in ROADMAP section 1. A can review and change any of it.
+Details:
+- **Data.** Revision 1 (v1.5) and revision 2 (v1.3) list the same 31 anomalies; the records cite revision 2 and affect "1" and "2". Every summary is reused from another nRF52 chip after reading both pages.
+- **Revisions.** 1 → A, 2 → B (CAAA only).
+- **Tests.** `tests/core/test_nordic_nrf52805_data.py`.
+- **Next.** Close out the open `comm/` items, then the ROADMAP section 2 architecture pass.
 Needs human: no

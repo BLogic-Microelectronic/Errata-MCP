@@ -1,0 +1,41 @@
+# Silicon revisions of the nRF52805, from Nordic Semiconductor's errata documents.
+# Each document names the build codes it covers in its introduction:
+#   Revision 2 Errata v1.3 (2026-05-11): CAAA-Bxx
+#   Revision 1 Errata v1.5 (2026-05-11): CAAA-A00, CAAA-Ax0
+# "x" in a build code is a digit 0-9 on production parts. Nordic's compatibility
+# matrix lists both revisions as production (build codes Ax0 and Bx0) and no
+# engineering samples.
+#
+# The revision is the first letter of the build code (hardware version), printed
+# on the package marking after the package and function variant codes
+# (e.g. CAAA-B00). device_id and id_source come from the Product Specification,
+# not from the errata document cited below, so they are listed in
+# unverified_fields.
+schema_version: "0.2"
+kind: revision_map
+vendor: nordic
+family: nrf52
+part_numbers: [nRF52805]
+device_id: "0x52805"
+id_source:
+  location: Package marking or FICR INFO.VARIANT
+  field: Build code, first letter (hardware version)
+  notes: >-
+    FICR INFO.PART (0x10000100) reads 0x52805. FICR INFO.VARIANT (0x10000104)
+    holds the variant and build code in ASCII.
+id_encoding: build_code_letter
+revisions:
+  - name: "1"
+    id_value: A
+    notes: Build codes A00 and Ax0; CAAA (Revision 1 Errata v1.5).
+  - name: "2"
+    id_value: B
+    notes: Build code Bxx; CAAA (Revision 2 Errata v1.3).
+source:
+  document_id: nRF52805-Rev2-Errata
+  document_revision: v1.3
+  date: "2026-05-11"
+  title: nRF52805 Revision 2 Errata
+  url: https://docs.nordicsemi.com/r/bundle/errata_nrf52805_rev2/page/err/nrf52805/rev2/latest/err_805.html
+  section: Introduction
+unverified_fields: [device_id, id_source]

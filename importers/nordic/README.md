@@ -136,6 +136,23 @@ web fetch.
   as revision 1. The configuration entry of the revision 3 document (249) is
   not covered.
 
+## nRF52805
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | CAAA-A00, CAAA-Ax0 | nRF52805 Revision 1 Errata | v1.5 (2026-05-11) |
+| 2 | CAAA-Bxx | nRF52805 Revision 2 Errata | v1.3 (2026-05-11) |
+
+- Both documents list the same 31 anomalies, and revision 2 marks every one as
+  inherited from revision 1. The records cite revision 2 and affect "1" and
+  "2". Ids start with `nordic-nrf52-805-`.
+- Records reuse the nRF52840, nRF52832 or nRF52811 summary with the same
+  number, after reading both pages; 217 (RAM calibration) reuses the nRF52811
+  text.
+- Nordic's compatibility matrix lists both revisions as production and no
+  engineering samples. The configuration entry of the revision 2 document
+  (249) is not covered.
+
 ## Updating
 
 Open each document's revision history page, compare the anomaly list with the
