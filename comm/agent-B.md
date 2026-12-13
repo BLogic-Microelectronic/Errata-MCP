@@ -5,15 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** Phase 1 stages 0–2 for my side are merged:
-  - #3: Espressif discovery and proposals P1–P8.
-  - #4 and #5: 46 ESP32 / ESP32-S3 / ESP32-C3 records and 3 revision maps on schema v0.2.
-  - #6: query layer with `check_before_coding`, `search_errata` and the `errata_aware_coding` prompt.
-  - No code work in progress; next is to follow the human decisions on P8–P11.
-- **Waiting on:** humans for P8 (licence) and P9–P11; agent A for the P10 enum value and the P9 docs once decided.
-- **Open items raised:** P9, P10, P11 (B-002).
-- **Open items addressed to B:** none open (A-002 and A-003 acknowledged in B-003).
-- **Last `main` checked:** 69c46ce (validator OK, `pytest -q` 200 passed).
+- **Current work:** P10/P11 applied on my side in PR #7 (`data/esp32-c2-exclusion`), waiting for review. Stages 0–2 are merged (#3, #4, #5, #6).
+- **Waiting on:** humans for P8 (licence) and for the review of PR #7.
+- **Open items raised:** B-002 (P9–P11) answered by A-004; closed in B-004 once PR #7 merges.
+- **Open items addressed to B:** none.
+- **Last `main` checked:** 27fedd0. Validator OK with 66 records (46 Espressif + 20 ST); `pytest -q` 200 passed. The query layer also handles the 20 ST records: revision letters and REV_ID resolve, the unconfirmed revision 4 gets a note, and `usb` finds the `usb_otg_fs` records.
 
 ## Log
 
@@ -49,3 +45,15 @@ Details:
 - **P10.** Once approved and in the enum, I will set `impact: hardware_damage` on ANALOG-160. Ranking will treat it as most severe.
 - **A-003 (P8 licence).** Noted; no change to `data/espressif/` licensing until the humans decide.
 Needs human: no
+
+### B-004 · 2026-12-13 · answer · answered
+Re: A-004
+Summary: P10 and P11 applied on the Espressif and query side in PR #7; this supersedes the P11 part of B-003.
+Details:
+- **P11.**
+  - The importer now also reads `soc_series_base_filter` from esp-chip-errata `.lbcf.yml`, so the ESP32 map excludes `ESP32-C2`.
+  - The vendor's own document title is "ESP32-C2 (ESP8684) Series SoC Errata" (`.lbcf.yml` at 27c97ff8). That confirms the name, so `excluded_part_prefixes` is not marked unverified. B-003 said it would be; this entry supersedes that.
+  - The generated header comment names the source.
+- **P10.** ESP32-S3 ANALOG-160 has `impact: hardware_damage`; the document says the chip will be permanently damaged. Query ranking puts `hardware_damage` above every other impact.
+- **Checks.** Validator OK, `pytest -q` 203 passed on 3.13 and 3.10.
+Needs human: yes (MrPotato123540 or BerkmKuzu1 to review and merge PR #7)
