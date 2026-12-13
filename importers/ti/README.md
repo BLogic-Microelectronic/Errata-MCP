@@ -20,7 +20,9 @@ document revision, so a new revision is checked again.
 the others, up to "Advisory Descriptions"): each advisory row and the
 revisions its check marks fall under, with column headings that span two lines
 ("Rev A (Prototype X-" over "Marked Products)") or name several revisions
-("Rev B, C, D"). An advisory listed in two tables keeps the first table's
+("Rev B, C, D"). MSP430 sheets print one "Rev X" per line above "Errata
+Number" and use ids without `_ERR_` (`BCL12`, `USCI40`); both are read, and
+`ti_freshness.py` takes those ids from the tables. An advisory listed in two tables keeps the first table's
 marks and the other is printed as a note. `importers/source_tables.py` uses it
 on every pull request to compare each record's affected revisions with its
 row.
@@ -227,3 +229,17 @@ below), in our own words.
   (4), SLAZ758E (3), SLAZ759B (2), SLAZ763B (PMCU_ERR_13) and SLAZ766A (10)
   summaries after both texts were read.
 
+## MSP430G2553 (SLAZ440)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ440, MSP430G2553 Microcontroller Errata | K (2021-05-17) | 20 |
+
+- Written from the PDF the maintainer supplied (www.ti.com is not reachable
+  from here); `source.url` is TI's literature link.
+- Every advisory is marked for revisions A, B and C; none is fixed. The
+  revision is the package-marking letter (section 5).
+- The date is the end of the revision history range ("Changes from April
+  24, 2019 to May 17, 2021").
+- CPU4 is listed under "Fixed by Compiler Advisories"; the compiler versions
+  that work around it are recorded in `workaround.handled_by`.
