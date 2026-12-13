@@ -1,0 +1,29 @@
+# Silicon revisions of MSPM0L222x and MSPM0L122x, from TI SLAZ755D section 5.1
+# ("Device Symbolization and Revision Identification"), Table 5-1 ("Die
+# Revisions"). The revision letter maps to a value in the device factory
+# constants memory that software or a debug probe can read.
+#
+# SLAZ755D does not name the register; DEVICEID.VERSION is the name SLAZ742
+# uses for the same factory value on MSPM0G, so id_source is unverified.
+schema_version: "0.2"
+kind: revision_map
+vendor: ti
+family: mspm0l222x
+part_numbers: [MSPM0L222x, MSPM0L122x]
+id_source:
+  location: DEVICEID
+  field: VERSION
+  notes: Factory constants memory (SLAZ755D Table 5-1); register name taken from SLAZ742.
+revisions:
+  - name: A
+    id_value: "0x0"
+  - name: B
+    id_value: "0x1"
+source:
+  document_id: SLAZ755
+  document_revision: "D"
+  date: 2026-07-30
+  title: MSPM0L222x, MSPM0L122x, MSPM0L222x-Q1, MSPM0L122x-Q1 Microcontrollers Errata
+  url: https://www.ti.com/lit/pdf/SLAZ755
+  section: "5.1, Table 5-1"
+unverified_fields: [id_source]

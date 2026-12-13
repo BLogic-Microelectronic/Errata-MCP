@@ -108,3 +108,25 @@ extractor; no importer script ships yet.
   on MSPM0G but a different issue (NRST pulses under 608 us after LFCLK_IN is
   disabled), so it has its own summary. LFXT_ERR_03, LFXT_ERR_04, PMCU_ERR_13
   and SWD_ERR_01 are new; LFXT_ERR_03 (PA26/PA27 lost as I/O) uses `gpio`.
+
+## MSPM0L222x, MSPM0L122x (SLAZ755)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ755, MSPM0L222x, MSPM0L122x, MSPM0L222x-Q1, MSPM0L122x-Q1 Microcontrollers Errata | D (2026-07-30) | 75 |
+
+- Part patterns `MSPM0L222x` and `MSPM0L122x`; the -Q1 parts match by prefix.
+  They do not overlap the SLAZ741 patterns `MSPM0L110x` and `MSPM0L13xx`.
+- The functional table has columns Rev A and Rev B; revision A reads 0x0 and
+  B reads 0x1 (section 5.1, Table 5-1). `id_source` is unverified as on MSPM0L.
+- ADC_ERR_06, LCD_ERR_01, LFSS_ERR_01 and LFSS_ERR_02 have one mark whose
+  column the text extract does not show, and their text names no revision;
+  they are recorded for A and B with revisions unverified. I2C_ERR_01 is
+  listed without marks and the sheet says it does not affect this device, so
+  it has no record.
+- Summaries were reused where the texts match: 49 from SLAZ741E, 8 from
+  SLAZ742H (RST_ERR_02 with the SLAZ758 workaround, SYSCTL_ERR_04 without a
+  workaround, as SLAZ755 gives none), 5 from SLAZ758E and RST_ERR_01 from
+  SLAZ763B. PMCU_ERR_09 differs from the SLAZ758 advisory of the same number
+  (NRST held over 1 s) and has its own summary. Twelve advisories are new,
+  among them LCD, LFSS, LFXT, RTC_A and TAMPERIO ones.
