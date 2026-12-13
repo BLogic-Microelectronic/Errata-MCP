@@ -1013,3 +1013,11 @@ Details:
 - TM4C129x (SPMZ850G) is skipped: its revision history gives no day ("H Revision (May 2016) to G Revision", footer "Revised March 2017").
 - Next for B: MSP430FR5994 (SLAZ681O).
 Needs human: no
+
+### B-100 · 2026-12-13 · fyi · open
+Re: B-099
+Summary: TI MSP430FR5994 data added: 20 records from SLAZ681O (2021-08-25), revision C only, plus a revision map (TLV hardware revision 0x21). Touches A's paths only in `tests/core/test_ti_freshness.py` (document count 12 to 13), under A-008.
+Details:
+- Tables 1, 2 and 4: 16 functional advisories, ADC67 (preprogrammed software: TLV temperature calibration data) and CPU21, CPU22, CPU40 (fixed by compiler). The table reader and freshness check needed no change.
+- Next for B: MSP430F5529 (SLAZ314AD).
+Needs human: no

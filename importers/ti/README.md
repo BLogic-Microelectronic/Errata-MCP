@@ -279,3 +279,19 @@ below), in our own words.
 - CPU21, CPU22 and CPU40 are "Fixed by Compiler"; `workaround.handled_by`
   lists the compiler versions and options the document gives, including
   "not affected" entries.
+
+## MSP430FR5994 (SLAZ681)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ681, MSP430FR5994 Microcontroller Errata | O (2021-08-25) | 20 |
+
+- Written from the PDF the maintainer supplied; `source.url` is TI's
+  literature link.
+- One revision, C, read from the package marking or the TLV hardware revision
+  (section 5.3, 21h).
+- The date is the end of the revision history range ("Changes from May 11,
+  2021 to August 25, 2021").
+- ADC67 is a "Preprogrammed Software" advisory about TLV calibration data;
+  CPU21, CPU22 and CPU40 are "Fixed by Compiler" with the same tool entries as
+  SLAZ695.
