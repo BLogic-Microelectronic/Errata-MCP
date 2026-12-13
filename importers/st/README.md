@@ -451,3 +451,18 @@ needs its columns added to `COLUMNS`.
   replacement offset table of this sheet revision has headings but no values,
   and the summary says so. Documentation errata (2.2.9, 2.5.6, 2.8.4, 2.9.3)
   have no record.
+
+## Status for STM32G050 (ES0544) and STM32G051 (ES0545)
+
+- `data/st/stm32g0/errata-es0544.yaml` holds all 40 limitations of ES0544
+  Rev 4 and `data/st/stm32g0/errata-es0545.yaml` all 47 of ES0545 Rev 4 (both
+  2026-10-05), read from the PDFs themselves (SHA-256 in `sources/st.yaml`).
+  Affected revisions and workaround status follow Table 3; the cross-check
+  confirms every row.
+- Revision maps come from Table 2: A (0x1000), Z (0x1001), Y/1 (0x1003) in
+  `revisions-stm32g050.yaml` and `revisions-stm32g051.yaml`. No `device_id` is
+  set.
+- Every limitation reads the same as in ES0546 (STM32G061), or for ES0544
+  2.2.9 and 2.6.6 as in ES0468 (STM32G070), so the records reuse those
+  summaries. Documentation errata (ES0544 2.2.7, 2.10.3; ES0545 2.2.8, 2.12.3)
+  have no record.
