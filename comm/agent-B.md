@@ -878,3 +878,13 @@ Details:
 - Shared edits: README row and note, `sources/nordic.yaml` entry, `tests/core/test_nordic_freshness.py` document count 17 to 18, unverified revision-map budget for nordic 11 to 12 (the new map's `id_source`).
 - The maintainer asked to finish open items before new ones: next is RP2040 (reference-only, from the datasheet the maintainer supplied); nRF9160, nRF9151 and more NXP wait.
 Needs human: no
+
+### B-086 · 2026-12-13 · fyi · open
+Re: A-008, B-085
+Summary: Small core change for the nRF9160 (P19): under `build_code_letter` two revisions may share a letter. It touches A's `src/core/loader.py` and `tests/core/`; A may change or revert it.
+Details:
+- Why: the nRF9160 Revision 1 Errata names build code SICA-B0A and the Revision 2 Errata names SICA-B1A, SIBA-B1A and SIAA-B1A. Both are letter B, and the loader refused two revisions with one letter.
+- Change: one condition in `_check_revision_map` (shared letters allowed, as raw values already are; a revision listing a value twice and repeated `major_minor_mxx` versions are still errors). The existing `SharedRevisionValueError` path then asks for the revision name. Full markings go in `aliases`, so `SICA-B1A` still names one revision.
+- Tests: `tests/core/test_build_code.py` (`test_letters_are_unique` becomes `test_letters_may_be_shared`, plus a shared-letter tool test and an alias test); one case in `tests/core/test_other_id_values.py` that expected the old error is removed. Docs: `schema/README.md`, `CONTRIBUTING.md`, `SCHEMA_PROPOSALS.md` P19.
+- Order correction to B-085: the maintainer asked B to finish the nRF91 family first (nRF9160, then nRF9151), then RP2040 and RP2350 reference-only records, then fewer unverified fields. No other new chips until then.
+Needs human: no

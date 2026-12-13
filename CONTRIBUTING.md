@@ -166,7 +166,7 @@ These rules keep a new chip in a known family a data change, not a core change
   `raw` for a register value (STM32 `DBGMCU_IDCODE.REV_ID`; several revisions
   may share one value, P13), `major_minor_mxx` for Espressif eFuse versions,
   `build_code_letter` for a Nordic build code (with `other_id_values` when one
-  revision has several letters, P15). A family that fits none of these needs a
+  revision has several letters, P15; two revisions may share a letter, P19). A family that fits none of these needs a
   proposal in `SCHEMA_PROPOSALS.md` first.
 - **Importers and freshness.** Tools that read a vendor's documents live in
   `importers/<vendor>/` with a README that lists every document, its version
