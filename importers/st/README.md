@@ -108,3 +108,20 @@ with the `pdftotext -layout` output; `--only` limits the check to the named shee
 - Section 2.2.9 (newer compilers) is listed for A, B and Z in Table 3 while
   its text names only B and Z; the record follows the table and marks the
   revisions unverified.
+
+## Status for STM32F103xC/D/E (ES0340)
+
+- `data/st/stm32f1/errata-es0340.yaml` holds the 76 limitations of ES0340
+  Rev 17 (28 June 2022), Table 3, read on 2026-12-13. Fifty-four of them
+  match ES096 sections and reuse those summaries after both texts were read;
+  the other 22 (PC3 in WLCSP64, the SDIO, FSMC and I2S2 pin conflicts, FSMC,
+  I2S3 slave timing, SPI2/I2S2 slave on revision Z, I2S and SDIO) are new.
+- The sheet's section 2 repeats 2.7.1 to 2.7.4 as 2.7.8 to 2.7.11 and 2.8.1
+  to 2.8.2 as 2.8.4 to 2.8.5, word for word; Table 3 lists only the first
+  copies, and so do the records.
+- `data/st/stm32f1/revisions-stm32f103hd.yaml` comes from Table 2: Z is
+  0x1001, and 1, Y, 2, 3 and X all print 0x1003. As on ES096, DBGMCU_IDCODE
+  reads as zero from user software (section 2.2.2).
+- STM32F101xC/D/E is left out for the same reason as on ES096.
+- `gen/st/es096.py` and `gen/st/es0340.py` (untracked drafting scripts) wrote
+  both files; the YAML is the data.
