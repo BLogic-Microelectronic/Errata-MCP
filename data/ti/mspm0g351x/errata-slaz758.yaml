@@ -4,9 +4,9 @@
 # SLAZ758 also covers MSPM0G351x-Q1 and MSPM0G3529-Q1; those part numbers start
 # with the same characters, so the patterns below match them too.
 # Affected revisions come from Table 1-1 (columns Rev A, Rev C and Rev D).
-# ADC_ERR_10, RTC_ERR_01 and SYSPLL_ERR_01 have two marks and PMCU_ERR_10 one
-# mark that could not be placed in columns from the extracted text; they are
-# recorded as A, C and D with revisions unverified. SRAM_ERR_03 applies to
+# In the PDF's table, ADC_ERR_10 and SYSPLL_ERR_01 are marked for A and C
+# (fixed in D), PMCU_ERR_10 for A only (fixed in C) and RTC_ERR_01 for C and D.
+# SRAM_ERR_03 applies to
 # revision A only, as its text says. GPIO_ERR_03 comes from the debug-only
 # table (Rev A, C, D). UART_ERR_02 is listed without marks and noted as not
 # affecting this device, so it has no record.
@@ -58,8 +58,10 @@ records:
   vendor: ti
   family: mspm0g351x
   part_numbers: *id001
-  affected_silicon_revisions: *id002
-  fixed_in_revision: null
+  affected_silicon_revisions:
+  - A
+  - C
+  fixed_in_revision: D
   peripheral: adc
   title: ADC results can swap MEMRES registers while PA15, PA18, PA21 or PA22 toggle
   description_summary: In repeat sequence mode, toggling PA15, PA18, PA21 or PA22 when a conversion starts
@@ -85,8 +87,6 @@ records:
   tags:
   - memres
   - sequence
-  unverified_fields: &id003
-  - affected_silicon_revisions
 - id: ti-mspm0g351x-crypto-aes-err-01
   vendor_ref: AES_ERR_01
   vendor: ti
@@ -1060,8 +1060,9 @@ records:
   vendor: ti
   family: mspm0g351x
   part_numbers: *id001
-  affected_silicon_revisions: *id002
-  fixed_in_revision: null
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: C
   peripheral: power
   title: VBOOST settles slowly below 1.8 V
   description_summary: With VDD under 1.8 V, VBOOST for the analog mux has a long delay that stretches
@@ -1085,7 +1086,6 @@ records:
   tags:
   - vboost
   - analog
-  unverified_fields: *id003
 - id: ti-mspm0g351x-power-pmcu-err-11
   vendor_ref: PMCU_ERR_11
   vendor: ti
@@ -1213,7 +1213,9 @@ records:
   vendor: ti
   family: mspm0g351x
   part_numbers: *id001
-  affected_silicon_revisions: *id002
+  affected_silicon_revisions:
+  - C
+  - D
   fixed_in_revision: null
   peripheral: rtc
   title: RTCRDY and PRESCALER1 interrupts cannot wake the device from STANDBY1
@@ -1238,7 +1240,6 @@ records:
   tags:
   - standby1
   - wake-up
-  unverified_fields: *id003
 - id: ti-mspm0g351x-spi-spi-err-02
   vendor_ref: SPI_ERR_02
   vendor: ti
@@ -1831,8 +1832,10 @@ records:
   vendor: ti
   family: mspm0g351x
   part_numbers: *id001
-  affected_silicon_revisions: *id002
-  fixed_in_revision: null
+  affected_silicon_revisions:
+  - A
+  - C
+  fixed_in_revision: D
   peripheral: clock
   title: SYSPLL may lock to a wrong frequency
   description_summary: Setting SYSPLLEN in HSCLKEN starts a search that can fail, leaving the PLL output
@@ -1861,7 +1864,6 @@ records:
   tags:
   - syspll
   - fcc
-  unverified_fields: *id003
 - id: ti-mspm0g351x-timer-timer-err-04
   vendor_ref: TIMER_ERR_04
   vendor: ti
