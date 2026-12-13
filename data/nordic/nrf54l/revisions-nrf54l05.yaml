@@ -1,0 +1,43 @@
+# Silicon revisions of the nRF54L05, from Nordic Semiconductor's errata documents.
+# Each document names the build codes it covers in its introduction:
+#   Revision 2 Errata v1.1 (2026-05-12): QDAA-B00, QFAA-B00, QGAA-B00
+#   Revision 1 Errata v1.1 (2026-05-12): QFAA-A00
+# Unlike the nRF54L15, build code letter B means revision 2 here, and A
+# revision 1. The nRF54L05 Compatibility Matrix page "SoC revisions and
+# variants" agrees (A00 for revision 1, B00 for revision 2, QFN52 (QG) for
+# revision 2 only, no QDAA); its page shows no version or date, so it is not
+# cited as the source. Neither errata document names engineering samples.
+#
+# The revision is the first letter of the build code (hardware version). The
+# compatibility matrix says the first two characters of the build code can be
+# read on the middle row of the package marking. No Product Specification was
+# read for this map, so there is no device_id, and how software reads the build
+# code (FICR) is not given; id_source is listed in unverified_fields.
+schema_version: "0.2"
+kind: revision_map
+vendor: nordic
+family: nrf54l
+part_numbers: [nRF54L05]
+id_source:
+  location: Package marking
+  field: Build code, first letter (hardware version)
+  notes: >-
+    The build code follows the package and function variant codes, e.g.
+    QFAA-B00 for revision 2. A FICR register that holds it was not checked
+    against the Product Specification.
+id_encoding: build_code_letter
+revisions:
+  - name: "1"
+    id_value: A
+    notes: Build code A00; QFAA (Revision 1 Errata v1.1).
+  - name: "2"
+    id_value: B
+    notes: Build code B00; QDAA, QFAA and QGAA (Revision 2 Errata v1.1).
+source:
+  document_id: nRF54L05-Rev2-Errata
+  document_revision: v1.1
+  date: "2026-05-12"
+  title: nRF54L05 Revision 2 Errata
+  url: https://docs.nordicsemi.com/r/bundle/errata_nrf54l05_rev2/page/err/nrf54l05/rev2/latest/err_l05.html
+  section: Introduction
+unverified_fields: [id_source]

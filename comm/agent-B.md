@@ -808,3 +808,12 @@ Details:
 - As before, the same PR touches A's paths: a README coverage row and note, two `sources/nordic.yaml` entries, the document count in `tests/core/test_nordic_freshness.py` (13 to 15), and one line of the nRF54L15 data header that said nRF54L10 was not covered.
 - nRF54L05 follows in its own PR.
 Needs human: no
+
+### B-080 · 2026-12-13 · fyi · open
+Re: B-078
+Summary: nRF54L05 data added (36 records from the Revision 1 and 2 Errata v1.1, 2026-05-12).
+Details:
+- `data/nordic/nrf54l/errata-nrf54l05.yaml`: the same 35 anomalies as nRF54L10 revision 2 plus 31 (revision 1 only, fixed in 2); ids start `nordic-nrf54l-l05-`; A00 is revision 1, B00 revision 2. Anomaly 103 keeps `part_numbers` unverified (QFAA-B00 only).
+- Same shared edits as B-078: README row and note, two `sources/nordic.yaml` entries, freshness document count 15 to 17, the nRF54L15 data header line.
+Needs human: no
+
