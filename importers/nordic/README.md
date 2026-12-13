@@ -311,6 +311,32 @@ every new or changed anomaly page. Summaries must stay in our own words.
   which neither document lists today and whose page could not be opened.
   Neither document names engineering samples.
 
+## nRF54LM20A
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | PAAA-B00 | nRF54LM20A Revision 1 Errata | v1.0 (2026-05-12) |
+
+- Data is in `data/nordic/nrf54l/` (`errata-nrf54lm20a.yaml`,
+  `revisions-nrf54lm20a.yaml`; family `nrf54l`). Ids start with
+  `nordic-nrf54l-lm20a-`; `source.document_id` is `nRF54LM20A-Rev1-Errata`.
+  Anomaly pages are named `anomaly_20a_NN.html` and the front page
+  `err_20a.html`; the date is the v1.0 row of `err_20a_changelog.html`
+  (12.05.2026).
+- The document lists 20 anomalies, all inherited from Engineering B. No later
+  revision has an errata document, so every record affects "1" and none is
+  fixed.
+- 18 anomalies have the same number as an nRF54L15 anomaly. Their pages were
+  read side by side with the nRF54L15 pages and say the same thing, including
+  the register addresses and values of 8, 20, 26, 37, 47 and 49, so they reuse
+  the nRF54L15 wording. 69 (SPIM STOPPED event with RXDELAY) and 104 (analog
+  pins shorted during power-on reset) are new.
+- The revision map reads the revision from the build code letter (B for
+  revision 1). No Product Specification was read, so it has no `device_id` and
+  `id_source` is unverified.
+- Not covered: engineering samples (Engineering B). The nRF54LM20B has its own
+  errata document.
+
 ## nRF9161
 
 | Revision | Build codes | Document | Version (date) |
