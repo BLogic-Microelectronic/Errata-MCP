@@ -156,3 +156,15 @@ with the `pdftotext -layout` output; `--only` limits the check to the named shee
   Y 0x2002, X 0x2003. No `device_id` is set.
 - `schema/peripherals.yaml` gains `opamp` and `ucpd`, and the synonyms
   `dmamux` (dma), `lptim` (timer), `lpuart` (usart) and `tamp` (rtc).
+
+## Status for STM32G474xx (ES0430)
+
+- `data/st/stm32g4/errata-es0430.yaml` holds all 73 limitations of ES0430
+  Rev 10 (2 November 2026), Table 3, read on 2026-12-13. Sections shared with
+  ES0431 reuse its summaries after both were read (the OPAMP and ADC accuracy
+  items name the larger G474 sets); the data cache, FMC, QUADSPI, VREFBUF and
+  HRTIM items are new. The sheet also covers STM32G471, G473, G483 and G484,
+  whose peripheral sets differ; only STM32G474xx is recorded.
+- `data/st/stm32g4/revisions-stm32g474.yaml` comes from Table 2: Z 0x2001,
+  Y 0x2002, X 0x2003, the same values as STM32G431xx. No `device_id` is set.
+- `schema/peripherals.yaml` gains `vrefbuf` and the synonym `hrtim` (timer).

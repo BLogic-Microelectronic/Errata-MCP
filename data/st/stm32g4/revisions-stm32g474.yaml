@@ -1,0 +1,27 @@
+# Silicon revisions of STM32G474xx, from ES0430 Rev 10, Table 2 ("Device
+# variants"), which gives one set of rows for every part the sheet covers.
+# Each revision has its own REV_ID. The DEV_ID of this group is not set here:
+# no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32g4
+part_numbers: [STM32G474xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0430 Table 2).
+revisions:
+  - name: "Z"
+    id_value: "0x2001"
+  - name: "Y"
+    id_value: "0x2002"
+  - name: "X"
+    id_value: "0x2003"
+source:
+  document_id: ES0430
+  document_revision: "10"
+  date: 2026-11-02
+  title: STM32G471xx/473xx/474xx/483xx/484xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0430-stm32g471xx473xx474xx483xx484xx-device-errata-stmicroelectronics.pdf
+  section: Table 2
