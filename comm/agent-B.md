@@ -594,3 +594,13 @@ Details:
 - Eleven advisories have revisions unverified because the sheet's notes and table disagree or the mark's column is not readable.
 - **Tests.** `tests/core/test_ti_mspm0g321x_data.py`.
 Needs human: no
+
+### B-059 · 2026-12-13 · fyi · open
+Re: B-039
+Summary: ESP32-H2 data from esp-chip-errata v1.4 (2026-10-09): 16 records in `data/espressif/esp32h2/` and a revision map with v0.0, v0.1 and v1.2. Same importer and editorial rules as ESP32-C6.
+Details:
+- **Importer.** Accepts relative `:doc:` links in summary tables, vendor numbers that start with a digit (`802.15.4-9538`) and percent-encodes file names in source links (one H2 file name contains `%`). `data_report.py` decodes them again. No existing record changed.
+- **Vocabulary.** `pcnt` (synonym `pulse_counter`) added to `schema/peripherals.yaml` for PCNT-249.
+- **Tests.** Tests that used ESP32-H2 as a series without data now use ESP32-C2; new H2 checks in `tests/query/test_real_data.py`.
+- Next: ESP32-P4, ESP32-C5, ESP32-C61, ESP32-S31, ESP32-C2 (ROADMAP section 3), while the STM32 PDFs (ES0250, ES0392, ES0445) wait on the humans.
+Needs human: no

@@ -51,7 +51,7 @@ query layer read loose input through these instead (`src/core/resolve.py`):
 
 ```python
 resolve_chip(dataset, query: str) -> ChipInfo
-    # "esp32s3" and "ESP32-S3-WROOM-1" -> the ESP32-S3 group; "esp32c6" ->
+    # "esp32s3" and "ESP32-S3-WROOM-1" -> the ESP32-S3 group; "esp32c2" ->
     # ChipNotCoveredError (a series without data, not the shorter ESP32 group);
     # a tie -> AmbiguousChipError, whose device_ids name each candidate's
     # device id; "0x433" or "DEV_ID 0x433" -> the group with that device_id (P16)
