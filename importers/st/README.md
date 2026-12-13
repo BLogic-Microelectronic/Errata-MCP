@@ -394,3 +394,26 @@ needs its columns added to `COLUMNS`.
   differ. HSPI errata in ES0553 use peripheral `qspi` and the tag `hspi`.
   Documentation errata (ES0621 2.4.13; ES0683 2.2.13, 2.2.14; ES0553 2.2.11,
   2.8.4) have no record.
+
+## Status for STM32G081 (ES0412), STM32G061 (ES0546), STM32G0C1 (ES0549) and STM32U5F/U5G (ES0595)
+
+- `data/st/stm32g0/errata-es0412.yaml` holds all 54 limitations of ES0412
+  Rev 6, `errata-es0546.yaml` all 47 of ES0546 Rev 4 and `errata-es0549.yaml`
+  all 58 of ES0549 Rev 4 (all three dated 2026-09-29);
+  `data/st/stm32u5/errata-es0595.yaml` holds all 74 of ES0595 Rev 4
+  (2026-07-01). They are read from the PDFs themselves (SHA-256 in
+  `sources/st.yaml`). Affected revisions and workaround status follow Table 3;
+  the cross-check confirms every row.
+- Revision maps come from Table 2: ES0412 B (0x2000), Y/1/2 (0x2001), X/3
+  (0x2003) in `revisions-stm32g081.yaml`; ES0546 A (0x1000), Z (0x1001), Y/1
+  (0x1003) in `revisions-stm32g061.yaml`; ES0549 A (0x1000), Z/3 (0x1001), Y/4
+  (0x1003) in `revisions-stm32g0c1.yaml`; ES0595 Z (0x1001) in
+  `revisions-stm32u5fg.yaml`. No `device_id` is set. ES0595 names its parts
+  only as STM32U5Fxxx and STM32U5Gxxx, and the map keeps those names.
+- Where a section reads the same as in ES0418, ES0487 or ES0548 (for the G0
+  sheets) or ES0553, ES0499 or ES0587 (for ES0595), the record reuses that
+  summary and its steps. ES0546 2.2.7 (DBGMCU freeze-bit read-back) and 2.9.6
+  (TIM2 outputs with OCREF_CLR on ETRF) and ES0595 2.4.6 (OCTOSPI skipped
+  bytes) have their own entries. Documentation errata (ES0412 2.2.10, 2.6.6,
+  2.8.1, 2.12.4, 2.13.3; ES0546 and ES0549 2.2.8, 2.8.1, 2.13.3; ES0595
+  2.2.10, 2.7.4) have no record.
