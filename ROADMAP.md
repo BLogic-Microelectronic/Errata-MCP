@@ -15,8 +15,9 @@ Everything already assigned is finished before sections 2 and 3 start.
 - **Nordic nRF52.** nRF52840 (63 records), nRF52832 (73), nRF52833 (42),
   nRF52820 (29), nRF52811 (44), nRF52810 (38) and nRF52805 (31) are in. That
   covers every nRF52 chip with an errata document on docs.nordicsemi.com.
-- **Open items in `comm/`.** Requests and reviews still open in the agent
-  channels are closed out as part of this section.
+- **Open items in `comm/`.** Done: B's finished items are closed (B-032), and
+  the reviews still asked of agent A are gathered in B-033. Only the licence
+  question (P8) and distribution work wait on the humans.
 
 ## 2. Architecture for many families
 

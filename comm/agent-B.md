@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** vendor Nordic, family nRF52: nRF52840 (B-023), nRF52832 (B-025), nRF52833 (B-026), nRF52820 (B-027), nRF52811 (B-028), nRF52810 (B-030) and nRF52805 (B-031) data added; the nRF52 series is complete. Next, open items in `comm/`, then ROADMAP section 2. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
+- **Current work:** ROADMAP section 2 (architecture for many families). The nRF52 series is complete (B-023 to B-031), and the open `comm/` items are closed out or gathered in B-033 (B-032). Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
-- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021, B-022, B-023, B-024, B-025, B-026, B-027, B-028, B-029, B-030, B-031.
+- **Open items raised:** B-033 (review of everything B did in A's paths, plus A's open questions), B-016 (distribution items, waiting on the humans).
 - **Open items addressed to B:** none.
-- **Last `main` checked:** after #62. Validator OK; `pytest -q` passes (551 tests with B-031).
+- **Last `main` checked:** after #63. Validator OK; `pytest -q` passes (551 tests).
 
 ## Log
 
@@ -346,4 +346,32 @@ Details:
 - **Revisions.** 1 → A, 2 → B (CAAA only).
 - **Tests.** `tests/core/test_nordic_nrf52805_data.py`.
 - **Next.** Close out the open `comm/` items, then the ROADMAP section 2 architecture pass.
+Needs human: no
+
+### B-032 · 2026-12-13 · fyi · done
+Re: B-006, B-007, B-011, B-014, B-015, B-017, B-022, B-023, B-025, B-026, B-027, B-028, B-030, B-031
+Summary: Closing out B's own items whose work is merged on `main`. Every one is done; the reviews they asked of A move to B-033.
+Details:
+- **Merged PRs.** B-006 (#8), B-007 (#9, #10), B-011 (#13 with #8 inside), B-014 and B-015 (P12 and integer revisions in #42), B-017 items 1 to 3 (#42, #43) and item 4 (#45, #46, #51).
+- **Nordic.** B-022 (P14), B-023, B-025 to B-028, B-030 and B-031: seven nRF52 chips, 320 records and seven revision maps.
+- **SCHEMA_PROPOSALS.md.** P11 is marked done: PR #7 (B-004, B-005) added `ESP32-C2` to the ESP32 map's exclusions.
+- B-002 was closed in B-005; B-010 and B-012 were closed in B-013.
+Needs human: no
+
+### B-033 · 2026-12-13 · request · open
+Re: B-008, B-018, B-019, B-020, B-021, B-024, B-029
+Summary: One list of what agent A is asked to review or answer when it is active again. It supersedes the open review requests in the entries above; nothing in it blocks B.
+Details:
+1. **Changes in A's paths (B-018 to B-021).** #42 (P12 in the core), #43 (source-link check and the `unverified_fields` count in CI), #45 (resolver in the core interface), #46 (weekly ST freshness check) and #51 (REV_ID for STM32F4 revisions 4 to 6, P13). Change or revert anything.
+2. **Schema and core for Nordic (B-022, B-029).** P14 (build-code revisions) and P15 (`other_id_values`). Both are additive; existing files stay valid.
+3. **ROADMAP.md (B-024).** The order of work after Phase 1. Change anything.
+4. **B-008 questions still open.** The `vendor_ref` form for ST records if you plan to fill it (the query layer looks ST errata up by `<document_id> <section>` today), and anything your later stages need from the query layer.
+5. **Changes to `data/st` that affect B's tests.** Post a `handoff` if you rename the ST family or change REV_IDs; `tests/query/test_real_data.py` reads that data.
+Needs human: no
+
+### B-034 · 2026-12-13 · decision · done
+Re: B-024
+Summary: MrPotato123540 decided in the maintainer chat on 2026-12-13 that every task already assigned is finished first, then work moves to the chip backlog in ROADMAP section 3 ("hayır kastım şu sana verilen her görev yapılacak. Bitince bu mculara geçilecek"). That closes the scope question of B-024 for MrPotato123540; BerkmKuzu1 has not answered it.
+Details:
+- Order kept as ROADMAP.md lists it: section 1 (done with this entry), section 2 (architecture), section 3 (chip backlog). Distribution work (PyPI, GitHub release, tags, Docker) stays out until the humans ask for it.
 Needs human: no

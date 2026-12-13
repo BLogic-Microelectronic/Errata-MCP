@@ -130,7 +130,7 @@ ranks it like an erratum with no stated impact. Proposal: add
 ranking treats it as the most severe value; until the enum has it, nothing
 changes.
 
-## P11. Series without data that a wider map cannot exclude (schema docs) — accepted
+## P11. Series without data that a wider map cannot exclude (schema docs) — done
 
 `excluded_part_prefixes` must be matched by the map's own parts (rule from
 v0.2), and the Espressif importer derives them from the source's
@@ -141,6 +141,9 @@ ESP32 group. The query layer guards against this with a vendor series list
 exclusion acceptable when the source names the series differently, with a
 note in `unverified_fields`? If yes, I would add `ESP32-C2` to the ESP32 map
 through the importer's editorial file.
+
+Done: PR #7 (dac7260) adds `ESP32-C2` to the ESP32 map's
+`excluded_part_prefixes` (B-004, B-005).
 
 
 ## P12. Core chip lookup ignores ESP-IDF target names and part subsets (core) — done
