@@ -1,0 +1,31 @@
+# Silicon revisions of the Tiva C Series TM4C129x, from TI SPMZ850G section 3
+# ("Device Markings", Table 1). Software reads the revision from the MAJOR and
+# MINOR fields of the DID0 register: MAJOR 0x0 with MINOR 0x0, 0x1 or 0x2 is die
+# A0, A1 or A2, silicon revision 1, 2 or 3. id_value is written MAJOR.MINOR.
+# Pre-production parts (XM4C129...) also end their part number in the revision.
+# The sheet prints "Revised March 2017" with no day, so the date is 2017-03
+# (schema 0.4).
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: "0.4"
+kind: revision_map
+vendor: ti
+family: tm4c129
+part_numbers: [TM4C129x]
+id_source:
+  location: DID0
+  field: MAJOR.MINOR
+  notes: MAJOR and MINOR together give the silicon revision (SPMZ850G Table 1); written here as MAJOR.MINOR.
+revisions:
+  - name: "1"
+    id_value: "0.0"
+  - name: "2"
+    id_value: "0.1"
+  - name: "3"
+    id_value: "0.2"
+source:
+  document_id: SPMZ850
+  document_revision: "G"
+  date: "2017-03"
+  title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+  url: https://www.ti.com/lit/pdf/SPMZ850
+  section: "3"

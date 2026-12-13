@@ -170,6 +170,7 @@ section), a count per peripheral and the source document once. Ask again with
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
 | MSP430G2553 | TI SLAZ440 | Rev K (2021-05-17) | 20 |
 | TM4C123x | TI SPMZ849 | Rev F (2016-04-30) | 73 |
+| TM4C129x | TI SPMZ850 | Rev G (2017-03) | 83 |
 | TMS320F28379D, TMS320F28379D-Q1, TMS320F28378D, TMS320F28377D, TMS320F28377D-Q1, TMS320F28376D, TMS320F28375D, TMS320F28374D | TI SPRZ412 | Rev N (2024-05-15) | 59 |
 | TMS320F280049, TMS320F280049-Q1, TMS320F280049C, TMS320F280049C-Q1, TMS320F280048-Q1, TMS320F280048C-Q1, TMS320F280045, TMS320F280041, TMS320F280041-Q1, TMS320F280041C, TMS320F280041C-Q1, TMS320F280040-Q1, TMS320F280040C-Q1 | TI SPRZ439 | Rev I (2026-08-31) | 44 |
 | CC1352R | TI SWRZ077 | Rev C (2020-12-02) | 20 |
@@ -248,6 +249,9 @@ Fields we could not confirm from the source are listed in the record's
 - TM4C123x: the revision is read from DID0 MAJOR and MINOR (SPMZ849F Table 1);
   give it as `1.1` (revision 6) or `1.2` (revision 7). Revisions 1 to 5 are not
   covered. Cortex-M4F core errata are in ARM's notice (SPMZ637), not here.
+- TM4C129x: the revision is read from DID0 MAJOR and MINOR (SPMZ850G Table 1);
+  give it as `0.0`, `0.1` or `0.2` (revisions 1, 2 and 3). The sheet prints
+  only "Revised March 2017", so its date is stored as `2017-03` (schema 0.4).
 - TMS320F2837xD: the revision is the REVID register at 0x5D00C (SPRZ412N
   Table 2-1). Revisions 0 and A both read `0x0000`, so that value is refused
   as ambiguous; give the revision name from the package marking instead.

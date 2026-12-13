@@ -1,0 +1,2945 @@
+# Tiva C Series TM4C129x errata from TI SPMZ850G ("October 2013, Revised
+# March 2017"; the sheet prints no day, so the date is 2017-03, schema 0.4).
+# Summaries are our own words; read the cited advisory before relying on them.
+# The document's text was read from a copy supplied by the maintainer.
+# Table 2 (Advisory to Silicon Revision Matrix) lists 83 advisories for silicon
+# revisions 1, 2 and 3. Each advisory's "Revision(s) Affected" line gives the
+# revisions used here; fixed_in_revision is the first later revision that is
+# not affected. SSI#03 affects all SSI modules on revision 1 and only SSI1 on
+# revisions 2 and 3.
+# Cortex-M4F core advisories are in ARM's errata notice (SPMZ637), not here.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.4'
+kind: errata
+records:
+- id: ti-tm4c129-adc-adc09
+  vendor_ref: ADC#09
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: adc
+  title: The first two samples of the internal temperature sensor must be thrown away
+  description_summary: The internal temperature sensor's source resistance to the ADC is above the specified 500
+    ohms, so it needs longer to settle than one sampling interval.
+  trigger_conditions:
+  - The ADC samples the internal temperature sensor
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Lengthen the sample-and-hold time to at least 16 ADC clocks, or take three back-to-back samples of
+      the sensor and keep only the third.
+    steps:
+    - 'Option 1: set the sample-and-hold width for the sensor step in ADCSSTSHn to at least 16 ADC clocks (TSHx
+      = 0x4).'
+    - 'Option 2: configure three consecutive sequence steps on the temperature sensor, with no other channel between
+      them, discard the first two results and use the third.'
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ADC#09
+  tags:
+  - temperature-sensor
+  - sample-and-hold
+- id: ti-tm4c129-adc-adc13
+  vendor_ref: ADC#13
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: adc
+  title: PE3 can glitch at the end of any ADC conversion
+  description_summary: A glitch can appear on PE3 at the end of a conversion on any analog input channel. Measurements
+    on PE3 itself as AIN0 are not affected as long as the specified source resistance is met.
+  trigger_conditions:
+  - The ADC converts any AINx channel
+  - PE3 is connected to circuitry that a glitch can disturb
+  impact: functional
+  workaround:
+    status: partial
+    summary: A 1 kohm external pull-up or pull-down on PE3 limits the glitch to 200 mV or less.
+    steps:
+    - Fit a 1 kohm pull-up or pull-down resistor on PE3 to keep the glitch at or below 200 mV.
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ADC#13
+  tags:
+  - pe3
+  - glitch
+- id: ti-tm4c129-adc-adc14
+  vendor_ref: ADC#14
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: adc
+  title: The first two samples after enabling the ADC clock may be wrong
+  description_summary: The first two ADC samples after the ADC clock is enabled in the xCGCADC register may be incorrect.
+  trigger_conditions:
+  - The ADC clock has just been enabled in xCGCADC
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Reset the ADC through SRADC after enabling its clock and before configuring it.
+    steps:
+    - Enable the ADC clock in xCGCADC.
+    - Reset the ADC with the SRADC register.
+    - Then initialize the ADC and enable the sample sequencer.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ADC#14
+  tags:
+  - startup
+- id: ti-tm4c129-adc-adc15
+  vendor_ref: ADC#15
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: adc
+  title: ADC global synchronization (GSYNC, SYNCWAIT) does not work
+  description_summary: The SYNCWAIT and GSYNC bits in ADCPSSI, meant to start the sample sequencers of ADC0 and
+    ADC1 together, have no effect.
+  trigger_conditions:
+  - Code relies on GSYNC or SYNCWAIT in ADCPSSI to synchronize ADC0 and ADC1
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ADC#15
+  tags:
+  - gsync
+  - synchronization
+- id: ti-tm4c129-adc-adc16
+  vendor_ref: ADC#16
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  fixed_in_revision: '3'
+  peripheral: adc
+  title: The ADCSPC phase offset is wrong when sequencers are not triggered together
+  description_summary: The phase delay set in ADCSPC is measured from different starting points when the sequencers
+    using it are not triggered at the same time.
+  trigger_conditions:
+  - Sample sequencers use a phase offset in ADCSPC
+  - They are not triggered at the same moment
+  impact: functional
+  workaround:
+    status: partial
+    summary: Trigger the sequencers with the same trigger; with the processor trigger on both ADCs use GSYNC and
+      SYNCWAIT. Trigger-always mode cannot be aligned.
+    steps:
+    - Use one trigger source for all sequencers that rely on the phase offset.
+    - With the processor trigger on both ADC modules, use the GSYNC and SYNCWAIT bits in ADCPSSI to start them together.
+    - Do not rely on phase offsets in trigger-always mode; they will not align.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ADC#16
+  tags:
+  - phase-offset
+- id: ti-tm4c129-crc-crc01
+  vendor_ref: CRC#01
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: crc
+  title: A register read after CRCRSLTPP returns wrong data
+  description_summary: Reading the CRC Post Processing Result register (CRCRSLTPP) and then any non-CRC register
+    on the AHB returns incorrect data from that other register.
+  trigger_conditions:
+  - Software reads CRCRSLTPP
+  - The next read is of a non-CRC register on the AHB
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: After reading CRCRSLTPP, read any CRC register before reading another AHB register.
+    steps:
+    - Right after each CRCRSLTPP read, add a read of any CRC register.
+    - Only then read registers of other AHB modules (the data sheet's Figure 1-1 shows which modules are on the
+      AHB).
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: CRC#01
+  tags:
+  - ahb
+  - register-read
+- id: ti-tm4c129-dma-dma02
+  vendor_ref: DMA#02
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: dma
+  title: uDMA UART or SSI data can be corrupted entering or leaving Deep Sleep
+  description_summary: Data moved by the uDMA to or from a UART or SSI can be corrupted when the device enters or
+    leaves Deep Sleep while the Run mode clock configuration differs from the Deep Sleep one.
+  trigger_conditions:
+  - uDMA transfers to or from a UART or SSI are in progress
+  - The device enters or exits Deep Sleep
+  - Run mode and Deep Sleep mode clock configurations differ
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Set the Run mode clock configuration to match the Deep Sleep configuration just before entering Deep
+      Sleep.
+    steps:
+    - Just before entering Deep Sleep, program the Run mode clock configuration to equal the Deep Sleep configuration.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: DMA#02
+  tags:
+  - udma
+  - deep-sleep
+- id: ti-tm4c129-power-elec02
+  vendor_ref: ELEC#02
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: power
+  title: The VBAT pin can be damaged by a supply ramp faster than 0.7 V/us
+  description_summary: The VBAT supply pin may be damaged if its voltage rises faster than 0.7 V/us, for example
+    when a battery is connected or the VBAT supply is switched hard.
+  trigger_conditions:
+  - The VBAT voltage ramps faster than 0.7 V/us (battery insertion, hard-switched supply)
+  impact: hardware_damage
+  workaround:
+    status: available
+    summary: Add an RC filter on VBAT close to the chip, or tie VBAT to VDD when Hibernate is not needed with VDD
+      off.
+    steps:
+    - Place a series resistor and a capacitor (R1 and C1 in the advisory's figure) on VBAT, close to the microcontroller.
+    - If Hibernate is not needed while VDD is off, tie VBAT to VDD, which usually ramps slower than 0.7 V/us.
+    - The RC parts are not needed when the VBAT ramp is below 0.7 V/us.
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ELEC#02
+  tags:
+  - vbat
+  - hibernate
+- id: ti-tm4c129-clock-elec03
+  vendor_ref: ELEC#03
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '2'
+  fixed_in_revision: '3'
+  peripheral: clock
+  title: PIOSC varies by up to 6 percent, not the specified 4.5 percent
+  description_summary: With factory calibration, the 16 MHz precision internal oscillator varies by up to +/-6%
+    over the specified voltage and temperature range, more than the +/-4.5% in the data sheet.
+  trigger_conditions:
+  - PIOSC is relied on for +/-4.5% accuracy over voltage and temperature
+  impact: functional
+  workaround:
+    status: partial
+    summary: Recalibrate PIOSC at the operating voltage and temperature, which gives at most 1% variance at those
+      conditions.
+    steps:
+    - Recalibrate PIOSC in software at the voltage and temperature the system runs at.
+    - Expect at most 1% variance only at those conditions.
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ELEC#03
+  tags:
+  - piosc
+  - accuracy
+- id: ti-tm4c129-clock-elec04
+  vendor_ref: ELEC#04
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: clock
+  title: The data sheet's load capacitance formula for HIBXOSC leaves out the shunt capacitance
+  description_summary: The data sheet gives CL for the hibernation crystal oscillator as C1*C2/(C1+C2) + CPKG +
+    CPCB, which leaves out the crystal's shunt capacitance C0.
+  trigger_conditions:
+  - Load capacitors for the hibernation (32.768 kHz) crystal are chosen from the data sheet formula
+  impact: functional
+  workaround:
+    status: available
+    summary: Use CL = C1*C2/(C1+C2) + CSHUNT, with CSHUNT = C0 + CPKG + CPCB.
+    steps:
+    - Compute CL = (C1*C2)/(C1+C2) + CSHUNT.
+    - Use CSHUNT = C0 + CPKG + CPCB, with C0 from the crystal maker.
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ELEC#04
+  tags:
+  - hibxosc
+  - crystal
+- id: ti-tm4c129-clock-elec06
+  vendor_ref: ELEC#06
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: clock
+  title: The data sheet gives no minimum PLL VCO frequency
+  description_summary: The minimum frequency of the PLL's VCO is missing from the data sheet; the advisory gives
+    it as 100 MHz.
+  trigger_conditions:
+  - PLL settings are chosen from the data sheet
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep the PLL VCO at or above 100 MHz.
+    steps:
+    - When choosing PLL multiplier and divider values, check that the VCO frequency is at least 100 MHz.
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ELEC#06
+  tags:
+  - pll
+  - vco
+- id: ti-tm4c129-flash-elec07
+  vendor_ref: ELEC#07
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: flash
+  title: Flash wake-up time from low power is 96 us, not 5 us
+  description_summary: The data sheet gives TFLASH and TFLASHLPDS, the time for the flash to return to active state
+    from a low-power state, as 5 us; the correct value is 96 us.
+  trigger_conditions:
+  - Timing after leaving a low-power state assumes the data sheet's 5 us flash wake-up time
+  impact: performance
+  workaround:
+    status: none
+    summary: Budget 96 us for the flash to wake from a low-power state.
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ELEC#07
+  tags:
+  - low-power
+  - wake-up-time
+- id: ti-tm4c129-fsmc-epi01
+  vendor_ref: EPI#01
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Reads through the EPI code address space at 0x1000.0000 can be corrupted
+  description_summary: The EPI can map external memory at the code address space 0x1000.0000 (ECSZ and ECADR in
+    EPIADDRMAP), but data reads through that space can be corrupted, and code cannot be run from it.
+  trigger_conditions:
+  - External memory is mapped through the EPI at 0x1000.0000
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Do not execute from 0x1000.0000; use the 0x6000.0000 or 0x8000.0000 spaces, or access the code space
+      only through TivaWare's EPIWorkaround read and write functions.
+    steps:
+    - Do not execute code from the EPI space at 0x1000.0000.
+    - Prefer the EPI address spaces at 0x6000.0000 or 0x8000.0000.
+    - If the 0x1000.0000 space must be used, replace direct pointer reads with EPIWorkaroundWordRead(), EPIWorkaroundHWordRead()
+      or EPIWorkaroundByteRead(), by data size.
+    - Replace direct writes with EPIWorkaroundWordWrite(), EPIWorkaroundHWordWrite() or EPIWorkaroundByteWrite().
+    - These functions are in TivaWare 2.0.1 and later; with CCS, add the epi_workaround_ccs.s file from the advisory's
+      Appendix 2 to the project.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: EPI#01
+  tags:
+  - epi
+  - external-memory
+- id: ti-tm4c129-ethernet-eth01
+  vendor_ref: ETH#01
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: ethernet
+  title: The EMACCC LED polarity bit does not work
+  description_summary: 'The POL bit in the Ethernet MAC Clock Configuration register (EMACCC) has no effect: the
+    Ethernet PHY''s LED outputs are always active high.'
+  trigger_conditions:
+  - Board design or code relies on EMACCC.POL to make the Ethernet LEDs active low
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ETH#01
+  tags:
+  - led
+  - polarity
+- id: ti-tm4c129-ethernet-eth02
+  vendor_ref: ETH#02
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet may not start after a system reset unless flash prefetch is off
+  description_summary: After a system reset, Ethernet initialization may complete but the Ethernet does not then
+    start correctly.
+  trigger_conditions:
+  - The Ethernet controller is initialized after a system reset
+  - Flash prefetch is on
+  impact: functional
+  workaround:
+    status: available
+    summary: Turn flash prefetch off during Ethernet initialization and back on afterwards.
+    steps:
+    - Before initializing Ethernet, write 1 to FLASHCONF.FPFOFF to turn flash prefetch off.
+    - Initialize the Ethernet controller.
+    - Clear FLASHCONF.FPFOFF to turn prefetch back on and restore performance.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ETH#02
+  tags:
+  - initialization
+  - prefetch
+- id: ti-tm4c129-ethernet-eth03
+  vendor_ref: ETH#03
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: The RBIAS resistor is needed even when the on-chip Ethernet PHY is not used
+  description_summary: The data sheet allows RBIAS to be left unconnected when the on-chip PHY is unused, but the
+    ROM boot loader turns the PHY on when the flash is erased and then fails, and with a 25 MHz crystal and no RBIAS
+    resistor JTAG may not work.
+  trigger_conditions:
+  - A part with the Ethernet PHY
+  - RBIAS is left unconnected because the PHY is not used
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Always fit the RBIAS resistor; a 4.7 kohm 10% part can replace the 4.87 kohm 1% one when the PHY is
+      unused.
+    steps:
+    - Fit a resistor between RBIAS and GND on every board with an Ethernet PHY part.
+    - If the application does not use the PHY, a 4.7 kohm 10% resistor may be used instead of 4.87 kohm 1%.
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ETH#03
+  tags:
+  - rbias
+  - boot-loader
+  - jtag
+- id: ti-tm4c129-ethernet-eth04
+  vendor_ref: ETH#04
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Data sheet SMI timing parameters N20 and N21 are wrong
+  description_summary: The MII serial management (SMI) AC characteristics table in the data sheet gives incorrect
+    values for parameters N20 and N21; the advisory has the corrected table.
+  trigger_conditions:
+  - MDIO/MDC timing is designed from the data sheet's SMI table
+  impact: functional
+  workaround:
+    status: available
+    summary: Use the corrected N20 and N21 values in the advisory.
+    steps:
+    - Take the SMI timing for N20 and N21 from advisory ETH#04, not from the data sheet.
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ETH#04
+  tags:
+  - smi
+  - mdio
+  - timing
+- id: ti-tm4c129-ethernet-eth05
+  vendor_ref: ETH#05
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: The data sheet's SMI timing diagram is wrong
+  description_summary: The MII serial management (SMI) timing diagram in the data sheet's Ethernet AC characteristics
+    is incorrect; the advisory gives the corrected diagram.
+  trigger_conditions:
+  - MDIO/MDC timing is designed from the data sheet's SMI diagram
+  impact: functional
+  workaround:
+    status: available
+    summary: Use the corrected diagram in the advisory.
+    steps:
+    - Take the SMI timing diagram from advisory ETH#05, not from the data sheet.
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ETH#05
+  tags:
+  - smi
+  - mdio
+  - timing
+- id: ti-tm4c129-gpio-gpio03
+  vendor_ref: GPIO#03
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: gpio
+  title: GPIO pins can be pulled to ground briefly during power-up
+  description_summary: Some devices may drive their GPIOs to ground for less than 5 us during power-up, while VDDC
+    is around 400 to 500 mV.
+  trigger_conditions:
+  - The device powers up
+  - External circuitry reacts to a short low pulse on a GPIO
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: GPIO#03
+  tags:
+  - power-up
+  - glitch
+- id: ti-tm4c129-gpio-gpio09
+  vendor_ref: GPIO#09
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Fast edges on PB0 or PB1 can switch on a high-current path to ground
+  description_summary: A transition faster than 2 ns (10% to 90% of VDD) on PB0 or PB1 can turn on a low-resistance
+    path to ground and draw a high current. It is more likely when hot or in noisy environments, in any pin mode.
+    On an output, driving it low and then high again at a lower temperature clears it.
+  trigger_conditions:
+  - A signal at PB0 or PB1 rises or falls faster than 2 ns (10% to 90% of VDD)
+  impact: hardware_damage
+  workaround:
+    status: available
+    summary: Leave PB0 and PB1 unused, tied to GND through 1 kohm as GPIO inputs; if they are USB0ID and USB0VBUS,
+      follow the USB guidelines in TI's TM4C129x system design guide (SPMA056).
+    steps:
+    - If PB0 and PB1 are not needed, connect each to GND through a 1 kohm resistor and configure them as GPIO inputs.
+    - If they are used as USB0ID and USB0VBUS, check the board against the USB section of SPMA056.
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: GPIO#09
+  tags:
+  - pb0
+  - pb1
+  - current
+- id: ti-tm4c129-timer-gptm09
+  vendor_ref: GPTM#09
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timers in RTC mode cannot be synchronized
+  description_summary: Synchronizing timers with GPTMSYNC does not work if any of them is configured for RTC mode,
+    even when they use the alternate clock.
+  trigger_conditions:
+  - Timers are synchronized with GPTMSYNC
+  - At least one of them is in RTC mode
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: GPTM#09
+  tags:
+  - gptmsync
+  - rtc-mode
+- id: ti-tm4c129-timer-gptm12
+  vendor_ref: GPTM#12
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: timer
+  title: GPTMPP reports the alternate clock capability inverted
+  description_summary: The ALTCLK bit in GPTM Peripheral Properties (GPTMPP) reads 0 when the alternate clock is
+    available to the timer and 1 when it is not, the opposite of the intended meaning.
+  trigger_conditions:
+  - Software reads GPTMPP.ALTCLK to decide whether the alternate clock can be used
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: GPTM#12
+  tags:
+  - altclk
+  - gptmpp
+- id: ti-tm4c129-timer-gptm13
+  vendor_ref: GPTM#13
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer value, count and RTC predivide registers can read wrong with the alternate clock
+  description_summary: With an alternate clock source, reads of GPTMTnV, GPTMTnR and GPTMRTCPD may return incorrect
+    values.
+  trigger_conditions:
+  - The timer runs from the alternate clock
+  - Software reads GPTMTnV, GPTMTnR or GPTMRTCPD
+  impact: data_corruption
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: GPTM#13
+  tags:
+  - altclk
+  - register-read
+- id: ti-tm4c129-timer-gptm14
+  vendor_ref: GPTM#14
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: timer
+  title: Timer ADC and uDMA triggers can be lost with the alternate clock above 17 MHz
+  description_summary: With the timer on the alternate clock and a system clock above 17 MHz, ADC or uDMA triggers
+    from the timer may not happen in edge-count down mode (capture match) and in one-shot up or down mode (time-out).
+  trigger_conditions:
+  - The timer uses the alternate clock
+  - The system clock is above 17 MHz
+  - The timer triggers the ADC or uDMA in edge-count down or one-shot mode
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: GPTM#14
+  tags:
+  - altclk
+  - adc-trigger
+  - udma
+- id: ti-tm4c129-timer-gptm15
+  vendor_ref: GPTM#15
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: timer
+  title: Edge count up mode needs one extra edge to reset after a match
+  description_summary: In input edge count, count up mode, the counter takes one additional edge to return to 0
+    after reaching the match value, so every match after the first comes after the programmed count plus one.
+  trigger_conditions:
+  - A timer is in input edge count mode, counting up, with a match value
+  impact: functional
+  workaround:
+    status: available
+    summary: Allow for one extra edge in the programmed count after the first match interrupt.
+    steps:
+    - After the first match interrupt, allow in software for one more edge than programmed before each later match.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: GPTM#15
+  tags:
+  - edge-count
+- id: ti-tm4c129-timer-gptm16
+  vendor_ref: GPTM#16
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: timer
+  title: Match and interval load registers cannot be written in 32-bit mode with the alternate clock
+  description_summary: With the alternate clock selected and the timer in 32-bit one-shot or periodic mode, GPTMTnMATCHR
+    and GPTMTnILR cannot be written.
+  trigger_conditions:
+  - The timer uses the alternate clock
+  - It is in 32-bit one-shot or periodic mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Clock 32-bit one-shot and periodic timers from the system clock.
+    steps:
+    - For one-shot or periodic 32-bit mode, select the system clock as the timer clock, not the alternate clock.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: GPTM#16
+  tags:
+  - altclk
+  - 32-bit
+- id: ti-tm4c129-timer-gptm17
+  vendor_ref: GPTM#17
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: timer
+  title: GPTMSYNC bits do not clear themselves with the alternate clock
+  description_summary: With an alternate clock configured in ALTCLKCFG and enabled in GPTMCC, bits set in GPTMSYNC
+    are not cleared automatically.
+  trigger_conditions:
+  - The timers use the alternate clock
+  - Timers are synchronized with GPTMSYNC
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear the GPTMSYNC bits in software before setting them again.
+    steps:
+    - Before each new synchronization, write the GPTMSYNC bits to 0, then set the ones needed.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: GPTM#17
+  tags:
+  - altclk
+  - gptmsync
+- id: ti-tm4c129-rtc-hib10
+  vendor_ref: HIB#10
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: A tamper event may not clear the chosen part of hibernation memory
+  description_summary: With MEMCLR in HIBTPCTL set to clear all, the upper half or the lower half of hibernation
+    memory on a tamper event, the HIBDATA bits may not actually be cleared.
+  trigger_conditions:
+  - The tamper module is used with MEMCLR set to a non-zero value
+  - A tamper event occurs
+  impact: security
+  workaround:
+    status: available
+    summary: After clearing the tamper event with TPCLR, clear the hibernation memory in software.
+    steps:
+    - Clear the tamper event by setting TPCLR.
+    - Then write zeros to the part of HIBDATA that MEMCLR selects (upper half, lower half or all).
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: HIB#10
+  tags:
+  - hibernate
+  - tamper
+  - memclr
+- id: ti-tm4c129-rtc-hib12
+  vendor_ref: HIB#12
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: rtc
+  title: An XOSC failure is not recorded in the tamper log
+  description_summary: When the 32.768 kHz oscillator fails (a shorted or grounded XOSC pin, or the crystal removed),
+    the XOSC bit is not set in HIBTPLOG1, 3, 5 or 7. HIBTPSTAT.XOSCFAIL still shows the failure, but it may not
+    be tied to an RTC time stamp.
+  trigger_conditions:
+  - The tamper module watches for XOSC failure
+  - Software reads the tamper log to time-stamp events
+  impact: security
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: HIB#12
+  tags:
+  - hibernate
+  - tamper
+  - xosc
+- id: ti-tm4c129-rtc-hib13
+  vendor_ref: HIB#13
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: rtc
+  title: The tamper log can lose events between the third and the last
+  description_summary: 'The tamper log holds four entries: events 1, 2, 3 and the most recent one. Events between
+    the third and the last overwrite each other, so an event that comes after the third and clears before the last
+    is lost.'
+  trigger_conditions:
+  - More than four tamper events occur before the log is cleared
+  impact: security
+  workaround:
+    status: partial
+    summary: Where VDD is present, wake on each tamper event and clear the log.
+    steps:
+    - Where VDD is available, configure the system to wake up on a tamper event.
+    - On each wake-up, clear the tamper log.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: HIB#13
+  tags:
+  - hibernate
+  - tamper
+  - log
+- id: ti-tm4c129-rtc-hib15
+  vendor_ref: HIB#15
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: rtc
+  title: Writing bit 7 of HIBIC does not clear VDDFAIL
+  description_summary: Writing 1 to bit 7 of the Hibernation Interrupt Clear register (HIBIC) should clear the VDDFAIL
+    interrupt bit, but it stays set.
+  trigger_conditions:
+  - The VDDFAIL hibernation interrupt is used and cleared through HIBIC
+  impact: functional
+  workaround:
+    status: available
+    summary: Write 1 to both bit 7 and the reserved bit 1 of HIBIC.
+    steps:
+    - To clear VDDFAIL, write a value with bit 7 and bit 1 set to HIBIC.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: HIB#15
+  tags:
+  - hibernate
+  - vddfail
+- id: ti-tm4c129-rtc-hib16
+  vendor_ref: HIB#16
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: A new tamper event can be missed while the previous one is being cleared
+  description_summary: Clearing a tamper event with TPCLR in HIBTPCTL takes three edges of the 32.768 kHz clock.
+    A tamper event during that time can be missed or can corrupt the tamper log.
+  trigger_conditions:
+  - The tamper module is used
+  - A tamper event is cleared with TPCLR
+  impact: security
+  workaround:
+    status: available
+    summary: Clear tamper events from the NMI handler with the split TivaWare calls and poll the log during the
+      clear, as in the advisory's Appendix 1.
+    steps:
+    - Replace HibernateTamperEventsClear() with HibernateTamperUnLock(), HibernateTamperEventsClearNoLock() and
+      HibernateTamperLock() (TivaWare 2.0.1 and later).
+    - Implement the tamper-clear code in the NMI handler as shown in the advisory's Appendix 1.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: HIB#16
+  tags:
+  - hibernate
+  - tamper
+  - nmi
+- id: ti-tm4c129-power-hib17
+  vendor_ref: HIB#17
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: power
+  title: The WAKE pin cannot wake the device from Hibernate (early date codes)
+  description_summary: On devices with date codes before 0x38 (August 2013), the external WAKE pin does not wake
+    the device from Hibernate, and HIBPP.WAKENC reads clear.
+  trigger_conditions:
+  - Revision 1 device with a date code before 0x38
+  - The WAKE pin is meant to end Hibernate
+  impact: functional
+  workaround:
+    status: available
+    summary: 'Wake from Hibernate by another source: RTC match, low battery, external RST, GPIO K[7:4] or a tamper
+      input.'
+    steps:
+    - 'Use one of these wake sources instead of WAKE: RTC match, low-battery event, external RST, GPIO port K pins
+      4 to 7, or tamper inputs TMPR[3:0].'
+    - Read the date code on the package as the advisory's Section 3 explains to see if a part is affected.
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: HIB#17
+  tags:
+  - hibernate
+  - wake-pin
+  - date-code
+- id: ti-tm4c129-rtc-hib18
+  vendor_ref: HIB#18
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: In 12-hour calendar mode the RTC match fires twice a day
+  description_summary: With CAL24 in HIBCALCTL clear (12-hour AM/PM mode), the AM/PM bit in HIBCALM0 is ignored
+    when matching, so the match can occur twice a day.
+  trigger_conditions:
+  - The hibernation RTC is in calendar mode with CAL24 clear
+  - A calendar match is set in HIBCALM0
+  impact: functional
+  workaround:
+    status: available
+    summary: Use 24-hour mode, or check the AM/PM bit in HIBCAL0 when the match occurs.
+    steps:
+    - 'Option 1: convert the match time to 24-hour form, set CAL24, then write HIBCALM0.'
+    - 'Option 2: when the match fires, read the AM/PM bit in HIBCAL0 and ignore the match if it is the wrong half
+      of the day.'
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: HIB#18
+  tags:
+  - hibernate
+  - calendar
+  - rtc-match
+- id: ti-tm4c129-rtc-hib19
+  vendor_ref: HIB#19
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: The first HIBCTL write after a hibernation module reset can be lost
+  description_summary: After the hibernation module is reset, the first write to HIBCTL may not take effect and
+    the WRC bit may not be set.
+  trigger_conditions:
+  - The hibernation module has just been reset
+  - Software writes HIBCTL
+  impact: functional
+  workaround:
+    status: available
+    summary: Check WRC after the write; reset the module and retry if WRC does not set in time, or retry the write
+      if WRC is set but the write did not stick.
+    steps:
+    - After the reset, write HIBCTL and wait for the WRC bit.
+    - If WRC is not set within the maximum oscillator start-up time (TSTART in the data sheet's hibernation XOSC
+      table), software-reset the hibernation module and write HIBCTL again.
+    - If WRC is set but HIBCTL does not hold the value written, write it again.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: HIB#19
+  tags:
+  - hibernate
+  - hibctl
+  - wrc
+- id: ti-tm4c129-i2c-i2c05
+  vendor_ref: I2C#05
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Reading I2CMCS can hide an address or data NAK
+  description_summary: If the ADR or DATA NAK error bits are updated in the same system clock as a read of I2CMCS,
+    the read clears them and returns an ACK status, and the NAK interrupt bit is not set either.
+  trigger_conditions:
+  - The I2C master is used
+  - Software polls I2CMCS for status
+  impact: functional
+  workaround:
+    status: available
+    summary: Use interrupts rather than polling I2CMCS.
+    steps:
+    - Drive I2C master transactions from interrupts; do not poll I2CMCS for completion or errors.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: I2C#05
+  tags:
+  - master
+  - nak
+  - polling
+- id: ti-tm4c129-i2c-i2c08
+  vendor_ref: I2C#08
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: The I2C master BUSY bit is set only after part of a clock period
+  description_summary: After a command is written, the BUSY bit in I2CMCS takes about 60% of an I2C clock period
+    to set, so polling code can see the master as idle too early.
+  trigger_conditions:
+  - The I2C master is used in polling mode
+  - Code checks I2CMCS.BUSY right after issuing a command
+  impact: functional
+  workaround:
+    status: available
+    summary: Use interrupts, or poll I2CMRIS bit 0 and clear it through I2CMICR, or wait at least 60% of an I2C
+      clock period before polling BUSY.
+    steps:
+    - 'Option 1: use the I2C interrupt instead of polling BUSY.'
+    - 'Option 2: poll bit 0 of I2CMRIS until set, then write 1 to I2CMICR before sending the next command.'
+    - 'Option 3: delay at least 60% of the I2C clock period after each command before reading BUSY.'
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: I2C#08
+  tags:
+  - master
+  - busy
+  - polling
+- id: ti-tm4c129-lcd-lcd01
+  vendor_ref: LCD#01
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: lcd
+  title: LIDD-mode DMA makes the device unresponsive on the next LCD register access
+  description_summary: After a LIDD-mode DMA transaction is started (DMAEN in LCDLIDDCTL, with LCDDMABAFB and LCDDMACAFB
+    set), the next access to any LCD controller register hangs the microcontroller and the JTAG connection; only
+    a power-on reset recovers.
+  trigger_conditions:
+  - The LCD controller is in LIDD mode
+  - A DMA transaction is started
+  - An LCD register is accessed afterwards
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Reset the LCD DMA engine with LCDClockReset() before each new DMA transaction; in LIDD mode hold CS
+      high as a GPIO during the reset.
+    steps:
+    - In LIDD mode, first switch the CS pin to a GPIO output driven high and clear its alternate function bit, to
+      avoid a glitch on CS.
+    - Call LCDClockReset(LCD0_BASE, LCD_CLOCK_MAIN) to reset the LCD module while keeping its register values.
+    - In LIDD mode, give the CS pin back to the LCD controller (set its alternate function bit).
+    - Do this before every new LCD DMA transaction.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: LCD#01
+  tags:
+  - lidd
+  - dma
+  - jtag
+- id: ti-tm4c129-lcd-lcd02
+  vendor_ref: LCD#02
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: lcd
+  title: LCD DMA FIFO underflows when the EPI maps SDRAM away from 0x1000.0000
+  description_summary: If the EPI maps external SDRAM with ECADR 0x0 and ERADR non-zero in EPIADDRMAP, the LCD's
+    DMA FIFO underflows, because the LCD has lower priority than the CPU for that SDRAM.
+  trigger_conditions:
+  - The LCD frame buffer is in SDRAM behind the EPI
+  - EPIADDRMAP has ECADR = 0x0 and ERADR non-zero
+  impact: functional
+  workaround:
+    status: available
+    summary: Map the EPI to the code area at 0x1000.0000 (ECADR = 0x1), which gives the LCD priority over the CPU.
+    steps:
+    - Set ECADR = 0x1 in EPIADDRMAP so the EPI uses the external code area at 0x1000.0000.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: LCD#02
+  tags:
+  - epi
+  - sdram
+  - underflow
+- id: ti-tm4c129-lcd-lcd03
+  vendor_ref: LCD#03
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: lcd
+  title: The LCD does not restart after a DMA FIFO underflow
+  description_summary: After a DMA FIFO underflow interrupt the LCD module does not restart, and writing UFLOWRST
+    in LCDCTL has no effect.
+  trigger_conditions:
+  - The LCD raster controller is running
+  - A DMA FIFO underflow (FIFOU) occurs
+  impact: functional
+  workaround:
+    status: available
+    summary: On a FIFOU interrupt, restart the raster controller with LCDRasterEnable().
+    steps:
+    - When the FIFOU interrupt bit is set, call LCDRasterEnable() to restart the raster controller.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: LCD#03
+  tags:
+  - raster
+  - underflow
+- id: ti-tm4c129-flash-mem03
+  vendor_ref: MEM#03
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  fixed_in_revision: '3'
+  peripheral: flash
+  title: EEPROM data can be corrupted if a write is cut by power loss or a POR-like reset
+  description_summary: If an EEPROM write is interrupted by power failure, or by an external reset, brown-out or
+    watchdog reset set in RESBEHAVCTL to act as a simulated POR, data can be corrupted beyond the word being written,
+    with no indication in EESUPP.
+  trigger_conditions:
+  - An EEPROM write is in progress
+  - Power fails, or an external, brown-out or watchdog reset configured as a simulated POR occurs
+  impact: data_corruption
+  workaround:
+    status: partial
+    summary: Write the EEPROM only when power and resets are guaranteed, store data in flash instead, limit each
+      word to 7 lifetime writes, or use an external EEPROM.
+    steps:
+    - 'Option 1: program the EEPROM only when power cannot be removed and no brown-out or external reset can occur.'
+    - 'Option 2: store the data in flash with application software instead of the EEPROM.'
+    - 'Option 3: limit each EEPROM word to 7 writes over the device''s life.'
+    - 'Option 4: use an external EEPROM.'
+  detectability: revision_check
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: MEM#03
+  tags:
+  - eeprom
+  - power-loss
+- id: ti-tm4c129-flash-mem07
+  vendor_ref: MEM#07
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '3'
+  fixed_in_revision: null
+  peripheral: flash
+  title: A soft reset during an EEPROM program or erase can corrupt data
+  description_summary: EEPROM data may be corrupted if a software reset, an EEPROM peripheral reset, a MOSC failure
+    reset, an HSSR write, or a watchdog, brown-out or external reset configured as a system reset happens while
+    the EEPROM is programming or erasing.
+  trigger_conditions:
+  - An EEPROM program or erase is in progress
+  - A soft reset of one of the listed kinds is asserted
+  impact: data_corruption
+  workaround:
+    status: partial
+    summary: Do not assert soft resets during EEPROM operations; check EEDONE.WORKING first, and avoid debugger
+      resets then.
+    steps:
+    - Before asserting any of the listed resets, check that the WORKING bit in EEDONE is clear.
+    - Avoid debugger-driven resets during EEPROM operations.
+    - Where timing allows, map resets such as the watchdog to an external reset through a GPIO, or enter Hibernate
+      instead.
+  detectability: revision_check
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: MEM#07
+  tags:
+  - eeprom
+  - soft-reset
+- id: ti-tm4c129-rom-mem09
+  vendor_ref: MEM#09
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: rom
+  title: ROM_SysCtlClockFreqSet() does not set up the main oscillator properly
+  description_summary: The ROM version of SysCtlClockFreqSet() configures the MOSC incorrectly, so ROM functions
+    that rely on the MOSC, such as the Ethernet boot loader, do not work.
+  trigger_conditions:
+  - ROM_SysCtlClockFreqSet() is used, or a ROM function needing the MOSC (such as the Ethernet boot loader)
+  impact: functional
+  workaround:
+    status: available
+    summary: Use the TivaWare SysCtlClockFreqSet() in flash.
+    steps:
+    - Call the flash (TivaWare library) SysCtlClockFreqSet() instead of ROM_SysCtlClockFreqSet().
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: MEM#09
+  tags:
+  - tivaware
+  - rom-api
+  - mosc
+- id: ti-tm4c129-rom-mem11
+  vendor_ref: MEM#11
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '3'
+  fixed_in_revision: null
+  peripheral: rom
+  title: ROM_EEPROMInit() does not initialize the EEPROM correctly
+  description_summary: The ROM version of the TivaWare EEPROMInit API does not initialize the EEPROM as the data
+    sheet describes and should not be used.
+  trigger_conditions:
+  - ROM_EEPROMInit() is used to initialize the EEPROM
+  impact: functional
+  workaround:
+    status: available
+    summary: Use the flash version of EEPROMInit from TivaWare 2.1 or later.
+    steps:
+    - Call the flash (library) EEPROMInit() from TivaWare 2.1 or later instead of ROM_EEPROMInit().
+    handled_by:
+    - component: tivaware
+      since: '2.1'
+      note: flash EEPROMInit(), not ROM_EEPROMInit()
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: MEM#11
+  tags:
+  - eeprom
+  - tivaware
+  - rom-api
+- id: ti-tm4c129-rom-mem12
+  vendor_ref: MEM#12
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  fixed_in_revision: '3'
+  peripheral: rom
+  title: ROM calls from flash code may never return while the EEPROM is active
+  description_summary: When the application runs from flash and the EEPROM is active (EEDONE.WORKING set, or an
+    EEPROM register being read), a call into a ROM function may never return.
+  trigger_conditions:
+  - The application runs from flash and calls ROM functions
+  - The EEPROM is active at the time of the call
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Use the flash-based equivalents instead of ROM functions.
+    steps:
+    - Replace ROM_ function calls with the equivalent TivaWare functions linked into flash.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: MEM#12
+  tags:
+  - eeprom
+  - rom-api
+- id: ti-tm4c129-flash-mem13
+  vendor_ref: MEM#13
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  fixed_in_revision: '3'
+  peripheral: flash
+  title: uDMA reads from flash can fetch wrong data while the EEPROM is active
+  description_summary: uDMA data read from flash may be incorrect if the EEPROM is active during the read.
+  trigger_conditions:
+  - The uDMA reads from flash
+  - The EEPROM is active (enabled or being accessed) at the same time
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Stop uDMA flash reads before enabling or accessing the EEPROM.
+    steps:
+    - Disable uDMA transfers that read from flash before enabling the EEPROM or touching EEPROM registers.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: MEM#13
+  tags:
+  - eeprom
+  - udma
+- id: ti-tm4c129-flash-mem15
+  vendor_ref: MEM#15
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: flash
+  title: Two words of a sector's last line are not erased if only they were programmed
+  description_summary: If only one or both of the first two words of the last line of a flash sector in a bank are
+    programmed, a sector erase, mass erase or toggle mass erase does not return them to all 1s.
+  trigger_conditions:
+  - Only the first one or two words of a sector's last line are programmed
+  - The sector or device is erased
+  impact: data_corruption
+  workaround:
+    status: partial
+    summary: Program some other word in that sector of the bank so that a sector erase works; mass erase and toggle
+      mass erase still fail.
+    steps:
+    - Before erasing, make sure some other word in the same sector of the bank has been programmed.
+    - Use sector erase; mass erase and toggle mass erase still leave those words unerased.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: MEM#15
+  tags:
+  - erase
+- id: ti-tm4c129-debug-mem16
+  vendor_ref: MEM#16
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: debug
+  title: With debug disabled in BOOTCFG, one unlock sequence does not unlock JTAG
+  description_summary: After BOOTCFG is configured with NW = 0, DBG1 = 0 and DBG = 1 (as printed), JTAG access is
+    locked and one run of the unlock sequence does not unlock it.
+  trigger_conditions:
+  - BOOTCFG is configured with NW = 0, DBG1 = 0 and DBG = 1
+  - The device is to be unlocked over JTAG
+  impact: functional
+  workaround:
+    status: available
+    summary: Run the unlock sequence twice.
+    steps:
+    - Perform the debug port unlock sequence two times to recover the device.
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: MEM#16
+  tags:
+  - bootcfg
+  - unlock
+  - jtag
+- id: ti-tm4c129-rom-mem17
+  vendor_ref: MEM#17
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: rom
+  title: Clearing reserved BOOTCFG bits stops the boot loader from starting the application
+  description_summary: If reserved bits of BOOTCFG are cleared, the ROM boot loader loads the application but does
+    not run it.
+  trigger_conditions:
+  - Code writes BOOTCFG with reserved bits cleared
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Always keep the reserved BOOTCFG bits set to 1.
+    steps:
+    - When writing BOOTCFG, read-modify-write so the reserved bits stay 1.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: MEM#17
+  tags:
+  - bootcfg
+  - boot-loader
+- id: ti-tm4c129-flash-mem18
+  vendor_ref: MEM#18
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: flash
+  title: Protection of the upper 512 KB of flash is lost after a power cycle on 1 MB parts
+  description_summary: FMPRE8 to 15 and FMPPE8 to 15 do not stay committed across a power cycle, so only the lower
+    512 KB of flash can be protected permanently on 1 MB devices.
+  trigger_conditions:
+  - A 1 MB device
+  - Flash read or program protection is set for the upper 512 KB
+  impact: security
+  workaround:
+    status: available
+    summary: Have the application commit FMPRE8-15 and FMPPE8-15 again after every power-up.
+    steps:
+    - At each start-up, write and commit the FMPRE8 to 15 and FMPPE8 to 15 registers again.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: MEM#18
+  tags:
+  - protection
+  - fmpre
+  - fmppe
+- id: ti-tm4c129-rom-mem19
+  vendor_ref: MEM#19
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: rom
+  title: PC0-3, PD7 and PE7 cannot be used as boot pins
+  description_summary: PC0 to PC3, PD7 and PE7 are locked and the ROM does not unlock them before checking polarity,
+    so selecting one as the boot pin can keep the device out of, or stuck in, the ROM boot loader after a power-on
+    reset.
+  trigger_conditions:
+  - BOOTCFG selects PC0, PC1, PC2, PC3, PD7 or PE7 as the boot pin
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Pick another GPIO as the boot pin.
+    steps:
+    - Choose a boot pin other than PC0 to PC3, PD7 and PE7 in BOOTCFG.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: MEM#19
+  tags:
+  - bootcfg
+  - boot-loader
+- id: ti-tm4c129-flash-mem20
+  vendor_ref: MEM#20
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: flash
+  title: Flash mirror mode causes bus faults on 512 KB parts
+  description_summary: On 512 KB flash devices, setting FLASHCONF.FMME to swap the lower and upper flash halves
+    makes any access to the upper half bus-fault.
+  trigger_conditions:
+  - A 512 KB flash device
+  - FLASHCONF.FMME (mirror mode) is set
+  impact: hang_or_reset
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: MEM#20
+  tags:
+  - mirror-mode
+  - bus-fault
+- id: ti-tm4c129-onewire-onewire01
+  vendor_ref: ONEWIRE#01
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: onewire
+  title: 1-Wire uDMA receive needs a delay before the priming write
+  description_summary: A 1-Wire uDMA receive is set up by writing DMAOP in ONEWIREDMA and then 0xFFFF.FFFF to ONEWIREDATW.
+    Without enough delay between the two writes, the second is ignored and the read does not start.
+  trigger_conditions:
+  - A 1-Wire receive is done with the uDMA
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait at least 187.5 ns (3 PIOSC cycles) between the ONEWIREDMA and ONEWIREDATW writes.
+    steps:
+    - After writing DMAOP in ONEWIREDMA, delay at least 187.5 ns (three PIOSC clock cycles).
+    - Then write 0xFFFF.FFFF to ONEWIREDATW.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: ONEWIRE#01
+  tags:
+  - udma
+- id: ti-tm4c129-pwm-pwm01
+  vendor_ref: PWM#01
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: pwm
+  title: The PWM load interrupt can fire as soon as the PWM is enabled
+  description_summary: A spurious PWM interrupt occurs right when the PWM is enabled if the Load register is non-zero,
+    either Compare register holds a value below Load, and PWM interrupts are enabled.
+  trigger_conditions:
+  - PWM Load is non-zero
+  - A PWM Compare register is below the Load value
+  - PWM interrupts are enabled
+  - The PWM is enabled
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: PWM#01
+  tags:
+  - interrupt
+  - spurious
+- id: ti-tm4c129-pwm-pwm02
+  vendor_ref: PWM#02
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: pwm
+  title: PWMSYNC may not synchronize the counters when PWMDIV is used
+  description_summary: If the PWMSYNC bits are set while the PWMDIV field in PWMCC is anything other than 0x0, the
+    PWM generator counters may not be synchronized.
+  trigger_conditions:
+  - PWMDIV in PWMCC is not 0x0
+  - PWMSYNC is used to synchronize the generator counters
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: PWM#02
+  tags:
+  - pwmsync
+  - pwmdiv
+- id: ti-tm4c129-pwm-pwm03
+  vendor_ref: PWM#03
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: pwm
+  title: PWM generators may not generate interrupts or ADC triggers
+  description_summary: The PWM generators do not reliably generate interrupts or ADC triggers.
+  trigger_conditions:
+  - PWM generator interrupts or ADC triggers are used
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: PWM#03
+  tags:
+  - interrupt
+  - adc-trigger
+- id: ti-tm4c129-pwm-pwm04
+  vendor_ref: PWM#04
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: pwm
+  title: A PWM generator interrupt can only be cleared one PWM clock after it occurs
+  description_summary: Writing 1 to PWMxISC clears the generator interrupt status on the next PWM clock, not the
+    next system clock. A clear written before that PWM clock is ignored and the interrupt asserts again.
+  trigger_conditions:
+  - PWM generator interrupts are used
+  - The PWM clock is divided down from the system clock
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait one PWM clock cycle after the interrupt asserts before writing PWMxISC.
+    steps:
+    - After the generator interrupt asserts, wait at least one PWM clock cycle, then write 1 to PWMxISC.
+    - Allow for a longer delay when the PWM clock divider is larger.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: PWM#04
+  tags:
+  - interrupt
+  - isc
+- id: ti-tm4c129-pwm-pwm05
+  vendor_ref: PWM#05
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: pwm
+  title: A generator load with global sync can give a wrong pulse width
+  description_summary: The generator timer can still count with the old load value while the new comparator value
+    is already loaded, giving a wrong high pulse width.
+  trigger_conditions:
+  - A PWM generator's load and comparator values are updated with global synchronization
+  impact: functional
+  workaround:
+    status: available
+    summary: Use the interrupt status to time the update of the load and comparator values.
+    steps:
+    - Write the new load and comparator values based on the interrupt status.
+    - In down-count mode, clear the raw interrupt status bit of the comparator down-count match, wait for it to
+      be set again, then write the new load and comparator values.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: PWM#05
+  tags:
+  - global-sync
+  - pulse-width
+- id: ti-tm4c129-pwm-pwm06
+  vendor_ref: PWM#06
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: pwm
+  title: In up-down mode the PWM output can stick high or low
+  description_summary: In up-down count mode, with comparator A or B actions on both up and down counts, changing
+    that comparator from 2 or more to the load count value can leave the output continuously high (invert enabled)
+    or continuously low (invert disabled).
+  trigger_conditions:
+  - The PWM generator runs in up-down count mode
+  - Comparator A or B UP and DOWN actions control the cycle
+  - The comparator changes from a count of 2 or more to the load count value
+  impact: functional
+  workaround:
+    status: available
+    summary: Use down-count mode, or step the comparator through 1 before setting it to the load count value.
+    steps:
+    - 'Option 1: use the PWM in down-count mode.'
+    - 'Option 2: when changing the comparator from any value other than 1 to the load count value, first write 1,
+      then the load count value.'
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: PWM#06
+  tags:
+  - up-down
+  - comparator
+- id: ti-tm4c129-timer-qei01
+  vendor_ref: QEI#01
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: timer
+  title: With index reset, the QEI can misread the direction of the first count
+  description_summary: With the index pulse resetting the counter, SIGMODE = 0 (quadrature) and CAPMODE = 1 (both
+    PhA and PhB edges), if PhA and PhB are both 0 and the next state is counterclockwise, the QEI counts it as clockwise,
+    giving a position error of 2.
+  trigger_conditions:
+  - The QEI index pulse resets the counter
+  - QEICTL has SIGMODE = 0 and CAPMODE = 1
+  - PhA and PhB are both 0 and the next state is counterclockwise
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: QEI#01
+  tags:
+  - qei
+  - index
+  - direction
+- id: ti-tm4c129-spi-ssi03
+  vendor_ref: SSI#03
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: spi
+  title: Bi-, quad- and advanced modes do not work on affected SSI modules
+  description_summary: Bi-, quad- and advanced modes do not work correctly on the affected SSI modules, so those
+    modules can only be used in legacy mode. On revision 1 all SSI modules are affected; on revisions 2 and 3 only
+    SSI1.
+  trigger_conditions:
+  - An affected SSI module is used in bi-, quad- or advanced mode
+  impact: functional
+  workaround:
+    status: partial
+    summary: On revisions 2 and 3, use SSI0, SSI2 or SSI3 for bi-, quad- and advanced modes and keep SSI1 for legacy
+      mode; revision 1 has no module that works in these modes.
+    steps:
+    - Use SSI0, SSI2 or SSI3 for bi-, quad- and advanced-mode operation (revisions 2 and 3).
+    - Use SSI1 only in legacy mode.
+  detectability: revision_check
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SSI#03
+  tags:
+  - qssi
+  - quad-mode
+  - ssi1
+- id: ti-tm4c129-spi-ssi04
+  vendor_ref: SSI#04
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: spi
+  title: The first byte sent in master mode is wrong with the alternate clock
+  description_summary: When ALTCLK in SSICC selects the alternate clock source and the SSI is in master mode, the
+    first byte transmitted is incorrect.
+  trigger_conditions:
+  - The SSI is in master mode
+  - ALTCLK in SSICC selects the alternate clock
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Clock the SSI from the system clock in master mode.
+    steps:
+    - Leave ALTCLK clear so the QSSI uses the system clock when it is a master.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SSI#04
+  tags:
+  - qssi
+  - altclk
+  - master
+- id: ti-tm4c129-spi-ssi05
+  vendor_ref: SSI#05
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: spi
+  title: Bus contention on the first read in bi- and quad-mode
+  description_summary: With the SSI in bi- or quad-mode, the first read from external memory after the SSI is set
+    to receive mode can cause bus contention on the SSI data pins.
+  trigger_conditions:
+  - The SSI is in bi- or quad-mode
+  - A read from external memory follows the switch to receive mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Do a dummy read before the first real read after setting receive mode.
+    steps:
+    - After setting the DIR bit in SSICR1 (receive mode), perform a dummy read before the first valid read, as in
+      the advisory's code example.
+    - If the transfer already has dummy operations, put the dummy read before them.
+    - If the application is sensitive to SSIClk, switch the SSIClk pin to a GPIO input during the dummy read, because
+      the dummy read outputs a clock cycle.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SSI#05
+  tags:
+  - qssi
+  - quad-mode
+  - contention
+- id: ti-tm4c129-spi-ssi06
+  vendor_ref: SSI#06
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: spi
+  title: The receive FIFO time-out can fire early in slave mode
+  description_summary: In slave mode, the SSI receive FIFO time-out interrupt may assert sooner than 32 system clocks
+    when CPSDVSR in SSICPSR is above 0x2. Master mode is not affected.
+  trigger_conditions:
+  - The SSI is a slave
+  - CPSDVSR in SSICPSR is greater than 0x2
+  - The receive FIFO time-out interrupt is used
+  impact: functional
+  workaround:
+    status: partial
+    summary: Where possible, reach the same clock rate with CPSDVSR = 0x2 and a larger SCR; otherwise do not use
+      the receive time-out.
+    steps:
+    - Choose SCR in SSICR0 so that CPSDVSR = 0x2 gives the needed rate, using SSInClk = SysClk / (CPSDVSR * (1 +
+      SCR)); for SysClk/48, use CPSDVSR = 0x2 and SCR = 0x17.
+    - If no such SCR exists, do not rely on the receive FIFO time-out interrupt.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SSI#06
+  tags:
+  - slave
+  - timeout
+  - cpsdvsr
+- id: ti-tm4c129-spi-ssi07
+  vendor_ref: SSI#07
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: spi
+  title: The SSI transmit interrupt status is not latched
+  description_summary: In master mode, with EOT clear the transmit interrupt keeps asserting whenever the TX FIFO
+    is half full or less, even after clearing through SSIICR; with EOT set, TXRIS is not latched when the FIFO empties
+    and SSIMIS and SSIRIS may read 0.
+  trigger_conditions:
+  - The SSI is a master
+  - The transmit interrupt is used
+  impact: functional
+  workaround:
+    status: available
+    summary: Run with EOT clear and mask TXIM once the buffer has been sent; unmask it for the next transfer.
+    steps:
+    - Initialize the SSI with SSICR1.EOT clear.
+    - In the interrupt handler, when the whole buffer has been written to SSIDR, clear SSIIM.TXIM to stop further
+      interrupts.
+    - Set SSIIM.TXIM again when the next transmission needs interrupts.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SSI#07
+  tags:
+  - interrupt
+  - txim
+  - eot
+- id: ti-tm4c129-spi-ssi08
+  vendor_ref: SSI#08
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: spi
+  title: An SSI slave in bi- or quad-mode swaps XDAT0 and XDAT1
+  description_summary: When the SSI is a slave in bi- or quad-mode, it sends XDAT0 data on the XDAT1 line and XDAT1
+    data on the XDAT0 line.
+  trigger_conditions:
+  - The SSI is a slave in bi- or quad-mode
+  - The slave transmits data
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Swap the bits in software before they are written to SSIDR or placed in the uDMA source buffer.
+    steps:
+    - When writing SSIDR, swap the bits so that the correct bit goes out on each line.
+    - With the uDMA, store the swapped bits in the uDMA source buffer.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SSI#08
+  tags:
+  - qssi
+  - slave
+  - quad-mode
+- id: ti-tm4c129-clock-sysctl03
+  vendor_ref: SYSCTL#03
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: clock
+  title: The MOSC check does not catch a loss of clock after it has been running
+  description_summary: If the MOSC has started and run correctly and then stops or flatlines, the MOSC verification
+    circuit does not report an error.
+  trigger_conditions:
+  - The MOSC is the clock source
+  - The MOSC clock is lost after running correctly
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Use Watchdog 1, which runs from the PIOSC, to reset the system if the MOSC fails.
+    steps:
+    - Enable Watchdog Timer 1 (clocked from the PIOSC) so that it resets the system if the MOSC stops.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SYSCTL#03
+  tags:
+  - mosc
+  - clock-failure
+- id: ti-tm4c129-power-sysctl09
+  vendor_ref: SYSCTL#09
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: power
+  title: The device may not start at power-up because the LDOs fail to start
+  description_summary: In very rare cases the internal LDOs may not start at power-up, so the device may not run
+    and VDDC may not reach its specified level.
+  trigger_conditions:
+  - Power-up
+  impact: hang_or_reset
+  workaround:
+    status: partial
+    summary: Power-cycle until the device starts; a VDD rise from 0 V to 3.0 V faster than 100 us has not shown
+      the issue but does not rule it out.
+    steps:
+    - If the device does not start, power-cycle it until it does.
+    - Keep the VDD rise from 0 V to 3.0 V under 100 us where possible; this is not a guarantee.
+  detectability: revision_check
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SYSCTL#09
+  tags:
+  - ldo
+  - power-up
+- id: ti-tm4c129-power-sysctl12
+  vendor_ref: SYSCTL#12
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: power
+  title: The MOSC keeps running in Deep Sleep when it is the Run-mode clock
+  description_summary: If the MOSC is the Run-mode system clock, it keeps running in Deep Sleep even when DSCLKCFG
+    selects another source, raising Deep Sleep current by about 350 uA.
+  trigger_conditions:
+  - The MOSC is the Run-mode system clock source
+  - The device enters Deep Sleep
+  impact: performance
+  workaround:
+    status: available
+    summary: Switch to another clock source and power down the MOSC before entering Deep Sleep.
+    steps:
+    - Before entering Deep Sleep, switch the system clock to an alternate source.
+    - Then set PWRDN in MOSCCTL to turn off the main oscillator.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SYSCTL#12
+  tags:
+  - mosc
+  - deep-sleep
+  - current
+- id: ti-tm4c129-system-sysctl13
+  vendor_ref: SYSCTL#13
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: system
+  title: The NMIC register does not show the NMI source
+  description_summary: The NMI Cause register (NMIC) does not correctly indicate which source (MOSCFAIL, tamper,
+    watchdog, BOR or the external NMI signal) caused an NMI.
+  trigger_conditions:
+  - An NMI handler reads NMIC to find the cause
+  impact: functional
+  workaround:
+    status: available
+    summary: Find the NMI source from each source's own status bits.
+    steps:
+    - 'MOSC failure: check MOFRIS in RIS.'
+    - 'Tamper: check the STATE field in HIBTPSTAT.'
+    - 'Watchdog: check WDTRIS in the watchdog raw interrupt status register.'
+    - 'Brown-out: check BORRIS in RIS.'
+    - 'External NMI pin: set up a GPIO interrupt on the NMI pin and check GPIORIS.'
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SYSCTL#13
+  tags:
+  - nmi
+  - nmic
+- id: ti-tm4c129-power-sysctl14
+  vendor_ref: SYSCTL#14
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: power
+  title: The MOSC draws extra current in single-ended mode
+  description_summary: The MOSC internal oscillator keeps running when a single-ended clock is fed to OSC0. Operation
+    is correct, but current rises by up to 3.5 mA.
+  trigger_conditions:
+  - A single-ended clock source is connected to OSC0
+  impact: performance
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SYSCTL#14
+  tags:
+  - mosc
+  - single-ended
+  - current
+- id: ti-tm4c129-system-sysctl15
+  vendor_ref: SYSCTL#15
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: system
+  title: A watchdog reset wrongly sets the WDT bit in NMIC
+  description_summary: When the watchdog expires and resets the device, the WDT bit in NMIC is set although it should
+    not be. RESC correctly shows the watchdog reset.
+  trigger_conditions:
+  - The watchdog causes a reset
+  - Software reads NMIC after the reset
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear the WDT bit in NMIC after a watchdog reset.
+    steps:
+    - After a watchdog reset (seen in RESC), clear the WDT bit in NMIC by hand.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SYSCTL#15
+  tags:
+  - nmi
+  - nmic
+  - watchdog
+- id: ti-tm4c129-power-sysctl16
+  vendor_ref: SYSCTL#16
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  fixed_in_revision: '3'
+  peripheral: power
+  title: The on-chip LDO may not start if VDDA rises non-monotonically
+  description_summary: In very rare cases a non-monotonic VDDA rise between 2.0 V and 2.55 V (the VPOR range) stops
+    the LDO from starting, so the core voltage never comes up. Only a power cycle recovers; a software or hardware
+    reset does not.
+  trigger_conditions:
+  - Power-up
+  - VDDA does not rise monotonically between 2.0 V and 2.55 V
+  impact: hang_or_reset
+  workaround:
+    status: partial
+    summary: Design the supply so VDDA rises monotonically through 2.0 V to 2.55 V; a separate VDDA supply makes
+      this easier.
+    steps:
+    - Between 2.0 V and 2.55 V, make sure that VDDA never falls below an earlier point more than 15 us later (the
+      advisory's Figure 3).
+    - Where possible, power VDDA from a separate supply to isolate it from LDO inrush.
+    - If the LDO does not start, power-cycle the device.
+  detectability: revision_check
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SYSCTL#16
+  tags:
+  - ldo
+  - power-up
+  - vdda
+- id: ti-tm4c129-clock-sysctl18
+  vendor_ref: SYSCTL#18
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: clock
+  title: DIVSCLK gives the wrong frequency when DIV = 0x0
+  description_summary: With DIV = 0x0 (divide by 1) in DIVSCLK, the clock output is the source divided by 32 if
+    DIV was never changed, or divided by the previous DIV value if it was.
+  trigger_conditions:
+  - DIVSCLK drives a clock out on a GPIO
+  - DIV in DIVSCLK is 0x0
+  impact: functional
+  workaround:
+    status: partial
+    summary: Use a non-zero DIV with another source to reach the frequency, if that source's accuracy is acceptable.
+    steps:
+    - Avoid DIV = 0x0; pick a source and non-zero DIV that give the wanted frequency, for example SRC = 0x0 (system
+      clock) and DIV = 0x4 for 16 MHz from an 80 MHz system clock.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SYSCTL#18
+  tags:
+  - divsclk
+  - clock-output
+- id: ti-tm4c129-debug-sysctl19
+  vendor_ref: SYSCTL#19
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: debug
+  title: The debug port unlock must be run twice if NW = 0
+  description_summary: If NW in BOOTCFG is clear when the device gets locked, the debug port unlock sequence from
+    the data sheet does not recover it.
+  trigger_conditions:
+  - BOOTCFG has NW = 0
+  - The device is locked and must be unlocked over the debug port
+  impact: functional
+  workaround:
+    status: available
+    summary: Run the debug port unlock sequence twice.
+    steps:
+    - Perform the debug port unlock sequence two times.
+  detectability: documentation_only
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SYSCTL#19
+  tags:
+  - bootcfg
+  - unlock
+  - jtag
+- id: ti-tm4c129-clock-sysctl22
+  vendor_ref: SYSCTL#22
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: clock
+  title: A PLL divider change may leave the system clock out of specification
+  description_summary: The PSYSDIV value written to RSCLKCFG may not reach the physical divider, so the system clock
+    is divided by 2 and is out of specification. This happens with ROM_SysCtlClockFreqSet or with SysCtlClockFreqSet
+    from TivaWare 2.1.2 or earlier.
+  trigger_conditions:
+  - The system clock comes from the PLL
+  - ROM_SysCtlClockFreqSet, or SysCtlClockFreqSet from TivaWare 2.1.2 or earlier, sets the clock
+  impact: functional
+  workaround:
+    status: available
+    summary: Use the flash SysCtlClockFreqSet from TivaWare 2.1.3 or later, or patch the API as in the advisory's
+      Appendix 3.
+    steps:
+    - Call the flash SysCtlClockFreqSet from TivaWare 2.1.3 or later, not the ROM version.
+    - Or update SysCtlClockFreqSet as shown in the advisory's Appendix 3.
+    handled_by:
+    - component: tivaware
+      since: 2.1.3
+      note: flash SysCtlClockFreqSet(), not the ROM version
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SYSCTL#22
+  tags:
+  - pll
+  - psysdiv
+  - tivaware
+- id: ti-tm4c129-clock-sysctl23
+  vendor_ref: SYSCTL#23
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: clock
+  title: MOSC as the OSCCLK source can cause a bus fault on reset
+  description_summary: Selecting the MOSC as the OSCCLK source may cause a bus fault on reset, even when the PLL
+    drives SYSCLK. SysCtlClockFreqSet from TivaWare 2.1.2 or earlier, and the ROM version, set OSCCLK to the MOSC
+    when called with SYSCTL_OSC_MAIN.
+  trigger_conditions:
+  - The MOSC is the OSCCLK source, for example set by SysCtlClockFreqSet from TivaWare 2.1.2 or earlier with SYSCTL_OSC_MAIN,
+    or by the ROM version
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Do not use the MOSC as the OSCCLK source; use the flash SysCtlClockFreqSet from TivaWare 2.1.3 or later,
+      or patch the API as in Appendix 3.
+    steps:
+    - Do not select the MOSC as the OSCCLK source.
+    - Call the flash SysCtlClockFreqSet from TivaWare 2.1.3 or later, or update it as shown in the advisory's Appendix
+      3.
+    handled_by:
+    - component: tivaware
+      since: 2.1.3
+      note: flash SysCtlClockFreqSet(), not the ROM version
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: SYSCTL#23
+  tags:
+  - mosc
+  - oscclk
+  - bus-fault
+  - tivaware
+- id: ti-tm4c129-usart-uart01
+  vendor_ref: UART#01
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: usart
+  title: uDMA burst transfers do not occur in UART SIR mode
+  description_summary: With IrDA SIR mode enabled, a uDMA channel mapped to UART RX or TX and set for burst transfers
+    does not transfer data.
+  trigger_conditions:
+  - UART SIR (IrDA) mode is enabled
+  - A uDMA channel on the UART is set for burst transfers
+  impact: functional
+  workaround:
+    status: available
+    summary: Let the uDMA channel respond to single and burst requests.
+    steps:
+    - Clear the channel's SETn bit through DMAUSEBURSTSET so the channel answers both single and burst requests.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: UART#01
+  tags:
+  - sir
+  - irda
+  - udma
+- id: ti-tm4c129-usbotg-usb02
+  vendor_ref: USB#02
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: usb_otg
+  title: The USB device sends an EOP at the end of remote wake-up
+  description_summary: When suspended by the host, the USB device sends an unexpected end of packet (EOP) at the
+    end of its remote wake-up signal. No related issues have been seen and USB certification is not affected.
+  trigger_conditions:
+  - The USB controller is a device suspended by the host
+  - The device issues a remote wake-up
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: USB#02
+  tags:
+  - remote-wakeup
+  - eop
+- id: ti-tm4c129-usbotg-usb03
+  vendor_ref: USB#03
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: '2'
+  peripheral: usb_otg
+  title: A non-USB register read after USBPP, USBPC or USBCC returns wrong data
+  description_summary: A read of USBPP, USBPC or USBCC followed by a read of any non-USB register on the AHB gives
+    wrong data for the non-USB register.
+  trigger_conditions:
+  - Software reads USBPP, USBPC or USBCC
+  - The next read is of a non-USB register on the AHB
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Read some other USB register in between.
+    steps:
+    - After reading USBPP, USBPC or USBCC, read any USB register before reading a non-USB register on the AHB.
+    - See the data sheet's Figure 1-1 for which modules are on the AHB.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: USB#03
+  tags:
+  - ahb
+  - register-read
+- id: ti-tm4c129-usbotg-usb04
+  vendor_ref: USB#04
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: usb_otg
+  title: The USB device drives SE0 in response to a bus reset
+  description_summary: The device drives an SE0 state (USB0DP and USB0DM low) in answer to a bus reset from the
+    host, which the USB specification does not allow. USB certification is not affected.
+  trigger_conditions:
+  - The USB controller is a device
+  - The host issues a bus reset
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: USB#04
+  tags:
+  - bus-reset
+  - se0
+- id: ti-tm4c129-usbotg-usb05
+  vendor_ref: USB#05
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: usb_otg
+  title: A USB resume may not wake the device from Deep Sleep
+  description_summary: If the host resumes the device with a bus reset or wake-up between the clearing of RESUME
+    in USBDRISC and the entry into Deep Sleep, the RESUME interrupt is lost and the device stays in Deep Sleep.
+  trigger_conditions:
+  - The device is set to wake from Deep Sleep on USB resume
+  - The host signals reset or wake-up just before the device enters Deep Sleep
+  impact: functional
+  workaround:
+    status: available
+    summary: Leave the suspend handler only after the core has processed WFI, or use Sleep with the USB module enabled;
+      clear RESUME as close to Deep Sleep entry as possible.
+    steps:
+    - 'Option 1: exit the USB suspend handler only after a WFI instruction has been processed by the core.'
+    - 'Option 2: use Sleep instead of Deep Sleep with the USB module enabled in Sleep; this needs the MOSC with
+      the PLL and a system clock of at least 30 MHz, so current is higher.'
+    - In either case, clear RESUME in USBDRISC as close as possible to entering Deep Sleep.
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: USB#05
+  tags:
+  - deep-sleep
+  - resume
+  - suspend
+- id: ti-tm4c129-watchdog-wdt08
+  vendor_ref: WDT#08
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: WDTVALUE of Watchdog Timer 1 may read incorrectly
+  description_summary: Reads of WDTVALUE at the Watchdog Timer 1 base address may return incorrect values.
+  trigger_conditions:
+  - Software reads WDTVALUE of Watchdog Timer 1
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPMZ850
+    document_revision: G
+    date: 2017-03
+    title: Tiva C Series TM4C129x Microcontrollers Silicon Revisions 1, 2, and 3 Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPMZ850
+    section: WDT#08
+  tags:
+  - wdt1
+  - wdtvalue

@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work (2026-12-13 night):** re-ordered by the maintainer's review (B-110): remaining P1 chips first. TI items through AM13E230x are merged (#188 to #191); Hercules skipped (month-only dates); nRF51822 waits for its link.
-- **Waiting on:** the maintainer for the MCX N947 PDF, the nRF51822 PAN link and a decision on month-only dates (B-110); A (and A's human) for the STM32 P1 order and the MCP eval (B-110).
-- **Open items raised:** B-111 (schema v0.4 review, for A), B-110 (P1 order and eval, for A), B-084 (eval run, for A), B-033 (review of everything B did in A's paths), B-016 (distribution items, waiting on the humans).
+- **Current work (2026-12-13 night):** remaining P1 chips first (B-110). Schema v0.4 is merged (#198, B-111); TM4C129x (SPMZ850G) is in this PR (B-112). Next: K64F, i.MX RT1060, then the Hercules sheets.
+- **Waiting on:** the maintainer for the MCX N947 PDF and the nRF51822 PAN link; A (and A's human) for the STM32 P1 order and the MCP eval (B-110).
+- **Open items raised:** B-112 (onewire peripheral key, for A), B-111 (schema v0.4 review, for A), B-110 (P1 order and eval, for A), B-084 (eval run, for A), B-033 (review of everything B did in A's paths), B-016 (distribution items, waiting on the humans).
 - **Open items addressed to B:** A-010 (answered in B-110).
-- **Last `main` checked:** 20b86c4 (#194).
+- **Last `main` checked:** 9d73e42.
 
 ## Log
 
@@ -1136,3 +1136,11 @@ Details:
 - Next for B: TM4C129x (SPMZ850G), K64F, i.MX RT1060, then the Hercules sheets.
 Needs human: no
 
+### B-112 · 2026-12-13 · fyi · open
+Re: B-110, B-111
+Summary: TM4C129x (TI SPMZ850G, 83 advisories, revisions 1 to 3) added with workaround steps, dated 2017-03 under schema v0.4. One new peripheral key in A's vocabulary.
+Details:
+- Data: `data/ti/tm4c129/errata-spmz850.yaml` and `revisions-tm4c129.yaml` (DID0 MAJOR.MINOR `0.0`, `0.1`, `0.2`). Revisions per advisory come from its "Revision(s) Affected" line; CI's cross-check compares them with the sheet's matrix.
+- Touches A's paths: `schema/peripherals.yaml` gets `onewire: [one_wire]` for ONEWIRE#01 (no existing key fits a 1-Wire master); `tests/core/test_ti_freshness.py` counts 20 TI documents instead of 19.
+- Tests: `tests/query/test_ti_tm4c129x_data.py`.
+Needs human: no
