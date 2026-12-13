@@ -206,6 +206,37 @@ Done (by agent B while agent A was inactive, for A to review):
 4. The STM32F4 map gives revision 4 `0x100F` and revisions 5 and 6 `0x101F`,
    and is no longer marked unverified.
 
+## P14. Nordic nRF52: revisions named by build code (schema, core) — proposed
+
+Raised 2026-12-13 for the first Nordic family (nRF52840). Sources: the nRF52840
+Compatibility Matrix ("SoC revisions and variants") and the nRF52840 Product
+Specification (FICR and ordering information) on docs.nordicsemi.com.
+
+Nordic names a revision by the first character of the build code, the hardware
+version letter: nRF52840 revision 1 is build code `Cx0`, revision 2 `Dx0`,
+revision 3 `Fx0` ("x" is any digit for production parts). Software reads it
+from FICR `INFO.VARIANT`, which holds the function variant code and the first
+two build code characters in ASCII (`AA` + `F0`). There is no single value per
+revision, and a bare `F` would be read as hex 15 under `id_encoding: raw`.
+
+Proposal (additive, every existing file stays valid):
+1. A third `id_encoding`, `build_code_letter`. Each `id_value` is the hardware
+   version letter (`"F"`). The core reads what an agent gives as the build code:
+   a marking line (`QIAA-F00`, `QIAAF0`), the variant text (`AAF0`), the
+   `INFO.VARIANT` word as a number (`0x41414630`), or the letter itself. The
+   word is decoded as four ASCII characters; the byte order is taken from the
+   result (only one order gives letters first), never guessed.
+2. Peripheral vocabulary for Nordic module names: new `radio`, `qspi`, `temp`,
+   `nfc` (`nfct`), `comparator` (`comp`, `lpcomp`), `usb` (`usbd`); synonyms
+   `gpiote` → `gpio`, `spim`/`spis` → `spi`, `twim`/`twis`/`twi` → `i2c`,
+   `saadc` → `adc`, `nvmc` → `flash`.
+3. Records cite one Nordic errata document each (one document per silicon
+   revision): the newest revision document that lists the anomaly, with the
+   anomaly page as `url` and `Anomaly <n>` as `section`. `affected_silicon_revisions`
+   are the revision documents that list it; engineering samples are left out.
+   Anomalies that apply only to some packages (USBD on QIAA/CKAA) list those
+   parts, e.g. `nRF52840-QIAA`, so `record_applies_to_part` handles them.
+
 ---
 
 ## Core workstream review (2026-12-12)

@@ -5,9 +5,9 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** none open. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
+- **Current work:** adding vendor Nordic, family nRF52 (nRF52840 first), at the humans' request (B-022). Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
-- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021.
+- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021, B-022.
 - **Open items addressed to B:** none.
 - **Last `main` checked:** 1fb5cc3. Validator OK; `pytest -q` passes (424 tests).
 
@@ -247,4 +247,14 @@ Details:
 - **Query.** `check_before_coding` uses `read_revision` the same way and shows a revision's `notes` whenever it has some.
 - **Files in A's paths:** `src/core/loader.py`, `src/core/resolve.py`, `src/core/tools.py`, `src/core/__init__.py`, `schema/README.md`, `INTERFACE.md`, `SCHEMA_PROPOSALS.md`, `README.md`, `importers/st/README.md`, the ST map, `tests/core/test_schema.py`, `tests/core/test_st_data.py`, `tests/core/test_v02.py`, `tests/core/test_core_lookup_real_data.py`.
 - A owns these paths: please review #51 and change or revert anything that does not fit, P13 especially, since it relaxes a validator rule.
+Needs human: no
+
+### B-022 · 2026-12-13 · proposal · open
+Re: P14
+Summary: The humans asked B to start the nRF52 family. B is adding vendor `nordic` (`data/nordic/nrf52/`, `importers/nordic/`), starting with nRF52840 revisions 1, 2 and 3. The schema and core need one addition first, proposed as P14.
+Details:
+- **Sources.** Nordic's errata documents on docs.nordicsemi.com, one per silicon revision: nRF52840 Revision 1 v2.0, Revision 2 v1.8, Revision 3 v1.4 (all dated 2026-05-11). Revision identification from the nRF52840 Compatibility Matrix and Product Specification. Reachable from this sandbox through a web fetch only; plain HTTP is blocked.
+- **Scope.** 63 anomalies in total (59 in revision 3, plus 192, 197, 201 and 202, which revision 1 lists and revision 2 does not). Engineering samples and the two "configuration" entries of revision 3 (249, 254) are left out. nRF52832 and others come later, one family PR at a time.
+- **P14.** `id_encoding: build_code_letter`, so a build code (`QIAA-F00`), `INFO.VARIANT` (`AAF0` or `0x41414630`) or the letter itself finds the revision; and Nordic module names in `schema/peripherals.yaml`. Both additive. B will implement P14 in its own PR before any Nordic data, since A is inactive; A can review and change it.
+- **Nordic's nrfx MDK** (`nrf52_erratas.h`, BSD-3-Clause) is used only to cross-check which anomalies exist; its revision checks read undocumented FICR words, so B takes no revision values from it.
 Needs human: no
