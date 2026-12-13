@@ -1,0 +1,88 @@
+"""importers/ti/ti_freshness.py on generated document text (no network, no real PDF)."""
+
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data"
+_spec = importlib.util.spec_from_file_location(
+    "ti_freshness", ROOT / "importers/ti/ti_freshness.py"
+)
+ti_freshness = importlib.util.module_from_spec(_spec)
+sys.modules["ti_freshness"] = ti_freshness
+_spec.loader.exec_module(ti_freshness)
+
+pytestmark = pytest.mark.skipif(
+    not (DATA / "ti").is_dir(), reason="data/ti not present"
+)
+
+
+def document(doc: str, rev: str, advisories: list[str], older: str = "") -> str:
+    """Text shaped like pdftotext output: a footer per page and one heading per advisory."""
+    lines = (
+        [f"Changes from Revision {older} ({doc}{older}) to Revision {rev}"]
+        if older
+        else []
+    )
+    for i, a in enumerate(advisories):
+        lines += [f"{a}     Some module", "Details of the advisory.", ""]
+        if i % 5 == 0:
+            lines.append(
+                f"{doc}{rev} - MARCH 2023 - REVISED JULY 2026     Submit Document Feedback"
+            )
+    return "\n".join(lines) + "\n"
+
+
+@pytest.fixture(scope="module")
+def slaz742():
+    return ti_freshness.cited_documents(DATA)["SLAZ742"]
+
+
+def test_every_ti_document_is_cited_with_one_url():
+    docs = ti_freshness.cited_documents(DATA)
+    assert len(docs) == 9
+    assert all(len(c.urls) == 1 and len(c.revisions) == 1 for c in docs.values())
+
+
+def test_current_document_has_no_problems(slaz742):
+    rev = next(iter(slaz742.revisions))
+    text = document("SLAZ742", rev, sorted(slaz742.advisories), older="G")
+    assert ti_freshness.compare(slaz742, text) == []
+
+
+def test_newer_revision_is_reported(slaz742):
+    text = document("SLAZ742", "J", sorted(slaz742.advisories))
+    problems = ti_freshness.compare(slaz742, text)
+    assert problems == ["data cites revision H; the document is now SLAZ742J"]
+
+
+def test_added_and_removed_advisories_are_listed(slaz742):
+    keep = sorted(slaz742.advisories)
+    dropped = keep.pop(0)
+    rev = next(iter(slaz742.revisions))
+    text = document("SLAZ742", rev, keep + ["ADC_ERR_99"])
+    problems = ti_freshness.compare(slaz742, text)
+    assert problems == [
+        "advisories in the document with no record: ADC_ERR_99",
+        f"records whose advisory is not in the document: {dropped}",
+    ]
+
+
+def test_text_without_the_literature_number_is_an_error(slaz742):
+    with pytest.raises(ValueError, match="never names SLAZ742"):
+        ti_freshness.compare(slaz742, "some other document\n")
+
+
+def test_main_with_offline_text(tmp_path, slaz742, capsys):
+    rev = next(iter(slaz742.revisions))
+    path = tmp_path / "slaz742.txt"
+    path.write_text(
+        document("SLAZ742", rev, sorted(slaz742.advisories)), encoding="utf-8"
+    )
+    assert ti_freshness.main(["--only", "SLAZ742", "--text", f"SLAZ742={path}"]) == 0
+    assert "SLAZ742: current" in capsys.readouterr().out

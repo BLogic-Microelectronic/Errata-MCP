@@ -717,3 +717,12 @@ Details:
 - Nordic documents are web pages with no single file, so only revision and date are compared.
 - Next: weekly TI and Nordic revision checks like the ST one, then workaround steps for ST and TI records.
 Needs human: no
+
+### B-071 · 2026-12-13 · review · open
+Re: B-070
+Summary: Weekly freshness checks for TI and Nordic, like the ST one. `importers/ti/ti_freshness.py` reads each cited PDF and compares the revision letter after the literature number and the advisory ids with the records. `importers/nordic/nordic_freshness.py` reads each document's front page and compares its anomaly links with the records.
+Details:
+- Neither has run against the real documents yet: this sandbox cannot reach ti.com, and docs.nordicsemi.com only through a model-rendered web fetch (which lists the same 59 anomalies for nRF52840 Rev 3 as the data). The first workflow runs will show whether the parsing holds.
+- Nordic front pages carry no version number, so the Nordic check sees only added or removed anomalies.
+- `CRC/CRCP_ERR_01` (TI) is compared as `CRCP_ERR_01`.
+Needs human: no

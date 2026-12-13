@@ -1,0 +1,41 @@
+name: TI errata document check
+
+# Weekly read-only check that data/ti still matches the TI errata documents it
+# cites: same document revision, same advisory ids. The PDF is read from
+# ti.com into a temporary directory; nothing is written. This workflow does not
+# run on pull requests, so it never blocks one: a failed scheduled run is the
+# warning.
+
+on:
+  schedule:
+    - cron: "47 6 * * 1"  # Mondays 06:47 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Compare data/ti with the TI errata documents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q poppler-utils
+          uv sync --locked
+      - name: Compare with the current documents
+        run: |
+          set +e
+          uv run python importers/ti/ti_freshness.py
+          code=$?
+          set -e
+          case "$code" in
+            0) echo "data/ti is current with the TI errata documents." ;;
+            1) echo "::warning::a TI errata document differs from data/ti; a person needs to read the new revision."; exit 1 ;;
+            *) echo "::error::Could not fetch or read a TI errata document (exit $code)."; exit "$code" ;;
+          esac

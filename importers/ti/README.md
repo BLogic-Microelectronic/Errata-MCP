@@ -4,6 +4,14 @@
 that is kept outside the repository. The PDF was read through a web text
 extractor; no importer script ships yet.
 
+`ti_freshness.py` checks that `data/ti/` still matches the documents it cites:
+it reads each PDF from the cited `source.url` (needs `pdftotext`,
+poppler-utils) and reports a newer revision letter after the literature number
+(`SLAZ742H`) and advisory ids (`ADC_ERR_01`) added or removed. It writes
+nothing. The `ti-freshness.yml` workflow runs it every Monday and on demand,
+not on pull requests. Offline: `python importers/ti/ti_freshness.py --only
+SLAZ742 --text SLAZ742=slaz742.txt` with the `pdftotext -layout` output.
+
 ## MSPM0G3x0x, MSPM0G1x0x (SLAZ742)
 
 | Document | Revision (date) | Records |
