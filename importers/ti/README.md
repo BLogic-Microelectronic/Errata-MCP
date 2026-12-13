@@ -289,6 +289,25 @@ below), in our own words.
   `comparator`, DCAN `can`, McBSP `spi`, boot ROM and SYS/BIOS in ROM `rom`,
   HWBIST, FPU and ePIE `core`, and the CLB a new `clb` key.
 
+## TMS320F28004x (SPRZ439)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SPRZ439, TMS320F28004x Real-Time MCUs Silicon Errata | I (2026-08-31) | 44 |
+
+- Written from the PDF the maintainer supplied, the same way as SPRZ412:
+  no `vendor_ref`, `source.section` is the chapter (3.2 for revision D, 5.2
+  for A, 6.2 for 0; revision B has no advisories of its own) and
+  `titles/SPRZ439.yaml` gives each record's title in Table 1-2.
+- Revisions 0, A, B and D come from REVID (0x5D00C, Table 2-1); there is no
+  revision C, so `fixed_in_revision` after B is D.
+- The date is the end of the revision history range ("Changes from February
+  23, 2024 to August 31, 2026"). The usage notes (section 3.1) are left out.
+- Peripherals as for SPRZ412, plus FSI a new `fsi` key, LIN `usart` (synonym
+  `lin`), PGA `opamp` (synonym `pga`), DCC, PLL, INTOSC and XTAL `clock`, the
+  BOR `reset`, VDD supply and LPM `power`, and the CLKSRCCTL1 restriction
+  ("SYSTEM") `clock`.
+
 ## MSP430FR2355 (SLAZ695)
 
 | Document | Revision (date) | Records |

@@ -165,6 +165,7 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430G2553 | TI SLAZ440 | Rev K (2021-05-17) | 20 |
 | TM4C123x | TI SPMZ849 | Rev F (2016-04-30) | 73 |
 | TMS320F28379D, TMS320F28379D-Q1, TMS320F28378D, TMS320F28377D, TMS320F28377D-Q1, TMS320F28376D, TMS320F28375D, TMS320F28374D | TI SPRZ412 | Rev N (2024-05-15) | 59 |
+| TMS320F280049, TMS320F280049-Q1, TMS320F280049C, TMS320F280049C-Q1, TMS320F280048-Q1, TMS320F280048C-Q1, TMS320F280045, TMS320F280041, TMS320F280041-Q1, TMS320F280041C, TMS320F280041C-Q1, TMS320F280040-Q1, TMS320F280040C-Q1 | TI SPRZ439 | Rev I (2026-08-31) | 44 |
 | MSP430FR2355 | TI SLAZ695 | Rev J (2021-08-27) | 13 |
 | MSP430FR5994 | TI SLAZ681 | Rev O (2021-08-25) | 20 |
 | MSP430F5529 | TI SLAZ314 | Rev AD (2021-05-19) | 85 |
@@ -241,6 +242,10 @@ Fields we could not confirm from the source are listed in the record's
 - TMS320F2837xD: the revision is the REVID register at 0x5D00C (SPRZ412N
   Table 2-1). Revisions 0 and A both read `0x0000`, so that value is refused
   as ambiguous; give the revision name from the package marking instead.
+- TMS320F28004x: the revision is the REVID register at 0x5D00C (SPRZ439I
+  Table 2-1); there is no revision C. Some early TMX revision A parts read
+  the revision 0 value, so on those give the revision from the package
+  marking.
 - MSP430FR2355: SLAZ695 lists only revision B (TLV hardware revision `0x20`).
   Its date is the end of the revision history range (August 27, 2021) while
   the page footers say "Revised September 2021".
