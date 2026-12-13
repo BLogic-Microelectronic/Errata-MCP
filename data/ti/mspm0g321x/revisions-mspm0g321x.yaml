@@ -1,0 +1,31 @@
+# Silicon revisions of MSPM0G321x, MSPM0G320x, MSPM0G121x and MSPM0G120x
+# (including the -Q1 parts), from TI SLAZ771A section 6.1 ("Device
+# Symbolization and Revision Identification"), Table 6-1 ("Die Revisions").
+#
+# Table 6-1 gives DEVICEID.VERSION 0 to both revision A (prototype parts,
+# marked with an X) and revision B (RTM), so the value read from the chip
+# cannot tell them apart; the package marking can. The sheet names the field
+# as DEVICEID.VERSION in the factory constants memory.
+schema_version: "0.2"
+kind: revision_map
+vendor: ti
+family: mspm0g321x
+part_numbers: [MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x]
+id_source:
+  location: DEVICEID
+  field: VERSION
+  notes: Factory constants memory (SLAZ771A Table 6-1).
+revisions:
+  - name: A
+    id_value: "0"
+    notes: Prototype parts (X-marked). Same value as revision B (SLAZ771A Table 6-1); the package marking tells them apart.
+  - name: B
+    id_value: "0"
+    notes: Same value as revision A (SLAZ771A Table 6-1); the package marking tells them apart.
+source:
+  document_id: SLAZ771
+  document_revision: "A"
+  date: 2026-10-05
+  title: MSPM0G321x, MSPM0G320x, MSPM0G321x-Q1, MSPM0G320x-Q1, MSPM0G121x, MSPM0G120x Mixed-Signal Microcontrollers Errata
+  url: https://www.ti.com/lit/pdf/SLAZ771
+  section: "6.1, Table 6-1"

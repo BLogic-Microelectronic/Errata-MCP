@@ -5,7 +5,7 @@ officially acknowledged), served to AI coding agents over the
 [Model Context Protocol](https://modelcontextprotocol.io) (MCP).
 
 > Status: early development. Phase 1 covers STM32F405/407 and the ESP32
-> family; nRF52840, nRF52833, nRF52832, nRF52820, nRF52811, nRF52810 and nRF52805 are the first Nordic chips, and the MSPM0G (including MSPM0G351x/G151x), MSPM0L (including MSPM0L111x, MSPM0L112x/L211x and MSPM0L122x/L222x), MSPM0C and MSPM0H lines the first TI chips. See [Data coverage](#data-coverage) for what is in the data today.
+> family; nRF52840, nRF52833, nRF52832, nRF52820, nRF52811, nRF52810 and nRF52805 are the first Nordic chips, and the MSPM0G (including MSPM0G351x/G151x and MSPM0G321x/G320x/G121x/G120x), MSPM0L (including MSPM0L111x, MSPM0L112x/L211x and MSPM0L122x/L222x), MSPM0C and MSPM0H lines the first TI chips. See [Data coverage](#data-coverage) for what is in the data today.
 
 ## Why
 
@@ -104,6 +104,7 @@ Shape of a `get_errata` answer (values elided):
 | MSPM0L222x, MSPM0L122x | TI SLAZ755 | Rev D (2026-07-30) | 75 |
 | MSPM0L111x | TI SLAZ759 | Rev B (2026-07-31) | 59 |
 | MSPM0L112x, MSPM0L211x | TI SLAZ766 | Rev A (2026-08-18) | 43 |
+| MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -139,6 +140,11 @@ Fields we could not confirm from the source are listed in the record's
 - MSPM0L112x and MSPM0L211x: SLAZ766 lists only revision A. Its literature
   number is SLAZ766A while its revision history calls the August 2026 change
   "Revision B"; the data cites SLAZ766A, as TI's site does.
+- MSPM0G321x, MSPM0G320x, MSPM0G121x and MSPM0G120x: revisions A (prototypes)
+  and B both read 0 (SLAZ771A Table 6-1), so 0 alone is refused as ambiguous.
+  Nine advisories the sheet says no longer affect the device are recorded
+  for A only, and SYSOSC_ERR_01 and SYSOSC_ERR_04 for A and B; all eleven have
+  revisions marked unverified.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 
