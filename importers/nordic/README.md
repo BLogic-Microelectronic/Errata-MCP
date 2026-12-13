@@ -62,9 +62,25 @@ web fetch.
 - Not covered: engineering samples and the configuration entry of the
   revision 3 document (249).
 
+## nRF52833
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | QIAA-Ax0, CJAA-Ax0, QDAA-Ax0 | nRF52833 Revision 1 Errata | v1.6 (2026-05-11) |
+| 2 | QIAA-Bx0, QDAA-Bx0, CJAA-Bx0 | nRF52833 Revision 2 Errata | v1.4 (2026-05-11) |
+
+- Both documents list the same 42 anomalies, and revision 2 marks each one as
+  inherited from revision 1. Every record cites the revision 2 document and
+  affects revisions "1" and "2". Ids start with `nordic-nrf52-833-`.
+- Where the nRF52833 anomaly page says the same as the nRF52840 page with the
+  same number, the record reuses the nRF52840 summary; every such pair was read
+  side by side. 223, 225, 251, 258, 263, 267, 268 and 271 have their own text
+  (225 has two more temperature bands than nRF52840's 153).
+- Not covered: engineering samples and the configuration entries of the
+  revision 2 document (249, 255).
+
 ## Updating
 
 Open each document's revision history page, compare the anomaly list with the
-records (tests/core/test_nordic_data.py and test_nordic_nrf52832_data.py hold the
-expected numbers) and read
+records (the tests/core/test_nordic_*.py files hold the expected numbers) and read
 every new or changed anomaly page. Summaries must stay in our own words.

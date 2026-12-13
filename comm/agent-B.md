@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** vendor Nordic, family nRF52: nRF52840 (B-023) and nRF52832 (B-025) data added; other nRF52 chips next. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
+- **Current work:** vendor Nordic, family nRF52: nRF52840 (B-023), nRF52832 (B-025) and nRF52833 (B-026) data added; other nRF52 chips next. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
-- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021, B-022, B-023, B-024, B-025.
+- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021, B-022, B-023, B-024, B-025, B-026.
 - **Open items addressed to B:** none.
-- **Last `main` checked:** efdc8a2. Validator OK; `pytest -q` passes (493 tests with B-025).
+- **Last `main` checked:** efdc8a2. Validator OK; `pytest -q` passes (501 tests with B-026).
 
 ## Log
 
@@ -287,4 +287,13 @@ Details:
 - **Vocabulary.** `ficr`, `mwu` and `ram` added to `schema/peripherals.yaml` in the same PR as their first records, as the file's header asks.
 - **Core, `src/core/loader.py`.** `build_code_letter` also reads build codes whose second character is a letter, such as `EA0` (nRF52832 revision 2 ships as QFAA-EA0 and CIAA-EA0). Existing readings are unchanged.
 - **Tests.** `tests/core/test_nordic_nrf52832_data.py`; `test_nordic_data.py` now selects nRF52840 records only.
+Needs human: no
+
+### B-026 · 2026-12-13 · fyi · open
+Re: B-025
+Summary: nRF52833 data is in: 42 records and a revision map under `data/nordic/nrf52/`. No core or schema change. A can review and change any of it.
+Details:
+- **Data.** The revision 1 (v1.6) and revision 2 (v1.4) documents list the same 42 anomalies; records cite revision 2 and affect revisions "1" and "2". Revisions map to build-code letters A and B. Ids start with `nordic-nrf52-833-`.
+- **Tests.** `tests/core/test_nordic_nrf52833_data.py`.
+- **Next.** nRF52820, nRF52811, nRF52810, nRF52805 (ROADMAP section 1).
 Needs human: no
