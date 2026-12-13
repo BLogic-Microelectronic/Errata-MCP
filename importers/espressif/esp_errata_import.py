@@ -39,6 +39,7 @@ import hashlib
 import re
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -965,13 +966,55 @@ def run(
     return 1 if needs_human else 0
 
 
+UPSTREAM_URL = "https://github.com/espressif/esp-chip-errata.git"
+
+
+def fetch_source(ref: str, into: Path) -> Path:
+    """Shallow-clone esp-chip-errata at ``ref`` (branch or tag) into ``into``/esp-chip-errata."""
+    dest = into / "esp-chip-errata"
+    try:
+        subprocess.run(
+            [
+                "git",
+                "clone",
+                "--quiet",
+                "--depth",
+                "1",
+                "--branch",
+                ref,
+                UPSTREAM_URL,
+                str(dest),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError as exc:
+        raise ImportErrorReport(
+            "git is not installed; use --source with a checkout"
+        ) from exc
+    except subprocess.CalledProcessError as exc:
+        raise ImportErrorReport(
+            f"could not clone {UPSTREAM_URL} at {ref!r}: {exc.stderr.strip()}"
+        ) from exc
+    return dest
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
+    where = parser.add_mutually_exclusive_group(required=True)
+    where.add_argument(
         "--source",
         type=Path,
-        required=True,
         help="checkout of espressif/esp-chip-errata",
+    )
+    where.add_argument(
+        "--fetch",
+        nargs="?",
+        const="master",
+        metavar="REF",
+        help="clone esp-chip-errata at REF (default: master) into a temporary "
+        "directory and use it as the source",
     )
     parser.add_argument(
         "--data-dir",
@@ -1001,6 +1044,19 @@ def main(argv: list[str] | None = None) -> int:
         "(KEY like esp32/gpio-edge-interrupts; with one --target for shared/ keys)",
     )
     args = parser.parse_args(argv)
+    if args.fetch is None:
+        return _main(args)
+    with tempfile.TemporaryDirectory(prefix="esp-chip-errata-") as tmp:
+        try:
+            args.source = fetch_source(args.fetch, Path(tmp))
+        except ImportErrorReport as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        print(f"fetched {UPSTREAM_URL} at {args.fetch} ({source_commit(args.source)})")
+        return _main(args)
+
+
+def _main(args: argparse.Namespace) -> int:
     targets = args.target or list(TARGETS)
     try:
         if args.stamp:
