@@ -20,11 +20,7 @@ from errata_guard.core import (
     ErrataRecord,
     SiliconRevision,
 )
-from mcp.server.mcpserver.exceptions import ToolError
-
-from .peripherals import expand_name, match_kind
-from .ranking import sort_key
-from .resolve import (
+from errata_guard.core.resolve import (
     DEFAULT_KNOWN_SERIES,
     ChipNotCoveredError,
     chips_in_text,
@@ -32,6 +28,10 @@ from .resolve import (
     resolve_chip,
     resolve_revision,
 )
+from mcp.server.mcpserver.exceptions import ToolError
+
+from .peripherals import expand_name, match_kind
+from .ranking import sort_key
 from .search import peripheral_only_matches, search
 
 F = TypeVar("F", bound=Callable[..., Any])

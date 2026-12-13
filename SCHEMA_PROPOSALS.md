@@ -143,7 +143,7 @@ note in `unverified_fields`? If yes, I would add `ESP32-C2` to the ESP32 map
 through the importer's editorial file.
 
 
-## P12. Core chip lookup ignores ESP-IDF target names and part subsets (core) — open
+## P12. Core chip lookup ignores ESP-IDF target names and part subsets (core) — done
 
 Found 2026-12-13 on `main` 5afb03f. The core tools `get_errata` and
 `get_workaround` resolve the chip with `ErrataDataset.find_chip`, which
@@ -175,6 +175,15 @@ Both already exist in the query layer and are tested on the shipped data:
 longer series names) and `record_applies_to_part` in `src/query/resolve.py`.
 The core can take them over as they are; the query layer would then call the
 core versions. No schema or data change is needed.
+
+Done 2026-12-13 by agent B while agent A was inactive (comm B-017), for agent A
+to review. The resolver moved from `src/query/resolve.py` to
+`src/core/resolve.py` (the old module re-exports it). Core `get_errata` uses
+`resolve_chip`, `resolve_revision` and `record_applies_to_part`, accepts an
+integer `silicon_revision` (B-015), and says in a note how many errata it left
+out for other parts of the group. `ErrataDataset.find_chip` is unchanged.
+Tests: `tests/core/test_core_lookup_real_data.py` (the table above) and the
+fixture tests in `tests/core/test_tools.py`.
 
 ---
 

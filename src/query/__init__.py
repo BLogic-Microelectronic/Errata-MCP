@@ -7,14 +7,14 @@ Loaded by the server through the ``errata_guard.extensions`` entry point
 from __future__ import annotations
 
 from errata_guard.core import ExtensionContext
-
-from .prompts import register_prompts
-from .resolve import (
+from errata_guard.core.resolve import (
     AmbiguousRevisionError,
     ChipNotCoveredError,
     resolve_chip,
     resolve_revision,
 )
+
+from .prompts import register_prompts
 from .tools import make_query_tools
 
 __all__ = [
