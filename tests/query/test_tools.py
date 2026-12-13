@@ -242,7 +242,10 @@ def test_search_exact_reference(server, query):
 
 def test_search_with_chip_and_limit(server):
     _, out = call(server, "search_errata", query="fake", chip="FK407", limit=5)
-    assert ids(out, "results") == ["fakest-fk4-can-fake-mailbox"]
+    assert sorted(ids(out, "results")) == [
+        "fakest-fk4-can-fake-mailbox",
+        "fakest-fk4-ethernet-fake-mac-pause",
+    ]
     _, out = call(server, "search_errata", query="fake", limit=2)
     assert out["count"] == 2
 
@@ -363,6 +366,22 @@ def test_hardware_damage_ranks_above_every_other_impact():
         rec("c", "data_corruption"),
     ]
     assert min(records, key=sort_key).id == "b"
+
+
+def test_record_for_other_parts_of_the_group_is_left_out(tools):
+    # The fake Ethernet erratum lists FK407xx only; FK405 has no MAC.
+    out = tools["check_before_coding"](chip="FK405RG", peripheral="ethernet")
+    assert out["count"] == 0
+    assert any("apply only to FK407xx, not to FK405RG" in n for n in out["notes"])
+    out = tools["check_before_coding"](chip="FK407VG", peripheral="ethernet")
+    assert [e["id"] for e in out["errata"]] == ["fakest-fk4-ethernet-fake-mac-pause"]
+    assert not any("apply only to" in n for n in out["notes"])
+
+
+def test_search_with_chip_leaves_out_other_parts(tools):
+    assert tools["search_errata"](query="pause", chip="FK405RG")["count"] == 0
+    assert tools["search_errata"](query="pause", chip="FK407VG")["count"] == 1
+    assert tools["search_errata"](query="pause")["count"] == 1
 
 
 def test_search_peripheral_word_must_match(qdata):
