@@ -148,6 +148,7 @@ section), a count per peripheral and the source document once. Ask again with
 | MIMXRT117x | NXP IMXRT1170ACE (reference only) | Rev 1.6 (2024-10-24) | 31 |
 | LPC1769, LPC1768, LPC1767, LPC1766, LPC1765, LPC1764, LPC1763 | NXP ES_LPC176X (reference only) | Rev 10.6 (2022-01-11) | 18 |
 | LPC1788, LPC1787, LPC1786, LPC1785, LPC1778, LPC1777, LPC1776, LPC1774 | NXP ES_LPC177X_8X (reference only) | Rev 4.2 (2022-01-11) | 16 |
+| LPC4370, LPC4350, LPC4330, LPC4320, LPC4310 | NXP ES_LPC43X0 (reference only) | Rev 7.2 (2023-02-07) | 28 |
 | RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
@@ -239,7 +240,7 @@ Fields we could not confirm from the source are listed in the record's
   MSP430F534x, SYS14 on MSP430F53xx); the records say so but cannot check it.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
-- LPC55S6x, LPC176x, LPC177x/8x and i.MX RT1170 (NXP): reference-only records (schema v0.3). NXP's
+- LPC55S6x, LPC176x, LPC177x/8x, LPC43x0 and i.MX RT1170 (NXP): reference-only records (schema v0.3). NXP's
   terms allow its documents to be reproduced only unmodified, so these records
   keep the erratum id, revisions, our peripheral class and the section, with
   no summary or workaround; the tools say to read the cited section. The
@@ -247,8 +248,12 @@ Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
   i.MX RT1170 sheet covers silicon A only and names no part numbers
   (`MIMXRT117x` is our pattern). The LPC176x revisions are `-`, `A` and `C`
   from the package marking (`C` on LQFP100 and TFBGA100 only); the LPC177x/8x
-  revisions are `-`, `A`, `E` and `F` (`F` on LPC1774FBD144 only). i.MX RT1060
-  is not in the data: its two errata sheets print no date.
+  revisions are `-`, `A`, `E` and `F` (`F` on LPC1774FBD144 only); the LPC43x0
+  revisions are `A`, `C`, `D` and `F`. Two LPC43x0 entries list `C` only for
+  some parts (ISP.2 with boot ROM 11.2, SRAM.1 with date code 1315 or
+  earlier); the records keep `C` as affected. i.MX RT1060, RT1050, RT1010,
+  RT1015, RT1020, RT1024 and RT1160 are not in the data: their errata sheets
+  print no full date, only a month and year or a copyright year.
 - RP2040 (Raspberry Pi): reference-only records too, because the datasheet is
   CC BY-ND 4.0. The revision (B0, B1, B2) is the bootrom version byte at
   0x00000013 (1, 2, 3); B2 is also marked `RP2-B2` on the package.
