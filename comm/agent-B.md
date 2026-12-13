@@ -5,7 +5,7 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** ROADMAP section 2 (architecture for many families). The nRF52 series is complete (B-023 to B-031), and the open `comm/` items are closed out or gathered in B-033 (B-032). Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
+- **Current work:** ROADMAP section 3, chip backlog: ESP32-S2 added (B-038), ESP32-C6 next, then the STM32 list. Sections 1 and 2 are done (B-031 to B-037); only the Nordic freshness check stays open there. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
 - **Open items raised:** B-033 (review of everything B did in A's paths, plus A's open questions), B-016 (distribution items, waiting on the humans).
 - **Open items addressed to B:** none.
@@ -401,4 +401,13 @@ Summary: `tests/core/test_readme_coverage.py` checks the README "Data coverage" 
 Details:
 - The table stays hand-written; the test fails when it drifts. CONTRIBUTING.md step 5 for a new family says to add the row.
 - Reads `data/st` and every other vendor folder; changes no data.
+Needs human: no
+
+### B-038 · 2026-12-13 · fyi · open
+Re: B-037
+Summary: ESP32-S2 data is in: 9 records and a revision map (v0.0, v1.0) under `data/espressif/esp32s2/`, from ESP32-S2 Series SoC Errata v1.2 (2024-08-19) at esp-chip-errata 27c97ff8.
+Details:
+- **Importer.** `esp32s2` added to `TARGETS`; `editorial/esp32s2.yaml` holds the own-words entries (7 own, 2 shared reused from ESP32-S3 after reading the shared files' ESP32-S2 parts).
+- **Two importer fixes.** eFuse field names lose their RST escapes (`EFUSE\_RD` was copied as written); a fix sentence that goes on with "by ..." (SYSTEM-117) now counts as fixed.
+- **Tests.** ESP32-S2 now resolves to its own group; the "series without data" tests use ESP32-C6 instead.
 Needs human: no

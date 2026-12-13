@@ -1,0 +1,201 @@
+# Editorial entries for the ESP32-S2 Series SoC Errata.
+# See editorial/esp32.yaml for the rules. License of this file: CC BY 4.0.
+
+esp32s2/rtc-i2c-abnormal-chip-reset:
+  reviewed_source: 55a294ae1f873b5873ffd3d9d358626294548619387a2ef56439259121ec1552
+  slug: rtc-i2c-reset-at-low-temperature
+  peripheral: i2c
+  title: Chip restarts on wake-up at -40 °C because of the RTC_I2C_RESET falling edge
+  description_summary: >-
+    On the first silicon revision, at -40 °C the falling edge of RTC_I2C_RESET resets the chip,
+    so it restarts while waking up.
+  trigger_conditions:
+    - Ambient temperature around -40 °C
+    - The chip wakes up from sleep
+  workaround:
+    status: none
+    summary: The document gives no workaround; revision v1.0 fixes it.
+  detectability: revision_check
+  impact: hang_or_reset
+  tags: [rtc-i2c, low-temperature, wake-up, reset]
+
+esp32s2/sar-adc-bit1-no-flip:
+  reviewed_source: 6091f0e500e039e52dc213d3a49b9d454f8ded4dfa147c9ac0b74b9d10203757
+  slug: bit1-stuck-at-zero
+  peripheral: adc
+  title: SAR ADC result bit 1 always reads 0
+  description_summary: >-
+    On the first silicon revision, bit 1 of the SAR ADC result stays 0 whatever the input voltage.
+    On revision v1.0 the effective resolution changes from 13 to 12 bits: bit 0 is not valid and
+    bits 1 to 12 carry the result.
+  trigger_conditions:
+    - SAR ADC results are used on revision v0.0
+  workaround:
+    status: none
+    summary: >-
+      The document gives no workaround for v0.0. On v1.0 treat the result as 12 bits in bits 1 to
+      12 and ignore bit 0.
+  detectability: revision_check
+  impact: data_corruption
+  tags: [saradc, resolution]
+
+esp32s2/spi-stuck-after-soft-restart:
+  reviewed_source: 8df766f51958e277bf56b71ad0e0ecb4423bb1823dd65d3481d9d2f34d815ac4
+  slug: auto-suspend-reset-hang
+  peripheral: flash
+  title: Flash SPI hangs after a reset that lands between auto SUSPEND and RESUME
+  description_summary: >-
+    With flash auto suspend enabled, a cache request during a flash erase makes the memory SPI
+    controller send SUSPEND (0x75). If the system resets and the controller restarts before it
+    sends RESUME (0x7A), its state machine does not recover and the system cannot go on.
+  trigger_conditions:
+    - Flash auto suspend is enabled
+    - A cache access happens while the flash is being erased
+    - The system resets before the RESUME command is sent
+  workaround:
+    status: available
+    summary: Leave the flash auto suspend feature disabled on revision v0.0.
+  detectability: static
+  impact: hang_or_reset
+  tags: [flash, auto-suspend, mspi, soft-reset]
+
+esp32s2/system-current-leakage-at-pins:
+  reviewed_source: 288016fba1e6e4948b8f5606cb331b06c0a9fcdd93b4d773a1cb54e2b849543a
+  slug: leakage-when-chip-pu-low
+  peripheral: power
+  title: Microampere leakage on VDDA and VDD3P3_RTC while CHIP_PU holds the chip off
+  description_summary: >-
+    When the chip is powered but CHIP_PU is held low, so the chip is off, power pins such as VDDA
+    and VDD3P3_RTC draw a leakage current in the microampere range.
+  trigger_conditions:
+    - Supply is connected
+    - CHIP_PU is held low to keep the chip powered off
+  workaround:
+    status: none
+    summary: The document gives no workaround; revision v1.0 fixes it.
+  detectability: revision_check
+  impact: performance
+  tags: [leakage, shutdown, chip-pu, power-consumption]
+
+esp32s2/system-random-flash-download-failure:
+  reviewed_source: ed3b0010f5fab4140365e5590f45b59472f859a6f22ebbf71b5f0c4ea6bcec9f
+  slug: floating-gpio18-download-failure
+  peripheral: system
+  title: Flash download in ROM download mode fails at random when GPIO18 (pin 24) floats
+  description_summary: >-
+    The ROM first-stage bootloader listens for serial data on two input pins in download mode.
+    One of them, pin 24 (DAC_2, GPIO18), has no default pull-up on revision v0.0; if the board
+    leaves it floating, noise can make the bootloader misbehave, including failed downloads.
+  trigger_conditions:
+    - Revision v0.0
+    - Pin 24 (DAC_2, GPIO18) is left floating on the board
+    - The chip is in ROM download mode
+  workaround:
+    status: available
+    summary: >-
+      Pull pin 24 (DAC_2, GPIO18) up on the board, typically with 10 kOhm. The document notes that
+      Espressif development boards do this but its modules do not.
+    steps:
+      - Add a pull-up resistor (typically 10 kOhm) on pin 24, DAC_2 / GPIO18.
+  detectability: static
+  impact: functional
+  tags: [download-mode, bootloader, gpio18, pcb, pull-up]
+
+esp32s2/tchsen-scan-done-int-occurs-twice:
+  reviewed_source: 4fbbbfd3d472d1d3ec5030161e6b7a6509d0d68732cb51b82b98be512d2a28f4
+  slug: scan-done-int-twice
+  peripheral: touch
+  title: Touch scan-done interrupt fires twice in one scan
+  description_summary: >-
+    The touch sensor raises the scan-done interrupt (RTC_CNTL_TOUCH_SCAN_DONE_INT_ENA) twice in a
+    single scan, while the last two channels are being scanned.
+  trigger_conditions:
+    - The touch sensor is used with the scan-done interrupt enabled
+  workaround:
+    handled_by:
+      - component: esp-idf
+        note: Every ESP-IDF version filters the extra interrupt, as the document says.
+    status: available
+    summary: >-
+      In the interrupt handler, check whether the channel being measured is the last one; if not,
+      clear the scan-done interrupt and ignore it, otherwise treat it as the real one. ESP-IDF
+      already does this.
+    steps:
+      - On each scan-done interrupt, read the channel currently being measured.
+      - If it is not the last channel, clear the interrupt and do nothing else.
+      - If it is the last channel, handle the interrupt as the end of the scan.
+  detectability: static
+  impact: functional
+  tags: [touch-sensor, interrupts]
+
+esp32s2/usb-otg-abnormal-data-ahb-arbitration:
+  reviewed_source: 57e57120be12f23e6b9e9bbcc4acef65a67c77983be35cafd5a50d278935a8c4
+  slug: ahb-arbitration-corrupts-data
+  peripheral: usb_otg
+  title: USB OTG reads or writes wrong data when I2S or SPI DMA competes for the AHB
+  description_summary: >-
+    On revision v0.0, when USB OTG and I2S or SPI make requests on the AHB at the same time, the
+    bus can produce wrong arbitration signals and USB OTG transfers wrong data.
+  trigger_conditions:
+    - USB OTG uses DMA mode
+    - I2S or SPI uses DMA on the AHB at the same time
+  workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v4.4"
+        note: >-
+          Enables INCR burst mode on v0.0. Releases that know revision v1.0 (v4.4.6, v5.0.4,
+          v5.1.2, v5.2 and later) skip it on v1.0; older v4.4 to v5.1.1 releases always enable it.
+    status: available
+    summary: >-
+      Avoid the bus contention: run USB OTG without DMA, or run I2S and SPI without DMA, or set the
+      USB OTG AHB burst mode to INCR so it holds the bus until each burst ends. With INCR, choose
+      endpoint maximum packet sizes so a burst is shorter than the other peripherals' timeouts.
+    steps:
+      - "Option A: do not use DMA mode for USB OTG, or do not use DMA for I2S and SPI."
+      - "Option B: set the USB OTG AHB burst type to INCR and size endpoint MPS so bursts stay below the competing peripherals' timeouts."
+  detectability: static
+  impact: data_corruption
+  tags: [usb-otg, ahb, dma, i2s, spi, bus-arbitration]
+
+shared/rtc-reg-read-error-from-light-sleep:
+  reviewed_source: a3d3c6bec4d031df2f7cfe3014c92ce88f2acfb410304892de4cbb2b07997602
+  slug: rtc-reg-read-after-light-sleep
+  peripheral: rtc
+  title: RTC-domain registers may read wrong after light sleep if RTC peripherals were powered down
+  description_summary: >-
+    If RTC peripherals are powered down during light sleep, there is a chance that, after
+    wake-up, the CPU reads registers in the RTC power domain incorrectly.
+  trigger_conditions:
+    - Light sleep is used
+    - RTC peripherals are powered down during light sleep
+  workaround:
+    status: available
+    summary: Keep RTC peripherals powered during light sleep; the document says this does not raise power consumption.
+  detectability: static
+  impact: data_corruption
+  tags: [light-sleep, low-power, registers]
+
+shared/tchsen-scan-done-int-raw-data-undefined:
+  reviewed_source: 932e9fe36fe34089c37bedb9c88b4aab52967a3a7b91ac4cac5f8efb83c7fe7c
+  slug: scan-done-first-two-undefined
+  peripheral: touch
+  title: Touch raw data is undefined for the first two scan-done interrupts
+  description_summary: >-
+    The touch sensor's raw data value is not defined for the first two TOUCH_SCAN_DONE_INT
+    interrupts.
+  trigger_conditions:
+    - The touch sensor is used with the TOUCH_SCAN_DONE_INT interrupt
+  workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v4.3"
+        note: Touch Element component (touch_element); the document says every ESP-IDF version skips these interrupts.
+    status: available
+    summary: >-
+      Ignore the first two TOUCH_SCAN_DONE_INT interrupts, then disable that interrupt and stop
+      relying on it. ESP-IDF and its Touch Element component already do this; code that drives the
+      touch sensor directly must do it itself.
+  detectability: static
+  impact: functional
+  tags: [touch-sensor, interrupts, raw-data]

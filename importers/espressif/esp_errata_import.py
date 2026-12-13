@@ -55,11 +55,12 @@ DEFAULT_DATA_DIR = REPO_ROOT / "data"
 VENDOR = "espressif"
 SCHEMA_VERSION = "0.2"
 
-# Phase-1 targets: ESP-IDF target name -> (family slug, chip series name in .lbcf.yml).
+# Targets: ESP-IDF target name -> (family slug, chip series name in .lbcf.yml).
 TARGETS: dict[str, tuple[str, str]] = {
     "esp32": ("esp32", "ESP32"),
     "esp32s3": ("esp32s3", "ESP32-S3"),
     "esp32c3": ("esp32c3", "ESP32-C3"),
+    "esp32s2": ("esp32s2", "ESP32-S2"),
 }
 
 # Editorial fields copied into a record, in output order.
@@ -374,9 +375,11 @@ def tags_for_target(text: str, target: str) -> list[str]:
 # --------------------------------------------------------------------------- #
 
 _HEADING_RE = re.compile(r"^\[([A-Z][A-Z0-9_]*-[0-9][0-9.]*)\]\s+(.+?)\s*$")
-# The fix sentence comes first; a note may follow it (e.g. CPU-3.3).
+# The fix sentence comes first; a note may follow it (e.g. CPU-3.3), and the
+# sentence may say how it was fixed ("... `v1.0` by pulling pin 24 up", ESP32-S2
+# SYSTEM-117).
 _FIXED_RE = re.compile(
-    r"^Fixed in chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`\.(\s|$)"
+    r"^Fixed in chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`(\.(\s|$)|\s+by\s)"
 )
 _PARTIAL_RE = re.compile(
     r"fixed in some batches of chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`"
@@ -522,7 +525,7 @@ def parse_revision_identification(
         / "efuse-field-identification.rst"
     )
     text = path.read_text(encoding="utf-8")
-    fields = [ln.strip()[2:] for ln in text.splitlines() if ln.startswith("- ")]
+    fields = [ln.strip()[2:].replace("\\_", "_") for ln in text.splitlines() if ln.startswith("- ")]
     tables = parse_flat_tables(text)
     if not tables:
         raise ImportErrorReport(f"{path}: no flat-table")
