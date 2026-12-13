@@ -166,6 +166,11 @@ These rules keep a new chip in a known family a data change, not a core change
   `importers/<vendor>/` with a README that lists every document, its version
   and date. A freshness check per vendor (`importers/st/`,
   `importers/espressif/`) reports when a cited document has a newer version.
+- **Source hosts.** Every `source.url` and `source.archive_url` must be on a
+  host the vendor publishes its documents on, as listed in `SOURCE_HOSTS` in
+  `src/core/report.py` (for example `www.st.com` for ST). A new vendor, or a
+  vendor that moves its documents, is added there in the same pull request;
+  CI reports any other link as a problem.
 
 ## Code changes
 

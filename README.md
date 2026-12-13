@@ -252,7 +252,8 @@ uv run pytest
 
 CI runs all three on every pull request and push to `main`, and puts the
 report (records with unverified fields per chip group, link problems) in the
-job summary. `errata-guard-report --online` also fetches every source URL; it
+job summary. A link problem includes any source link that is not on the
+vendor's own document host (`SOURCE_HOSTS` in `src/core/report.py`). `errata-guard-report --online` also fetches every source URL; it
 needs the network, so CI does not run it.
 
 ## License
