@@ -101,3 +101,22 @@ def test_an_id_wrapped_over_two_lines_is_not_a_new_advisory(slaz742):
     text = document("SLAZ742", rev, advisories) + "MATHACL_ERR_0\n1\n"
     assert any(a.startswith("MATHACL_ERR_0") for a in advisories)
     assert ti_freshness.compare(slaz742, text) == []
+
+
+def test_an_id_the_notes_say_does_not_affect_the_device_is_not_new(slaz742):
+    rev = next(iter(slaz742.revisions))
+    text = document("SLAZ742", rev, sorted(slaz742.advisories) + ["UART_ERR_98"])
+    text = "•   UART_ERR_98 does not affect this device\n" + text
+    assert ti_freshness.compare(slaz742, text) == []
+
+
+def test_a_mention_is_skipped_only_for_the_revision_it_was_checked_on():
+    cited = ti_freshness.cited_documents(DATA)["SLAZ741"]
+    advisories = sorted(cited.advisories)
+    assert "GPIO_ERR_05" not in advisories
+    text = document("SLAZ741", "E", advisories) + "see workaround GPIO_ERR_05\n"
+    assert ti_freshness.compare(cited, text) == []
+    newer = document("SLAZ741", "F", advisories, older="E") + "see workaround GPIO_ERR_05\n"
+    assert "advisories in the document with no record: GPIO_ERR_05" in (
+        ti_freshness.compare(cited, newer)
+    )

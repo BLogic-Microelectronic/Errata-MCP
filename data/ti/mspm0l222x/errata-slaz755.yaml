@@ -34,6 +34,9 @@ records:
     status: available
     summary: Select hardware triggering only when needed; when switching between software and hardware
       triggers, reset the ADC through RSTCTL to clear the queue and configure it again.
+    steps:
+    - Set up the ADC event subscriber (F_SUB) only when the ADC will be started by a hardware trigger, so no stray request gets queued.
+    - When switching between software and hardware trigger, reset the ADC through RSTCTL to clear queued requests, then configure the ADC again.
   detectability: static
   source:
     document_id: SLAZ755
@@ -63,6 +66,10 @@ records:
     status: available
     summary: Reject outliers with a window comparator or software threshold, average samples, or post-process
       the data.
+    steps:
+    - When a result falls outside the application's limits (window comparator or software check), take or wait for another result before acting on it.
+    - Or, in post-processing, drop values that lie too far from the median or expected value, with the limit based on measured system noise.
+    - Or average several samples so one bad conversion has little effect.
   detectability: documentation_only
   source:
     document_id: SLAZ755
@@ -93,6 +100,8 @@ records:
   workaround:
     status: available
     summary: Poll the Saved Context Ready status bit in the AES CTRL register instead of using the interrupt.
+    steps:
+    - Poll the Saved Context Ready status bit in the AES CTRL register instead of using the interrupt.
   detectability: static
   source:
     document_id: SLAZ755
@@ -122,6 +131,8 @@ records:
   workaround:
     status: available
     summary: Do not use internal hysteresis while input exchange is enabled.
+    steps:
+    - Do not use internal hysteresis when the comparator's input exchange feature is in use.
   detectability: static
   source:
     document_id: SLAZ755
@@ -150,6 +161,8 @@ records:
   workaround:
     status: available
     summary: Do not use the temperature sensor as a comparator input in standby.
+    steps:
+    - Do not use the temperature sensor as a comparator input in standby mode.
   detectability: static
   source:
     document_id: SLAZ755
@@ -179,6 +192,10 @@ records:
     status: available
     summary: Clear CPUSS.CTL.ICACHE, read SYSCTL.SOCLOCK.SHUTDNSTORE0, access the NONMAIN or factory region,
       then set ICACHE again.
+    steps:
+    - Disable the instruction cache (CTL.ICACHE = 0).
+    - Access the memory area outside main flash as needed.
+    - Enable the instruction cache again (CTL.ICACHE = 1).
   detectability: static
   source:
     document_id: SLAZ755
@@ -207,6 +224,9 @@ records:
   workaround:
     status: available
     summary: After disabling, read or write SHUTDNSTORE in SYSCTL so the change completes.
+    steps:
+    - Disable the prefetcher (CPUSS.CTL.PREFETCH = 0).
+    - Then do one access to the shutdown memory (SYSCTL.SOCLOCK.SHUTDNSTORE0); once it completes, the prefetcher is really off.
   detectability: static
   source:
     document_id: SLAZ755
@@ -236,6 +256,10 @@ records:
     status: available
     summary: Clear bit 0 of CPUSS.CTL before low-power entry, read SHUTDNSTORE0, run WFI/WFE, and set
       the bit again after wake-up.
+    steps:
+    - Before entering a low-power mode, disable the prefetcher (CPUSS.CTL.PREFETCH = 0) and read SHUTDNSTORE0 in the shutdown memory.
+    - Enter the low-power mode with WFI or WFE.
+    - Enable the prefetcher again after wake-up (CPUSS.CTL.PREFETCH = 1).
   detectability: static
   source:
     document_id: SLAZ755
@@ -264,6 +288,8 @@ records:
   workaround:
     status: available
     summary: Turn CPUSS.CTL.ICACHE off and on again after the fault.
+    steps:
+    - Disable the instruction cache by clearing CPUSS.CTL.ICACHE, then set the bit again to re-enable it.
   detectability: static
   source:
     document_id: SLAZ755
@@ -292,6 +318,9 @@ records:
     status: available
     summary: Avoid STOP and STANDBY when DMA must access CRC or CRCP, or wake with an interrupt first
       and then access it.
+    steps:
+    - If CRC/CRCP must be fed by DMA, do not enter STOP or STANDBY mode.
+    - In STOP or STANDBY, wake the device by another source such as an interrupt first, then start the DMA access, or let the CPU access CRC/CRCP instead of DMA.
   detectability: static
   source:
     document_id: SLAZ755
@@ -321,6 +350,9 @@ records:
     status: available
     summary: For values of the form 0x00Cxxxxx, OR the value with 0x41000000 to get the NONMAIN or factory
       address.
+    steps:
+    - If SYSCTL_DEDERRADDR reads 0x00Cxxxxx, OR it with 0x41000000 to get the real NONMAIN or factory region address (0x00C4013C becomes 0x41C4013C).
+    - For a 0x00Dxxxxx (data bank) value, the document's text says to OR with 0x41000000 but its example keeps the address unchanged; check before relying on either.
   detectability: static
   source:
     document_id: SLAZ755
@@ -349,6 +381,8 @@ records:
   workaround:
     status: available
     summary: Treat both 0x00000000 and 0x00C4013C as valid reset values.
+    steps:
+    - Treat 0x00C4013C as a valid reset value besides 0x00000000; it lies outside MAIN flash, so it cannot be a real DED error address.
   detectability: static
   source:
     document_id: SLAZ755
@@ -408,6 +442,9 @@ records:
     status: available
     summary: Erase BANK1 sector by sector instead of with a bank erase, or use the largest flash device
       of the family.
+    steps:
+    - Erase Bank1 sector by sector instead of with a bank erase.
+    - Or use the largest flash device of the same family.
   detectability: static
   source:
     document_id: SLAZ755
@@ -436,6 +473,8 @@ records:
   workaround:
     status: available
     summary: While debugging, look at EVENT0 RIS instead of IIDX.
+    steps:
+    - While debugging, read the event 0 IIDX through the RIS register in software.
   detectability: static
   source:
     document_id: SLAZ755
@@ -465,6 +504,8 @@ records:
   workaround:
     status: available
     summary: Do not use fast-wake-only when the pins must be read through DIN.
+    steps:
+    - Do not use the GPIO fast-wake-only function when data on that pin must reach the DIN register.
   detectability: static
   source:
     document_id: SLAZ755
@@ -493,6 +534,9 @@ records:
     status: available
     summary: Change pins through DOUTTGL31_0 instead, toggling only the bits that differ from DOUT31_0
       (the sheet gives the expressions for set, clear and write).
+    steps:
+    - Keep GPIOs driven by the CPU separate from those driven by DMA, assign them with DMAMASK, and never let the CPU touch the DMA-assigned bits.
+    - If both must drive the same GPIO, clear DMA access for those pins (DMAMASK) before the CPU writes DOUT, DOUTSET or DOUTCLR, then enable it again.
   detectability: static
   source:
     document_id: SLAZ755
@@ -523,6 +567,8 @@ records:
   workaround:
     status: available
     summary: Clock the I2C from BUSCLK when it must wake the device on receive.
+    steps:
+    - If the I2C target must wake the device from low power on received data, clock the I2C from BUSCLK instead of MFCLK.
   detectability: static
   source:
     document_id: SLAZ755
@@ -552,6 +598,8 @@ records:
   workaround:
     status: available
     summary: Clear SWUEN.
+    steps:
+    - Keep the target wake-up enable bit (SWUEN) cleared.
   detectability: static
   source:
     document_id: SLAZ755
@@ -580,6 +628,8 @@ records:
   workaround:
     status: available
     summary: Do not toggle ACTIVE during a transaction.
+    steps:
+    - Do not toggle the ACTIVE bit while a transaction is in progress.
   detectability: static
   source:
     document_id: SLAZ755
@@ -606,6 +656,8 @@ records:
   workaround:
     status: available
     summary: Do not use the SMBus high timeout below 24 kHz.
+    steps:
+    - Do not use the SMBus high timeout feature when the I2C clock is below 24 kHz.
   detectability: static
   source:
     document_id: SLAZ755
@@ -634,6 +686,8 @@ records:
   workaround:
     status: available
     summary: Write all CTR bits including START in one write, or wait between the two writes.
+    steps:
+    - Write all CTR bits, CTR.START included, in one write, or wait one clock cycle between writing the other CTR bits and writing CTR.START.
   detectability: static
   source:
     document_id: SLAZ755
@@ -661,6 +715,8 @@ records:
   workaround:
     status: available
     summary: Wait two I2C clock cycles (as set by CLKSEL) after RXDONE before reading the FIFO.
+    steps:
+    - Wait 2 I2C clock cycles (clock set by the I2C CLKSEL register) before reading the FIFO, so it holds the latest data.
   detectability: static
   source:
     document_id: SLAZ755
@@ -690,6 +746,8 @@ records:
   workaround:
     status: available
     summary: Wait at least one I2C clock cycle before reading ADDRMATCH.
+    steps:
+    - Below 100 kHz, wait at least 1 I2C clock cycle before reading the ADDRMATCH bit.
   detectability: static
   source:
     document_id: SLAZ755
@@ -718,6 +776,9 @@ records:
   workaround:
     status: available
     summary: Have the controller always end transfers with a STOP and not NACK the last byte.
+    steps:
+    - Have the controller send a STOP bit instead of a NACK after the last byte.
+    - End every transfer with a STOP condition so BUSY status and the asynchronous clock request stay correct for re-entering low power.
   detectability: static
   source:
     document_id: SLAZ755
@@ -748,6 +809,8 @@ records:
   workaround:
     status: available
     summary: Delay about 3 x CPU clock / (I2C clock source / CLKDIV) CPU cycles before polling BUSY.
+    steps:
+    - Before polling BUSY, add a software delay of 3 x CPU clock / I2C functional clock (CLKSEL / CLKDIV) CPU cycles; for example 192 cycles at a 32 MHz CPU clock, 4 MHz MFCLK and CLKDIV 8.
   detectability: static
   source:
     document_id: SLAZ755
@@ -778,6 +841,11 @@ records:
     status: available
     summary: Reduce noise on the lines (capacitance, voltage, routing), or wake periodically to check
       the I2C state and reinitialize it if it is not idle.
+    steps:
+    - Raise the I2C bus capacitance, keeping the total within what the I2C standard allows.
+    - Raise the I2C bus voltage.
+    - Route the I2C lines away from the noise source.
+    - Wake the device periodically to check the I2C status; if it is not idle, reset and re-initialize the I2C module.
   detectability: documentation_only
   source:
     document_id: SLAZ755
@@ -806,6 +874,8 @@ records:
   workaround:
     status: available
     summary: Treat STATUS.STAT = 0 as no error, and read STATUS.VALID to see whether a slot holds a key.
+    steps:
+    - Treat STATUS.STAT = 0x0 as no error, and check STATUS.VALID to see whether a key slot holds a valid key.
   detectability: static
   source:
     document_id: SLAZ755
@@ -836,6 +906,8 @@ records:
     status: available
     summary: In standby, turn the LCD module on to reach the specified IDD sooner; there is no workaround
       in shutdown.
+    steps:
+    - In standby, keep the LCD module on so the IDD current settles quickly to the right value; there is no workaround for shutdown mode.
   detectability: documentation_only
   source:
     document_id: SLAZ755
@@ -864,6 +936,8 @@ records:
   workaround:
     status: available
     summary: Keep VDD above VBAT to keep the VBAT current low.
+    steps:
+    - Keep VDD higher than VBAT to keep VBAT current low; there is no other workaround.
   detectability: documentation_only
   source:
     document_id: SLAZ755
@@ -894,6 +968,8 @@ records:
   workaround:
     status: available
     summary: Do not run the IWDT and LFXT at the same time.
+    steps:
+    - Do not run the IWDT and use the LFXT at the same time.
   detectability: static
   source:
     document_id: SLAZ755
@@ -926,6 +1002,8 @@ records:
     status: available
     summary: Set the matching IMASK bit in EVENT0 or EVENT1 so RIS and MIS update, and leave the interrupt
       disabled in the NVIC if only polling is wanted.
+    steps:
+    - To poll an LFSS interrupt without enabling it in the NVIC, enable its IMASK bit in the EVENT0 or EVENT1 registers so RIS and MIS update.
   detectability: static
   source:
     document_id: SLAZ755
@@ -956,6 +1034,8 @@ records:
   workaround:
     status: available
     summary: Write LFCLKCFG (for example the XT1DRIVE field) each time LFXT starts from its reset state.
+    steps:
+    - Each time the LFXT starts from its blanking state, configure LFCLKCFG (for example the XT1DRIVE field) by hand to make it valid.
   detectability: static
   source:
     document_id: SLAZ755
@@ -985,6 +1065,9 @@ records:
   workaround:
     status: available
     summary: Ignore LFCLKMUX after a VDD power cycle, or configure LFXT again.
+    steps:
+    - After a VDD power cycle, ignore the LFCLKMUX status bit.
+    - Configure the LFXT again after a VDD power cycle.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1041,6 +1124,8 @@ records:
     status: available
     summary: Write a non-zero value to a SHUTDNSTOREx byte after reading RSTCAUSE; on the next 0xC, cleared
       data means a POR and kept data a BOR.
+    steps:
+    - When the reset cause matters, write a non-zero value to a SHUTDNSTOREx byte after reading RSTCAUSE; if RSTCAUSE later reads 0xC, a cleared value means POR and a kept value means BOR.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1069,6 +1154,8 @@ records:
   workaround:
     status: available
     summary: Keep VDD at 1.8 V or more and set GENCLKCFG[23:22] = 0x2 to keep VBOOST always on.
+    steps:
+    - Keep VDD at 1.8 V or above and run VBOOST in ONALWAYS mode (GENCLKCFG[23:22] = 0x2).
   detectability: static
   source:
     document_id: SLAZ755
@@ -1096,6 +1183,8 @@ records:
   workaround:
     status: available
     summary: Keep VDD above 1.65 V when cold booting.
+    steps:
+    - Keep the supply above 1.65 V during a cold boot; there is no other workaround.
   detectability: documentation_only
   source:
     document_id: SLAZ755
@@ -1126,6 +1215,8 @@ records:
   workaround:
     status: available
     summary: Keep NRST pulses longer than 608 us.
+    steps:
+    - Hold the NRST pulse for longer than 608 us.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1157,6 +1248,9 @@ records:
     summary: Let NRST rise fast enough (the sheet suggests a 1 kOhm pull-up with 10 nF) to reach 90 %
       of VDD at least 50 us before LFOSCGOOD can first assert, or hold NRST low for at least 2.0 ms from
       the start of the VDD ramp with an external reset controller.
+    steps:
+    - Use a pull-up in the NRST RC filter small enough that NRST reaches 90% of VDD at least 50 us before the earliest LFOSCGOOD assertion (250 us); 1 kOhm with 10 nF is known to work.
+    - Or use an external reset controller that holds NRST low for at least 2.0 ms from the start of the VDD ramp, past the latest LFOSCGOOD assertion (1.5 ms).
   detectability: static
   source:
     document_id: SLAZ755
@@ -1186,6 +1280,8 @@ records:
   workaround:
     status: available
     summary: Clear the timestamp registers through TSCLR.
+    steps:
+    - Clear the RTC timestamp data registers by hand with the TSCLR register.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1217,6 +1313,9 @@ records:
   workaround:
     status: available
     summary: Set CSCLR = 0, or keep it and discard the first frame when SPH = 0.
+    steps:
+    - Set CSCLR to 0.
+    - Or, with CSCLR = 1 in SPH = 0 mode, always discard the first frame.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1247,6 +1346,8 @@ records:
   workaround:
     status: available
     summary: Use transmit-and-receive mode without loading TX data instead of receive-only.
+    steps:
+    - Do not use the SPI peripheral in receive-only mode; configure it for transmit and receive. The TX FIFO does not need to be filled.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1275,6 +1376,9 @@ records:
   workaround:
     status: available
     summary: Disable RXTIMEOUT after the last packet and enable it again when the next transfer starts.
+    steps:
+    - After the last packet arrives (for example in the ISR), disable RXTIMEOUT.
+    - Enable it again when SPI communication restarts.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1302,6 +1406,8 @@ records:
   workaround:
     status: available
     summary: Do not rely on IDLE/BUSY while the SPI is halted by the debugger.
+    steps:
+    - Do not rely on the IDLE or BUSY status while the SPI module is halted.
   detectability: documentation_only
   source:
     document_id: SLAZ755
@@ -1332,6 +1438,9 @@ records:
   workaround:
     status: available
     summary: Keep the TX FIFO from running empty, or use a CRC to detect bad frames and resend them.
+    steps:
+    - Keep the TX FIFO from running empty while the controller addresses the device, for example by preloading data.
+    - Or check packets with CRC or a similar method and resend when the check fails.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1361,6 +1470,8 @@ records:
     status: available
     summary: Use the RX threshold trigger together with RTOUT so the whole expected count is in the FIFO
       before DMA starts.
+    steps:
+    - Set DMA_TRIG_RX to use the RX FIFO threshold trigger together with RTOUT, so DMA starts only when the expected bytes are in the FIFO and the transfer count stays right even if the DMA answers late.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1390,6 +1501,9 @@ records:
     status: available
     summary: Use the same aperture type for CPU and DMA, and avoid concurrent DMA while injecting faults
       for safety diagnostics.
+    steps:
+    - Have the CPU and DMA use the same aperture type (no ECC, parity or ECC); do not mix them.
+    - While CPU software injects faults for a safety diagnostic, do not use DMA at the same time.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1524,6 +1638,9 @@ records:
   workaround:
     status: available
     summary: Use a pull-down on LFCLK_IN, or do not configure the pin as an input.
+    steps:
+    - Enable a pull-down rather than a pull-up on the LFCLK_IN pin.
+    - Or do not configure that pin as an input.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1553,6 +1670,9 @@ records:
   workaround:
     status: available
     summary: Configure CLK_OUT before IOMUX when enabling, and change IOMUX before disabling CLK_OUT.
+    steps:
+    - When enabling CLK_OUT, configure CLK_OUT first and enable the IOMUX function afterwards.
+    - When disabling CLK_OUT, disable the IOMUX function first and CLK_OUT afterwards.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1583,6 +1703,9 @@ records:
   workaround:
     status: available
     summary: Use STOP0 instead of STOP1, or keep FCL off when using STOP1.
+    steps:
+    - Use STOP0 instead of STOP1; MFCLK does not drift in STOP0.
+    - Or leave SYSOSC FCL mode disabled when using STOP1.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1615,6 +1738,8 @@ records:
     status: available
     summary: In FCL mode, do not enable MFCLK for a peripheral when entering a mode that turns SYSOSC
       off.
+    steps:
+    - When SYSOSC runs in FCL mode, do not leave MFCLK enabled for a peripheral while entering a low-power mode that normally turns SYSOSC off.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1645,6 +1770,9 @@ records:
     status: available
     summary: No full fix; running peripherals at frequencies that are not multiples of 4 MHz reduces the
       error.
+    steps:
+    - With SYSPLL in FCL ON mode, pick a SYSPLL frequency that is not a multiple of 4 MHz (for example 78 or 79 MHz, not 16, 32, 40, 48, 64 or 80 MHz).
+    - For 78 MHz, set SYSPLLCFG1.PDIV = 0x3 and SYSPLLCFG1.QDIV = 38.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1675,6 +1803,9 @@ records:
   workaround:
     status: available
     summary: Keep FCL disabled, or disable async fast-clock requests when FCL is needed.
+    steps:
+    - Keep FCL disabled.
+    - If FCL must be enabled, disable asynchronous fast clock requests.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1707,6 +1838,8 @@ records:
     status: available
     summary: In FCL mode, do not enable MFCLK for a peripheral when entering a mode that turns SYSOSC
       off.
+    steps:
+    - When SYSOSC runs in FCL mode, do not leave MFCLK enabled for a peripheral while entering a low-power mode that normally turns SYSOSC off.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1736,6 +1869,8 @@ records:
   workaround:
     status: available
     summary: Configure the LFSS I/O in tamper mode to keep its state across a VDD power cycle.
+    steps:
+    - To keep an LFSS I/O state across a VDD power cycle, configure that pin in tamper mode.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1766,6 +1901,10 @@ records:
     status: available
     summary: Set ZCOND/LCOND to 0, read TIMx.CC on each capture, and restart the timer by writing the
       reload value to CTR.
+    steps:
+    - Disable ZCOND or LCOND (set to 0).
+    - On each capture, read the captured value from TIMx.CC.
+    - Restart the timer by writing its reload value (load or 0) to TIMx.CTR. The MSPM0 SDK example timx_timer_mode_capture_duty_and_period shows this flow.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1795,6 +1934,9 @@ records:
   workaround:
     status: available
     summary: Wait one functional clock before re-enabling, or clear and set CTRCTL.EN again.
+    steps:
+    - Wait 1 functional clock cycle before re-enabling the timer.
+    - Or first disable the counter (CTRCTL.EN = 0) and then enable it again (CTRCTL.EN = 1).
   detectability: static
   source:
     document_id: SLAZ755
@@ -1821,6 +1963,8 @@ records:
   workaround:
     status: available
     summary: Stop the timer by clearing CTRCTL.EN.
+    steps:
+    - Stop the timer by writing 0 to the CTRCTL.EN bit.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1847,6 +1991,9 @@ records:
     status: available
     summary: Load RCLD one higher for the first repeat and set the intended value in the first REPC zero-event
       interrupt.
+    steps:
+    - Load RCLD with one more than the intended repeat count.
+    - In the repeat counter zero (REPC) interrupt, write the intended value to RCLD; for 4 repeats, start with 0x5 and write 0x4 in the ISR.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1875,6 +2022,8 @@ records:
   workaround:
     status: available
     summary: Use STANDBY0 or a higher-power mode when repeated start conditions are expected.
+    steps:
+    - Use STANDBY0 or a higher-power mode when repeated UART start conditions are expected.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1903,6 +2052,8 @@ records:
   workaround:
     status: available
     summary: Set both TXE and RXE; the RX pin does not need to be assigned.
+    steps:
+    - Set both CTL0.TXE and CTL0.RXE when using the UART end-of-transmission interrupt; no pin needs to be assigned to UART receive.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1933,6 +2084,9 @@ records:
     status: available
     summary: Use a higher oversampling rate with BUSCLK or MFCLK, or clock the UART from LFCLK when 3x
       is needed.
+    steps:
+    - Use a higher oversampling rate with BUSCLK or MFCLK.
+    - If 3x oversampling is needed, clock the UART from LFCLK.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1962,6 +2116,8 @@ records:
   workaround:
     status: available
     summary: Enable the UART fast-clock request when the UART is used in low-power modes.
+    steps:
+    - Enable the UART fast clock request when the UART is used in low-power modes.
   detectability: static
   source:
     document_id: SLAZ755
@@ -1990,6 +2146,8 @@ records:
   workaround:
     status: available
     summary: Do not write the TX FIFO after a debug halt is asserted.
+    steps:
+    - Do not write data into the TX FIFO after a debug halt has been asserted.
   detectability: documentation_only
   source:
     document_id: SLAZ755
@@ -2018,6 +2176,8 @@ records:
   workaround:
     status: available
     summary: Do not rely on RTOUT, BUSY or the async clock request in multi-node setups.
+    steps:
+    - Do not use RTOUT, BUSY or the asynchronous clock request in multi-node UART setups where one controller is wired to several peripherals.
   detectability: static
   source:
     document_id: SLAZ755
@@ -2049,6 +2209,8 @@ records:
   workaround:
     status: available
     summary: Do not enable RTOUT in idle-line mode or in multi-node applications.
+    steps:
+    - Do not enable RTOUT when the UART runs in IDLELINE mode or in a multi-node application.
   detectability: static
   source:
     document_id: SLAZ755
@@ -2077,6 +2239,8 @@ records:
   workaround:
     status: available
     summary: Use the TX FIFO status and CTL0.ENABLE to judge whether the UART is busy.
+    steps:
+    - Judge whether the UART is busy by polling the TX FIFO status and the CTL0.ENABLE bit.
   detectability: static
   source:
     document_id: SLAZ755
@@ -2104,6 +2268,8 @@ records:
   workaround:
     status: available
     summary: Wait one UART clock before reading the data.
+    steps:
+    - Wait 1 UART clock cycle before reading the data, so ADDR_MATCH has time to be set.
   detectability: static
   source:
     document_id: SLAZ755
@@ -2132,6 +2298,9 @@ records:
   workaround:
     status: available
     summary: Wait one bit time before checking BUSY, or wait for BUSY to go 0 and then 1.
+    steps:
+    - Wait one bit time before checking BUSY.
+    - Or wait for STAT.BUSY to read 0 and then 1, which gives a delay independent of baud rate and other interrupts.
   detectability: static
   source:
     document_id: SLAZ755
@@ -2160,6 +2329,8 @@ records:
   workaround:
     status: available
     summary: Use RXTOSEL greater than 1; the timeout equals (RXTOSEL - 0.5) bit times.
+    steps:
+    - Set IFLS.RXTOSEL greater than 1 so RTOUT does not fire early; the timeout is (RXTOSEL - 0.5) / baud rate.
   detectability: static
   source:
     document_id: SLAZ755

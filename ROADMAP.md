@@ -107,13 +107,14 @@ date, so both wait for a corrected or fuller revision. SLAZ754 Rev B
 (MSPM0L130x-Q1) is left out for the same reason: it gives only "August 2025". Other MSPM0 parts with
 their own errata sheets are not started.
 
-Open TI items. The 503 TI records with a workaround have a summary but no
-`workaround.steps`: neither this sandbox nor the maintainers can currently
-download the TI PDFs, and steps are written only from the document. The first
-weekly TI freshness run (2026-12-13) found three advisory ids in the documents
-that have no record yet: GPIO_ERR_05 (SLAZ741), I2C_ERR_01 (SLAZ755) and
-UART_ERR_02 (SLAZ758). They are unchecked and are not added until someone can
-read those documents.
+TI items checked on 2026-12-13 against the nine documents (SHA-256 matches
+`sources/ti.yaml`). All 503 TI records with a workaround now have
+`workaround.steps`, written from each record's own document. The three
+advisory ids the first TI freshness run flagged need no record: SLAZ741E only
+mentions GPIO_ERR_05 inside another advisory's workaround, and SLAZ755D and SLAZ758E
+state that I2C_ERR_01 and UART_ERR_02 do not affect those devices (their rows
+carry no check mark). SLAZ766A likewise describes UNICOMMUART_ERR_08 and
+UNICOMMUART_ERR_11 without listing them as affecting the device.
 
 ## Not planned yet
 

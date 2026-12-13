@@ -30,6 +30,8 @@ records:
   workaround:
     status: available
     summary: Poll the Saved Context Ready status bit in the AES CTRL register instead of using the interrupt.
+    steps:
+    - Poll the Saved Context Ready status bit in the AES CTRL register instead of using the interrupt.
   detectability: static
   source:
     document_id: SLAZ766
@@ -61,6 +63,11 @@ records:
     status: available
     summary: Enable and configure the comparator, wait for the OUTRDYIFG interrupt, and only then enter
       a low-power mode that turns SYSOSC off or switch to LFCLK.
+    steps:
+    - Enable the comparator.
+    - Configure IPSEL and IMSEL as required.
+    - Wait for the OUTRDYIFG interrupt.
+    - Only then enter a low-power mode that turns off SYSOSC, or switch to LFCLK, to avoid the 2 LFCLK cycle delay.
   detectability: static
   source:
     document_id: SLAZ766
@@ -89,6 +96,9 @@ records:
   workaround:
     status: available
     summary: After disabling, perform a memory access to SHUTDNSTORE so the change completes.
+    steps:
+    - Disable the prefetcher (CPUSS.CTL.PREFETCH = 0).
+    - Then do one access to the shutdown memory (SYSCTL.SOCLOCK.SHUTDNSTORE0); once it completes, the prefetcher is really off.
   detectability: static
   source:
     document_id: SLAZ766
@@ -118,6 +128,10 @@ records:
     status: available
     summary: Clear the prefetch enable in CPUSS.CTL before low-power entry, read SHUTDNSTORE0, run WFI/WFE,
       and enable the prefetcher again after wake-up.
+    steps:
+    - Before entering a low-power mode, disable the prefetcher (CPUSS.CTL.PREFETCH = 0) and read SHUTDNSTORE0 in the shutdown memory.
+    - Enter the low-power mode with WFI or WFE.
+    - Enable the prefetcher again after wake-up (CPUSS.CTL.PREFETCH = 1).
   detectability: static
   source:
     document_id: SLAZ766
@@ -176,6 +190,9 @@ records:
     status: available
     summary: Do not access the boot code region after boot, or allow 4 clock cycles before the next valid
       flash access.
+    steps:
+    - Do not access the boot-code region after boot has finished.
+    - If such an access happens anyway, leave 4 clock cycles before the next valid flash access.
   detectability: static
   source:
     document_id: SLAZ766
@@ -205,6 +222,9 @@ records:
     status: available
     summary: For values of the form 0x00Cxxxxx, OR the value with 0x41000000 to get the NONMAIN or factory
       address.
+    steps:
+    - If SYSCTL_DEDERRADDR reads 0x00Cxxxxx, OR it with 0x41000000 to get the real NONMAIN or factory region address (0x00C4013C becomes 0x41C4013C).
+    - For a MAIN flash DED, use SYSCTL_DEDERRADDR as it is.
   detectability: static
   source:
     document_id: SLAZ766
@@ -233,6 +253,8 @@ records:
   workaround:
     status: available
     summary: Treat both 0x00000000 and 0x00C4013C as valid reset values.
+    steps:
+    - Treat 0x00C4013C as a valid reset value besides 0x00000000; it lies outside MAIN flash, so it cannot be a real DED error address.
   detectability: static
   source:
     document_id: SLAZ766
@@ -287,6 +309,8 @@ records:
   workaround:
     status: available
     summary: Treat STATUS.STAT = 0 as no error, and read STATUS.VALID to see whether a slot holds a key.
+    steps:
+    - Treat STATUS.STAT = 0x0 as no error, and check STATUS.VALID to see whether a key slot holds a valid key.
   detectability: static
   source:
     document_id: SLAZ766
@@ -318,6 +342,9 @@ records:
     status: available
     summary: Start the DMA transfer in software from a GPIO interrupt and go back to low power after the
       ISR.
+    steps:
+    - Start the DMA transfer in software from a GPIO interrupt instead of a GPIO event trigger.
+    - Re-enter the low-power mode after leaving the interrupt.
   detectability: static
   source:
     document_id: SLAZ766
@@ -349,6 +376,8 @@ records:
   workaround:
     status: available
     summary: Keep NRST pulses longer than 608 us.
+    steps:
+    - Hold the NRST pulse for longer than 608 us.
   detectability: static
   source:
     document_id: SLAZ766
@@ -378,6 +407,8 @@ records:
   workaround:
     status: available
     summary: Keep NRST high for at least 1.5 ms after its first release.
+    steps:
+    - Have the external reset controller keep NRST high (released) for at least 1.5 ms after it first releases NRST.
   detectability: static
   source:
     document_id: SLAZ766
@@ -512,6 +543,9 @@ records:
   workaround:
     status: available
     summary: Use a pull-down on LFCLK_IN, or do not configure the pin as an input.
+    steps:
+    - Enable a pull-down rather than a pull-up on the LFCLK_IN pin.
+    - Or do not configure that pin as an input.
   detectability: static
   source:
     document_id: SLAZ766
@@ -541,6 +575,9 @@ records:
   workaround:
     status: available
     summary: Configure IOMUX after CLK_OUT when enabling, and change IOMUX before disabling CLK_OUT.
+    steps:
+    - When enabling CLK_OUT, configure CLK_OUT first and enable the IOMUX function afterwards.
+    - When disabling CLK_OUT, disable the IOMUX function first and CLK_OUT afterwards.
   detectability: static
   source:
     document_id: SLAZ766
@@ -572,6 +609,8 @@ records:
   workaround:
     status: available
     summary: When the BOR1/2/3 monitor is used, do not enable FCL together with RUN2 or SLEEP2.
+    steps:
+    - With BOR1, BOR2 or BOR3 monitoring in use, do not enable FCL and run the device in RUN2 or SLEEP2 mode.
   detectability: static
   source:
     document_id: SLAZ766
@@ -605,6 +644,10 @@ records:
     summary: Avoid FCL with RUN2 or SLEEP2 when BOR detection is needed, clear the BOR mask flag in the
       BOR or NMI handler after the masking period, or toggle the SYSOSC enable periodically to clear the
       mask.
+    steps:
+    - When BOR1, BOR2 or BOR3 detection is needed, do not enable FCL and run the device in RUN2 or SLEEP2 mode.
+    - Or clear the BOR mask flag by hand in the BOR/NMI handler once the initial masking period has passed.
+    - Or refresh it in software by periodically disabling and re-enabling SYSOSC to clear the BOR mask flag.
   detectability: static
   source:
     document_id: SLAZ766
@@ -635,6 +678,9 @@ records:
   workaround:
     status: available
     summary: Use STOP0 instead of STOP1, or keep FCL off when using STOP1.
+    steps:
+    - Use STOP0 instead of STOP1; MFCLK does not drift in STOP0.
+    - Or leave SYSOSC FCL mode disabled when using STOP1.
   detectability: static
   source:
     document_id: SLAZ766
@@ -667,6 +713,8 @@ records:
     status: available
     summary: In FCL mode, do not enable MFCLK for a peripheral when entering a mode that turns SYSOSC
       off.
+    steps:
+    - When SYSOSC runs in FCL mode, do not leave MFCLK enabled for a peripheral while entering a low-power mode that normally turns SYSOSC off.
   detectability: static
   source:
     document_id: SLAZ766
@@ -697,6 +745,8 @@ records:
     status: available
     summary: No full fix; running peripherals at frequencies that are not multiples of 4 MHz reduces the
       error.
+    steps:
+    - With FCL on, run peripherals at frequencies that are not multiples of 4 MHz to reduce the degradation; the noise cannot be removed completely.
   detectability: static
   source:
     document_id: SLAZ766
@@ -727,6 +777,9 @@ records:
   workaround:
     status: available
     summary: Keep FCL disabled, or disable async fast-clock requests when FCL is needed.
+    steps:
+    - Keep FCL disabled.
+    - If FCL must be enabled, disable asynchronous fast clock requests.
   detectability: static
   source:
     document_id: SLAZ766
@@ -758,6 +811,9 @@ records:
   workaround:
     status: available
     summary: Wait one functional clock before re-enabling, or clear and set CTRCTL.EN again.
+    steps:
+    - Wait 1 functional clock cycle before re-enabling the timer.
+    - Or first disable the counter (CTRCTL.EN = 0) and then enable it again (CTRCTL.EN = 1).
   detectability: static
   source:
     document_id: SLAZ766
@@ -784,6 +840,8 @@ records:
   workaround:
     status: available
     summary: Stop the timer by clearing CTRCTL.EN.
+    steps:
+    - Stop the timer by writing 0 to the CTRCTL.EN bit.
   detectability: static
   source:
     document_id: SLAZ766
@@ -810,6 +868,9 @@ records:
     status: available
     summary: Load RCLD one higher for the first repeat and set the intended value in the first REPC zero-event
       interrupt.
+    steps:
+    - Load RCLD with one more than the intended repeat count.
+    - In the repeat counter zero (REPC) interrupt, write the intended value to RCLD; for 4 repeats, start with 0x5 and write 0x4 in the ISR.
   detectability: static
   source:
     document_id: SLAZ766
@@ -840,6 +901,8 @@ records:
     status: available
     summary: Wait 3 I2C functional clock cycles before polling BUSY (3 x clock divider x CPU clock / functional
       clock source frequency, in CPU cycles).
+    steps:
+    - 'Before polling BUSY, wait 3 I2C functional clocks: 3 x clock divider x (CPU clock / I2C clock source) CPU cycles; for example 192 cycles at 32 MHz CPU, 4 MHz MFCLK and divider 8.'
   detectability: static
   source:
     document_id: SLAZ766
@@ -871,6 +934,9 @@ records:
   workaround:
     status: available
     summary: Disable the RXDONE interrupt before writing CTR.ACK and enable it again before the next transfer.
+    steps:
+    - Disable the RXDONE interrupt before writing the CTR.ACK bit.
+    - Enable it again before the next transfer.
   detectability: static
   source:
     document_id: SLAZ766
@@ -902,6 +968,8 @@ records:
     status: partial
     summary: Disabling clock stretching gives the configured SCL speed, but the sheet does not recommend
       it and says the lower speed has little effect on communication.
+    steps:
+    - Keep clock stretching enabled, since its effect on I2C communication is small; with clock stretching disabled the bus runs at the expected clock speed.
   detectability: documentation_only
   source:
     document_id: SLAZ766
@@ -933,6 +1001,8 @@ records:
   workaround:
     status: available
     summary: Check the TX FIFO empty status bit instead of BUSY.
+    steps:
+    - Check the TX FIFO empty status bit in the application code.
   detectability: static
   source:
     document_id: SLAZ766
@@ -965,6 +1035,9 @@ records:
   workaround:
     status: available
     summary: Read the RX FIFO with DMA, or reset the UNICOMM SPI module after the CPU reads the RX FIFO.
+    steps:
+    - Read the RX FIFO with DMA instead of the CPU.
+    - Or, after the CPU has read the RX FIFO, reset the UNICOMM SPI.
   detectability: static
   source:
     document_id: SLAZ766
@@ -997,6 +1070,8 @@ records:
   workaround:
     status: available
     summary: Use the same DSS setting on the controller and the peripheral.
+    steps:
+    - Use the same data size setting (DSS) on the controller and the peripheral side.
   detectability: static
   source:
     document_id: SLAZ766
@@ -1173,6 +1248,8 @@ records:
   workaround:
     status: available
     summary: Add half a stop bit period to the RTOUT count.
+    steps:
+    - Add half a stop bit period of compensation to the RTOUT counter.
   detectability: static
   source:
     document_id: SLAZ766
@@ -1203,6 +1280,8 @@ records:
   workaround:
     status: available
     summary: In software, enable the internal pull-up and put the RTS pin in Hi-Z.
+    steps:
+    - In software, enable the internal pull-up and set the RTS pin to high impedance.
   detectability: static
   source:
     document_id: SLAZ766

@@ -42,6 +42,18 @@ USER_AGENT = (
 )
 # Module names may hold underscores ("RTC_A_ERR_02").
 ADVISORY_RE = re.compile(r"\b([A-Z][A-Z0-9_]*?_ERR_\d+)\b")
+# Errata notes such as "I2C_ERR_01 does not affect this device": the id is
+# listed for the family but has no check mark for this device.
+NOT_AFFECTED_RE = re.compile(
+    r"\b([A-Z][A-Z0-9_]*?_ERR_\d+)\s+does\s+not\s+affect\s+this\s+device\b"
+)
+# Ids a document only mentions in passing, checked by hand per revision. A new
+# revision of the document drops out of this table and is checked again.
+MENTIONED_ONLY: dict[tuple[str, str], dict[str, str]] = {
+    ("SLAZ741", "E"): {
+        "GPIO_ERR_05": "named only inside GPIO_ERR_06's workaround (checked 2026-12-13)",
+    },
+}
 
 
 class Cited(NamedTuple):
@@ -117,6 +129,8 @@ def compare(cited: Cited, text: str) -> list[str]:
             f"the document is now {cited.document_id}{rev if rev != '-' else ''}"
         )
     in_doc = set(ADVISORY_RE.findall(text))
+    in_doc -= set(NOT_AFFECTED_RE.findall(text)) - cited.advisories
+    in_doc -= set(MENTIONED_ONLY.get((cited.document_id, rev), {})) - cited.advisories
     # A table cell can wrap an id over two lines ("MATHACL_ERR_0" / "1"); an id
     # that is the start of a longer one with the same name is such a fragment.
     known = in_doc | cited.advisories
