@@ -24,9 +24,9 @@ from errata_guard.core.resolve import (
     DEFAULT_KNOWN_SERIES,
     ChipNotCoveredError,
     chips_in_text,
+    read_revision,
     record_applies_to_part,
     resolve_chip,
-    resolve_revision,
 )
 from mcp.server.mcpserver.exceptions import ToolError
 
@@ -112,11 +112,12 @@ def make_query_tools(
                 "peripheral is required: name the block you are coding for. Peripherals with "
                 f"errata on this chip: {', '.join(known) if known else 'none'}."
             )
-        rev = (
-            resolve_revision(dataset, info, silicon_revision)
+        reading = (
+            read_revision(dataset, info, silicon_revision)
             if silicon_revision not in (None, "")
             else None
         )
+        rev = reading.revision if reading else None
         words, read_as = expand_name(peripheral)
 
         matched: list[tuple[ErrataRecord, str]] = []
@@ -143,11 +144,13 @@ def make_query_tools(
             "chip": _chip_ref(info),
             "peripheral": peripheral.strip().lower(),
             **({"peripheral_read_as": list(read_as)} if read_as else {}),
-            "silicon_revision": rev.name if rev else None,
+            "silicon_revision": reading.label if reading else None,
             "count": len(matched),
             "errata": [_entry(r, kind, info, rev) for r, kind in matched],
         }
         notes: list[str] = []
+        if reading and reading.note:
+            notes.append(reading.note)
         if read_as:
             notes.append(
                 f"'{peripheral.strip()}' is not a peripheral name errata-guard knows; it was "
@@ -180,7 +183,7 @@ def make_query_tools(
             )
         if "revisions" in info.revision_map.unverified_fields:
             notes.append(REVISION_MAP_UNVERIFIED_NOTE)
-        if rev is not None and rev.id_value is None and rev.notes:
+        if rev is not None and rev.notes and not (reading and reading.note):
             notes.append(f"Revision {rev.name}: {rev.notes}")
         if rev is not None and any(
             rev.name in r.partially_affected_revisions for r, _ in matched

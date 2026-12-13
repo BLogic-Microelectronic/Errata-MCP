@@ -16,7 +16,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from .errors import ErrataGuardError
 from .loader import ErrataDataset
 from .models import ChipInfo, ErrataRecord, IdEncoding
-from .resolve import record_applies_to_part, resolve_chip, resolve_revision
+from .resolve import read_revision, record_applies_to_part, resolve_chip
 from .vocabulary import canonical_peripheral
 
 F = TypeVar("F", bound=Callable[..., Any])
@@ -84,7 +84,8 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
         """
         info = resolve_chip(dataset, chip)
         given = silicon_revision is not None and str(silicon_revision).strip() != ""
-        rev = resolve_revision(dataset, info, silicon_revision) if given else None
+        reading = read_revision(dataset, info, silicon_revision) if given else None
+        rev = reading.revision if reading else None
         records: list[ErrataRecord] = []
         other_parts: list[ErrataRecord] = []
         for record in dataset.records_for_chip(
@@ -102,12 +103,14 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
                 "family": info.family,
                 "part_numbers": list(info.part_numbers),
             },
-            "silicon_revision": rev.name if rev else None,
+            "silicon_revision": reading.label if reading else None,
             "peripheral": _peripheral_name(peripheral) if peripheral else None,
             "count": len(records),
             "errata": [_entry(r) for r in records],
         }
         notes = []
+        if reading and reading.note:
+            notes.append(reading.note)
         if rev is None:
             notes.append(
                 "No silicon revision given: all revisions are included. Read "

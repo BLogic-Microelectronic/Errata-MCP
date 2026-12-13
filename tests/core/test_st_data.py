@@ -47,11 +47,25 @@ def test_part_numbers_resolve_to_the_stm32f4_map(real, f4):
 
 @pytest.mark.parametrize(
     ("rev_id", "name"),
-    [("0x1000", "A"), ("0x1001", "Z"), ("0x1003", "1"), ("0x1007", "2"), ("0x100F", "Y")],
+    [("0x1000", "A"), ("0x1001", "Z"), ("0x1003", "1"), ("0x1007", "2")],
 )
 def test_rev_id_resolves(real, f4, rev_id, name):
     rev = real.resolve_revision(f4, rev_id)
     assert rev is not None and rev.name == name
+
+
+@pytest.mark.parametrize(
+    ("rev_id", "names"), [("0x100F", ["Y", "4"]), ("0x101F", ["5", "6"])]
+)
+def test_shared_rev_ids_from_table_2(real, f4, rev_id, names):
+    # ES0182 Rev 19 Table 2: merged REV_ID cells for Y/4 and 5/6.
+    assert [r.name for r in real.revisions_for_id_value(f4, rev_id)] == names
+    assert real.resolve_revision(f4, rev_id) is None
+
+
+def test_every_revision_has_a_rev_id(f4):
+    assert all(r.id_value for r in f4.revisions)
+    assert "revisions" not in f4.revision_map.unverified_fields
 
 
 def test_revisions_are_oldest_first(f4):

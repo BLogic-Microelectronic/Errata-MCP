@@ -83,11 +83,10 @@ Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
 `unverified_fields`, and the tools pass that list on. Known gaps:
 
-- STM32F4 silicon revisions 4, 5 and 6 have no REV_ID value yet: ES0182
-  Table 2 lists them, but which marking reads which value still has to be
-  checked in the PDF. Looking up these revisions by name works. Looking them up
-  by a REV_ID that the data does not hold gives an error that names revisions
-  4, 5 and 6 as possible matches and asks for the package marking instead.
+- On STM32F405/407 two pairs of revisions share a REV_ID (ES0182 Table 2): Y
+  and 4 read 0x100F, 5 and 6 read 0x101F. The data lists the same errata for
+  each pair, so a lookup by one of these REV_IDs answers for both and says so;
+  the package marking tells the revisions apart.
 - STM32F415xx/STM32F417xx (the crypto variants that ES0182 also covers) are
   outside Phase 1 and not in the data.
 

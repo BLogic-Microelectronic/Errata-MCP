@@ -28,16 +28,14 @@ with the `pdftotext -layout` output.
 ## Status for STM32F405/407 (ES0182)
 
 - `data/st/stm32f4/revisions-stm32f405-407.yaml` comes from ES0182 Rev 19
-  (17 July 2026), Table 2. Revisions A, Z, 1, 2 and Y have REV_ID values;
-  revisions 4, 5 and 6 are listed with 0x101F, but which marking reads which
-  value could not be confirmed from the extracted text, so their values are
-  null and marked unverified.
+  (17 July 2026), Table 2. Every revision has its REV_ID. The table merges
+  two REV_ID cells: Y and 4 read 0x100F, 5 and 6 read 0x101F. Extracted text
+  does not show merged cells, so this was confirmed on 2026-12-13 from an image
+  of the page itself.
 - `data/st/stm32f4/errata-es0182.yaml` holds all 91 limitations of ES0182
   Rev 19, Table 3, written section by section from the PDF.
 - Cross-check on 2026-12-13 against the text of ES0182 Rev 19 as fetched from
   st.com: every record's section is in Table 3 and every Table 3 row has a
   record; `affected_silicon_revisions` match the columns that are not `-`, and
   `workaround.status` matches the table letter (A available, P partial,
-  N none). The REV_ID pairing of revisions 4, 5 and 6 is still open: the
-  extracted text lists `4`, `5`, `0x101F`, `6` on separate lines, which does
-  not show whether the three share that value.
+  N none).

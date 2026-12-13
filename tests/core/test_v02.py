@@ -315,3 +315,44 @@ def test_unverified_needs_value(tmp_path):
 def test_v01_files_still_load(dataset):
     assert SUPPORTED_SCHEMA_VERSIONS == ("0.1", "0.2")
     assert dataset.revision_maps[0].id_encoding is IdEncoding.RAW
+
+
+def _shared(tmp_path, *, same_errata):
+    # Fake revisions B and C share one register value, like ES0182's Y and 4.
+    revs = [("A", "0x1"), ("B", "0x2"), ("C", "0x2")]
+    records = [record("acme-gizmo-adc-shared-1", ["GIZMO"], ["A", "B", "C"])]
+    if not same_errata:
+        records.append(record("acme-gizmo-adc-shared-2", ["GIZMO"], ["B"]))
+    root = write(tmp_path, {"rev.yaml": revmap(["GIZMO"], revs), "errata.yaml": errata_file(*records)})
+    dataset = load_dataset(root)
+    return dataset, dataset.find_chip("GIZMO")
+
+
+def test_shared_value_with_same_errata_is_answered(tmp_path):
+    from errata_guard.core import SharedRevisionValueError, read_revision, resolve_revision
+
+    dataset, chip = _shared(tmp_path, same_errata=True)
+    assert [r.name for r in dataset.revisions_for_id_value(chip, "0x2")] == ["B", "C"]
+    with pytest.raises(SharedRevisionValueError) as exc:
+        resolve_revision(dataset, chip, "0x2")
+    assert exc.value.same_errata and exc.value.candidates == ["B", "C"]
+    reading = read_revision(dataset, chip, "0x2")
+    assert (reading.revision.name, reading.label) == ("B", "B or C")
+    assert "same errata" in reading.note
+    server, _ = build_server(dataset, extensions=[])
+    out = asyncio.run(server.call_tool("get_errata", {"chip": "GIZMO", "silicon_revision": "0x2"}))
+    data = out[1] if isinstance(out, tuple) else out
+    assert "B or C" in json.dumps(data, default=str)
+
+
+def test_shared_value_with_different_errata_asks_for_the_marking(tmp_path):
+    from errata_guard.core import AmbiguousRevisionError, read_revision
+
+    dataset, chip = _shared(tmp_path, same_errata=False)
+    with pytest.raises(AmbiguousRevisionError, match=r"B: 2, C: 1.*package marking"):
+        read_revision(dataset, chip, "0x2")
+    server, _ = build_server(dataset, extensions=[])
+    with pytest.raises(ToolError, match="revisions B and C the same value"):
+        asyncio.run(server.call_tool("get_errata", {"chip": "GIZMO", "silicon_revision": "0x2"}))
+    # The name still works.
+    assert read_revision(dataset, chip, "C").label == "C"
