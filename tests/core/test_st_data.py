@@ -18,7 +18,9 @@ from errata_guard.core import load_dataset
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 ST_DIR = DATA_DIR / "st" / "stm32f4"
 
-pytestmark = pytest.mark.skipif(not ST_DIR.is_dir(), reason="data/st/stm32f4 not present")
+pytestmark = pytest.mark.skipif(
+    not ST_DIR.is_dir(), reason="data/st/stm32f4 not present"
+)
 
 ES0182_REVISION = "19"
 ES0182_DATE = "2026-07-17"
@@ -89,9 +91,25 @@ def test_es0182_records_cite_the_same_document_revision(es0182):
 def test_ethernet_errata_are_stm32f407_only(real, es0182):
     eth = [r for r in es0182 if r.peripheral == "ethernet"]
     assert eth, "no Ethernet errata found"
-    assert all(r.part_numbers == ("STM32F407xx",) for r in eth)
+    assert all(r.part_numbers == ("STM32F407xx", "STM32F417xx") for r in eth)
     f405 = real.find_chip("STM32F405RG")
     assert all(r.part_numbers != ("STM32F405xx",) for r in real.records_for_chip(f405))
+
+
+def test_stm32f415_417_share_the_es0182_group(real, es0182):
+    f417 = real.find_chip("STM32F417IG")
+    assert f417 is not None and f417.key == real.find_chip("STM32F407VG").key
+    assert list(f417.part_numbers) == [
+        "STM32F405xx",
+        "STM32F407xx",
+        "STM32F415xx",
+        "STM32F417xx",
+    ]
+    for r in es0182:
+        if r.peripheral != "ethernet":
+            assert (
+                "STM32F415xx" in r.part_numbers and "STM32F417xx" in r.part_numbers
+            ), r.id
 
 
 def test_every_affected_revision_is_in_the_map(f4, es0182):

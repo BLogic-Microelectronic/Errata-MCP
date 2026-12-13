@@ -69,7 +69,7 @@ and revision come from the shortlist and have not been checked yet.
 
 ### STM32
 
-Already on `main`: STM32F405/407 (ES0182 Rev 19, 2026-07-17), STM32F401xB/C
+Already on `main`: STM32F405/407 and STM32F415/417 (ES0182 Rev 19, 2026-07-17), STM32F401xB/C
 (ES0222 Rev 9, 2025-02-25, 67 records), STM32F401xD/E (ES0299 Rev 6,
 2025-02-25, 66 records), STM32F411xC/xE (ES0287 Rev 6, 2025-02-25,
 65 records), STM32F446xC/xE (ES0298 Rev 8, 2025-02-25, 83 records), STM32F427xx/STM32F429xx (ES0206 Rev 24, 2026-07-16, 95 records), STM32F103x8/B (ES096 Rev 15, 2022-03-30, 59 records) and
@@ -79,7 +79,6 @@ the repository keeps the newer revisions.
 
 | Chips | Errata sheet (to verify) | Notes |
 | --- | --- | --- |
-| STM32F415/417 | ES0182 | Covered by the same sheet as F405/407; outside Phase 1 so far. |
 | STM32L476 | ES0250 | Shortlist says Rev 13, May 2025. |
 | STM32H743/753/750 | ES0392 | Revisions Y and V differ the most. |
 | STM32H745/747 | ES0445 | Dual core; shortlist says Rev 7, October 2026. |

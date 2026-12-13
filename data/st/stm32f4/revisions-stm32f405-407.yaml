@@ -1,6 +1,6 @@
-# Silicon revisions of STM32F405xx/STM32F407xx, from ES0182 Rev 19, Table 2
-# ("Device variants"). The document also covers STM32F415xx/STM32F417xx; those
-# parts are outside Phase 1 and are not listed here.
+# Silicon revisions of STM32F405xx/STM32F407xx/STM32F415xx/STM32F417xx, from
+# ES0182 Rev 19, Table 2 ("Device variants"), which gives all four lines one
+# set of revisions.
 #
 # Table 2 gives some REV_ID values to two markings (merged cells): Y and 4 both
 # read 0x100F, and 5 and 6 both read 0x101F. A REV_ID read from the chip cannot
@@ -9,7 +9,7 @@ schema_version: "0.2"
 kind: revision_map
 vendor: st
 family: stm32f4
-part_numbers: [STM32F405xx, STM32F407xx]
+part_numbers: [STM32F405xx, STM32F407xx, STM32F415xx, STM32F417xx]
 id_source:
   location: DBGMCU_IDCODE
   field: REV_ID

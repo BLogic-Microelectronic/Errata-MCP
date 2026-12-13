@@ -25,7 +25,13 @@ erratum sections added or removed, by number. It writes nothing. The
 requests. Offline: `python importers/st/st_freshness.py --only ES0182 --text ES0182=es0182.txt`
 with the `pdftotext -layout` output; `--only` limits the check to the named sheets.
 
-## Status for STM32F405/407 (ES0182)
+## Status for STM32F405/407 and STM32F415/417 (ES0182)
+
+- STM32F415xx and STM32F417xx were added on 2026-12-13: ES0182 Table 1 lists
+  them and Table 2 gives them the same revisions as F405/F407, and no section
+  limits an erratum to some of the four lines. Ethernet records name
+  STM32F407xx and STM32F417xx, the two lines with an Ethernet MAC (DS8626 and
+  DS8597).
 
 - `data/st/stm32f4/revisions-stm32f405-407.yaml` comes from ES0182 Rev 19
   (17 July 2026), Table 2. Every revision has its REV_ID. The table merges
