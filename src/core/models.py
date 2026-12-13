@@ -58,6 +58,11 @@ class SourceRef:
     title: str | None = None
     page: int | None = None
     archive_url: str | None = None
+    document_aliases: tuple[str, ...] = ()
+
+    def document_ids(self) -> tuple[str, ...]:
+        """``document_id`` first, then any ``document_aliases`` (P17)."""
+        return (self.document_id, *self.document_aliases)
 
     def citation(self) -> str:
         """Short human-readable citation, e.g. 'DOC-1 rev 3 (2024-01-31), section 2.1.4'."""
@@ -70,7 +75,9 @@ class SourceRef:
         return text
 
     def to_dict(self) -> dict[str, Any]:
-        return _drop_none(asdict(self))
+        d = asdict(self)
+        d["document_aliases"] = list(self.document_aliases)
+        return _drop_none(d)
 
 
 @dataclass(frozen=True, slots=True)
