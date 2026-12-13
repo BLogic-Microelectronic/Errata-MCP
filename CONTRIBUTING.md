@@ -179,6 +179,14 @@ These rules keep a new chip in a known family a data change, not a core change
   `importers/sources.py --check`). For a PDF, set `sha256` and
   `sha256_checked` back to `null` when the revision changes; the next run of
   the "Source files check" workflow prints the new SHA-256 to record.
+- **Summary tables.** Every ST and TI record is compared on each pull request
+  with the summary table of the PDF it cites (`importers/source_tables.py`):
+  its section or advisory must have a row, its affected revisions must be the
+  ones the row marks, and for ST its workaround status must match the row's
+  letters (A available, P partial, N none). Where the document itself is
+  unclear and the record says so in `unverified_fields`, a difference is a note.
+  A new ST sheet revision needs its Table 3 columns added to `COLUMNS` in
+  `importers/st/st_table.py`, read from the sheet's table header.
 
 ## Code changes
 

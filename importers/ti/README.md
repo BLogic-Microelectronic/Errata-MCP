@@ -16,6 +16,15 @@ does not affect this device") are not reported as missing records. Ids a
 document only mentions in passing are listed by hand in `MENTIONED_ONLY`, per
 document revision, so a new revision is checked again.
 
+`ti_table.py` reads a document's advisory tables (functional, debug-only and
+the others, up to "Advisory Descriptions"): each advisory row and the
+revisions its check marks fall under, with column headings that span two lines
+("Rev A (Prototype X-" over "Marked Products)") or name several revisions
+("Rev B, C, D"). An advisory listed in two tables keeps the first table's
+marks and the other is printed as a note. `importers/source_tables.py` uses it
+on every pull request to compare each record's affected revisions with its
+row.
+
 `workaround.steps` for every TI record with a workaround were written on
 2026-12-13 from each record's own document (the revisions in the tables
 below), in our own words.

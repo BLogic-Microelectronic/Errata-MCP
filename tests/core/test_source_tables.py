@@ -1,0 +1,309 @@
+"""importers/source_tables.py and the ST/TI table readers, on generated text.
+
+No PDF or network: the tables are built as pdftotext -layout would print them.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data"
+
+
+def _load(name: str, rel: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / rel)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+source_tables = _load("source_tables", "importers/source_tables.py")
+st_table = source_tables.st_table
+ti_table = source_tables.ti_table
+
+pytestmark = pytest.mark.skipif(
+    not (DATA / "st").is_dir() or not (DATA / "ti").is_dir(),
+    reason="data/st or data/ti missing",
+)
+
+LETTER = {"available": "A", "partial": "P", "none": "N"}
+
+
+@pytest.fixture(scope="module")
+def records():
+    return source_tables.records_by_document(DATA)
+
+
+@pytest.fixture(scope="module")
+def manifest():
+    m = source_tables.sources.load_manifest(ROOT / "sources")
+    return {d["document_id"]: d for v in ("st", "ti") for d in m[v]}
+
+
+def st_text(doc, records, change=None, drop=(), extra=()):
+    """A Table 3 that agrees with the records, then Table 4 and section 2."""
+    columns = st_table.COLUMNS[(doc["document_id"], str(doc["document_revision"]))]
+    lines = [
+        "                         Table 3. Summary of device limitations",
+        "  Function   Section            Limitation              Status",
+    ]
+    for r in records:
+        section = r.source.section
+        if section in drop:
+            continue
+        status = r.workaround.status.value
+        cells = [
+            LETTER[status]
+            if any(v in r.affected_silicon_revisions for v in col)
+            else "-"
+            for col in columns
+        ]
+        if change and change[0] == section:
+            cells = change[1]
+        lines.append(
+            f"                  {section}    Some limitation title      {'    '.join(cells)}"
+        )
+        lines.append("                            that wraps to a second line")
+    for section, cells in extra:
+        lines.append(
+            f"     SPI          {section}    An extra limitation        {'    '.join(cells)}"
+        )
+    lines += [
+        "",
+        "             Table 4. Summary of device documentation errata",
+        "       TIM        2.99.1     A documentation erratum",
+        "2           Description of device errata",
+        "2.1.1       Some limitation title          A    A",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def run_st(doc_id, manifest, records, **kw):
+    doc = manifest[doc_id]
+    report = source_tables.Report(doc_id)
+    recs = [
+        r for r in records[doc_id] if r.source.section != "2.3.10"
+    ]  # ES096's row-less record
+    source_tables.check_st(doc, recs, st_text(doc, recs, **kw), report)
+    return report
+
+
+# -- ST table reader ---------------------------------------------------------
+
+
+def test_st_rows_cells_footnotes_and_table4_ignored():
+    text = "\n".join(
+        [
+            "Table 3. Summary of device limitations",
+            "                  Rev. A Rev. Z",
+            "    System   2.2.22    HSI user trim is limited on some samples      -     N(1)",
+            "                       Wrapped title over two",
+            "             2.2.23                                                 A      A",
+            "                       lines",
+            "page 2/45",
+            "Table 3. Summary of device limitations",
+            "     TIM     2.7.1    PWM re-enabled in mode A                       P      P",
+            "Table 4. Summary of device documentation errata",
+            "     TIM     2.7.2    TRGO and TRGO2 trigger output failure",
+        ]
+    )
+    rows = st_table.limitations(text)
+    assert rows == {"2.2.22": ["-", "N"], "2.2.23": ["A", "A"], "2.7.1": ["P", "P"]}
+    assert st_table.affected(["-", "N"], [["A"], ["Z"]]) == ["Z"]
+    assert st_table.affected(["P", "-", "P"], [["Y", "W"], ["X"], ["T", "V"]]) == [
+        "Y",
+        "W",
+        "T",
+        "V",
+    ]
+
+
+def test_every_cited_st_document_revision_has_columns(manifest):
+    for doc_id, doc in manifest.items():
+        if doc_id.startswith("ES"):
+            assert (doc_id, str(doc["document_revision"])) in st_table.COLUMNS, doc_id
+
+
+# -- ST records against Table 3 ----------------------------------------------
+
+
+@pytest.mark.parametrize("doc_id", ["ES0182", "ES0392", "ES096"])
+def test_st_records_match_a_table_built_from_them(doc_id, manifest, records):
+    report = run_st(doc_id, manifest, records)
+    assert report.problems == []
+
+
+def test_st_wrong_revision_cell_is_reported(manifest, records):
+    report = run_st(
+        "ES0182",
+        manifest,
+        records,
+        change=("2.1.1", ["-", "A", "A", "A", "A", "A", "A", "A"]),
+    )
+    assert any("2.1.1" in p and "affected revisions" in p for p in report.problems)
+
+
+def test_st_wrong_workaround_letter_is_reported(manifest, records):
+    report = run_st("ES0182", manifest, records, change=("2.1.1", ["N"] * 8))
+    assert any(
+        "2.1.1" in p and "workaround status available" in p for p in report.problems
+    )
+
+
+def test_st_missing_and_extra_rows_are_reported(manifest, records):
+    report = run_st(
+        "ES0182", manifest, records, drop={"2.1.2"}, extra=[("2.30.1", ["A"] * 8)]
+    )
+    assert any("section 2.1.2 has no Table 3 row" in p for p in report.problems)
+    assert "Table 3 row 2.30.1 has no record" in report.problems
+
+
+def test_st_short_row_is_reported(manifest, records):
+    report = run_st("ES0182", manifest, records, change=("2.1.1", ["A", "A"]))
+    assert "Table 3 row 2.1.1: read 2 status cells, expected 8" in report.problems
+
+
+def test_st_document_revision_without_columns_is_reported(manifest, records):
+    doc = dict(manifest["ES0182"], document_revision="20")
+    report = source_tables.Report("ES0182")
+    source_tables.check_st(doc, records["ES0182"], "", report)
+    assert report.problems == [
+        "no Table 3 columns are listed for ES0182 Rev 20 in importers/st/st_table.py"
+    ]
+
+
+# -- TI table reader ---------------------------------------------------------
+
+TI_TABLE = """\
+1 Functional Advisories
+Advisories that affect the device operation, function, or parametrics.
+✓ The check mark indicates that the issue is present in the specified revision.
+                                                        Rev A (Prototype X-
+                                     Errata Number                              Rev C      Rev D
+                                                         Marked Products)
+                                 ADC_ERR_06                       ✓               ✓          ✓
+                                 ADC_ERR_10                       ✓               ✓
+                                 RTC_ERR_01                                        ✓          ✓
+                                 UART_ERR_02
+3 Debug Only Advisories
+✓ The check mark indicates that the issue is present in the specified revision.
+    Errata Number                                                    Rev B, C, D
+    GPIO_ERR_03                                                                                      ✓
+    ADC_ERR_10                                                                                       ✓
+6 Advisory Descriptions
+ADC_ERR_99                 ADC Module      ✓
+"""
+
+
+def test_ti_marks_are_placed_by_column():
+    table = ti_table.matrix(TI_TABLE)
+    assert table.problems == []
+    assert table.rows["ADC_ERR_06"] == ["A", "C", "D"]
+    assert table.rows["ADC_ERR_10"] == ["A", "C"]
+    assert table.rows["RTC_ERR_01"] == ["C", "D"]
+    assert table.rows["UART_ERR_02"] == []
+    # one column: the mark belongs to it however far right it was printed
+    assert table.rows["GPIO_ERR_03"] == ["B", "C", "D"]
+    # the first table wins; the second table's other marks are a note
+    assert table.notes == [
+        "ADC_ERR_10: a later table marks B, C, D; the first marks A, C"
+    ]
+    assert "ADC_ERR_99" not in table.rows  # advisory descriptions are not read
+
+
+def test_ti_heading_split_over_two_lines():
+    text = "\n".join(
+        [
+            "1 Functional Advisories",
+            "                                                                     Rev B,",
+            "                                       Errata Number",
+            "                                                                      C, D",
+            "                         ADC_ERR_05                                    ✓",
+            "6 Advisory Descriptions",
+        ]
+    )
+    assert ti_table.matrix(text).rows == {"ADC_ERR_05": ["B", "C", "D"]}
+
+
+# -- TI records against the tables -------------------------------------------
+
+
+def ti_text(records, override=None, extra=()):
+    lines = [
+        "1 Functional Advisories",
+        "           Errata Number            Rev A             Rev B",
+    ]
+    for r in records:
+        revs = (
+            override.get(r.vendor_ref, r.affected_silicon_revisions)
+            if override
+            else r.affected_silicon_revisions
+        )
+        a = "✓" if "A" in revs else " "
+        b = "✓" if "B" in revs else " "
+        lines.append(f"  {r.vendor_ref:<30}       {a}                 {b}")
+    for ref, a, b in extra:
+        lines.append(f"  {ref:<30}       {a}                 {b}")
+    lines.append("7 Advisory Descriptions")
+    return "\n".join(lines) + "\n"
+
+
+def test_ti_records_match_and_differences_are_reported(manifest, records):
+    doc = manifest["SLAZ771"]
+    recs = records["SLAZ771"]
+    report = source_tables.Report("SLAZ771")
+    source_tables.check_ti(doc, recs, ti_text(recs), report)
+    assert report.problems == []
+
+    first = recs[0]
+    other = ["B"] if list(first.affected_silicon_revisions) != ["B"] else ["A"]
+    report = source_tables.Report("SLAZ771")
+    source_tables.check_ti(
+        doc,
+        recs,
+        ti_text(
+            recs,
+            {first.vendor_ref: other},
+            extra=[("NEW_ERR_01", "✓", " "), ("GONE_ERR_01", " ", " ")],
+        ),
+        report,
+    )
+    assert any(
+        first.vendor_ref in p and "the table marks" in p for p in report.problems
+    )
+    assert (
+        "NEW_ERR_01 is marked for A in the table and has no record" in report.problems
+    )
+    assert not any(
+        "GONE_ERR_01" in p for p in report.problems
+    )  # no mark: no record needed
+
+
+# -- files and command line --------------------------------------------------
+
+
+def test_a_cached_file_with_another_sha256_is_not_used(tmp_path, manifest):
+    doc = manifest["ES0182"]
+    (tmp_path / f"ES0182-{doc['sha256'][:16]}.pdf").write_bytes(b"not the sheet")
+    with pytest.raises(OSError, match="is not in"):
+        source_tables.cached_pdf(doc, tmp_path, fetch=False)
+
+
+def test_main_with_text_and_unreadable_documents(tmp_path, manifest, records, capsys):
+    doc = manifest["ES0182"]
+    good = tmp_path / "es0182.txt"
+    good.write_text(st_text(doc, records["ES0182"]), encoding="utf-8")
+    assert source_tables.main(["--only", "ES0182", "--text", f"ES0182={good}"]) == 0
+    assert "ES0182: matches its summary table" in capsys.readouterr().out
+
+    # no source for the document: an error when required ...
+    assert source_tables.main(["--only", "ES0182"]) == 2
+    # ... and only a warning when the change does not touch it
+    reports = source_tables.run(DATA, None, False, {}, set(), {"ES0182"})
+    assert reports[0].error and not reports[0].required

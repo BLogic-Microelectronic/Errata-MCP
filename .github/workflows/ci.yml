@@ -47,3 +47,57 @@ jobs:
         run: uv sync --locked
       - name: Run tests
         run: uv run pytest -q
+
+  source-tables:
+    name: Cross-check records against source documents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the base commit, to see which documents a change touches
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install pdftotext
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: Install
+        run: uv sync --locked
+      # The PDFs are cached by the SHA-256 values in sources/, so a vendor file
+      # is downloaded again only after its recorded checksum changes.
+      - uses: actions/cache@v4
+        with:
+          path: .cache/source-pdfs
+          key: source-pdfs-${{ hashFiles('sources/st.yaml', 'sources/ti.yaml') }}
+          restore-keys: source-pdfs-
+      # Every ST and TI record is compared with the summary table of the PDF it
+      # cites (ST Table 3, TI advisory tables). A record that differs fails the
+      # check. A PDF that cannot be downloaded, or changed under the same link,
+      # fails it only when this change touches that document's records, its
+      # sources/ entry or the checker; otherwise it is a warning.
+      - name: Compare ST and TI records with their summary tables
+        shell: bash
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          since=()
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            since=(--changed-since "$BASE")
+          fi
+          uv run python importers/source_tables.py --pdf-dir .cache/source-pdfs --fetch --github "${since[@]}" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
+      # A change to the Espressif records or their importer is compared with
+      # Espressif's esp-chip-errata repository (the weekly check, run here only
+      # when the change touches them, so a new upstream erratum does not block
+      # unrelated pull requests).
+      - name: Compare a changed data/espressif with upstream
+        shell: bash
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null \
+             && ! git diff --name-only "$BASE...HEAD" | grep -qE '^(data|importers)/espressif/'; then
+            echo "This change does not touch data/espressif or importers/espressif."
+            exit 0
+          fi
+          uv run python importers/espressif/esp_errata_import.py --fetch
