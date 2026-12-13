@@ -9,7 +9,6 @@ how the query layer reads the core workstream's data/st files.
 import pytest
 from errata_guard.core import load_dataset
 from errata_guard.query import (
-    ChipNotCoveredError,
     make_query_tools,
     resolve_chip,
     resolve_revision,
@@ -51,16 +50,13 @@ def real():
         ("esp32c61", "esp32c61"),
         ("ESP32-S31", "esp32s31"),
         ("esp32s31", "esp32s31"),
+        ("ESP32-C2", "esp32c2"),
+        ("esp32c2", "esp32c2"),
+        ("ESP8684", "esp32c2"),
     ],
 )
 def test_espressif_names(real, query, family):
     assert resolve_chip(real, query).family == family
-
-
-@pytest.mark.parametrize("query", ["ESP32-C2", "esp32c2"])
-def test_other_espressif_series_are_not_esp32(real, query):
-    with pytest.raises(ChipNotCoveredError):
-        resolve_chip(real, query)
 
 
 def test_esp_idf_revision_value(real):
@@ -101,11 +97,6 @@ def test_adc2_dma_on_c3_and_s3_have_chip_specific_workarounds(real):
     s3_adc2 = next(e for e in s3["errata"] if e["vendor_ref"] == "ADC-183")
     assert "ADC1" in c3_adc2["workaround"]["summary"]
     assert "RTC controller" in s3_adc2["workaround"]["summary"]
-
-
-def test_unknown_series_is_a_tool_error(real):
-    with pytest.raises(ToolError, match="ESP32-C2 series"):
-        make_query_tools(real)["check_before_coding"](chip="ESP32-C2", peripheral="adc")
 
 
 def test_h2_v1_2_fixes_adc_errata_but_not_pcnt_or_ecdsa(real):
@@ -248,10 +239,26 @@ def test_esp_idf_handled_workaround_is_reported(real):
     assert lcd["workaround"]["handled_by"][0]["component"] == "esp-idf"
 
 
-@pytest.mark.parametrize("query", ["ESP32-C2", "ESP32-C2-MINI-1", "esp32c2"])
+@pytest.mark.parametrize("query", ["ESP32-C2", "ESP32-C2-MINI-1", "esp32c2", "ESP8684"])
 def test_esp32_c2_is_not_answered_with_esp32_errata(real, query):
-    with pytest.raises(ToolError, match="ESP32-C2 series"):
-        make_query_tools(real)["check_before_coding"](chip=query, peripheral="gpio")
+    out = make_query_tools(real)["check_before_coding"](chip=query, peripheral="rmt")
+    assert [e["vendor_ref"] for e in out["errata"]] == ["RMT-897"]
+    assert "ESP32-C2" in out["errata"][0]["workaround"]["steps"][1]
+
+
+def test_c2_40mhz_crystal_is_fixed_in_v1_1(real):
+    tools = make_query_tools(real)
+    old = tools["check_before_coding"](
+        chip="ESP32-C2", peripheral="clock", silicon_revision="v1.0"
+    )
+    assert [e["vendor_ref"] for e in old["errata"]] == ["XTAL-5948"]
+    new = tools["check_before_coding"](
+        chip="ESP32-C2", peripheral="clock", silicon_revision="v1.1"
+    )
+    assert new["count"] == 0
+    assert [e["id"] for e in new["not_affecting_this_revision"]] == [
+        "espressif-esp32c2-clock-40mhz-crystal-unreliable"
+    ]
 
 
 def test_permanent_damage_ranks_first_on_s3(real):
@@ -365,9 +372,11 @@ def test_chip_named_in_search_query_filters_results(real):
     assert search(query="stm32f407vg ethernet")["count"] > 0
 
 
-def test_series_without_data_in_search_query_is_an_error(real):
-    with pytest.raises(ToolError, match="ESP32-C2"):
-        make_query_tools(real)["search_errata"](query="ESP32-C2 psram")
+def test_c2_in_search_query_narrows_to_c2(real):
+    out = make_query_tools(real)["search_errata"](query="ESP32-C2 crystal")
+    assert [r["id"] for r in out["results"]] == [
+        "espressif-esp32c2-clock-40mhz-crystal-unreliable"
+    ]
 
 
 @pytest.mark.parametrize(

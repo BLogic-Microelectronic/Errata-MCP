@@ -1,7 +1,7 @@
 # Espressif errata: discovery notes (stage 0)
 
 Scope of phase 1: ESP32, ESP32-S3, ESP32-C3. ESP32-S2 and ESP32-C6 were added on
-2026-12-13 (ROADMAP section 3), ESP32-H2, ESP32-P4, ESP32-C5, ESP32-C61 and ESP32-S31 later the same day. Everything below was read from the
+2026-12-13 (ROADMAP section 3), ESP32-H2, ESP32-P4, ESP32-C5, ESP32-C61, ESP32-S31 and ESP32-C2 (ESP8684) later the same day. Everything below was read from the
 sources listed at the end. Nothing is inferred unless it says so.
 
 ## 1. The source: `espressif/esp-chip-errata`
@@ -71,6 +71,7 @@ Solution    ^^^^   ":bdg-warning:`No fix` scheduled." or
 | ESP32-C5 | ESP32-C5 Series SoC Errata | v1.3 | 2026-12-11 | 6 (4 own + 2 shared) |
 | ESP32-C61 | ESP32-C61 Series SoC Errata | v1.0 | 2025-11-20 | 1 (shared only) |
 | ESP32-S31 | ESP32-S31 Series SoC Errata | v0.4 | 2026-12-11 | 5 (3 own + 2 shared) |
+| ESP32-C2 | ESP32-C2 (ESP8684) Series SoC Errata | v1.5 | 2026-12-11 | 3 (1 own + 2 shared) |
 
 ## 2. Silicon revisions
 
@@ -92,6 +93,7 @@ change keeps software compatibility (`01-chip-identification/index.rst`).
 | ESP32-C5 | v0.0, v0.1, v1.0, v1.2 |
 | ESP32-C61 | v0.0, v0.1, v0.2, v1.0 |
 | ESP32-S31 | v0.0 |
+| ESP32-C2 | v0.0, v1.0, v1.1, v1.2, v2.0 |
 
 ESP-IDF's `COMPATIBILITY.md` also lists an ESP32 **v2.0**, which the errata
 document does not. We will not add v2.0 to the revision map until an Espressif
@@ -117,6 +119,7 @@ From the errata document (eFuse table):
 - ESP32-C5: major = `EFUSE_RD_MAC_SYS2_REG[5:4]`, minor = `EFUSE_RD_MAC_SYS2_REG[3:0]`.
 - ESP32-C61: the same bits as ESP32-C5. Its `docs/conf_common.py` lists `03-errata-description/esp32c61/*.rst`, which matches no file (the only erratum is shared), so the importer lets a wildcard match nothing.
 - ESP32-S31: major = `EFUSE_RD_MAC_SYS3_REG[23:22]`, minor = `EFUSE_RD_MAC_SYS3_REG[21:18]`.
+- ESP32-C2: major = `EFUSE_BLK2_DATA1_REG[21:20]`, minor = `EFUSE_BLK2_DATA1_REG[19:16]`.
 
 In practice nobody decodes those bits by hand. Cross-checked in Espressif code:
 
@@ -146,7 +149,9 @@ list ordering codes. Variant names exist in other Espressif sources (esptool:
 errata document does not say which of them it covers.
 
 Decision for data: `part_numbers` holds the series name exactly as the document
-writes it: `ESP32`, `ESP32-S3`, `ESP32-C3`. ESP8685/ESP8686 (ESP32-C3 package
+writes it: `ESP32`, `ESP32-S3`, `ESP32-C3`. The one document filed under two
+names, "ESP32-C2 (ESP8684) Series SoC Errata" (`chip_series` ESP8684,
+`soc_series_base_filter` ESP32-C2 in `.lbcf.yml`), gets both: `ESP32-C2`, `ESP8684`. ESP8685/ESP8686 (ESP32-C3 package
 variants per esptool) are **not** added until an errata document names them.
 
 Consequence: the core's prefix matching (`part_matches`) is too loose for
