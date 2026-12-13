@@ -5,7 +5,7 @@ officially acknowledged), served to AI coding agents over the
 [Model Context Protocol](https://modelcontextprotocol.io) (MCP).
 
 > Status: early development. Phase 1 covers STM32F405/407 and the ESP32
-> family; nRF52840, nRF52833, nRF52832, nRF52820, nRF52811, nRF52810 and nRF52805 are the first Nordic chips, and the MSPM0G (including MSPM0G351x/G151x), MSPM0L and MSPM0C lines the first TI chips. See [Data coverage](#data-coverage) for what is in the data today.
+> family; nRF52840, nRF52833, nRF52832, nRF52820, nRF52811, nRF52810 and nRF52805 are the first Nordic chips, and the MSPM0G (including MSPM0G351x/G151x), MSPM0L, MSPM0C and MSPM0H lines the first TI chips. See [Data coverage](#data-coverage) for what is in the data today.
 
 ## Why
 
@@ -100,6 +100,7 @@ Shape of a `get_errata` answer (values elided):
 | MSPM0L110x, MSPM0L13xx | TI SLAZ741 | Rev E (2026-07-30) | 80 |
 | MSPM0C110x, MSPS003Fx | TI SLAZ753 | Rev D (2026-07-30) | 55 |
 | MSPM0G351x, MSPM0G151x, MSPM0G3529 | TI SLAZ758 | Rev E (2026-07-28) | 71 |
+| MSPM0H3215, MSPM0H3216 | TI SLAZ763 | Rev B (2026-02-28) | 41 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -125,6 +126,8 @@ Fields we could not confirm from the source are listed in the record's
 - MSPM0G351x, MSPM0G151x and MSPM0G3529: revisions A (prototypes) and C both
   read 0 (SLAZ758E Table 5-1), so 0 alone is refused as ambiguous. ADC_ERR_10,
   RTC_ERR_01, SYSPLL_ERR_01 and PMCU_ERR_10 have revisions marked unverified.
+- MSPM0H3215 and MSPM0H3216: SLAZ763 lists only revision A and does not cover
+  the -Q1 parts, so a lookup for MSPM0H3216-Q1 finds no chip.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 

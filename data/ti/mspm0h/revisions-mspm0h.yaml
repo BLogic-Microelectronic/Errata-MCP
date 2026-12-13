@@ -1,0 +1,30 @@
+# Silicon revision of MSPM0H3215 and MSPM0H3216, from TI SLAZ763B section 5.1
+# ("Device Symbolization and Revision Identification"), Table 5-1 ("Die
+# Revisions"). The revision letter maps to an integer in the device factory
+# constants memory that software or a debug probe can read.
+#
+# SLAZ763B lists a single revision, A, with the value 1. It does not name the
+# register; DEVICEID.VERSION is the name SLAZ742 uses for the same factory
+# value on MSPM0G, so id_source is unverified. SLAZ763 covers only the two
+# non-automotive parts, so the -Q1 parts are excluded.
+schema_version: "0.2"
+kind: revision_map
+vendor: ti
+family: mspm0h
+part_numbers: [MSPM0H3215, MSPM0H3216]
+excluded_part_prefixes: [MSPM0H3215-Q1, MSPM0H3216-Q1]
+id_source:
+  location: DEVICEID
+  field: VERSION
+  notes: Factory constants memory (SLAZ763B Table 5-1); register name taken from SLAZ742.
+revisions:
+  - name: A
+    id_value: "1"
+source:
+  document_id: SLAZ763
+  document_revision: "B"
+  date: 2026-02-28
+  title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+  url: https://www.ti.com/lit/pdf/SLAZ763
+  section: "5.1, Table 5-1"
+unverified_fields: [id_source]

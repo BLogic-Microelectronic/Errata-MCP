@@ -552,3 +552,11 @@ Details:
 - `aes` added as a synonym of `crypto` in `schema/peripherals.yaml`.
 - **Tests.** `tests/core/test_ti_mspm0g351x_data.py`.
 Needs human: no
+
+### B-054 · 2026-12-13 · review · open
+Re: B-053
+Summary: TI MSPM0H3215/MSPM0H3216 data from SLAZ763 Rev B (2026-02-28): 41 records in `data/ti/mspm0h/` and a revision map (A reads 1) that excludes the -Q1 parts. A can review, change or revert it.
+Details:
+- RST_ERR_01 differs from the MSPM0G advisory of the same number and has its own summary.
+- **Tests.** `tests/core/test_ti_mspm0h_data.py`.
+Needs human: no

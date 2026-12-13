@@ -95,8 +95,8 @@ TI MSPM0 (from the earlier improvement list, B-016): MSPM0G3x0x and MSPM0G1x0x
 from SLAZ742 Rev H (87 records) and MSPM0L110x and MSPM0L13xx from SLAZ741
 Rev E (80 records) and MSPM0C1103/1104 with MSPS003F3/F4 from SLAZ753 Rev D
 (55 records) and MSPM0G351x, MSPM0G151x and MSPM0G3529 from SLAZ758 Rev E
-(71 records) are on `main`. Other MSPM0 series (MSPM0H and newer G/L parts with
-their own errata sheets) are not started.
+(71 records) and MSPM0H3215/3216 from SLAZ763 Rev B (41 records) are on
+`main`. Other MSPM0 parts with their own errata sheets are not started.
 
 ## Not planned yet
 
