@@ -64,6 +64,11 @@ Added in v0.2 (all optional):
   integer M*100+X read from the chip means version `vM.X` (ESP-IDF: `301` =
   `v3.1`), every `id_value` must be a version, and integers below 100 are
   rejected as ambiguous.
+- `id_encoding: build_code_letter` (P14): a revision is the hardware version
+  letter of a build code, as Nordic names them (nRF52840 revision 3 is build
+  code `Fx0`). Each `id_value` is that upper-case letter; a tool accepts the
+  letter, a build code (`F00`), a marking line (`QIAA-F00`) or FICR
+  `INFO.VARIANT` (`AAF0`, or the word `0x41414630`).
 
 ## Peripheral vocabulary
 
@@ -91,12 +96,13 @@ The loader (`errata_guard.core.load_dataset`) and the validator also check:
   part numbers overlap, and names only revisions defined there;
 - revision maps of one family do not claim the same parts (after exclusions);
 - revision names and aliases are unique within a map, and so are ID values
-  with `id_encoding: major_minor_mxx` (a raw register value may be shared:
+  with `id_encoding: major_minor_mxx` or `build_code_letter` (a raw register value may be shared:
   ES0182 gives revisions Y and 4 one REV_ID);
 - `peripheral` is a canonical name from `peripherals.yaml`;
 - `partially_affected_revisions` is a subset of `affected_silicon_revisions`;
 - `excluded_part_prefixes` match the map's parts without covering them;
-- with `id_encoding: major_minor_mxx`, every `id_value` is a version;
+- with `id_encoding: major_minor_mxx`, every `id_value` is a version; with
+  `build_code_letter`, one upper-case letter;
 - `peripherals.yaml` itself: valid names, no synonym used twice or as a key.
 
 ## YAML notes

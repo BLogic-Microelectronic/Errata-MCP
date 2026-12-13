@@ -31,10 +31,13 @@ SEARCH_EXTRAS: tuple[frozenset[str], ...] = tuple(
         {"gpio", "io", "pin", "pins"},
         {"i2c", "iic", "twi"},
         {"i2s", "audio_interface"},
-        {"spi", "qspi"},
+        {"spi"},
+        # QSPI is its own block on Nordic chips (core name "qspi").
+        {"qspi", "quad_spi"},
         {"uart", "usart", "serial"},
         {"can", "twai", "bxcan", "fdcan"},
-        {"usb_otg", "usb", "otg", "usb_otg_fs", "usb_otg_hs"},
+        # Nordic's USB device block (USBD) answers "usb" too.
+        {"usb_otg", "usb", "otg", "usb_otg_fs", "usb_otg_hs", "usbd"},
         {"ethernet", "eth", "emac", "rmii", "mii"},
         {"sdio", "sdmmc"},
         {"fsmc", "fmc"},

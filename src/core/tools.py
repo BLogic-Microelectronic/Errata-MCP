@@ -74,7 +74,8 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
           "ESP32-S3" or the ESP-IDF target name "esp32s3".
         silicon_revision: revision name (e.g. "A", "v3.1") or the value read
           from the chip's revision register (e.g. "0x1000"; ESP-IDF's 301 for
-          v3.1). Leave empty if unknown: errata for every revision are returned
+          v3.1; a Nordic build code from the marking, "QIAA-F00", or FICR
+          INFO.VARIANT, "AAF0"). Leave empty if unknown: errata for every revision are returned
           and each entry lists the revisions it affects.
         peripheral: e.g. "adc", "i2c", "can". Vendor names such as "twai" or
           "uart" are accepted. Leave empty for all.

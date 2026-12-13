@@ -87,7 +87,8 @@ agent should use these, so every tool reads input the same way.
   adds `handled_by: tuple[HandledBy, ...]`), `HandledBy`, `Detectability`,
   `WorkaroundStatus`, `Impact`.
 - `RevisionMap` (v0.2 adds `excluded_part_prefixes`, `id_encoding: IdEncoding`
-  and `excludes(part)`), `SiliconRevision`, `IdSource`, `IdEncoding`.
+  and `excludes(part)`), `SiliconRevision`, `IdSource`, `IdEncoding` (`raw`, `major_minor_mxx`,
+  `build_code_letter`; `build_code_letter()` reads a Nordic build code).
 - `ChipInfo`: one revision map plus `errata_count`; `key` is a stable id.
 
 ## Adding MCP tools from another module

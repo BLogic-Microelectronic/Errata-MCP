@@ -128,10 +128,15 @@ def normalize_id_value(
     With ``encoding="major_minor_mxx"`` an integer M*100+X stands for version
     vM.X (301 and '301' give 'v3.1'); integers below 100 return None because they
     are ambiguous (older ESP-IDF releases reported only the major number).
+
+    With ``encoding="build_code_letter"`` the value is a build code and the
+    result is its hardware version letter; see ``build_code_letter``.
     """
     encoding = IdEncoding(encoding)
     if isinstance(value, bool):
         raise TypeError("revision value must be a string or an integer")
+    if encoding is IdEncoding.BUILD_CODE_LETTER:
+        return build_code_letter(value)
     if isinstance(value, int):
         number: int | None = value
         text = str(value)
@@ -149,6 +154,55 @@ def normalize_id_value(
             return None
         return f"v{number // 100}.{number % 100}"
     return hex(number)
+
+
+_VARIANT_TEXT = re.compile(r"^[A-Z]{2}([A-Z])[0-9A-Z]$")  # FICR INFO.VARIANT: 'AAF0'
+_BUILD_CODE = re.compile(r"^([A-Z])[0-9X][0-9A-Z]?$")  # 'F00', 'Fx0', 'F0'
+_MARKING = re.compile(  # 'QIAA-F00', 'QIAAF0', 'nRF52840-QIAA-F0'
+    r"^(?:N(?:RF)?[0-9]{5}[-\s]*)?[A-Z]{2}[A-Z]{2}[-\s]*([A-Z])[0-9X][0-9A-Z]?$"
+)
+
+
+def build_code_letter(value: str | int) -> str | None:
+    """The hardware version letter of a Nordic build code, lower case, or None.
+
+    Nordic names a silicon revision by the first build code character (nRF52840
+    revision 3 is build code Fx0). Accepted: the letter ('F'); a build code
+    ('F00', 'Fx0'); a marking line ('QIAA-F00', 'QIAAF0'); FICR INFO.VARIANT as
+    text ('AAF0') or as the register word (0x41414630). The word holds four
+    ASCII characters; the byte order is the one that reads as letters first,
+    and a word that reads that way in neither or both orders gives None.
+    """
+    if isinstance(value, int):
+        return _variant_word_letter(value)
+    text = value.strip().upper()
+    if re.fullmatch(r"0X[0-9A-F]{1,8}", text):
+        return _variant_word_letter(int(text, 16))
+    if re.fullmatch(r"[0-9]{6,10}", text):  # the word in decimal, as str(int) gives it
+        return _variant_word_letter(int(text))
+    if re.fullmatch(r"[A-Z]", text):
+        return text.lower()
+    for pattern in (_VARIANT_TEXT, _BUILD_CODE, _MARKING):
+        m = pattern.match(text)
+        if m:
+            return m.group(1).lower()
+    return None
+
+
+def _variant_word_letter(word: int) -> str | None:
+    if not 0 <= word <= 0xFFFFFFFF:
+        return None
+    raw = word.to_bytes(4, "big")
+    found = set()
+    for chars in (raw, raw[::-1]):
+        try:
+            text = chars.decode("ascii")
+        except UnicodeDecodeError:
+            continue
+        m = _VARIANT_TEXT.match(text)
+        if m:
+            found.add(m.group(1).lower())
+    return found.pop() if len(found) == 1 else None
 
 
 # --------------------------------------------------------------------------- #
@@ -412,10 +466,15 @@ def _check_revision_map(file: Path, m: RevisionMap) -> list[ValidationProblem]:
             ):
                 out.append(ValidationProblem(file, f"/revisions/{i}/id_value", "must be a version such as 'v3.1' when id_encoding is major_minor_mxx"))
                 continue
+            if m.id_encoding is IdEncoding.BUILD_CODE_LETTER and not re.fullmatch(
+                r"[A-Z]", rev.id_value.strip()
+            ):
+                out.append(ValidationProblem(file, f"/revisions/{i}/id_value", "must be one upper-case letter (the build code's hardware version) when id_encoding is build_code_letter"))
+                continue
             v = normalize_id_value(rev.id_value, m.id_encoding)
             # A raw register value may be shared: ES0182 Table 2 gives revisions
             # Y and 4 one REV_ID. A version (vM.X) names exactly one revision.
-            if v in values and m.id_encoding is IdEncoding.MAJOR_MINOR_MXX:
+            if v in values and m.id_encoding is not IdEncoding.RAW:
                 out.append(ValidationProblem(file, f"/revisions/{i}/id_value", f"same value as revision {values[v]!r}"))
             values.setdefault(v, rev.name)
     if any(rev.id_value is None for rev in m.revisions) and "revisions" not in m.unverified_fields:

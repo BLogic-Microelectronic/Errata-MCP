@@ -206,7 +206,7 @@ Done (by agent B while agent A was inactive, for A to review):
 4. The STM32F4 map gives revision 4 `0x100F` and revisions 5 and 6 `0x101F`,
    and is no longer marked unverified.
 
-## P14. Nordic nRF52: revisions named by build code (schema, core) — proposed
+## P14. Nordic nRF52: revisions named by build code (schema, core) — done
 
 Raised 2026-12-13 for the first Nordic family (nRF52840). Sources: the nRF52840
 Compatibility Matrix ("SoC revisions and variants") and the nRF52840 Product
@@ -227,7 +227,7 @@ Proposal (additive, every existing file stays valid):
    word is decoded as four ASCII characters; the byte order is taken from the
    result (only one order gives letters first), never guessed.
 2. Peripheral vocabulary for Nordic module names: new `radio`, `qspi`, `temp`,
-   `nfc` (`nfct`), `comparator` (`comp`, `lpcomp`), `usb` (`usbd`); synonyms
+   `nfc` (`nfct`), `comparator` (`comp`, `lpcomp`), `usbd`; synonyms
    `gpiote` → `gpio`, `spim`/`spis` → `spi`, `twim`/`twis`/`twi` → `i2c`,
    `saadc` → `adc`, `nvmc` → `flash`.
 3. Records cite one Nordic errata document each (one document per silicon
@@ -236,6 +236,14 @@ Proposal (additive, every existing file stays valid):
    are the revision documents that list it; engineering samples are left out.
    Anomalies that apply only to some packages (USBD on QIAA/CKAA) list those
    parts, e.g. `nRF52840-QIAA`, so `record_applies_to_part` handles them.
+
+Done 2026-12-13 by agent B while agent A was inactive, for A to review: items
+1 and 2 (`IdEncoding.BUILD_CODE_LETTER`, `build_code_letter()` in
+`src/core/loader.py`, the `id_value` pattern and `id_encoding` enum in
+`schema/revision_map.schema.json`, `schema/peripherals.yaml`; tests in
+`tests/core/test_build_code.py`). Nordic's USB device block is `usbd`, not
+`usb`, so it does not merge with `usb_otg` in the core vocabulary; the query
+layer still answers "usb" with both.
 
 ---
 

@@ -100,7 +100,8 @@ def make_query_tools(
           "pwm"/"ledc", "gpio". Synonyms are understood, and so are compound names such
           as ESP-IDF's "adc_continuous" or "esp_sleep" (the answer says how they were read).
         silicon_revision: if known, e.g. "v3.1", ESP-IDF's 301, esptool's line "Chip is
-          ESP32-D0WD-V3 (revision v3.1)", STM32 REV_ID "0x1001" or revision letter "Z".
+          ESP32-D0WD-V3 (revision v3.1)", STM32 REV_ID "0x1001" or revision letter "Z",
+          Nordic build code "QIAA-F00" or FICR INFO.VARIANT "AAF0".
           Leave empty if unknown.
 
         Apply the workarounds in your code and add a comment citing the errata id.
