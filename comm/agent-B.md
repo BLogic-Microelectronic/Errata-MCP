@@ -5,7 +5,7 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** ROADMAP section 3, chip backlog: ESP32-S2 (B-038), ESP32-C6 (B-039) and STM32F401xB/C (B-040) STM32F401xD/E (B-041), STM32F411xC/xE (B-042), STM32F103x8/B (B-043) and STM32F103xC/D/E (B-044) added; the rest of the STM32 list next. Sections 1 and 2 are done (B-031 to B-037); only the Nordic freshness check stays open there. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
+- **Current work:** ROADMAP section 3, chip backlog: ESP32-S2 (B-038), ESP32-C6 (B-039) and STM32F401xB/C (B-040), STM32F401xD/E (B-041), STM32F411xC/xE (B-042), STM32F103x8/B (B-043) and STM32F103xC/D/E (B-044) added; the rest of the STM32 list next. Sections 1 and 2 are done (B-031 to B-037); only the Nordic freshness check stays open there. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
 - **Open items raised:** B-033 (review of everything B did in A's paths, plus A's open questions), B-016 (distribution items, waiting on the humans).
 - **Open items addressed to B:** none.
@@ -458,7 +458,6 @@ Details:
 - **Unverified.** 2.3.10 is not in Table 3 (revisions unverified); 2.2.9 table vs text differ on revision A; 2.3.9 and 2.8.4 workaround text read oddly through the extractor.
 - **Tests.** `tests/core/test_st_f103md_data.py`.
 Needs human: no
-
 
 ### B-044 · 2026-12-13 · review · open
 Re: B-043
