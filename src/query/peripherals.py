@@ -84,6 +84,11 @@ for _group in SYNONYM_GROUPS:
         _BY_WORD[_w] = _group
 
 
+def is_peripheral_word(word: str) -> bool:
+    """True if ``word`` names a peripheral (core vocabulary or a search extra)."""
+    return compact(word) in _BY_WORD
+
+
 def expand(peripheral: str) -> frozenset[str]:
     """The compacted synonym group of ``peripheral`` (just itself if unknown)."""
     c = compact(peripheral)

@@ -370,3 +370,40 @@ def test_search_with_chip_leaves_out_other_parts(tools):
     assert tools["search_errata"](query="pause", chip="FK405RG")["count"] == 0
     assert tools["search_errata"](query="pause", chip="FK407VG")["count"] == 1
     assert tools["search_errata"](query="pause")["count"] == 1
+
+
+def test_search_peripheral_word_must_match(qdata):
+    from errata_guard.query.search import search
+
+    records = list(qdata.records)
+    assert [h.record.id for h in search(records, "fifo")]  # FIFO alone finds records
+    assert search(records, "i2c fifo") == []  # but none of them is about I2C
+
+
+def test_search_drops_weak_partial_matches(qdata):
+    from errata_guard.query.search import search
+
+    records = list(qdata.records)
+    # "byte" alone would also match the old-silicon UART erratum; it matches one
+    # word of three while a better record matches two.
+    ids = [h.record.id for h in search(records, "fifo count byte")]
+    assert ids == ["fakesp-fk32-usart-fake-fifo-count"]
+
+
+@pytest.mark.parametrize(
+    ("query", "chip"),
+    [
+        ("FAKE-ES-9 2.5.1", None),
+        ("fake-es-9 section 2.5.1", None),
+        ("FAKE-ES-9 §2.5.1", None),
+        ("2.5.1", "FK407VG"),  # bare section only when the chip is given
+    ],
+)
+def test_search_by_document_section(tools, query, chip):
+    out = tools["search_errata"](query=query, chip=chip)
+    assert [r["id"] for r in out["results"]] == ["fakest-fk4-can-fake-mailbox"]
+
+
+def test_bare_section_needs_a_chip(tools):
+    out = tools["search_errata"](query="2.5.1")
+    assert "fakest-fk4-can-fake-mailbox" not in [r["id"] for r in out["results"]]

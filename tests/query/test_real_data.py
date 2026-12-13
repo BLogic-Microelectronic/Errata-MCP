@@ -2,7 +2,8 @@
 
 These tests check behaviour that matters on real names: ESP32 series that share
 a prefix, ESP-IDF's MXX revision value, and peripheral synonyms. They are
-skipped when the Espressif data is not present on this branch.
+skipped when the data is not present on this branch. The STM32 part checks only
+how the query layer reads the core workstream's data/st files.
 """
 
 import pytest
@@ -134,3 +135,56 @@ def test_permanent_damage_ranks_first_on_s3(real):
 
 def test_esp32_map_excludes_esp32_c2(real):
     assert "ESP32-C2" in resolve_chip(real, "ESP32").revision_map.excluded_part_prefixes
+
+
+# --------------------------------------------------------------------------- #
+# STM32F405/407 (data/st, core workstream). Checks only how the query layer
+# reads that data, not the data itself.
+# --------------------------------------------------------------------------- #
+
+
+@pytest.fixture(scope="module")
+def st():
+    ds = load_dataset()
+    if not any(c.vendor == "st" for c in ds.chips()):
+        pytest.skip("no ST data on this branch")
+    return ds
+
+
+@pytest.mark.parametrize("query", ["STM32F407VGT6", "STM32F405RG", "stm32f407"])
+def test_stm32f405_407_names(st, query):
+    assert resolve_chip(st, query).family == "stm32f4"
+
+
+@pytest.mark.parametrize("query", ["STM32F4", "STM32F417IG", "STM32F429ZI"])
+def test_other_stm32f4_parts_are_not_answered(st, query):
+    with pytest.raises(ToolError, match="unknown chip"):
+        make_query_tools(st)["check_before_coding"](chip=query, peripheral="adc")
+
+
+def test_stm32_revision_by_letter_and_rev_id(st):
+    info = resolve_chip(st, "STM32F407VG")
+    by_letter = resolve_revision(st, info, "Z")
+    assert resolve_revision(st, info, by_letter.id_value).name == "Z"
+
+
+def test_stm32_unconfirmed_revision_is_flagged(st):
+    out = make_query_tools(st)["check_before_coding"](
+        chip="STM32F407VG", peripheral="i2c", silicon_revision="4"
+    )
+    assert any("revision map unverified_fields" in n for n in out["notes"])
+    assert any(n.startswith("Revision 4:") for n in out["notes"])
+
+
+def test_stm32_i2c_search_stays_on_i2c(st):
+    out = make_query_tools(st)["search_errata"](query="I2C analog filter")
+    assert out["count"] >= 1
+    assert all(r["peripheral"] == "i2c" for r in out["results"])
+
+
+@pytest.mark.parametrize(
+    ("query", "chip"), [("ES0182 2.10.3", None), ("2.10.3", "STM32F407VG")]
+)
+def test_stm32_lookup_by_es0182_section(st, query, chip):
+    out = make_query_tools(st)["search_errata"](query=query, chip=chip)
+    assert out["count"] == 1 and out["results"][0]["peripheral"] == "i2c"
