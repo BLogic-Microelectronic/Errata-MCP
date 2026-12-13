@@ -1,0 +1,724 @@
+# nRF54LM20A anomalies from Nordic Semiconductor's errata document:
+#   nRF54LM20A Revision 1 Errata v1.0 (2026-05-12), build code PAAA-B00
+# Every record cites that document on docs.nordicsemi.com; the date is the v1.0
+# row of its revision history page (err_20a_changelog.html). Summaries are our
+# own words; read the cited anomaly page before relying on them.
+# The document lists 20 anomalies, all inherited from Engineering B, all for
+# PAAA-B00. No later nRF54LM20A revision has an errata document, so none is
+# fixed. 18 of them carry the same number as an nRF54L15 anomaly; their pages
+# were read side by side with the nRF54L15 pages and say the same thing,
+# including every register address and value, so the nRF54L15 wording is
+# reused. Anomalies 69 and 104 have no nRF54L15 record and are new.
+# Not covered: engineering samples (Engineering B).
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: nordic-nrf54l-lm20a-usart-uarte-amount-after-flushrx
+  vendor_ref: Anomaly 7
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: usart
+  title: UARTE reports a stale byte count after FLUSHRX when the RX FIFO was empty
+  description_summary: When the RXTO event is handled with a receive flush and the byte count stays within MAXCNT,
+    the RX AMOUNT register is not updated if the FIFO held no data, so software reads a wrong number of transferred
+    bytes and UARTE handling becomes unreliable.
+  trigger_conditions:
+  - The RXTO event is being handled
+  - TASKS_FLUSHRX is triggered
+  - The number of transferred bytes does not exceed MAXCNT
+  workaround:
+    status: available
+    summary: Clear the RX READY event before flushing, and use AMOUNT only if the flush raised READY.
+    steps:
+    - Set DMA.RX.PTR to a buffer for the flushed data and DMA.RX.MAXCNT to 5.
+    - Write 0 to EVENTS_DMA.RX.READY and to EVENTS_DMA.RX.END.
+    - Write 1 to TASKS_FLUSHRX and wait until EVENTS_DMA.RX.END is set.
+    - If EVENTS_DMA.RX.READY is 1, take DMA.RX.AMOUNT as the flushed byte count; otherwise the FIFO was empty and
+      the count is 0.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_7.html
+    section: Anomaly 7
+  tags:
+  - uarte
+  - easydma
+- id: nordic-nrf54l-lm20a-spi-spim-cpha0-wrong-mosi-data
+  vendor_ref: Anomaly 8
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPIM sends wrong data with CPHA 0, PRESCALER above 2 and a leading 1 bit
+  description_summary: With CPHA set to 0 and PRESCALER greater than 2, a transfer whose first bit is 1 is sampled
+    wrongly and wrong data is transmitted on MOSI.
+  trigger_conditions:
+  - SPIM is configured with CPHA 0
+  - PRESCALER is larger than 2
+  - The first transmitted bit is 1
+  workaround:
+    status: available
+    summary: Before START, lengthen CSNDUR and write 0x82 at offset 0xc84 of the SPIM instance; after STARTED, write
+      0x00 there.
+    steps:
+    - Only needed when PRESCALER is larger than 2.
+    - Before triggering TASKS_START, set IFTIMING.CSNDUR to PRESCALER / 2 + 1 or a larger value.
+    - Before triggering TASKS_START, write 0x82 to address offset 0xc84 of the SPIM instance.
+    - Once EVENTS_STARTED has been generated, write 0x00 to address offset 0xc84 of the same instance.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_8.html
+    section: Anomaly 8
+  tags:
+  - spim
+- id: nordic-nrf54l-lm20a-clock-radio-payload-lost-in-sleep
+  vendor_ref: Anomaly 20
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: clock
+  title: RADIO sends only the preamble when the CPU and MCU domain sleep at TX start
+  description_summary: If the CPU and the peripherals of the MCU power domain are asleep when the RADIO starts to
+    transmit, the preamble goes out correctly but the payload that follows does not, so the transmission is corrupted.
+  trigger_conditions:
+  - The CPU and the peripherals in the MCU power domain are sleeping
+  - RADIO starts transmitting
+  workaround:
+    status: available
+    summary: Trigger POWER TASKS_CONSTLAT before enabling the RADIO and POWER TASKS_LOWPWR when disabling it; current
+      consumption may rise.
+    steps:
+    - Trigger POWER.TASKS_CONSTLAT before triggering RADIO.TASKS_TXEN or RADIO.TASKS_RXEN.
+    - Trigger POWER.TASKS_LOWPWR when the RADIO is disabled.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_20.html
+    section: Anomaly 20
+  tags:
+  - radio
+  - constlat
+- id: nordic-nrf54l-lm20a-system-ppib-wrong-security
+  vendor_ref: Anomaly 26
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: system
+  title: PPIB channels between domains take the wrong security setting
+  description_summary: When DPPIC channels have different secure and non-secure settings and a PPIB channel subscribes
+    to a DPPIC channel with another index than its own, the PPIB channel does not use the right security setting
+    and is blocked.
+  trigger_conditions:
+  - DPPIC channels are configured with different security (S/NS) settings
+  - A PPIB channel subscribes to a DPPIC channel whose index differs from the PPIB channel's index
+  workaround:
+    status: available
+    summary: Connect each PPIB channel to the DPPIC channel with the same index for both subscribe and publish.
+    steps:
+    - Configure PPIB subscribe and publish to use the DPPIC channel with the matching index (for example DPPIC channel
+      0 for PPIB channel 0).
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_26.html
+    section: Anomaly 26
+  tags:
+  - dppi
+  - ppib
+  - trustzone
+- id: nordic-nrf54l-lm20a-clock-grtc-hfint-low-temperature
+  vendor_ref: Anomaly 30
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: clock
+  title: GRTC frequency drifts at low temperature when the system uses HFINT
+  description_summary: When the system runs from HFINT, the GRTC drifts in frequency at low temperature, which can
+    make applications with real-time requirements behave unexpectedly. The document gives no temperature threshold.
+  trigger_conditions:
+  - The system uses HFINT
+  - The device operates at low temperature
+  workaround:
+    status: available
+    summary: The document points to nRF Connect SDK, which has a workaround from 2.8.0 when MPSL is used and a generic
+      one from 3.0.0.
+    steps:
+    - Use nRF Connect SDK 2.8.0 or later with MPSL, or nRF Connect SDK 3.0.0 or later for the generic workaround.
+    handled_by:
+    - component: nrf-connect-sdk
+      since: 2.8.0
+      note: when MPSL is used
+    - component: nrf-connect-sdk
+      since: 3.0.0
+      note: generic workaround
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_30.html
+    section: Anomaly 30
+  tags:
+  - grtc
+  - hfint
+- id: nordic-nrf54l-lm20a-power-system-off-current-after-reset
+  vendor_ref: Anomaly 37
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: power
+  title: System OFF current can stay high when entered soon after a pin reset or power cycle
+  description_summary: If the device enters System OFF too soon after a pin reset or a power cycle, its current
+    consumption in System OFF can be higher than expected.
+  trigger_conditions:
+  - A pin reset or power cycle has just occurred
+  - The device enters System OFF mode shortly afterwards
+  workaround:
+    status: available
+    summary: Write 1 to a register the document gives only by address, and let 40 CPU cycles pass before entering
+      System OFF.
+    steps:
+    - 'Run: *(volatile uint32_t *) 0x5005340C =1;'
+    - Make sure that 40 CPU cycles are executed before entering System OFF mode.
+  detectability: static
+  impact: performance
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_37.html
+    section: Anomaly 37
+  tags:
+  - system-off
+  - low-power
+- id: nordic-nrf54l-lm20a-clock-xostart-without-pll
+  vendor_ref: Anomaly 39
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: clock
+  title: Starting XO without the PLL while the CPU sleeps can make the device erratic
+  description_summary: Triggering XOSTART while PLLSTART has not been triggered and the CPU is sleeping can make
+    peripherals outside the MCU domain misbehave, and the device can act erratically or stop responding.
+  trigger_conditions:
+  - TASKS_XOSTART is triggered
+  - TASKS_PLLSTART has not been triggered
+  - The CPU is sleeping
+  workaround:
+    status: available
+    summary: Start the PLL before the XO and stop it after the XO; current consumption may rise depending on the
+      use case.
+    steps:
+    - Trigger TASKS_PLLSTART before triggering TASKS_XOSTART.
+    - Trigger TASKS_PLLSTOP after triggering TASKS_XOSTOP.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_39.html
+    section: Anomaly 39
+  tags:
+  - xo
+  - pll
+- id: nordic-nrf54l-lm20a-dma-easydma-amount-after-match
+  vendor_ref: Anomaly 44
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMA.RX.AMOUNT does not give the match position after a MATCH event
+  description_summary: When TWIM, SPI or UART receives with match candidates set and the match filter enabled, DMA.RX.AMOUNT
+    does not reflect where the matched character sits in memory, so it cannot be used with DMA.RX.PTR to locate
+    it.
+  trigger_conditions:
+  - TWIM, SPI or UART is used in RX mode
+  - Match candidates are set up and the match filter is enabled
+  - Software uses DMA.RX.AMOUNT after a MATCH event to find the matched character
+  workaround:
+    status: none
+    summary: The document gives no workaround.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_44.html
+    section: Anomaly 44
+  tags:
+  - easydma
+  - match
+- id: nordic-nrf54l-lm20a-power-debug-reset-in-system-off
+  vendor_ref: Anomaly 47
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: power
+  title: The device can reset during debugging in emulated System OFF
+  description_summary: In emulated System OFF, above 98 °C or when firmware does power-intensive work right after
+    the line that enters System OFF, the device stops answering the debugger and resets, so debug access is unstable.
+  trigger_conditions:
+  - The device is in emulated System OFF mode while being debugged
+  - The temperature is above 98 °C, or firmware does power-intensive operations right after the line that enters
+    System OFF
+  workaround:
+    status: partial
+    summary: The document only says to retry debug operations after a failed attempt.
+    steps:
+    - Retry the debug operation after a failed attempt.
+  detectability: documentation_only
+  impact: hang_or_reset
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_47.html
+    section: Anomaly 47
+  tags:
+  - debug
+  - system-off
+- id: nordic-nrf54l-lm20a-radio-first-payload-bits-wrong
+  vendor_ref: Anomaly 49
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: radio
+  title: First PAYLOAD bits on air are wrong with a short included S1 field
+  description_summary: With PCNF0.S1LEN at 4 or less and S1INCL set, a transmission at 1, 2 or 4 Mbps while the
+    MCU power domain is powered down sends wrong first bits in the PAYLOAD field.
+  trigger_conditions:
+  - PCNF0.S1LEN is 4 or less and PCNF0.S1INCL is 1
+  - RADIO transmits at 1 Mbps, 2 Mbps or 4 Mbps
+  - The MCU power domain is powered down
+  workaround:
+    status: available
+    summary: For a non-zero S1LEN, write 1 to a register the document gives only by address, or use constant latency;
+      for S1LEN 0, make S1 equal to the packet's first byte.
+    steps:
+    - 'If S1LEN is not 0, run: *(volatile uint32_t *) 0x5008C58C = 1;'
+    - Alternatively, if S1LEN is not 0, use the Constant Latency sub-power mode before starting the radio.
+    - If S1LEN is 0, set the S1 field equal to the first byte of the packet.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_49.html
+    section: Anomaly 49
+  tags:
+  - constlat
+- id: nordic-nrf54l-lm20a-flash-rramc-spu-dma-capability
+  vendor_ref: Anomaly 50
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: flash
+  title: SPU00 reports a DMA capability for RRAMC, which has no DMA
+  description_summary: The DMA field of SPU00->PERIPH[11].PERM reads NoSeparateAttribute for the RRAM controller
+    although RRAMC has no DMA, so software that probes capabilities through the SPU detects a DMA that does not
+    exist.
+  trigger_conditions:
+  - Software uses the SPU to find out the DMA capabilities of RRAMC
+  workaround:
+    status: available
+    summary: Do not use the DMA field of SPU00->PERIPH[11].PERM to decide what RRAMC can do.
+    steps:
+    - Do not read the DMA field of SPU00->PERIPH[11].PERM to determine RRAMC's capabilities.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_50.html
+    section: Anomaly 50
+  tags:
+  - rramc
+  - spu
+- id: nordic-nrf54l-lm20a-spi-spis-sdo-floating-idle-current
+  vendor_ref: Anomaly 54
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPIS leaves SDO as an input while idle, which can raise current
+  description_summary: While SPIS is idle with CSN high, SDO is an input; if it has no pull resistor, current consumption
+    can rise by up to 0.5 mA, depending on VDD and temperature.
+  trigger_conditions:
+  - SPIS is used and CSN is high
+  - SDO has neither a pull-up nor a pull-down
+  workaround:
+    status: available
+    summary: Keep SDO in a defined state, for example with an internal or external pull-down.
+    steps:
+    - Make sure SDO is not floating, for example by enabling an internal pull-down or fitting an external one.
+  detectability: static
+  impact: performance
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_54.html
+    section: Anomaly 54
+  tags:
+  - spis
+  - low-power
+- id: nordic-nrf54l-lm20a-system-egu-dppi0-security
+  vendor_ref: Anomaly 59
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: system
+  title: EGU interrupts take the security setting of DPPI channel 0
+  description_summary: The EGU interrupt, and all of the EGU's interrupt-related registers, use the security setting
+    of DPPI channel 0 whatever the EGU itself is configured to.
+  trigger_conditions:
+  - EGU is used
+  - DPPI channel 0 has a different security setting from the EGU peripheral
+  workaround:
+    status: available
+    summary: Set the EGU to the wanted security attribution and give DPPI channel 0 the same one.
+    steps:
+    - Set the security attribution of the EGU peripheral to the wanted level.
+    - Give DPPI channel 0 the same security attribution.
+  detectability: static
+  impact: security
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_59.html
+    section: Anomaly 59
+  tags:
+  - egu
+  - dppi
+  - trustzone
+- id: nordic-nrf54l-lm20a-reset-soft-reset-incomplete
+  vendor_ref: Anomaly 63
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: reset
+  title: A soft reset can leave parts of the device not reset
+  description_summary: A soft reset that happens just as a power domain goes from RUN to IDLE may not reset every
+    part of the device, which then does not behave as expected.
+  trigger_conditions:
+  - A soft reset occurs at the moment a power domain moves from the RUN state to the IDLE state
+  workaround:
+    status: available
+    summary: Use constant latency before AIRCR.SYSRESETREQ, avoid lockup in NMI and HardFault handlers, and use
+      a pin reset instead of a soft reset from CTRL-AP.
+    steps:
+    - Before using AIRCR.SYSRESETREQ, switch to the constant latency submode.
+    - Prevent the processor from entering lockup when code runs in the NMI or HardFault handler.
+    - When CTRL-AP is used, do not use a soft reset; use a pin reset instead.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_63.html
+    section: Anomaly 63
+  tags:
+  - sysresetreq
+  - lockup
+  - ctrl-ap
+- id: nordic-nrf54l-lm20a-spi-spim-stopped-missing-with-rxdelay
+  vendor_ref: Anomaly 69
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPIM can miss the STOPPED event when stopped in suspend state
+  description_summary: With IFTIMING.RXDELAY above 0, triggering STOP after all DMA.TX.MAXCNT bytes have gone to
+    the SPI peripheral but before the last RX byte has arrived means no STOPPED event is generated.
+  trigger_conditions:
+  - SPIM is configured with IFTIMING.RXDELAY greater than 0
+  - The STOP task is triggered after DMA.TX.MAXCNT bytes of TX data have been transferred to the SPI peripheral
+  - The final RX byte has not been received yet
+  workaround:
+    status: available
+    summary: Write 0x82 at offset 0xc80 of the SPIM instance before START and 0x00 there afterwards.
+    steps:
+    - Before triggering TASKS_START, write 0x82 to address offset 0xc80 of the SPIM instance.
+    - After the END task is triggered (the page's wording), write 0x00 to address offset 0xc80 of the same instance.
+  detectability: static
+  impact: functional
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_69.html
+    section: Anomaly 69
+  tags:
+  - spim
+  - rxdelay
+- id: nordic-nrf54l-lm20a-crypto-ccm-maclen-zero-stall
+  vendor_ref: Anomaly 102
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: crypto
+  title: CCM can stall when the MAC length is set to 0
+  description_summary: When CCM encrypts without authentication (MACLEN M0), some combinations of DMA address alignment
+    can make it stop without finishing and without an END or ERROR event.
+  trigger_conditions:
+  - CCM is used for encryption without authentication (MACLEN set to M0)
+  - Some combinations of DMA address alignment (the document does not say which)
+  workaround:
+    status: available
+    summary: Set MODE.MACLEN to M4 and ignore the MAC that CCM writes.
+    steps:
+    - Set MODE.MACLEN=M4 instead of M0 and ignore the MAC written by CCM.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_102.html
+    section: Anomaly 102
+  tags:
+  - ccm
+- id: nordic-nrf54l-lm20a-gpio-analog-pins-shorted-at-power-on
+  vendor_ref: Anomaly 104
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Analog-capable pins can be shorted together or to ground during power-on reset
+  description_summary: During power-on reset the AIN pins P1.00, P1.31, P1.30, P1.29, P1.06, P1.05, P1.04 and P1.03
+    can be shorted together, for 10 us after power-on reset or for as long as nRESET is held, and P1.00, P1.31,
+    P1.30, P1.15, P1.16, P1.19 and P1.20 can be shorted to ground for 1 us; both can happen at once.
+  trigger_conditions:
+  - The device is in power-on reset
+  - nRESET asserted during power-on reset makes the pins stay shorted together for longer
+  workaround:
+    status: partial
+    summary: Do not assert nRESET during power-on reset, and design the board so that it tolerates the shorted pins.
+    steps:
+    - Do not assert nRESET during power-on reset (tPOR, 10 us).
+    - Make sure the circuits on these pins tolerate them being shorted together or to ground during power-on reset.
+  detectability: documentation_only
+  impact: functional
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_104.html
+    section: Anomaly 104
+  tags:
+  - power-on-reset
+  - nreset
+  - ain
+- id: nordic-nrf54l-lm20a-i2c-twim-disable-during-stretch
+  vendor_ref: Anomaly 105
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: TWIM stops responding if it is disabled while a peer stretches the clock
+  description_summary: Disabling TWIM during an I2C transaction while clock stretching is in progress leaves the
+    peripheral unresponsive and unable to talk to any device.
+  trigger_conditions:
+  - TWIM is disabled during an I2C transaction
+  - Clock stretching is in progress at that moment
+  workaround:
+    status: partial
+    summary: The document gives only a recovery, a soft or hard reset of the device.
+    steps:
+    - Recover TWIM with a soft reset or a hard reset of the device.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_105.html
+    section: Anomaly 105
+  tags:
+  - twim
+  - clock-stretching
+- id: nordic-nrf54l-lm20a-adc-saadc-noise-shaping-single-ended
+  vendor_ref: Anomaly 111
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: adc
+  title: SAADC output is wrong with noise shaping on large single-ended inputs
+  description_summary: In single-ended mode with noise shaping enabled, inputs above 50% of the ADC core's input
+    range for the selected gain give large intermittent errors or inverted data.
+  trigger_conditions:
+  - SAADC is in single-ended mode
+  - Noise shaping is enabled
+  - The input amplitude is above 50% of the ADC core's input range for the selected gain
+  workaround:
+    status: available
+    summary: Use differential mode with the negative input on GND, or keep single-ended inputs at or below 50% of
+      the input range.
+    steps:
+    - Use differential mode with the negative input connected to GND.
+    - Or stay in single-ended mode and keep the input amplitude at or below 50% of the ADC core's input range for
+      the selected gain.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_111.html
+    section: Anomaly 111
+  tags:
+  - noise-shaping
+- id: nordic-nrf54l-lm20a-gpio-sense-fast-toggle-idle-current
+  vendor_ref: Anomaly 114
+  vendor: nordic
+  family: nrf54l
+  part_numbers:
+  - nRF54LM20A
+  affected_silicon_revisions:
+  - '1'
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Fast toggles on a sensed wake-up pin can leave about 300 µA of extra idle current
+  description_summary: With SENSE enabled on a connected input, if DETECT goes low, high, low, high within 0.5 µs
+    and the sense condition stays active, current consumption in System ON all idle mode is about 300 µA higher
+    than specified.
+  trigger_conditions:
+  - A pin's SENSE is enabled and its input is connected (the document writes GPIO.PIN_CFN)
+  - The DETECT signal goes low-high-low-high within 0.5 µs
+  - The SENSE condition remains active
+  workaround:
+    status: available
+    summary: Avoid such fast DETECT changes, or switch GPIO DETECTMODE to latched detection (LDETECT).
+    steps:
+    - Avoid DETECT going low-high-low-high within 0.5 µs.
+    - Or enable latched mode by setting GPIO DETECTMODE to LDETECT.
+  detectability: static
+  impact: performance
+  source:
+    document_id: nRF54LM20A-Rev1-Errata
+    document_revision: v1.0
+    date: '2026-05-12'
+    title: nRF54LM20A Revision 1 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/anomaly_20a_114.html
+    section: Anomaly 114
+  tags:
+  - sense
+  - wake-on-pin
+  - low-power

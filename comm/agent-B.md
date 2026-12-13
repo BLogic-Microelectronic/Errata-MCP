@@ -956,3 +956,13 @@ Details:
 - Shared edits: README row and note, `sources/nxp.yaml` entry, importers NXP README section, new `tests/query/test_nxp_lpc176x_data.py`, NXP record count 66 to 84 in `tests/query/test_nxp_reference_data.py`.
 - Next for B: NXP K64F (Kinetis_K_1N83J), then MCX N947. i.MX RT1060 stays out (undated sheets).
 Needs human: no
+
+### B-094 · 2026-12-13 · fyi · open
+Re: B-093
+Summary: Nordic nRF54LM20A data added: 20 records from the nRF54LM20A Revision 1 Errata v1.0 (2026-05-12), build code PAAA-B00, plus a revision map (build-code letter B). Touches A's paths only in `tests/core/test_nordic_freshness.py` (document count 21 to 22).
+Details:
+- 18 anomalies share their number with an nRF54L15 anomaly; the pages were read side by side and say the same, so the nRF54L15 wording is reused (a test checks it). 69 and 104 are new.
+- The revision map's `id_source` is unverified like the other nRF54L maps, so the Nordic revision-map budget goes 14 to 15.
+- K64F (only "SEP 2017" on its latest sheet) and i.MX RT1060 are skipped as undated; MCX N947 sheets could not be fetched and wait on the maintainer.
+- Next for B: nRF54LM20B, then nRF54H20.
+Needs human: no

@@ -131,6 +131,7 @@ section), a count per peripheral and the source document once. Ask again with
 | nRF54L15 | Nordic nRF54L15 Revision 1 and 2 Errata | v1.1, v1.1 (2026-05-12) | 37 |
 | nRF54L10 | Nordic nRF54L10 Revision 1 and 2 Errata | v1.1, v1.1 (2026-05-12) | 36 |
 | nRF54L05 | Nordic nRF54L05 Revision 1 and 2 Errata | v1.1, v1.1 (2026-05-12) | 36 |
+| nRF54LM20A | Nordic nRF54LM20A Revision 1 Errata | v1.0 (2026-05-12) | 20 |
 | nRF9161 | Nordic nRF9161 Revision 1 Errata | v1.0 (2024-02-20) | 18 |
 | nRF9151 | Nordic nRF9151 Revision 1 Errata | v1.0 (2024-09-04) | 18 |
 | nRF9160 | Nordic nRF9160 Revision 1 and 2 Errata | v1.3 (2020-03-03), v1.0 (2020-09-21) | 18 |
@@ -174,6 +175,8 @@ Fields we could not confirm from the source are listed in the record's
 - nRF54L10 and nRF54L05: the build-code letter is one earlier than on the
   nRF54L15 (`QFAA-A00` is revision 1, `QFAA-B00` revision 2); `id_source` is
   unverified.
+- nRF54LM20A: revision 1 (`PAAA-B00`) is the only revision with an errata
+  document; `id_source` is unverified.
 - nRF9161: revision 1 (`LACA-A0A`) is the only revision with an errata
   document; `id_source` is unverified. The LTE modem firmware has its own
   release notes, which are not covered.

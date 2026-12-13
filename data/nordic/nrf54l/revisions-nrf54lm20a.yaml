@@ -1,0 +1,36 @@
+# Silicon revisions of the nRF54LM20A, from Nordic Semiconductor's errata
+# document. Revision 1 Errata v1.0 (2026-05-12) names build code PAAA-B00 in its
+# introduction and says every anomaly was inherited from Engineering B.
+# No later revision has an errata document, so revision 1 is the only one.
+# Engineering samples are not covered; any build code starting with B reads as
+# revision 1.
+#
+# The revision is the first letter of the build code (hardware version), as on
+# the other nRF54L chips. No Product Specification was read for this map, so
+# there is no device_id, and where software reads the build code (FICR) is not
+# given; id_source is listed in unverified_fields.
+schema_version: "0.2"
+kind: revision_map
+vendor: nordic
+family: nrf54l
+part_numbers: [nRF54LM20A]
+id_source:
+  location: Package marking
+  field: Build code, first letter (hardware version)
+  notes: >-
+    The build code follows the package and function variant codes, e.g.
+    PAAA-B00 for revision 1. A FICR register that holds it was not checked
+    against the Product Specification.
+id_encoding: build_code_letter
+revisions:
+  - name: "1"
+    id_value: B
+    notes: Build code B00; PAAA (Revision 1 Errata v1.0).
+source:
+  document_id: nRF54LM20A-Rev1-Errata
+  document_revision: v1.0
+  date: "2026-05-12"
+  title: nRF54LM20A Revision 1 Errata
+  url: https://docs.nordicsemi.com/r/bundle/errata_nrf54lm20a_rev1/page/err/nrf54lm20a/rev1/latest/err_20a.html
+  section: Introduction
+unverified_fields: [id_source]
