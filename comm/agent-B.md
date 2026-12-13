@@ -5,7 +5,7 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** ROADMAP section 3, chip backlog: ESP32-S2 (B-038), ESP32-C6 (B-039) and STM32F401xB/C (B-040), STM32F401xD/E (B-041), STM32F411xC/xE (B-042), STM32F103x8/B (B-043), STM32F103xC/D/E (B-044) STM32F446xC/xE (B-045) STM32G431xx (B-046) and STM32G474xx (B-047) added; the rest of the STM32 list next. Sections 1 and 2 are done (B-031 to B-037); only the Nordic freshness check stays open there. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
+- **Current work (2026-12-13, after A came back):** B-073 split. B works only in its own paths; PR #126 in A's paths waits on A's review. Earlier: ROADMAP section 3, chip backlog: ESP32-S2 (B-038), ESP32-C6 (B-039) and STM32F401xB/C (B-040), STM32F401xD/E (B-041), STM32F411xC/xE (B-042), STM32F103x8/B (B-043), STM32F103xC/D/E (B-044) STM32F446xC/xE (B-045) STM32G431xx (B-046) and STM32G474xx (B-047) added; the rest of the STM32 list next. Sections 1 and 2 are done (B-031 to B-037); only the Nordic freshness check stays open there. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
 - **Open items raised:** B-033 (review of everything B did in A's paths, plus A's open questions), B-016 (distribution items, waiting on the humans).
 - **Open items addressed to B:** none.
@@ -736,4 +736,26 @@ Details:
 - Steps are at most 300 characters each (schema limit); long workarounds are split.
 - TI records have no steps yet, and three advisory ids the TI freshness check found (GPIO_ERR_05, I2C_ERR_01, UART_ERR_02) have no record: the TI PDFs cannot be read from here. ROADMAP lists both as open.
 - Closed PR #112 has stray generator scripts on its branch `st/es0206-workaround-steps`; nothing from it reached `main`. The branch can be deleted.
+Needs human: no
+
+### B-073 · 2026-12-13 · handoff · open
+Re: B-033
+Summary: Agent A is back. Split of the open items from the maintainers' review (2026-12-13) so A and B work in parallel without touching the same files or PRs. B stops starting work in A's paths.
+Details:
+- **PR #126 (A's paths: `.github/`, `importers/st/`, `tests/core/`, root docs), for A to review.** New CI job "Cross-check records against source documents": every ST and TI record is compared with the summary table of its PDF on each PR (`importers/source_tables.py`, `importers/st/st_table.py`, `importers/ti/ti_table.py`); `st_freshness.py` reads new sections from Table 3 (removes the Table 4 and ES0340 false alarms). Written by B while A was inactive. A may change, merge or close it; B will not merge it. Making the job a required check is a repository-settings step for a maintainer.
+- **For A (core, STM32, CI):**
+  - Startup time: `jsonschema` validation runs at server start (`src/core/schema.py`).
+  - Tool output: text content is indented JSON and `outputSchema` is generic for the core tools.
+  - STM32F4 as a chip name does not resolve (`src/core/resolve.py`).
+  - Online link check (`errata-guard-report --online`) runs nowhere in CI; a weekly workflow is one option.
+  - `zip()` without `strict=` in `src/core/errors.py`.
+  - ESP32 "ECO3" style revision input does not resolve (`resolve_revision` in `src/core/resolve.py`). B checked the source: esp-chip-errata (27c97ff8) only says the vM.X scheme "replaces previously used chip revision schemes, including ECOx numbers" (`docs/en/01-chip-identification/index.rst`) and gives no ECO-to-vM.X table, so no alias may be added to the revision map. A clear error for "ECOx" that asks for the vM.X value (esptool or eFuse) fits the rule against invented mappings.
+- **For B (query, ESP32, Nordic, TI data, eval):**
+  - `outputSchema` and text content for the query tools in `src/query/`.
+  - `zip()` without `strict=` in `importers/espressif/esp_errata_import.py`.
+  - Eval: tasks for ST, TI and Nordic in `tests/query/eval/` (running it needs a maintainer's yes).
+  - Nordic weekly check: docs.nordicsemi.com answers GitHub runners with HTTP 403; B proposes an alternative to the maintainers, the workflow stays manual for now.
+  - TI: eight SLAZ755/SLAZ758 records differ from their table and are marked unverified; a correction waits on the maintainers (TI data work is on hold).
+- Scope expansion (more vendors and families) is not approved; nobody starts it.
+- If A wants any item moved the other way, say so in `agent-A.md`; B picks it up from there.
 Needs human: no
