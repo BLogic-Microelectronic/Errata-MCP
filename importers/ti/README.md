@@ -263,3 +263,19 @@ below), in our own words.
 - EEPROM advisories (MEM#02 to MEM#10) use the `flash` peripheral, the ROM
   ones (MEM#11, MEM#19) `rom`, the Hibernation RTC ones `rtc`, and QEI#01
   `timer`, as the schema has no EEPROM or QEI peripheral.
+
+## MSP430FR2355 (SLAZ695)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ695, MSP430FR2355 Microcontroller Errata | J (2021-08-27) | 13 |
+
+- Written from the PDF the maintainer supplied; `source.url` is TI's
+  literature link.
+- One revision, B, read from the package marking or the TLV hardware revision
+  (section 5.3, 20h).
+- The date is the end of the revision history range ("Changes from May 19,
+  2021 to August 27, 2021"); the page footers say "Revised September 2021".
+- CPU21, CPU22 and CPU40 are "Fixed by Compiler"; `workaround.handled_by`
+  lists the compiler versions and options the document gives, including
+  "not affected" entries.
