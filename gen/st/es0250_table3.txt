@@ -1,0 +1,132 @@
+2.1.1 core AA Interrupted loads to SP
+2.1.2 core AA VDIV/VSQRT with very short ISRs
+2.1.3 core AA Store immediate overlapping exception return
+2.2.1 system AA MSIRDY flag blocks low-power entry
+2.2.2 system AA PCROP area unprotected at RDP 1->0
+2.2.3 system AA MSI overshoot on Stop exit
+2.2.4 system AA Internal voltage reference corrupted in Stop
+2.2.5 system AA Spurious BOR reset after short run
+2.2.6 system AA Full JTAG without NJTRST
+2.2.7 system AA Current injection VDD to VDDA
+2.2.8 system PP Unstable LSI clocking RTC/CSS on LSE
+2.2.9 system AA FLASH_ECCR corrupted on reset/power-down
+2.2.10 system PP HSE long startup at low voltage
+2.2.11 system NN LSE disturbed by PC13 transitions
+2.2.12 system AA SRAM write error
+2.2.13 system AA Backup domain corrupted by missed POR
+2.2.14 system AA Data cache corrupted during read-while-write
+2.2.15 system AA Flash write while not ready
+2.2.16 system AA Unbonded WLCSP I/O configuration
+2.2.17 system N- I/O output restriction when VDDA/VDDUSB/VLCD > VDD + 0.6 V
+2.2.18 system N- Bootloader SPI and CAN not supported
+2.2.19 system NN SRAM2 read during hardware erase
+2.2.20 system PP PH0/PH1 controlled by GPIOH when HSE enabled
+2.2.21 system AA PWR_CR4 write may not complete before low-power entry
+2.2.22 system -N HSI user trim limited on some samples (fixed date code > 609)
+2.2.23 system AA Option byte loading fails with MSI >= 8 MHz
+2.2.24 system P- MSI high range not usable as Stop 0 wake-up clock
+2.2.25 system AA PLL may not lock (VCO < 96 MHz, T < 0 C)
+2.2.26 system NN OPAMP output VDDA overconsumption
+2.3.1 fw AA Code segment unprotected if NVDS length is zero
+2.3.2 fw AA Code and NV data unprotected on bank swap
+2.4.1 dma AA DMA disable failure on simultaneous error and GIF clear
+2.5.1 fmc NN Dummy read cycles on synchronous memories
+2.5.2 fmc AA CPU burst read interrupted at SDRAM row end
+2.5.3 fmc AA Async read on banks 2 to 4 with bank 1 synchronous
+2.5.4 fmc AA Dynamic and static bank switching
+2.5.5 fmc AA NOR/PSRAM write protocol violation
+2.5.6 fmc AA Burst read corruption from synchronous memory
+2.5.8 fmc AA Bank switch with different BUSTURN
+2.5.9 fmc AA Wrong data from busy NAND
+2.5.10 fmc AA Spurious clock stop with continuous clock
+2.5.11 fmc PP Read bursts of nine words or more
+2.6.1 qspi AA BK1_IO1 always input in dual/quad command
+2.6.2 qspi NN No hard fault on out-of-range memory-mapped access
+2.6.3 qspi AA Extra data in FIFO at end of read
+2.6.4 qspi AA First nibble lost after dummy phase
+2.6.5 qspi AA Wrong data after indirect operation (memory-mapped)
+2.6.6 qspi PP Memory-mapped read fails with timeout counter
+2.6.7 qspi PP Memory-mapped access clears QUADSPI_AR
+2.6.8 qspi AA Spurious TEF with ADMODE = 0
+2.7.1 sdmmc AA Wrong CCRCFAIL after response without CRC
+2.7.2 sdmmc AA MMC stream write under 8 bytes
+2.7.3 sdmmc AA Maximum clock division factor (255)
+2.7.4 sdmmc AA WAITRESP 10 configuration
+2.8.1 adc NN Injected queue not available if JQM = 0
+2.8.3 adc AA Load multiple not supported
+2.8.5 adc AA New context converts without trigger (JQDIS/JQM = 0)
+2.8.6 adc AA Two consecutive context conversions fail
+2.8.7 adc AA Unexpected regular conversion in dual interleaved mode
+2.8.8 adc AA ADC_AWDy_OUT reset by non-guarded channels
+2.8.9 adc AA Injected data stored in wrong ADC_JDRx
+2.8.10 adc AA Slave data shifted in dual regular simultaneous mode
+2.8.11 adc AA Wrong result after late conversion
+2.8.12 adc AA Spurious temperature measurement from spike noise
+2.8.13 adc P- Triggers from EXTI need external interrupt management
+2.8.14 adc PP DMA2 channels 2 and 3 unusable with ADC2/ADC3 mapping
+2.8.15 adc AA Burst read/write not supported
+2.8.16 adc AA Unexpected DMA1 end of transfer (ADC2, DMA1 ch2)
+2.8.17 adc AA Unexpected DMA1 end of transfer (ADC3, DMA1 ch3)
+2.8.18 adc AA External inputs clamped to VDD with analog peripherals off
+2.9.1 dac NN DMA underrun flag not set on internal trigger
+2.10.1 comp NN COMP1/COMP2 configuration lost on software reset
+2.10.2 comp NN Outputs cannot be open-drain
+2.10.3 comp NN Propagation delay longer than expected above 200 mV
+2.11.1 opamp N- Characteristics degraded by output current
+2.12.1 dfsdm NN RDATACH[2:0] status bits not implemented
+2.12.2 dfsdm NN Regular channel change taken at end of injected conversion
+2.12.3 dfsdm AA Timer triggers missed
+2.12.4 dfsdm P- Triggers from EXTI need external interrupt management
+2.13.1 lcd PP SEG23/SEG24 alternate functions not independent
+2.14.2 tsc AA Signal-to-noise degradation (VDD >= VDDA)
+2.16.6 aes AA Load multiple not supported
+2.17.1 tim PP One-pulse trigger missed in master-slave configuration
+2.17.2 tim NN Consecutive compare event missed
+2.17.3 tim PP Output compare clear with external counter reset
+2.18.1 lptim AA Stuck in LPTIM interrupt when disabling LPTIM
+2.18.2 lptim AA Stuck in LPTIM interrupt when clearing flag
+2.18.3 lptim AA Events and PWM delayed by one kernel clock
+2.18.4 lptim NN LPTIM1 outputs cannot be open-drain
+2.19.1 rtc PP Spurious tamper detection when disabling channel
+2.19.2 rtc AA Calendar registers not locked properly
+2.19.3 rtc AA RTC interrupt masked by another RTC interrupt
+2.19.4 rtc AA Calendar initialization fails on consecutive INIT entry
+2.19.5 rtc NN Alarm flag repeatedly set when core stopped in debug
+2.19.6 rtc NN Tamper event misses timestamp after TSF clear
+2.19.7 rtc PP RTC_REFIN/RTC_OUT on PB2 in Stop 2
+2.20.1 i2c AA 10-bit controller: transfer blocked on unacknowledged address
+2.20.3 i2c PP Wrong sampling when tSU;DAT is short
+2.20.4 i2c AA Spurious bus error in controller mode
+2.20.5 i2c PP Last received byte loss in reload mode
+2.20.6 i2c PP Spurious controller transfer on own address match
+2.20.8 i2c NN OVR flag not set in underrun
+2.20.9 i2c AA Transmission stalled after first byte
+2.20.10 i2c AA SDA held low on SMBus timeout in target mode
+2.20.11 i2c NN Fast-mode Plus not on all SDA/SCL I/Os
+2.20.12 i2c AA I2C3 analog filter needs PC0/PC1 both configured
+2.20.13 i2c AA Last received byte loss, reload mode NBYTES > 1
+2.21.1 usart NN Non-compliant NACK sampling (smartcard)
+2.21.2 usart AA Break request prevents TC flag
+2.21.3 usart AA RTS active while RE = 0 or UE = 0
+2.21.4 usart AA Receiver timeout wrong start, two stop bits
+2.21.5 usart AA Data corruption from noisy receive line
+2.21.6 usart AA Received data corrupted on ABREN clear
+2.21.7 usart NN Noise error flag set while ONEBIT set
+2.22.1 lpuart AA Break request prevents TC flag
+2.22.2 lpuart AA RTS active while RE = 0 or UE = 0
+2.22.3 lpuart PP Transmitter issue with low BRR value
+2.22.4 lpuart NN LPUART1 outputs cannot be open-drain
+2.23.1 spi AA BSY stays high when SPI disabled
+2.23.2 spi AA BSY stays high at end of transfer in slave mode
+2.23.3 spi PP CRC corruption on DMA completion by another peripheral
+2.24.2 sai NN Last SAI_SCK pulse truncated on master disable
+2.24.3 sai AA Last SAI_MCLK pulse truncated on master disable
+2.24.4 sai AA SAI_MCLK absent in a specific configuration
+2.25.1 swpmi NN SUSPENDED mode entry delayed
+2.25.2 swpmi PP SUSPENDED mode never entered
+2.25.3 swpmi NN SRF flag not set
+2.25.4 swpmi AA SUSPENDED mode not supported in Stop 0/Stop 1
+2.25.5 swpmi NN SWPMI_IO transceiver bypass not functional
+2.26.1 can NN Time-triggered communication mode not supported
+2.27.1 otgfs AA Transmit FIFO corrupted by interrupted write sequence
+2.27.2 otgfs NN Host transmission hangs via hub to low-speed device

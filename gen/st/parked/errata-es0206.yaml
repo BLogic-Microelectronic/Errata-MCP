@@ -1,0 +1,3342 @@
+# STM32F427xx/STM32F429xx errata from ST ES0206 Rev 24 (July 2026).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# ES0206 also covers STM32F437xx/STM32F439xx; like the ES0182 data, this file
+# names only the parts on the roadmap.
+# Affected revisions and workaround status come from Table 3 (columns A, Y,
+# 1, 3, 4, 5, B). The documentation errata in Table 4 (2.2.16, 2.3.10, 2.7.2)
+# have no record.
+# Where ES0206 and ES0182 describe the same erratum, the summary written for
+# ES0182 was reused after reading both sections; each record cites ES0206.
+# The revision history gives July 2026 without a day; the date field uses the
+# first of the month and is marked in each record's notes below.
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32f4-427-interrupted-load-to-sp
+  vendor_ref: Arm 752770
+  vendor: st
+  family: stm32f4
+  part_numbers: &id001
+  - STM32F427xx
+  - STM32F429xx
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M4 load into SP interrupted mid-transfer can misbehave
+  description_summary: If an interrupt arrives during the data phase of a single-word load whose destination
+    is SP, the load is executed again after the interrupt returns. With base-register writeback forms
+    the base register is updated twice, so SP can end up loaded from the wrong address.
+  trigger_conditions:
+  - A single-word LDR with SP (R13) as destination, typically in hand-written assembly
+  - An interrupt is taken during the data phase of that load
+  workaround:
+    status: available
+    summary: Load the value into a general-purpose register first, then move it into SP.
+    steps:
+    - Replace LDR SP, [...] with LDR Rx, [...] followed by MOV SP, Rx.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+  tags:
+  - cortex-m4
+  - assembly
+- id: st-stm32f4-427-vdiv-vsqrt-short-isr
+  vendor_ref: Arm 776924
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: core
+  title: FPU VDIV/VSQRT result lost when a very short ISR interrupts it
+  description_summary: With lazy FPU context saving, a VDIV or VSQRT interrupted by an interrupt whose
+    handler returns within a few cycles may never write its result, leaving stale values in the FPU register
+    and FPSCR.
+  trigger_conditions:
+  - FPU enabled and lazy context save (FPCCR.LSPEN) left enabled
+  - VDIV or VSQRT writing a register in s0-s15
+  - An interrupt is taken and its handler has no floating-point instruction
+  - The exception return happens within 14 cycles of the VDIV/VSQRT
+  - Stack not in external memory with wait states
+  workaround:
+    status: available
+    summary: Disable lazy FPU context saving, or make every ISR longer than two instructions plus the
+      return.
+    steps:
+    - Clear FPCCR.LSPEN (bit 30, address 0xE000EF34), or
+    - ensure each ISR executes more than two instructions besides the exception return.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.1.2
+  tags:
+  - fpu
+  - cortex-m4
+  - interrupt
+- id: st-stm32f4-427-store-before-exception-return
+  vendor_ref: Arm 838869
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: core
+  title: Buffered store before exception return can vector the wrong interrupt
+  description_summary: A store with immediate offset to bufferable memory just before the exception return
+    of a handler can let the interrupt controller acknowledge one interrupt while fetching another's vector,
+    so one handler runs twice and another interrupt's pending state is lost.
+  trigger_conditions:
+  - An interrupt handler ends with a store (immediate offset) to a bufferable address followed by the
+    exception-return BX
+  - The store completes at least two cycles after the BX
+  - Another interrupt of suitable priority is pending and a third one is asserted before the store completes
+  workaround:
+    status: available
+    summary: Disable default write buffering, or put a DSB between the final store and the exception return.
+    steps:
+    - If the MPU is not used, set DISDEFWBUF in the Auxiliary Control Register, or
+    - 'insert a DSB at the end of each interrupt handler (GCC: __asm volatile ("dsb 0xf":::"memory");).'
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.1.3
+  tags:
+  - cortex-m4
+  - interrupt
+  - nvic
+- id: st-stm32f4-427-stop-debug-systick-wakeup
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: debug
+  title: SysTick interrupt wakes the chip from Stop mode while Stop debug is on
+  description_summary: With Stop-mode debug enabled, an enabled SysTick interrupt brings the device out
+    of Stop mode, so Stop mode cannot be observed under the debugger.
+  trigger_conditions:
+  - DBG_STOP set in DBGMCU_CR
+  - SysTick interrupt enabled
+  - Device enters Stop mode
+  workaround:
+    status: available
+    summary: Disable the SysTick interrupt while debugging Stop mode.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - stop-mode
+  - systick
+- id: st-stm32f4-427-stop-debug-wfe-missed-instructions
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: debug
+  title: Instructions after WFE can be skipped on wake-up from Stop in debug
+  description_summary: When Stop-mode debug is enabled and Stop is entered with WFE, some instructions
+    that directly follow the WFE may not be executed after wake-up.
+  trigger_conditions:
+  - DBG_STOP set in DBGMCU_CR
+  - Stop mode entered with WFE
+  workaround:
+    status: available
+    summary: Call WFE from a small dedicated function with a NOP between WFE and the return.
+    steps:
+    - Use a function containing WFE, NOP, BX LR.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+  tags:
+  - stop-mode
+  - wfe
+- id: st-stm32f4-427-sleep-stop-debug-unreachable-instructions
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: debug
+  title: Unreachable instructions can run after WFI/WFE wake-up in debug with prefetch off
+  description_summary: With Sleep or Stop debug enabled, prefetch disabled and flash wait states, a WFI/WFE
+    placed at a particular aligned address can let instructions that should not run execute after wake-up.
+  trigger_conditions:
+  - DBG_SLEEP or DBG_STOP set in DBGMCU_CR
+  - Flash prefetch queue disabled
+  - Flash wait states above zero
+  - WFI/WFE placed at an address ending in 4 within a 16-byte line (0x080xxxx4)
+  workaround:
+    status: available
+    summary: Pad the wait instruction, keep an AHB master clocked, or run it from SRAM.
+    steps:
+    - Add three NOPs after WFI/WFE, or
+    - keep a DMA1 or DMA2 clock enable bit set during Sleep, or
+    - execute WFI/WFE from SRAM.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+  tags:
+  - sleep-mode
+  - stop-mode
+  - wfi
+  - wfe
+- id: st-stm32f4-427-standby-multiple-wakeup-sources
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  title: Standby wake-up can be lost when several wake-up sources are used
+  description_summary: Wake-up sources are combined before a single edge detector. If one source is still
+    high when the wake-up flag is cleared, later wake-up events can be masked and the chip may not leave
+    Standby.
+  trigger_conditions:
+  - More than one Standby wake-up source enabled
+  - A wake-up source is still active when WUF is cleared
+  workaround:
+    status: available
+    summary: Disable all wake-up sources in use, clear their flags, enable them again and only then enter
+      Standby; a source that is still high then wakes the chip at once with a power reset instead of being
+      missed.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+  tags:
+  - standby
+  - wakeup
+- id: st-stm32f4-427-jtag-without-njtrst
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: debug
+  title: Debugger connection lost when NJTRST is used as GPIO with 4-wire JTAG
+  description_summary: Using PB4 (NJTRST) as a general-purpose I/O while debugging over the 4-wire JTAG
+    port breaks the debugger connection.
+  trigger_conditions:
+  - Debugging with the 4-wire JTAG port
+  - PB4 (NJTRST) configured as GPIO
+  workaround:
+    status: available
+    summary: Debug over SWD instead of full JTAG.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+  tags:
+  - jtag
+  - swd
+  - pb4
+- id: st-stm32f4-427-mpu-nonbufferable-rtc-iwdg
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: system
+  title: MPU non-bufferable attribute ignored for RTC and IWDG registers
+  description_summary: When the AHB/APB prescaler is 1, CPU writes to RTC or IWDG registers may be treated
+    as bufferable even if the MPU marks that region non-bufferable.
+  trigger_conditions:
+  - MPU used with the non-bufferable attribute on the RTC or IWDG region
+  - APB prescaler equal to 1
+  workaround:
+    status: available
+    summary: Read the register back after each write when the write must have completed.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+  tags:
+  - mpu
+  - rtc
+  - iwdg
+- id: st-stm32f4-427-delay-after-clock-enable
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  title: Peripheral registers not usable right after enabling its RCC clock
+  description_summary: After a peripheral clock is enabled in RCC, the peripheral becomes active only
+    a few bus cycles later, so an immediate register access may be lost.
+  trigger_conditions:
+  - A peripheral clock is enabled in RCC
+  - The peripheral's registers are accessed immediately afterwards
+  workaround:
+    status: available
+    summary: Wait for the clock to take effect before touching the peripheral.
+    steps:
+    - Execute a DSB after the RCC enable write, or
+    - 'insert NOPs: 2 for an AHB peripheral, 1 + AHB/APB prescaler for an APB peripheral, or'
+    - do a dummy read of a register of that peripheral right after enabling the clock.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+  tags:
+  - rcc
+- id: st-stm32f4-427-internal-noise-accuracy
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  title: Internal supply noise reduces ADC accuracy
+  description_summary: Noise generated on the internal supplies is always present in Run and Sleep modes
+    and can lower ADC conversion accuracy.
+  trigger_conditions:
+  - ADC conversions in Run or Sleep mode
+  workaround:
+    status: available
+    summary: Run flash with prefetch off and caches on, and average or filter ADC results; ST application
+      note AN4073 gives details.
+    steps:
+    - 'Configure the flash ART: prefetch off, instruction and data caches on.'
+    - Average or filter the ADC output codes.
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+  tags:
+  - noise
+  - accuracy
+- id: st-stm32f4-427-dbp-protection-delay
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  title: Backup domain write protection changes take effect late after setting DBP
+  description_summary: After the DBP bit is written, backup-domain protection is disabled or enabled only
+    after a delay that depends on the AHB/APB1 prescalers, so immediate accesses can be lost.
+  trigger_conditions:
+  - DBP bit in PWR_CR written
+  - Backup domain registers accessed right after
+  workaround:
+    status: available
+    summary: Read PWR_CR back right after writing DBP, or poll the target registers until the access has
+      taken effect.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.9
+  tags:
+  - backup-domain
+  - pwr
+- id: st-stm32f4-427-pc13-disturbs-lse
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Toggling PC13 can disturb the LSE oscillator
+  description_summary: Transitions on PC13, as input or output, can make the LSE crystal oscillator run
+    at a wrong frequency. LSE bypass with an external clock is not affected.
+  trigger_conditions:
+  - LSE crystal oscillator in use (not bypass)
+  - PC13 toggling, for example used as RTC_AF1
+  workaround:
+    status: none
+    summary: Avoid toggling PC13 while the LSE crystal is used.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.10
+  tags:
+  - lse
+  - pc13
+  - clock
+- id: st-stm32f4-427-backup-domain-missed-por
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  title: Backup domain can keep corrupted content after a supply drop
+  description_summary: If the backup domain supply falls only into a narrow window around 100 to 700 mV
+    during power-off, its reset can be missed at the next power-on and backup registers come up with unpredictable
+    values.
+  trigger_conditions:
+  - Backup domain supply drops into a window of a few mV between about 100 mV and 700 mV
+  - Device powered on again from that state
+  workaround:
+    status: available
+    summary: Let VDD and VBAT fall below 100 mV for more than 200 ms before power-on, or erase the backup
+      domain in software after a power-on reset.
+  detectability: documentation_only
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+  tags:
+  - backup-domain
+  - por
+  - vbat
+- id: st-stm32f4-427-power-overdrive-underdrive-unavailable
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  fixed_in_revision: null
+  peripheral: power
+  title: Over-drive and under-drive modes are not available on early silicon
+  description_summary: Over-drive and under-drive power modes cannot be used. The section text names revision
+    A only, while Table 3 also lists revision Y.
+  trigger_conditions:
+  - Revision A or Y silicon
+  - Over-drive (180 MHz operation) or under-drive mode needed
+  impact: functional
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.12
+  tags:
+  - over-drive
+  - under-drive
+  unverified_fields:
+  - affected_silicon_revisions
+- id: st-stm32f4-427-power-1v7-limited-temperature
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: power
+  title: 1.7 V operation limited to 0 to 70 °C on early silicon
+  description_summary: Revision A and Y parts run from 1.7 V only between 0 and 70 °C; from revision 1
+    the sheet extends 1.7 V operation to the full temperature range of each suffix. Table 3 lists the
+    limitation for revisions A, Y and 1.
+  trigger_conditions:
+  - Revision A, Y or 1 silicon
+  - Supply below 1.8 V outside 0 to 70 °C
+  impact: functional
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.13
+  tags:
+  - 1v7
+  - temperature
+  unverified_fields:
+  - affected_silicon_revisions
+- id: st-stm32f4-427-flash-pa12-flash-read-corruption
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F427xG
+  - STM32F427xI
+  - STM32F429xG
+  - STM32F429xI
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  fixed_in_revision: '3'
+  peripheral: flash
+  title: Flash reads can be corrupted when PA12 is used, on parts using bank 2
+  description_summary: With VDD between 2.7 and 3.6 V, using PA12 as a GPIO or alternate function, in
+    input or output, can corrupt data read from flash on 2 MB parts and on 1 MB parts with dual-bank enabled.
+    512 KB parts and 1 MB parts in single-bank mode are not affected. The sheet says revision 3 fixes
+    it.
+  trigger_conditions:
+  - Revision A, Y or 1 silicon
+  - STM32F42xxI, or STM32F42xxG with dual-bank enabled
+  - VDD 2.7 to 3.6 V
+  - PA12 used as GPIO or alternate function
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Leave PA12 unconnected on the board, configured as push-pull output driven low, use no alternate
+      function on it, and use OTG_HS in full-speed mode instead of OTG_FS.
+  detectability: revision_check
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.14
+  tags:
+  - pa12
+  - dual-bank
+  - usb
+- id: st-stm32f4-427-flash-dcache-read-while-write
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: flash
+  title: Data cache can be corrupted by read-while-write in dual-bank mode
+  description_summary: In dual-bank mode with the data cache on, a flash write to one bank updates the
+    cache; a read from the other bank during that update can corrupt the cache, and later hits return
+    wrong data.
+  trigger_conditions:
+  - Dual-bank flash mode
+  - Data cache enabled (DCEN)
+  - Writing one bank while reading data from the other
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Before any flash write, clear DCEN in FLASH_ACR; after it, reset the cache by setting then
+      clearing DCRST and enable it again.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.2.15
+  tags:
+  - dual-bank
+  - data-cache
+  - read-while-write
+- id: st-stm32f4-427-sync-burst-dummy-reads
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FSMC inserts two dummy reads at the end of synchronous bursts
+  description_summary: Synchronous memory burst reads end with two extra read cycles. The extra data is
+    discarded and the document reports no functional failure.
+  trigger_conditions:
+  - Burst read from a synchronous memory through the FSMC
+  workaround:
+    status: none
+  detectability: documentation_only
+  impact: cosmetic
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - burst
+- id: st-stm32f4-427-sync-mode-nwait-disabled-hang
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FSMC hangs in synchronous mode with NWAIT disabled
+  description_summary: In synchronous mode with NWAIT disabled, the system can hang without any fault
+    if the NWAIT input level matches the configured WAITPOL polarity.
+  trigger_conditions:
+  - FSMC in synchronous mode
+  - NWAIT disabled
+  - WAITPOL in FSMC_BCRx matches the NWAIT pin level
+  workaround:
+    status: available
+    summary: Keep PD6 off the NWAIT alternate function and set WAITPOL to active high.
+    steps:
+    - Do not configure PD6 as AF12 (NWAIT).
+    - Set WAITPOL in FSMC_BCRx.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.2
+  tags:
+  - nwait
+- id: st-stm32f4-427-fsmc-sdram-read-before-init-hang
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Reading an SDRAM bank before initialisation hangs the system
+  description_summary: A read from an SDRAM bank before the SDRAM controller has been initialised hangs
+    the system without raising a fault.
+  trigger_conditions:
+  - SDRAM bank read before the FMC SDRAM controller is initialised
+  - Revision A, Y or 1 silicon
+  impact: hang_or_reset
+  workaround:
+    status: partial
+    summary: Do not access the SDRAM until its initialisation is complete.
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.3
+  tags:
+  - sdram
+- id: st-stm32f4-427-fsmc-sdram-row-end-burst-interrupted
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Interrupted CPU burst read across an SDRAM row returns wrong data
+  description_summary: With the SDRAM read FIFO off (RBURST = 0), an interrupt during an 8- or 16-bit
+    CPU burst read of undetermined length (LDM) that crosses SDRAM rows can return wrong data from the
+    next row. 32-bit reads are not affected.
+  trigger_conditions:
+  - Revision A, Y or 1 silicon
+  - RBURST = 0 in FMC_SDCR1
+  - 8- or 16-bit LDM burst crossing an SDRAM row
+  - Interrupt during the burst
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Enable the SDRAM read FIFO with RBURST in FMC_SDCR1.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.4
+  tags:
+  - sdram
+- id: st-stm32f4-427-fsmc-stack-heap-read-corruption
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: CPU reads from FMC used as stack or heap can be corrupted
+  description_summary: On revision A, an interrupt during a CPU read from external memory used as stack,
+    heap or variables can corrupt the read data or cause a hard fault. Reads by other bus masters are
+    not affected.
+  trigger_conditions:
+  - Revision A silicon
+  - FMC memory used for stack, heap or variables
+  - Interrupt during a CPU read from the FMC
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Do not place stack or heap in FMC memory and disable interrupts around CPU reads from it,
+      or read it through DMA.
+  detectability: revision_check
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.5
+  tags:
+  - stack
+  - heap
+- id: st-stm32f4-427-async-read-wrong-with-bank1-sync
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Asynchronous FSMC reads on banks 2-4 return wrong data when bank 1 is synchronous
+  description_summary: If bank 1 is set for synchronous burst reads and an interrupt hits a CPU read from
+    an asynchronous NOR/PSRAM bank 2, 3 or 4, the read can return wrong data. DMA reads are not affected.
+  trigger_conditions:
+  - Bank 1 configured with BURSTEN set (synchronous read)
+  - CPU read from an asynchronous NOR/PSRAM bank 2 to 4
+  - Interrupt occurs during that read
+  workaround:
+    status: available
+    summary: When mixing synchronous and asynchronous banks, put the synchronous memory on a bank other
+      than bank 1 (the continuous clock is then unavailable).
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.6
+  tags:
+  - nor
+  - psram
+- id: st-stm32f4-427-fsmc-sdram-static-bank-switching
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: SDRAM and static FMC banks cannot be used concurrently
+  description_summary: On revisions A, Y and 1 the FMC cannot access a dynamic (SDRAM) bank and a static
+    bank at the same time.
+  trigger_conditions:
+  - Revision A, Y or 1 silicon
+  - SDRAM and NOR/PSRAM or NAND/PC Card banks used together
+  impact: functional
+  workaround:
+    status: available
+    summary: Put the SDRAM in self-refresh before accessing a static bank, and send a Normal mode command
+      before going back to the SDRAM.
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.7
+  tags:
+  - sdram
+  - bank-switching
+- id: st-stm32f4-427-fsmc-nor-psram-write-protocol
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: NOR/PSRAM write after an interrupted read violates the write protocol
+  description_summary: If an interrupted CPU read from a NOR/PSRAM bank is followed by an asynchronous
+    write to a NOR/PSRAM bank, FMC_NWE is released together with FMC_NEx, breaking the memory's write
+    timing. The sheet states that this causes no functional issue.
+  trigger_conditions:
+  - Revision A, Y or 1 silicon
+  - Interrupted CPU read from a NOR/PSRAM bank followed by an asynchronous write
+  workaround:
+    status: available
+    summary: The sheet gives no workaround.
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.8
+  tags:
+  - nor
+  - psram
+  unverified_fields:
+  - workaround
+- id: st-stm32f4-427-fsmc-sync-burst-read-corruption-waiten
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Synchronous burst read with wait corrupted by an access to a bank without wait
+  description_summary: When one static bank is synchronous with WAITEN set and another has WAITEN cleared,
+    a burst read stalled by the memory's wait signal and followed by an access to the bank without wait
+    returns corrupted data.
+  trigger_conditions:
+  - Synchronous static bank with WAITEN set
+  - Another bank with WAITEN cleared in FMC_BCRx
+  - Wait signal active during the burst read
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Set WAITEN and the same WAITPOL on all static banks, and enable the internal pull-up on PD6
+      (FMC_NWAIT).
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.9
+  tags:
+  - nwait
+  - synchronous-memory
+- id: st-stm32f4-427-fsmc-mux-psram-burst-write-missed
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Burst write missed after an interrupted read from multiplexed PSRAM
+  description_summary: An interrupt during a CPU read from a multiplexed PSRAM bank with burst write disabled
+    (CBURSTRW cleared), followed by a burst write to another bank, makes the burst write get lost.
+  trigger_conditions:
+  - Revision 1 or later silicon
+  - Multiplexed PSRAM bank with CBURSTRW cleared in FMC_BCRx
+  - Interrupt during a CPU read, then a burst write to another bank
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Set CBURSTRW on every bank; asynchronous writes then need an AHB access size equal to the
+      memory width.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.11
+  tags:
+  - psram
+  - burst-write
+- id: st-stm32f4-427-fsmc-busturn-bank-switch-hang
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Bank switch with different BUSTURN settings can hang the FMC
+  description_summary: A single read from a synchronous NOR/PSRAM bank with non-zero BUSTURN, followed
+    by an access to an asynchronous multiplexed bank with BUSTURN = 0, hangs the system when the CLKDIV
+    ratio is four HCLK periods or more.
+  trigger_conditions:
+  - Synchronous bank with BUSTURN > 0
+  - Asynchronous multiplexed bank with BUSTURN = 0
+  - CLKDIV of at least four HCLK periods
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Give every NOR/PSRAM bank in use a non-zero BUSTURN.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.12
+  tags:
+  - busturn
+- id: st-stm32f4-427-fsmc-nand-busy-wrong-data
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Wrong data read from a NAND that is still busy
+  description_summary: If R/B (on NWAIT) goes active as chip select is released after a read command,
+    the NAND controller can miss it and sample wrong data when MEMSET is 0x00 or ATTHOLD is 0x00 or 0x01.
+  trigger_conditions:
+  - NAND flash with R/B connected to NWAIT
+  - MEMSET = 0x00, or ATTHOLD = 0x00 or 0x01
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Set MEMSET above 0x00 or ATTHOLD above 0x01.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.13
+  tags:
+  - nand
+- id: st-stm32f4-427-fsmc-continuous-clock-stops
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC_CLK can stop with continuous clock and divide-by-2
+  description_summary: With the continuous clock enabled and FMC_CLK at HCLK/2, a byte access to a 32-bit
+    bank can stop the clock; for static memories a synchronous access, or an asynchronous access other
+    than a byte access on the 32-bit bus, restarts it.
+  trigger_conditions:
+  - Continuous clock enabled (CCLKEN)
+  - FMC_CLK divided by 2
+  - Byte access to a 32-bit bank
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: With the continuous clock on, do not use divide-by-2 when 32-bit asynchronous memories get
+      byte accesses.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.14
+  tags:
+  - continuous-clock
+- id: st-stm32f4-427-fsmc-sdram-bank-address-corruption
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Interrupted SDRAM burst read can return wrong data from another bank
+  description_summary: With the SDRAM read FIFO on (RBURST set), an interrupt during an LDM burst from
+    one SDRAM internal bank followed by a CPU read from another internal bank returns wrong data when
+    that address is already in the read FIFO.
+  trigger_conditions:
+  - RBURST set in FMC_SDCR1
+  - Interrupted CPU LDM burst from one SDRAM bank
+  - Next CPU read from another internal bank at an address held in the FIFO
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Disable the read FIFO, or send PRECHARGE ALL before the second read, or do a dummy write
+      before switching banks.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.3.15
+  tags:
+  - sdram
+- id: st-stm32f4-427-hw-flow-control-wrong-data
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDIO hardware flow control can write wrong data to the card
+  description_summary: Enabling SDIO hardware flow control can cause glitches on the SDIO clock, so wrong
+    data may be written to the card (DCRCFAIL is set).
+  trigger_conditions:
+  - HWFC_EN (bit 14) set in SDIO_CLKCR
+  workaround:
+    status: none
+    summary: Do not use hardware flow control; handle receive overrun and transmit underrun in software.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - flow-control
+- id: st-stm32f4-427-ccrcfail-response-without-crc
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDIO flags a CRC failure on responses that have no CRC
+  description_summary: The SDIO computes a CRC even for command responses without a CRC field, such as
+    the CMD5 response, and sets CCRCFAIL.
+  trigger_conditions:
+  - Command whose response has no CRC, for example CMD5 (IO_SEND_OP_COND)
+  workaround:
+    status: available
+    summary: Ignore CCRCFAIL for such responses and clear it with CCRCFAILC in SDIO_ICR.
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.4.2
+  tags:
+  - crc
+  - cmd5
+- id: st-stm32f4-427-negedge-data-corruption
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDIO NEGEDGE clock mode corrupts data
+  description_summary: Setting NEGEDGE makes data and command response reads invalid.
+  trigger_conditions:
+  - NEGEDGE set in SDIO_CLKCR
+  workaround:
+    status: none
+    summary: Do not set NEGEDGE.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.4.3
+  tags:
+  - clock
+- id: st-stm32f4-427-ce-ata-busy-write
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: sdio
+  title: CE-ATA multiple write fails if data starts while the card is busy
+  description_summary: After a CE-ATA RW_MULTIPLE_REGISTER or RW_MULTIPLE_BLOCK write command the card
+    holds D0 low; if the data path is started during that busy period the write fails and the data lines
+    are corrupted.
+  trigger_conditions:
+  - CE-ATA RW_MULTIPLE_REGISTER or RW_MULTIPLE_BLOCK write command
+  - Data state machine started (DTEN = 1, DTDIR = 0) while the card is busy
+  workaround:
+    status: available
+    summary: After the write command, poll the ATA status BSY bit with FAST_IO (CMD39) before starting
+      the data transfer.
+  detectability: documentation_only
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.4.4
+  tags:
+  - ce-ata
+- id: st-stm32f4-427-underrun-not-detected
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDIO transmit underrun can go undetected and send a corrupted block
+  description_summary: Without hardware flow control, an underrun during a host-to-card transfer can go
+    undetected when the bus clocks are in a certain ratio, and a block with a wrong word is sent.
+  trigger_conditions:
+  - Host-to-card data transfer
+  - Hardware flow control disabled
+  - Underrun occurs
+  - 3 PCLK2 periods + 3 SDIOCLK periods >= (32 / bus width) SDIO_CK periods
+  workaround:
+    status: available
+    summary: 'Avoid that clock ratio: raise the APB2 clock, lower the transfer bandwidth, or lower SDIO_CK.'
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.4.5
+  tags:
+  - underrun
+- id: st-stm32f4-427-sequence-change-during-conversion
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  title: Changing the ADC sequence during a software-started conversion stops the ADC
+  description_summary: Writing ADC_SQRx or ADC_JSQRx while a conversion runs aborts that conversion and
+    the new sequence is not started automatically when conversions are started by software. Hardware-triggered
+    conversions pick the new sequence up at the next trigger.
+  trigger_conditions:
+  - Conversions started by software
+  - ADC_SQRx or ADC_JSQRx written while a conversion is running
+  workaround:
+    status: available
+    summary: After changing the sequence, start the conversion again by software.
+    steps:
+    - Set SWSTART in ADC_CR2 (spelled SWSART in the document) to restart the new sequence.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - sequencer
+- id: st-stm32f4-427-dma-request-not-cleared
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: dac
+  title: Clearing DMAEN does not clear a pending DAC DMA request
+  description_summary: When a DAC DMA transfer is stopped, a pending DMA request survives clearing the
+    channel DMAEN bit and disabling the DAC clock, and can be served unexpectedly once the DAC is enabled
+    again.
+  trigger_conditions:
+  - DAC channel used with DMA
+  - DAC operation stopped while a DMA request is pending
+  workaround:
+    status: available
+    summary: Check for an underrun, then fully stop and reconfigure the DAC, DMA and triggers before restarting.
+    steps:
+    - Check the DMAUDR flag.
+    - Clear the channel DMAEN bit.
+    - Disable the DAC clock.
+    - Reconfigure DAC, DMA and triggers.
+    - Restart.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - dma
+- id: st-stm32f4-427-dma-underrun-flag-missed
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC DMA underrun flag can miss an underrun
+  description_summary: If an internal trigger arrives in the same clock cycle as a DMA request acknowledge,
+    DMAUDR is not set and the application is not told about the underrun.
+  trigger_conditions:
+  - DAC channel in DMA mode (DMAEN set)
+  - Software and hardware triggers used at the same time
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - dma
+  - underrun
+- id: st-stm32f4-427-aoe-pwm-rearmed-after-break
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: PWM outputs come back after a system break in automatic output enable mode
+  description_summary: With automatic output enable (AOE) set, a system break disables the PWM outputs,
+    but they are re-enabled at the next counter period because the system break input is not latched.
+  trigger_conditions:
+  - AOE set in TIMx_BDTR
+  - System break occurs, for example from the clock security system
+  workaround:
+    status: partial
+    summary: Use the output compare clear function for control loops, and use the break input only for
+      fault protection with AOE cleared.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - pwm
+  - break
+- id: st-stm32f4-427-consecutive-compare-missed
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer misses a compare event when CCR matches on two consecutive counts
+  description_summary: 'If the counter matches the compare value on two consecutive counter clocks because
+    CCR was changed in between, the second compare event is lost: toggle outputs toggle once instead of
+    twice, and in center-aligned mode no compare interrupt is raised.'
+  trigger_conditions:
+  - CCR changed so that CNT matches it on two consecutive counter clocks
+  - Edge-aligned ARR to 0, or center-aligned at the crest or valley with TIMx_RCR = 0
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.7.3
+  tags:
+  - compare
+- id: st-stm32f4-427-ocref-clear-with-counter-reset
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: Output compare clear fails when the counter is reset externally
+  description_summary: In slave reset, combined reset + trigger, or combined gated + reset modes, if ocref_clr
+    clears the output and a counter reset follows before the compare event, the PWM output stays inactive
+    for one extra period.
+  trigger_conditions:
+  - Timer slave mode with counter reset (reset, reset + trigger, or gated + reset)
+  - Output cleared by ocref_clr, then counter reset before the compare event
+  workaround:
+    status: partial
+    summary: Clear the output through the break input with AOE set, or mask the counter reset during the
+      PWM on-time.
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.7.4
+  tags:
+  - pwm
+  - ocref
+- id: st-stm32f4-427-rvu-stuck-in-stop
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG RVU flag never clears if Stop mode is entered while it is set
+  description_summary: If Stop mode is entered while the reload-value update flag is still set, hardware
+    never clears it and IWDG_RLR cannot be written again.
+  trigger_conditions:
+  - IWDG_RLR written (RVU set)
+  - Stop mode entered before RVU clears
+  workaround:
+    status: available
+    summary: Wait for RVU to clear before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - iwdg
+  - stop-mode
+- id: st-stm32f4-427-pvu-stuck-in-stop
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG PVU flag never clears if Stop mode is entered while it is set
+  description_summary: If Stop mode is entered while the prescaler update flag is still set, hardware
+    never clears it and IWDG_PR cannot be written again.
+  trigger_conditions:
+  - IWDG_PR written (PVU set)
+  - Stop mode entered before PVU clears
+  workaround:
+    status: available
+    summary: Wait for PVU to clear before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - iwdg
+  - stop-mode
+- id: st-stm32f4-427-rvu-stuck-low-apb
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG RVU flag never clears with a slow APB clock
+  description_summary: When the APB clock is less than twice the IWDG clock, the reload-value update flag
+    never clears after a write, blocking further IWDG_RLR writes.
+  trigger_conditions:
+  - IWDG_RLR written
+  - APB clock lower than twice the IWDG clock
+  workaround:
+    status: available
+    summary: Run the APB clock at more than twice the IWDG clock.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.8.3
+  tags:
+  - iwdg
+  - clock
+- id: st-stm32f4-427-pvu-stuck-low-apb
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG PVU flag never clears with a slow APB clock
+  description_summary: When the APB clock is less than twice the IWDG clock, the prescaler update flag
+    never clears after a write, blocking further IWDG_PR writes.
+  trigger_conditions:
+  - IWDG_PR written
+  - APB clock lower than twice the IWDG clock
+  workaround:
+    status: available
+    summary: Run the APB clock at more than twice the IWDG clock.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.8.4
+  tags:
+  - iwdg
+  - clock
+- id: st-stm32f4-427-spurious-tamper-on-disable
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Disabling a falling-edge tamper channel can trigger a false tamper event
+  description_summary: With falling-edge tamper detection, disabling the tamper channel while the pin
+    is high produces a spurious tamper detection.
+  trigger_conditions:
+  - Tamper in edge mode with falling edge (TAMPFLT = 00, TAMPxTRG = 1)
+  - Tamper detection disabled while the tamper pin is high
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - tamper
+- id: st-stm32f4-427-calendar-read-not-locked
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC time, date and subsecond reads can be inconsistent
+  description_summary: With shadow registers in use, a read that starts just before a shadow update, or
+    an RTC_DR update after RTC_TR was read, can return time, date and subseconds that do not belong together.
+  trigger_conditions:
+  - Calendar read with BYPSHAD = 0
+  workaround:
+    status: available
+    summary: Bypass the shadow registers, or read RTC_SSR again after reading SSR/TR/DR and repeat the
+      read if it changed.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - calendar
+- id: st-stm32f4-427-interrupt-masked-by-other
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: rtc
+  title: One RTC interrupt can hide another that shares its EXTI line
+  description_summary: When two RTC events share an EXTI line (Alarm A and B, or tamper and timestamp),
+    an event that arrives between the flag check and the EXTI flag clear is never signalled.
+  trigger_conditions:
+  - Two RTC interrupt sources on the same EXTI line
+  - Second event occurs while the handler is processing the first
+  workaround:
+    status: available
+    summary: In the handler, check and clear the flags in the order source 1, source 2, source 1 again.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.9.3
+  tags:
+  - alarm
+  - exti
+- id: st-stm32f4-427-init-mode-reentry-fails
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC calendar initialisation can fail when INIT mode is re-entered quickly
+  description_summary: Setting INIT again one or two RTCCLK cycles after clearing it makes INITF behave
+    wrongly, and calendar writes made while INITF is briefly low are ignored, corrupting the calendar.
+  trigger_conditions:
+  - INIT in RTC_ISR set again within one or two RTCCLK cycles after being cleared
+  workaround:
+    status: available
+    summary: After leaving init mode, clear BYPSHAD if set and wait for RSF before re-entering init mode;
+      write all registers in one init session.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.9.4
+  tags:
+  - calendar
+  - init
+- id: st-stm32f4-427-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC subsecond alarm flag keeps setting while the core is halted
+  description_summary: With a subsecond alarm configured, the alarm flag can be set again and again while
+    the core is stopped by the debugger, so clearing it has no effect.
+  trigger_conditions:
+  - Core halted in debug (breakpoint or semihosting printf)
+  - Subsecond alarm used (MASKSS non-zero in RTC_ALRMASSR or RTC_ALRMBSSR)
+  - Alarm condition met just before the halt
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.9.5
+  tags:
+  - alarm
+  - debug
+- id: st-stm32f4-427-tamper-before-enable-missed
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC edge tamper detection misses events that happened before enabling
+  description_summary: In edge detection mode, a tamper input that is already active when detection is
+    enabled is not detected (falling edge) or detected unpredictably (rising edge).
+  trigger_conditions:
+  - Tamper edge detection (TAMPFLT = 00)
+  - Tamper input already active when detection is enabled
+  workaround:
+    status: available
+    summary: Right after enabling tamper detection, read the pin level through GPIO before writing sensitive
+      data to backup registers.
+  detectability: static
+  impact: security
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.9.6
+  tags:
+  - tamper
+- id: st-stm32f4-427-spurious-bus-error-controller
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious I2C bus error in controller mode
+  description_summary: In controller mode the I2C can flag a bus error (BERR, with its interrupt if enabled)
+    that did not happen. The transfer itself is not disturbed.
+  trigger_conditions:
+  - I2C in controller (master) mode
+  workaround:
+    status: available
+    summary: On a bus error interrupt in controller mode, just clear BERR and carry on with the transfer.
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - berr
+- id: st-stm32f4-427-smbus-not-fully-supported
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C is not fully SMBus 2.0 compliant
+  description_summary: The I2C peripheral cannot NACK an invalid byte or command, so it does not fully
+    meet SMBus 2.0.
+  trigger_conditions:
+  - I2C used as an SMBus device
+  workaround:
+    status: available
+    summary: Confirm writes with a higher-level mechanism such as SMBALERT, the alert response address
+      protocol, or host notify.
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - smbus
+- id: st-stm32f4-427-no-start-after-misplaced-stop
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C cannot generate Start after another controller's misplaced Stop
+  description_summary: If another controller puts a Stop on the bus in the middle of a byte while this
+    I2C sets START to become controller, the Start condition is not generated correctly. Such a Stop is
+    outside the I2C standard.
+  trigger_conditions:
+  - Multi-controller bus
+  - Another controller issues a Stop in the middle of a byte while START is being set
+  workaround:
+    status: available
+    summary: Recover with a software reset of the I2C peripheral.
+    steps:
+    - Set SWRST in I2C_CR1, then reconfigure the peripheral.
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+  tags:
+  - multi-master
+- id: st-stm32f4-427-repeated-start-setup-time
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C repeated-Start setup time slightly violated in Standard mode
+  description_summary: In controller mode at 88 to 100 kHz Standard mode, the setup time for a repeated
+    Start can be slightly short when SCL rises slowly or the target stretches the clock.
+  trigger_conditions:
+  - Controller mode with repeated Start
+  - Standard mode between 88 and 100 kHz
+  - SCL rise time above 300 ns or target clock stretching
+  workaround:
+    status: available
+    summary: Use 88 kHz or below, or Fast mode if the target supports it.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.10.4
+  tags:
+  - timing
+- id: st-stm32f4-427-data-valid-time-no-ovr
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C target can violate data valid time without setting OVR
+  description_summary: In target transmit mode with clock stretching disabled, a late write of the data
+    register can violate data valid and hold times without OVR being set, so the error is not visible.
+  trigger_conditions:
+  - Target transmit mode
+  - NOSTRETCH = 1
+  - DR written late but before OVR would be set
+  workaround:
+    status: available
+    summary: Enable clock stretching if the controller allows it, or write DR immediately after TXE/ADDR
+      using a high-priority interrupt.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.10.5
+  tags:
+  - timing
+  - nostretch
+- id: st-stm32f4-427-rise-time-high-bus-voltage
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C rise times violated with a bus voltage above (VDD+0.3)/0.7
+  description_summary: When the I2C bus is pulled up to a voltage well above VDD, such as 5 V, the 5 V
+    tolerant input circuit adds capacitance and the pull-ups cannot meet the maximum SDA/SCL rise times.
+  trigger_conditions:
+  - I2C bus pull-up voltage higher than (VDD + 0.3) / 0.7
+  workaround:
+    status: available
+    summary: Keep the bus voltage at or below (VDD + 0.3) / 0.7, for example 5.14 V at VDD = 3.3 V.
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.10.6
+  tags:
+  - timing
+  - 5v-tolerant
+- id: st-stm32f4-427-idle-not-detected-fast-transmitter
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART misses an idle frame when the transmitter clock is faster
+  description_summary: An idle frame followed by a character is not detected (IDLE stays clear) when the
+    remote transmitter runs slightly faster than the USART receiver clock.
+  trigger_conditions:
+  - USART receives an idle frame followed by a character
+  - Transmitter clock is faster than the receiver clock
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - idle
+- id: st-stm32f4-427-pe-cleared-by-data-write
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART parity error flag can be cleared by a transmit write in full duplex
+  description_summary: In full-duplex mode, reading USART_SR for TXE or TC and then writing the data register
+    can clear a pending PE flag from the last reception, so software never sees the parity error.
+  trigger_conditions:
+  - USART in full-duplex mode with parity enabled
+  - Software reads USART_SR and writes the data register while a reception parity error is pending
+  workaround:
+    status: available
+    summary: Check PE after each reception completes and before starting the next transmission.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - parity
+- id: st-stm32f4-427-pe-not-set-mute-address
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART parity error not flagged when leaving Mute mode on an address mark
+  description_summary: In Mute mode with address mark wake-up, a valid address received with a parity
+    error wakes the receiver without setting PE.
+  trigger_conditions:
+  - Receiver in Mute mode
+  - Wake-up by address mark detection
+  - Address character with a parity error
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+  tags:
+  - mute
+  - parity
+- id: st-stm32f4-427-break-ignores-cts
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART sends a break regardless of CTS
+  description_summary: With CTS flow control enabled, a requested break frame is sent at the end of the
+    current character even if CTS says the receiver is not ready, so the break can be lost.
+  trigger_conditions:
+  - CTSE = 1
+  - SBK set
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.11.4
+  tags:
+  - cts
+  - break
+- id: st-stm32f4-427-rts-low-after-protocol-violation
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART drives RTS low after the sender ignores it
+  description_summary: With RTS flow control, if the remote sender keeps transmitting after RTS went high
+    and the data was not read, RTS goes low again after the new character, wrongly signalling ready while
+    an overrun has occurred.
+  trigger_conditions:
+  - RTS flow control enabled
+  - Remote device sends data while RTS is high and the previous data is unread
+  workaround:
+    status: available
+    summary: Drive RTS as a GPIO until ready, or make sure each received character is read before the
+      next completes, for example with DMA.
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.11.5
+  tags:
+  - rts
+  - overrun
+- id: st-stm32f4-427-smartcard-nack-window
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: Smartcard NACK sampled in the receiver window instead of the transmitter window
+  description_summary: In smartcard mode the USART checks for NACK at 10.5 ETU instead of the 11 ETU transmitter
+    window in ISO/IEC 7816-3. The document notes this is unlikely to matter in practice but may affect
+    certification.
+  trigger_conditions:
+  - Smartcard mode
+  - Character parity error leads to a NACK
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.11.6
+  tags:
+  - smartcard
+  - iso7816
+- id: st-stm32f4-427-break-blocks-tc
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: Break request can stop the USART TC flag from being set
+  description_summary: With CTS flow control, a break requested while a character is still being sent,
+    with CTS de-asserted before it finishes, prevents TC from being set for that character.
+  trigger_conditions:
+  - CTS flow control enabled
+  - Break requested during a character transmission
+  - CTS de-asserted before the character completes
+  workaround:
+    status: available
+    summary: Wait for TC before requesting the break when the end of transmission must be detected.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.11.7
+  tags:
+  - cts
+  - break
+  - tc
+- id: st-stm32f4-427-smartcard-guard-time-txe
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: Smartcard guard time not respected when sending on TXE
+  description_summary: In smartcard mode, data written on a TXE event goes out without waiting for the
+    programmed guard time after the previous character.
+  trigger_conditions:
+  - Smartcard mode
+  - Data written to the data register on TXE
+  workaround:
+    status: available
+    summary: Wait for TC, which is set at the end of the guard time, before writing the next character.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.11.8
+  tags:
+  - smartcard
+  - guard-time
+- id: st-stm32f4-427-rts-active-while-disabled
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART RTS is asserted while the USART or receiver is disabled
+  description_summary: With RTSE set, RTS is driven active even when UE or RE is 0, telling the remote
+    device it may send while nothing can receive.
+  trigger_conditions:
+  - RTSE set
+  - UE = 0 or RE = 0
+  workaround:
+    status: available
+    summary: Configure the RTS pin as alternate function only after setting UE and RE.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.11.9
+  tags:
+  - rts
+- id: st-stm32f4-427-bsy-stays-high-when-disabled
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag can stay set after the SPI is disabled
+  description_summary: The BSY flag can remain set after SPI is disabled, which can hang code that waits
+    for BSY to clear.
+  trigger_conditions:
+  - Master transmit mode disabled while TXE is low, or
+  - master receive-only mode disabled before an SCK edge followed RXNE, or
+  - slave mode with NSS removed during a transfer
+  workaround:
+    status: available
+    summary: In master transmit mode disable the SPI only when TXE = 1 and BSY = 0, do not release NSS
+      in the middle of a slave transfer, and do not rely on BSY in receive-only master mode.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+  tags:
+  - bsy
+- id: st-stm32f4-427-slave-to-master-early-clock
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI starts clocking when switched from slave receiver to master
+  description_summary: Switching from receive-only slave (or half-duplex receive slave) to master starts
+    the SPI clock as soon as MSTR is set, even with the SPI disabled.
+  trigger_conditions:
+  - SPI in receive-only slave mode (RXONLY = 1) or half-duplex receive slave mode
+  - Software switches it to master
+  workaround:
+    status: available
+    summary: Reset the SPI through RCC before the switch, or set MSTR and SPE together with the data register
+      preloaded for transmit.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.12.2
+  tags:
+  - master
+  - slave
+- id: st-stm32f4-427-crc-even-polynomial
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI hardware CRC is wrong with an even polynomial
+  description_summary: The SPI CRC unit computes a wrong CRC when the configured polynomial is even.
+  trigger_conditions:
+  - SPI CRC enabled
+  - Even CRC polynomial configured
+  workaround:
+    status: available
+    summary: Use an odd CRC polynomial.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.12.3
+  tags:
+  - crc
+- id: st-stm32f4-427-last-bit-delayed-sck
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI/I2S master can corrupt the last received bit with delayed SCK feedback
+  description_summary: In SPI or I2S master receive, if the internal SCK feedback delay is too long (low
+    VDD, high temperature, heavy SCK load, slow pin speed), the last bit is not captured, so the last
+    data bit or the CRC can be wrong.
+  trigger_conditions:
+  - SPI or I2S master receive
+  - Long SCK feedback delay from low VDD, high temperature, high SCK load or low SCK pin speed
+  - High APB clock relative to the SCK pin speed setting
+  workaround:
+    status: available
+    summary: Lower the APB clock or raise the SCK pin speed in GPIOx_OSPEEDR; the document gives APB limits
+      per speed setting at 30 pF.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.12.4
+  tags:
+  - i2s
+  - crc
+  - gpio-speed
+- id: st-stm32f4-427-slave-bsy-stays-high
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave BSY flag can stay set at the end of a transfer
+  description_summary: In slave mode, accidental synchronisation between the CPU clock and the master
+    SCK can leave BSY set, so BSY cannot be trusted to detect the end of a transfer.
+  trigger_conditions:
+  - SPI in slave mode
+  - Software waits for BSY to clear at the end of a transfer
+  workaround:
+    status: available
+    summary: Detect the end of transfer through NSS, RXNE or a timeout after TXE, or disable SPE right
+      after the last TXE and then poll BSY.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.12.5
+  tags:
+  - bsy
+  - slave
+- id: st-stm32f4-427-i2s-slave-ws-enable
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S slave desynchronises if enabled at the wrong WS level
+  description_summary: If the I2S slave is enabled while the master already drives clock and WS is at
+    the start-of-frame level, the slave starts immediately and stays out of sync.
+  trigger_conditions:
+  - I2S slave mode
+  - Master already clocking when the slave is enabled
+  - WS low (I2S protocol) or high (LSB/MSB justified) at enable
+  workaround:
+    status: available
+    summary: Enable the slave while WS is high for the I2S protocol, or low for LSB/MSB justified modes.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.12.6
+  tags:
+  - slave
+  - ws
+- id: st-stm32f4-427-ttcm-not-supported
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: can
+  title: bxCAN time-triggered communication mode is not supported
+  description_summary: The time-triggered communication mode described in the reference manual does not
+    work and its timestamps are not available.
+  trigger_conditions:
+  - TTCM set in CAN_MCR
+  workaround:
+    status: none
+    summary: Keep TTCM cleared.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+  tags:
+  - bxcan
+  - ttcm
+- id: st-stm32f4-427-txfifo-corruption-interrupted-write
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS transmit FIFO corrupted when a FIFO write is interrupted
+  description_summary: In device mode, if a sequence of writes to a transmit FIFO is interrupted by accesses
+    to endpoint-specific OTG_FS registers, the next data written to the FIFO is corrupted.
+  trigger_conditions:
+  - OTG_FS in device mode
+  - A transmit FIFO write sequence is interrupted by accesses to OTG_FS endpoint registers (for example
+    from an interrupt handler)
+  workaround:
+    status: available
+    summary: Make transmit FIFO write sequences atomic with respect to other OTG_FS register accesses.
+  detectability: documentation_only
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.14.1
+  tags:
+  - usb
+  - fifo
+- id: st-stm32f4-427-host-hang-hub-low-speed
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS host can hang with a low-speed device behind a hub
+  description_summary: When talking to a low-speed device through a hub, the host transmitter state machine
+    may hang until a timeout produces a port disconnect.
+  trigger_conditions:
+  - OTG_FS host mode
+  - Low-speed device connected through a hub
+  workaround:
+    status: none
+    summary: The document says extra capacitance on the data lines can reduce how often it happens.
+  detectability: documentation_only
+  impact: hang_or_reset
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.14.2
+  tags:
+  - usb
+  - host
+  - hub
+- id: st-stm32f4-427-rxfifo-overwrite-channels-disabled
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS RxFIFO data overwritten when several host channels are disabled at once
+  description_summary: When the RxFIFO is only big enough for one packet and its status and is full, disabling
+    several IN channels at the same time makes the core write the channel-disabled status over the stored
+    packet.
+  trigger_conditions:
+  - OTG_FS host mode
+  - RxFIFO sized for one packet plus status and currently full
+  - More than one IN channel disabled at the same time
+  workaround:
+    status: available
+    summary: Make the RxFIFO larger, or disable IN channels one at a time once the RxFIFO is empty.
+    steps:
+    - Size the RxFIFO for at least 2 x MPSIZ plus 2 status entries, or
+    - before disabling each IN channel, check that RXFLVL in OTG_FS_GINTSTS is 0 and disable one channel
+      at a time.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.14.3
+  tags:
+  - usb
+  - fifo
+  - host
+- id: st-stm32f4-427-host-in-blocked-no-txfifo
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS host blocks IN reception when no TxFIFO is configured
+  description_summary: The host core checks for TxFIFO space before receiving IN packets, so with no TxFIFO
+    configured the receive channel is blocked.
+  trigger_conditions:
+  - OTG_FS host mode receiving IN packets
+  - No transmit FIFO configured
+  workaround:
+    status: available
+    summary: Configure at least one TxFIFO of maximum packet size, even for IN-only use.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.14.4
+  tags:
+  - usb
+  - host
+  - fifo
+- id: st-stm32f4-427-host-no-halt-interrupt
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS host gives no channel-halted interrupt when a channel is disabled at once
+  description_summary: Disabling a host channel immediately after enabling it, before the transfer starts,
+    produces no channel-halted interrupt.
+  trigger_conditions:
+  - OTG_FS host mode
+  - Host channel disabled right after being enabled
+  workaround:
+    status: available
+    summary: Do not disable a host channel immediately after enabling it.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.14.5
+  tags:
+  - usb
+  - host
+- id: st-stm32f4-427-dcfg-readback-wrong
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS_DCFG read-back can be wrong right after a write
+  description_summary: Reading the DAD and PFIVL fields of OTG_FS_DCFG right after writing them can return
+    wrong values, although the core uses the written values.
+  trigger_conditions:
+  - DAD or PFIVL in OTG_FS_DCFG read back right after being written
+  workaround:
+    status: available
+    summary: Do not read DAD and PFIVL immediately after programming them.
+  detectability: static
+  impact: cosmetic
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.14.6
+  tags:
+  - usb
+  - device
+- id: st-stm32f4-427-txfifo-corruption-interrupted-write
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  title: OTG_HS transmit FIFO corrupted when a FIFO write is interrupted
+  description_summary: In device mode, interrupting a transmit FIFO write sequence with accesses to OTG_HS
+    endpoint registers corrupts the next data written to the FIFO.
+  trigger_conditions:
+  - OTG_HS in device mode
+  - Transmit FIFO write sequence interrupted by accesses to OTG_HS endpoint registers
+  workaround:
+    status: available
+    summary: Keep FIFO write sequences uninterrupted by other OTG_HS accesses; using the OTG_HS DMA mode
+      guarantees this.
+  detectability: documentation_only
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.15.1
+  tags:
+  - usb
+  - fifo
+- id: st-stm32f4-427-host-hang-hub-low-speed
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  title: OTG_HS host can hang with a low-speed device behind a hub
+  description_summary: Using the OTG_HS full-speed interface with a low-speed device behind a hub, the
+    host transmitter may hang until a timeout produces a port disconnect.
+  trigger_conditions:
+  - OTG_HS host using the on-chip full-speed PHY (DM/DP pins)
+  - Low-speed device connected through a hub
+  workaround:
+    status: none
+    summary: The document says extra capacitance on the data lines can reduce how often it happens.
+  detectability: documentation_only
+  impact: hang_or_reset
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.15.2
+  tags:
+  - usb
+  - host
+  - hub
+- id: st-stm32f4-427-ipv6-l3-checksum-no-payload
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet MAC can insert a wrong checksum into IPv6 packets with no TCP/UDP/ICMP payload
+  description_summary: With checksum insertion enabled, the MAC keeps parsing IPv6 packets without a TCP,
+    UDP or ICMP payload as if they had extension headers, and may insert a checksum where none belongs.
+  trigger_conditions:
+  - Transmit checksum insertion enabled
+  - IPv6 packet without TCP, UDP or ICMP payload
+  workaround:
+    status: available
+    summary: Enable checksum insertion only for IPv6 packets with TCP, UDP or ICMP payload, and bypass
+      it for others with the CIC bits of TDES0.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.16.1
+  tags:
+  - ipv6
+  - checksum-offload
+- id: st-stm32f4-427-ipv6-invalid-extension-headers
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet MAC accepts IPv6 frames with misplaced hop-by-hop headers
+  description_summary: The MAC processes a hop-by-hop options header even when it is not the first extension
+    header, accepting invalid IPv6 frames and reporting a wrong receive status.
+  trigger_conditions:
+  - Received IPv6 frames with extension headers
+  - Receive checksum offload status relied on
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.16.2
+  tags:
+  - ipv6
+  - checksum-offload
+- id: st-stm32f4-427-mac-stuck-txfifo-flush
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet transmit stalls after a TxFIFO flush issued just after a frame
+  description_summary: If the TxFIFO flush command arrives exactly one clock after a transmission completes,
+    the TxFIFO read controller stays idle and stops sending frames until a reset.
+  trigger_conditions:
+  - TxFIFO flush command issued right as a transmission completes
+  workaround:
+    status: partial
+    summary: Wait until the TxFIFO is empty before issuing the flush command.
+  detectability: static
+  impact: hang_or_reset
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.16.3
+  tags:
+  - txfifo
+- id: st-stm32f4-427-tx-frame-corruption-threshold
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet transmit frames can be corrupted in threshold mode
+  description_summary: When the TxFIFO repeatedly empties and refills for very short periods without underflow,
+    frame data can be corrupted, and a MAC-inserted CRC covers the corrupted data so the receiver cannot
+    detect it.
+  trigger_conditions:
+  - Transmit threshold (non store-and-forward) mode
+  - TxFIFO write rate close to or slightly below the read rate
+  workaround:
+    status: available
+    summary: Use transmit store-and-forward mode by setting TSF in ETH_DMAOMR.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.16.4
+  tags:
+  - txfifo
+  - store-and-forward
+- id: st-stm32f4-427-rxfifo-overflow-penultimate-word
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet RxFIFO overflow on the penultimate word corrupts frames and status
+  description_summary: In receive threshold mode, an overflow on the second-to-last word of a frame of
+    length 4n+1 bytes corrupts the frame status without flagging overflow, and later unread data can be
+    overwritten.
+  trigger_conditions:
+  - Receive threshold mode
+  - RxFIFO overflow on the penultimate word of a frame
+  - Frame length 4n+1 bytes after CRC/pad stripping
+  workaround:
+    status: available
+    summary: Run the RxFIFO in store-and-forward mode.
+  detectability: static
+  impact: data_corruption
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.16.5
+  tags:
+  - rxfifo
+  - store-and-forward
+- id: st-stm32f4-427-successive-register-writes
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Back-to-back writes to an Ethernet register may not take effect
+  description_summary: A write to an Ethernet MAC, DMA or PTP register within four TX_CLK/RX_CLK cycles
+    of a previous write to the same register reads back correctly but the MAC behaves as if it never happened.
+  trigger_conditions:
+  - Two writes to the same Ethernet register within four TX_CLK/RX_CLK cycles
+  - Registers listed in the document, for example ETH_MACCR, ETH_MACFFR, ETH_DMAOMR, ETH_PTPTSCR
+  workaround:
+    status: available
+    summary: Leave at least four TX_CLK/RX_CLK cycles between writes to the same register; if back-to-back
+      writes are needed, read the register when they are done and write it again four cycles later.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.16.6
+  tags:
+  - registers
+- id: st-stm32f4-427-remote-wakeup-unicast
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet global unicast remote wake-up triggers on unintended packets
+  description_summary: With global unicast wake-up enabled, any unicast packet that passes the address
+    filter, including inverse or hash filtering, wakes the device, not only perfect matches.
+  trigger_conditions:
+  - PMT global unicast wake-up enabled
+  - Destination address filter not in perfect-match mode
+  workaround:
+    status: partial
+    summary: Use the perfect destination address filter when global unicast wake-up is enabled.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.16.7
+  tags:
+  - pmt
+  - wakeup
+- id: st-stm32f4-427-overflow-counter-bits-cleared
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet missed-frame and overflow status bits can clear without a read
+  description_summary: If the missed-frame or FIFO overflow counter rolls over a second time before ETH_DMAMFBOCR
+    is read, the overflow status bits are cleared and the rollover is hidden.
+  trigger_conditions:
+  - Missed-frame or FIFO overflow counter rolls over twice between reads of ETH_DMAMFBOCR
+  workaround:
+    status: available
+    summary: Read ETH_DMAMFBOCR periodically or as soon as an overflow status is set.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.16.8
+  tags:
+  - counters
+- id: st-stm32f4-427-control-frame-rx-status
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet reports wrong IP status for MAC control frames with checksum offload
+  description_summary: When MAC control frames are passed to software with receive checksum offload enabled
+    and no extended status, the descriptor reports an IP frame without checksum error although the frame
+    is not IP.
+  trigger_conditions:
+  - MAC control frames forwarded (PCF in ETH_MACFFR)
+  - IPCO set in ETH_MACCR, EDFE cleared in ETH_DMABMR
+  workaround:
+    status: available
+    summary: After identifying a control frame, ignore the IP header status bits in RDES0.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.16.9
+  tags:
+  - checksum-offload
+- id: st-stm32f4-427-cut-through-checksum-status
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet payload checksum error not flagged in cut-through mode
+  description_summary: In receive cut-through mode with checksum offload and no extended status, a frame
+    with a payload checksum error has the right error summary but RDES0 bit 0 shows no checksum error.
+  trigger_conditions:
+  - Receive cut-through mode (DTCEFD cleared in ETH_DMAOMR)
+  - IPCO set in ETH_MACCR
+  - Extended status not enabled
+  workaround:
+    status: partial
+    summary: Use receive store-and-forward mode (RSF in ETH_DMAOMR) so faulty frames are discarded.
+  detectability: static
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.16.10
+  tags:
+  - checksum-offload
+  - store-and-forward
+- id: st-stm32f4-427-giant-frames-not-dropped
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet does not drop giant error frames
+  description_summary: Frames longer than 1522 bytes are passed to memory even when the RxFIFO is set
+    to drop error frames, wasting bandwidth.
+  trigger_conditions:
+  - Receive store-and-forward mode
+  - Error frame dropping enabled (FEF cleared in ETH_DMAOMR)
+  - Received frame longer than 1522 bytes
+  workaround:
+    status: available
+    summary: In the driver, check the frame length in RDES0 (valid when LS is set and DE is clear) and
+      drop oversized frames.
+  detectability: documentation_only
+  impact: performance
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.16.11
+  tags:
+  - giant-frames
+- id: st-stm32f4-427-auto-pause-not-supported
+  vendor: st
+  family: stm32f4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Y
+  - '1'
+  - '3'
+  - '4'
+  - '5'
+  - B
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet automatic pause frames are not supported
+  description_summary: Hardware flow control triggered by the receive queue threshold needs a 4 KB RxFIFO,
+    which this device does not have, so pause frames are not sent automatically.
+  trigger_conditions:
+  - Ethernet transmit flow control relying on automatic pause frames
+  workaround:
+    status: available
+    summary: Send pause frames from software, for example on the receive-buffer-unavailable interrupt
+      (RBUIE in ETH_DMAIER, RBUS in ETH_DMASR).
+  detectability: documentation_only
+  source:
+    document_id: ES0206
+    document_revision: '24'
+    date: '2026-07-01'
+    title: STM32F427/437xx and STM32F429/439xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+    section: 2.16.12
+  tags:
+  - flow-control
+  - pause
