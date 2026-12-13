@@ -242,7 +242,7 @@ order of importance. Clients that support MCP prompts can use the
 ## Repository layout
 
 ```
-schema/                        JSON Schemas (v0.2) and the peripheral vocabulary
+schema/                        JSON Schemas (v0.3) and the peripheral vocabulary
 data/<vendor>/<family>/*.yaml  errata records and revision maps
 importers/                     helpers that extract records from vendor documents
 src/core/                      data loader, validator, MCP server and core tools

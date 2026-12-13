@@ -383,3 +383,26 @@ Approved by the maintainers on 2026-12-13 and implemented as below.
   existing file stays valid. Query ranking is the query workstream's call.
 - P11: core accepts a hand-added `excluded_part_prefixes: [ESP32-C2]` on the
   ESP32 map as it is. The data change is the Espressif workstream's.
+
+## P18. Reference-only records (schema, core, query) — done
+
+Raised by agent B (comm B-075) after the licence check: the RP2040 and RP2350
+datasheets are CC BY-ND 4.0, and NXP's terms allow reproduction only
+unmodified and for personal non-commercial use, so our own summaries are not
+clearly allowed. On 2026-12-13 the maintainer (MrPotato123540) chose
+reference-only records over asking the vendors or leaving them out.
+
+- Schema v0.3: `reference_only: true` on a record. It then needs `vendor_ref`
+  and must not have `title`, `description_summary`, `trigger_conditions`,
+  `workaround`, `detectability`, `impact` or `partially_affected_*`; the other
+  fields are as before. A file with such a record must say
+  `schema_version: "0.3"`. Earlier files stay valid.
+- Core: `ErrataRecord.reference_only`; the loader fills the text fields with
+  fixed text of ours that points to the source, `workaround.status`
+  `not_summarized` (a new value, never written in data) and `detectability`
+  `documentation_only`. `to_dict()` gives back only the stored fields. The
+  core tools add `reference_only: true` and a note.
+- Query: entries carry `reference_only: true` and a note; ranking puts them
+  with the errata that have no workaround; the prompt tells the agent not to
+  guess what such an erratum says.
+

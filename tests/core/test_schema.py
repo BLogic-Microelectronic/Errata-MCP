@@ -25,11 +25,14 @@ def _problems(data_dir: Path) -> list[str]:
 def test_schemas_have_ids_and_versions():
     for name in ("common", "errata", "revision_map"):
         schema = load_schema(name)
-        assert "/schema/v0.2/" in schema["$id"]
+        assert "/schema/v0.3/" in schema["$id"]
 
 
 def test_record_requires_spec_fields():
-    required = set(load_schema("errata")["$defs"]["record"]["required"])
+    record = load_schema("errata")["$defs"]["record"]
+    # Reference-only records (v0.3) leave out the text fields; every other
+    # record needs them (the "else" branch).
+    required = set(record["required"]) | set(record["else"]["required"])
     assert required >= {
         "id", "vendor", "family", "part_numbers", "affected_silicon_revisions",
         "fixed_in_revision", "peripheral", "title", "description_summary",

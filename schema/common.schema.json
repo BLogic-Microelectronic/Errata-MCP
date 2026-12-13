@@ -1,14 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/BLogic-Microelectronic/Errata-MCP/schema/v0.2/common.schema.json",
+  "$id": "https://github.com/BLogic-Microelectronic/Errata-MCP/schema/v0.3/common.schema.json",
   "title": "errata-guard shared definitions",
   "description": "Definitions shared by the errata and revision-map schemas.",
   "$defs": {
     "schema_version": {
-      "description": "Version of the errata-guard schema this file follows. Files written for 0.1 stay valid under 0.2 (every 0.2 addition is optional).",
+      "description": "Version of the errata-guard schema this file follows. Files written for 0.1 or 0.2 stay valid under 0.3 (0.2 additions are optional; 0.3 adds reference-only records, which need schema_version 0.3).",
       "enum": [
         "0.1",
-        "0.2"
+        "0.2",
+        "0.3"
       ]
     },
     "vendor": {

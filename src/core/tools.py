@@ -34,6 +34,11 @@ UNVERIFIED_NOTE = (
     "Values named in unverified_fields could not be confirmed from the source "
     "document; check the cited section before relying on them."
 )
+REFERENCE_ONLY_NOTE = (
+    "reference_only errata store only the erratum id, revisions and a link, with no "
+    "summary or workaround; read the cited section of the source document before "
+    "writing code for the affected peripheral."
+)
 
 
 def _tool_errors(fn: F) -> F:
@@ -140,6 +145,8 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., Any]]:
             notes.append(HANDLED_BY_NOTE)
         if any(r.unverified_fields for r in records):
             notes.append(UNVERIFIED_NOTE)
+        if any(r.reference_only for r in records):
+            notes.append(REFERENCE_ONLY_NOTE)
         if short:
             out["by_peripheral"] = _count_by_peripheral(records)
             out["documents"] = _documents(records)
@@ -198,6 +205,9 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., Any]]:
         if record.unverified_fields:
             out["unverified_fields"] = list(record.unverified_fields)
             notes.append(UNVERIFIED_NOTE)
+        if record.reference_only:
+            out["reference_only"] = True
+            notes.append(REFERENCE_ONLY_NOTE)
         if notes:
             out["notes"] = notes
         return cast(GetWorkaroundAnswer, out)
@@ -263,6 +273,7 @@ _SHORT_KEYS = (
     "handled_by",
     "impact",
     "unverified_fields",
+    "reference_only",
 )
 
 

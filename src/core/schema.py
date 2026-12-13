@@ -13,11 +13,12 @@ from referencing import Registry, Resource
 
 from .errors import ValidationProblem
 
-SCHEMA_VERSION = "0.2"
+SCHEMA_VERSION = "0.3"
 
-# Versions a data file may declare. 0.2 only adds optional fields, so 0.1 files
-# are still read with the current schema.
-SUPPORTED_SCHEMA_VERSIONS: tuple[str, ...] = ("0.1", "0.2")
+# Versions a data file may declare. 0.2 only adds optional fields and 0.3 only
+# adds reference-only records, so 0.1 and 0.2 files are still read with the
+# current schema. A file with reference-only records must declare 0.3.
+SUPPORTED_SCHEMA_VERSIONS: tuple[str, ...] = ("0.1", "0.2", "0.3")
 
 FileKind = Literal["errata", "revision_map"]
 

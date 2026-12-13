@@ -192,7 +192,8 @@ These rules keep a new chip in a known family a data change, not a core change
 
 - Code, comments and commit messages are in English.
 - `schema/` and the public interface in `src/core/__init__.py` are at schema
-  v0.2 (v0.1 frozen in PR #1; v0.2 only adds optional fields). Changing them
+  v0.3 (v0.1 frozen in PR #1; v0.2 only adds optional fields; v0.3 adds
+  reference-only records, see `schema/README.md`). Changing them
   needs explicit approval from the maintainers. Propose changes in
   `SCHEMA_PROPOSALS.md`.
 - `src/query/`, `tests/query/`, `data/espressif/` and `importers/espressif/`

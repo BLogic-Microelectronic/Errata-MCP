@@ -24,6 +24,9 @@ class WorkaroundStatus(str, Enum):
     AVAILABLE = "available"
     PARTIAL = "partial"
     NONE = "none"
+    # Reference-only records (schema v0.3) store no workaround: the source
+    # document has to be read. Never written in data files.
+    NOT_SUMMARIZED = "not_summarized"
 
 
 class Impact(str, Enum):
@@ -133,6 +136,10 @@ class ErrataRecord:
     partially_affected_revisions: tuple[str, ...] = ()
     partially_affected_note: str | None = None
     impact: Impact | None = None
+    # Schema v0.3: only facts and a link are stored. title, description_summary,
+    # trigger_conditions, workaround and detectability are then filled by the
+    # loader with fixed text that points to the source (see REFERENCE_ONLY_*).
+    reference_only: bool = False
 
     def is_verified(self) -> bool:
         return not self.unverified_fields
@@ -166,10 +173,30 @@ class ErrataRecord:
             out["handled_by"] = [h.to_dict() for h in self.workaround.handled_by]
         if self.unverified_fields:
             out["unverified_fields"] = list(self.unverified_fields)
+        if self.reference_only:
+            out["reference_only"] = True
         return out
 
     def to_dict(self) -> dict[str, Any]:
         """Full record, field names as in the YAML schema."""
+        if self.reference_only:
+            return _drop_none(
+                {
+                    "id": self.id,
+                    "vendor_ref": self.vendor_ref,
+                    "reference_only": True,
+                    "vendor": self.vendor,
+                    "family": self.family,
+                    "part_numbers": list(self.part_numbers),
+                    "affected_silicon_revisions": list(self.affected_silicon_revisions),
+                    "fixed_in_revision": self.fixed_in_revision,
+                    "peripheral": self.peripheral,
+                    "source": self.source.to_dict(),
+                    "unverified_fields": list(self.unverified_fields),
+                    "tags": list(self.tags),
+                },
+                keep=("fixed_in_revision",),
+            )
         return _drop_none(
             {
                 "id": self.id,

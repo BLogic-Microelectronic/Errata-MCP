@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/BLogic-Microelectronic/Errata-MCP/schema/v0.2/errata.schema.json",
+  "$id": "https://github.com/BLogic-Microelectronic/Errata-MCP/schema/v0.3/errata.schema.json",
   "title": "errata-guard errata file",
   "description": "A YAML file of silicon errata records for one chip family, usually one file per vendor errata document. Text fields are summaries in our own words, never copies of vendor text.",
   "type": "object",
@@ -37,11 +37,6 @@
         "affected_silicon_revisions",
         "fixed_in_revision",
         "peripheral",
-        "title",
-        "description_summary",
-        "trigger_conditions",
-        "workaround",
-        "detectability",
         "source"
       ],
       "properties": {
@@ -55,6 +50,10 @@
           "description": "The vendor's own identifier for this erratum, if the document gives one. Leave out if it does not.",
           "type": "string",
           "maxLength": 40
+        },
+        "reference_only": {
+          "description": "v0.3. true marks a reference-only record: it keeps only facts (vendor_ref, revisions, peripheral, part numbers) and a link to the source, with no summary or workaround text, for documents whose terms do not allow our own summaries. Such a record needs vendor_ref and must not have title, description_summary, trigger_conditions, workaround, detectability, impact or partially_affected_*.",
+          "const": true
         },
         "vendor": {
           "$ref": "common.schema.json#/$defs/vendor"
@@ -194,6 +193,50 @@
         ],
         "partially_affected_note": [
           "partially_affected_revisions"
+        ]
+      },
+      "if": {
+        "required": [
+          "reference_only"
+        ]
+      },
+      "then": {
+        "required": [
+          "vendor_ref"
+        ],
+        "properties": {
+          "title": false,
+          "description_summary": false,
+          "trigger_conditions": false,
+          "workaround": false,
+          "detectability": false,
+          "impact": false,
+          "partially_affected_revisions": false,
+          "partially_affected_note": false,
+          "unverified_fields": {
+            "items": {
+              "enum": [
+                "vendor_ref",
+                "part_numbers",
+                "affected_silicon_revisions",
+                "fixed_in_revision",
+                "peripheral",
+                "source.section",
+                "source.page",
+                "source.url",
+                "source.archive_url"
+              ]
+            }
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "title",
+          "description_summary",
+          "trigger_conditions",
+          "workaround",
+          "detectability"
         ]
       }
     },
