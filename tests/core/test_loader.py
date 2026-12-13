@@ -1,3 +1,4 @@
+import os
 import pytest
 
 from errata_guard.core import (
@@ -102,3 +103,37 @@ def test_record_views(dataset):
     full = r.to_dict()
     assert full["fixed_in_revision"] is None  # meaningful null is kept
     assert "steps" not in full["workaround"]
+
+
+def test_skipping_the_schema_gives_the_same_dataset():
+    from errata_guard.core.loader import DATA_DIR_ENV, load_bundled_or, load_dataset
+
+    if os.environ.get(DATA_DIR_ENV):
+        pytest.skip("$ERRATA_GUARD_DATA_DIR is set")
+    full = load_dataset()
+    fast = load_bundled_or()
+    assert fast.records == full.records
+    assert fast.revision_maps == full.revision_maps
+
+
+def test_skipping_the_schema_keeps_the_cross_file_rules(data_copy):
+    import shutil
+
+    from errata_guard.core import DataValidationError
+    from errata_guard.core.loader import _load
+
+    # A second copy of one data file duplicates every record id in it.
+    src = next(data_copy.glob("*/*/*.yaml"))
+    shutil.copy(src, src.with_name("copy-" + src.name))
+    with pytest.raises(DataValidationError):
+        _load(data_copy, check_schema=False)
+
+
+def test_is_bundled_data(monkeypatch, tmp_path):
+    from errata_guard.core.loader import DATA_DIR_ENV, is_bundled_data
+
+    monkeypatch.delenv(DATA_DIR_ENV, raising=False)
+    assert is_bundled_data(None)
+    assert not is_bundled_data(tmp_path)
+    monkeypatch.setenv(DATA_DIR_ENV, str(tmp_path))
+    assert not is_bundled_data(None)

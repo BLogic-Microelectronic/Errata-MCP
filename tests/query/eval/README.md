@@ -3,14 +3,17 @@
 Does a coding agent avoid a known silicon erratum more often when it can query
 errata-guard? This directory holds a small, repeatable way to find out.
 
-**Results so far:** one run, under
-[`results/2026-12-13-subagent-fallback/`](results/2026-12-13-subagent-fallback/README.md).
-It used a fallback method (sub-agents, errata-guard through a shell command,
-not MCP), so read its README before citing it. In it, 9 of 9 answers with
-errata-guard and 6 of 9 without passed the checks, and every answer, with or
-without, named the relevant erratum. No run through MCP has been published yet.
-That run had only the three ESP32 tasks; the STM32F4, nRF52840 and MSPM0G
-tasks were added later and have not been run.
+**Results so far:** two runs, both with a fallback method (sub-agents,
+errata-guard through a shell command, not MCP), so read their READMEs before
+citing them.
+[`results/2026-12-13-subagent-fallback/`](results/2026-12-13-subagent-fallback/README.md)
+ran the three ESP32 tasks: 9 of 9 answers with errata-guard and 6 of 9 without
+passed the checks.
+[`results/2026-12-13-subagent-fallback-st-nordic-ti/`](results/2026-12-13-subagent-fallback-st-nordic-ti/README.md)
+ran the STM32F4, nRF52840 and MSPM0G tasks: 9 of 9 with and 9 of 9 without.
+In most answers without errata-guard the model named the erratum from memory;
+on MSPM0G it only suspected one and avoided the feature as a precaution. No
+run through MCP has been published yet.
 
 ## Tasks
 

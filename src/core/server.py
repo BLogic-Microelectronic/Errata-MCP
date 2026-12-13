@@ -16,7 +16,7 @@ from pathlib import Path
 from mcp.server.mcpserver import MCPServer
 
 from .extensions import Extension, ExtensionResult, ToolRegistry, discover_extensions, load_extensions
-from .loader import ErrataDataset, load_dataset
+from .loader import ErrataDataset, load_bundled_or, load_dataset
 from .tools import make_core_tools
 
 CORE_OWNER = "core"
@@ -70,7 +70,10 @@ def main(argv: list[str] | None = None) -> int:
 
     # stdout carries the MCP protocol; logs go to stderr.
     logging.basicConfig(level=logging.INFO, stream=sys.stderr, format="%(levelname)s %(name)s: %(message)s")
-    dataset = load_dataset(args.data_dir)
+    # The bundled data is schema-checked in CI on every change, so the server
+    # skips that step for it at start-up; a data directory of your own is
+    # checked in full.
+    dataset = load_bundled_or(args.data_dir)
     server, _ = build_server(dataset, extensions=[] if args.no_extensions else None)
     server.run("stdio")
     return 0
