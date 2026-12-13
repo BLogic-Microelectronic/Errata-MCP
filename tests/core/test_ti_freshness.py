@@ -45,7 +45,7 @@ def slaz742():
 
 def test_every_ti_document_is_cited_with_one_url():
     docs = ti_freshness.cited_documents(DATA)
-    assert len(docs) == 13
+    assert len(docs) == 14
     assert all(len(c.urls) == 1 and len(c.revisions) == 1 for c in docs.values())
 
 
@@ -151,3 +151,12 @@ def test_msp430_ids_are_read_from_the_advisory_table():
     assert ti_freshness.compare(slaz440, missing) == [
         f"records whose advisory is not in the document: {ids[0]}"
     ]
+
+
+def test_two_letter_revisions_are_read_whole():
+    text = "\n".join(
+        ["SLAZ314AD - OCTOBER 2012 - REVISED MAY 2021"] * 3
+        + ["Changes from Revision AC (SLAZ314AC) to Revision AD"]
+    )
+    assert ti_freshness.document_revision("SLAZ314", text) == "AD"
+    assert ti_freshness.document_revision("SLAZ742", "SLAZ742H\nSLAZ742H") == "H"

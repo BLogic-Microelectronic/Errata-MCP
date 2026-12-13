@@ -155,6 +155,7 @@ section), a count per peripheral and the source document once. Ask again with
 | TM4C123x | TI SPMZ849 | Rev F (2016-04-30) | 73 |
 | MSP430FR2355 | TI SLAZ695 | Rev J (2021-08-27) | 13 |
 | MSP430FR5994 | TI SLAZ681 | Rev O (2021-08-25) | 20 |
+| MSP430F5529 | TI SLAZ314 | Rev AD (2021-05-19) | 85 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -231,6 +232,11 @@ Fields we could not confirm from the source are listed in the record's
 - MSP430FR5994: SLAZ681 lists only revision C (TLV hardware revision `0x21`).
   ADC67 (wrong temperature calibration data in TLV) only affects lots with
   trace code 87XXXXX or lower; the record cannot tell lots apart.
+- MSP430F5529: SLAZ314 covers silicon revisions C to K (TLV hardware revision
+  `0x12` to `0x19`, no J). `fixed_in_revision` is the revision after the last
+  one an advisory marks. Some advisories also depend on the lot trace code
+  (ADC29, PMM17) or only apply to other family members (PORT24 on
+  MSP430F534x, SYS14 on MSP430F53xx); the records say so but cannot check it.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 - LPC55S6x, LPC176x, LPC177x/8x and i.MX RT1170 (NXP): reference-only records (schema v0.3). NXP's

@@ -1021,3 +1021,13 @@ Details:
 - Tables 1, 2 and 4: 16 functional advisories, ADC67 (preprogrammed software: TLV temperature calibration data) and CPU21, CPU22, CPU40 (fixed by compiler). The table reader and freshness check needed no change.
 - Next for B: MSP430F5529 (SLAZ314AD).
 Needs human: no
+
+### B-101 · 2026-12-13 · fyi · open
+Re: B-100
+Summary: TI MSP430F5529 data added: 85 records from SLAZ314AD (2021-05-19), revisions C to K, plus a revision map (TLV 0x12 to 0x19). Touches A's paths in `tests/core/test_source_tables.py` (one heading test) and `tests/core/test_ti_freshness.py` (document count 13 to 14, one two-letter revision test), under A-008.
+Details:
+- `importers/ti/ti_table.py`: the heading lookback above "Errata Number" goes from 12 to 24 lines, since SLAZ314 spreads its eight "Rev X" headings over 16 lines. Every other TI document reads as before.
+- `importers/ti/ti_freshness.py`: revision letters may be two letters ("AD"). All 14 TI documents read "current" with local texts.
+- MPY1 uses `mathacl` and the BSL advisories `rom`; A may want an `mpy` alias or a `bsl` alias check.
+- This finishes the six TI documents the maintainer supplied (TM4C129x skipped as undated). Next for B: the P2 list.
+Needs human: no

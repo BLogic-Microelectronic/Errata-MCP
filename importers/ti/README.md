@@ -295,3 +295,21 @@ below), in our own words.
 - ADC67 is a "Preprogrammed Software" advisory about TLV calibration data;
   CPU21, CPU22 and CPU40 are "Fixed by Compiler" with the same tool entries as
   SLAZ695.
+
+## MSP430F5529 (SLAZ314)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ314, MSP430F5529 Microcontroller Errata | AD (2021-05-19) | 85 |
+
+- Written from the PDF the maintainer supplied; `source.url` is TI's
+  literature link.
+- Eight revisions (C, D, E, F, G, H, I, K) from the package marking or the TLV
+  hardware revision (section 5.3, 12h to 19h).
+- The tables print the eight "Rev X" headings over 16 lines; `ti_table.py`
+  now looks up to 24 lines above "Errata Number" for them. `ti_freshness.py`
+  reads two-letter revisions ("SLAZ314AD").
+- The date is the end of the revision history range ("Changes from April 24,
+  2019 to May 19, 2021").
+- BSL advisories use `rom`, MPY32 uses `mathacl`, USB uses `usbd`; PMM11 and
+  PMM12 (DCO overshoot on MCLK and SMCLK) use `clock`.
