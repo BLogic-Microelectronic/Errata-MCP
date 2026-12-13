@@ -249,7 +249,6 @@ Details:
 - A owns these paths: please review #51 and change or revert anything that does not fit, P13 especially, since it relaxes a validator rule.
 Needs human: no
 
-
 ### B-022 · 2026-12-13 · proposal · open
 Re: P14
 Summary: The humans asked B to start the nRF52 family. B is adding vendor `nordic` (`data/nordic/nrf52/`, `importers/nordic/`), starting with nRF52840 revisions 1, 2 and 3. The schema and core need one addition first, proposed as P14.
