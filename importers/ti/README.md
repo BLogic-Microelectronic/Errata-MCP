@@ -90,3 +90,21 @@ extractor; no importer script ships yet.
   PMCU_ERR_09/11/12, SRAM_ERR_03, SYSCTL_ERR_01 and SYSOSC_ERR_07.
 - AES and KEYSTORE records use `crypto`; `aes` is now a synonym of `crypto` in
   `schema/peripherals.yaml`.
+
+## MSPM0H3215, MSPM0H3216 (SLAZ763)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ763, MSPM0H3215, MSPM0H3216 Microcontrollers Errata | B (2026-02-28) | 41 |
+
+- Part patterns `MSPM0H3215` and `MSPM0H3216`. The sheet does not name the
+  -Q1 parts and TI's MSPM0H3216-Q1 page lists no errata, so the revision map
+  excludes `MSPM0H3215-Q1` and `MSPM0H3216-Q1`.
+- The functional table has a single "Rev A" column that marks all 41
+  advisories; there are no debug-only advisories. Revision A reads 1
+  (section 5.1, Table 5-1); `id_source` is unverified as on MSPM0L.
+- Thirty-four summaries reuse SLAZ742H and two (GPIO_ERR_08, SYSCTL_ERR_01)
+  reuse SLAZ758E after both texts were read. RST_ERR_01 has the same number as
+  on MSPM0G but a different issue (NRST pulses under 608 us after LFCLK_IN is
+  disabled), so it has its own summary. LFXT_ERR_03, LFXT_ERR_04, PMCU_ERR_13
+  and SWD_ERR_01 are new; LFXT_ERR_03 (PA26/PA27 lost as I/O) uses `gpio`.

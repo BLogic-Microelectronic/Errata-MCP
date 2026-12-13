@@ -1,0 +1,1185 @@
+# MSPM0H3215 and MSPM0H3216 errata from TI SLAZ763B (2026-02-28).
+# Summaries are our own words; read the cited advisory before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# The functional advisory table has one column, "Rev A", and marks all 41
+# advisories; there are no debug-only advisories. The sheet's device line
+# reads "MSPMH03216", a typo for MSPM0H3216. SLAZ763 does not name the -Q1
+# parts, so the revision map excludes them.
+schema_version: '0.2'
+kind: errata
+records:
+- id: ti-mspm0h-cache-cpu-err-02
+  vendor_ref: CPU_ERR_02
+  vendor: ti
+  family: mspm0h
+  part_numbers: &id001
+  - MSPM0H3215
+  - MSPM0H3216
+  affected_silicon_revisions: &id002
+  - A
+  fixed_in_revision: null
+  peripheral: cache
+  title: Disabling prefetch or cache does not take effect with a flash access pending
+  description_summary: Clearing the prefetch or cache enable in CPUSS.CTL does not take effect while a
+    flash access is still pending.
+  trigger_conditions:
+  - Prefetcher or cache disabled through CPUSS.CTL during flash activity
+  impact: functional
+  workaround:
+    status: available
+    summary: After disabling, perform a memory access to SHUTDNSTORE so the change completes.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: CPU_ERR_02
+  tags:
+  - prefetch
+- id: ti-mspm0h-cache-cpu-err-03
+  vendor_ref: CPU_ERR_03
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: cache
+  title: Prefetcher can fetch wrong instructions on low-power entry
+  description_summary: A prefetch still pending when the device enters a low-power mode can fetch all
+    zeros; if the wake-up path does not overwrite the prefetcher and cache, corrupted instructions can
+    run.
+  trigger_conditions:
+  - Low-power mode entry with the prefetcher enabled
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Clear the prefetch enable in CPUSS.CTL before low-power entry, read SHUTDNSTORE0, run WFI/WFE,
+      and enable the prefetcher again after wake-up.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: CPU_ERR_03
+  tags:
+  - prefetch
+  - low-power
+- id: ti-mspm0h-flash-flash-err-02
+  vendor_ref: FLASH_ERR_02
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: flash
+  title: Disabled debug access can still be opened with the password
+  description_summary: With DEBUGACCESS = 0x5566 in NONMAIN (debug disabled), the programmed debug password,
+    or the default one if none was set, still grants debug access.
+  trigger_conditions:
+  - NONMAIN DEBUGACCESS = 0x5566
+  impact: security
+  workaround:
+    status: available
+    summary: Use DEBUGACCESS = 0xCCDD with a unique random PWDDEBUGLOCK password, or disable the SW debug
+      port through SWDP_MODE (this can hinder failure analysis).
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: FLASH_ERR_02
+  tags:
+  - debug
+  - nonmain
+  - password
+- id: ti-mspm0h-flash-flash-err-04
+  vendor_ref: FLASH_ERR_04
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: flash
+  title: DEDERRADDR reports an incomplete address outside main flash
+  description_summary: For double-bit errors outside main flash, SYSCTL_DEDERRADDR returns an incomplete
+    address that has to be corrected by software.
+  trigger_conditions:
+  - Flash DED error outside main flash
+  impact: functional
+  workaround:
+    status: available
+    summary: For values of the form 0x00Cxxxxx, OR the value with 0x41000000 to get the NONMAIN or factory
+      address.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: FLASH_ERR_04
+  tags:
+  - dederraddr
+  - ecc
+- id: ti-mspm0h-flash-flash-err-05
+  vendor_ref: FLASH_ERR_05
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: flash
+  title: DEDERRADDR can read 0x00C4013C after reset
+  description_summary: The reset value of DEDERRADDR can read 0x00C4013C instead of 0, pointing at a factory
+    trim location; this is not a failure and changes once NONMAIN is programmed.
+  trigger_conditions:
+  - Software checks DEDERRADDR after reset
+  impact: cosmetic
+  workaround:
+    status: available
+    summary: Treat both 0x00000000 and 0x00C4013C as valid reset values.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: FLASH_ERR_05
+  tags:
+  - dederraddr
+- id: ti-mspm0h-flash-flash-err-08
+  vendor_ref: FLASH_ERR_08
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: flash
+  title: No HardFault for some illegal address ranges
+  description_summary: Accesses to 0x010053FF-0x20000000, 0x40BFFFFF-0x41C00000 and 0x41C007FF-0x41C40000
+    do not raise a HardFault.
+  trigger_conditions:
+  - Access to one of the listed reserved ranges
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: FLASH_ERR_08
+  tags:
+  - hardfault
+  - memory-map
+- id: ti-mspm0h-gpio-gpio-err-04
+  vendor_ref: GPIO_ERR_04
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Global fast-wake setting stops pin data reaching DIN
+  description_summary: Setting the fast-wake-only bit in the GPIO CTL register keeps pin data from reaching
+    DIN in run mode, although wake-up still works.
+  trigger_conditions:
+  - GPIO fast-wake-only enabled
+  - Software reads pins through DIN
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not use fast-wake-only when the pins must be read through DIN.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: GPIO_ERR_04
+  tags:
+  - fastwake
+- id: ti-mspm0h-gpio-gpio-err-08
+  vendor_ref: GPIO_ERR_08
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: GPIOs can trigger a fast wake from low-power mode even when not configured for it
+  description_summary: In low-power mode, GPIOs can request a fast wake regardless of the FASTWAKE register
+    or pin setup; a pin with fast wake (for example PA2) wakes on any toggle, and glitches that communication
+    peripherals filter out can also cause a wake.
+  trigger_conditions:
+  - Low-power mode
+  - GPIO activity or glitches on pins
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable fast wake for the pin (DL_GPIO_disableFastWakePins) or globally (DL_GPIO_disableGlobalFastWake),
+      or set BLOCKASYNCALL in SYSCTL SYSOSCCFG.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: GPIO_ERR_08
+  tags:
+  - fastwake
+  - low-power
+- id: ti-mspm0h-i2c-i2c-err-04
+  vendor_ref: I2C_ERR_04
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Target wake-up can hold SCL low indefinitely
+  description_summary: If SCL is held low by clock stretching or an external short and the controller
+    then releases the lines, the target cannot release its stretch while SWUEN is set.
+  trigger_conditions:
+  - Target wake-up enabled (SWUEN = 1)
+  - SCL held low
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Clear SWUEN.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: I2C_ERR_04
+  tags:
+  - clock-stretching
+  - wake-up
+- id: ti-mspm0h-i2c-i2c-err-05
+  vendor_ref: I2C_ERR_05
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA can stay low after ACTIVE is toggled during a transfer
+  description_summary: Toggling the ACTIVE bit during a transaction resets the state machine but not the
+    SDA/SCL drive, so SDA can stay low with the controller idle and BUSBUSY set.
+  trigger_conditions:
+  - ACTIVE toggled while a transfer is in progress
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Do not toggle ACTIVE during a transaction.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: I2C_ERR_05
+- id: ti-mspm0h-i2c-i2c-err-06
+  vendor_ref: I2C_ERR_06
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: False SMBus high timeout below 24 kHz
+  description_summary: At SCL rates under 24 kHz (such as 10 or 20 kHz) the 60 us from the START write
+    to SCL low exceeds the 50 us SMBus high-timeout limit, so a valid transaction reports a timeout.
+  trigger_conditions:
+  - SMBus high timeout enabled
+  - I2C clock below 24 kHz
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not use the SMBus high timeout below 24 kHz.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: I2C_ERR_06
+  tags:
+  - smbus
+  - timeout
+- id: ti-mspm0h-i2c-i2c-err-07
+  vendor_ref: I2C_ERR_07
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Back-to-back CTR writes prevent the START condition
+  description_summary: A write to the CTR register right before the write that sets CTR.START stops the
+    START condition from being generated.
+  trigger_conditions:
+  - Two CTR writes in a row, the second setting START
+  impact: functional
+  workaround:
+    status: available
+    summary: Write all CTR bits including START in one write, or wait one clock cycle before the START
+      write.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: I2C_ERR_07
+  tags:
+  - start-condition
+- id: ti-mspm0h-i2c-i2c-err-08
+  vendor_ref: I2C_ERR_08
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: FIFO read right after RXDONE can return stale data
+  description_summary: When RXDONE fires the FIFO may not yet hold the last byte, so reading it at once
+    returns old data; the delay depends on the I2C clock.
+  trigger_conditions:
+  - FIFO read immediately on RXDONE
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Wait two I2C clock cycles (as set by CLKSEL) after RXDONE before reading the FIFO.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: I2C_ERR_08
+  tags:
+  - fifo
+  - rxdone
+- id: ti-mspm0h-i2c-i2c-err-09
+  vendor_ref: I2C_ERR_09
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: ADDRMATCH may be late below 100 kHz
+  description_summary: At speeds under 100 kHz, ADDRMATCH in TSR may not be set yet when the interrupt
+    handler reads it.
+  trigger_conditions:
+  - I2C below 100 kHz
+  - Handler reads ADDRMATCH
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait at least one I2C clock cycle before reading ADDRMATCH.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: I2C_ERR_09
+  tags:
+  - addrmatch
+- id: ti-mspm0h-i2c-i2c-err-10
+  vendor_ref: I2C_ERR_10
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Target BUSY stays set without a STOP and blocks low-power entry
+  description_summary: In target mode, BUSY remains set after a transaction that ends without a STOP,
+    which keeps the device from going back into a low-power mode.
+  trigger_conditions:
+  - Target mode
+  - Transaction ends without STOP
+  impact: functional
+  workaround:
+    status: available
+    summary: Have the controller send a STOP and not NACK the last byte.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: I2C_ERR_10
+  tags:
+  - low-power
+  - busy
+- id: ti-mspm0h-i2c-i2c-err-13
+  vendor_ref: I2C_ERR_13
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Polling BUSY right after BURSTRUN can miss the transfer start
+  description_summary: BUSY takes about three I2C functional clocks to assert after CCTR.BURSTRUN is set,
+    so polling it immediately can read it as clear; high CLKDIV values or aggressive compiler optimization
+    make this more likely.
+  trigger_conditions:
+  - Controller mode
+  - BUSY polled right after setting BURSTRUN
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait about 3 x CPU clock / (I2C clock) cycles before polling BUSY.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: I2C_ERR_13
+  tags:
+  - busy
+  - polling
+- id: ti-mspm0h-gpio-lfxt-err-03
+  vendor_ref: LFXT_ERR_03
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: PA26 and PA27 cannot be used as I/O when LFXT uses PA3 and PA4
+  description_summary: In the DGS28, RGE, RHB, RGZ and PT packages LFXIN and LFXOUT are only on PA3 and
+    PA4, and enabling LFXT stops PA26 and PA27 from working through IOMUX.
+  trigger_conditions:
+  - DGS28, RGE, RHB, RGZ or PT package
+  - LFXT enabled
+  - PA26 or PA27 used as I/O
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not use PA26 or PA27 for I/O when LFXT is in use.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: LFXT_ERR_03
+  tags:
+  - lfxt
+  - iomux
+- id: ti-mspm0h-clock-lfxt-err-04
+  vendor_ref: LFXT_ERR_04
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: clock
+  title: About 5 mA leakage when LFXT is enabled with PA26 floating
+  description_summary: In the same packages, enabling LFXT while PA26 floats can draw about 5 mA from
+    the VDD pin.
+  trigger_conditions:
+  - DGS28, RGE, RHB, RGZ or PT package
+  - LFXT enabled
+  - PA26 left floating
+  impact: performance
+  workaround:
+    status: available
+    summary: Tie PA26 to GND or VDD on the board.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: LFXT_ERR_04
+  tags:
+  - lfxt
+  - leakage
+  - power-consumption
+- id: ti-mspm0h-power-pmcu-err-13
+  vendor_ref: PMCU_ERR_13
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: power
+  title: Device can hang on wake-up from STOP2 or STANDBY0
+  description_summary: A prefetch still pending on entry to STOP2 or STANDBY can keep the device from
+    resuming on wake-up when the WFI instruction is not word-aligned and flash runs at 2 wait states;
+    DMA and pending interrupts are then not serviced either.
+  trigger_conditions:
+  - Entry to STOP2 or STANDBY with the prefetcher enabled
+  - WFI not word-aligned
+  - Flash at 2 wait states
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Disable the prefetcher and read a shutdown store register before low-power entry, which blocks
+      new prefetches and lets the pending one finish.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: PMCU_ERR_13
+  tags:
+  - prefetch
+  - low-power
+  - wake-up
+- id: ti-mspm0h-reset-rst-err-01
+  vendor_ref: RST_ERR_01
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: reset
+  title: Short NRST pulse can be missed after LFCLK_IN is disabled
+  description_summary: With LFCLK sourced from LFCLK_IN and LFCLK_IN then disabled, an NRST pulse shorter
+    than 608 us can go undetected and leave the device stuck in reset.
+  trigger_conditions:
+  - LFCLK sourced from LFCLK_IN
+  - LFCLK_IN disabled
+  - NRST pulse shorter than 608 us
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Keep NRST pulses longer than 608 us.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: RST_ERR_01
+  tags:
+  - nrst
+  - lfclk-in
+- id: ti-mspm0h-spi-spi-err-04
+  vendor_ref: SPI_ERR_04
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: IDLE/BUSY toggle every frame in peripheral receive-only mode
+  description_summary: In peripheral receive-only mode with SPI_PHASE = 1, the IDLE interrupt and BUSY
+    status toggle after each frame of a continuous reception although the TX FIFO is empty.
+  trigger_conditions:
+  - Peripheral receive-only mode
+  - PHASE = 1
+  - Continuous reception
+  impact: functional
+  workaround:
+    status: available
+    summary: Use transmit-and-receive mode without loading TX data instead of receive-only.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: SPI_ERR_04
+  tags:
+  - busy
+  - receive-only
+- id: ti-mspm0h-spi-spi-err-05
+  vendor_ref: SPI_ERR_05
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: Peripheral receive timeout fires regardless of RX FIFO contents
+  description_summary: The RXTIMEOUT counter keeps running after the last SPI clock, so a receive-timeout
+    interrupt can occur with nothing new in the FIFO.
+  trigger_conditions:
+  - Peripheral mode with RXTIMEOUT enabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable RXTIMEOUT after the last packet and enable it again when the next transfer starts.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: SPI_ERR_05
+  tags:
+  - timeout
+- id: ti-mspm0h-spi-spi-err-06
+  vendor_ref: SPI_ERR_06
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: IDLE/BUSY wrong while the debugger halts the core
+  description_summary: During a debug halt, IDLE/BUSY only gates the FIFO strobes, so BUSY can set while
+    data the controller sends is never latched, and POCI repeats earlier data.
+  trigger_conditions:
+  - Debug halt during SPI traffic
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not rely on IDLE/BUSY while the SPI is halted by the debugger.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: SPI_ERR_06
+  tags:
+  - debug
+  - busy
+- id: ti-mspm0h-spi-spi-err-07
+  vendor_ref: SPI_ERR_07
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: Underflow event can be missed when TX FIFO write and read coincide
+  description_summary: In peripheral mode with SPH = 0, a TX FIFO write at the same moment as a controller
+    read request can suppress the underflow event.
+  trigger_conditions:
+  - Peripheral mode
+  - SPH = 0
+  - TX FIFO nearly empty
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep the TX FIFO from running empty, or use a CRC to detect bad frames and resend them.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: SPI_ERR_07
+  tags:
+  - underflow
+- id: ti-mspm0h-debug-swd-err-01
+  vendor_ref: SWD_ERR_01
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: debug
+  title: SWCLK pin draws extra current when left floating
+  description_summary: On devices without an internal pull-down on SWCLK, the pin floats and draws more
+    current.
+  trigger_conditions:
+  - SWCLK not driven by a debug probe
+  - No pull-down on SWCLK
+  impact: performance
+  workaround:
+    status: available
+    summary: At start-up set PIPU in the pin's PINCM to 1, or switch the pin to GPIO or another function
+      through PF in PINCM, or add an external pull-down near SWCLK.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: SWD_ERR_01
+  tags:
+  - swclk
+  - power-consumption
+- id: ti-mspm0h-system-sysctl-err-01
+  vendor_ref: SYSCTL_ERR_01
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: system
+  title: Software POR reports the NRST POR cause
+  description_summary: A software POR started by writing the key to LFSSRST sets RSTCAUSE to 0x2 (NRST-triggered
+    POR) instead of 0x3.
+  trigger_conditions:
+  - Software POR through LFSSRST
+  - Software checks RSTCAUSE
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: SYSCTL_ERR_01
+  tags:
+  - reset-cause
+- id: ti-mspm0h-system-sysctl-err-02
+  vendor_ref: SYSCTL_ERR_02
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: system
+  title: SYSSTATUS.FLASHSEC non-zero after BOOTRST
+  description_summary: After a BOOTRST and the end of the boot code, SYSSTATUS.FLASHSEC reads a non-zero
+    value.
+  trigger_conditions:
+  - BOOTRST
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: SYSCTL_ERR_02
+  tags:
+  - flashsec
+  - sysstatus
+- id: ti-mspm0h-system-sysctl-err-03
+  vendor_ref: SYSCTL_ERR_03
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: system
+  title: DEDERRADDR keeps its value after SYSRESET or SYSSTATUSCLR
+  description_summary: DEDERRADDR is not cleared by a SYSRESET or a SYSSTATUSCLR write and changes only
+    on the next flash DED error, unlike the zero reset value in the reference manual.
+  trigger_conditions:
+  - Software reads DEDERRADDR after SYSRESET or SYSSTATUSCLR
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: SYSCTL_ERR_03
+  tags:
+  - dederraddr
+- id: ti-mspm0h-clock-sysosc-err-02
+  vendor_ref: SYSOSC_ERR_02
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: clock
+  title: MFCLK stays gated after an async clock request in FCL mode
+  description_summary: With FCL and MFCLK on, entering SLEEP2, STOP2, STANDBY0 or STANDBY1 turns SYSOSC
+    off; an async request turns it back on but MFCLK stays gated.
+  trigger_conditions:
+  - FCL mode with MFCLK enabled
+  - Low-power mode that turns SYSOSC off
+  - Async fast-clock request
+  impact: functional
+  workaround:
+    status: available
+    summary: In FCL mode, do not enable MFCLK for a peripheral when entering a mode that turns SYSOSC
+      off.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: SYSOSC_ERR_02
+  tags:
+  - mfclk
+  - fcl
+- id: ti-mspm0h-timer-timer-err-04
+  vendor_ref: TIMER_ERR_04
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-shot re-enable can be missed near a zero event
+  description_summary: In one-shot mode the hardware update of the enable bit takes one functional clock,
+    so a re-enable close to a zero event can be lost (about 100 us with a 32.768 kHz clock divided by
+    3).
+  trigger_conditions:
+  - One-shot mode
+  - Timer re-enabled close to the zero event
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait one functional clock before re-enabling, or clear and set CTRCTL.EN again.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: TIMER_ERR_04
+  tags:
+  - one-shot
+- id: ti-mspm0h-timer-timer-err-06
+  vendor_ref: TIMER_ERR_06
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: Clearing CLKEN does not stop the counter
+  description_summary: Writing 0 to CLKEN in CCLKCTL does not stop the timer.
+  trigger_conditions:
+  - Timer stopped through CCLKCTL.CLKEN
+  impact: functional
+  workaround:
+    status: available
+    summary: Stop the timer by clearing CTRCTL.EN.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: TIMER_ERR_06
+- id: ti-mspm0h-timer-timer-err-07
+  vendor_ref: TIMER_ERR_07
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: First repeat-counter period is one zero event short
+  description_summary: In repeat counter mode, the first repeat has one zero event fewer than the following
+    ones (RCLD = 3 gives 3 events first, then 4).
+  trigger_conditions:
+  - Repeat counter mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Load RCLD one higher for the first repeat and set the intended value in the first REPC zero-event
+      interrupt.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: TIMER_ERR_07
+  tags:
+  - repeat-counter
+- id: ti-mspm0h-usart-uart-err-01
+  vendor_ref: UART_ERR_01
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: UART start bit missed while returning to STANDBY1
+  description_summary: After a UART fast-clock request is served in STANDBY1 the device goes back to STANDBY1,
+    and a new frame that starts during that transition is not received correctly.
+  trigger_conditions:
+  - STANDBY1
+  - Repeated UART start conditions
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use STANDBY0 or a higher-power mode when repeated start conditions are expected.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: UART_ERR_01
+  tags:
+  - standby1
+  - wake-up
+- id: ti-mspm0h-usart-uart-err-02
+  vendor_ref: UART_ERR_02
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: End-of-transmission interrupt not set with only TXE enabled
+  description_summary: The EOT interrupt does not fire when CTL0.TXE = 1 and CTL0.RXE = 0.
+  trigger_conditions:
+  - EOT interrupt used
+  - Receiver disabled (RXE = 0)
+  impact: functional
+  workaround:
+    status: available
+    summary: Set both TXE and RXE; the RX pin does not need to be assigned.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: UART_ERR_02
+  tags:
+  - eot
+  - interrupt
+- id: ti-mspm0h-usart-uart-err-04
+  vendor_ref: UART_ERR_04
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: Wrong bit received when ULPCLK switches from SYSOSC to LFOSC
+  description_summary: With LFCLK clocking the UART at 9600 baud (3x oversampling) and the fast-clock
+    request disabled, a switch of ULPCLK from SYSOSC to LFOSC during reception can misread one bit.
+  trigger_conditions:
+  - UART clocked from LFCLK
+  - Fast-clock request disabled
+  - ULPCLK switch during reception
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Enable the UART fast-clock request when the UART is used in low-power modes.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: UART_ERR_04
+  tags:
+  - low-power
+  - lfclk
+- id: ti-mspm0h-usart-uart-err-05
+  vendor_ref: UART_ERR_05
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: Debug halt sends the whole TX FIFO
+  description_summary: When a debug halt is asserted, the UART sends every element in the TX FIFO instead
+    of stopping after the current frame.
+  trigger_conditions:
+  - Debug halt with data in the TX FIFO
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not write the TX FIFO after a debug halt is asserted.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: UART_ERR_05
+  tags:
+  - debug
+- id: ti-mspm0h-usart-uart-err-06
+  vendor_ref: UART_ERR_06
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: RTOUT, BUSY and async request misbehave in 9-bit multi-node mode
+  description_summary: In multi-node 9-bit mode, a node's RTOUT counter restarts while the controller
+    talks to another node, delaying its timeout, and BUSY and the async request assert even on address
+    mismatch.
+  trigger_conditions:
+  - 9-bit multi-node mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not rely on RTOUT, BUSY or the async clock request in multi-node setups.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: UART_ERR_06
+  tags:
+  - 9-bit
+  - multi-node
+  - timeout
+- id: ti-mspm0h-usart-uart-err-07
+  vendor_ref: UART_ERR_07
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: RTOUT counter stalls in idle-line mode
+  description_summary: In idle-line mode the receive-timeout counter can stall while the line is idle
+    with data in the FIFO, so RTOUT interrupts do not fire; on address mismatch line activity keeps reloading
+    it.
+  trigger_conditions:
+  - Idle-line mode or multi-node use
+  - RTOUT enabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not enable RTOUT in idle-line mode or in multi-node applications.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: UART_ERR_07
+  tags:
+  - idle-line
+  - timeout
+- id: ti-mspm0h-usart-uart-err-08
+  vendor_ref: UART_ERR_08
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: STAT.BUSY stays high when the UART is disabled with TX data left
+  description_summary: STAT.BUSY remains set when the UART is disabled and data is still in the TX FIFO,
+    so it does not show the real state.
+  trigger_conditions:
+  - UART disabled with data in the TX FIFO
+  impact: functional
+  workaround:
+    status: available
+    summary: Use the TX FIFO status and CTL0.ENABLE to judge whether the UART is busy.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: UART_ERR_08
+  tags:
+  - busy
+- id: ti-mspm0h-usart-uart-err-10
+  vendor_ref: UART_ERR_10
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: BUSY set late in IrDA mode
+  description_summary: In IrDA mode STAT.BUSY is set on the second edge of the start pulse, so for up
+    to a bit time a poll can wrongly report the UART as idle.
+  trigger_conditions:
+  - IrDA mode
+  - Software polls BUSY right after starting a transmission
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait one bit time before checking BUSY, or wait for BUSY to go 0 and then 1.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: UART_ERR_10
+  tags:
+  - irda
+  - busy
+- id: ti-mspm0h-usart-uart-err-11
+  vendor_ref: UART_ERR_11
+  vendor: ti
+  family: mspm0h
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: Receive timeout starts counting during the STOP bit
+  description_summary: The receive timeout starts in the middle of the STOP bit, so with RXTOSEL = 1 at
+    1 Mbps RTOUT fires after 0.5 us instead of 1 us and can trigger early.
+  trigger_conditions:
+  - Receive timeout enabled with a small RXTOSEL
+  impact: functional
+  workaround:
+    status: available
+    summary: Use RXTOSEL greater than 1; the timeout equals (RXTOSEL - 0.5) bit times.
+  detectability: static
+  source:
+    document_id: SLAZ763
+    document_revision: B
+    date: '2026-02-28'
+    title: MSPM0H3215, MSPM0H3216 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ763
+    section: UART_ERR_11
+  tags:
+  - timeout
