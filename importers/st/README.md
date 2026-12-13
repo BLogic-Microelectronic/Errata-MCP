@@ -417,3 +417,23 @@ needs its columns added to `COLUMNS`.
   bytes) have their own entries. Documentation errata (ES0412 2.2.10, 2.6.6,
   2.8.1, 2.12.4, 2.13.3; ES0546 and ES0549 2.2.8, 2.8.1, 2.13.3; ES0595
   2.2.10, 2.7.4) have no record.
+
+## Status for STM32G041 (ES0488) and STM32H5E/H5F (ES0639)
+
+- `data/st/stm32g0/errata-es0488.yaml` holds all 46 limitations of ES0488
+  Rev 7 (2026-10-01) and `data/st/stm32h5/errata-es0639.yaml` all 51 of ES0639
+  Rev 1 (2026-02-19), read from the PDFs themselves (SHA-256 in
+  `sources/st.yaml`). Affected revisions and workaround status follow Table 3;
+  the cross-check confirms every row.
+- Revision maps come from Table 2: ES0488 Z/3 (0x1001), Y/4 (0x1003), X/5/6
+  (0x1007) in `revisions-stm32g041.yaml`; ES0639 A (0x1000) and Z (0x1001) in
+  `revisions-stm32h5ef.yaml`, which keeps the sheet's part names STM32H5Exxx
+  and STM32H5Fxxx. No `device_id` is set.
+- ES0488 reuses the ES0487 (STM32G031) summaries, and ES0546 (STM32G061) for
+  one section. ES0639 reuses ES0565, ES0621, ES0683 and ES0561 where the text
+  is the same; 2.2.10 restates the flash stall time (about 240 µs) and 2.2.2
+  drops ES0565's revision wording. Nine sections have new entries, among them
+  the analog inputs clamped to VDD (2.2.9), the SRAM2 ECC address bit (2.2.12),
+  the three-instance FDCAN RAM protection (2.2.13) and the OTG_HS errata.
+  Documentation errata (ES0488 2.2.10, 2.5.6, 2.6.1, 2.10.4, 2.11.3; ES0639
+  2.3.3) have no record.
