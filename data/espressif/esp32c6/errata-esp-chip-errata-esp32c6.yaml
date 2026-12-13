@@ -101,6 +101,8 @@ records:
   workaround:
     status: available
     summary: Clock such peripherals from another source instead of RC_FAST_CLK.
+    steps:
+    - Clock the peripheral from a source other than RC_FAST_CLK.
   detectability: static
   impact: functional
   source:
@@ -138,6 +140,9 @@ records:
     status: available
     summary: Use the 136 kHz internal slow RC oscillator (RC_SLOW_CLK) instead. Espressif advisory AR2024-011
       covers using RC32K and changing the slow clock source through OTA.
+    steps:
+    - Use the 136 kHz internal slow RC oscillator (RC_SLOW_CLK) as the slow clock source instead of RC32K.
+    - Before changing the slow clock source through OTA, read Espressif advisory AR2024-011.
   detectability: static
   impact: functional
   source:
@@ -271,6 +276,8 @@ records:
   workaround:
     status: available
     summary: Leave the flash auto suspend feature disabled on revisions v0.0 and v0.1.
+    steps:
+    - Disable the flash auto suspend feature.
   detectability: static
   impact: data_corruption
   source:
@@ -346,6 +353,9 @@ records:
     status: available
     summary: Set RMT_IDLE_OUT_EN_CHn = 1 so the idle level comes only from the register setting. ESP-IDF
       does this since v5.1, its first release with continuous TX mode on ESP32-C6.
+    steps:
+    - Set RMT_IDLE_OUT_EN_CHn to 1 so the idle level is controlled only by the register.
+    - ESP-IDF v5.1 and later already configure this.
   detectability: static
   impact: functional
   source:

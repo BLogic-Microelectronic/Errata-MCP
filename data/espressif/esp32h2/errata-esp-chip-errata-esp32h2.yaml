@@ -29,6 +29,8 @@ records:
   workaround:
     status: available
     summary: Route the signal to another ADC1 channel; revision v1.2 fixes it.
+    steps:
+    - Use an ADC1 channel other than ADC1_CH4.
   detectability: static
   impact: functional
   source:
@@ -96,6 +98,8 @@ records:
   workaround:
     status: available
     summary: Clock such peripherals from another source instead of RC_FAST_CLK; revision v1.2 fixes it.
+    steps:
+    - Clock the peripheral from a source other than RC_FAST_CLK.
   detectability: static
   impact: functional
   source:
@@ -232,6 +236,10 @@ records:
     summary: The ESP-IDF ECC driver randomizes the power profile so the operation looks constant in time;
       it is in v5.1.5+, v5.2.5+, v5.3.2+ and v5.4 and later. It needs Secure Boot enabled to be fully
       effective.
+    steps:
+    - Use an ESP-IDF release with the hardened ECC driver, which randomizes the power profile so the operation
+      looks constant-time (v5.1.5, v5.2.5, v5.3.2, v5.4 or later in each branch).
+    - Enable Secure Boot, which the fix needs to be fully effective.
   detectability: revision_check
   impact: security
   source:
@@ -267,6 +275,8 @@ records:
   workaround:
     status: available
     summary: Use RSA-based Secure Boot (RSA_DS) instead of ECDSA-based Secure Boot.
+    steps:
+    - Use RSA_DS Secure Boot instead of ECDSA_DS Secure Boot.
   detectability: static
   impact: security
   source:
@@ -302,6 +312,8 @@ records:
   workaround:
     status: available
     summary: Use RSA-based Secure Boot (RSA_DS) instead of ECDSA-based Secure Boot.
+    steps:
+    - Use RSA_DS Secure Boot instead of ECDSA_DS Secure Boot.
   detectability: static
   impact: security
   source:
@@ -381,6 +393,8 @@ records:
   workaround:
     status: available
     summary: Leave the flash auto suspend feature disabled on revisions v0.0 and v0.1.
+    steps:
+    - Disable the flash auto suspend feature.
   detectability: static
   impact: data_corruption
   source:
@@ -457,6 +471,9 @@ records:
     status: available
     summary: Instead of step interrupts, have the counter raise an interrupt each time it moves by a chosen
       amount, read the current count in that interrupt and pass it on to the application.
+    steps:
+    - Configure an interrupt each time the counter rises or falls by a chosen value x.
+    - In that interrupt, read the current counter value and pass it to the application callback.
   detectability: static
   impact: functional
   source:
@@ -571,6 +588,9 @@ records:
     summary: Set RMT_IDLE_OUT_EN_CHn = 1 so the idle level comes only from the register setting. ESP-IDF
       does this since v5.1, its first release with continuous TX mode on ESP32-H2. Revision v1.2 fixes
       it.
+    steps:
+    - Set RMT_IDLE_OUT_EN_CHn to 1 so the idle level is controlled only by the register.
+    - ESP-IDF v5.1 and later already configure this.
   detectability: static
   impact: functional
   source:
@@ -606,6 +626,8 @@ records:
     status: available
     summary: Design the power supply so that it reaches 3.3 V in less than 12 ms; revision v1.2 fixes
       it.
+    steps:
+    - Make sure the power-up time is shorter than 12 ms.
   detectability: documentation_only
   source:
     document_id: esp-chip-errata-esp32h2

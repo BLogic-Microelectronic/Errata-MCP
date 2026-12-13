@@ -22,6 +22,9 @@ esp32s3/analog-power-config-might-damage-chip:
     summary: >-
       Never apply that analog power combination in sleep. ESP-IDF v4.4.2+, v5.0 and later prevent
       it; code that sets sleep power registers itself, or older ESP-IDF, must avoid it explicitly.
+    steps:
+      - In software, keep the sleep analog power setting from ever being BIAS_SLEEP = 0 with PD_CUR = 1.
+      - ESP-IDF v4.4.2 and later, and v5.0 and later, already block that setting.
   detectability: static
   impact: hardware_damage
   tags: [sleep, deep-sleep, light-sleep, ulp, touch, permanent-damage]
@@ -76,6 +79,9 @@ shared/rtc-reg-read-error-from-light-sleep:
     summary: >-
       Keep RTC peripherals powered during light sleep; the document says this does not raise
       power consumption. ESP-IDF v4.4 and later already avoid the problem.
+    steps:
+      - Do not power down the RTC peripherals in Light-sleep mode.
+      - ESP-IDF v4.4 and later already avoid the problem.
   detectability: static
   impact: data_corruption
   tags: [light-sleep, low-power, registers]
@@ -128,6 +134,8 @@ esp32s3/usb-otg-download-func-bug:
   workaround:
     status: available
     summary: Download firmware through the USB-Serial-JTAG interface instead of USB-OTG.
+    steps:
+      - Download firmware through the USB-Serial-JTAG interface instead of USB-OTG.
   detectability: documentation_only
   impact: functional
   tags: [usb, download-mode, efuse, flashing, date-code]
@@ -153,6 +161,9 @@ shared/rmt-idle-level-cannot-be-controlled:
     summary: >-
       Set RMT_IDLE_OUT_EN_CHn = 1 so the idle level comes only from the register setting.
       ESP-IDF does this since v5.0, its first release with continuous TX mode on ESP32-S3.
+    steps:
+      - Set RMT_IDLE_OUT_EN_CHn to 1 so the idle level is controlled only by the register.
+      - ESP-IDF v5.0 and later already configure this.
   detectability: static
   impact: functional
   tags: [loop, idle-level, tx, end-marker]
@@ -195,6 +206,9 @@ shared/tchsen-scan-done-int-raw-data-undefined:
   workaround:
     status: available
     summary: Ignore the first two TOUCH_SCAN_DONE_INT interrupts, then disable that interrupt and stop relying on it.
+    steps:
+      - Ignore the first two TOUCH_SCAN_DONE_INT interrupts.
+      - Then disable TOUCH_SCAN_DONE_INT and do not use it again.
   detectability: static
   impact: functional
   tags: [touch-sensor, interrupts, raw-data]
@@ -212,6 +226,8 @@ shared/sar-adc-adc2-not-work:
   workaround:
     status: available
     summary: Drive SAR ADC2 from the RTC controller (single/oneshot reads), not the digital controller.
+    steps:
+      - Control SAR ADC2 from the RTC controller instead of the digital controller.
   detectability: static
   impact: functional
   tags: [adc2, dma, continuous-mode, saradc]

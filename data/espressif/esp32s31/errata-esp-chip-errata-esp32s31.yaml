@@ -30,6 +30,8 @@ records:
   workaround:
     status: available
     summary: Use RSA-based Secure Boot (RSA_DS) instead of ECDSA-based Secure Boot.
+    steps:
+    - Use RSA_DS Secure Boot instead of ECDSA_DS Secure Boot.
   detectability: static
   impact: security
   source:
@@ -68,6 +70,8 @@ records:
     status: partial
     summary: If SDC is not used, burn EFUSE_SDC_ENA to 2'b11 to disable it permanently. Espressif gives
       no workaround for designs that use SDC.
+    steps:
+    - If SDC is not used, burn the eFuse field EFUSE_SDC_ENA to 2'b11 to disable SDC permanently.
   detectability: static
   impact: security
   source:
@@ -105,6 +109,8 @@ records:
   workaround:
     status: available
     summary: Boot from flash with VDD_SPI at 3.3 V.
+    steps:
+    - Boot from flash with VDD_SPI at 3.3 V.
   detectability: static
   impact: functional
   source:
