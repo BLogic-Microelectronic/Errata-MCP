@@ -193,6 +193,25 @@ with the `pdftotext -layout` output; `--only` limits the check to the named shee
 - `schema/peripherals.yaml` gains `dfsdm`, `firewall`, `sai` and `swpmi`, and
   the synonym `tsc` (touch).
 
+## Status for STM32H742/H743/H750/H753 (ES0392)
+
+- `data/st/stm32h7/errata-es0392.yaml` holds all 158 limitations of ES0392
+  Rev 16 (30 October 2026), Table 3, read from the PDF on 2026-12-13. Table 3
+  groups revisions in three columns ("Y, W", "X", "T, V, 4, 5, 6"); a record
+  lists every revision of each column the table marks. The documentation errata
+  of Table 4 have no record. The sheet does not limit sections to some lines,
+  so the four lines share every record.
+- 2.2.21 (no 480 MHz) and 2.2.22 (no VDDLDO on TFBGA100) name fewer revisions
+  in their text or revision history than Table 3 marks; they follow the table
+  and mark `affected_silicon_revisions` unverified.
+- 2.13.1 (LTDC) and 2.26.22 (Ethernet TSO header) have an empty description
+  in Rev 16; their summaries come from the title and workaround.
+- `data/st/stm32h7/revisions-stm32h743.yaml` comes from Table 2: Y and W are
+  0x1003, X is 0x2001, V is 0x2003, and T, 4, 5 and 6 are 0x2007. Revisions
+  that share a REV_ID carry a note. No `device_id` is set.
+- `schema/peripherals.yaml` gains `dma2d` and `ltdc`, and the synonyms `mdma`
+  and `bdma` (dma).
+
 ## Status for STM32F427xx/STM32F429xx (ES0206)
 
 - `data/st/stm32f4/errata-es0206.yaml` holds all 95 limitations of ES0206
