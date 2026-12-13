@@ -297,9 +297,9 @@ class ErrataDataset:
     def revisions_for_id_value(
         self, chip: ChipInfo, id_value: str | int
     ) -> list[SiliconRevision]:
-        """Every revision whose ``id_value`` equals the value read from the chip,
-        oldest first. More than one when the source document gives several
-        revisions the same value."""
+        """Every revision whose ``id_value`` (or one of its ``other_id_values``)
+        equals the value read from the chip, oldest first. More than one when
+        the source document gives several revisions the same value."""
         encoding = chip.revision_map.id_encoding
         wanted = normalize_id_value(id_value, encoding)
         if wanted is None:
@@ -307,7 +307,7 @@ class ErrataDataset:
         return [
             rev
             for rev in chip.revisions
-            if rev.id_value is not None and normalize_id_value(rev.id_value, encoding) == wanted
+            if any(normalize_id_value(v, encoding) == wanted for v in rev.id_values())
         ]
 
     # -- records ------------------------------------------------------------ #
@@ -463,22 +463,26 @@ def _check_revision_map(file: Path, m: RevisionMap) -> list[ValidationProblem]:
             if key in seen:
                 out.append(ValidationProblem(file, f"/revisions/{i}", f"name {n!r} already used by revision {seen[key]!r}"))
             seen[key] = rev.name
-        if rev.id_value is not None:
+        if rev.id_value is None and rev.other_id_values:
+            out.append(ValidationProblem(file, f"/revisions/{i}/other_id_values", "needs an id_value"))
+        for j, value in enumerate(rev.id_values()):
+            loc = f"/revisions/{i}/id_value" if j == 0 else f"/revisions/{i}/other_id_values/{j - 1}"
             if m.id_encoding is IdEncoding.MAJOR_MINOR_MXX and not _VERSION_RE.match(
-                rev.id_value.strip().lower()
+                value.strip().lower()
             ):
-                out.append(ValidationProblem(file, f"/revisions/{i}/id_value", "must be a version such as 'v3.1' when id_encoding is major_minor_mxx"))
+                out.append(ValidationProblem(file, loc, "must be a version such as 'v3.1' when id_encoding is major_minor_mxx"))
                 continue
             if m.id_encoding is IdEncoding.BUILD_CODE_LETTER and not re.fullmatch(
-                r"[A-Z]", rev.id_value.strip()
+                r"[A-Z]", value.strip()
             ):
-                out.append(ValidationProblem(file, f"/revisions/{i}/id_value", "must be one upper-case letter (the build code's hardware version) when id_encoding is build_code_letter"))
+                out.append(ValidationProblem(file, loc, "must be one upper-case letter (the build code's hardware version) when id_encoding is build_code_letter"))
                 continue
-            v = normalize_id_value(rev.id_value, m.id_encoding)
+            v = normalize_id_value(value, m.id_encoding)
             # A raw register value may be shared: ES0182 Table 2 gives revisions
-            # Y and 4 one REV_ID. A version (vM.X) names exactly one revision.
-            if v in values and m.id_encoding is not IdEncoding.RAW:
-                out.append(ValidationProblem(file, f"/revisions/{i}/id_value", f"same value as revision {values[v]!r}"))
+            # Y and 4 one REV_ID. A version (vM.X) or build-code letter names
+            # exactly one revision.
+            if v in values and (m.id_encoding is not IdEncoding.RAW or values[v] == rev.name):
+                out.append(ValidationProblem(file, loc, f"same value as revision {values[v]!r}"))
             values.setdefault(v, rev.name)
     if any(rev.id_value is None for rev in m.revisions) and "revisions" not in m.unverified_fields:
         out.append(ValidationProblem(file, "/unverified_fields", "a revision has id_value null; list 'revisions' as unverified"))
@@ -624,6 +628,7 @@ def _revision_map_from_doc(d: dict[str, Any]) -> RevisionMap:
                 id_value=r["id_value"],
                 aliases=tuple(r.get("aliases", ())),
                 notes=r.get("notes"),
+                other_id_values=tuple(r.get("other_id_values", ())),
             )
             for r in d["revisions"]
         ),

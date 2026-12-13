@@ -141,6 +141,16 @@
             }
           ]
         },
+        "other_id_values": {
+          "description": "More values read from id_source that also mean this revision, in the same form as id_value (P15). Nordic nRF52810 revision 1 is build code A, B or C depending on the package: id_value 'A', other_id_values ['B', 'C']. Requires a non-null id_value.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(0x[0-9A-Fa-f]+|[0-9]+|v?[0-9]+\\.[0-9]+|[A-Z])$"
+          }
+        },
         "aliases": {
           "description": "Other names the vendor uses for the same revision (e.g. a package marking).",
           "type": "array",

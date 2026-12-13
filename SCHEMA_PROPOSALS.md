@@ -245,6 +245,31 @@ Done 2026-12-13 by agent B while agent A was inactive, for A to review: items
 `usb`, so it does not merge with `usb_otg` in the core vocabulary; the query
 layer still answers "usb" with both.
 
+## P15. One revision, several build-code letters (schema, core) — done
+
+Raised 2026-12-13 for Nordic nRF52810. Sources: the nRF52810 Compatibility
+Matrix ("SoC revisions and variants") and the introductions of the nRF52810
+Revision 1, 2 and 3 Errata on docs.nordicsemi.com.
+
+nRF52810 revision 1 has a different build-code letter for each package: QFAA is
+`Bx0`, QCAA is `Cx0`, CAAA is `Ax0`. Revisions 2 and 3 are `Dx0` and `Ex0` for
+every package. A revision map entry holds one `id_value`, so revision 1 could
+not be read from two of its three markings.
+
+Proposal (additive, every existing file stays valid):
+1. An optional `other_id_values` list on a revision: more values read from
+   `id_source` that also mean that revision, in the same form as `id_value`.
+   It needs a non-null `id_value`. The validator applies the `id_value` rules
+   to each one (format under the map's `id_encoding`; unique across revisions
+   unless the encoding is `raw`, as P13 allows).
+2. Core: `SiliconRevision.other_id_values` and `SiliconRevision.id_values()`;
+   `revisions_for_id_value` and `resolve_revision` match any of the values;
+   `to_dict()` lists them when present. No change to any tool signature.
+
+Done 2026-12-13 by agent B while agent A was inactive, for A to review
+(`schema/revision_map.schema.json`, `src/core/models.py`, `src/core/loader.py`,
+`src/core/resolve.py`; tests in `tests/core/test_other_id_values.py`).
+
 ---
 
 ## Core workstream review (2026-12-12)
