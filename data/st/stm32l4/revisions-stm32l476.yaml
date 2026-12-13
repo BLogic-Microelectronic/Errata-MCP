@@ -1,0 +1,24 @@
+# Silicon revisions of STM32L476xx and STM32L486xx, from ES0250 Rev 13,
+# Table 2 ("Device variants"). Each revision has its own REV_ID. The DEV_ID of
+# this group is not set here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32l4
+part_numbers: [STM32L476xx, STM32L486xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0250 Table 2).
+revisions:
+  - name: "3"
+    id_value: "0x1003"
+  - name: "4"
+    id_value: "0x1007"
+source:
+  document_id: ES0250
+  document_revision: "13"
+  date: 2025-05-26
+  title: STM32L471xx/475xx/476xx/486xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0250-stm32l471xx475xx476xx486xx-device-errata-stmicroelectronics.pdf
+  section: Table 2

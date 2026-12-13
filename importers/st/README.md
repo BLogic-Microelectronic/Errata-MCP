@@ -175,6 +175,24 @@ with the `pdftotext -layout` output; `--only` limits the check to the named shee
   Y 0x2002, X 0x2003, the same values as STM32G431xx. No `device_id` is set.
 - `schema/peripherals.yaml` gains `vrefbuf` and the synonym `hrtim` (timer).
 
+## Status for STM32L476xx/STM32L486xx (ES0250)
+
+- `data/st/stm32l4/errata-es0250.yaml` holds all 132 limitations of ES0250
+  Rev 13 (26 May 2025), Table 3, read from the PDF on 2026-12-13. Affected
+  revisions and workaround status follow the table's columns 3 and 4; the
+  documentation errata of Table 4 have no record. The sheet does not limit any
+  section to some of its lines. 2.1.1 to 2.1.3 are the Cortex-M4 core errata
+  also in ES0431 and reuse those summaries.
+- 2.5.5 (FMC NOR/PSRAM write protocol) is marked A in Table 3 but its section
+  says "None"; the record keeps the table's status and marks `workaround`
+  unverified.
+- ES0250 also covers STM32L471xx and STM32L475xx, which exist only in revision
+  4; only STM32L476xx and STM32L486xx (revisions 3 and 4) are recorded.
+- `data/st/stm32l4/revisions-stm32l476.yaml` comes from Table 2: 3 is 0x1003,
+  4 is 0x1007. No `device_id` is set.
+- `schema/peripherals.yaml` gains `dfsdm`, `firewall`, `sai` and `swpmi`, and
+  the synonym `tsc` (touch).
+
 ## Status for STM32F427xx/STM32F429xx (ES0206)
 
 - `data/st/stm32f4/errata-es0206.yaml` holds all 95 limitations of ES0206

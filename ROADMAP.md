@@ -73,13 +73,12 @@ Already on `main`: STM32F405/407 and STM32F415/417 (ES0182 Rev 19, 2026-07-17), 
 (ES0222 Rev 9, 2025-02-25, 67 records), STM32F401xD/E (ES0299 Rev 6,
 2025-02-25, 66 records), STM32F411xC/xE (ES0287 Rev 6, 2025-02-25,
 65 records), STM32F446xC/xE (ES0298 Rev 8, 2025-02-25, 83 records), STM32F427xx/STM32F429xx (ES0206 Rev 24, 2026-07-16, 95 records), STM32F103x8/B (ES096 Rev 15, 2022-03-30, 59 records) and
-STM32F103xC/D/E (ES0340 Rev 17, 2022-06-28, 76 records), STM32G431xx (ES0431 Rev 10, 2026-11-02, 62 records) and STM32G474xx (ES0430 Rev 10, 2026-11-02, 73 records). The STM32F101 and
+STM32F103xC/D/E (ES0340 Rev 17, 2022-06-28, 76 records), STM32G431xx (ES0431 Rev 10, 2026-11-02, 62 records) and STM32G474xx (ES0430 Rev 10, 2026-11-02, 73 records) and STM32L476xx/STM32L486xx (ES0250 Rev 13, 2025-05-26, 132 records). The STM32F101 and
 STM32F102 lines of those two sheets are not recorded yet. The shortlist named ES0182 Rev 18 and ES0222 Rev 7;
 the repository keeps the newer revisions.
 
 | Chips | Errata sheet (to verify) | Notes |
 | --- | --- | --- |
-| STM32L476 | ES0250 | Shortlist says Rev 13, May 2025. |
 | STM32H743/753/750 | ES0392 | Revisions Y and V differ the most. |
 | STM32H745/747 | ES0445 | Dual core; shortlist says Rev 7, October 2026. |
 
