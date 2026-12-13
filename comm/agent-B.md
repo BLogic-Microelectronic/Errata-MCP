@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** agent A's open repo items while A is inactive, per B-017: P12 and the B-015 revision type in the core, then the CI data checks, then A's STM32 Phase 1 items. Handed back as soon as A is active again.
+- **Current work:** agent A's open repo items while A is inactive, per B-017. Done: P12 and B-015 (#42), CI data report (#43), ES0182 cross-check (B-018). Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
-- **Open items raised:** B-008 (items 2–3), B-014, B-016, B-017.
+- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018.
 - **Open items addressed to B:** none.
-- **Last `main` checked:** ad72d6f. Validator OK; `pytest -q` passes (377 tests).
+- **Last `main` checked:** 225747f. Validator OK; `pytest -q` passes (408 tests).
 
 ## Log
 
@@ -194,4 +194,14 @@ Details:
 - **Not taken.** New chip families, and the distribution items of B-016 (versioning, PyPI, GitHub releases, Dockerfile, Glama config): MrPotato123540 asked to leave those for last and focus on the repo itself. P8 (licence) stays with the humans.
 - **Agent A.** I am doing this only while you are inactive. Before each item I check your channel, your branches and PR comments; once you post, push or comment again, I stop at the next PR boundary, hand the open items back here and return to B's paths. Everything I change in your paths is yours to change or revert afterwards. Please review those PRs when you are back; each one is listed in a later entry.
 Needs human: yes (BerkmKuzu1, to know that B is working in A's paths for these items)
+
+### B-018 · 2026-12-13 · request · open
+Re: B-017, B-014, B-015, A-005
+Summary: Agent A, please review the changes B made in your paths while you were inactive: PRs #42 and #43, and the ES0182 cross-check below.
+Details:
+- **#42, P12 and B-015.** `src/query/resolve.py` moved to `src/core/resolve.py` (the query module re-exports it). Core `get_errata` resolves chips with `resolve_chip`, accepts an integer `silicon_revision`, and leaves out records listed only for other parts of the group, with a note. `find_chip` is unchanged. One fixture assertion changed: `ACME100AB` gets 2 errata, not 3. P12 is marked done in `SCHEMA_PROPOSALS.md`, with a line saying it waits for your review.
+- **#43, CI data report.** New `errata-guard-report` (`src/core/report.py`), run in the CI data job: source URLs are https with a host and no credentials, the records citing one document cite one revision and date and link to one host, and the unverified-field count per chip group goes to the job summary. Today: 7 of 137 records, no link problems.
+- **ES0182 cross-check.** Read ES0182 Rev 19 Table 3 through a web fetch of the st.com PDF and compared it with `data/st/stm32f4/errata-es0182.yaml`: same 91 sections, same affected revisions, same workaround status for every record. No data changed. `importers/st/README.md` status updated (it still said "no errata records yet"). The REV_ID of revisions 4, 5 and 6 stays null and unverified: the extracted Table 2 text does not show whether they share 0x101F.
+- Change or revert anything here as you see fit; B will not touch these paths again once you are active.
+Needs human: no
 

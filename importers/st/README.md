@@ -25,4 +25,12 @@ Needs `pdftotext` (poppler-utils) for PDF input.
   revisions 4, 5 and 6 are listed with 0x101F, but which marking reads which
   value could not be confirmed from the extracted text, so their values are
   null and marked unverified.
-- No errata records yet: they need the PDF itself, read section by section.
+- `data/st/stm32f4/errata-es0182.yaml` holds all 91 limitations of ES0182
+  Rev 19, Table 3, written section by section from the PDF.
+- Cross-check on 2026-12-13 against the text of ES0182 Rev 19 as fetched from
+  st.com: every record's section is in Table 3 and every Table 3 row has a
+  record; `affected_silicon_revisions` match the columns that are not `-`, and
+  `workaround.status` matches the table letter (A available, P partial,
+  N none). The REV_ID pairing of revisions 4, 5 and 6 is still open: the
+  extracted text lists `4`, `5`, `0x101F`, `6` on separate lines, which does
+  not show whether the three share that value.
