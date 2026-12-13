@@ -5,7 +5,7 @@ officially acknowledged), served to AI coding agents over the
 [Model Context Protocol](https://modelcontextprotocol.io) (MCP).
 
 > Status: early development. Phase 1 covers STM32F405/407 and the ESP32
-> family; nRF52840, nRF52833, nRF52832, nRF52820, nRF52811, nRF52810 and nRF52805 are the first Nordic chips. See [Data coverage](#data-coverage) for what is in the data today.
+> family; nRF52840, nRF52833, nRF52832, nRF52820, nRF52811, nRF52810 and nRF52805 are the first Nordic chips, and MSPM0G3x0x/MSPM0G1x0x the first TI chips. See [Data coverage](#data-coverage) for what is in the data today.
 
 ## Why
 
@@ -96,6 +96,7 @@ Shape of a `get_errata` answer (values elided):
 | nRF52811 | Nordic nRF52811 Revision 1 and 2 Errata | v1.7, v1.4 (2026-05-11) | 44 |
 | nRF52810 | Nordic nRF52810 Revision 1, 2 and 3 Errata | v2.0, v1.7, v1.3 (2026-05-11) | 38 |
 | nRF52805 | Nordic nRF52805 Revision 1 and 2 Errata | v1.5, v1.3 (2026-05-11) | 31 |
+| MSPM0G3x0x, MSPM0G1x0x | TI SLAZ742 | Rev H (2026-08-31) | 87 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -111,6 +112,9 @@ Fields we could not confirm from the source are listed in the record's
   (`QIAA-F00`, `QIAA-B00`, `QFAA-G00`, `QDAA-D00` or `QCAA-B00` on the package, or FICR `INFO.VARIANT`); engineering samples and
   the configuration notes of the errata documents are not covered. Other
   nRF52 chips are not in the data yet.
+- MSPM0G3x0x and MSPM0G1x0x: the revision is `DEVICEID.VERSION` (1, 2, 3 for
+  B, C, D). The affected revisions of SYSPLL_ERR_01 and PMCU_ERR_06 are
+  marked unverified; see [`importers/ti/README.md`](importers/ti/README.md).
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 

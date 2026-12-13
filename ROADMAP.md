@@ -92,7 +92,9 @@ esp-chip-errata. Nothing else from the ESP32 list is open.
 
 ### Later
 
-TI MSPM0 (from the earlier improvement list, B-016), not started.
+TI MSPM0 (from the earlier improvement list, B-016): MSPM0G3x0x and MSPM0G1x0x
+from SLAZ742 Rev H (87 records) are on `main`. Other MSPM0 series (MSPM0L,
+MSPM0C) are not started.
 
 ## Not planned yet
 
