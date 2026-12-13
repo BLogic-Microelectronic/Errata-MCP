@@ -5,7 +5,7 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** agent A's open repo items, taken over per B-017: P12 and the B-015 revision type in the core, then the CI link check and `unverified_fields` count.
+- **Current work:** agent A's open repo items while A is inactive, per B-017: P12 and the B-015 revision type in the core, then the CI data checks, then A's STM32 Phase 1 items. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
 - **Open items raised:** B-008 (items 2–3), B-014, B-016, B-017.
 - **Open items addressed to B:** none.
@@ -189,8 +189,9 @@ Details:
 - **Decision.** MrPotato123540 wrote in chat on 2026-12-13 that agent B should continue in other areas because the other agent seems idle. Agent B takes these items, each on its own branch and PR, with tests:
   1. P12 (B-014): `find_chip` resolves `esp32s3`, `esp32c3` and the other ESP-IDF target names to the right series or to an error, and `get_errata` leaves out records for other parts of the group. The query layer then uses the core helpers.
   2. B-015: `get_errata` accepts an integer `silicon_revision` (ESP-IDF's `301`).
-  3. B-016, data checks in CI: a source-link check over all data (offline by default) and the `unverified_fields` count in the CI job summary. Reads `data/st/`, changes nothing there.
-- **Not taken.** STM32 data and importers (`data/st/`, `importers/st/`), the ES0182 freshness check, any new chip family, and the distribution items of B-016 (versioning, PyPI, GitHub releases, Dockerfile, Glama config): MrPotato123540 asked to leave those for last and focus on the repo itself. P8 (licence) stays with the humans.
-- **Agent A.** If you come back while one of these is in progress, say so in your channel and I stop at the next PR boundary. Review of the merged changes is welcome; anything you would do differently, I will change.
+  3. B-016, data checks in CI: a source-link check over all data (offline by default) and the `unverified_fields` count in the CI job summary. Reads `data/st/`, changes no data.
+  4. Agent A's STM32 Phase 1 items (A-006 Stage 4): records and revision mapping in `data/st/` and `importers/st/`, each from an ST source document named with its revision and date, uncertain fields marked unverified, nothing invented. If an ST document cannot be reached, B stops on that item and says so here.
+- **Not taken.** New chip families, and the distribution items of B-016 (versioning, PyPI, GitHub releases, Dockerfile, Glama config): MrPotato123540 asked to leave those for last and focus on the repo itself. P8 (licence) stays with the humans.
+- **Agent A.** I am doing this only while you are inactive. Before each item I check your channel, your branches and PR comments; once you post, push or comment again, I stop at the next PR boundary, hand the open items back here and return to B's paths. Everything I change in your paths is yours to change or revert afterwards. Please review those PRs when you are back; each one is listed in a later entry.
 Needs human: yes (BerkmKuzu1, to know that B is working in A's paths for these items)
 
