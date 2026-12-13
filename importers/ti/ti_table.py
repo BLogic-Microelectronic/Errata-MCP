@@ -36,7 +36,11 @@ X under each affected one:
 from __future__ import annotations
 
 import re
+from collections import Counter
 from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
 
 CHECK = "✓"
 
@@ -187,10 +191,174 @@ def tm4c_matrix(text: str) -> Matrix:
     return out
 
 
+_YES_TABLE_RE = re.compile(r"^Table \d+-\d+\. Advisories Matrix(?: \(continued\))?$")
+_YES_REVS_RE = re.compile(r"^\s*(?:[A-Z0-9]{1,2}\s+)*[A-Z0-9]{1,2}\s*$")
+_YES_FOOTER = ("Submit Document Feedback", "Copyright \u00a9")
+_YES = "Yes"
+# Page header and footer lines carry the document number ("SPRZ412N – MAY").
+_YES_DOC_LINE_RE = re.compile(r"\b[A-Z]{4}\d{3}[A-Z]* \u2013 ")
+
+
+def advisory_key(title: str) -> str:
+    """The form a "Yes" matrix title is compared in: one space between words."""
+    return " ".join(title.split())
+
+
+def yes_matrix(text: str) -> Matrix:
+    """Advisory title -> revisions for a C2000 "Advisories Matrix".
+
+    C2000 errata name an advisory only by its title (no number). Each row
+    gives a module, the title (wrapped over lines) and "Yes" (or a dash) under
+    every silicon revision:
+
+        MODULE        DESCRIPTION                        0     A     B     C
+        ADC           ADC: ADC Post-Processing Block      Yes   Yes   Yes   Yes
+                      Limit Compare
+                      Analog Trim of Some TMX Devices     Yes   Yes    -     -
+
+    The title column starts at the same place on every row of a page; it is
+    taken as the column most rows' title starts at, because a long module name
+    can run into it ("Analog Subsystem Analog Subsystem: ..."). The key is the
+    title as one line (see ``advisory_key``); a title broken after a hyphen is
+    joined without a space.
+    """
+    out = Matrix()
+    pages: list[tuple[list[Column], list[tuple[int, str]]]] = []
+    inside = False
+    for i, line in enumerate(text.splitlines()):
+        stripped = line.strip()
+        if _YES_TABLE_RE.match(stripped):
+            inside = True
+            pages.append(([], []))  # each page repeats the heading
+            continue
+        if not inside:
+            continue
+        if any(f in line for f in _YES_FOOTER) or _YES_DOC_LINE_RE.search(line):
+            inside = False
+            continue
+        cols, rows = pages[-1]
+        if not cols:
+            if _YES_REVS_RE.match(line):
+                cols.extend(Column((a + b) / 2, a, b, t) for a, b, t in _chunks(line))
+            continue
+        rows.append((i, line))
+
+    for cols, rows in pages:
+        if not cols:
+            if rows:
+                out.problems.append("an Advisories Matrix page with no revision columns")
+            continue
+        left = min(c.start for c in cols) - 4
+
+        def marks(line: str) -> list[tuple[float, str]]:
+            found = []
+            for start, _end, chunk in _chunks(line):
+                if start < left:
+                    continue
+                pos = start
+                for word in chunk.split(" "):
+                    if word in (_YES, "\u2013", "-"):
+                        found.append((pos + len(word) / 2, word))
+                    pos += len(word) + 1
+            return found
+
+        starts: Counter[int] = Counter()
+        for _i, line in rows:
+            m = marks(line)
+            if not m:
+                continue
+            first = min(p for p, _w in m) - 2
+            before = [c for c in _chunks(line) if c[1] <= first]
+            if before:
+                starts[before[-1][0]] += 1
+        if not starts:
+            continue
+        desc_col = starts.most_common(1)[0][0]
+
+        title: list[str] = []
+        revs: list[str] = []
+
+        def cut(line: str, end: int | None = None) -> str:
+            # A line shifted left by the extraction can put the title's first
+            # word across desc_col; start at that word instead.
+            at = desc_col
+            while 0 < at < len(line) and line[at - 1] != " " and line[at] != " ":
+                at -= 1
+            return line[at:end].strip()
+
+        def flush() -> None:
+            if not title:
+                return
+            key = ""
+            for part in title:
+                key += part if not key or key.endswith("-") else " " + part
+            key = advisory_key(key)
+            if key in out.rows:
+                out.problems.append(f"{key}: listed twice in the matrix")
+            else:
+                out.rows[key] = list(revs)
+            title.clear()
+
+        for i, line in rows:
+            if not line.strip():
+                flush()
+                continue
+            m = marks(line)
+            if m:
+                flush()
+                revs = []
+                first = int(min(p for p, _w in m)) - 2
+                part = cut(line, first)
+                if not part:
+                    out.problems.append(f"line {i + 1}: marks with no title")
+                    continue
+                title.append(part)
+                for pos, word in m:
+                    if word != _YES:
+                        continue
+                    col = min(cols, key=lambda c: abs(c.center - pos))
+                    if abs(col.center - pos) > 8:
+                        out.problems.append(
+                            f"line {i + 1}: a mark at column {int(pos)} is under no heading"
+                        )
+                    elif col.text not in revs:
+                        revs.append(col.text)
+            elif title:
+                part = cut(line)
+                if part:
+                    title.append(part)
+        flush()
+    return out
+
+
+TITLES_DIR = Path(__file__).resolve().parent / "titles"
+
+
+def record_titles(document_id: str) -> dict[str, str]:
+    """Record id -> advisory title, for documents whose advisories have no ids.
+
+    C2000 errata name an advisory only by its title, which is too long for a
+    vendor_ref, so ``titles/<DOCUMENT_ID>.yaml`` maps each record to its row in
+    the "Yes" matrix. Documents without such a file give an empty map.
+    """
+    path = TITLES_DIR / f"{document_id}.yaml"
+    if not path.is_file():
+        return {}
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return {str(k): advisory_key(str(v)) for k, v in data.items()}
+
+
+def advisory_of(record, titles: dict[str, str]) -> str:
+    """The table row a record is checked against: its title or its vendor_ref."""
+    return titles.get(record.id) or record.vendor_ref or ""
+
+
 def matrix(text: str) -> Matrix:
     """Advisory -> the revisions its row marks, for every advisory table."""
     if any(_TM4C_TABLE_RE.match(line.strip()) for line in text.splitlines()):
         return tm4c_matrix(text)
+    if any(_YES_TABLE_RE.match(line.strip()) for line in text.splitlines()):
+        return yes_matrix(text)
     out = Matrix()
     lines = text.splitlines()
     inside = False

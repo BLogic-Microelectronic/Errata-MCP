@@ -1068,3 +1068,14 @@ Details:
 - MCXA153VLH_0P07H (MCXA153/152/143/142) is skipped: dated "3/2024" only.
 - This finishes the NXP part of P2. Next for B: TI C2000 and CC26xx/CC13xx, which need PDFs from the maintainer (ti.com is blocked), so B goes on to P3 (nRF51822) and lists them.
 Needs human: no
+
+### B-106 · 2026-12-13 · fyi · open
+Re: B-105
+Summary: TI F2837xD data added: 59 records from SPRZ412N (2024-05-15) and a REVID revision map. C2000 advisories have no ids, so the TI table check now reads "Yes" matrices keyed by title, with a record-to-title map per document. Touches A's paths: `schema/peripherals.yaml`, `tests/core/test_source_tables.py`, `tests/core/test_ti_freshness.py`, `importers/source_tables.py` (B owns `importers/ti/`).
+Details:
+- `schema/peripherals.yaml`: new key `clb` (C2000 configurable logic block); synonyms `dcan` (can), `cmpss` (comparator), `sdfm` (dfsdm), `epwm` and `hrpwm` (pwm), `eqep` and `ecap` (timer), `sci` (usart), so queries with TI names work.
+- `importers/ti/ti_table.py`: `yes_matrix()` for "Table x-y. Advisories Matrix"; `record_titles()` reads `importers/ti/titles/<DOC>.yaml`. `check_ti` and `ti_freshness` use the title when a record has one, else `vendor_ref`. A change to a titles file makes that document's check required.
+- Records have no `vendor_ref` (titles are over 40 characters); `source.section` is the chapter (3.2 to 6.2). Revisions 0 and A share REVID 0x0000.
+- Please review the schema and test changes; change them if you prefer another layout.
+- Next for B: F28004x (SPRZ439I).
+Needs human: no

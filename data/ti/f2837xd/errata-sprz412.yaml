@@ -1,0 +1,2217 @@
+# TMS320F2837xD errata from TI SPRZ412N (revision history "Changes from March 2,
+# 2023 to May 15, 2024", so 2024-05-15). Summaries are our own words; read the
+# cited advisory before relying on them.
+# The document's text was read from the PDF supplied by the maintainer.
+# Table 1-2 (Advisories Matrix) lists 59 advisories for silicon revisions 0, A,
+# B and C; each record's revisions are its "Yes" columns, and fixed_in_revision
+# is the next revision when a later one is not affected. TI gives these
+# advisories no identifiers, so records have no vendor_ref; source.section is
+# the chapter that holds the advisory, and importers/ti/titles/SPRZ412.yaml
+# maps each record to its title in the matrix. The usage notes (section 3.1)
+# are not advisories and are left out.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: ti-f2837xd-adc-analog-bandgap-references
+  vendor: ti
+  family: f2837xd
+  part_numbers: &id001
+  - TMS320F28379D
+  - TMS320F28379D-Q1
+  - TMS320F28378D
+  - TMS320F28377D
+  - TMS320F28377D-Q1
+  - TMS320F28376D
+  - TMS320F28375D
+  - TMS320F28374D
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: adc
+  title: CMPSS and buffered DAC need up to 500 us to power up because of a shared bandgap
+  description_summary: Each ADC shares an internal bandgap reference (BGA to BGD) with a buffered DAC and CMPSS modules; a
+    bandgap only powers up when one of its modules is enabled. The CMPSS and GPDAC power-up time in the data sheet was 10
+    us and did not include the bandgap start-up, so it is now 500 us.
+  trigger_conditions:
+  - A CMPSS or buffered DAC is enabled while no other module on its bandgap (BGA to BGD) is powered
+  - The application waits only the earlier 10 us power-up time
+  impact: performance
+  workaround:
+    status: available
+    summary: Wait 500 us after enabling a CMPSS or buffered DAC, unless the ADC on the same bandgap was powered first and
+      its 500 us power-up time was already met.
+    steps:
+    - Use 500 us as the power-up time for both the CMPSS and the buffered DAC (TI's recommended simple choice).
+    - Alternatively keep 10 us only if the ADC sharing that bandgap (see Table 3-1) was enabled earlier and its 500 us power-up
+      time has passed.
+  detectability: documentation_only
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 11
+  tags:
+  - bandgap
+  - power-up
+  - cmpss
+- id: ti-f2837xd-adc-post-processing-block-limit-compare
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC PPB TRIPHI and TRIPLO compares fail when a non-zero offset reference makes the result signed
+  description_summary: With a non-zero offset reference in an ADC post-processing block, ADCPPBxRESULT can be negative. The
+    TRIPHI and TRIPLO limit compares do not work correctly on a signed result.
+  trigger_conditions:
+  - An ADC post-processing block uses a non-zero offset reference
+  - The TRIPHI or TRIPLO limit compare of the same PPB is enabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep the offset reference at zero when limit compares are used, or split the job over two PPBs on the same SOC.
+    steps:
+    - 'Option 1: when TRIPHI or TRIPLO is used, leave the PPB offset reference at zero; offset reference and zero compare
+      are fine with the limit compares disabled.'
+    - 'Option 2: configure two PPBs on the same SOC: one does the TRIPHI/TRIPLO limit compares, the other does the offset
+      reference subtraction and zero-crossing detection.'
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 12
+  tags:
+  - ppb
+  - limit-compare
+- id: ti-f2837xd-adc-interrupts-stop-intxcont-continue-interrupt
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC interrupts can stop for good when an interrupt and a flag clear happen at the same time
+  description_summary: With ADCINTSELxNx[INTxCONT] = 0, no further ADC interrupt is raised while ADCINTFLG is set. If an ADC
+    interrupt occurs in the same cycle as software writes ADCINTFLGCLR, ADCINTFLG stays set and blocks every later ADC interrupt.
+  trigger_conditions:
+  - ADCINTSELxNx[INTxCONT] = 0 (continue-to-interrupt mode off)
+  - A new ADC interrupt occurs at the same time as software writes ADCINTFLGCLR
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Turn on continue-to-interrupt mode, or make sure the ISR always clears the flag in time, or clear it twice when
+      ADCINTOVF shows an overflow.
+    steps:
+    - 'Option 1: set INT1CONT and INT2CONT in ADCINTSEL1N2 and INT3CONT and INT4CONT in ADCINTSEL3N4 to 1.'
+    - 'Option 2: make sure the ADC ISR always runs and clears ADCINTFLG before the next ADC interrupt can occur.'
+    - 'Option 3: in the ISR, right after writing ADCINTFLGCLR, read ADCINTOVF; if it is set, write ADCINTFLGCLR again (a conversion
+      interrupt was lost), then clear ADCINTOVF via ADCINTOVFCLR or leave it for an overflow handler.'
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 12
+  tags:
+  - interrupt
+  - intxcont
+- id: ti-f2837xd-adc-offset-trim-different-modes
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: adc
+  title: The ADC needs a different offset trim for each resolution and signal mode
+  description_summary: Switching between 12-bit and 16-bit resolution, or between single-ended and differential mode, needs
+    a different offset trim. Offset and linearity trims are not loaded at start-up.
+  trigger_conditions:
+  - The application sets or changes the ADC resolution or signal mode without loading the matching trims
+  impact: performance
+  workaround:
+    status: available
+    summary: Always set the ADC resolution and signal mode with C2000Ware's AdcSetMode(), including once at start-up.
+    steps:
+    - Call AdcSetMode() from C2000Ware whenever the ADC resolution or signal mode is set or changed.
+    - Call AdcSetMode() during start-up as well, since the offset and linearity trims are not loaded by default.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 13
+  tags:
+  - offset-trim
+  - resolution
+- id: ti-f2837xd-adc-dma-read-stale-result
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: adc
+  title: A DMA triggered by ADCINT can read the previous ADC result
+  description_summary: ADCINT can be set before ADCRESULT is latched, and the DMA can read ADCRESULT 3 cycles after the trigger.
+    The DMA then reads the old result if the ADC uses late interrupt mode with tINT(LATE) 3 or more cycles before tLAT (ADCCTL2[PRESCALE]
+    > 2 in 12-bit mode), the DMA is idle, triggered by ADCINT and reads that result first. CLA tasks, CPU ISRs and CPU polling
+    always read the right value.
+  trigger_conditions:
+  - The ADC is in late interrupt mode with tINT(LATE) 3 or more cycles before tLAT (ADCCTL2[PRESCALE] > 2 in 12-bit mode)
+  - An idle DMA channel is triggered by ADCINT
+  - The DMA reads the ADCRESULT of that ADCINT as its first access
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Trigger two DMA channels from the same ADCINT; the first does a dummy transfer so the second reads the new result.
+    steps:
+    - Configure a first DMA channel triggered by the ADCINT to perform a dummy transfer.
+    - Configure a second DMA channel on the same ADCINT to read ADCRESULT; the delay from the first channel makes it read
+      the new result.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 13
+  tags:
+  - dma
+  - late-interrupt
+- id: ti-f2837xd-clb-back-push-pull-instructions-more
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clb
+  title: CLB HLC fails with back-to-back PUSH or PULL instructions when more than one HLC channel is active
+  description_summary: The CLB high-level controller does not support two PUSH instructions, or two PULL instructions, in
+    a row while more than one HLC channel is active. With only one active channel the problem does not occur.
+  trigger_conditions:
+  - More than one CLB HLC channel is active
+  - The HLC program has a PUSH right after a PUSH, or a PULL right after a PULL
+  impact: functional
+  workaround:
+    status: available
+    summary: Reorder the HLC program so no PUSH follows a PUSH and no PULL follows a PULL.
+    steps:
+    - Put a non-PUSH instruction after every PUSH instruction in the HLC program.
+    - Put a non-PULL instruction after every PULL instruction.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 14
+  tags:
+  - hlc
+  - push-pull
+- id: ti-f2837xd-usbotg-usb-dma-event-triggers-supported
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usb_otg
+  title: USB DMA event triggers send extra DMA requests and corrupt endpoint data
+  description_summary: The USB module raises unintended extra DMA requests, so the endpoint FIFO overflows on IN endpoints
+    or underflows on OUT endpoints. IN data packets become larger than the maximum packet size and received data is duplicated.
+  trigger_conditions:
+  - USB endpoint transfers are driven by USB DMA event triggers
+  impact: data_corruption
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 14
+  tags:
+  - dma
+  - fifo
+- id: ti-f2837xd-flash-single-bit-ecc-error-cause
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: flash
+  title: A single-bit flash ECC error on a program fetch can call the error ISR endlessly
+  description_summary: After the single-bit-error ISR returns, the instruction that caused the error is fetched again. With
+    ERR_THRESHOLD.THRESHOLD = 0 (the reset value) the same error raises the ISR again, in an endless loop. Only program fetches
+    cause this, not data reads.
+  trigger_conditions:
+  - A single-bit ECC error is detected on a flash program fetch
+  - ERR_THRESHOLD.THRESHOLD is 0 (default)
+  - The single-bit-error interrupt is enabled
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Set ERR_THRESHOLD.THRESHOLD to 1 or more.
+    steps:
+    - Write a value of 1 or more to ERR_THRESHOLD.THRESHOLD during initialization (its reset value is 0).
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 15
+  tags:
+  - ecc
+  - single-bit-error
+- id: ti-f2837xd-flash-minimum-programming-word-size
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: flash
+  title: Flash and DCSM OTP words may only be programmed once per write/erase cycle
+  description_summary: Main array flash programming must be 64-bit aligned and each 64-bit word programmed only once per write/erase
+    cycle; Fapi_AutoEccGeneration and Fapi_DataAndEcc modes do this implicitly, Fapi_DataOnly writes of less than 64 bits
+    may not. DCSM OTP programming must be 128-bit aligned and each 128-bit word programmed once, except the Zx-LINKPOINTER
+    values.
+  trigger_conditions:
+  - Main array flash is programmed in pieces smaller than 64 bits or more than once per 64-bit word (for example with Fapi_DataOnly)
+  - Or DCSM OTP is programmed in pieces smaller than 128 bits, other than the Zx-LINKPOINTER values
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Program the main array in aligned 64-bit words once per erase, and DCSM OTP in aligned 128-bit words once, with
+      the Zx-LINKPOINTER exceptions; contact TI for products already in production that break this.
+    steps:
+    - Program main array flash only on 64-bit boundaries and only once per 64-bit word per write/erase cycle; prefer Fapi_AutoEccGeneration
+      or Fapi_DataAndEcc mode.
+    - Program DCSM OTP only on 128-bit boundaries and only once per 128-bit word.
+    - Program Zx-LINKPOINTER1 and Zx-LINKPOINTER2 together; they and Zx-LINKPOINTER3 may be programmed one bit at a time as
+      DCSM operation needs.
+    - Contact TI about devices already in production that do not follow these rules.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 15
+  tags:
+  - programming
+  - dcsm
+  - otp
+- id: ti-f2837xd-timer-eqep-position-counter-incorrectly-reset
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: timer
+  title: eQEP position counter can be reset wrongly when direction changes during the index pulse
+  description_summary: With QEPCTL[PCRM] = 00 (reset on index event), the eQEP uses the quadrature edge remembered at the
+    first index to reset QPOSCNT. If the direction changes while the index input is active, QPOSCNT can be reset wrongly,
+    off by up to 4 counts, and error flags may be set afterwards. The next index without a direction change works correctly.
+  trigger_conditions:
+  - eQEP uses QEPCTL[PCRM] = 00 (position counter reset on index event)
+  - The direction of motion changes while the index input is active
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Do not use PCRM = 0 where direction can change during the index and the error matters; use another reset mode
+      such as index event initialization (IEI).
+    steps:
+    - If direction can change while the index is active and a counter error matters, do not use QEPCTL[PCRM] = 00.
+    - Use another position counter reset option, such as index event initialization (IEI), which does not have this problem.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 16
+  tags:
+  - eqep
+  - index
+  - position-counter
+- id: ti-f2837xd-timer-eqep-inputs-gpio-asynchronous-mode
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: timer
+  title: eQEP misbehaves if its input pins use GPIO asynchronous mode
+  description_summary: 'The eQEP expects its inputs to be synchronized to SYSCLKOUT. If an eQEP input pin is set to asynchronous
+    input mode in GPxQSELn, the module may not work: for example QPOSCNT may not reset or latch and input pulses may be missed.'
+  trigger_conditions:
+  - An eQEP input pin is configured as asynchronous (GPxQSELn = 11b)
+  impact: functional
+  workaround:
+    status: available
+    summary: Configure eQEP input pins for synchronous input, with or without qualification (the reset default).
+    steps:
+    - Set GPxQSELn for every eQEP input pin to any option other than 11b (asynchronous).
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 16
+  tags:
+  - eqep
+  - gpio-qualification
+- id: ti-f2837xd-core-hwbist-avoiding-spurious-interrupts-while
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: core
+  title: CPU Timer 1 or 2 interrupt can fire twice around the start of HWBIST
+  description_summary: HWBIST logs interrupts during the test and reissues them afterwards. CPU Timer 1 and 2 interrupts last
+    2 SYSCLK cycles, so one that starts the cycle before logging is enabled runs once (clearing TCR.TIF) and is then logged
+    and run again after HWBIST, giving a spurious interrupt. CPU Timer 0, handled by the PIE, is not affected.
+  trigger_conditions:
+  - HWBIST is run with interrupt logging
+  - A CPU Timer 1 or CPU Timer 2 interrupt occurs in the cycle before interrupt logging is enabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable the CPU Timer 1 and 2 interrupts around HWBIST and raise any missed one by hand afterwards.
+    steps:
+    - Clear TCR.TIE for CPU Timers 1 and 2.
+    - 'Run the usual HWBIST sequence: save registers, enable interrupt logging, run HWBIST, restore registers, end interrupt
+      logging.'
+    - If a CPU Timer's TCR.TIF flag is set, set the matching CPU IFR bit to raise its interrupt.
+    - Restore TCR.TIE for CPU Timers 1 and 2.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 17
+  tags:
+  - hwbist
+  - cpu-timer
+  - spurious-interrupt
+- id: ti-f2837xd-clock-pll-lock-first-lock-attempt
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: The PLL can report lock at power-up or hibernate wake-up without producing a clock
+  description_summary: At power-up or wake-up from Hibernate the PLL may set PLLSTS[LOCKS] but output no clock; if that SYSPLL
+    is the CPU clock, the CPU stops. It is rare and transient, can come back on a later power-up, and affects both the SYSPLL
+    and the AUXPLL. Once started properly, the PLL can be disabled and re-enabled without problems.
+  trigger_conditions:
+  - The SYSPLL or AUXPLL is locked for the first time after power-up or wake-up from Hibernate
+  impact: hang_or_reset
+  workaround:
+    status: partial
+    summary: Lock the SYSPLL at least five times in a row with a watchdog guarding the switch and check SLIPS; check the AUXPLL
+      with CPU Timer 2 before using it. C2000Ware InitSysPll()/InitAuxPll() implement this; it lowers but does not remove
+      the risk.
+    steps:
+    - 'SYSPLL: on first configuration after power-up, run at least five lock sequences (disable PLL, start locking, wait for
+      LOCKS) before switching to the PLL clock.'
+    - 'SYSPLL: enable the watchdog with device reset before selecting the PLL as clock source, so a dead PLL resets the device
+      and initialization repeats.'
+    - If watchdog resets are handled differently, set SYSDBGCTL bit 0 (address 0x0005D12C) during the lock sequence to mark
+      a PLL retry reset.
+    - Right after setting SYSPLLCTL1[PLLCLKEN], check SYSPLLSTS[SLIPS]; on a slip disable and relock the PLL until no slip
+      is seen.
+    - 'AUXPLL: use CPU Timer 2 to check the AUXPLL runs before clocking USB from it, retry the lock until it does, and check
+      AUXPLLSTS[SLIPS] after setting AUXPLLCTL1[PLLCLKEN].'
+    - USB boot mode does not apply these workarounds; applications using it need retries at system level.
+    handled_by:
+    - component: c2000ware
+      note: InitSysPll(), InitAuxPll(), SysCtl_setClock() and SysCtl_setAuxClock() implement this workaround; USB boot mode
+        does not
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 18
+  tags:
+  - pll
+  - lock
+  - power-up
+- id: ti-f2837xd-clock-pll-power-down-bypass-take
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: PLL bypass or power-down takes up to 120 SYSCLK cycles and can overclock the device meanwhile
+  description_summary: After SYSPLLCTL1.PLLEN = 0 or SYSPLLCTL1.PLLCLKEN = 0, clock synchronization takes time before the
+    bypass completes. If PLLSYSCLKDIV or another divider is lowered during this time, the system clock can briefly exceed
+    the rated device frequency.
+  trigger_conditions:
+  - The PLL is powered down (PLLEN = 0) or bypassed (PLLCLKEN = 0)
+  - A clock divider such as PLLSYSCLKDIV is set lower within 120 SYSCLK cycles
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Wait 120 SYSCLK cycles with NOPs after each PLL bypass or power-down write, as the latest C2000Ware does.
+    steps:
+    - 'After clearing SYSPLLCTL1.PLLCLKEN, execute asm(" RPT #120 || NOP") before any other code.'
+    - 'After clearing SYSPLLCTL1.PLLEN, execute asm(" RPT #120 || NOP") again.'
+    handled_by:
+    - component: c2000ware
+      note: the latest released C2000Ware implements this delay
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 19
+  tags:
+  - pll
+  - bypass
+  - overclock
+- id: ti-f2837xd-dfsdm-sdfm-data-filter-output-does
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: dfsdm
+  title: SDFM sinc3 filter with OSR 256 rolls over to the minimum value instead of saturating
+  description_summary: When the SDFM differential input is at or above +FSR, the modulator outputs a stream of ones. A data
+    filter in sinc3 mode with OSR = 256 then rolls over to its minimum (-16777216 in 32-bit or -32768 in 16-bit mode) instead
+    of saturating at 16777215 or 32767.
+  trigger_conditions:
+  - An SDFM data filter is configured as sinc3 with OSR = 256
+  - The modulator differential input is at or above +FSR
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Keep the modulator's differential input within its specified linear input range.
+    steps:
+    - Design the input stage so the sigma-delta modulator's differential input stays within the linear range given in the
+      modulator data sheet.
+  detectability: documentation_only
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 20
+  tags:
+  - sdfm
+  - sinc3
+  - saturation
+- id: ti-f2837xd-dfsdm-sdfm-spurious-data-acknowledge-event
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: dfsdm
+  title: SDFM can give one false data acknowledge event when a data filter is first enabled
+  description_summary: When an SDFM data filter is configured and enabled for the first time, one spurious data acknowledge
+    event (AFx) can occur before the filter settles and gives valid data. Later AFx and DMA events are correct.
+  trigger_conditions:
+  - An SDFM data filter is configured and enabled for the first time
+  - SDFM data acknowledge interrupts or DMA events are already enabled
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Enable the data acknowledge interrupt or DMA event only after the filter has had time to settle.
+    steps:
+    - Configure and enable the SDFM data filter.
+    - Wait at least the data filter latency plus 5 SD-Cx clock cycles.
+    - Then enable the SDFM data acknowledge interrupts or DMA events.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 20
+  tags:
+  - sdfm
+  - data-ready
+  - spurious-event
+- id: ti-f2837xd-dfsdm-sdfm-spurious-data-acknowledge-event-data
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: dfsdm
+  title: SDFM can give a false data acknowledge event after a PWM FILRES synchronization
+  description_summary: When SDFM data filters are synchronized with the PWM FILRES signal, a spurious data acknowledge event
+    (AFx) can occur before the filter settles. The following AFx events up to the next FILRES pulse are correct.
+  trigger_conditions:
+  - SDFM data filters are synchronized by the PWM FILRES signal
+  - SDFM data acknowledge interrupts are used
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use a PWM on the same time base to interrupt the CPU or CLA at least 1.2 us after FILRES and clear SDIFLG, and
+      in the SDFM handler count samples after FILRES.
+    steps:
+    - Choose a PWMx running on the same time base as the PWM that generates the FILRES pulse.
+    - Have PWMx interrupt the CPU or CLA at least 1.2 us after the FILRES pulse and clear SDIFLG there.
+    - In the SDFM CPU ISR or CLA task, collect the N samples needed after FILRES; clear SDIFLG while the count is N or less,
+      and stop clearing it afterwards to block further SDFM interrupts.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 21
+  tags:
+  - sdfm
+  - filres
+  - spurious-event
+- id: ti-f2837xd-dfsdm-sdfm-comparator-filter-module-generate
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: dfsdm
+  title: SDFM comparator can raise false over-value and under-value interrupts
+  description_summary: With SDFM comparator interrupts enabled, spurious over-value (SDIFLG.IEHx) or under-value (SDIFLG.IELx)
+    conditions can be flagged, x = 1 to 4.
+  trigger_conditions:
+  - SDFM comparator over-value or under-value interrupts are enabled
+  impact: functional
+  workaround:
+    status: available
+    summary: On revisions 0 and A disable the comparator interrupt sources; on later revisions use COSR of 5 or more and wait
+      for the comparator filter to settle before enabling the interrupts.
+    steps:
+    - 'Silicon revisions 0 and A: disable the SDFM comparator interrupt sources.'
+    - 'Later revisions: set the comparator OSR (COSR) to 5 or more.'
+    - 'Later revisions: after changing COSR, wait at least the comparator filter latency plus 5 SD-Cx cycles before enabling
+      SDCPARMx.IEH and SDCPARMx.IEL.'
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 21
+  tags:
+  - sdfm
+  - comparator
+  - spurious-event
+- id: ti-f2837xd-dfsdm-sdfm-dynamically-changing-threshold-settings
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: dfsdm
+  title: Changing SDFM comparator settings at run time triggers false comparator events
+  description_summary: Changing the SDFM comparator filter type, lower or upper threshold (LLT, HLT) or COSR while running
+    triggers spurious comparator events, which can raise a CPU interrupt, a CLA task, ePWM X-BAR and GPIO output X-BAR events
+    if those are configured.
+  trigger_conditions:
+  - SDFM comparator filter type, LLT, HLT or COSR is changed at run time
+  - Comparator interrupts or X-BAR trip events are enabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable the comparator interrupt and X-BAR trip events, change the settings with COSR of 5 or more, wait for
+      the filter to settle, then re-enable them.
+    steps:
+    - Disable the SDFM comparator interrupt and the SDFM trip events in the ePWM X-BAR and GPIO output X-BAR registers.
+    - Change the threshold, filter type or COSR settings, keeping COSR at 5 or more.
+    - Wait at least the comparator filter latency plus 5 SD-Cx clock cycles.
+    - Re-enable the SDFM comparator interrupt and the X-BAR trip events.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 22
+  tags:
+  - sdfm
+  - comparator
+  - spurious-event
+- id: ti-f2837xd-dfsdm-sdfm-dynamically-changing-data-filter
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: dfsdm
+  title: Changing SDFM data filter settings at run time triggers false data-ready events
+  description_summary: Changing the SDFM data filter type or DOSR while running triggers spurious data-filter-ready events,
+    which raise the configured CPU interrupt, CLA task or DMA trigger.
+  trigger_conditions:
+  - SDFM data filter type or DOSR is changed at run time with the filter enabled
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Disable the data filter while changing its settings and wait for it to settle before enabling it again.
+    steps:
+    - Disable the SDFM data filter.
+    - Change the data filter settings, such as filter type or DOSR.
+    - Wait at least the data filter latency plus 5 SD-Cx clock cycles.
+    - Enable the SDFM data filter again.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 22
+  tags:
+  - sdfm
+  - data-ready
+  - spurious-event
+- id: ti-f2837xd-dfsdm-sdfm-manchester-mode-2-does
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: dfsdm
+  title: SDFM Manchester mode can give large filter errors with noise, clock ratios or duty-cycle skew
+  description_summary: Manchester mode recovers the clock over a 1024-transition calibration window sampled with SYSCLK. A
+    single noise event on SDx_Dy, a Manchester bit rate close to an integer multiple of SYSCLK, or a rising/falling edge delay
+    difference over one SYSCLK can corrupt the decoded clock and cause large errors in the filter results.
+  trigger_conditions:
+  - The SDFM is used in Manchester mode (mode 2)
+  - Noise on SDx_Dy, a Manchester clock near an integer multiple of SYSCLK, or edge delay skew above one SYSCLK
+  impact: data_corruption
+  workaround:
+    status: partial
+    summary: Prefer mode 0; if Manchester mode is kept, avoid noise and integer SYSCLK ratios with precision clocks, keep
+      edge skew within one SYSCLK and make the application tolerant of bad results.
+    steps:
+    - 'Recommended: do not use Manchester mode; use mode 0, which performs best in noisy conditions.'
+    - Otherwise keep the Manchester bitstream free of noise and use precision clock sources for the modulator and the device
+      so the Manchester clock (and its long pulses) is not an integer multiple of SYSCLK.
+    - Keep the rising and falling edge delays (high and low pulse lengths) within one SYSCLK of each other.
+    - Design the application algorithm to tolerate occasional wrong SDFM results.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 23
+  tags:
+  - sdfm
+  - manchester
+- id: ti-f2837xd-core-fpu-cpu-register-move-operation
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: core
+  title: An FPU-to-CPU register move after a 2p FPU instruction can read the old register value
+  description_summary: MPYF32, ADDF32, SUBF32 and MACF32 forward their result in the E3 pipeline phase. If a stall hits E3,
+    a following MOV32 that copies the same destination register to a CPU register (ACC, P, T, XAR0 to XAR7) reads the value
+    from before the 2p instruction. FPU-to-FPU moves are not affected.
+  trigger_conditions:
+  - A 2p instruction (MPYF32, ADDF32, SUBF32 or MACF32) writes an FPU register
+  - That register is then moved to a CPU register within the 2p delay window
+  - A pipeline stall occurs in the E3 phase
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: 'Treat these instructions as 3p: put three NOPs or unrelated instructions before the FPU-to-CPU read; C28x code
+      generation tools v6.2.0 and later do this and check assembly.'
+    steps:
+    - In assembly, place three NOPs or non-conflicting instructions between MPYF32, ADDF32, SUBF32 or MACF32 and a MOV32 that
+      reads its destination into a CPU register.
+    - Build with C28x Code Generation Tools v6.2.0 or later, which emit the right sequence and flag it in assembly (v6.0.5
+      and v6.1.2 emit it but do not check assembly).
+    handled_by:
+    - component: ti-c28x-cgt
+      since: v6.2.0
+      note: generates the correct sequence and detects the error in assembly; v6.0.5 and v6.1.2 only generate it
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 24
+  tags:
+  - fpu
+  - pipeline
+  - compiler
+- id: ti-f2837xd-core-fpu-luf-lvf-flags-invalid
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: core
+  title: FPU underflow and overflow flags are wrong after EINVF32 and EISQRTF32
+  description_summary: EINVF32 and EISQRTF32 return correct results, but the LUF and LVF flags they set are invalid. C code
+    cannot reach these flags; assembly that uses them, or PIE interrupts tied to them, can see false underflow or overflow.
+  trigger_conditions:
+  - Assembly code executes EINVF32 or EISQRTF32
+  - The code reads LUF or LVF, or the LUF/LVF PIE interrupts (group 12) are enabled
+  impact: functional
+  workaround:
+    status: partial
+    summary: Check operands for divide by zero or negative input instead of the flags; in assembly save and restore STF around
+      the instruction and mask the LUF/LVF PIE interrupts. In C code the flags must not be used.
+    steps:
+    - Before EINVF32 check for divide by 0; before EISQRTF32 check for divide by 0 and a negative input.
+    - In assembly, save STF to the stack before the instruction, add a NOP after it, and restore STF afterwards.
+    - If LUF/LVF PIE interrupts are used, disable them in PIEIER12 around the instruction, record any set LUF/LVF flag in
+      a variable, clear the flags with SETFLG LUF=0, LVF=0, then re-enable them.
+    - In the LUF/LVF ISR, ignore the interrupt if that variable is set; do not clear the PIE IFR bits directly.
+    - In C code, never poll LUF/LVF or trigger interrupts from them.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 27
+  tags:
+  - fpu
+  - flags
+- id: ti-f2837xd-ram-memory-prefetching-beyond-valid-memory
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: ram
+  title: CPU prefetch past the end of valid memory can fetch an invalid opcode
+  description_summary: The C28x prefetches instructions beyond the ones in its pipeline. Code within 8 words of the end of
+    M1, GS11 or GS15, or within 16 words of the end of flash, can make the CPU prefetch from invalid memory and get an invalid
+    opcode, or a flash uncorrectable ECC error. Which blocks are affected depends on the device (Table 3-2).
+  trigger_conditions:
+  - Code is placed within 8 words of the end of M1, GS11 or GS15, or within 16 words of the end of flash
+  - No valid memory block follows that address range
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Keep code out of the last 8 words of RAM blocks and the last 16 words of flash that end valid memory.
+    steps:
+    - Do not place code at M1 0x07F8-0x07FF, GS11 0x17FF8-0x17FFF (F28376D and F28374D) or GS15 0x1BFF8-0x1BFFF (F28379D,
+      F28378D, F28377D, F28375D).
+    - On F28379D, F28378D, F28377D and F28375D, do not place code at flash 0xBFFF0-0xBFFFF.
+    - Prefetching across a boundary into another valid memory block is fine.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 30
+  tags:
+  - prefetch
+  - linker
+- id: ti-f2837xd-clock-intosc-vddosc-powered-without-vdd
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: Powering VDDOSC without VDD makes the internal oscillators drift lower permanently
+  description_summary: If VDDOSC is on while VDD is off, INTOSC1 and INTOSC2 drift down in frequency, more at high temperature,
+    and the drift accumulates and persists. They can fall below their data sheet minimum, so a PLL clocked from INTOSC2 runs
+    the system slower than expected. Data sheet revision K added the sequencing rule.
+  trigger_conditions:
+  - VDDOSC is powered while VDD is not (power sequencing allowed before data sheet SPRS880K)
+  impact: performance
+  workaround:
+    status: available
+    summary: Power VDDOSC and VDD on and off together, or clock the PLL from the external crystal.
+    steps:
+    - 'Option 1: power VDDOSC and VDD up and down together.'
+    - 'Option 2: use the X1/X2 crystal oscillator as the PLL clock source; it does not drift.'
+  detectability: documentation_only
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 31
+  tags:
+  - intosc
+  - power-sequencing
+  - drift
+- id: ti-f2837xd-power-low-modes-down-flash-maintain
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: power
+  title: Flash supply current can push VDD above its limit in low-power or idle states
+  description_summary: There is an intentional current path from VDD3VFL to VDD. In HALT, STANDBY, IDLE or other low-activity
+    states VDD may draw so little that this current raises VDD above the recommended operating voltage and the external VDD
+    regulator sees zero load, which some regulators do not tolerate.
+  trigger_conditions:
+  - The device enters HALT, STANDBY, IDLE or another low-activity state with flash powered
+  - VDD comes from an external regulator
+  impact: hardware_damage
+  workaround:
+    status: available
+    summary: Power down the flash bank and pump from RAM before low-power modes, or keep SYSCLK at 100 MHz or more, or add
+      an 82-ohm resistor between VDD and VSS.
+    steps:
+    - 'Option 1: from RAM, on each CPU take the pump semaphore (IpcRegs.PUMPREQUEST), clear Flash0CtrlRegs.FBFALLBACK.bit.BNKPWR0,
+      wait 8 cycles, clear Flash0CtrlRegs.FPAC1.bit.PMPPWR, wait 8 cycles, release the semaphore, then enter IDLE.'
+    - 'Option 2: keep SYSCLK at 100 MHz or higher during STANDBY or IDLE.'
+    - 'Option 3: add an external 82-ohm resistor between VDD and VSS on the board.'
+  detectability: documentation_only
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 32
+  tags:
+  - low-power
+  - vdd
+  - flash-pump
+- id: ti-f2837xd-i2c-sda-scl-open-drain-output
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C SDA and SCL briefly drive high for up to 5 ns when released
+  description_summary: SDA and SCL use push-pull 3-state buffers. A timing skew makes them drive high for 0 to 5 ns when going
+    from low to high impedance. This causes ringing that can glitch SCL, and brief contention with a target driving SDA low
+    for ACK, a clock-stretching target on SCL, or another controller during arbitration.
+  trigger_conditions:
+  - SCL or SDA switches from driven low to high impedance
+  impact: hardware_damage
+  workaround:
+    status: available
+    summary: Fit series termination resistors and the pull-up resistors close to the SCL and SDA pins, and keep ringing under
+      50 ns through PCB design.
+    steps:
+    - Insert series termination resistors on SCL and SDA, placed close to the device pins.
+    - Place the SCL and SDA pull-up resistors close to the pins too, connected as in the document's Figure 3-4.
+    - Lay out the traces so any ringing dies out within 50 ns.
+  detectability: documentation_only
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 33
+  tags:
+  - open-drain
+  - contention
+  - pcb
+- id: ti-f2837xd-i2c-target-transmitter-mode-standard-mode
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: As a Standard-mode target transmitter, the I2C can release SCL before SDA data is valid
+  description_summary: The I2C is a Fast-mode device and stretches SCL by a fixed 6 module clock periods. With a Standard-mode
+    controller, the I2C specification needs tSU:DAT plus tr(max) before SCL is released; if SDA rises too slowly, SCL is released
+    before the data is ready.
+  trigger_conditions:
+  - The device is an I2C target transmitter on a Standard-mode bus
+  - The SDA rise time is longer than allowed for the chosen I2C module clock (Table 3-3)
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use a pull-up strong enough to meet the rise time for the module clock; as a less preferred option, run the module
+      clock at 4.8 MHz only in this target role.
+    steps:
+    - 'Preferred: size the SDA pull-up so the rise time meets Table 3-3 for the module clock (607 ns at 7 MHz down to 250
+      ns at 12 MHz); Table 3-4 gives Rp for bus capacitances of 100 to 400 pF.'
+    - 'Not preferred: if SDA needs 1000 ns rise time, set the I2C module clock to 4.8 MHz; this is allowed only when the device
+      is the target on a Standard-mode bus, despite the 7 to 12 MHz data sheet range.'
+  detectability: documentation_only
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 35
+  tags:
+  - target
+  - standard-mode
+  - rise-time
+- id: ti-f2837xd-pwm-epwm-glitch-occur-trip-remains
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: pwm
+  title: An ePWM output glitch can occur if a trip ends just after the blanking window
+  description_summary: If an ePWM trip event is still active and ends less than three ePWM clocks after the blanking window
+    finishes, the ePWM output can glitch, with or without a trip interrupt.
+  trigger_conditions:
+  - The ePWM blanking window is used
+  - A trip event stays active until up to 3 ePWM clocks after the blanking window ends
+  impact: functional
+  workaround:
+    status: available
+    summary: Make the blanking window longer or shorter so trips do not end right at its close.
+    steps:
+    - Extend or shorten the blanking window so a trip event cannot end within 3 ePWM clocks after it closes.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 37
+  tags:
+  - epwm
+  - blanking-window
+  - trip
+- id: ti-f2837xd-pwm-epwm-dead-band-delay-value
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: pwm
+  title: ePWM dead-band delay cannot be 0 in shadow load mode
+  description_summary: A dead-band rising-edge (RED) or falling-edge (FED) delay of 0 does not work when that delay uses shadow
+    load mode.
+  trigger_conditions:
+  - DBRED or DBFED is set to 0
+  - The rising- or falling-edge delay uses shadow load mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Use immediate load mode when DBRED or DBFED is 0, or avoid 0 in shadow load mode.
+    steps:
+    - 'Option 1: use immediate load mode for RED/FED when DBRED or DBFED is 0.'
+    - 'Option 2: in shadow load mode, do not write 0 to DBRED or DBFED.'
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 37
+  tags:
+  - epwm
+  - dead-band
+  - shadow-load
+- id: ti-f2837xd-pwm-epwm-trip-events-filtered-blanking
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: pwm
+  title: The ePWM blanking window does not blank trips in its first 3 cycles
+  description_summary: Trip events are not blanked during the first 3 cycles after a blanking window starts, so DCEVTFILT
+    can still follow DCxEVTy. If DCEVTFILT is enabled this reaches the trip zone, TZ interrupts, ADC SOC or the PWM output.
+  trigger_conditions:
+  - The ePWM blanking window is used with DCEVTFILT enabled
+  - A trip event occurs in the first 3 cycles of the blanking window
+  impact: functional
+  workaround:
+    status: available
+    summary: Start the blanking window 3 cycles before blanking is needed, if needed in the previous period.
+    steps:
+    - Start the blanking window 3 cycles earlier than the point where blanking must begin.
+    - If blanking is needed at a period boundary, start the window 3 cycles before the next period begins; blanking windows
+      continue across period boundaries.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 38
+  tags:
+  - epwm
+  - blanking-window
+  - trip
+- id: ti-f2837xd-clock-system-multiple-successive-writes-clksrcctl1
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: Writing CLKSRCCTL1 twice without a delay can hang the system
+  description_summary: Writing CLKSRCCTL1 more than once without a delay between the writes can hang the system, depending
+    on the SYSCLK to OSCCLKSRCSEL clock ratio. Only an external XRS or watchdog reset recovers; in the debugger the PC is
+    seen at the boot ROM reset vector.
+  trigger_conditions:
+  - CLKSRCCTL1 is written more than once in a row without a delay
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Wait 300 SYSCLK cycles with NOPs after every write to CLKSRCCTL1; C2000Ware 3.00.00.00 and later do this.
+    steps:
+    - 'After every write to ClkCfgRegs.CLKSRCCTL1, execute asm(" RPT #250 || NOP") and asm(" RPT #50 || NOP") for a 300 SYSCLK
+      cycle delay.'
+    handled_by:
+    - component: c2000ware
+      since: 3.00.00.00
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 38
+  tags:
+  - clock-source
+  - clksrcctl1
+- id: ti-f2837xd-comparator-cmpss-compxlatch-clear-properly-under
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: comparator
+  title: CMPSS COMPxLATCH can set again right after it is cleared
+  description_summary: COMPxLATCH is set from the digital filter output with a latency of 1 + FILTER_PRESCALE + FILTER_THRESH
+    x FILTER_PRESCALE module clocks. After a clear by software or PWMSYNC, the path before the latch can lag by that latency;
+    if the filter output is still 1, the latch is set again on the next clock.
+  trigger_conditions:
+  - COMPxLATCH is cleared by software (COMPSTSCLR) or by PWMSYNC
+  - The digital filter output is still 1, or the trip condition ends less than LATENCY cycles before the clear
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear the latch only after the digital filter output is 0, flushing the filter if needed, and with PWMSYNC end
+      the trip at least LATENCY cycles before PWMSYNC.
+    steps:
+    - 'Software clear: read COMPSTS to confirm the digital filter output is 0 before clearing COMPxLATCH.'
+    - If the LATENCY delay is too long, flush the filter FIFO by reinitializing the digital filter via CTRIPxFILCTL.
+    - 'PWMSYNC clear: design the application so the comparator trip condition ends at least LATENCY cycles before PWMSYNC
+      is generated.'
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 39
+  tags:
+  - cmpss
+  - latch
+  - digital-filter
+- id: ti-f2837xd-comparator-cmpss-ramp-generator-start-under
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: comparator
+  title: CMPSS ramp generator skips a PWM cycle when a trip and PWMSYNC coincide
+  description_summary: The ramp generator starts decrementing on PWMSYNC and stops on a COMPSTS[COMPHSTS] trip. If both happen
+    at the same time, the trip wins, so the ramp does not run for a whole EPWM cycle until the next PWMSYNC.
+  trigger_conditions:
+  - The CMPSS ramp generator is used
+  - COMPSTS[COMPHSTS] is set in the same cycle as PWMSYNC
+  impact: functional
+  workaround:
+    status: available
+    summary: Avoid high-comparator trips at the moment PWMSYNC is generated, for example by limiting the maximum PWM duty
+      cycle in peak current mode control.
+    steps:
+    - Design the control so COMPSTS[COMPHSTS] cannot trip when PWMSYNC is generated.
+    - In peak current mode control, limit the PWM duty cycle to a maximum that keeps the trip and PWMSYNC apart.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 39
+  tags:
+  - cmpss
+  - ramp-generator
+  - pwmsync
+- id: ti-f2837xd-gpio-open-drain-configuration-drive-short
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: gpio
+  title: An open-drain GPIO can drive high for up to 10 ns when it switches
+  description_summary: With open-drain mode set in GPxODR, a timing issue can make the pin drive high for 0 to 10 ns when
+    entering or leaving high impedance. If another open-drain driver pulls low at that moment, the two contend, stressing
+    both devices and giving an intermediate level a receiver may read as high.
+  trigger_conditions:
+  - A GPIO uses open-drain mode via GPxODR
+  - Another driver on the same line can pull it low
+  impact: hardware_damage
+  workaround:
+    status: available
+    summary: If contention matters, do not use GPxODR; emulate open drain by driving a static 0 and toggling the direction
+      bit.
+    steps:
+    - Disable the pull-up if not wanted (GPxPUD = 1) and turn off open-drain mode (GPxODR = 0).
+    - Set the output latch to 0 with GPxCLEAR before enabling the output.
+    - To drive low, set GPxDIR = 1; to release the line (logic 1), set GPxDIR = 0.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 40
+  tags:
+  - open-drain
+  - contention
+- id: ti-f2837xd-can-during-dcan-fifo-mode-received
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: can
+  title: DCAN FIFO mode can store received messages out of order
+  description_summary: In DCAN FIFO mode, messages with the same arbitration and mask IDs should be stored in the order received,
+    but some can be placed out of order. Applications that depend on message order cannot use FIFO mode reliably.
+  trigger_conditions:
+  - DCAN message objects are used as a receive FIFO
+  - The application relies on the order of received messages
+  impact: data_corruption
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 41
+  tags:
+  - dcan
+  - fifo
+  - ordering
+- id: ti-f2837xd-rom-boot-calling-sci-bootloader-application
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: rom
+  title: The ROM SCI bootloader fails to autobaud if SCIHBAUD is not zero
+  description_summary: The ROM SCI bootloader locks the baud rate by autobaud and expects SCIHBAUD at its reset value of zero.
+    If an application has set SCIHBAUD to a non-zero value and then calls the bootloader, autobaud does not lock and the bootloader
+    does not run.
+  trigger_conditions:
+  - The application calls the ROM SCI bootloader
+  - SCIHBAUD was changed to a non-zero value
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear SCIHBAUD to zero before calling the ROM SCI bootloader.
+    steps:
+    - Write 0 to SCIHBAUD before calling the ROM SCI bootloader.
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 42
+  tags:
+  - bootloader
+  - sci
+  - autobaud
+- id: ti-f2837xd-rom-boot-using-cpu1-wait-boot
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: rom
+  title: Boot ROM PIE vector init can overwrite DMA registers in wait boot or idle mode
+  description_summary: The CPU1 and CPU2 boot ROM PIE vector table initialization writes past the vector table up to address
+    0x1080. If the DMA clock was enabled before a debugger reset and CPU1 enters wait boot (or CPU2 idle mode), some DMA registers
+    are overwritten.
+  trigger_conditions:
+  - The DMA clock is enabled before a debugger reset
+  - CPU1 goes to wait boot or CPU2 goes to idle mode
+  impact: data_corruption
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '3.2'
+    page: 42
+  tags:
+  - boot-rom
+  - dma
+  - pie
+- id: ti-f2837xd-adc-analog-trim-some-tmx-devices
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: adc
+  title: Some TMX samples have no analog trims programmed
+  description_summary: Some TMX samples lack analog trim values; zero trims degrade ADC reference, linearity and offset accuracy,
+    buffered DAC offset and internal oscillator frequency accuracy and drift. The missing ADC linearity and DAC offset trims
+    have no workaround.
+  trigger_conditions:
+  - The device is a TMX sample (PARTIDL[QUAL] = 0)
+  - Its analog trim registers read all zeros
+  impact: performance
+  workaround:
+    status: partial
+    summary: Detect TMX parts by PARTIDL[QUAL] and load replacement trims (Device_configureTMXAnalogTrim()); this improves
+      but may not restore data sheet performance.
+    steps:
+    - Check PARTIDL[QUAL] (SysCtl_getDeviceParametric(SYSCTL_DEVICE_QUAL)); 0 means TMX. C2000Ware Device_init() then calls
+      Device_configureTMXAnalogTrim(), where extra calibration can be added.
+    - If the ADC reference trim registers are all zero, write 0x7BDD to the reference trim register of every ADC.
+    - Generate missing ADC offset trims with the ADC zero offset calibration procedure in the technical reference manual.
+    - If the internal oscillator trim is zero, adjust its lowest 10 bits between 1 and 1023 while watching SYSCLK on XCLOCKOUT.
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '4.2'
+    page: 43
+  tags:
+  - tmx
+  - analog-trim
+- id: ti-f2837xd-adc-random-conversion-errors
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: adc
+  title: The ADC can give occasional random conversion errors (sparkle codes)
+  description_summary: The ADC can return a random jump in output, typically 20 to 200 LSB, without an input change, as often
+    as once in 10^6.5 conversions in 12-bit mode and once in 10^8.75 in 16-bit mode.
+  trigger_conditions:
+  - The ADC is used on an affected silicon revision
+  impact: data_corruption
+  workaround:
+    status: partial
+    summary: Use a sample-and-hold time of at least 320 ns, ADCCLK of 40 MHz or less with a whole-number prescale, and write
+      0x7000 to four ADC locations; the error rate then drops below 1 in 10^14.5 conversions.
+    steps:
+    - Set the S+H duration to at least 320 ns.
+    - Run ADCCLK at 40 MHz or less with a whole-number prescale (/1.0 to /8.0).
+    - Write 0x7000 to addresses 0x743F, 0x74BF, 0x753F and 0x75BF (only valid with a whole-number prescale).
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '4.2'
+    page: 44
+  tags:
+  - sparkle-code
+  - conversion-error
+- id: ti-f2837xd-adc-ppb-event-trigger-adcxevt-epwm
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: adc
+  title: The ePWM digital compare may miss the ADC PPB event trigger
+  description_summary: The ADCxEVT trigger from the ADC post-processing block may not be detected by the ePWM digital compare
+    submodule.
+  trigger_conditions:
+  - An ADC PPB event (ADCxEVT) is routed to an ePWM digital compare submodule
+  impact: functional
+  workaround:
+    status: available
+    summary: Use the ADCx_EVT interrupt to the PIE and do the action in the ISR.
+    steps:
+    - Enable the ADCx_EVT interrupt to the PIE for the PPB event.
+    - Perform the required ePWM action in software in that ISR.
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '4.2'
+    page: 44
+  tags:
+  - ppb
+  - epwm
+  - digital-compare
+- id: ti-f2837xd-adc-12-bit-switch-resistance
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: adc
+  title: The 12-bit ADC input model underestimates the sampling switch resistance
+  description_summary: On the affected revisions the 12-bit ADC input model gives too low a sampling switch resistance (Ron),
+    so an S+H duration chosen from it can be too short. Ron of 2 kOhm should be used.
+  trigger_conditions:
+  - The ADC is used in 12-bit mode
+  - The S+H duration was chosen with the published input model
+  impact: performance
+  workaround:
+    status: available
+    summary: Choose the S+H duration with a switch resistance of 2 kOhm.
+    steps:
+    - Recalculate each input's S+H duration using Ron = 2 kOhm in the 12-bit input model.
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '4.2'
+    page: 45
+  tags:
+  - sample-and-hold
+  - input-model
+- id: ti-f2837xd-adc-12-bit-input-capacitance-switching
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: adc
+  title: Switching between even and odd ADC channels adds 11.5 pF to the 12-bit input model
+  description_summary: On the affected revisions, when a conversion on an even-numbered channel follows one on an odd-numbered
+    channel (or the reverse), the 12-bit input model is not accurate; an extra 11.5 pF between the S+H switch and Ron must
+    be added.
+  trigger_conditions:
+  - The ADC is used in 12-bit mode
+  - Consecutive conversions alternate between even- and odd-numbered channels
+  impact: performance
+  workaround:
+    status: available
+    summary: Choose the S+H duration with the extra 11.5 pF when conversions switch channel groups.
+    steps:
+    - Add 11.5 pF between the S+H switch and Ron in the input model and size the S+H duration with it.
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '4.2'
+    page: 45
+  tags:
+  - sample-and-hold
+  - input-model
+- id: ti-f2837xd-reset-xrs-toggle-during-power-up
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: reset
+  title: The XRS pin can toggle high early during power-up
+  description_summary: 'While supplies ramp up, the XRS pin can go high too early. Only the external pin is affected: the
+    device stays in reset from its POR logic until the supplies are valid and XRS is high.'
+  trigger_conditions:
+  - The device powers up before VDDIO and VDD reach recommended operating conditions
+  impact: cosmetic
+  workaround:
+    status: available
+    summary: Ignore XRS activity on the board until the supplies reach their operating range.
+    steps:
+    - Do not let other board logic act on XRS until VDDIO and VDD are within recommended operating conditions.
+  detectability: documentation_only
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '4.2'
+    page: 46
+  tags:
+  - xrs
+  - power-up
+- id: ti-f2837xd-power-vreg-enabled-during-up-irrespective
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: power
+  title: The internal regulator runs briefly at power-up even with VREGENZ high
+  description_summary: While VDDIO powers up, the internal voltage regulator is active until VDD reaches about 0.7 V; only
+    then does VREGENZ tied to VDDIO disable it. Device operation is not affected.
+  trigger_conditions:
+  - VREGENZ is tied to VDDIO (external VDD supply)
+  - The device powers up
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '4.2'
+    page: 46
+  tags:
+  - vreg
+  - power-up
+- id: ti-f2837xd-core-epie-spurious-vcu-interrupt-epie
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: core
+  title: A spurious VCU interrupt (PIE 12.6) can fire when it is first enabled
+  description_summary: The VCU-II can power up with VSTATUS[DIVE] wrongly set, which sets PIEIFR12[INTx6] when the CPU leaves
+    reset. When the application first enables PIEIER12[INTx6], the pending interrupt fires spuriously. From revision C the
+    boot ROM clears it.
+  trigger_conditions:
+  - The application enables the VCU interrupt (PIEIER12[INTx6]) for the first time after reset
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear the VCU divide-by-zero status and the PIE flag before enabling interrupt 12.6.
+    steps:
+    - Execute asm(" VCLRDIVE") to clear the VCU divide-by-zero status.
+    - Clear PieCtrlRegs.PIEIFR12.bit.INTx6.
+    - Then enable PIEIER12[INTx6].
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '4.2'
+    page: 46
+  tags:
+  - vcu
+  - pie
+  - spurious-interrupt
+- id: ti-f2837xd-rom-boot-device-hang-during-boot
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: C
+  peripheral: rom
+  title: Some revision B devices hang in boot when no clock is on X1
+  description_summary: The boot code configures the device with X1 as clock source; on some revision B devices boot hangs
+    if X1 has no clock, which affects systems that run from INTOSC with nothing on X1.
+  trigger_conditions:
+  - The device is one of the affected silicon revision B parts
+  - No clock is present on X1 during boot (INTOSC is the intended clock)
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: On revision B devices, supply an external clock on X1 during boot even when the application uses INTOSC.
+    steps:
+    - Provide an external clock source on X1 for revision B devices, even if INTOSC is the application clock.
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '4.2'
+    page: 47
+  tags:
+  - boot-rom
+  - x1
+  - intosc
+- id: ti-f2837xd-adc-functionality-vreflo-pins
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: adc
+  title: VREFLO pins are not connected on revisions 0 and A
+  description_summary: On revisions 0 and A the VREFLO pins are not connected and every ADC uses an internal connection to
+    VSSA instead, which can raise ADC noise and ADC-to-ADC crosstalk.
+  trigger_conditions:
+  - The device is silicon revision 0 or A
+  - The ADC is used
+  impact: performance
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '5.2'
+    page: 48
+  tags:
+  - vreflo
+  - noise
+- id: ti-f2837xd-adc-sensitivity-esd-events
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: adc
+  title: ADC performance on TMX revisions 0 and A can degrade after an ESD event
+  description_summary: These TMX revisions are sensitive to ESD damage when safe handling is not followed strictly; ADC performance
+    can degrade after an ESD event.
+  trigger_conditions:
+  - The device is a TMX revision 0 or A part
+  - The device sees an ESD event during handling
+  impact: hardware_damage
+  workaround:
+    status: partial
+    summary: Follow ESD-safe handling strictly and replace the device if ADC performance degrades.
+    steps:
+    - Handle these devices with full ESD precautions (ESD mats, wrist straps, ionizers).
+    - Replace a device whose ADC performance has become degraded.
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '5.2'
+    page: 48
+  tags:
+  - esd
+  - tmx
+- id: ti-f2837xd-adc-input-multiplexer-connection-beginning-acquisition
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: adc
+  title: The ADC input briefly connects to another channel or VSSA at the start of sampling
+  description_summary: At the start of sample-and-hold, the input can briefly connect to the previous channel (both even or
+    both odd numbered) or to VSSA (one even, one odd), with as little as 30 ohm for up to 5 ns. Converting the same channel
+    again is not affected.
+  trigger_conditions:
+  - The device is silicon revision 0 or A
+  - The ADC converts a different channel from the previous conversion
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Usually harmless with low-impedance sources; for high-impedance sources use a longer acquisition window than
+      the input model suggests.
+    steps:
+    - For high-impedance sources, increase the acquisition (S+H) window beyond the input model's value.
+    - Low-impedance sources such as op-amp outputs typically need no change.
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '5.2'
+    page: 49
+  tags:
+  - input-mux
+  - acquisition-window
+- id: ti-f2837xd-adc-sparkle-codes
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: adc
+  title: The ADC can give large random errors (sparkle codes) on revisions 0 and A
+  description_summary: On revisions 0 and A the ADC can return results with large random errors, seen as one-code jumps while
+    sampling a continuously changing signal.
+  trigger_conditions:
+  - The device is silicon revision 0 or A
+  - The ADC is used
+  impact: data_corruption
+  workaround:
+    status: partial
+    summary: Write 0x7000 to four ADC locations to reduce bad codes; this applies only to the affected revisions.
+    steps:
+    - Write 0x7000 to addresses 0x743F, 0x74BF, 0x753F and 0x75BF (only on revisions 0 and A).
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '5.2'
+    page: 49
+  tags:
+  - sparkle-code
+- id: ti-f2837xd-flash-reset-cpu2-while-has-pump
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: flash
+  title: Resetting CPU2 while it owns the flash pump makes CPU1 flash reads return bad data
+  description_summary: If CPU2 is reset while it holds the flash pump semaphore, the shared flash pump also resets and CPU1
+    instruction fetches and data reads from flash return invalid data, causing a hard fault or wrong execution. Not applicable
+    if CPU2 never writes PUMPREQUEST.
+  trigger_conditions:
+  - CPU2 takes the flash pump semaphore via PUMPREQUEST
+  - CPU2 is reset while it owns the semaphore and CPU1 is accessing flash
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Keep CPU1 out of flash while CPU2 owns the pump semaphore, with a handshake between the CPUs.
+    steps:
+    - At start-up, have CPU2 read PUMPREQUEST and release the pump semaphore if it owns it.
+    - Before taking the semaphore, have CPU2 notify CPU1 and wait for an acknowledgement.
+    - Have CPU1 branch to RAM, with any data it needs also in RAM, then acknowledge.
+    - Let CPU2 take the semaphore; CPU1 does not access flash until CPU2 releases it.
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '5.2'
+    page: 50
+  tags:
+  - flash-pump
+  - dual-core
+  - semaphore
+- id: ti-f2837xd-comparator-cmpss-cmpin4n-cmpin4p-cmpin5n-cmpin5p
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: comparator
+  title: Comparator inputs CMPIN4N, CMPIN4P, CMPIN5N and CMPIN5P are missing on revisions 0 and A
+  description_summary: The CMPIN4N, CMPIN4P, CMPIN5N and CMPIN5P input functions are not available on silicon revisions 0
+    and A.
+  trigger_conditions:
+  - The device is silicon revision 0 or A
+  - The design uses CMPIN4N, CMPIN4P, CMPIN5N or CMPIN5P
+  impact: functional
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '5.2'
+    page: 50
+  tags:
+  - cmpss
+  - pinout
+- id: ti-f2837xd-gpio-gpio0-gpio7-gpio46-gpio47-shunt
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: gpio
+  title: GPIO0-7, GPIO46 and GPIO47 can shunt to VSS after fast edges at high temperature
+  description_summary: On these pins a temporary internal path to VSS can turn on and pull the level below VIL and VOL, in
+    input or output mode with any mux function. It has only been seen above 85 C with edges faster than 2 ns (10-90% of VDDIO),
+    depends on the board, and clears when the pin toggles at a lower temperature.
+  trigger_conditions:
+  - The device is silicon revision 0 or A
+  - GPIO0-GPIO7, GPIO46 or GPIO47 sees rise or fall times faster than 2 ns
+  - The device is hot (not observed below 85 C)
+  impact: functional
+  workaround:
+    status: available
+    summary: Avoid these pins on revisions 0 and A, or test with temperature margin and add 56 pF or more to ground close
+      to each pin.
+    steps:
+    - 'Option 1: do not use GPIO0-GPIO7, GPIO46 and GPIO47 on the affected revisions.'
+    - 'Option 2: test the application with temperature margin above its end-use temperature; if the problem is seen or more
+      margin is wanted, place a capacitor of 56 pF or more from each pin to ground, close to the device, within the pin timing
+      budget.'
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '5.2'
+    page: 51
+  tags:
+  - gpio
+  - shunt
+  - high-temperature
+- id: ti-f2837xd-pwm-hrpwm-hrcnfg-register-reads-bit
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: pwm
+  title: HRCNFG reads return 0 on even-numbered HRPWM modules
+  description_summary: On HRPWM modules 2, 4, 6 and 8, reads of HRCNFG return all zeros; full-register writes work. Odd-numbered
+    modules read correctly. Bit-wise (read-modify-write) writes on even modules therefore clear the other bits.
+  trigger_conditions:
+  - The device is silicon revision 0 or A
+  - Software or the debugger reads or bit-writes HRCNFG of HRPWM 2, 4, 6 or 8
+  impact: functional
+  workaround:
+    status: available
+    summary: On even-numbered HRPWM modules write HRCNFG only as a whole register and never rely on its read value.
+    steps:
+    - Do not use HRCNFG.bit writes (read-modify-write) on HRPWM modules 2, 4, 6 and 8, in code or in the debugger.
+    - Do not read or use HRCNFG contents of those modules.
+    - Write those registers only as a whole through HRCNFG.all.
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '5.2'
+    page: 52
+  tags:
+  - hrpwm
+  - register-read
+- id: ti-f2837xd-rom-sysbios-references-different-flash-sector
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: rom
+  title: SYS/BIOS in ROM uses flash sector A on revisions 0 and A but sector B later
+  description_summary: For applications using the SYS/BIOS components in ROM, the flash region that ROM SYS/BIOS references
+    moved from sector A on revisions 0 and A to sector B on later revisions.
+  trigger_conditions:
+  - The application uses SYS/BIOS components in ROM
+  impact: functional
+  workaround:
+    status: available
+    summary: Set the SYSBIOS_FLASH region in the linker command file to match the silicon revision.
+    steps:
+    - On revisions 0 and A, define SYSBIOS_FLASH with origin 0x080010 and length 0x0007BE (sector A).
+    - On later revisions, define SYSBIOS_FLASH with origin 0x082000 and length 0x000824 (sector B).
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '5.2'
+    page: 52
+  tags:
+  - sysbios
+  - linker
+- id: ti-f2837xd-spi-mcbsp-transmit-slave-mode
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: spi
+  title: McBSP in SPI slave mode transmits wrong data
+  description_summary: With the McBSP in SPI slave mode, the data sent to the master on SOMI is wrong; reception from the
+    master works.
+  trigger_conditions:
+  - The device is silicon revision 0 or A
+  - The McBSP is used as an SPI slave and transmits data
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Do not transmit with the McBSP in SPI slave mode.
+    steps:
+    - Use the McBSP SPI slave mode only for receiving, or use another SPI peripheral to transmit.
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '5.2'
+    page: 52
+  tags:
+  - mcbsp
+  - spi-slave
+- id: ti-f2837xd-clock-crystal-maximum-equivalent-series-resistance
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  - A
+  fixed_in_revision: B
+  peripheral: clock
+  title: Revisions 0 and A need crystals with lower ESR than the data sheet allows
+  description_summary: On revisions 0 and A the maximum crystal ESR is lower than in the data sheet; Table 5-1 replaces the
+    data sheet table, for example 50 ohm at 12 MHz with 12 pF load or 15 ohm at 20 MHz with 24 pF load, with C0 at most 7
+    pF.
+  trigger_conditions:
+  - The device is silicon revision 0 or A
+  - A crystal is used on X1/X2 with ESR above the Table 5-1 limit
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '5.2'
+    page: 53
+  tags:
+  - crystal
+  - esr
+- id: ti-f2837xd-adc-linearity-performance
+  vendor: ti
+  family: f2837xd
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '0'
+  fixed_in_revision: A
+  peripheral: adc
+  title: ADC linearity on revision 0 does not meet the data sheet
+  description_summary: 'On revision 0 the ADC INL and DNL miss the data sheet: in 16-bit mode typically INL +/-12 LSB, DNL
+    +1.5/-1 LSB with up to 16 missing codes every 512 codes; in 12-bit mode INL +/-4 LSB, DNL +1/-1 LSB with up to 4 missing
+    codes every 128 codes.'
+  trigger_conditions:
+  - The device is silicon revision 0
+  - The ADC is used
+  impact: performance
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: SPRZ412
+    document_revision: N
+    date: '2024-05-15'
+    title: TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPRZ412
+    section: '6.2'
+    page: 54
+  tags:
+  - linearity
+  - missing-codes

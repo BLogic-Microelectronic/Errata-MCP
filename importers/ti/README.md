@@ -24,7 +24,11 @@ revisions its check marks fall under, with column headings that span two lines
 Number" and use ids without `_ERR_` (`BCL12`, `USCI40`); both are read, and
 `ti_freshness.py` takes those ids from the tables. Tiva C (TM4C) sheets have
 one "Advisory to Silicon Revision Matrix" over several pages instead, with
-numbered revisions and an X under each affected one; it is read the same way. An advisory listed in two tables keeps the first table's
+numbered revisions and an X under each affected one; it is read the same way. C2000
+sheets (SPRZ412) have an "Advisories Matrix" with a "Yes" (or a dash) under
+each revision and no advisory ids at all; the rows are keyed by their title,
+and `titles/<DOCUMENT_ID>.yaml` maps each record id to its title, for both the
+table check and `ti_freshness.py`. An advisory listed in two tables keeps the first table's
 marks and the other is printed as a note. `importers/source_tables.py` uses it
 on every pull request to compare each record's affected revisions with its
 row.
@@ -263,6 +267,27 @@ below), in our own words.
 - EEPROM advisories (MEM#02 to MEM#10) use the `flash` peripheral, the ROM
   ones (MEM#11, MEM#19) `rom`, the Hibernation RTC ones `rtc`, and QEI#01
   `timer`, as the schema has no EEPROM or QEI peripheral.
+
+## TMS320F2837xD (SPRZ412)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SPRZ412, TMS320F2837xD Dual-Core Real-Time MCUs Silicon Errata | N (2024-05-15) | 59 |
+
+- Written from the PDF the maintainer supplied; `source.url` is TI's
+  literature link. The advisories have no ids, so records have no
+  `vendor_ref`; `source.section` is the chapter that holds the advisory (3.2
+  for revision C, 4.2 for B, 5.2 for A, 6.2 for 0) and `titles/SPRZ412.yaml`
+  gives each record's title in Table 1-2.
+- Revisions 0, A, B and C come from REVID (0x5D00C, Table 2-1); 0 and A share
+  `0x0000`. Each record's revisions are its "Yes" columns, and
+  `fixed_in_revision` is the next revision.
+- The date is the end of the revision history range ("Changes from March 2,
+  2023 to May 15, 2024"). The usage notes (section 3.1) are not advisories and
+  are left out.
+- Peripherals: SDFM is `dfsdm`, eQEP `timer`, ePWM and HRPWM `pwm`, CMPSS
+  `comparator`, DCAN `can`, McBSP `spi`, boot ROM and SYS/BIOS in ROM `rom`,
+  HWBIST, FPU and ePIE `core`, and the CLB a new `clb` key.
 
 ## MSP430FR2355 (SLAZ695)
 

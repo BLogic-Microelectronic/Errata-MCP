@@ -93,6 +93,7 @@ def cited_documents(data_dir: Path) -> dict[str, Cited]:
     revs: dict[str, set[str]] = {}
     urls: dict[str, set[str]] = {}
     refs: dict[str, set[str]] = {}
+    ti_titles: dict[str, dict[str, str]] = {}
     for r in ds.records:
         if r.vendor != "ti":
             continue
@@ -101,7 +102,12 @@ def cited_documents(data_dir: Path) -> dict[str, Cited]:
         urls.setdefault(d, set()).add(r.source.url)
         # "CRC/CRCP_ERR_01" names one advisory for two modules; the id is the
         # part after the slash, which is what the advisory pattern finds.
-        refs.setdefault(d, set()).add(r.vendor_ref.rpartition("/")[2])
+        # C2000 advisories have no ids; their titles come from titles/<doc>.yaml.
+        titles = ti_titles.setdefault(d, ti_table.record_titles(d))
+        if r.id in titles:
+            refs.setdefault(d, set()).add(titles[r.id])
+        else:
+            refs.setdefault(d, set()).add(r.vendor_ref.rpartition("/")[2])
     for chip in ds.chips("ti"):
         src = chip.revision_map.source
         if src.document_id in revs:
@@ -146,8 +152,8 @@ def compare(cited: Cited, text: str) -> list[str]:
             f"the document is now {cited.document_id}{rev if rev != '-' else ''}"
         )
     in_doc = set(ADVISORY_RE.findall(text))
-    # MSP430 ids (BCL12) come from the advisory tables; _ERR_ ids keep the
-    # running-text search above, which already handles their quirks.
+    # MSP430 ids (BCL12) and C2000 titles come from the advisory tables; _ERR_
+    # ids keep the running-text search above, which already handles their quirks.
     in_doc |= {a for a in ti_table.matrix(text).rows if "_ERR_" not in a}
     in_doc -= set(NOT_AFFECTED_RE.findall(text)) - cited.advisories
     in_doc -= set(MENTIONED_ONLY.get((cited.document_id, rev), {})) - cited.advisories

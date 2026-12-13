@@ -45,7 +45,7 @@ def slaz742():
 
 def test_every_ti_document_is_cited_with_one_url():
     docs = ti_freshness.cited_documents(DATA)
-    assert len(docs) == 14
+    assert len(docs) == 15
     assert all(len(c.urls) == 1 and len(c.revisions) == 1 for c in docs.values())
 
 
@@ -160,3 +160,27 @@ def test_two_letter_revisions_are_read_whole():
     )
     assert ti_freshness.document_revision("SLAZ314", text) == "AD"
     assert ti_freshness.document_revision("SLAZ742", "SLAZ742H\nSLAZ742H") == "H"
+
+
+def test_c2000_titles_stand_in_for_advisory_ids():
+    """SPRZ412 advisories have no ids: the titles map gives the matrix rows."""
+    cited = ti_freshness.cited_documents(DATA)["SPRZ412"]
+    titles = ti_freshness.ti_table.record_titles("SPRZ412")
+    assert cited.advisories == set(titles.values())
+    head = [
+        "SPRZ412N – DECEMBER 2013 – REVISED MAY 2024",
+        "                                      Table 1-2. Advisories Matrix",
+        "                                                                                 0      A      B      C",
+    ]
+    rows = [f" {'':<16}{t:<62}{'Yes':^7}" for t in sorted(cited.advisories) if len(t) <= 60]
+    long = sorted(t for t in cited.advisories if len(t) > 60)
+    for t in long:
+        cut = t.rfind(" ", 0, 60)
+        rows += [f" {'':<16}{t[:cut]:<62}{'Yes':^7}", f" {'':<16}{t[cut + 1:]}"]
+    text = "\n".join(head + rows + ["Submit Document Feedback"]) + "\n"
+    assert ti_freshness.compare(cited, text) == []
+    dropped = min(cited.advisories)
+    text = text.replace(dropped, "ADC: A New Advisory".ljust(len(dropped)))
+    problems = ti_freshness.compare(cited, text)
+    assert any("ADC: A New Advisory" in p for p in problems), problems
+    assert any(dropped in p for p in problems)
