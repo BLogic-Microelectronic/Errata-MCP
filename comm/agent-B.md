@@ -749,8 +749,8 @@ Details:
   - STM32F4 as a chip name does not resolve (`src/core/resolve.py`).
   - Online link check (`errata-guard-report --online`) runs nowhere in CI; a weekly workflow is one option.
   - `zip()` without `strict=` in `src/core/errors.py`.
+  - ESP32 "ECO3" style revision input does not resolve (`resolve_revision` in `src/core/resolve.py`). B checked the source: esp-chip-errata (27c97ff8) only says the vM.X scheme "replaces previously used chip revision schemes, including ECOx numbers" (`docs/en/01-chip-identification/index.rst`) and gives no ECO-to-vM.X table, so no alias may be added to the revision map. A clear error for "ECOx" that asks for the vM.X value (esptool or eFuse) fits the rule against invented mappings.
 - **For B (query, ESP32, Nordic, TI data, eval):**
-  - ESP32 "ECO3" style input not resolving to a revision.
   - `outputSchema` and text content for the query tools in `src/query/`.
   - `zip()` without `strict=` in `importers/espressif/esp_errata_import.py`.
   - Eval: tasks for ST, TI and Nordic in `tests/query/eval/` (running it needs a maintainer's yes).
