@@ -44,11 +44,24 @@ class UnknownChipError(ErrataGuardError, LookupError):
 class AmbiguousChipError(ErrataGuardError, LookupError):
     """More than one chip group matches the given part number."""
 
-    def __init__(self, part_number: str, candidates: list[str]):
+    def __init__(
+        self,
+        part_number: str,
+        candidates: list[str],
+        device_ids: list[str | None] | None = None,
+    ):
         self.part_number = part_number
         self.candidates = candidates
+        self.device_ids = list(device_ids) if device_ids else [None] * len(candidates)
+        names = [
+            f"{key} (device id {dev})" if dev else key
+            for key, dev in zip(candidates, self.device_ids)
+        ]
+        hint = ""
+        if any(self.device_ids):
+            hint = "; give a fuller part number or the device id read from the chip"
         super().__init__(
-            f"part number {part_number!r} matches several chip groups: {', '.join(candidates)}"
+            f"part number {part_number!r} matches several chip groups: {', '.join(names)}{hint}"
         )
 
 

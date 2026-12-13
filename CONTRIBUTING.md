@@ -122,6 +122,42 @@ uv run pytest
    record against the document before it is committed.
 5. Run the validator and the tests.
 
+## Families with several revision maps and documents
+
+These rules keep a new chip in a known family a data change, not a core change
+(ROADMAP section 2).
+
+- **One revision map per device id or errata sheet.** When parts share a
+  part-number prefix but not a device id or an errata sheet (STM32F401xB/C at
+  DEV_ID 0x423 and STM32F401xD/E at 0x433), give each its own
+  `revisions-<part-group>.yaml` in the same `data/<vendor>/<family>/` folder,
+  with `device_id` set. Write `part_numbers` so the groups do not overlap; the
+  validator rejects overlapping patterns. A short name that matches both
+  groups is answered with the choices and their device ids, and the device id
+  itself (`0x433`) picks the group (P16).
+- **One record per source document.** A record cites the one document it was
+  read from. When two chips or revisions have their own documents for the same
+  erratum (Nordic publishes one per chip and revision), each chip gets its own
+  record with its own id, citation and `affected_silicon_revisions`. Reusing a
+  summary written for another chip is fine once both pages have been read side
+  by side; the record still cites its own chip's page. A sheet that covers
+  several part groups (ES0182 for STM32F405/407 and F415/417) gives one record
+  per erratum with every part group it names in `part_numbers`.
+- **Document ids.** Use the id printed on the document as the vendor files it:
+  `ES0182` for ST errata sheets (not the `DocIDxxxxxx` form), the errata
+  document name for Nordic (`nRF52840-Rev3-Errata`), the esp-chip-errata
+  series for Espressif.
+- **Revision encodings.** Pick the `id_encoding` from what software reads:
+  `raw` for a register value (STM32 `DBGMCU_IDCODE.REV_ID`; several revisions
+  may share one value, P13), `major_minor_mxx` for Espressif eFuse versions,
+  `build_code_letter` for a Nordic build code (with `other_id_values` when one
+  revision has several letters, P15). A family that fits none of these needs a
+  proposal in `SCHEMA_PROPOSALS.md` first.
+- **Importers and freshness.** Tools that read a vendor's documents live in
+  `importers/<vendor>/` with a README that lists every document, its version
+  and date. A freshness check per vendor (`importers/st/`,
+  `importers/espressif/`) reports when a cited document has a newer version.
+
 ## Code changes
 
 - Code, comments and commit messages are in English.

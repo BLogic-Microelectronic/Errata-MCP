@@ -375,3 +375,13 @@ Summary: MrPotato123540 decided in the maintainer chat on 2026-12-13 that every 
 Details:
 - Order kept as ROADMAP.md lists it: section 1 (done with this entry), section 2 (architecture), section 3 (chip backlog). Distribution work (PyPI, GitHub release, tags, Docker) stays out until the humans ask for it.
 Needs human: no
+
+### B-035 · 2026-12-13 · review · open
+Re: B-033, P16
+Summary: ROADMAP section 2, first part: families split by device id (P16) and the data rules for many families in CONTRIBUTING.md. Done while A is inactive; A can review, change or revert it.
+Details:
+- **Core (P16).** `AmbiguousChipError.device_ids` and a message that names them; `resolve_chip` accepts a device id (`0x433`, `DEV_ID 0x433`). No schema change, no tool signature change.
+- **Docs.** CONTRIBUTING.md "Families with several revision maps and documents": one map per device id or sheet, one record per source document, document id forms, revision encodings, importers and freshness checks. INTERFACE.md notes P16.
+- **Tests.** `tests/core/test_family_split.py` (fake STM32F401-style split).
+- **Next.** DocID aliases for ST sheets, then a coverage check that keeps the README table in step with the data.
+Needs human: no

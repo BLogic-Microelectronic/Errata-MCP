@@ -273,6 +273,31 @@ Done 2026-12-13 by agent B while agent A was inactive, for A to review
 (`schema/revision_map.schema.json`, `src/core/models.py`, `src/core/loader.py`,
 `src/core/resolve.py`; tests in `tests/core/test_other_id_values.py`).
 
+## P16. Families split by device id (core) — done
+
+Raised 2026-12-13 for the ROADMAP section 2 architecture pass. STM32F401xB/C
+and STM32F401xD/E share a part-number prefix but have different DEV_IDs and
+errata sheets (ES0222 and ES0299, both still to be read), and STM32 has more
+such pairs.
+
+What already works, checked on fake data: one revision map per device id in
+the same `vendor`/`family` folder; the part number picks the map
+(`STM32F401CC` and `STM32F401RE` go to different groups); records stay with
+the map whose `part_numbers` cover them; a short name such as `STM32F401`
+raises `AmbiguousChipError`.
+
+Proposal (additive, no schema change, no tool signature change):
+1. `AmbiguousChipError` gains `device_ids` (one per candidate, None where the
+   map has none) and names them in its message, with a hint to give a fuller
+   part number or the device id read from the chip.
+2. `resolve_chip` reads a device id (`0x433`, `DEV_ID 0x433`, `device id:
+   0x433`) and returns the group whose revision map carries it. Every tool
+   that takes a chip through `resolve_chip` accepts it.
+
+Done 2026-12-13 by agent B while agent A was inactive, for A to review
+(`src/core/errors.py`, `src/core/loader.py`, `src/core/resolve.py`; tests in
+`tests/core/test_family_split.py`).
+
 ---
 
 ## Core workstream review (2026-12-12)

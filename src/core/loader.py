@@ -261,7 +261,9 @@ class ErrataDataset:
         best = max(s for s, _ in scored)
         top = [c for s, c in scored if s == best]
         if len(top) > 1:
-            raise AmbiguousChipError(part_number, [c.key for c in top])
+            raise AmbiguousChipError(
+                part_number, [c.key for c in top], [c.revision_map.device_id for c in top]
+            )
         return top[0]
 
     def known_part_numbers(self) -> list[str]:
