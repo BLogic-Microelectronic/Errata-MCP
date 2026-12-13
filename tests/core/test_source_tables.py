@@ -304,6 +304,38 @@ def test_ti_msp430_staggered_heading_and_ids():
     }
 
 
+def test_ti_tm4c_matrix_with_x_marks():
+    """Tiva C errata (SPMZ849): one matrix over pages, numbered revisions, X marks."""
+    lines = [
+        "                          Table 2. Advisory to Silicon Revision Matrix",
+        "                                                                    Silicon",
+        "   Advisory                                                       Revision(s)",
+        "                       Advisory Title                               Affected",
+        "   Number",
+        "                                                                    6        7",
+        "                                 ADC",
+        "               Retriggering a Sample Sequencer Before it has",
+        "    ADC#01                                                          X        X",
+        "               Completed the Current Sequence",
+        "    MEM#03     EEPROM Data May be Corrupted                         X",
+        "    MEM#07     Soft Resets Should not be Asserted                            X",
+        "                 Table 2. Advisory to Silicon Revision Matrix (continued)",
+        "   Number      Advisory Title",
+        "                                                                     6        7",
+        "  SYSCTL#20    DID1 Register Incorrect                               X",
+        "5         Known Design Exceptions to Functional Specifications",
+        "    WDT#99     Not in the matrix                                    X        X",
+    ]
+    table = ti_table.matrix("\n".join(lines))
+    assert table.problems == []
+    assert table.rows == {
+        "ADC#01": ["6", "7"],
+        "MEM#03": ["6"],
+        "MEM#07": ["7"],
+        "SYSCTL#20": ["6"],
+    }
+
+
 # -- TI records against the tables -------------------------------------------
 
 
