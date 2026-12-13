@@ -96,7 +96,8 @@ from SLAZ742 Rev H (87 records) and MSPM0L110x and MSPM0L13xx from SLAZ741
 Rev E (80 records) and MSPM0C1103/1104 with MSPS003F3/F4 from SLAZ753 Rev D
 (55 records) and MSPM0G351x, MSPM0G151x and MSPM0G3529 from SLAZ758 Rev E
 (71 records), MSPM0H3215/3216 from SLAZ763 Rev B (41 records) and
-MSPM0L222x/L122x from SLAZ755 Rev D (75 records) are on `main`. Other MSPM0 parts with their own errata sheets are not started.
+MSPM0L222x/L122x from SLAZ755 Rev D (75 records) and MSPM0L111x from SLAZ759
+Rev B (59 records) are on `main`. Other MSPM0 parts with their own errata sheets are not started.
 
 ## Not planned yet
 
