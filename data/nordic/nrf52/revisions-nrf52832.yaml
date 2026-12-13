@@ -1,0 +1,45 @@
+# Silicon revisions of the nRF52832, from Nordic Semiconductor's errata documents.
+# Each document names the build codes it covers in its introduction:
+#   Revision 3 Errata v1.4 (2026-05-11): QFAA-Gx0, QFAB-Gx0, CIAA-Gx0
+#   Revision 2 Errata v2.0 (2026-05-11): CIAA-Ex0, QFAA-Ex0, QFAB-Ex0, CIAA-EA0, QFAA-EA0
+#   Revision 1 Errata v2.7 (2026-05-11): QFAA-Bx0, CIAA-Bx0, QFAB-Bx0, CHAA-Bx0
+# "x" in a build code is a digit 0-9 on production parts. Engineering samples
+# are not covered.
+#
+# The revision is the first letter of the build code (hardware version), printed
+# on the package marking after the package and function variant codes
+# (e.g. QFAA-G00). device_id and id_source come from the Product Specification,
+# not from the errata document cited below, so they are listed in
+# unverified_fields.
+schema_version: "0.2"
+kind: revision_map
+vendor: nordic
+family: nrf52
+part_numbers: [nRF52832]
+device_id: "0x52832"
+id_source:
+  location: Package marking or FICR INFO.VARIANT
+  field: Build code, first letter (hardware version)
+  notes: >-
+    FICR INFO.PART (0x10000100) reads 0x52832. FICR INFO.VARIANT (0x10000104)
+    holds the variant and build code in ASCII, e.g. 'AAG0' for a QFAA part of
+    revision 3.
+id_encoding: build_code_letter
+revisions:
+  - name: "1"
+    id_value: B
+    notes: Build code Bx0; QFAA, QFAB, CIAA and CHAA (Revision 1 Errata v2.7).
+  - name: "2"
+    id_value: E
+    notes: Build code Ex0 or EA0; QFAA, QFAB and CIAA (Revision 2 Errata v2.0).
+  - name: "3"
+    id_value: G
+    notes: Build code Gx0; QFAA, QFAB and CIAA (Revision 3 Errata v1.4).
+source:
+  document_id: nRF52832-Rev3-Errata
+  document_revision: v1.4
+  date: "2026-05-11"
+  title: nRF52832 Revision 3 Errata
+  url: https://docs.nordicsemi.com/r/bundle/errata_nrf52832_rev3/page/err/nrf52832/rev3/latest/err_832.html
+  section: Introduction
+unverified_fields: [device_id, id_source]

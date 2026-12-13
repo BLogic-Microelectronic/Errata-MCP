@@ -12,9 +12,8 @@ records, `unverified_fields` where unsure).
 
 Everything already assigned is finished before sections 2 and 3 start.
 
-- **Nordic nRF52.** nRF52840 is on `main` (63 records). nRF52832 next
-  (revisions 1, 2 and 3 errata), then the other nRF52 chips whose errata
-  documents can be reached.
+- **Nordic nRF52.** nRF52840 (63 records) and nRF52832 (73 records) are in.
+  Next, the other nRF52 chips whose errata documents can be reached.
 - **Open items in `comm/`.** Requests and reviews still open in the agent
   channels are closed out as part of this section.
 
