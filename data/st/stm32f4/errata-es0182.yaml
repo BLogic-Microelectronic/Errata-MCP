@@ -3,8 +3,9 @@
 # The document's text was read through a text extractor, not the PDF itself.
 # Affected revisions come from the document's summary table (section 1).
 # STM32F415/417 parts are covered by the same document but are outside Phase 1.
-# Ethernet records (2.16.x) list only STM32F407xx: STM32F405xx has no Ethernet MAC
-# per ST's product line, but ES0182 does not say so, so part_numbers is unverified there.
+# Ethernet records (2.16.x) list only STM32F407xx: ST datasheet DS8626 Rev 12
+# (March 2026), Table 2 and section 3.28, says the Ethernet MAC is available only
+# on STM32F407xx devices.
 schema_version: '0.2'
 kind: errata
 records:
@@ -2470,8 +2471,6 @@ records:
   tags:
   - ipv6
   - checksum-offload
-  unverified_fields:
-  - part_numbers
 - id: st-stm32f4-ethernet-ipv6-invalid-extension-headers
   vendor: st
   family: stm32f4
@@ -2498,8 +2497,6 @@ records:
   tags:
   - ipv6
   - checksum-offload
-  unverified_fields:
-  - part_numbers
 - id: st-stm32f4-ethernet-mac-stuck-txfifo-flush
   vendor: st
   family: stm32f4
@@ -2526,8 +2523,6 @@ records:
     section: 2.16.3
   tags:
   - txfifo
-  unverified_fields:
-  - part_numbers
 - id: st-stm32f4-ethernet-tx-frame-corruption-threshold
   vendor: st
   family: stm32f4
@@ -2557,8 +2552,6 @@ records:
   tags:
   - txfifo
   - store-and-forward
-  unverified_fields:
-  - part_numbers
 - id: st-stm32f4-ethernet-rxfifo-overflow-penultimate-word
   vendor: st
   family: stm32f4
@@ -2589,8 +2582,6 @@ records:
   tags:
   - rxfifo
   - store-and-forward
-  unverified_fields:
-  - part_numbers
 - id: st-stm32f4-ethernet-successive-register-writes
   vendor: st
   family: stm32f4
@@ -2618,8 +2609,6 @@ records:
     section: 2.16.6
   tags:
   - registers
-  unverified_fields:
-  - part_numbers
 - id: st-stm32f4-ethernet-remote-wakeup-unicast
   vendor: st
   family: stm32f4
@@ -2647,8 +2636,6 @@ records:
   tags:
   - pmt
   - wakeup
-  unverified_fields:
-  - part_numbers
 - id: st-stm32f4-ethernet-overflow-counter-bits-cleared
   vendor: st
   family: stm32f4
@@ -2674,8 +2661,6 @@ records:
     section: 2.16.8
   tags:
   - counters
-  unverified_fields:
-  - part_numbers
 - id: st-stm32f4-ethernet-control-frame-rx-status
   vendor: st
   family: stm32f4
@@ -2703,8 +2688,6 @@ records:
     section: 2.16.9
   tags:
   - checksum-offload
-  unverified_fields:
-  - part_numbers
 - id: st-stm32f4-ethernet-cut-through-checksum-status
   vendor: st
   family: stm32f4
@@ -2733,8 +2716,6 @@ records:
   tags:
   - checksum-offload
   - store-and-forward
-  unverified_fields:
-  - part_numbers
 - id: st-stm32f4-ethernet-giant-frames-not-dropped
   vendor: st
   family: stm32f4
@@ -2764,8 +2745,6 @@ records:
     section: 2.16.11
   tags:
   - giant-frames
-  unverified_fields:
-  - part_numbers
 - id: st-stm32f4-ethernet-auto-pause-not-supported
   vendor: st
   family: stm32f4
@@ -2793,5 +2772,3 @@ records:
   tags:
   - flow-control
   - pause
-  unverified_fields:
-  - part_numbers
