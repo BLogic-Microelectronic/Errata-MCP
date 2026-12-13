@@ -154,6 +154,7 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430G2553 | TI SLAZ440 | Rev K (2021-05-17) | 20 |
 | TM4C123x | TI SPMZ849 | Rev F (2016-04-30) | 73 |
 | MSP430FR2355 | TI SLAZ695 | Rev J (2021-08-27) | 13 |
+| MSP430FR5994 | TI SLAZ681 | Rev O (2021-08-25) | 20 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -227,6 +228,9 @@ Fields we could not confirm from the source are listed in the record's
 - MSP430FR2355: SLAZ695 lists only revision B (TLV hardware revision `0x20`).
   Its date is the end of the revision history range (August 27, 2021) while
   the page footers say "Revised September 2021".
+- MSP430FR5994: SLAZ681 lists only revision C (TLV hardware revision `0x21`).
+  ADC67 (wrong temperature calibration data in TLV) only affects lots with
+  trace code 87XXXXX or lower; the record cannot tell lots apart.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 - LPC55S6x, LPC176x, LPC177x/8x and i.MX RT1170 (NXP): reference-only records (schema v0.3). NXP's
