@@ -10,7 +10,7 @@ its section number, its title and one status cell per silicon revision column:
 
 The documentation errata are in a separate table (Table 4) and are not
 limitations, so they are not read here. A cell may carry a footnote mark, as in
-``N(1)``; the mark is dropped.
+``N(1)`` or ``N (1)``; the mark is dropped.
 
 The text is ``pdftotext -layout`` output. The table's revision columns are not
 read from the column headers, whose layout differs between sheets; they are
@@ -42,6 +42,7 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0340", "17"): [["Z"], ["1"], ["Y"], ["2"], ["3"], ["X"]],
     ("ES0392", "16"): [["Y", "W"], ["X"], ["T", "V", "4", "5", "6"]],
     ("ES0418", "6"): [["B"], ["Y", "1", "2"], ["X", "3"]],
+    ("ES0499", "12"): [["X"], ["W"], ["U"]],
     ("ES0430", "10"): [["Z"], ["Y"], ["X"]],
     ("ES0431", "10"): [["Z"], ["Y"], ["X"]],
     ("ES0445", "7"): [["T", "U", "V", "4", "5", "6"]],
@@ -52,7 +53,7 @@ _TABLE4 = "Table 4. Summary of device documentation errata"
 _SECTION2_RE = re.compile(r"^\s*2\s+Description of device errata\s*$")
 # A row starts with an optional function name, then the section number "2.x.y".
 _ROW_RE = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_/ ]*?\s{2,})?(2\.\d+\.\d+)\b(.*)$")
-_CELL_RE = re.compile(r"^([ANP-])(?:\(\d+\))?$")
+_CELL_RE = re.compile(r"^([ANP-])\s?(?:\(\d+\))?$")
 
 
 def limitations(text: str) -> dict[str, list[str]]:

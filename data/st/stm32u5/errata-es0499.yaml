@@ -1,0 +1,3258 @@
+# STM32U575xx and STM32U585xx errata from ST ES0499 Rev 12 (2026-06-24).
+# Summaries are our own words; read the cited section before relying on them.
+# Affected revisions and workaround status come from Table 3, whose columns are
+# Rev. X, Rev. W and Rev. U (REV_IDs in revisions-stm32u575.yaml). The
+# documentation errata (2.2.23, 2.6.9, 2.6.15, 2.7.1, 2.8.3, 2.14.1, 2.15.1)
+# are not limitations and have no record.
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32u5-575-mpu-permission-fault-before-unaligned
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: core
+  title: MPU permission fault is raised instead of an unaligned-access UsageFault on device memory
+  description_summary: When an unaligned load or store to device memory also hits an MPU region that forbids
+    the access, the Cortex-M33 raises a MemManage fault rather than the UNALIGNED UsageFault.
+  trigger_conditions:
+  - MPU enabled
+  - Unaligned load or store to a location the MPU marks as device memory
+  - The single region hit forbids the access (unprivileged or read-only)
+  workaround:
+    status: none
+    summary: None. ST notes that Armv7-M allowed this, so software is not expected to depend on it.
+  detectability: documentation_only
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+  tags:
+  - mpu
+  - fault
+- id: st-stm32u5-575-lse-disturbed-by-pc13
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSE crystal frequency can be wrong while PC13 toggles on LQFP and UFQFPN packages
+  description_summary: On LQFP and UFQFPN packages, toggling PC13 as input or output (RTC_OUT1, for example)
+    can disturb the LSE crystal oscillator. LSE bypass and the WLCSP and UFBGA packages are not affected.
+  trigger_conditions:
+  - LQFP or UFQFPN package
+  - LSE crystal oscillator in use (not bypass)
+  - PC13 toggling, for example as RTC_OUT1
+  workaround:
+    status: none
+    summary: None. ST advises not toggling PC13 while LSE is used on these packages.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - lse
+  - rtc
+  - package
+- id: st-stm32u5-575-msi-slow-after-standby-stop3
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: clock
+  title: MSI runs up to 25 % slow for up to 200 µs after Standby or Stop 3 exit
+  description_summary: Right after leaving Standby or Stop 3 mode the MSI frequency can be up to 25 %
+    below nominal for at most 200 µs.
+  trigger_conditions:
+  - Exit from Standby or Stop 3 mode
+  - Code relies on MSI accuracy in the first 200 µs
+  workaround:
+    status: available
+    summary: Wait 200 µs after the exit before using MSI where accuracy matters.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+  tags:
+  - msi
+  - low-power
+- id: st-stm32u5-575-lse-low-drive-not-functional
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: clock
+  title: LSE low drive mode (LSEDRV = 00) must not be used
+  description_summary: In low drive mode the LSE oscillator may fail to start or may stop, so ST forbids
+    LSEDRV = 00 on this revision.
+  trigger_conditions:
+  - LSEDRV = 00 in RCC_BDCR
+  workaround:
+    status: none
+    summary: None. Use a higher LSE drive setting.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+  tags:
+  - lse
+- id: st-stm32u5-575-rtc-wut-trigger-is-interrupt
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Peripheral triggers from the RTC wakeup timer use its interrupt line, not its trigger signal
+  description_summary: The GPDMA1, LPDMA1, SPI1-3, I2C1-4, U(S)ART1-5 and LPUART1 trigger inputs are wired
+    to the RTC wakeup timer interrupt instead of rtc_wut_trg, so the trigger repeats only after the wakeup
+    flag is cleared.
+  trigger_conditions:
+  - One of these peripherals is triggered by the RTC wakeup timer
+  workaround:
+    status: available
+    summary: Enable the wakeup timer interrupt and clear its flag in the handler, or trigger from an RTC
+      alarm or LPTIM instead.
+    steps:
+    - Enable the RTC wakeup timer interrupt and clear the wakeup timer flag in its handler before the
+      next trigger, or
+    - use an RTC alarm or LPTIM as the trigger source to avoid servicing an interrupt.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+  tags:
+  - rtc
+  - dma
+  - trigger
+- id: st-stm32u5-575-hang-wakeup-before-stop2-stop3
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  fixed_in_revision: U
+  peripheral: power
+  title: Device can hang if a wakeup arrives just as Stop 2 or Stop 3 is entered with PLL2, PLL3, HSI48
+    or SHSI on
+  description_summary: If PLL2, PLL3, HSI48 or SHSI is running when Stop 2 or Stop 3 is entered, a wakeup
+    request in a window of a few clock cycles during the entry sequence can hang the device.
+  trigger_conditions:
+  - Entry into Stop 2 or Stop 3 mode
+  - PLL2, PLL3, HSI48 or SHSI still enabled
+  - Wakeup request during the entry sequence
+  workaround:
+    status: available
+    summary: Switch these clocks off and wait for their ready flags to clear before entering Stop 2 or
+      Stop 3.
+    steps:
+    - Switch off PLL2, PLL3, HSI48 and SHSI.
+    - Wait until PLL2RDY, PLL3RDY, HSI48RDY and SHSIRDY read 0.
+    - Then enter Stop 2 or Stop 3 mode.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+  tags:
+  - low-power
+  - stop-mode
+  - pll
+- id: st-stm32u5-575-sram2-page1-lost-standby-hot
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: power
+  title: SRAM2 page 1 can lose its content above 110 °C when Standby is entered from Range 1-3 on the
+    LDO
+  description_summary: Entering Standby with only SRAM2 page 1 (8 Kbytes) retained, from Run mode on the
+    LDO in Range 1, 2 or 3, can lose that page's content above 110 °C. Entry from Range 4, or full SRAM2
+    retention, is not affected.
+  trigger_conditions:
+  - Junction temperature above 110 °C
+  - Standby mode with only SRAM2 page 1 retained
+  - Entered from Run mode with the LDO regulator in Range 1, 2 or 3
+  workaround:
+    status: available
+    summary: Above 110 °C, switch to Range 4 and wait 10 ms before entering Standby; on SMPS packages,
+      enter Standby while running on the SMPS.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+  tags:
+  - sram
+  - standby
+  - temperature
+- id: st-stm32u5-575-auth-id-zero-rdp0
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: debug
+  title: Device authentication ID reads as 0 in RDP Level 0
+  description_summary: DBGMCU_DBG_AUTH_DEVICE.AUTH_ID always reads 0 while read protection is at Level
+    0, so it cannot tell devices apart there.
+  trigger_conditions:
+  - Reading AUTH_ID with RDP at Level 0
+  workaround:
+    status: available
+    summary: Raise RDP to Level 1, read AUTH_ID, then return RDP to Level 0.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+  tags:
+  - rdp
+  - authentication
+- id: st-stm32u5-575-msik-hsi16-kernel-clock-stays-on
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: clock
+  title: MSIK or HSI16 cannot be stopped once selected as kernel clock for the ADCs, DAC1, MDF1 or ADF1
+  description_summary: After MSIK or HSI16 is chosen through ADCDACSEL, MDF1SEL or ADF1SEL, clearing MSIKON
+    or HSION no longer stops it because MDF1, ADF1 and ADC4 request their kernel clock by default after
+    reset. In Stop 0, 1 or 2 the clock then stays on and raises consumption; Stop 3 is not affected, nor
+    is MDF1 in Stop 2.
+  trigger_conditions:
+  - MSIK or HSI16 selected as kernel clock of the ADCs/DAC1, MDF1 or ADF1
+  - Application disables that oscillator or enters Stop 0, Stop 1 or Stop 2
+  workaround:
+    status: available
+    summary: Point the kernel clock selections at HCLK before disabling the oscillator or entering Stop,
+      and restore them afterwards.
+    steps:
+    - Before disabling MSIK or HSI16, set ADCDACSEL, MDF1SEL and ADF1SEL to HCLK.
+    - For Stop 0/1 with MDF1, DAC1, ADC4 and ADF1 idle, select HCLK before entry and restore the kernel
+      clock after exit; for Stop 2 only ADCDACSEL and ADF1SEL need this.
+    - If DAC1 runs during Stop 0/1/2, initialize ADC4 even if unused so it stops requesting its kernel
+      clock.
+    - If MDF1 (Stop 0/1 only), ADC4 or ADF1 runs during Stop, keep the needed kernel clock selected; these
+      blocks request it only when needed.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+  tags:
+  - msik
+  - hsi16
+  - low-power
+  - consumption
+- id: st-stm32u5-575-backup-reset-missed-shared-supply
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: power
+  title: Backup domain reset can be missed when VBAT and VDD share one supply
+  description_summary: If the common VDD/VBAT supply falls only to about 100-700 mV before rising again,
+    the backup domain can come up without being reset, leaving registers with random values that may drive
+    LSCO on PA2, raise a tamper event blocking SRAM2 or PKA, or upset other backup functions.
+  trigger_conditions:
+  - VDD and VBAT from the same source
+  - Power-off where the supply stops in the 100-700 mV window before power-on
+  workaround:
+    status: available
+    summary: Let the supply drop below 100 mV for over 200 ms, or detect a power-on reset early in boot
+      and reset the backup domain by software.
+    steps:
+    - Keep VDD/VBAT below 100 mV for more than 200 ms before power-on, or
+    - keep a known marker (half set, half cleared bits) or a CRC of RCC_BDCR and the RTC/TAMP registers
+      in a backup register;
+    - at the start of boot, if BORRSTF is set, the marker or CRC no longer matches (when Shutdown is used)
+      and no tamper flag is set, enable PWREN, set DBP, pulse BDRST (write 0x0001 0000 to RCC_BDCR, read
+      it back, write 0) and clear BORRSTF with RMVF;
+    - then set MONEN in PWR_BDCR1. If this cannot run first thing, run it after the RAMCFG clock is on
+      and SRAM2 erase has finished (SRAMBUSY low).
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.9
+  tags:
+  - backup-domain
+  - vbat
+  - reset
+- id: st-stm32u5-575-backup-reset-missed-separate-vbat
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: power
+  title: Backup domain reset can be missed after a VBAT power-off when monitoring is off
+  description_summary: With a separate VBAT supply and MONEN = 0, a VBAT drop that stops in the 100-700
+    mV window before rising can leave the backup domain unreset, with the same random effects as 2.2.9.
+  trigger_conditions:
+  - VBAT supplied separately from VDD, in VBAT mode
+  - MONEN = 0 in PWR_BDCR1
+  - VBAT power-off that stops in the 100-700 mV window
+  workaround:
+    status: available
+    summary: Enable backup domain monitoring (MONEN = 1), or let VBAT fall below 100 mV for over 200 ms,
+      or reset the backup domain by software after detecting its power-on.
+    steps:
+    - Set MONEN in PWR_BDCR1 if about 1.2-3.6 µA more VBAT current is acceptable, or
+    - keep VBAT below 100 mV for more than 200 ms before power-on, or
+    - keep a marker or CRC in a backup register; at the start of boot, if BORRSTF is set, the marker or
+      CRC no longer matches and no tamper flag is set, enable PWREN, set DBP, pulse BDRST in RCC_BDCR
+      and clear BORRSTF with RMVF.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.10
+  tags:
+  - backup-domain
+  - vbat
+  - reset
+- id: st-stm32u5-575-cache-first-access-after-stop2-stop3
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: flash
+  title: First ICACHE or DCACHE1 access after Stop 2 or Stop 3 can return wrong data
+  description_summary: After leaving Stop 2 or Stop 3, the first fetch or read from the 128-bit cache
+    line that was accessed last before entry returns corrupted data. The cached content itself stays intact,
+    and other lines read correctly.
+  trigger_conditions:
+  - ICACHE or DCACHE1 enabled
+  - Exit from Stop 2 or Stop 3 mode
+  - First access hits the line accessed last before entry
+  workaround:
+    status: available
+    summary: Make the first access after exit hit another line (or read two other lines and discard them),
+      or disable the cache around Stop 2/Stop 3.
+    steps:
+    - 'ICACHE: keep the low-power entry code non-cacheable with the MPU, or read another ICACHE line first
+      after exit, or disable ICACHE before entry and re-enable it after exit.'
+    - 'DCACHE1: after exit read two locations in different lines and ignore the results, or disable DCACHE1
+      before entry and re-enable it after exit (128 extra cycles at entry).'
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+  tags:
+  - cache
+  - stop-mode
+- id: st-stm32u5-575-lsi-stays-on-vbat
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: clock
+  title: LSI keeps running in VBAT mode when LSION is set, even if unused
+  description_summary: With LSION = 1 in RCC_BDCR, LSI stays on in VBAT mode though neither RTC nor TAMP
+    uses it, adding VBAT current. LSI forced on only by the IWDG (LSION = 0) switches off in VBAT mode.
+  trigger_conditions:
+  - LSION = 1
+  - Device in VBAT mode
+  - LSI not used by RTC or TAMP
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.12
+  tags:
+  - lsi
+  - vbat
+  - consumption
+- id: st-stm32u5-575-pwr-bdcr1-not-dbp-protected
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: power
+  title: PWR_BDCR1 stays writable when DBP is cleared
+  description_summary: Clearing DBP in PWR_DBPR should block writes to the backup domain, but PWR_BDCR1
+    can still be written.
+  trigger_conditions:
+  - Software relies on DBP = 0 to protect PWR_BDCR1
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.13
+  tags:
+  - backup-domain
+  - security
+- id: st-stm32u5-575-s3wu-irq-for-internal-wakeup
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: power
+  title: PWR_S3WU interrupt also fires for internal wakeup sources (WUSELx = 11)
+  description_summary: Contrary to some reference manual versions, waking from Stop 3 through an internal
+    source (WUSELx = 11, RTC or TAMP) raises both the PWR_S3WU interrupt and the source's own interrupt.
+    WUFx clears when the source flag is cleared.
+  trigger_conditions:
+  - Wakeup from Stop 3 with WUSELx = 11 in PWR_WUCR3
+  - PWR_S3WU interrupt enabled
+  workaround:
+    status: available
+    summary: Give PWR_S3WU a lower priority than the RTC or TAMP interrupt and return from it without
+      clearing a flag.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.14
+  tags:
+  - stop-mode
+  - wakeup
+  - interrupt
+- id: st-stm32u5-575-otg-fs-reset-by-dcmi-pssirst
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: usb_otg_fs
+  title: OTG_FS is partly reset by DCMI_PSSIRST, and OTGRST alone does not fully reset it
+  description_summary: Setting DCMI_PSSIRST in RCC_AHB2RSTR1 partly resets OTG_FS and can leave it in
+    a bad state; OTGRST alone also resets OTG_FS only partly. A full OTG_FS reset needs both bits.
+  trigger_conditions:
+  - OTG_FS in use while DCMI or PSSI is reset through DCMI_PSSIRST
+  - Or OTG_FS reset through OTGRST alone
+  workaround:
+    status: available
+    summary: Do not set DCMI_PSSIRST while OTG_FS runs; reset DCMI, PSSI or OTG_FS with the register sequences
+      ST gives.
+    steps:
+    - 'To reset DCMI with OTG_FS running: write DCMI_CR = 0 twice, write 0x1F to DCMI_ICR, then restore
+      other registers to reset values.'
+    - 'To reset PSSI with OTG_FS running: write PSSI_CR = 0x4000 0000 twice, write 0x2 to PSSI_ICR, write
+      PSSI_IER = 0.'
+    - 'Without OTG_FS in use: set DCMI_PSSIRST, then reinitialize OTG_FS if needed.'
+    - 'To reset OTG_FS with DCMI or PSSI running: set OTGRST and CRST in OTG_GRSTCTL; otherwise set both
+      DCMI_PSSIRST and OTGRST and reinitialize DCMI/PSSI.'
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.15
+  tags:
+  - reset
+  - dcmi
+  - pssi
+- id: st-stm32u5-575-lse-medium-low-drive-not-available
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: clock
+  title: LSE medium-low drive mode (LSEDRV = 01) must not be used
+  description_summary: In medium-low drive mode the LSE oscillator may fail to start or may stop, so ST
+    forbids LSEDRV = 01 on this revision.
+  trigger_conditions:
+  - LSEDRV = 01 in RCC_BDCR
+  workaround:
+    status: none
+    summary: None. Use another LSE drive setting.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.16
+  tags:
+  - lse
+- id: st-stm32u5-575-bootloader-blocked-tzen-qii
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: system
+  title: Bootloader interfaces are unusable with TrustZone enabled on STM32U575QII/U585QII
+  description_summary: 'Only on the STM32U575QII and STM32U585QII (UFBGA132 without SMPS, 2 Mbytes flash):
+    with TZEN set and boot from RSS (BOOT0 = 1), the ST bootloader is blocked, so USB-DFU, USART, SPI,
+    I2C and FDCAN bootloading, SFI over those interfaces and option byte changes through them do not work.
+    JTAG/SWD still works. Table 3 footnotes tie this to bootloader 9.2, fixed in 9.3.'
+  trigger_conditions:
+  - STM32U575QII or STM32U585QII part number
+  - TZEN = 1
+  - Boot from RSS (BOOT0 = 1) to use the bootloader
+  workaround:
+    status: none
+    summary: None. Use JTAG/SWD for SFI and option bytes; ST states the limitation is fixed.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.17
+  tags:
+  - bootloader
+  - trustzone
+  - sfi
+- id: st-stm32u5-575-bootloader-rdp-and-secure-ob-together
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: system
+  title: Bootloader ignores secure option byte changes requested together with an RDP increase
+  description_summary: With TZEN = 1, if the bootloader is asked to raise RDP to Level 0.5 or 1 and change
+    secure option bytes in one request, only the RDP change is applied.
+  trigger_conditions:
+  - TZEN = 1
+  - One bootloader request raises RDP and changes secure option bytes
+  workaround:
+    status: available
+    summary: Change the secure option bytes at RDP Level 0 first, then request the RDP increase separately.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.18
+  tags:
+  - bootloader
+  - rdp
+  - option-bytes
+- id: st-stm32u5-575-hardfault-stop-wakeup-debug
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: debug
+  title: HardFault can occur on wake-up from Stop mode while debugging
+  description_summary: In debug mode with DBG_STOP set, a wakeup event or interrupt from an SRD peripheral
+    (on AHB3/APB3, EXTI excepted) in a four-cycle window of the Stop entry sequence can cause a HardFault.
+  trigger_conditions:
+  - Debug mode with DBG_STOP set in DBGMCU_CR
+  - Stop mode entry
+  - Wakeup from an SRD peripheral other than EXTI during the entry sequence
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.19
+  tags:
+  - stop-mode
+  - debug
+  - hardfault
+- id: st-stm32u5-575-jtag-needs-njtrst-pin
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: debug
+  title: Four-wire JTAG loses the debugger if PB4 is not kept as NJTRST
+  description_summary: With the full JTAG port, the debug connection drops when PB4 (NJTRST) is used as
+    GPIO or another alternate function. SWD is not affected.
+  trigger_conditions:
+  - Debugging over 4-wire JTAG
+  - PB4 configured as GPIO or another alternate function
+  workaround:
+    status: available
+    summary: Use SWD instead of 4-wire JTAG.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.20
+  tags:
+  - jtag
+  - swd
+- id: st-stm32u5-575-exti-lock-misses-privilege
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: exti
+  title: EXTI LOCK bit does not lock the privilege configuration
+  description_summary: Setting LOCK in EXTI_LOCKR locks EXTI_SECCFGR1 as expected, but EXTI_PRIVCFGR1
+    can still be changed.
+  trigger_conditions:
+  - Software relies on EXTI_LOCKR.LOCK to freeze EXTI_PRIVCFGR1
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.21
+  tags:
+  - exti
+  - security
+  - trustzone
+- id: st-stm32u5-575-lockup-reset-in-stop2-ram-off
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - W
+  fixed_in_revision: U
+  peripheral: power
+  title: System reset in Stop 2 with a RAM powered down can lock the device in high consumption
+  description_summary: On revision W, an IWDG, NRST or BOR level 1-4 reset while in Stop 2 on the LDO
+    with any RAM powered down (SRAMx, caches or peripheral SRAMs) can lock the device drawing tens of
+    mA until VDD falls below VBOR0. Other wakeups, SMPS supply, and Stop 0, 1 and 3 are not affected.
+  trigger_conditions:
+  - Stop 2 mode on the LDO regulator
+  - At least one RAM powered down in Stop 2
+  - Reset from IWDG, NRST or BOR thresholds 1-4 during Stop 2
+  workaround:
+    status: partial
+    summary: Keep every RAM powered during Stop 2 (leave the xRAMxPD/PDS bits at reset values).
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.22
+  tags:
+  - stop-mode
+  - reset
+  - sram
+- id: st-stm32u5-575-bdrst-erases-sram2-pka-icache
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: power
+  title: Backup domain software reset also erases SRAM2, PKA SRAM and ICACHE
+  description_summary: Setting BDRST in RCC_BDCR erases SRAM2, the PKA SRAM and the ICACHE memory as well
+    as the backup domain.
+  trigger_conditions:
+  - BDRST set in RCC_BDCR
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.24
+  tags:
+  - backup-domain
+  - sram
+- id: st-stm32u5-575-flash-stuck-after-pgserr
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: flash
+  title: Flash programming can stay stuck after a programming sequence error
+  description_summary: Starting an operation (STRT or OPTSTRT) while the write buffer still waits for
+    data (WDW set) sets PGSERR, but WDW stays set and the programming waits for the second word instead
+    of aborting.
+  trigger_conditions:
+  - STRT or OPTSTRT set while WDW is set
+  workaround:
+    status: available
+    summary: Write the second word to the write buffer; this either starts the programming or raises a
+      new error that clears WDW.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.25
+  tags:
+  - flash-programming
+- id: st-stm32u5-575-hang-entering-low-power-prefetch
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  fixed_in_revision: U
+  peripheral: power
+  title: Device can hang entering a low-power mode with flash prefetch on and four or more wait states
+  description_summary: An asynchronous wakeup or interrupt in a six-HCLK window before entry into Stop
+    0-3, Standby or Shutdown can hang the device when the entry code runs from flash with prefetch on
+    and latency of four or more wait states, or when GPDMA, DMA2D or SDMMC is reading flash at that moment.
+    Only a system reset recovers.
+  trigger_conditions:
+  - Entry into Stop 0-3, Standby or Shutdown executed from flash
+  - Asynchronous wakeup or interrupt just before entry
+  - Flash prefetch on with four or more wait states, or GPDMA, DMA2D or SDMMC reading flash during entry
+  workaround:
+    status: partial
+    summary: Keep other masters off flash during entry and disable prefetch; with prefetch kept and four
+      wait states, align WFI/WFE to a 128-bit line.
+    steps:
+    - Make sure GPDMA, DMA2D and SDMMC do not read flash during the entry sequence.
+    - Disable flash prefetch, or
+    - with exactly four wait states and entry by WFI/WFE, place the WFI/WFE at the start of a 128-bit
+      line (address ending in 0x0);
+    - with five or more wait states, or entry through SLEEPONEXIT, only disabling prefetch or lowering
+      latency helps.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.26
+  tags:
+  - low-power
+  - flash
+  - prefetch
+- id: st-stm32u5-575-msi-pll-spurious-unlock
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: clock
+  title: MSI PLL mode can unlock on a false clock failure detection
+  description_summary: In MSI PLL mode the device may wrongly detect a failure of the MSI input clock,
+    raise its interrupt and unlock the PLL, degrading MSI accuracy. It is more likely at low temperature
+    and low VCORE.
+  trigger_conditions:
+  - MSI in PLL mode
+  workaround:
+    status: partial
+    summary: In the interrupt handler, turn MSI PLL mode off and on again; relock takes about 0.6 to 1
+      ms.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.27
+  tags:
+  - msi
+  - pll
+- id: st-stm32u5-575-lptim3-inputs-follow-lptim1sec
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: system
+  title: LPTIM3_IN1 and LPTIM3_IN2 GPIO gating follows LPTIM1SEC instead of LPTIM3SEC
+  description_summary: The TrustZone gating of LPTIM3_IN1/IN2 inputs from GPIO depends on LPTIM1SEC rather
+    than LPTIM3SEC, so a secure LPTIM3 may see a non-secure pin, or a non-secure LPTIM3 may lose a secure
+    pin's input.
+  trigger_conditions:
+  - LPTIM3_IN1 or LPTIM3_IN2 used
+  - LPTIM1SEC and LPTIM3SEC in GTZC2_TZSC_SECCFGR1 set differently
+  workaround:
+    status: available
+    summary: Give LPTIM1SEC and LPTIM3SEC the same value when LPTIM3 inputs are used.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - gtzc
+  - trustzone
+  - lptim
+- id: st-stm32u5-575-timicsel-not-protected-by-lptim2sec
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: system
+  title: TIMICSEL in RCC_CCIPR1 is not protected when only LPTIM2 is secure
+  description_summary: TIMICSEL[2:0] selects the input capture clock for TIM16, TIM17 and LPTIM2 and should
+    be secure when any of them is, but LPTIM2SEC = 1 alone leaves it writable by non-secure code.
+  trigger_conditions:
+  - LPTIM2 secure while TIM16 and TIM17 are non-secure
+  workaround:
+    status: available
+    summary: Also make TIM16 or TIM17 secure (TIM16SEC or TIM17SEC in GTZC1_TZSC_SECCFGR2).
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.2
+  tags:
+  - gtzc
+  - trustzone
+  - rcc
+- id: st-stm32u5-575-i2c-af-pad-current-stop2-stop3
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: i2c
+  title: GPIOs in I2C alternate function can draw about 5 µA each in Stop 2 or Stop 3
+  description_summary: A pad set as I2C alternate function, held high, with the I2C analog filter on,
+    draws extra VDD current in Stop 2 or Stop 3 (all instances except I2C3). Turning the analog filter
+    off after selecting the alternate function causes the same on every instance.
+  trigger_conditions:
+  - GPIO in I2C alternate function with the pad held high
+  - Analog filter enabled (ANFOFF = 0) and Stop 2 or Stop 3 entered, or ANFOFF set after the alternate
+    function was selected
+  workaround:
+    status: available
+    summary: Before Stop 2/3, set the pin to analog or remove the pull-up, or set ANFOFF before selecting
+      the alternate function (then only the digital filter is usable and I2C cannot run in Stop).
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - gpio
+  - consumption
+  - stop-mode
+- id: st-stm32u5-575-fmc-dummy-reads-sync-burst
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC adds two dummy reads at the end of synchronous memory bursts
+  description_summary: Every burst read from a synchronous memory ends with two extra read accesses whose
+    data the FMC discards; nothing fails functionally.
+  trigger_conditions:
+  - Burst read from a synchronous memory through the FMC
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - fmc
+- id: st-stm32u5-575-fmc-nand-busy-wrong-data
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC can read wrong data from a busy NAND with minimal MEMSET or ATTHOLD
+  description_summary: With a read pending, the NAND controller can miss the R/B (NWAIT) signal asserted
+    after chip select deassertion and sample wrong data, when MEMSET is 0x00 or ATTHOLD is 0x00 or 0x01.
+  trigger_conditions:
+  - NAND memory on the FMC
+  - MEMSET = 0x00, or ATTHOLD = 0x00 or 0x01
+  workaround:
+    status: available
+    summary: Set MEMSET above 0x00 or ATTHOLD above 0x01.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.2
+  tags:
+  - fmc
+  - nand
+- id: st-stm32u5-575-fmc-psram-fifo-byte-corruption
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: fsmc
+  title: FMC write FIFO can corrupt a byte written to synchronous PSRAM
+  description_summary: With the FMC write FIFO enabled, a particular sequence (a write burst, a FIFO address
+    roll-over, then a byte write landing on the burst's first FIFO slot, followed by another write while
+    that byte is sent) corrupts that byte or the next one on its way to synchronous PSRAM.
+  trigger_conditions:
+  - Synchronous PSRAM on the FMC with the write FIFO enabled
+  - Byte writes mixed with burst writes
+  workaround:
+    status: available
+    summary: 'Avoid byte writes to PSRAM: map it cacheable write-back through DCACHE1 and set SDMMC, GPDMA
+      and DMA2D to wider data sizes, or use asynchronous write mode or disable the write FIFO.'
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.3
+  tags:
+  - fmc
+  - psram
+- id: st-stm32u5-575-fmc-psram-burst-byte-write
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: AHB burst byte writes to PSRAM do not work
+  description_summary: On revisions W and U, burst writes of bytes to PSRAM fail. Only GPDMA generates
+    such bursts.
+  trigger_conditions:
+  - GPDMA burst write with byte data size to PSRAM
+  workaround:
+    status: available
+    summary: Use half-word or word bursts when GPDMA writes PSRAM.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.4
+  tags:
+  - fmc
+  - psram
+  - dma
+- id: st-stm32u5-575-octospi-mm-write-error-dqse-clear
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI memory-mapped writes return errors when DQSE is cleared
+  description_summary: Clearing DQSE in OCTOSPI_WCCR, as for memories without a DQS pin, makes every memory-mapped
+    write answer with an error.
+  trigger_conditions:
+  - OCTOSPI memory-mapped writes
+  - DQSE = 0 in OCTOSPI_WCCR
+  workaround:
+    status: partial
+    summary: Set DQSE for memory-mapped writes even when the memory has no DQS pin.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - octospi
+- id: st-stm32u5-575-octospi-byte-dropped-sdr-mode3-split
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI can drop a byte when an SDR read in clock mode 3 is split automatically
+  description_summary: In clock mode 3 with SDR reads, when CSBOUND, REFRESH, TIMEOUT or MAXTRAN splits
+    a continuous read, the last byte before the split is lost and later bytes appear one address early.
+  trigger_conditions:
+  - CKMODE = 1 (clock mode 3)
+  - SDR read (DDTR = 0)
+  - Automatic transfer split enabled
+  workaround:
+    status: available
+    summary: Use clock mode 0 in SDR mode.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - octospi
+- id: st-stm32u5-575-octospi-arbitration-mode3-no-dqs
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI read data corrupted when bus ownership toggles in clock mode 3 without DQS
+  description_summary: When two OCTOSPIs share one external bus through the I/O manager, with at least
+    one reading and at least one in clock mode 3, a spurious sampling at ownership hand-over corrupts
+    received data.
+  trigger_conditions:
+  - Two OCTOSPIs multiplexed on one bus by the I/O manager
+  - At least one reading
+  - At least one in clock mode 3 without DQS on reads
+  workaround:
+    status: available
+    summary: Use clock mode 0.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+  tags:
+  - octospi
+  - iom
+- id: st-stm32u5-575-octospi-deadlock-multiplexed-indirect
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Two OCTOSPIs multiplexed on one bus can deadlock in indirect mode
+  description_summary: With the I/O manager in multiplexed mode and indirect accesses, the OCTOSPI owning
+    the external bus can wait for the internal bus while the other holds the internal bus waiting for
+    the external one.
+  trigger_conditions:
+  - I/O manager multiplexed mode with one memory or a two-memory combo
+  - Indirect mode accesses from both OCTOSPIs
+  workaround:
+    status: available
+    summary: Enable an automatic transfer split so the owner releases the bus, or launch each transfer
+      only when the FIFO has room for all of it.
+    steps:
+    - Set MAXTRAN, REFRESH, CSBOUND or TIMEOUT so the owning OCTOSPI splits and releases the bus (writes
+      to flash parts that need a fresh write enable on resume are not covered), or
+    - make sure the OCTOSPI FIFO has enough room for each whole transfer before launching it.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.4
+  tags:
+  - octospi
+  - iom
+  - deadlock
+- id: st-stm32u5-575-octospi-csbound-partial-read
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: qspi
+  title: OCTOSPI returns wrong data on a read just past a CSBOUND page boundary
+  description_summary: If an 8- or 16-bit read in the last word before a CSBOUND page boundary is still
+    in progress when a read targets the first word of the next page, the second read returns invalid data.
+    SDMMC, which reads 32 bits, is not affected.
+  trigger_conditions:
+  - CSBOUND set in OCTOSPI_CR
+  - 8- or 16-bit read in the last word of a page followed by a read of the next page's first word
+  workaround:
+    status: partial
+    summary: Read the OCTOSPI memory with 32-bit accesses only.
+    steps:
+    - Use 32-bit data size for DMA reads.
+    - For the CPU, enable ICACHE and/or DCACHE and map the memory cacheable.
+    - For DMA2D with 4-, 8-, 16- or 24-bpp pictures, pad lines with dummy pixels so skipped spans cover
+      at least two words.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.5
+  tags:
+  - octospi
+- id: st-stm32u5-575-octospi-misaligned-ar-before-mm
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Misaligned address left in OCTOSPI_AR before switching to memory-mapped mode can deadlock or
+    corrupt writes
+  description_summary: Writing a misaligned address to OCTOSPI_AR in indirect write mode with DQSE = 1,
+    then switching to memory-mapped mode without triggering the write, may deadlock the first memory-mapped
+    request or corrupt the first memory-mapped writes. Rewriting AR with an aligned address before the
+    indirect write corrupts that write's data instead.
+  trigger_conditions:
+  - FMODE = 00 and DQSE = 1
+  - OCTOSPI_AR written with an address that is odd (two bytes per cycle) or not a multiple of four (four
+    bytes per cycle)
+  - Switch to memory-mapped mode without triggering the indirect write
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.6
+  tags:
+  - octospi
+- id: st-stm32u5-575-octospi-skipped-bytes-four-byte-boundary
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: qspi
+  title: OCTOSPI memory-mapped read corrupted after skipping bytes across a four-byte boundary
+  description_summary: On revision X, an 8- or 16-bit read that skips the last byte of a four-byte window,
+    followed by a read of the next window before the prefetch completes, gets data before it arrives from
+    memory; consecutive reads after it are also wrong.
+  trigger_conditions:
+  - Memory-mapped reads of 8 or 16 bits that skip the end of a four-byte window
+  - Next read in the following window before the prefetch ends
+  workaround:
+    status: available
+    summary: Use 32-bit memory-mapped reads (caches for the CPU, 32-bit DMA, padded DMA2D lines), or delay
+      the next read until the skipped bytes are prefetched.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.7
+  tags:
+  - octospi
+- id: st-stm32u5-575-octospi-hyperbus-dqs-min-latency
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: qspi
+  title: HyperBus reads with DQS deadlock if latency is below six cycles
+  description_summary: With DQS used for a HyperBus memory, programming fewer than six latency cycles
+    in TACC[7:0] of OCTOSPI_HLCR deadlocks reads.
+  trigger_conditions:
+  - HyperBus memory with DQS
+  - TACC below 6
+  workaround:
+    status: available
+    summary: Configure the memory and the controller for at least six latency cycles.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.8
+  tags:
+  - octospi
+  - hyperbus
+- id: st-stm32u5-575-octospi-misaligned-write-then-same-address
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI memory-mapped write to a misaligned address is lost if the same address is accessed right
+    after
+  description_summary: In memory-mapped mode with DQS, a write to an odd address in octal DTR or dual-quad
+    DTR mode is discarded when the next AHB cycle requests the same address.
+  trigger_conditions:
+  - Memory-mapped mode with DQS
+  - Octal DTR or dual-quad DTR
+  - Write to an odd address directly followed by an access to that address
+  workaround:
+    status: available
+    summary: Use even addresses, or put a NOP or delay between the write and the next access to that address.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.10
+  tags:
+  - octospi
+- id: st-stm32u5-575-octospi-abort-no-ahb-error-incr-burst
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Setting ABORT gives no AHB error for an undefined-length incremental burst
+  description_summary: Setting ABORT in OCTOSPI_CR should raise an AHB error for an ongoing request, but
+    it does not when that request is an undefined-length incremental burst.
+  trigger_conditions:
+  - ABORT set during an undefined-length incremental AHB burst
+  workaround:
+    status: partial
+    summary: Where possible, wait for the transfer to end before setting ABORT.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.11
+  tags:
+  - octospi
+  - abort
+- id: st-stm32u5-575-octospi-wrap-then-linear-read
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Linear read right after a wrap transaction to the same upper address can return prefetched wrong
+    data
+  description_summary: A linear read starting at the same MSB address as a just-finished wrap is treated
+    as sequential to it and served from the wrap's prefetch, corrupting the data. Wraps come mostly from
+    the cache refilling a line.
+  trigger_conditions:
+  - Wrap transaction followed by a linear read with the same MSB start address
+  workaround:
+    status: none
+    summary: None. Other masters should not linearly read the address range a wrap has just covered.
+  detectability: documentation_only
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.12
+  tags:
+  - octospi
+  - cache
+- id: st-stm32u5-575-octospi-octaram-8mbyte-limit
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI reaches only 8 Mbytes of a Macronix OctaRAM
+  description_summary: In OctaRAM mode (MTYP = 011) only 13 row address bits are sent, so only 8 Mbytes
+    can be addressed. PSRAM and HyperRAM are not affected.
+  trigger_conditions:
+  - MTYP = 011 (OctaRAM) with a memory larger than 8 Mbytes
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.13
+  tags:
+  - octospi
+  - octaram
+- id: st-stm32u5-575-octospi-octaram-refresh-variable-latency
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI misses extra write latency requested by some OctaRAMs during refresh
+  description_summary: In OctaRAM mode, the controller does not watch DQS during the instruction phase,
+    so memories (some ISSI parts, for example) that ask for extra latency when a refresh collides with
+    a write get corrupted data.
+  trigger_conditions:
+  - MTYP = 011 (OctaRAM)
+  - Memory that adds write latency on refresh collision
+  - Variable latency mode
+  workaround:
+    status: partial
+    summary: Put the memory in fixed latency mode.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.14
+  tags:
+  - octospi
+  - octaram
+- id: st-stm32u5-575-octospi-8bit-write-even-address
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI 8-bit memory-mapped write to an even address can be lost
+  description_summary: In memory-mapped mode with a kernel clock other than SYSCLK, an 8-bit write to
+    an even address may rarely drop NCS without any phases, or in HyperBus fixed latency send a single
+    latency with a delayed clock; either way the byte is lost.
+  trigger_conditions:
+  - Memory-mapped mode
+  - 8-bit write to an even address
+  - OCTOSPI kernel clock is not SYSCLK
+  workaround:
+    status: available
+    summary: Write only 16 or 32 bits in memory-mapped mode, or clock the OCTOSPI from SYSCLK.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.16
+  tags:
+  - octospi
+- id: st-stm32u5-575-adc1-awd-out-reset-by-unguarded
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC1 ADC_AWDy_OUT is cleared by conversions of unguarded channels
+  description_summary: ADC_AWDy_OUT should clear only after a guarded conversion back inside the thresholds,
+    but the end of any unguarded regular or injected conversion also clears it.
+  trigger_conditions:
+  - ADC_AWDy_OUT used
+  - Unguarded channels converted alongside guarded ones
+  workaround:
+    status: available
+    summary: Convert only guarded channels while ADC_AWDy_OUT is used, or use only its rising edge.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - watchdog
+  - adc1
+- id: st-stm32u5-575-adc1-injected-data-wrong-jdr
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC1 injected result can land in ADC_JDR1 when JADSTP coincides with conversion end
+  description_summary: With AHB clock over ten times the prescaled ADC clock, setting JADSTP exactly when
+    an injected conversion's data becomes available stores it in ADC_JDR1 instead of JDR2-4.
+  trigger_conditions:
+  - AHB clock more than 10x the ADC clock
+  - JADSTP set at the end of an injected conversion
+  workaround:
+    status: available
+    summary: Check that JEOS is set in ADC_ISR before setting JADSTP.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - injected
+  - adc1
+- id: st-stm32u5-575-adc4-error-during-adc1
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC4 results are disturbed when ADC1 converts at the same time
+  description_summary: ADC1 sampling disturbs VREF+ (external or VREFBUF), causing conversion errors on
+    a simultaneous ADC4 conversion.
+  trigger_conditions:
+  - ADC1 and ADC4 converting simultaneously
+  workaround:
+    status: partial
+    summary: Clock both ADCs identically with no prescaler, at 55 MHz or less and 45-55 % duty cycle,
+      or avoid simultaneous conversions.
+    steps:
+    - Set PRESC[3:0] to 0 in both ADC12_CCR and ADC4_CCR so both ADCs share source, frequency and phase.
+    - Keep the ADC clock at 55 MHz or less with ADC4 duty cycle between 45 % and 55 % (an even PLL2R divider
+      if pll2_r_ck is used).
+    - Prescalers may be used if ADC1 and ADC4 never convert at the same time.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - adc4
+  - adc1
+  - vref
+- id: st-stm32u5-575-adc-clock-request-after-reset
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC requests its kernel clock from reset, adding current
+  description_summary: After reset the ADC requests its kernel clock even when unused, increasing consumption.
+  trigger_conditions:
+  - ADC not configured after startup
+  workaround:
+    status: available
+    summary: At startup, enable then disable the ADC once and turn off its regulator.
+    steps:
+    - Set ADEN in ADC_CR and wait at least two ADC_CLK cycles.
+    - Set ADDIS and wait for ADEN to clear (about six ADC_CLK cycles).
+    - Clear ADVREGEN.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - adc4
+  - consumption
+- id: st-stm32u5-575-vrefbuf-overshoot-range4-stop
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: vrefbuf
+  title: VREFBUF output overshoots when started in Range 4 or in Stop 1/Stop 2
+  description_summary: Starting the voltage reference buffer while the regulator is in Range 4, or while
+    in Stop 1 or Stop 2, makes VREFBUF_OUT overshoot.
+  trigger_conditions:
+  - VREFBUF enabled in Range 4, Stop 1 or Stop 2
+  workaround:
+    status: available
+    summary: Switch to Range 1, 2 or 3 before enabling VREFBUF.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - vrefbuf
+- id: st-stm32u5-575-mdf-lfm-cck1-not-selectable
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: mdf
+  title: MDF serial interfaces cannot use MDF_CCK1 in low-frequency master mode
+  description_summary: In LFM mode, SCKSRC = 01 in MDF_SITFxCR selects MDF_CCK0 rather than MDF_CCK1,
+    so MDF_CCK0 is the only usable SITF clock.
+  trigger_conditions:
+  - MDF in low-frequency master mode
+  - SITFx expected to run from MDF_CCK1
+  workaround:
+    status: available
+    summary: Always enable MDF_CCK0 (CCK0EN in MDF_CKGCR) and select it for the SITFx interfaces.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - mdf
+- id: st-stm32u5-575-adf-lfm-cck1-not-selectable
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: mdf
+  title: ADF serial interface cannot use ADF_CCK1 in low-frequency master mode
+  description_summary: In LFM mode, SCKSRC = 01 in ADF_SITFxCR selects ADF_CCK0 rather than ADF_CCK1,
+    so ADF_CCK0 is the only usable SITF clock.
+  trigger_conditions:
+  - ADF in low-frequency master mode
+  - SITF expected to run from ADF_CCK1
+  workaround:
+    status: available
+    summary: Always enable ADF_CCK0 (CCK0EN in ADF_CKGCR) and select it for the SITF interface.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+  tags:
+  - adf
+- id: st-stm32u5-575-pssi-output-rdy-and-de
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: pssi
+  title: PSSI output mode cannot use PSSI_RDY and PSSI_DE together
+  description_summary: In output mode with both signals enabled (DERDYCFG = 011, 100 or 111), PSSI_DE
+    may fail to mark valid data.
+  trigger_conditions:
+  - PSSI output mode
+  - DERDYCFG = 011, 100 or 111
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+  tags:
+  - pssi
+- id: st-stm32u5-575-tim-bidirectional-break-short-pulse
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: timer
+  title: Bidirectional break mode fails for break pulses shorter than two kernel clocks
+  description_summary: With BKBID or BK2BID set, a break pulse shorter than two tim_ker_clk periods (or
+    a software break) is not reflected on the TIM_BKIN/BKIN2 pins, though the break happens internally.
+  trigger_conditions:
+  - BKBID or BK2BID set in TIMx_BDTR
+  - Break pulses shorter than two kernel clock periods, or software break events
+  workaround:
+    status: none
+    summary: None. If latency is acceptable, use the break interrupt to check and force the break input
+      low.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.16.1
+  tags:
+  - break
+- id: st-stm32u5-575-tim-ocref-clr-pwm
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: timer
+  title: ocref_clr can wrongly re-enable or disable the PWM output in combined or asymmetric modes
+  description_summary: In combined PWM mode 1 or asymmetric PWM mode 1 or 2, ocref_clr may unexpectedly
+    turn tim_ocxrefc on or off depending on when it is asserted and released.
+  trigger_conditions:
+  - Combined PWM mode 1, or asymmetric PWM mode 1 or 2
+  - ocref_clr used
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.16.2
+  tags:
+  - pwm
+  - ocref-clr
+- id: st-stm32u5-575-lptim-irq-stuck-on-disable
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: timer
+  title: Clearing LPTIM ENABLE near an interrupt can block Stop mode entry
+  description_summary: Clearing ENABLE in LPTIM_CR in a short window around an LPTIM interrupt can freeze
+    the interrupt line active, so the device cannot enter any Stop mode and loops in the LPTIM handler.
+    Rare, and on every LPTIM instance.
+  trigger_conditions:
+  - LPTIM disabled by clearing ENABLE
+  - LPTIM interrupt at about the same time
+  - Stop mode entry afterwards
+  workaround:
+    status: available
+    summary: Disable an LPTIM by pulsing its LPTIMxRST bit in RCC instead of clearing ENABLE.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.17.1
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32u5-575-lptim-arrm-cmpm-missed-slow-apb
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM one-shot can miss ARRM and CMPM with a slow APB clock and odd repetition
+  description_summary: In one-shot mode with the APB clock slower than the kernel clock and an odd REP
+    value, ARRM and CMPM may not be set at the end of the repetition cycle.
+  trigger_conditions:
+  - LPTIM one-shot mode
+  - APB clock lower than kernel clock
+  - Odd value in LPTIM_RCR
+  workaround:
+    status: available
+    summary: Keep ARR and CMP at or above KER_CLK / (2 x APB_CLK).
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.17.2
+  tags:
+  - lptim
+- id: st-stm32u5-575-lptim-dier-write-clears-flag
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: timer
+  title: Changing an LPTIM_DIER bit clears the matching LPTIM_ISR flag
+  description_summary: Any change to an interrupt enable bit in LPTIM_DIER also clears the corresponding
+    status flag in LPTIM_ISR.
+  trigger_conditions:
+  - LPTIM_DIER modified while a flag may be pending
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.17.3
+  tags:
+  - lptim
+  - interrupt
+- id: st-stm32u5-575-lptim-overcapture-stops
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: timer
+  title: LPTIM overcapture detection stops if CCxOF is cleared during a capture
+  description_summary: 'On revision X, clearing CCxOF in LPTIMx_ISR at the moment a new capture is detected
+    disables overcapture detection: no flag, no interrupt.'
+  trigger_conditions:
+  - LPTIM input capture with overcapture monitoring
+  - CCxOF cleared while a capture pulse is active
+  workaround:
+    status: partial
+    summary: After clearing CCxOF, clear CCxE, wait at least PRESC x 3 kernel clocks, then set CCxE again.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.17.4
+  tags:
+  - lptim
+  - input-capture
+- id: st-stm32u5-575-iwdg-ewi-no-stop-wakeup
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG early wakeup interrupt does not wake the device from Stop 0, 1 or 2
+  description_summary: The IWDG keeps running in Stop and its reset still exits Stop, but its early wakeup
+    interrupt does not wake the device from Stop 0, 1 or 2 (Stop 3 is excluded by design).
+  trigger_conditions:
+  - IWDG early wakeup interrupt expected to wake from Stop 0, 1 or 2
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.18.1
+  tags:
+  - iwdg
+  - stop-mode
+- id: st-stm32u5-575-iwdg-stopped-by-bdrst
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: Setting BDRST stops the IWDG clock, and BDRST is not protected when LSI or IWDG is secure
+  description_summary: A started IWDG should stop only on system reset, but setting BDRST in RCC_BDCR
+    stops LSI and thus the IWDG; BDRST also stays writable by non-secure code when LSI or IWDG is secure.
+  trigger_conditions:
+  - IWDG running
+  - BDRST set in RCC_BDCR
+  workaround:
+    status: partial
+    summary: Clear BDRST right after setting it; protect it by making at least one RTC or TAMP function
+      secure.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.18.2
+  tags:
+  - iwdg
+  - backup-domain
+  - trustzone
+- id: st-stm32u5-575-rtc-subsecond-alarm-repeats-debug
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm flag keeps being set while the core is halted in debug
+  description_summary: The subsecond alarm downcounter keeps its clock while the core is stopped in debug
+    even if the RTC is set to stop, so an alarm using MASKSS that fires just before a breakpoint or printf
+    keeps setting ALRAF/ALRBF.
+  trigger_conditions:
+  - Core halted in debug
+  - RTC alarm with MASKSS non-zero
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.19.1
+  tags:
+  - alarm
+  - debug
+- id: st-stm32u5-575-rtc-binary-ssclr-no-reload
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: rtc
+  title: In binary mode SSR is not reloaded when RTC_ALRxBINR changes at the match
+  description_summary: With SSCLR set in binary mode, SSR should reload to 0xFFFF FFFF after it reaches
+    RTC_ALRxBINR, but if ALRxBINR is changed while SSR equals it, SSR keeps decrementing.
+  trigger_conditions:
+  - RTC binary mode
+  - SSCLR = 1
+  - RTC_ALRxBINR modified right after its alarm
+  workaround:
+    status: available
+    summary: Wait one ck_apre cycle after the alarm before changing ALRxBINR, or reprogram it from the
+      other alarm set to 0xFFFF FFFF.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.19.2
+  tags:
+  - binary-mode
+  - alarm
+- id: st-stm32u5-575-rtc-calendar-shadow-transient
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Calendar read through shadow registers can rarely return a wrong value
+  description_summary: With BYPSHAD = 0, RTC_SSR, RTC_TR and RTC_DR may very rarely be copied to the shadow
+    registers mid-transition, giving a value that is wrong for one RTC kernel clock cycle.
+  trigger_conditions:
+  - BYPSHAD = 0
+  - Reading RTC_SSR, RTC_TR or RTC_DR
+  workaround:
+    status: available
+    summary: Set BYPSHAD, read the calendar twice and repeat until two reads match.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.19.3
+  tags:
+  - calendar
+  - shadow-registers
+- id: st-stm32u5-575-tamp-itamp6-debug-rdp0
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Internal tamper 6 can trigger with a debugger connected in RDP Level 0
+  description_summary: ITAMP6F in TAMP_SR may be set unexpectedly when a debugger is connected at RDP
+    Level 0 and the device switches to VBAT (VDD below BOR0).
+  trigger_conditions:
+  - Debugger connected at RDP Level 0
+  - Internal tamper 6 enabled
+  - Switch to VBAT
+  workaround:
+    status: available
+    summary: Keep internal tamper 6 off during development and enable it afterwards.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.19.4
+  tags:
+  - tamp
+  - debug
+  - rdp
+- id: st-stm32u5-575-i2c-sda-sampling-short-setup
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C samples the old SDA value when data setup time is below one kernel clock period
+  description_summary: If the transmitter's tSU;DAT is shorter than one I2C kernel clock period, the previous
+    SDA level is sampled, corrupting address, data or acknowledge bits.
+  trigger_conditions:
+  - Transmitter data setup time shorter than one I2CCLK period
+  workaround:
+    status: partial
+    summary: Raise I2CCLK (at least 4, 10 or 20 MHz for Standard, Fast and Fast-mode Plus at minimum setup
+      times) or lengthen the transmitter's setup time.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.20.1
+  tags:
+  - timing
+- id: st-stm32u5-575-i2c-spurious-berr-controller
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C controller mode can flag a spurious bus error
+  description_summary: In controller mode BERR may be set, and its interrupt raised, without a real bus
+    error; the transfer itself continues normally.
+  trigger_conditions:
+  - I2C in controller mode
+  workaround:
+    status: available
+    summary: Clear BERR in the handler and carry on with the transfer.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.20.2
+  tags:
+  - bus-error
+- id: st-stm32u5-575-i2c-sda-held-smbus-timeout-target
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C target keeps SDA low after an SMBus timeout
+  description_summary: When tTIMEOUT or tLOW:SEXT expires while the target drives SDA low to acknowledge,
+    the timeout is reported but SDA is not released, stalling the bus so the controller cannot send RESTART
+    or STOP.
+  trigger_conditions:
+  - I2C target mode with SMBus timeouts enabled
+  - Timeout expires while the target acknowledges
+  workaround:
+    status: available
+    summary: On TIMEOUT, wait for the expected end of frame; if STOPF is still low, clear PE, wait three
+      APB cycles and re-enable.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.20.3
+  tags:
+  - smbus
+  - timeout
+- id: st-stm32u5-575-usart-glitch-in-stop-bit
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART data can be corrupted by a short glitch in the second half of the stop bit
+  description_summary: On revisions W and U, in every mode but synchronous slave, a low glitch shorter
+    than half a bit in the second half of the stop bit can corrupt the received data.
+  trigger_conditions:
+  - USART receiving in any mode except synchronous slave
+  - Noisy receive line
+  workaround:
+    status: available
+    summary: Keep the receive line clean or filter out the glitches.
+  detectability: documentation_only
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.21.1
+  tags:
+  - noise
+- id: st-stm32u5-575-usart-dmat-toggle-no-dma-request
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART stops issuing DMA requests after DMAT is cleared and set again
+  description_summary: With DMA transmission, clearing DMAT in USART_CR3 and setting it again for the
+    next transfer stops the DMA requests, so nothing is sent.
+  trigger_conditions:
+  - DMA transmission (DMAT = 1)
+  - DMAT cleared and set again
+  workaround:
+    status: available
+    summary: Avoid clearing DMAT; if needed, toggle UE after clearing it (transmit-only use), or use polling
+      or interrupts for the next transfer.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.21.2
+  tags:
+  - dma
+- id: st-stm32u5-575-usart-cm-wakeup-autonomous-no-fifo
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART character match cannot wake from Stop in autonomous mode without FIFO
+  description_summary: In autonomous mode with the FIFO disabled, the character match interrupt (CMIE)
+    does not wake the device from Stop.
+  trigger_conditions:
+  - USART autonomous mode
+  - FIFO disabled
+  - Wakeup from Stop by character match expected
+  workaround:
+    status: available
+    summary: Receive through DMA instead.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.21.3
+  tags:
+  - autonomous-mode
+  - stop-mode
+- id: st-stm32u5-575-usart-smartcard-half-stop-bit
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: usart
+  title: USART smartcard mode receives wrong data with 0.5 stop bit
+  description_summary: In smartcard mode with 0.5 stop bit selected, received data is wrong.
+  trigger_conditions:
+  - Smartcard mode
+  - 0.5 stop bit configuration
+  workaround:
+    status: available
+    summary: Use 1.5 stop bits.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.21.4
+  tags:
+  - smartcard
+- id: st-stm32u5-575-usart-spi-master-autonomous-cpol1
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART as SPI master in autonomous mode sends bad data with CPOL = 1
+  description_summary: When the USART is the SPI master transmitter in autonomous mode with CPOL set in
+    USART_CR2, the slave receives wrong data.
+  trigger_conditions:
+  - USART SPI master transmitter
+  - Autonomous mode
+  - CPOL = 1
+  workaround:
+    status: available
+    summary: Do not set CPOL in autonomous mode.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.21.5
+  tags:
+  - spi-mode
+  - autonomous-mode
+- id: st-stm32u5-575-usart-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during reception can corrupt USART data
+  description_summary: Turning auto baud rate off by clearing ABREN after a detection, while a reception
+    is ongoing, can lose or corrupt received data.
+  trigger_conditions:
+  - Auto baud rate detection used
+  - ABREN cleared while receiving
+  workaround:
+    status: available
+    summary: Do not clear ABREN.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.21.6
+  tags:
+  - auto-baud
+- id: st-stm32u5-575-usart-ne-with-onebit
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART noise error flag is set on START bit noise with ONEBIT set
+  description_summary: With the one-sample-bit method (ONEBIT = 1), NE should stay clear, but noise on
+    the START bit still sets it.
+  trigger_conditions:
+  - ONEBIT = 1 in USART_CR3
+  - Noise on the START bit
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.21.7
+  tags:
+  - noise
+- id: st-stm32u5-575-lpuart-dmat-toggle-no-dma-request
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART stops issuing DMA requests after DMAT is cleared and set again
+  description_summary: With DMA transmission, clearing DMAT in LPUART_CR3 and setting it again for the
+    next transfer stops the DMA requests, so nothing is sent.
+  trigger_conditions:
+  - LPUART DMA transmission (DMAT = 1)
+  - DMAT cleared and set again
+  workaround:
+    status: available
+    summary: Avoid clearing DMAT; if needed, toggle UE after clearing it (transmit-only use), or use polling
+      or interrupts for the next transfer.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.1
+  tags:
+  - lpuart
+  - dma
+- id: st-stm32u5-575-lpuart-cm-wakeup-autonomous-no-fifo
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART character match cannot wake from Stop in autonomous mode without FIFO
+  description_summary: In autonomous mode with the FIFO disabled, the LPUART character match interrupt
+    (CMIE) does not wake the device from Stop.
+  trigger_conditions:
+  - LPUART autonomous mode
+  - FIFO disabled
+  - Wakeup from Stop by character match expected
+  workaround:
+    status: available
+    summary: Receive through DMA instead.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.2
+  tags:
+  - lpuart
+  - autonomous-mode
+  - stop-mode
+- id: st-stm32u5-575-lpuart-tx-jitter-low-brr
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART transmit jitter with a kernel clock to baud ratio between 3 and 4
+  description_summary: The LPUART transmitter does not reset its bit length sequence between bytes, so
+    with a non-integer clock to baud ratio between three and four (32.768 kHz at 9600 baud, for example)
+    the jitter can desynchronize the receiver.
+  trigger_conditions:
+  - LPUART transmitting
+  - Kernel clock / baud rate is non-integer and between 3 and 4
+  workaround:
+    status: partial
+    summary: Raise the kernel clock or lower the baud rate, or oversample with a faster clock on the receiver.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.22.3
+  tags:
+  - lpuart
+  - baud-rate
+- id: st-stm32u5-575-spi-last-rx-corrupt-crcsize
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI last received data can be corrupted when CRCSIZE is below 8 bits with CRC off
+  description_summary: With CRCEN = 0, TSIZE > 0 and CRCSIZE set below 00111, the last data in the RxFIFO
+    may be corrupted.
+  trigger_conditions:
+  - CRCEN = 0
+  - TSIZE > 0
+  - CRCSIZE < 00111
+  workaround:
+    status: available
+    summary: Leave CRCSIZE at its default 00111 while receiving with CRC off and TSIZE > 0.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.23.1
+  tags:
+  - crc
+- id: st-stm32u5-575-spi-modf-no-interrupt
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI mode fault does not raise its interrupt
+  description_summary: A mode fault disables the SPI, and that blocks the MODF interrupt even with MODFIE
+    set.
+  trigger_conditions:
+  - MODFIE set and a mode fault occurs
+  workaround:
+    status: available
+    summary: Poll MODF in software.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.23.2
+  tags:
+  - mode-fault
+  - multi-master
+- id: st-stm32u5-575-spi-rdy-late-high-sck
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave RDY output can be too late at high serial clock rates
+  description_summary: With RDY enabled (RDIOM), the slave may not signal Not ready in time when SCK exceeds
+    2x, 6x or 14x the APB clock for 8-15, 16-23 or 24-32 bit data, causing overrun or underrun.
+  trigger_conditions:
+  - SPI slave with RDIOM set
+  - SCK above the listed multiples of the APB clock
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.23.3
+  tags:
+  - rdy
+  - slave
+- id: st-stm32u5-575-spi-autonomous-suspend-blocks
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI master suspension through DMA in Stop blocks the SPI in autonomous mode
+  description_summary: When a master in autonomous mode (TRIGEN = 1) is suspended by setting CSUSP through
+    the DMA in Stop mode, the SPI blocks and SUSPF never sets.
+  trigger_conditions:
+  - SPI master in autonomous mode (TRIGEN = 1)
+  - CSUSP set by DMA in Stop mode
+  workaround:
+    status: none
+    summary: None. Avoid suspending in Stop when TSIZE > 0; with TSIZE = 0, disable and hardware-reset
+      the SPI after suspending.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.23.4
+  tags:
+  - autonomous-mode
+  - stop-mode
+- id: st-stm32u5-575-spi-spe-not-cleared-modf
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI mode fault may not clear SPE
+  description_summary: In multi-master use with hardware SS monitoring (SSM = 0, SSOE = 0), setting SPE
+    just as SS becomes active gives a MODF that switches to slave but leaves SPE set.
+  trigger_conditions:
+  - SSM = 0 and SSOE = 0
+  - SPE set at the moment SS goes active
+  workaround:
+    status: available
+    summary: Clear SPE in software when MODF leaves it set.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.23.5
+  tags:
+  - mode-fault
+  - multi-master
+- id: st-stm32u5-575-spi-slave-stall-no-extra-sck
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave with Ready signaling can stall in Stop mode if the master stops SCK at once
+  description_summary: In Stop mode, a slave with RDIOM set may never return to Ready when the master
+    stops SCK immediately after Not ready; STM32 masters add extra SCK periods and avoid it.
+  trigger_conditions:
+  - SPI slave in Stop mode with RDIOM set
+  - Master stops SCK right after Not ready
+  workaround:
+    status: available
+    summary: Do not enable Ready signaling with such a master.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.23.6
+  tags:
+  - rdy
+  - slave
+  - stop-mode
+- id: st-stm32u5-575-spi-outputs-truncated-after-eot
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: spi
+  title: Disabling SPI right after EOT can truncate the output signals
+  description_summary: With a fast PCLK and slow SCK, disabling the SPI immediately after EOT (TSIZE >
+    0) can cut the outputs short, for example leaving the master's last SCK pulse asymmetric with CPHA
+    = 0.
+  trigger_conditions:
+  - TSIZE > 0
+  - SPI disabled immediately after EOT
+  - High PCLK to SCK ratio
+  workaround:
+    status: available
+    summary: Add a delay between EOT and disabling, or lower the PCLK to SCK ratio.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.23.7
+  tags:
+  - eot
+- id: st-stm32u5-575-fdcan-edge-filter-desync
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN with edge filtering can misread the first bit of a frame
+  description_summary: With EFBI set, if the end of the integration phase coincides with a falling edge
+    on FDCAN_Rx, the first bit is received wrong, the CRC fails and an error frame is sent. Standard frames
+    are not affected.
+  trigger_conditions:
+  - EFBI = 1 in FDCAN_CCCR
+  - Falling edge at the end of the integration phase
+  workaround:
+    status: available
+    summary: Disable edge filtering or rely on retransmission.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.24.1
+  tags:
+  - fdcan
+- id: st-stm32u5-575-fdcan-tx-fifo-order-inverted
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN can swap two Tx FIFO messages when a dedicated Tx buffer holds higher priority
+  description_summary: When a dedicated Tx buffer and a Tx FIFO are both used (TFQM = 0) and the buffer's
+    messages have higher CAN priority, two consecutive Tx FIFO messages may go out in reverse order.
+  trigger_conditions:
+  - Dedicated Tx buffer and Tx FIFO used together (TFQM = 0)
+  - Tx buffer messages with higher priority than the FIFO ones
+  workaround:
+    status: available
+    summary: Keep one FIFO element pending at a time, use only the Tx FIFO, or replace the FIFO by two
+      alternating dedicated Tx buffers.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.24.2
+  tags:
+  - fdcan
+- id: st-stm32u5-575-otg-fs-host-hang-ls-via-hub
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS host can hang talking to a low-speed device through a hub
+  description_summary: Connected to a low-speed device via a hub, the host transmitter state machine may
+    hang, ending in a port disconnect interrupt after a timeout.
+  trigger_conditions:
+  - OTG_FS host
+  - Low-speed device behind a hub
+  workaround:
+    status: none
+    summary: None. More capacitance on the data lines may reduce how often it happens.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.25.1
+  tags:
+  - host
+  - hub
+- id: st-stm32u5-575-otg-fs-csr-access-during-txfifo-push
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS register access between the last two TxFIFO pushes corrupts transfer size
+  description_summary: 'With AHB SINGLE bursts for TxFIFO writes, accessing another endpoint''s or channel''s
+    registers between the last two 32-bit pushes of a packet makes the core decrement the transfer size
+    wrongly: in device mode a corrupt packet may be sent, in host mode the final short packet of a periodic
+    OUT transfer is not sent.'
+  trigger_conditions:
+  - Slave (non-DMA) mode with AHB SINGLE burst writes to the TxFIFO
+  - Register access for another endpoint or channel between the last two pushes of a packet
+  workaround:
+    status: available
+    summary: In device mode use one packet per IN transfer; in host mode send full packets and the final
+      short packet as separate transfers.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.25.2
+  tags:
+  - device
+  - host
+  - fifo
+- id: st-stm32u5-575-otg-fs-zlp-replaced-by-data
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS device can send a data packet instead of a zero-length packet
+  description_summary: If an IN endpoint is enabled together with or just after CNAK, two AHB cycles before
+    the host token ends, a wrong data packet may be sent in place of a ZLP. ST has not seen it in a real
+    application.
+  trigger_conditions:
+  - Device mode IN transfer with XFRSIZ = 0 and PKTCNT = 1
+  - EPENA set together with or right after CNAK
+  workaround:
+    status: available
+    summary: Set SNAK, wait 20 AHB cycles, set EPENA, wait 15 AHB cycles, then set CNAK.
+    steps:
+    - Write DIEPCTLx with SNAK = 1 and CNAK = 0.
+    - Wait 20 AHB clock cycles.
+    - Set EPENA.
+    - Wait 15 AHB clock cycles.
+    - Write CNAK = 1 and SNAK = 0.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.25.3
+  tags:
+  - device
+  - zlp
+- id: st-stm32u5-575-otg-fs-hidden-multval-interrupt
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: Hidden OTG_FS battery charger status interrupt is masked by CIDSCHGM
+  description_summary: An undocumented bit 20 (MULTVALCHG) in OTG_GOTGINT shares the CIDSCHGM mask, so
+    it cannot always be masked and must be cleared when CIDSCHG is serviced.
+  trigger_conditions:
+  - CIDSCHG interrupt enabled
+  workaround:
+    status: available
+    summary: When servicing CIDSCHG, write 1 to OTG_GINTSTS.CIDSCHG and to bit 20 of OTG_GOTGINT (one
+      write is enough).
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.25.4
+  tags:
+  - otg
+  - interrupt
+- id: st-stm32u5-575-otg-fs-false-cidschg-after-reset
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS sets a false CIDSCHG interrupt after reset
+  description_summary: After an RCC reset or a CSRST core reset, OTG_GINTSTS.CIDSCHG is set without a
+    real ID change.
+  trigger_conditions:
+  - CIDSCHG interrupt enabled after an OTG_FS reset
+  workaround:
+    status: available
+    summary: Ignore CIDSCHG when CURMOD = 1 and CIDSTS = 1 in OTG_GOTGCTL.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.25.5
+  tags:
+  - otg
+  - interrupt
+- id: st-stm32u5-575-ucpd-txhrst-underflow-crc
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: ucpd
+  title: UCPD hard reset on a write underflow can corrupt the next packet's CRC
+  description_summary: Issuing TXHRST exactly when a write data underflow is detected during transmission
+    can give the following packet a wrong CRC.
+  trigger_conditions:
+  - UCPD transmit by software writes to UCPD_TXDR
+  - TXHRST at the moment of an underflow
+  workaround:
+    status: available
+    summary: Feed UCPD_TXDR by DMA (TXDMAEN); retransmission then recovers a bad CRC.
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.26.1
+  tags:
+  - usb-pd
+- id: st-stm32u5-575-ucpd-ordered-set-multiple-errors
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  - W
+  - U
+  fixed_in_revision: null
+  peripheral: ucpd
+  title: UCPD reports an ordered set with several errors in one K-code as invalid
+  description_summary: RXSOP3OF4 is raised only for a single error, and RXERR for any multiple errors,
+    so ordered sets the Power Delivery standard would accept are rejected. The device still meets the
+    standard.
+  trigger_conditions:
+  - Received ordered set with multiple errors within one K-code
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.26.2
+  tags:
+  - usb-pd
+- id: st-stm32u5-575-ucpd-rp-tolerance
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: ucpd
+  title: UCPD Rp current source can exceed the Type-C tolerance in 1.5 A mode
+  description_summary: On revision X, as a source in 1.5 A mode, Rp may deviate up to ±10 % at VDD 3.3
+    V ±5 % and ±12 % over 3.0-3.6 V, against ±8 % allowed; it stays within ±8 % at 3.3 V ±5 % between
+    -10 and 90 °C.
+  trigger_conditions:
+  - UCPD as source in 1.5 A mode
+  - VDD or temperature outside 3.3 V ±5 % and -10 to 90 °C
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.26.3
+  tags:
+  - usb-pd
+  - type-c
+- id: st-stm32u5-575-ucpd-rd-tolerance
+  vendor: st
+  family: stm32u5
+  part_numbers:
+  - STM32U575xx
+  - STM32U585xx
+  affected_silicon_revisions:
+  - X
+  fixed_in_revision: W
+  peripheral: ucpd
+  title: UCPD Rd pull-down can leave the Type-C tolerance at temperature extremes
+  description_summary: On revision X, as a sink, Rd may fall to about 4200 Ω below -10 °C or rise to about
+    5800 Ω above 90 °C, outside the 4590-5610 Ω window.
+  trigger_conditions:
+  - UCPD as sink
+  - Temperature below -10 °C or above 90 °C
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0499
+    document_revision: '12'
+    date: '2026-06-24'
+    title: STM32U575xx and STM32U585xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+    section: 2.26.4
+  tags:
+  - usb-pd
+  - type-c

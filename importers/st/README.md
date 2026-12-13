@@ -271,3 +271,18 @@ needs its columns added to `COLUMNS`.
   value. No `device_id` is set.
 - The documentation errata 2.2.10, 2.6.6, 2.11.4 and 2.12.3 are not in Table 3
   and have no record. Section 2.1 (Cortex-M0+) lists no erratum.
+
+## Status for STM32U575xx/STM32U585xx (ES0499)
+
+- `data/st/stm32u5/errata-es0499.yaml` holds all 99 limitations of ES0499
+  Rev 12 (2026-06-24), read from the PDF itself (SHA-256 in `sources/st.yaml`).
+  Affected revisions and workaround status follow Table 3; the cross-check
+  confirms every row.
+- Table 3 has three columns: Rev. X, Rev. W and Rev. U, with REV_IDs 0x2001,
+  0x3001 and 0x3007 from Table 2 (`revisions-stm32u575.yaml`). No `device_id`
+  is set.
+- Some Table 3 cells carry a footnote mark after a space (`N (3)`), which the
+  table reader now accepts. Section 2.2.17 applies only to the STM32U575QII and
+  STM32U585QII; the record says so in its summary and triggers.
+- The documentation errata 2.2.23, 2.6.9, 2.6.15, 2.7.1, 2.8.3, 2.14.1 and
+  2.15.1 are not in Table 3 and have no record.
