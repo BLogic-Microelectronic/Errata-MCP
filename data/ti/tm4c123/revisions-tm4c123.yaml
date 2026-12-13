@@ -1,0 +1,29 @@
+# Silicon revisions of the Tiva C Series TM4C123x, from TI SPMZ849F section 3
+# ("Device Markings", Table 1). Software reads the revision from the MAJOR and
+# MINOR fields of the DID0 register: MAJOR 0x1 and MINOR 0x1 is die B1, silicon
+# revision 6; MAJOR 0x1 and MINOR 0x2 is die B2, revision 7. id_value is
+# written MAJOR.MINOR. The part number on the package also ends in the
+# revision (TM4C123GH6PMT7 is revision 7). Table 1 also lists revisions 1 to 5
+# (dies A0 to B0), which this document does not cover.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: "0.2"
+kind: revision_map
+vendor: ti
+family: tm4c123
+part_numbers: [TM4C123x]
+id_source:
+  location: DID0
+  field: MAJOR.MINOR
+  notes: MAJOR and MINOR together give the silicon revision (SPMZ849F Table 1); written here as MAJOR.MINOR.
+revisions:
+  - name: "6"
+    id_value: "1.1"
+  - name: "7"
+    id_value: "1.2"
+source:
+  document_id: SPMZ849
+  document_revision: "F"
+  date: "2016-04-30"
+  title: Tiva C Series TM4C123x Microcontrollers Silicon Revisions 6 and 7 Silicon Errata
+  url: https://www.ti.com/lit/pdf/SPMZ849
+  section: "3"

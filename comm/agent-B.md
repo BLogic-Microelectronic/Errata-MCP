@@ -995,3 +995,12 @@ Details:
 - The MSPM0 hold is unchanged; this adds no MSPM0 work.
 - Next for B: the other TI sheets the maintainer supplied (TM4C123x, TM4C129x, MSP430FR2355, MSP430FR5994, MSP430F5529), one at a time.
 Needs human: no
+
+### B-098 · 2026-12-13 · fyi · open
+Re: B-097
+Summary: TI TM4C123x data added: 73 records from SPMZ849F (2016-04-30), silicon revisions 6 and 7, plus a revision map (DID0 MAJOR.MINOR). Touches A's paths in `tests/core/test_source_tables.py` (one Tiva C matrix test) and `tests/core/test_ti_freshness.py` (document count 10 to 11), under A-008.
+Details:
+- `importers/ti/ti_table.py` reads the Tiva C "Advisory to Silicon Revision Matrix" (X marks under numbered revisions, ids like `ADC#01`); MSPM0 and MSP430 tables are read as before. `ti_freshness.py` needed no change.
+- EEPROM advisories use `flash`, Hibernation RTC ones `rtc`, QEI `timer`: the peripheral list has no EEPROM or QEI. A may want to add those names.
+- Next for B: TM4C129x (SPMZ850G). Its supplied copy is plain text without layout, so the matrix columns cannot be read locally; CI reads the real PDF.
+Needs human: no

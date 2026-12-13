@@ -22,7 +22,9 @@ revisions its check marks fall under, with column headings that span two lines
 ("Rev A (Prototype X-" over "Marked Products)") or name several revisions
 ("Rev B, C, D"). MSP430 sheets print one "Rev X" per line above "Errata
 Number" and use ids without `_ERR_` (`BCL12`, `USCI40`); both are read, and
-`ti_freshness.py` takes those ids from the tables. An advisory listed in two tables keeps the first table's
+`ti_freshness.py` takes those ids from the tables. Tiva C (TM4C) sheets have
+one "Advisory to Silicon Revision Matrix" over several pages instead, with
+numbered revisions and an X under each affected one; it is read the same way. An advisory listed in two tables keeps the first table's
 marks and the other is printed as a note. `importers/source_tables.py` uses it
 on every pull request to compare each record's affected revisions with its
 row.
@@ -243,3 +245,21 @@ below), in our own words.
   24, 2019 to May 17, 2021").
 - CPU4 is listed under "Fixed by Compiler Advisories"; the compiler versions
   that work around it are recorded in `workaround.handled_by`.
+
+## TM4C123x (SPMZ849)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SPMZ849, Tiva C Series TM4C123x Microcontrollers Silicon Revisions 6 and 7 Silicon Errata | F (2016-04-30) | 73 |
+
+- Written from the PDF the maintainer supplied; `source.url` is TI's
+  literature link. Section is the advisory id (`ADC#01`).
+- Part pattern `TM4C123x`. Revisions 6 and 7 come from DID0 MAJOR and MINOR
+  (Table 1) and are written `1.1` and `1.2` in the revision map.
+- MEM#03, MEM#04 and SYSCTL#20 affect revision 6 only and are recorded as
+  fixed in 7; MEM#07, MEM#10 and MEM#11 affect revision 7 only.
+- The date is the end of the revision history range ("Changes from March 31,
+  2015 to April 30, 2016").
+- EEPROM advisories (MEM#02 to MEM#10) use the `flash` peripheral, the ROM
+  ones (MEM#11, MEM#19) `rom`, the Hibernation RTC ones `rtc`, and QEI#01
+  `timer`, as the schema has no EEPROM or QEI peripheral.

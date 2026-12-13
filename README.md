@@ -5,7 +5,7 @@ officially acknowledged), served to AI coding agents over the
 [Model Context Protocol](https://modelcontextprotocol.io) (MCP).
 
 > Status: early development, not yet released. The data covers chips from ST
-> (STM32), Espressif (ESP32), Nordic (nRF52) and TI (MSPM0, MSP430); see
+> (STM32), Espressif (ESP32), Nordic (nRF52) and TI (MSPM0, MSP430, TM4C); see
 > [Data coverage](#data-coverage) for the exact chips and document revisions.
 
 ## Why
@@ -152,6 +152,7 @@ section), a count per peripheral and the source document once. Ask again with
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
 | MSP430G2553 | TI SLAZ440 | Rev K (2021-05-17) | 20 |
+| TM4C123x | TI SPMZ849 | Rev F (2016-04-30) | 73 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -219,6 +220,9 @@ Fields we could not confirm from the source are listed in the record's
 - MSP430G2553: the revision is the letter on the package marking (SLAZ440K
   section 5); the device has no memory-mapped hardware revision. SLAZ440 covers
   the G2553 only, so other MSP430G2xx parts find no chip.
+- TM4C123x: the revision is read from DID0 MAJOR and MINOR (SPMZ849F Table 1);
+  give it as `1.1` (revision 6) or `1.2` (revision 7). Revisions 1 to 5 are not
+  covered. Cortex-M4F core errata are in ARM's notice (SPMZ637), not here.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 - LPC55S6x, LPC176x, LPC177x/8x and i.MX RT1170 (NXP): reference-only records (schema v0.3). NXP's

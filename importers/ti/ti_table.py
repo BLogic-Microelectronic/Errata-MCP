@@ -1,4 +1,4 @@
-"""Read the advisory tables of a TI MSPM0 errata document.
+"""Read the advisory tables of a TI errata document (MSPM0, MSP430, TM4C).
 
 Before the advisory descriptions, a TI errata document lists every advisory in
 a table per category (functional, preprogrammed software, debug only, fixed by
@@ -22,6 +22,15 @@ keeps the first table's marks; a disagreement is kept as a note.
 A row with no check mark lists an advisory that is present in none of the
 document's revisions (the document's notes then say it does not affect the
 device).
+
+Tiva C (TM4C) documents have one "Advisory to Silicon Revision Matrix"
+instead, continued over pages, with numbered revisions under "Affected" and an
+X under each affected one:
+
+    Advisory Number   Advisory Title                         Affected
+                                                              6        7
+    ADC#01            Retriggering a Sample Sequencer ...     X        X
+    MEM#03            EEPROM Data May be Corrupted ...        X
 """
 
 from __future__ import annotations
@@ -47,6 +56,15 @@ _END_RE = re.compile(
 _HEADING_LOOKBACK = 12
 _CHUNK_RE = re.compile(r"\S+(?: \S+)*")
 _REV_TOKEN_RE = re.compile(r"^[A-Z0-9]{1,2}$")
+
+
+# Tiva C matrix: "Table 2. Advisory to Silicon Revision Matrix (continued)",
+# rows "ADC#01  Title ...  X  X", ending at "5 Known Design Exceptions ...".
+_TM4C_TABLE_RE = re.compile(r"^Table \d+\. Advisory to Silicon Revision Matrix\b")
+_TM4C_ID_RE = re.compile(r"^\s*([A-Z][A-Z0-9]*#\d+)\s")
+_TM4C_END_RE = re.compile(r"^\d+\s+Known Design Exceptions\b")
+_TM4C_REVS_RE = re.compile(r"^\s*\d+(?:\s+\d+)*\s*$")
+_TM4C_MARK = "X"
 
 
 @dataclass
@@ -123,8 +141,56 @@ def _staggered_columns(lines: list[str], i: int) -> list[Column]:
     return cols
 
 
+def tm4c_matrix(text: str) -> Matrix:
+    """Advisory -> revisions for a Tiva C "Advisory to Silicon Revision Matrix"."""
+    out = Matrix()
+    lines = text.splitlines()
+    inside = False
+    cols: list[Column] = []
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if _TM4C_TABLE_RE.match(stripped):
+            inside = True
+            cols = []  # each page repeats the heading
+            continue
+        if not inside:
+            continue
+        if _TM4C_END_RE.match(stripped):
+            break
+        if not cols and _TM4C_REVS_RE.match(line):
+            cols = [Column((a + b) / 2, a, b, t) for a, b, t in _chunks(line)]
+            continue
+        m = _TM4C_ID_RE.match(line)
+        if not m:
+            continue
+        advisory = m.group(1)
+        if not cols:
+            out.problems.append(f"{advisory}: a row before any revision heading")
+            continue
+        revs: list[str] = []
+        for start, end, chunk in _chunks(line[m.end(1) :]):
+            if chunk != _TM4C_MARK:
+                continue
+            pos = m.end(1) + (start + end) / 2
+            col = min(cols, key=lambda c: abs(c.center - pos))
+            if abs(col.center - pos) > 6:
+                out.problems.append(
+                    f"{advisory}: a mark at column {int(pos)} is under no heading"
+                )
+                continue
+            if col.text not in revs:
+                revs.append(col.text)
+        if advisory in out.rows:
+            out.problems.append(f"{advisory}: listed twice in the matrix")
+            continue
+        out.rows[advisory] = revs
+    return out
+
+
 def matrix(text: str) -> Matrix:
     """Advisory -> the revisions its row marks, for every advisory table."""
+    if any(_TM4C_TABLE_RE.match(line.strip()) for line in text.splitlines()):
+        return tm4c_matrix(text)
     out = Matrix()
     lines = text.splitlines()
     inside = False
