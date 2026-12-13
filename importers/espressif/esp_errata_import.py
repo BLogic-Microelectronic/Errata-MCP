@@ -65,6 +65,7 @@ TARGETS: dict[str, tuple[str, str]] = {
     "esp32c6": ("esp32c6", "ESP32-C6"),
     "esp32h2": ("esp32h2", "ESP32-H2"),
     "esp32p4": ("esp32p4", "ESP32-P4"),
+    "esp32c5": ("esp32c5", "ESP32-C5"),
 }
 
 # Editorial fields copied into a record, in output order.
@@ -381,9 +382,9 @@ def tags_for_target(text: str, target: str) -> list[str]:
 _HEADING_RE = re.compile(r"^\[([A-Z0-9][A-Z0-9_.]*-[0-9][0-9.]*)\]\s+(.+?)\s*$")
 # The fix sentence comes first; a note may follow it (e.g. CPU-3.3), and the
 # sentence may say how it was fixed ("... `v1.0` by pulling pin 24 up", ESP32-S2
-# SYSTEM-117).
+# SYSTEM-117). ESP32-C5 SRAM-436 says "Fixed in hardware starting from chip revision".
 _FIXED_RE = re.compile(
-    r"^Fixed in chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`(\.(\s|$)|\s+by\s)"
+    r"^Fixed in (?:hardware starting from )?chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`(\.(\s|$)|\s+by\s)"
 )
 _PARTIAL_RE = re.compile(
     r"fixed in some batches of chip revision :bdg-success:`(v[0-9]+\.[0-9]+)`"

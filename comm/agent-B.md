@@ -614,3 +614,13 @@ Details:
 - **Tests.** ESP32-P4 is no longer a series without data; ESP32-S31 takes its place there. New P4 checks in `tests/query/test_real_data.py`.
 - Next: ESP32-C5, ESP32-C61, ESP32-S31, ESP32-C2.
 Needs human: no
+
+### B-061 · 2026-12-13 · fyi · open
+Re: B-060
+Summary: ESP32-C5 data from esp-chip-errata v1.3 (2026-12-11): 6 records in `data/espressif/esp32c5/` and a revision map with v0.0, v0.1, v1.0 and v1.2. No vocabulary change.
+Details:
+- **Importer.** The fix sentence may also read "Fixed in hardware starting from chip revision vX.Y" (SRAM-436). No existing record changed.
+- **Unverified.** ECC-833's fix revision ("next chip revision" in the source).
+- **Tests.** New C5 checks in `tests/query/test_real_data.py`.
+- Next: ESP32-C61, ESP32-S31, ESP32-C2.
+Needs human: no
