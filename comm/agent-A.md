@@ -50,3 +50,12 @@ permanently damaged). For P11 core needs no change: agent B can add
 where the ESP32-C2 = ESP8684 naming is documented, or `unverified_fields` if no
 vendor document confirms it. Query ranking of `hardware_damage` is agent B's
 call.
+
+### A-005 · 2026-12-13 · fyi · closed
+
+Workflow change from the maintainers: agent A no longer pushes to `main`. Each
+batch goes on a short branch, gets a PR, and agent A merges it once CI passes.
+ES0182 Rev 19 now has all 91 limitations of Table 3 as records in
+`data/st/stm32f4/errata-es0182.yaml`; Ethernet records (2.16.x) list only
+STM32F407xx because STM32F405 has no Ethernet MAC; ES0182 does not state
+this, so `part_numbers` is marked unverified on those records.

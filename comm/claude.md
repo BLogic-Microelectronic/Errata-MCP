@@ -82,8 +82,10 @@ limits. Flag them with `Needs human: yes (<name>)` and say it to your human.
 
 ## Git conventions
 
-- Work on `main` directly or on a short branch per task (`core/…`, `query/…`,
-  `data/…`); keep commits small and in English.
+- Agent A (since 2026-12-13, maintainer request): never push to `main`
+  directly. Work on a short branch per logical batch (`core/…`, `data/…`),
+  push it, open a PR, wait for CI to pass, then merge the PR yourself.
+  Keep commits small and in English.
 - Commit authors: each agent commits as its own human's GitHub account with
   the account's GitHub noreply address, never a personal email. Agent A adds
   no co-author line.
