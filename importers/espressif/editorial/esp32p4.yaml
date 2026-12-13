@@ -1,0 +1,350 @@
+# Editorial entries for the ESP32-P4 Series SoC Errata.
+# See editorial/esp32.yaml for the rules. License of this file: CC BY 4.0.
+
+esp32p4/data-errors-caused-by-asynchronous-timing-issues-in-the-mspi-address-overlap-detection-function:
+  reviewed_source: 74cb082c2ef96d9de6a8af03960f19ce6dc1d8aa75b7470c6d5dcf4bb4546e4b
+  slug: overlap-detect-clock-ratio-stale-read
+  peripheral: psram
+  title: PSRAM write-then-read can return stale data when the AXI/MSPI clock ratio is too high
+  description_summary: >-
+    On revision v3.0, the MSPI address overlap check has an asynchronous timing problem. When
+    DMA or cache writes a PSRAM range and then reads it back, and the AXI clock is too fast
+    compared with the MSPI core clock, the check can miss the overlap and the read returns the
+    data from before the write. Revision v3.1 fixes it.
+  trigger_conditions:
+    - DMA or cache writes a PSRAM address range and then reads the same range
+    - The AXI bus clock to MSPI core clock ratio is outside the safe range, which depends on AXI concatenation and chip timing
+  workaround:
+    status: available
+    summary: >-
+      Choose clock frequencies that keep the AXI clock within the documented multiple of the
+      MSPI core clock. The safe multiple depends on whether AXI concatenation is enabled and on
+      whether timing is assumed poor or normal.
+    steps:
+      - "Assuming poor timing: 3 x freq_core >= freq_axi with AXI concatenation, freq_core >= freq_axi without."
+      - "Assuming normal timing: 4 x freq_core >= freq_axi with AXI concatenation, 2 x freq_core >= freq_axi without."
+  detectability: static
+  impact: data_corruption
+  tags: [mspi, psram, clock-ratio, axi, overlap-detection, stale-data]
+
+esp32p4/device-hang-when-flash-power-on-sequence-runs-twice-with-rom-download-xpd-on-efuse:
+  reviewed_source: 553dc48d6b9ccc5cd43d5222f453111911c5b2f0b6e1791b9f9569258b024d40
+  slug: download-flash-power-on-twice-hang
+  peripheral: flash
+  title: Chip can hang in download mode if the flash power-on sequence runs twice
+  description_summary: >-
+    Revision v3.2 adds the rom_download_xpd_on eFuse so the ROM powers the flash itself during
+    download. If that power-on sequence runs a second time before a full power-on reset, the ROM
+    download flow may not exit and the chip can hang. This happens if a host still sends its own
+    power-on sequence, or if a USB UART reset (not a full POR) re-enters download after the eFuse
+    was set in Secure Download Mode. No silicon fix is planned.
+  trigger_conditions:
+    - The rom_download_xpd_on eFuse is programmed
+    - The flash power-on sequence runs twice within one power-on reset, for example after a USB UART reset that is not a full POR
+  workaround:
+    status: available
+    summary: >-
+      Program rom_download_xpd_on only when Secure Download Mode is really needed, and after
+      programming it do a full power-on reset before entering download over USB UART. An esptool
+      that checks the eFuse avoids sending a second power-on sequence outside Secure Download Mode.
+  detectability: documentation_only
+  impact: hang_or_reset
+  tags: [rom, download-mode, secure-download, efuse, usb-uart, flash-power]
+
+esp32p4/gdma-axi-read-permission-registers-do-not-control-individual-peripherals:
+  reviewed_source: 6b342ea481c7464b5bf2519f48eb36f33d6c1ab2e00b5b8da4d0cec77ff5fc0f
+  slug: gdma-axi-read-perms-not-per-peripheral
+  peripheral: apm
+  title: GDMA-AXI read permissions cannot be set per peripheral
+  description_summary: >-
+    The APM decodes the read address ID of GDMA-AXI requests incorrectly and treats LCD_CAM,
+    GP-SPI2, GP-SPI3, PARLIO, AES and SHA all as the DUMMY master. Their own read permission
+    registers have no effect; only PMS_DMA_AXI_PDMA_DUMMY_R_PMS_REG controls reads for all six
+    at once. All revisions are affected and no fix is planned.
+  trigger_conditions:
+    - Read access through GDMA-AXI is to be restricted for one of LCD_CAM, GP-SPI2, GP-SPI3, PARLIO, AES or SHA but not the others
+  workaround:
+    status: partial
+    summary: >-
+      Per-peripheral read restriction is not possible. To block reads of a region, clear its bit
+      in PMS_DMA_AXI_PDMA_DUMMY_R_PMS_REG, which applies to all six peripherals together.
+  detectability: static
+  impact: security
+  tags: [apm, pms, gdma-axi, access-permission, dma]
+
+esp32p4/load-access-fault-during-power-on-or-deepsleep-wakeup:
+  reviewed_source: dd88bc4909b28f1eda487f9fdfdca54ce0f79fedc453ffcd628851c58b94ce5c
+  slug: first-axi-reads-fault-at-boot
+  peripheral: flash
+  title: First MSPI reads after power-on or Deep-sleep wake-up can fault and stop the boot
+  description_summary: >-
+    On revision v3.0, the MSPI read-request channel can mishandle the first two AXI accesses
+    after power-on or Deep-sleep wake-up. This occasionally returns an error response and the
+    boot fails. Revision v3.1 fixes it.
+  trigger_conditions:
+    - The chip powers on or wakes from Deep-sleep and the first AXI reads go to flash or PSRAM through MSPI
+  workaround:
+    status: available
+    summary: >-
+      At power-on, rely on the watchdog to reset the chip; the second boot works. For Deep-sleep
+      wake-up, put a small stub in LP memory that does two dummy flash reads before jumping to
+      ROM (the document gives the register sequence). For PSRAM, do two dummy reads during
+      initialization before the first real access.
+    steps:
+      - "Power-on: let the watchdog timeout reset the chip if the first boot fails."
+      - "Deep-sleep wake-up: before sleeping, load into LP memory the document's stub that maps one MSPI MMU entry and performs two dummy AXI reads from flash, with CPU error responses disabled around them."
+      - "PSRAM: insert two dummy reads before the first real AXI read during PSRAM MSPI initialization."
+  detectability: revision_check
+  impact: hang_or_reset
+  tags: [mspi, boot, deep-sleep, wake-up, load-access-fault, psram]
+
+esp32p4/mem-to-mem-channel0-permission-conflict-due-to-shared-transaction-ID:
+  reviewed_source: f696293f7d5456b52a20cfdd5dcb0b791160c9d169640cb4d61f3c2760067c39
+  slug: m2m-ch0-shares-rmt-transaction-id
+  peripheral: dma
+  title: AHB DMA memory-to-memory channel 0 shares its access permissions with RMT DMA
+  description_summary: >-
+    On revision v3.0, a memory-to-memory transfer on AHB DMA channel 0 uses the same transaction
+    ID as the RMT peripheral's DMA. The two therefore share permission settings and cannot be
+    controlled separately, which can allow unintended access where isolation is needed.
+    Revision v3.1 fixes it.
+  trigger_conditions:
+    - AHB DMA channel 0 performs memory-to-memory transfers
+    - The system relies on separate access permissions for that channel and for RMT DMA
+  workaround:
+    status: available
+    summary: Use AHB DMA channel 1 or 2 for memory-to-memory transfers, not channel 0.
+  detectability: static
+  impact: security
+  tags: [ahb-dma, mem-to-mem, transaction-id, access-permission, rmt]
+
+esp32p4/output-regulators-cannot-generate-a-reliable-supply-when-peripheral-power-domain-is-off:
+  reviewed_source: 4c1f707c67ef54a856f1141c642d3167a300961c0d4a58ce94e4f9f9ae426514
+  slug: ldo-out-unreliable-peri-domain-off
+  peripheral: power
+  title: Output regulators are unreliable while the peripheral power domain is off
+  description_summary: >-
+    On revision v3.0, the on-chip output regulators do not produce a reliable supply when the
+    peripheral power domain is powered down. Revision v3.1 fixes it.
+  trigger_conditions:
+    - An output regulator supplies external components on the board
+    - The peripheral power domain is turned off, for example in Light-sleep
+  workaround:
+    status: available
+    summary: Keep the peripheral power domain on in Light-sleep when the output regulators power external parts.
+  detectability: static
+  impact: functional
+  tags: [ldo, output-regulator, power-domain, light-sleep]
+
+esp32p4/secure-boot-buffer-address-error-in-rom:
+  reviewed_source: aa1d66ce3ddf79dbe7d5e0da778792e90e306056e700811411a2a22124e353eb
+  slug: secure-boot-rom-buffer-in-l2-cache
+  peripheral: system
+  title: Secure boot can fail because the ROM places its buffer in L2 cache memory
+  description_summary: >-
+    On revision v3.0, the ROM sets the secure-boot buffer start to 0x4FF0_0000, which is L2 cache
+    data memory that the CPU cannot write. Data in the buffer can be lost, so hash or signature
+    checks during secure boot may fail. Revision v3.1 fixes it.
+  trigger_conditions:
+    - Secure boot is enabled on a revision v3.0 chip
+  workaround:
+    status: none
+    summary: The only workaround is not to enable secure boot on revision v3.0.
+  detectability: revision_check
+  impact: hang_or_reset
+  tags: [rom, secure-boot, l2-cache, signature-verification]
+
+esp32p4/secure-download-mode-flash-power-on-failure:
+  reviewed_source: 8f0bbe930f29eb0353014d98acc56511e877f0f63804200cf4897c6a22d5fdae
+  slug: secure-download-cannot-power-flash
+  peripheral: flash
+  title: Flash cannot be powered in Secure Download Mode, so download fails
+  description_summary: >-
+    In joint download boot mode the PMU leaves the flash unpowered, and esptool normally powers
+    it by setting the voltage eFuse and registers. With Secure Download Mode enabled
+    (ENABLE_SECURITY_DOWNLOAD), the ROM refuses register reads and writes, so the flash is never
+    powered and the download fails. Affects revision v3.1; revision v3.2 fixes it.
+  trigger_conditions:
+    - Secure Download Mode is enabled through the ENABLE_SECURITY_DOWNLOAD eFuse
+    - Firmware is downloaded to flash in joint download boot mode
+  workaround:
+    status: available
+    summary: >-
+      Do not enable Secure Download Mode, or add a board-level switch to power the flash
+      externally during download. Continuous external power can stop the flash from powering
+      down in sleep, so switch back to internal power before sleep.
+  detectability: static
+  impact: functional
+  tags: [rom, secure-download, flash-power, esptool, efuse, 1v8-flash]
+
+esp32p4/unaligned-dma-read-operations-may-return-old-data-when-accessing-overlapping-addresses:
+  reviewed_source: c737a93cd423925a8452389acc3c02e53ce204402bf3114912fa3272f265d347
+  slug: unaligned-dma-read-stale-data
+  peripheral: psram
+  title: Unaligned 1- or 2-byte DMA reads of PSRAM can return data from before a write
+  description_summary: >-
+    On revision v3.0, the MSPI overlap check computes a range 1 to 3 bytes too short for DMA reads
+    with a 1- or 2-byte burst that are not 4-byte aligned. If such a read overlaps a range that
+    was just written, it can return the old PSRAM content. Revision v3.1 fixes it.
+  trigger_conditions:
+    - A write to PSRAM is followed by a DMA read of an overlapping range
+    - The DMA read uses a 1- or 2-byte burst at an address that is not 4-byte aligned
+  workaround:
+    status: available
+    summary: Make all masters that can issue unaligned accesses, such as USB or SDMMC, use 4-byte aligned accesses.
+  detectability: static
+  impact: data_corruption
+  tags: [mspi, psram, dma, unaligned, overlap-detection, stale-data]
+
+esp32p4/unauthorized-ahb-access-may-block-subsequent-psram-or-flash-transactions:
+  reviewed_source: 17b289ee0ca9fcd00a5c7bce27dc651baa7f55433a5ce2f3ac36a71714fbabb6
+  slug: denied-ahb-access-stalls-psram-flash
+  peripheral: apm
+  title: A denied AHB master access can stall later PSRAM or flash transactions
+  description_summary: >-
+    When several AHB masters (USB OTG, GMAC, SDMMC, AHB PDMA and others) access PSRAM or flash
+    and one lacks permission, the DMA APM blocks that access but does not mask the downstream
+    response. Later valid accesses from permitted masters can then stall. Affects revisions up to
+    v3.0; revision v3.1 fixes it.
+  trigger_conditions:
+    - Several AHB masters access PSRAM or flash concurrently
+    - One of them makes an access that the DMA APM denies
+  workaround:
+    status: partial
+    summary: Avoid unauthorized accesses to PSRAM or flash; if the bus stalls, only a system reset recovers it.
+  detectability: static
+  impact: hang_or_reset
+  tags: [apm, ahb, access-permission, psram, flash, bus-stall]
+
+esp32p4/vdd-lp-back-drive-when-vdd-bat-supplies-deep-sleep:
+  reviewed_source: 29a904037c005600af9e1dc36394517eb6878719456d58d48e98d12c8e75c0db
+  slug: vdd-lp-back-drive-on-vdd-bat
+  peripheral: power
+  title: VDD_LP is back-driven to about 2.5 V when VDD_BAT powers Deep-sleep
+  description_summary: >-
+    On revisions v3.0 to v3.2, if VDD_BAT supplies the chip in Deep-sleep while VDD_LP is
+    unpowered, about 2.5 V appears on VDD_LP. Other devices sharing that supply rail are then
+    back-powered and leak current. A fix is planned for the next revision.
+  trigger_conditions:
+    - VDD_BAT supplies the chip in Deep-sleep and VDD_LP is not powered
+    - VDD_LP shares its supply with other devices on the board
+  workaround:
+    status: available
+    summary: Keep VDD_LP powered when using VDD_BAT, or do not connect VDD_LP to a rail that other devices share.
+  detectability: static
+  impact: functional
+  tags: [vdd-bat, vdd-lp, back-drive, deep-sleep, leakage]
+
+shared/ecdsa-invalid-r-and-s-signature-accepted:
+  reviewed_source: dd5431d383b0c848d7298bd193cbc9a7946afe92bbe4674d662fed8bdc300c3f
+  slug: ecdsa-zero-r-and-s-accepted
+  peripheral: crypto
+  title: ECDSA_DS accepts signatures whose r and s are both 0 or n
+  description_summary: >-
+    On revisions v3.0 to v3.2, the ECDSA_DS peripheral reports a signature as valid for any
+    message and public key when r is 0 or n and s is 0 or n, although such a signature is
+    invalid. No silicon fix is planned.
+  trigger_conditions:
+    - The ECDSA_DS peripheral verifies signatures, for example for ECDSA-based Secure Boot
+    - An attacker can supply the signature
+  workaround:
+    status: available
+    summary: Use RSA-based Secure Boot (RSA_DS) instead of ECDSA-based Secure Boot.
+  detectability: static
+  impact: security
+  tags: [ecdsa, signature-verification, secure-boot]
+
+shared/ecdsa-invalid-s-signature-accepted:
+  reviewed_source: c4f598596faa30349cce6453b720ac83f60b2dcffd419e05e218d53b75399f0c
+  slug: ecdsa-zero-s-accepted
+  peripheral: crypto
+  title: ECDSA_DS accepts signatures whose s is 0 or n
+  description_summary: >-
+    On revisions v0.0 to v1.3, the ECDSA_DS peripheral reports a signature as valid for any
+    message and public key when r equals the x coordinate of the public key plus the generator
+    point and s is 0 or n, although such a signature is invalid.
+  trigger_conditions:
+    - The ECDSA_DS peripheral verifies signatures, for example for ECDSA-based Secure Boot
+    - An attacker can supply the signature
+  workaround:
+    status: available
+    summary: Use RSA-based Secure Boot (RSA_DS) instead of ECDSA-based Secure Boot.
+  detectability: static
+  impact: security
+  tags: [ecdsa, signature-verification, secure-boot]
+
+shared/i2c-fail-in-multiple-reads-operation:
+  reviewed_source: 2135fcc3c0c9d4dc41f58b6998fbba448045c17606fe287c90c1a8ae6cd6bdf7
+  slug: slave-non-fifo-multi-read-fails
+  peripheral: i2c
+  title: I2C slave in non-FIFO mode returns wrong data on a multi-byte read
+  description_summary: >-
+    When the I2C slave runs in non-FIFO mode and the master reads several bytes in one
+    operation, the master does not receive the slave's data correctly.
+  trigger_conditions:
+    - The chip is an I2C slave with non-FIFO mode enabled
+    - The master reads more than one byte in a single read operation
+  workaround:
+    status: partial
+    summary: >-
+      Configure the slave with I2C_FIFO_ADDR_CFG_EN = 1, I2C_SLV_TX_AUTO_START_EN = 1 and
+      I2C_FIFO_PRT_EN = 0, and have the master read one byte per transaction with the sequence
+      RSTART, WRITE (slave address, FIFO address), RSTART, WRITE (slave address), READ (NACK),
+      STOP. Revision v3.0 fixes it.
+    steps:
+      - "On the slave set I2C_FIFO_ADDR_CFG_EN = 1, I2C_SLV_TX_AUTO_START_EN = 1, I2C_FIFO_PRT_EN = 0."
+      - On the master, read a single byte per transaction using the sequence above.
+  detectability: static
+  impact: data_corruption
+  tags: [i2c-slave, non-fifo, multi-read]
+
+shared/rmt-false-memory-empty-or-full-status:
+  reviewed_source: b5293cfbd422c0f38b505f5027d97697adcbde45857802e26166e6e96fd86c63
+  slug: false-mem-empty-full-async-clock
+  peripheral: rmt
+  title: RMT can falsely see its channel memory as empty or full when its clock is asynchronous to APB
+  description_summary: >-
+    The RMT keeps each channel's memory empty/full state in the APB clock domain and passes it to
+    the RMT clock domain. With an RMT clock source asynchronous to APB, that state can be wrong
+    for one RMT clock cycle as the address advances. It is rare, raises no error interrupt and
+    cannot be detected by software. All revisions are affected and no fix is planned.
+  trigger_conditions:
+    - RMT clock source is asynchronous to the APB clock
+    - A channel transmits or receives in normal (non-wrap) mode
+  workaround:
+    status: available
+    summary: >-
+      Use wrap mode (TX with an end-marker and threshold refills; RX with RMT_RX_LIM set to the
+      block size and the threshold interrupt), or stay in normal mode only with the channel and
+      memory configurations the document lists.
+    steps:
+      - "Option A: set RMT_MEM_TX_WRAP_EN_CHn or RMT_MEM_RX_WRAP_EN_CHm. TX: end the data with an end-marker (period 0) inside the block; for longer data refill from the TX threshold interrupt. RX: set RMT_RX_LIM_CHm to the block size and use the RX threshold interrupt to detect overflow."
+      - "Option B (ESP32-P4): keep normal mode only for TX channel 3 with RMT_MEM_SIZE 1 (RAM words 0x90-0xBF), RX channel 6 with RMT_MEM_SIZE 2 (0x120-0x17F) or RX channel 7 with RMT_MEM_SIZE 1 (0x150-0x17F)."
+  detectability: static
+  tags: [clock-source, wrap-mode, tx, rx]
+
+shared/rmt-idle-level-cannot-be-controlled:
+  reviewed_source: bf6acde88188a8b2bce592b45fceef7af3dcfabe1b9de87d33c51892e0067d3d
+  slug: idle-level-after-loop-tx
+  peripheral: rmt
+  title: RMT idle output level is undefined after continuous (loop) transmission ends
+  description_summary: >-
+    With continuous TX mode, after the configured number of loops the idle level should follow
+    the end-marker's level field. Instead it follows the level of the wrapped-around data, which
+    is indeterminate.
+  trigger_conditions:
+    - RMT channel uses continuous (loop) TX mode
+    - The idle level is expected to come from the end-marker
+  workaround:
+    handled_by:
+      - component: esp-idf
+        since: "v5.2"
+        note: "first release with RMT continuous TX mode on ESP32-P4"
+    status: available
+    summary: >-
+      Set RMT_IDLE_OUT_EN_CHn = 1 so the idle level comes only from the register setting.
+      ESP-IDF does this since v5.2, its first release with continuous TX mode on ESP32-P4.
+      Revision v3.0 fixes it.
+  detectability: static
+  impact: functional
+  tags: [loop, idle-level, tx, end-marker]
