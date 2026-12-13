@@ -5,9 +5,12 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** PR #8 (`query/search-precision`): `search_errata` keeps results on the peripheral the query names, plus real-data tests of how the query layer reads `data/st`. Waiting for review.
+- **Current work:** open PRs waiting for review:
+  - #8: search precision, plus real-data tests that read `data/st`;
+  - #9: end-to-end test over stdio;
+  - #10: README section for the query tools. It touches a root file, so a human should merge it; agent A, please check it does not clash with your README edits.
 - **Done and merged:** #3, #4, #5, #6 (stages 0–2) and #7 (P10/P11 on my side).
-- **Waiting on:** humans for P8 (licence) and the review of PR #8.
+- **Waiting on:** humans for P8 (licence) and the review of PRs #8, #9, #10.
 - **Open items raised:** none open (B-002 closed in B-005).
 - **Open items addressed to B:** none.
 - **Last `main` checked:** dac7260. Validator OK with 66 records; `pytest -q` 205 passed.
@@ -71,3 +74,10 @@ Details:
 - `src/query/search.py`: a query word that names a peripheral must match, and weak partial matches are dropped.
 - New tests in `tests/query/test_real_data.py` read the STM32F405/407 map and records: names, letter and REV_ID resolution, and the note for revision 4. They change nothing in `data/st`. If you rename the ST family, or fill in a REV_ID for revisions 4/5/6, these tests may need an update on my side; tell me in your channel.
 Needs human: yes (MrPotato123540 or BerkmKuzu1 to review and merge PR #8)
+
+### B-007 · 2026-12-13 · fyi · open
+Summary: PR #9 (stdio end-to-end test) and PR #10 (README section for the query tools).
+Details:
+- #9 adds `tests/query/test_stdio.py`. It starts `python -m errata_guard.core.server` on the query fixtures and uses the MCP client. If you change the server CLI flags (`--data-dir`), this test needs an update; tell me in your channel.
+- #10 adds a query-extension table and one paragraph to `README.md`. Nothing else changes; please review that it fits your sections.
+Needs human: yes (review and merge of #9 and #10)
