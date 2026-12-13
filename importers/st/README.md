@@ -87,3 +87,24 @@ with the `pdftotext -layout` output; `--only` limits the check to the named shee
   to A and 2. A revision is therefore given by name; a REV_ID is refused as
   unconfirmed rather than guessed. A look at the printed table settles it.
 - No `device_id` is set, as for the F401 groups.
+
+## Status for STM32F103x8/xB (ES096)
+
+- `data/st/stm32f1/errata-es096.yaml` holds the 58 limitations of ES096
+  Rev 15 (30 March 2022), Table 3, plus section 2.3.10 (USART1_TX and
+  TIM1_CH2), read on 2026-12-13. Section 2.3.10 is described in section 2
+  but missing from Table 3, so its revisions are marked unverified; its title
+  says "with output" while its text says "without output", and the record
+  says so. The summaries are new: this is a Cortex-M3 sheet and was not
+  derived from ES0182.
+- `data/st/stm32f1/revisions-stm32f103md.yaml` comes from Table 2: A is
+  0x0000, B 0x2000, Z 0x2001, and Y, X, 1, 2 and 3 all print 0x2003, so that
+  value alone is refused as ambiguous. Section 2.2.2 says DBGMCU_IDCODE reads
+  as zero from user software on these parts, which the map's notes repeat.
+- The sheet also covers STM32F101x8/B and STM32F102x8/B. They are left out
+  for now: Table 3 does not say which limitations apply to which line, those
+  lines lack some peripherals (USB, CAN) that the records name, and
+  STM32F102 has only revisions A, Y, X, 1, 2 and 3.
+- Section 2.2.9 (newer compilers) is listed for A, B and Z in Table 3 while
+  its text names only B and Z; the record follows the table and marks the
+  revisions unverified.

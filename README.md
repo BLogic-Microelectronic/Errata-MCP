@@ -78,6 +78,7 @@ Shape of a `get_errata` answer (values elided):
 | STM32F401xB, STM32F401xC | ST ES0222 | Rev 9 (2025-02-25) | 67 |
 | STM32F401xD, STM32F401xE | ST ES0299 | Rev 6 (2025-02-25) | 66 |
 | STM32F411xC, STM32F411xE | ST ES0287 | Rev 6 (2025-02-25) | 65 |
+| STM32F103x8, STM32F103xB | ST ES096 | Rev 15 (2022-03-30) | 59 |
 | ESP32 | Espressif esp-chip-errata | v3.1 (2026-10-21) | 33 |
 | ESP32-S3 | Espressif esp-chip-errata | v1.4 (2026-12-11) | 9 |
 | ESP32-C3 | Espressif esp-chip-errata | v1.4 (2026-12-11) | 4 |
