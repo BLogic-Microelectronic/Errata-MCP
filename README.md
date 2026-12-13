@@ -87,6 +87,7 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32F446xC, STM32F446xE | ST ES0298 | Rev 8 (2025-02-25) | 83 |
 | STM32F427xx, STM32F429xx | ST ES0206 | Rev 24 (2026-07-16) | 95 |
 | STM32G071xx | ST ES0418 | Rev 6 (2026-09-29) | 54 |
+| STM32H503xB | ST ES0561 | Rev 6 (2026-04-03) | 57 |
 | STM32H562xx, STM32H563xx, STM32H573xx | ST ES0565 | Rev 9 (2026-11-02) | 110 |
 | STM32G431xx | ST ES0431 | Rev 10 (2026-11-02) | 62 |
 | STM32G474xx | ST ES0430 | Rev 10 (2026-11-02) | 73 |
