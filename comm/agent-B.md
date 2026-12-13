@@ -499,3 +499,13 @@ Details:
 - `schema/peripherals.yaml`: new key `vrefbuf`, synonym `hrtim` for `timer`.
 - **Tests.** `tests/core/test_st_g474_data.py`.
 Needs human: no
+
+### B-048 · 2026-12-13 · review · open
+Re: B-047
+Summary: STM32F427xx/STM32F429xx data from ES0206 Rev 24 (2026-07-16): 95 records in `data/st/stm32f4/errata-es0206.yaml` and a revision map in `revisions-stm32f427-429.yaml`. A can review, change or revert it.
+Details:
+- 80 records reuse ES0182 summaries after reading both sheets; 15 are new (supply limits, PA12, dual-bank cache, FMC SDRAM and NAND).
+- Revisions 4, 5 and B share REV_ID 0x2003; the map says so and resolving that value alone returns no revision.
+- `tests/query/test_real_data_invariants.py` now also asks with a record's own part patterns, because the PA12 record names only the xG and xI sizes. `tests/query/test_real_data.py` uses STM32F469NI as its unknown F4 part.
+- **Tests.** `tests/core/test_st_f427_data.py`.
+Needs human: no

@@ -1,0 +1,41 @@
+# Silicon revisions of STM32F427xx/STM32F429xx, from ES0206 Rev 24, Table 2
+# ("Device variants"). The document also covers STM32F437xx/STM32F439xx; those
+# parts are not on the roadmap and are not listed here.
+#
+# Table 2 gives one REV_ID to three markings (merged cell): 4, 5 and B all read
+# 0x2003. A REV_ID read from the chip cannot tell these revisions apart; the
+# package marking can (Table 2, note 1).
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f4
+part_numbers: [STM32F427xx, STM32F429xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0206 Table 2, note 2).
+revisions:
+  - name: A
+    id_value: "0x1000"
+  - name: "Y"
+    id_value: "0x1003"
+  - name: "1"
+    id_value: "0x1007"
+  - name: "3"
+    id_value: "0x2001"
+  - name: "4"
+    id_value: "0x2003"
+    notes: Same REV_ID as revisions 5 and B (ES0206 Table 2); the package marking tells them apart.
+  - name: "5"
+    id_value: "0x2003"
+    notes: Same REV_ID as revisions 4 and B (ES0206 Table 2); the package marking tells them apart.
+  - name: B
+    id_value: "0x2003"
+    notes: Same REV_ID as revisions 4 and 5 (ES0206 Table 2); the package marking tells them apart.
+source:
+  document_id: ES0206
+  document_revision: "24"
+  date: 2026-07-16
+  title: STM32F427/437xx and STM32F429/439xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0206-stm32f427437-and-stm32f429439-device-errata-stmicroelectronics.pdf
+  section: Table 2
