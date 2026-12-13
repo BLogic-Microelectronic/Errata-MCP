@@ -1,6 +1,6 @@
 """Free-text search over errata records.
 
-Small and dependency-free: the data set is a few hundred records at most.
+Small and dependency-free: a plain scan of a few thousand records is fast enough.
 A query is split into words; each word scores by where it is found (id, vendor
 number, title, tags, peripheral, summary, triggers, workaround). Records that
 contain more of the query words rank first, then by score. Peripheral words are

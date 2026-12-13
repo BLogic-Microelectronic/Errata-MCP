@@ -425,7 +425,13 @@ def load_dataset(data_dir: str | Path | None = None) -> ErrataDataset:
     return ErrataDataset((x.record for x in located), maps)
 
 
-class _DataLoader(yaml.SafeLoader):
+# The C (libyaml) parser reads the bundled data about seven times faster than
+# the pure-Python one and builds the same objects. PyYAML ships it in its
+# wheels; fall back to the Python loader where libyaml is missing.
+_SafeBase = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+class _DataLoader(_SafeBase):  # type: ignore[valid-type,misc]
     """Safe YAML loader that keeps dates as strings (the schema wants 'YYYY-MM-DD')."""
 
 

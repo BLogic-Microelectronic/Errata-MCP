@@ -9,6 +9,7 @@ tools and prompt are listed, and that answers survive JSON serialisation.
 import asyncio
 import json
 import sys
+from importlib.metadata import version
 
 from errata_guard.query.prompts import PROMPT_NAME
 from mcp import ClientSession
@@ -26,7 +27,7 @@ async def _session_run():
         stdio_client(params) as (read, write),
         ClientSession(read, write) as session,
     ):
-        await session.initialize()
+        init = await session.initialize()
         tools = {t.name for t in (await session.list_tools()).tools}
         prompts = {p.name for p in (await session.list_prompts()).prompts}
         check = await session.call_tool(
@@ -40,13 +41,17 @@ async def _session_run():
         prompt = await session.get_prompt(
             PROMPT_NAME, {"chip": "FK32", "peripheral": "uart"}
         )
-        return tools, prompts, check, bad, search, prompt
+        return init, tools, prompts, check, bad, search, prompt
 
 
 def test_server_over_stdio():
-    tools, prompts, check, bad, search, prompt = asyncio.run(
+    init, tools, prompts, check, bad, search, prompt = asyncio.run(
         asyncio.wait_for(_session_run(), 60)
     )
+
+    # serverInfo carries the installed package version, not an empty string.
+    assert init.server_info.name == "errata-guard"
+    assert init.server_info.version == version("errata-guard")
 
     assert {"check_before_coding", "search_errata"} <= tools
     assert PROMPT_NAME in prompts
