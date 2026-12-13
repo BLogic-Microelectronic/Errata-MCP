@@ -142,6 +142,40 @@ exclusion acceptable when the source names the series differently, with a
 note in `unverified_fields`? If yes, I would add `ESP32-C2` to the ESP32 map
 through the importer's editorial file.
 
+
+## P12. Core chip lookup ignores ESP-IDF target names and part subsets (core) — open
+
+Found 2026-12-13 on `main` 5afb03f. The core tools `get_errata` and
+`get_workaround` resolve the chip with `ErrataDataset.find_chip`, which
+compares part numbers character by character. ESP-IDF names targets without a
+hyphen (`CONFIG_IDF_TARGET="esp32s3"`, `idf.py set-target esp32c3`), which is
+the spelling an agent is most likely to copy from a project:
+
+| `get_errata(chip=...)` | answer today | correct |
+| --- | --- | --- |
+| `esp32s3`, `ESP32S3` | ESP32 group, 33 errata | ESP32-S3 group, 9 errata |
+| `esp32c3` | ESP32 group, 33 errata | ESP32-C3 group, 4 errata |
+| `esp32c2`, `esp32c6`, `esp32h2`, `esp32p4`, `esp32s2` | ESP32 group, 33 errata | error: no data for that series |
+| `STM32F405RG`, `peripheral="ethernet"` | 12 errata listed for STM32F407xx only | none (the STM32F405 has no Ethernet MAC) |
+
+The hyphenated names (`ESP32-S3`, `ESP32-C6`) work, because the ESP32 map's
+`excluded_part_prefixes` are written with hyphens.
+
+Proposal:
+1. Compare part numbers without separators where it decides the group: an
+   exact series name first ("esp32s3" is "ESP32-S3"), and
+   `RevisionMap.excludes` on the compacted forms, so "esp32c6" is excluded
+   like "ESP32-C6".
+2. In `get_errata`, leave out a record whose `part_numbers` cover only some of
+   the group's parts when the query names another part of the group, and say
+   so in a note (STM32F405RG and the STM32F407xx-only Ethernet errata).
+
+Both already exist in the query layer and are tested on the shipped data:
+`resolve_chip` (exact series, then most specific match, then a guard against
+longer series names) and `record_applies_to_part` in `src/query/resolve.py`.
+The core can take them over as they are; the query layer would then call the
+core versions. No schema or data change is needed.
+
 ---
 
 ## Core workstream review (2026-12-12)
