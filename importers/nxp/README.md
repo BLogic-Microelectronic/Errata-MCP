@@ -12,8 +12,8 @@ There is no importer script. The records were written by hand on 2026-12-13
 from the summary tables and section headings of each errata sheet, read twice
 on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` and
 `tests/query/test_nxp_lpc176x_data.py`, `tests/query/test_nxp_lpc177x8x_data.py`,
-`tests/query/test_nxp_lpc43x0_data.py`, `tests/query/test_nxp_lpc18x0_data.py`
-and `tests/query/test_nxp_lpc8xx_data.py`.
+`tests/query/test_nxp_lpc43x0_data.py`, `tests/query/test_nxp_lpc18x0_data.py`,
+`tests/query/test_nxp_lpc8xx_data.py` and `tests/query/test_nxp_mcxa_data.py`.
 
 | Chips | Document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -25,6 +25,8 @@ and `tests/query/test_nxp_lpc8xx_data.py`.
 | LPC18x0 | ES_LPC18X0 | Rev. 7.2 (2019-09-20) | 28 |
 | LPC845/844 | ES_LPC84X | Rev. 1.3 (2019-11-05) | 1 |
 | LPC804 | ES_LPC804 | Rev. 1.3 (2019-12-12) | 2 |
+| MCX A17x (mask 0P25N) | MCXA174VLL_0P25N | Rev. 1.1 (2026-04-29) | 9 |
+| MCX A15x/A14x (mask 0P29K) | MCXA156VLL_0P29K | Rev. 2.0 (2025-11-24) | 13 |
 
 ## LPC55S6x
 
@@ -161,6 +163,26 @@ and `tests/query/test_nxp_lpc8xx_data.py`.
 - Peripheral classes: ROM.1 is `rom`; DPD.1 and VDD.1 are `power`.
 - Each sheet read twice on nxp.com on 2026-12-13.
 
+## MCX A
+
+- Mask set errata MCXA174VLL_0P25N Rev. 1.1 and MCXA156VLL_0P29K Rev. 2.0:
+  the first page, page footers and "Date of release" print 29 April 2026 and
+  24 November 2025; the revision history tables give only "4/2026" and
+  "11/2025". Each read twice on 2026-12-13. MCXA156VLL_0P29K was read on
+  nxp.com.cn (NXP's China site), because the same path on www.nxp.com did not
+  load here; the records cite the www.nxp.com address, as the link check
+  expects.
+- Data is in `data/nxp/mcxa/` (family `mcxa`), one errata file and one
+  revision map per mask set. The only revision is the mask set; neither sheet
+  says how to read it, so id values are null and `revisions` and `id_source`
+  are unverified, as for i.MX RT1170. No erratum names a fix.
+- `part_numbers` are the products listed under each mask set (8 and 17).
+  MCXA156VLL, the part in the second document's name, is not in its list.
+- The locator is the erratum id and the page its entry starts on.
+- Peripheral classes: Core and the Arm Cortex-M33 errata are `core`, the
+  DWT/ETM entry is `debug`, LPSPI is `spi`, LPUART is `usart`, FlexCAN is
+  `can`, CDOG is `watchdog`, the ISP pin entries are `rom`.
+
 ## Not covered
 
 - i.MX RT1060: its two errata sheets (IMXRT1060CE_A Rev. 1.3 and
@@ -172,4 +194,5 @@ and `tests/query/test_nxp_lpc8xx_data.py`.
   year. Checked on 2026-12-13.
 - KL25Z: the mask set errata KINETIS_L_2N97F (dated 23 JUL 2013) names only
   "KINETIS_L" and no part, and no NXP page found ties KL25Z to a mask set.
+- MCXA153/152/143/142 (MCXA153VLH_0P07H Rev. 1.0): dated "3/2024" only.
 - Other NXP families.
