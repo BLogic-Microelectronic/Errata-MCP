@@ -73,19 +73,33 @@ def test_stm32f405_gets_no_ethernet_errata(server):
     assert any("STM32F407xx" in n and "left out" in n for n in f405["notes"])
     f407 = call(server, chip="STM32F407VG", peripheral="ethernet")
     assert f407["count"] > 0
+    assert call(server, chip="STM32F415RG", peripheral="ethernet")["count"] == 0
+    assert (
+        call(server, chip="STM32F417IG", peripheral="ethernet")["count"]
+        == f407["count"]
+    )
 
 
 @pytest.mark.parametrize(
-    ("rev_id", "label", "names"), [("0x100F", "Y or 4", ("Y", "4")), ("0x101F", "5 or 6", ("5", "6"))]
+    ("rev_id", "label", "names"),
+    [("0x100F", "Y or 4", ("Y", "4")), ("0x101F", "5 or 6", ("5", "6"))],
 )
-def test_shared_rev_id_answers_for_every_revision_it_can_mean(server, rev_id, label, names):
+def test_shared_rev_id_answers_for_every_revision_it_can_mean(
+    server, rev_id, label, names
+):
     # ES0182 Rev 19 Table 2 gives Y and 4 one REV_ID, and 5 and 6 another. The
     # data lists the same errata for each pair, so the answer holds for both.
     out = call(server, chip="STM32F407VG", silicon_revision=rev_id)
     assert out["silicon_revision"] == label
-    assert any(f"revisions {' and '.join(names)}" in n and "ES0182 Table 2" in n for n in out["notes"])
+    assert any(
+        f"revisions {' and '.join(names)}" in n and "ES0182 Table 2" in n
+        for n in out["notes"]
+    )
     for name in names:
-        assert out["count"] == call(server, chip="STM32F407VG", silicon_revision=name)["count"]
+        assert (
+            out["count"]
+            == call(server, chip="STM32F407VG", silicon_revision=name)["count"]
+        )
 
 
 def test_unknown_revision_message_does_not_repeat_the_value(server):

@@ -518,3 +518,11 @@ Details:
 - `schema/peripherals.yaml`: new key `mathacl`; synonyms `vref` (vrefbuf) and `wwdt` (watchdog).
 - **Tests.** `tests/core/test_ti_mspm0g_data.py`.
 Needs human: no
+
+### B-050 · 2026-12-13 · review · open
+Re: B-049
+Summary: STM32F415xx and STM32F417xx join the ES0182 group: the 79 general records and the revision map now list all four lines, and the 12 Ethernet records list STM32F407xx and STM32F417xx. A can review, change or revert it.
+Details:
+- Source: ES0182 Rev 19 Table 1 and Table 2 (one revision set for all four); Ethernet only on F417 per datasheet DS8597 Rev 10, sections 2 and 3.28.
+- Tests updated: `tests/core/test_st_data.py`, `tests/core/test_core_lookup_real_data.py`; the unknown-part example in `tests/query/test_real_data.py` is now STM32F437IG.
+Needs human: no

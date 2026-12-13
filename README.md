@@ -74,7 +74,7 @@ Shape of a `get_errata` answer (values elided):
 
 | Chips | Source document | Revision (date) | Records |
 | --- | --- | --- | --- |
-| STM32F405xx, STM32F407xx | ST ES0182 | Rev 19 (2026-07-17) | 91 |
+| STM32F405xx, STM32F407xx, STM32F415xx, STM32F417xx | ST ES0182 | Rev 19 (2026-07-17) | 91 |
 | STM32F401xB, STM32F401xC | ST ES0222 | Rev 9 (2025-02-25) | 67 |
 | STM32F401xD, STM32F401xE | ST ES0299 | Rev 6 (2025-02-25) | 66 |
 | STM32F411xC, STM32F411xE | ST ES0287 | Rev 6 (2025-02-25) | 65 |
@@ -102,12 +102,13 @@ Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
 `unverified_fields`, and the tools pass that list on. Known gaps:
 
-- On STM32F405/407 two pairs of revisions share a REV_ID (ES0182 Table 2): Y
+- On STM32F405/407/415/417 two pairs of revisions share a REV_ID (ES0182 Table 2): Y
   and 4 read 0x100F, 5 and 6 read 0x101F. The data lists the same errata for
   each pair, so a lookup by one of these REV_IDs answers for both and says so;
   the package marking tells the revisions apart.
-- STM32F415xx/STM32F417xx (the crypto variants that ES0182 also covers) are
-  outside Phase 1 and not in the data.
+- STM32F415xx/STM32F417xx (the crypto variants) share the ES0182 records and
+  revision map with STM32F405xx/STM32F407xx; as on F405, Ethernet errata are
+  left out for STM32F415xx, which has no Ethernet MAC (datasheet DS8597).
 - nRF52840, nRF52833, nRF52832, nRF52820, nRF52811, nRF52810 and nRF52805: the revision comes from the build code
   (`QIAA-F00`, `QIAA-B00`, `QFAA-G00`, `QDAA-D00` or `QCAA-B00` on the package, or FICR `INFO.VARIANT`); engineering samples and
   the configuration notes of the errata documents are not covered. Other

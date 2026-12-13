@@ -1,11 +1,15 @@
-# STM32F405xx/STM32F407xx errata from ST ES0182 Rev 19 (2026-07-17).
+# STM32F405xx/STM32F407xx/STM32F415xx/STM32F417xx errata from ST ES0182 Rev 19
+# (2026-07-17).
 # Summaries are our own words; read the cited section before relying on them.
 # The document's text was read through a text extractor, not the PDF itself.
 # Affected revisions come from the document's summary table (section 1).
-# STM32F415/417 parts are covered by the same document but are outside Phase 1.
-# Ethernet records (2.16.x) list only STM32F407xx: ST datasheet DS8626 Rev 12
-# (March 2026), Table 2 and section 3.28, says the Ethernet MAC is available only
-# on STM32F407xx devices.
+# ES0182 Table 1 lists all four lines and Table 2 gives them one set of
+# revisions; no section limits an erratum to the crypto parts or excludes them.
+# Ethernet records (2.16.x) list only STM32F407xx and STM32F417xx: ST datasheet
+# DS8626 Rev 12 (March 2026), Table 2 and section 3.28, says the Ethernet MAC is
+# available only on STM32F407xx among F405/F407, and DS8597 Rev 10 (September
+# 2026), sections 2 and 3.28, says it is available only on STM32F417xx among
+# F415/F417.
 schema_version: '0.2'
 kind: errata
 records:
@@ -16,6 +20,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: &id001
   - A
   - Z
@@ -57,6 +63,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: core
@@ -96,6 +104,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: core
@@ -132,6 +142,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions:
   - A
   fixed_in_revision: Z
@@ -161,6 +173,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions:
   - A
   fixed_in_revision: Z
@@ -195,6 +209,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: &id002
   - A
   - Z
@@ -233,6 +249,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: debug
@@ -264,6 +282,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: debug
@@ -301,6 +321,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: power
@@ -336,6 +358,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: debug
@@ -366,6 +390,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions:
   - Z
   - '1'
@@ -408,6 +434,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: flash
@@ -437,6 +465,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: exti
@@ -467,6 +497,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: dma
@@ -498,6 +530,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: system
@@ -528,6 +562,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: clock
@@ -560,6 +596,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: adc
@@ -589,6 +627,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: adc
@@ -621,6 +661,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: flash
@@ -651,6 +693,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: power
@@ -681,6 +725,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: rtc
@@ -711,6 +757,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: dma
@@ -747,6 +795,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: power
@@ -780,6 +830,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: fsmc
@@ -807,6 +859,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: fsmc
@@ -840,6 +894,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: fsmc
@@ -872,6 +928,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: sdio
@@ -900,6 +958,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: sdio
@@ -928,6 +988,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: sdio
@@ -958,6 +1020,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: sdio
@@ -985,6 +1049,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: sdio
@@ -1016,6 +1082,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: sdio
@@ -1047,6 +1115,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: adc
@@ -1078,6 +1148,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: dac
@@ -1115,6 +1187,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: dac
@@ -1143,6 +1217,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: timer
@@ -1173,6 +1249,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: timer
@@ -1201,6 +1279,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: timer
@@ -1232,6 +1312,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: watchdog
@@ -1261,6 +1343,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: watchdog
@@ -1290,6 +1374,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: watchdog
@@ -1319,6 +1405,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: watchdog
@@ -1348,6 +1436,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: rtc
@@ -1375,6 +1465,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: rtc
@@ -1403,6 +1495,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: rtc
@@ -1432,6 +1526,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: rtc
@@ -1462,6 +1558,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: rtc
@@ -1491,6 +1589,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: rtc
@@ -1521,6 +1621,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: i2c
@@ -1548,6 +1650,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: i2c
@@ -1576,6 +1680,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: i2c
@@ -1607,6 +1713,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: i2c
@@ -1636,6 +1744,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: i2c
@@ -1667,6 +1777,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: i2c
@@ -1695,6 +1807,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: usart
@@ -1722,6 +1836,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: usart
@@ -1750,6 +1866,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usart
@@ -1779,6 +1897,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usart
@@ -1807,6 +1927,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usart
@@ -1838,6 +1960,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usart
@@ -1867,6 +1991,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usart
@@ -1898,6 +2024,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usart
@@ -1927,6 +2055,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usart
@@ -1955,6 +2085,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: spi
@@ -1988,6 +2120,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: spi
@@ -2018,6 +2152,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: spi
@@ -2045,6 +2181,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: spi
@@ -2079,6 +2217,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: spi
@@ -2110,6 +2250,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: i2s
@@ -2140,6 +2282,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: i2s
@@ -2169,6 +2313,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: can
@@ -2197,6 +2343,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: usb_otg_fs
@@ -2228,6 +2376,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usb_otg_fs
@@ -2259,6 +2409,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id001
   fixed_in_revision: null
   peripheral: usb_otg_fs
@@ -2296,6 +2448,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usb_otg_fs
@@ -2327,6 +2481,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usb_otg_fs
@@ -2356,6 +2512,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usb_otg_fs
@@ -2385,6 +2543,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usb_otg_hs
@@ -2416,6 +2576,8 @@ records:
   part_numbers:
   - STM32F405xx
   - STM32F407xx
+  - STM32F415xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usb_otg_hs
@@ -2446,6 +2608,7 @@ records:
   family: stm32f4
   part_numbers: &id003
   - STM32F407xx
+  - STM32F417xx
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: ethernet
