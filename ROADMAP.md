@@ -97,7 +97,13 @@ Rev E (80 records) and MSPM0C1103/1104 with MSPS003F3/F4 from SLAZ753 Rev D
 (55 records) and MSPM0G351x, MSPM0G151x and MSPM0G3529 from SLAZ758 Rev E
 (71 records), MSPM0H3215/3216 from SLAZ763 Rev B (41 records) and
 MSPM0L222x/L122x from SLAZ755 Rev D (75 records) and MSPM0L111x from SLAZ759
-Rev B (59 records) are on `main`. Other MSPM0 parts with their own errata sheets are not started.
+Rev B (59 records) are on `main`. Two sheets were read and left out on
+purpose: SLVSJM6A (MSPM0G511x/G5187) gives its revision date as
+September 31, 2026, which is not a real date, and its errata table columns
+(Rev B, Rev C) do not match its die revision table (A, B); SLAZ761 Rev D
+(MSPM0C1105/1106) gives only "November 2026" with no day. Records need a full
+date, so both wait for a corrected or fuller revision. Other MSPM0 parts with
+their own errata sheets are not started.
 
 ## Not planned yet
 
