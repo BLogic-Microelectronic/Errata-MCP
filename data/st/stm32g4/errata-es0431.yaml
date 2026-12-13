@@ -1,0 +1,1942 @@
+# STM32G431xx errata from ST ES0431 Rev 10 (2026-11-02).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# ES0431 also covers STM32G441xx; like the other ST files, this one names only
+# the parts on the roadmap.
+# Affected revisions and workaround status come from Table 3 (columns Z, Y
+# and X). The Arm core errata (2.1.x) reuse the ES0182 summaries.
+# Section 2.6.1 (comparator) is listed in Table 3 for Z and Y although the
+# revision history says it was removed in sheet revision 5; its revisions are
+# marked unverified.
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32g4-431-interrupted-load-to-sp
+  vendor_ref: Arm 752770
+  vendor: st
+  family: stm32g4
+  part_numbers: &id001
+  - STM32G431xx
+  affected_silicon_revisions: &id002
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M4 load into SP interrupted mid-transfer can misbehave
+  description_summary: If an interrupt arrives during the data phase of a single-word load whose destination
+    is SP, the load is executed again after the interrupt returns. With base-register writeback forms
+    the base register is updated twice, so SP can end up loaded from the wrong address.
+  trigger_conditions:
+  - A single-word LDR with SP (R13) as destination, typically in hand-written assembly
+  - An interrupt is taken during the data phase of that load
+  workaround:
+    status: available
+    summary: Load the value into a general-purpose register first, then move it into SP.
+    steps:
+    - Replace LDR SP, [...] with LDR Rx, [...] followed by MOV SP, Rx.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+  tags:
+  - cortex-m4
+  - assembly
+- id: st-stm32g4-431-vdiv-vsqrt-short-isr
+  vendor_ref: Arm 776924
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: core
+  title: FPU VDIV/VSQRT result lost when a very short ISR interrupts it
+  description_summary: With lazy FPU context saving, a VDIV or VSQRT interrupted by an interrupt whose
+    handler returns within a few cycles may never write its result, leaving stale values in the FPU register
+    and FPSCR.
+  trigger_conditions:
+  - FPU enabled and lazy context save (FPCCR.LSPEN) left enabled
+  - VDIV or VSQRT writing a register in s0-s15
+  - An interrupt is taken and its handler has no floating-point instruction
+  - The exception return happens within 14 cycles of the VDIV/VSQRT
+  - Stack not in external memory with wait states
+  workaround:
+    status: available
+    summary: Disable lazy FPU context saving, or make every ISR longer than two instructions plus the
+      return.
+    steps:
+    - Clear FPCCR.LSPEN (bit 30, address 0xE000EF34), or
+    - ensure each ISR executes more than two instructions besides the exception return.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.2
+  tags:
+  - fpu
+  - cortex-m4
+  - interrupt
+- id: st-stm32g4-431-store-before-exception-return
+  vendor_ref: Arm 838869
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: core
+  title: Buffered store before exception return can vector the wrong interrupt
+  description_summary: A store with immediate offset to bufferable memory just before the exception return
+    of a handler can let the interrupt controller acknowledge one interrupt while fetching another's vector,
+    so one handler runs twice and another interrupt's pending state is lost.
+  trigger_conditions:
+  - An interrupt handler ends with a store (immediate offset) to a bufferable address followed by the
+    exception-return BX
+  - The store completes at least two cycles after the BX
+  - Another interrupt of suitable priority is pending and a third one is asserted before the store completes
+  workaround:
+    status: available
+    summary: Disable default write buffering, or put a DSB between the final store and the exception return.
+    steps:
+    - If the MPU is not used, set DISDEFWBUF in the Auxiliary Control Register, or
+    - 'insert a DSB at the end of each interrupt handler (GCC: __asm volatile ("dsb 0xf":::"memory");).'
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.3
+  tags:
+  - cortex-m4
+  - interrupt
+  - nvic
+- id: st-stm32g4-431-jtag-without-njtrst
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: debug
+  title: Full JTAG cannot be used without the NJTRST pin
+  description_summary: When PB4 (NJTRST) is used as a GPIO or for another alternate function, a debugger
+    using the 4-wire JTAG port loses its connection.
+  trigger_conditions:
+  - 4-wire JTAG debugging
+  - PB4 used as GPIO or for an alternate function other than NJTRST
+  impact: functional
+  workaround:
+    status: available
+    summary: Debug through SWD instead of 4-wire JTAG.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - jtag
+  - pb4
+- id: st-stm32g4-431-eccr-corrupted-reset-during-program
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: flash
+  title: FLASH_ECCR can be corrupted by a reset or power-down during program or erase
+  description_summary: If a reset or power-down hits a flash program or erase operation and the same location
+    is read afterwards, FLASH_ECCR can be corrupted.
+  trigger_conditions:
+  - Reset or power-down during a flash program or erase
+  - Later read of the interrupted location
+  workaround:
+    status: available
+    summary: Erase the page or pages that hold the interrupted location.
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+  tags:
+  - ecc
+- id: st-stm32g4-431-lsi-unstable-rtc-css-lse
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSI can become unstable when it clocks the RTC or the CSS on LSE
+  description_summary: When the VDD domain is reset but the backup domain is not (Shutdown exit, VDD cycled
+    with a separate VBAT, or a short VDD drop with VBAT tied to VDD), the LSI duty cycle can drift from
+    50 % and its frequency can rise well above 32 kHz if it clocks the RTC or the CSS on LSE.
+  trigger_conditions:
+  - LSI clocks the RTC, or LSECSSON is set
+  - VDD domain reset while the backup domain keeps power
+  impact: functional
+  workaround:
+    status: partial
+    summary: Clock the RTC from LSE or HSE/32 without the CSS on LSE, or reset the backup domain at every
+      VDD power-up (BORRSTF set) and restore the RTC, backup register and tamper settings.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+  tags:
+  - lsi
+  - lse-css
+  - shutdown
+- id: st-stm32g4-431-pcrop-rdp-production-value
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: flash
+  title: PCROP_RDP option bit shipped as 1 instead of 0 on some revision Z parts
+  description_summary: The specification gives 0 as the production value of the PCROP_RDP option bit,
+    but revision Z parts with date codes below 944 and with date code 947 were shipped with it set to
+    1.
+  trigger_conditions:
+  - Revision Z silicon with date code below 944 or equal to 947
+  impact: functional
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+  tags:
+  - option-bytes
+  - pcrop
+  - date-code
+- id: st-stm32g4-431-backup-domain-missed-por
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: power
+  title: Backup domain content corrupted after a missed power-on reset
+  description_summary: If the backup-domain supply stops in a narrow band between about 100 and 700 mV
+    during power-off, the next power-on can skip the backup-domain reset, leaving backup registers and
+    functions such as LSCO on PA2 in an unpredictable state.
+  trigger_conditions:
+  - Backup-domain supply drops into the 100 to 700 mV band and power comes back
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Let VDD and VBAT fall below 100 mV for more than 200 ms before power-on, or have boot code
+      detect a power-on reset (BORRSTF) and reset the backup domain with BDRST.
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+  tags:
+  - backup-domain
+  - vbat
+  - por
+- id: st-stm32g4-431-sram-write-lost-after-reset
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: ram
+  title: First SRAM write after a system reset can be lost
+  description_summary: A system reset at an unlucky moment can upset the SRAM state machine; the first
+    access after reset restores it, but if that access is a write, the data is not stored.
+  trigger_conditions:
+  - System reset
+  - First access to an SRAM instance after reset is a write
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: After reset, do a dummy read of every SRAM instance the application uses (SRAM1, SRAM2, CCM
+      SRAM) before writing it; use a variable initialisation for instances with parity enabled.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+  tags:
+  - sram
+  - startup
+- id: st-stm32g4-431-wrong-fetch-wakeup-debug-lowpower
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: debug
+  title: Wrong flash instruction fetches on wakeup when debug in low-power mode is on
+  description_summary: With DBG_SLEEP or DBG_STOP set, wakeup interrupts disabled at entry and, for Sleep,
+    flash interface gating on, the CPU can fetch and run wrong instructions after waking from Sleep or
+    Stop. Only debug sessions are affected.
+  trigger_conditions:
+  - DBG_SLEEP or DBG_STOP set in DBGMCU_CR
+  - Wakeup-capable interrupts disabled at Sleep or Stop entry
+  - 'For Sleep: FLASHSMEN cleared in RCC_AHB1SMENR'
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Put an ISB right after WFI or WFE, or for Sleep keep FLASHSMEN set.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+  tags:
+  - low-power
+  - wfi
+- id: st-stm32g4-431-pc13-disturbs-lse
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Transitions on PC13 can disturb the LSE oscillator
+  description_summary: On LQFP and UFQFPN packages, toggling PC13 as input or output (for example as RTC_OUT1)
+    can make the LSE crystal oscillator run at a wrong frequency. LSE bypass and the WLCSP and UFBGA packages
+    are not affected.
+  trigger_conditions:
+  - LQFP or UFQFPN package
+  - LSE crystal oscillator in use
+  - PC13 toggling
+  impact: functional
+  workaround:
+    status: none
+    summary: Avoid toggling PC13 while the LSE crystal is used on these packages.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+  tags:
+  - lse
+  - pc13
+- id: st-stm32g4-431-standby-blocked-hse-bypass
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: power
+  title: Standby cannot be entered with HSE bypass as system clock
+  description_summary: A device running from HSE in bypass mode as system clock cannot enter Standby mode.
+  trigger_conditions:
+  - HSE in bypass mode selected as system clock
+  - Standby entry
+  impact: functional
+  workaround:
+    status: available
+    summary: Switch the system clock to HSI before entering Standby.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.9
+  tags:
+  - standby
+  - hse-bypass
+- id: st-stm32g4-431-global-flag-clear-blocks-error-disable
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: dma
+  title: Clearing a DMA global flag can block the transfer-error disable and flag
+  description_summary: If software sets CGIFx in DMA_IFCR in the same cycle as a transfer error on channel
+    x, the channel is not disabled automatically and TEIFx is not set.
+  trigger_conditions:
+  - Global flag GIFx cleared while the channel is active
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not clear GIFx while a channel is active; clear HTIFx, TCIFx and TEIFx with their own
+      bits.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - error-flag
+- id: st-stm32g4-431-dmamux-sof-missed-on-cfr-write
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX SOFx missed when DMAMUX_CFR is written
+  description_summary: An overrun on one DMAMUX channel that happens while software writes DMAMUX_CFR
+    to clear another channel's flag does not set SOFx.
+  trigger_conditions:
+  - Two or more DMAMUX channels in synchronisation mode that can overrun
+  impact: functional
+  workaround:
+    status: none
+    summary: Avoid synchronisation mode on concurrent channels when two or more can overrun.
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - dmamux
+  - overrun
+- id: st-stm32g4-431-dmamux-of-missed-last-request
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX OFx missed for a trigger during the last generated request
+  description_summary: A trigger in the last clock cycle of a request generator overrun, while the last
+    generated request is served, does not set OFx, and the next trigger then issues only one DMA request
+    whatever GNBREQ says.
+  trigger_conditions:
+  - DMAMUX request generator with GNBREQ above 1
+  - Trigger period shorter than the time to serve the programmed requests
+  impact: functional
+  workaround:
+    status: none
+    summary: Make the trigger period longer than the time needed to serve all programmed DMA requests.
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.2
+  tags:
+  - dmamux
+  - overrun
+- id: st-stm32g4-431-dmamux-of-missed-on-rgcfr-write
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX OFx missed when DMAMUX_RGCFR is written
+  description_summary: An overrun on one request generator channel that happens while software writes
+    DMAMUX_RGCFR to clear another channel's flag does not set OFx.
+  trigger_conditions:
+  - Two or more DMAMUX request generator channels that can overrun
+  impact: functional
+  workaround:
+    status: none
+    summary: Avoid request generator mode on concurrent channels when two or more can overrun.
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.3
+  tags:
+  - dmamux
+  - overrun
+- id: st-stm32g4-431-dmamux-wrong-request-on-cxcr-write
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX can route the previous request when CxCR is written
+  description_summary: If a DMAMUX_CxCR write sets SE, changes DMAREQ_ID and SYNC_ID and keeps a non-zero
+    SPOL, and a synchronisation event arrives on the old input two AHB cycles earlier, the request selected
+    by the old DMAREQ_ID is routed.
+  trigger_conditions:
+  - DMAMUX_CxCR write that sets SE and changes DMAREQ_ID and SYNC_ID
+  - SPOL already non-zero while SE was 0
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep SPOL at 00 while SE is 0, and set the wanted SPOL in the same write that sets SE.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.4
+  tags:
+  - dmamux
+  - synchronization
+- id: st-stm32g4-431-injected-context-starts-without-trigger
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: adc
+  title: New injected context can start without its trigger
+  description_summary: With the injected context queue on (JQDIS = 0) and never empty (JQM = 0), writing
+    a new context to ADC_JSQR that changes the trigger selection or polarity can start a conversion at
+    once, without a trigger.
+  trigger_conditions:
+  - JQDIS = 0 and JQM = 0 in ADC_CFGR
+  - New ADC_JSQR context changes trigger or polarity after the previous sequence ended
+  impact: functional
+  workaround:
+    status: available
+    summary: Ignore the first conversion, use JQM = 1, or with JQM = 0 change only the sequence and never
+      the trigger or polarity.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - injected
+  - jsqr
+- id: st-stm32g4-431-consecutive-contexts-merged
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: adc
+  title: Two injected contexts can fail when written right after the previous one completes
+  description_summary: With JQDIS = 0 and JQM = 0, a longer context written to ADC_JSQR just after the
+    previous one completes can be merged with it, so elements of the first context are skipped.
+  trigger_conditions:
+  - JQDIS = 0 and JQM = 0 in ADC_CFGR
+  - New, longer ADC_JSQR context written right after the previous one completes
+  impact: functional
+  workaround:
+    status: available
+    summary: Where possible, write the new context in step with the arrival of its trigger.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.2
+  tags:
+  - injected
+  - jsqr
+- id: st-stm32g4-431-dual-interleaved-extra-regular-conversion
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: adc
+  title: Extra regular conversion after two injected conversions in dual interleaved mode
+  description_summary: In dual interleaved modes, if a second injected conversion starts exactly when
+    the first ends, an unrequested regular conversion can start at the end of the second.
+  trigger_conditions:
+  - DUAL[4:0] = 0b00011 or 0b00111 in ADC_CCR
+  - Injected triggers closer together than one injected conversion
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep injected triggers further apart than the injected conversion time; in interleaved-only
+      mode run injected conversions on one ADC only.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.3
+  tags:
+  - dual-mode
+  - injected
+- id: st-stm32g4-431-awd-out-reset-by-unguarded-channels
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC_AWDy_OUT cleared by conversions on unguarded channels
+  description_summary: ADC_AWDy_OUT is also cleared at the end of conversions on channels that the watchdog
+    does not guard, not only by an in-range guarded conversion.
+  trigger_conditions:
+  - ADC_AWDy_OUT in use
+  - Channels not guarded by that watchdog converted in between
+  impact: functional
+  workaround:
+    status: available
+    summary: Convert only guarded channels while ADC_AWDy_OUT is used, or act only on its rising edge.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.4
+  tags:
+  - analog-watchdog
+- id: st-stm32g4-431-injected-data-wrong-jdr
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: adc
+  title: Injected data can land in the wrong ADC_JDRx register
+  description_summary: With the AHB clock more than ten times the prescaled ADC clock, setting JADSTP
+    just as an injected conversion completes can store its result in ADC_JDR1 instead of ADC_JDR2 to 4.
+  trigger_conditions:
+  - AHB clock above 10 times the ADC clock
+  - JADSTP set as an injected conversion ends
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Set JADSTP only after JEOS is set in ADC_ISR.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.5
+  tags:
+  - injected
+- id: st-stm32g4-431-dual-simultaneous-slave-data-shift
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: adc
+  title: Slave data can be shifted in dual regular simultaneous mode
+  description_summary: In dual regular simultaneous mode with one DMA channel reading the data and OVRMOD
+    = 0, the slave ADC data can be shifted.
+  trigger_conditions:
+  - Dual regular simultaneous mode
+  - One DMA channel reads master and slave data
+  - OVRMOD = 0 in ADC_CFGR
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Set OVRMOD = 1, or read master and slave data with two DMA channels.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.6
+  tags:
+  - dual-mode
+  - dma
+- id: st-stm32g4-431-low-resolution-end-disturbs-others
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: End of a 10, 8 or 6-bit conversion disturbs other ADCs
+  description_summary: On revision Z, an ADC finishing a conversion at 10, 8 or 6-bit resolution disturbs
+    the reference, and conversions still running on other ADCs get an error.
+  trigger_conditions:
+  - Revision Z silicon
+  - Several ADCs converting at once
+  - One ADC at 10, 8 or 6-bit resolution
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use 12-bit resolution, or keep one ADC's end of conversion out of the conversion phase of
+      the others.
+  detectability: revision_check
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.7
+  tags:
+  - multi-adc
+  - resolution
+- id: st-stm32g4-431-channel-switch-disturbs-conversions
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Input channel switching disturbs ongoing conversions
+  description_summary: On revision Z, each switch of an ADC input multiplexer disturbs every ADC that
+    is converting and degrades its DNL by up to a few LSBs, more with more ADCs converting together. Continuous
+    mode and bulb sampling are not affected.
+  trigger_conditions:
+  - Revision Z silicon
+  - Scan sequences or idle channel switching while ADCs convert
+  impact: data_corruption
+  workaround:
+    status: partial
+    summary: Use bulb sampling with a single channel, or convert each input twice in a scan and keep the
+      first result.
+  detectability: revision_check
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.8
+  tags:
+  - multi-adc
+  - dnl
+- id: st-stm32g4-431-late-conversion-wrong-result
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: adc
+  title: Conversion started long after calibration or the previous one can be wrong
+  description_summary: A conversion that starts more than 1 ms after calibration or after the previous
+    conversion can return a wrong result.
+  trigger_conditions:
+  - More than 1 ms between calibration or the previous conversion and the next conversion
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Convert twice in a row and keep only the second result.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.9
+  tags:
+  - calibration
+- id: st-stm32g4-431-channel0-converted-instead
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC converts channel 0 instead of the selected channel
+  description_summary: 'On revision Y, the ADC converts internal channel 0 and returns zero in four cases:
+    an injected trigger during a regular conversion, the first conversion after resume in some dual modes,
+    the first conversion after ADSTP or JADSTP, and the first after a one-shot DMA sequence ends.'
+  trigger_conditions:
+  - Revision Y silicon
+  - Injected and regular conversions colliding, a software stop, a dual-mode resume or a one-shot DMA
+    sequence end
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Insert a dummy conversion in each case, avoid injected and regular collisions, or after a
+      software stop disable and re-enable the ADC with ADDIS and ADEN.
+  detectability: revision_check
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.10
+  tags:
+  - injected
+  - dual-mode
+- id: st-stm32g4-431-instance-impacts-other-accuracy
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: adc
+  title: One ADC instance can reduce the accuracy of another
+  description_summary: When conversions, sampling included, overlap on different ADC instances, one instance
+    can lower the accuracy of another, except in the clock and prescaler set-ups the sheet lists for ADC1
+    and ADC2.
+  trigger_conditions:
+  - Conversions on several ADC instances overlap
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Sequence the instances so conversions do not overlap, or use one of the concurrent configurations
+      the sheet lists for ADC1 and ADC2.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.11
+  tags:
+  - multi-adc
+  - accuracy
+- id: st-stm32g4-431-not-fully-tested-offset
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: comparator
+  title: Comparator not fully tested in production on early revisions
+  description_summary: On revisions Z and Y the comparator was not fully tested, so its offset voltage
+    can fall outside the datasheet; the sheet gives replacement limits of -20 mV to 3 mV. The revision
+    history says this erratum was removed in sheet revision 5 while Table 3 still lists it.
+  trigger_conditions:
+  - Revision Z or Y silicon
+  - Comparator offset matters to the application
+  impact: functional
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - offset
+  - production-test
+  unverified_fields:
+  - affected_silicon_revisions
+- id: st-stm32g4-431-vinm0-fast-edge-disturbance
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: opamp
+  title: Fast edges on the VINM0 pin disturb the op-amp in PGA mode
+  description_summary: In non-inverting PGA mode, fast edges on the GPIO that carries VINM0 (PA3 for OPAMP1,
+    PA5 for OPAMP2, PB2 for OPAMP3) couple into the inverting input and the disturbance is amplified by
+    the gain.
+  trigger_conditions:
+  - OPAMP in internal non-inverting PGA mode
+  - Fast edges on PA3, PA5 or PB2
+  impact: functional
+  workaround:
+    status: partial
+    summary: Keep the VINM0 pin static, slow-edged or grounded, or time ADC sampling of the op-amp output
+      away from those edges.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - pga
+- id: st-stm32g4-431-opm-trigger-missed-master-slave
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-pulse trigger missed in master-slave reset + trigger mode
+  description_summary: With OPM = 1, SMS = 1000 and MSM = 1, a trigger that arrives while the counter
+    equals ARR is missed and no pulse is produced.
+  trigger_conditions:
+  - One-pulse mode
+  - Combined reset + trigger mode (SMS = 1000)
+  - MSM = 1 in TIMx_SMCR
+  impact: functional
+  workaround:
+    status: partial
+    summary: Keep MSM cleared unless cycle-exact synchronisation of the slaves is required.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - one-pulse
+  - master-slave
+- id: st-stm32g4-431-consecutive-compare-missed
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: timer
+  title: Compare event missed when CCR matches on two consecutive cycles
+  description_summary: If CNT matches CCR on two consecutive counter cycles because CCR was changed in
+    between (at ARR to 0, or at the crest or valley in center-aligned mode with RCR = 0), the second compare
+    event is lost; toggle outputs toggle once per period and the center-aligned compare flag does not
+    rise.
+  trigger_conditions:
+  - CCR changed so that it matches on two consecutive counter cycles
+  - Toggle mode or center-aligned compare interrupt
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - compare
+  - toggle
+- id: st-stm32g4-431-dithering-center-aligned-compare-missed
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: timer
+  title: Compare event missed with dithering in center-aligned modes 1 and 2
+  description_summary: With dithering enabled, no compare event is generated and the toggle output is
+    wrong when CCR is within 16 of ARR in center-aligned mode 1, or below 16 in mode 2. Mode 3 is not
+    affected.
+  trigger_conditions:
+  - Dithering enabled
+  - Center-aligned mode 1 with CCR above ARR-16, or mode 2 with CCR below 16
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.3
+  tags:
+  - dithering
+  - center-aligned
+- id: st-stm32g4-431-ocref-clear-with-counter-reset
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: timer
+  title: Output compare clear fails with an external counter reset
+  description_summary: In reset, reset + trigger and gated + reset slave modes, ocref_clr is not generated
+    correctly, so an output cleared by it stays inactive for one extra PWM period when the reset comes
+    before the compare.
+  trigger_conditions:
+  - Slave mode with counter reset
+  - Output cleared by ocref_clr
+  impact: functional
+  workaround:
+    status: partial
+    summary: Clear the output through BKIN or BKIN2 with AOE = 1, or mask the reset during the PWM on-time
+      with a spare compare channel.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.4
+  tags:
+  - ocref-clear
+  - pwm
+- id: st-stm32g4-431-bidirectional-break-short-pulse
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: timer
+  title: Bidirectional break mode fails with short pulses
+  description_summary: With BKBID or BK2BID set, a break pulse shorter than two tim_ker_clk periods, or
+    a software break, is not reflected by driving the break pin low.
+  trigger_conditions:
+  - BKBID or BK2BID set in TIMx_BDTR
+  - Break pulse shorter than two kernel clock periods, or software break
+  impact: functional
+  workaround:
+    status: none
+    summary: If latency is acceptable, use the break interrupt to check the input and drive it low in
+      software.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.5
+  tags:
+  - break
+- id: st-stm32g4-431-lptim-stuck-interrupt-stop-entry
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: timer
+  title: Device can stay stuck in the LPTIM interrupt when entering Stop
+  description_summary: Clearing ENABLE in LPTIM_CR in a small window around an LPTIM interrupt can freeze
+    the wakeup interrupt signal active, so the device cannot enter Stop and keeps running the LPTIM handler.
+  trigger_conditions:
+  - LPTIM disabled by clearing ENABLE near an LPTIM interrupt
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Do not clear ENABLE; reset the LPTIM through its RCC reset bit instead.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32g4-431-lptim-stuck-interrupt-flag-clear
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: timer
+  title: Device can stay stuck in the LPTIM interrupt when a flag is cleared
+  description_summary: In interrupt mode, clearing a flag through LPTIM_ICR at the same time as a new
+    event on a flag whose interrupt is disabled can leave the interrupt line stuck high.
+  trigger_conditions:
+  - LPTIM interrupt mode
+  - Flags cleared for events whose interrupt is disabled, or outside the handler
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Clear only flags with enabled interrupts, clear disabled-interrupt flags first, and clear
+      flags only inside the handler (as the HAL handler does).
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - lptim
+- id: st-stm32g4-431-lptim-events-delayed-one-clock
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM events and PWM output are one kernel clock late
+  description_summary: CMPM and ARRM events, the PWM level and interrupts update one kernel clock late,
+    so 0 % and 100 % duty cycles cannot be produced.
+  trigger_conditions:
+  - LPTIM compare or PWM use
+  impact: functional
+  workaround:
+    status: available
+    summary: Program the compare value one less than wanted.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.3
+  tags:
+  - lptim
+  - pwm
+- id: st-stm32g4-431-init-mode-reentry-fails
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Calendar initialisation can fail on quick INIT re-entry
+  description_summary: Setting INIT one or two RTCCLK cycles after clearing it sets INITF too early; INITF
+    can drop for a cycle and calendar writes in that time are ignored or corrupt registers.
+  trigger_conditions:
+  - INIT in RTC_ICSR set again one or two RTCCLK cycles after being cleared
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: After leaving init mode, clear BYPSHAD and wait for RSF before entering again, and write
+      all registers in one session.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - calendar
+- id: st-stm32g4-431-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Alarm flag can be set repeatedly while the core is halted in debug
+  description_summary: With MASKSS non-zero, the subsecond alarm counter keeps running while the core
+    is halted, so ALRAF or ALRBF can be set again and again and clearing them has no effect.
+  trigger_conditions:
+  - Core halted in debug
+  - MASKSS non-zero in RTC_ALRMASSR or RTC_ALRMBSSR
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - alarm
+  - debug
+- id: st-stm32g4-431-tamper-ignored-after-tsf-clear
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Tamper event ignored for a few cycles after clearing TSF
+  description_summary: With TAMPTS set, a tamper event within four APB cycles of setting CTSF does not
+    set TSOVF, and one within two ck_apre cycles after TSF clears is not timestamped.
+  trigger_conditions:
+  - TAMPTS set in RTC_CR
+  - Tamper event right after CTSF is written
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+  tags:
+  - tamper
+  - timestamp
+- id: st-stm32g4-431-refckon-protected-by-init-key
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: rtc
+  title: REFCKON write protection follows the INIT key, not the CAL key
+  description_summary: Writing REFCKON is unlocked by the RTC_WPR key sequence under the INITPRIV and
+    INITSEC settings instead of CALPRIV and CALSEC.
+  trigger_conditions:
+  - Writing REFCKON with privilege or security settings in use
+  impact: functional
+  workaround:
+    status: available
+    summary: Unlock the INIT key before writing REFCKON.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.4
+  tags:
+  - write-protection
+- id: st-stm32g4-431-tamper-flag-missing-lse-failure
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Tamper flag not set when LSE failure is detected
+  description_summary: With TAMPTS set, an LSE failure on internal tamper 3 does not set ITAMP3F or ITAMP3MF,
+    although the configured erase or blocking of secrets still happens.
+  trigger_conditions:
+  - TAMPTS set in RTC_CR
+  - LSE stops with internal tamper 3 enabled
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.5
+  tags:
+  - tamper
+  - lse
+- id: st-stm32g4-431-short-setup-time-sampling
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C samples wrong data when the data setup time is below one kernel clock
+  description_summary: If the transmitter's data setup time is shorter than one I2C kernel clock period,
+    the previous SDA level is sampled and an address, data byte or acknowledge can be wrong.
+  trigger_conditions:
+  - I2C kernel clock period longer than the transmitter's data setup time
+  impact: data_corruption
+  workaround:
+    status: partial
+    summary: Clock I2C fast enough for the bus mode (at least 4, 10 and 20 MHz for Standard, Fast and
+      Fast-mode Plus), or lengthen the transmitter's setup time.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - timing
+- id: st-stm32g4-431-spurious-bus-error-controller
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can flag a spurious bus error in controller mode
+  description_summary: In controller mode, BERR can be set, with its interrupt if enabled, without a real
+    bus error; the transfer continues normally.
+  trigger_conditions:
+  - I2C controller mode
+  workaround:
+    status: available
+    summary: On a bus error interrupt, clear BERR and carry on.
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags: []
+- id: st-stm32g4-431-spurious-transfer-on-address-match
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can start an unintended controller transfer after its own address matches
+  description_summary: On a multi-controller bus, if START was set before another controller addressed
+    this device and I2C_CR2 is not rewritten in time around clearing ADDR, a controller transfer still
+    starts once the bus is free; a late write can leave the peripheral in an unpredictable state.
+  trigger_conditions:
+  - Multi-controller bus
+  - START set before ADDR is set by an own-address match
+  impact: functional
+  workaround:
+    status: partial
+    summary: With SBC = 0, set ADDRCF then write I2C_CR2 with START = 0 before the STOP; with SBC = 1,
+      write I2C_CR2 with START = 0, wait more than three kernel clocks, set ADDRCF and write I2C_CR2 again.
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+  tags:
+  - multi-controller
+- id: st-stm32g4-431-ovr-not-set-on-underrun
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C OVR flag not set on a target transmit underrun
+  description_summary: In target transmission with NOSTRETCH = 1, writing I2C_TXDR in a narrow window
+    around the start of the next byte sends 0xFF as on an underrun but leaves OVR clear.
+  trigger_conditions:
+  - I2C target transmitter
+  - NOSTRETCH = 1 in I2C_CR1
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.4
+  tags:
+  - underrun
+- id: st-stm32g4-431-stall-after-first-byte
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C transmission can stall after the first byte
+  description_summary: When the first byte is not preloaded, is written less than two kernel clocks after
+    the request, the APB to kernel clock ratio is between 1.5 and 3 and clock stretching is on, the second
+    byte is missed and the peripheral stalls until PE is cleared or it is reset.
+  trigger_conditions:
+  - First byte not preloaded in I2C_TXDR
+  - APB to I2C kernel clock ratio between 1.5 and 3
+  - NOSTRETCH = 0
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Write the first byte before the transfer starts, or use a clock ratio below 1.5 or above
+      3.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.5
+  tags:
+  - clock-ratio
+- id: st-stm32g4-431-sda-held-low-smbus-timeout
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C target keeps SDA low after an SMBus timeout
+  description_summary: If the SMBus timeout expires while the target drives SDA low to acknowledge, TIMEOUT
+    is set but SDA stays low and the bus is stuck.
+  trigger_conditions:
+  - I2C target mode with SMBus timeout detection
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: On TIMEOUT, wait for the frame's end; if STOPF is still clear, clear PE, wait three APB cycles
+      and enable the peripheral again.
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.6
+  tags:
+  - smbus
+- id: st-stm32g4-431-spi-slave-early-tc
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART TC set too early in SPI slave mode
+  description_summary: In SPI slave mode at a low baud rate compared with the kernel and APB clocks, TC
+    can be set before the last bit has left the line, and disabling the USART on TC corrupts it.
+  trigger_conditions:
+  - USART in SPI slave mode
+  - Low baud rate relative to kernel and APB clocks
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: After TC, wait until the clock line has been idle for more than half a clock period before
+      treating the transfer as done.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+  tags:
+  - spi-slave
+  - tc
+- id: st-stm32g4-431-noisy-rx-stop-bit-glitch
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART data corrupted by a glitch in the stop bit
+  description_summary: In all modes but synchronous slave, a low glitch shorter than half a bit in the
+    second half of the stop bit can corrupt received data.
+  trigger_conditions:
+  - Noisy receive line
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Keep the receive line clean or filter it.
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.2
+  tags:
+  - noise
+- id: st-stm32g4-431-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during reception can corrupt received data
+  description_summary: Clearing ABREN in USART_CR2 after an auto baud-rate detection while data is being
+    received can make the receiver miss or corrupt data.
+  trigger_conditions:
+  - Auto baud-rate detection used
+  - ABREN cleared during a reception
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Do not clear ABREN.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.3
+  tags:
+  - auto-baud
+- id: st-stm32g4-431-ne-set-with-onebit
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART noise flag set although ONEBIT is set
+  description_summary: With ONEBIT set in USART_CR3, NE is still set when noise is detected on the start
+    bit.
+  trigger_conditions:
+  - ONEBIT set in USART_CR3
+  - Noise on the start bit
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.4
+  tags:
+  - noise-flag
+- id: st-stm32g4-431-lpuart-low-brr-jitter
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART transmitter jitter with low BRR values
+  description_summary: The LPUART transmitter does not restart its bit-length pattern per byte; with a
+    non-integer kernel clock to baud rate ratio between 3 and 4 (for example 32.768 kHz at 9600 baud)
+    transmitter and receiver can lose sync and corrupt data.
+  trigger_conditions:
+  - LPUART kernel clock to baud rate ratio between 3 and 4, not an integer
+  impact: data_corruption
+  workaround:
+    status: partial
+    summary: Raise the LPUART kernel clock or lower the baud rate; on the receiving side use a higher
+      clock with oversampling.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+  tags:
+  - lpuart
+  - baud-rate
+- id: st-stm32g4-431-bsy-stays-high-when-disabled
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY can stay high after the SPI is disabled
+  description_summary: BSY can stay set after disabling the SPI in master transmit mode with TXE low,
+    in master receive-only mode, or in slave mode when NSS is released mid-transfer.
+  trigger_conditions:
+  - SPI disabled while a transfer is not cleanly finished
+  impact: functional
+  workaround:
+    status: available
+    summary: In master transmit, disable only when TXE = 1 and BSY = 0; in receive-only master, ignore
+      BSY; in slave, keep NSS asserted for the whole transfer.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.14.1
+  tags:
+  - bsy
+- id: st-stm32g4-431-slave-bsy-stays-high
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY can stay high at the end of a slave transfer
+  description_summary: In slave mode, BSY occasionally stays set after the transfer when the internal
+    clock coincides with the master's SCK, so it cannot be trusted as end of transfer.
+  trigger_conditions:
+  - SPI slave mode
+  - BSY used to detect the end of a transfer
+  impact: functional
+  workaround:
+    status: available
+    summary: Detect the end through NSS, RXNE, or BSY with a timeout longer than the last frame started
+      on TXE.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.14.2
+  tags:
+  - bsy
+- id: st-stm32g4-431-fdcan-edge-filter-desync
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN can desynchronise with edge filtering enabled
+  description_summary: With EFBI set in FDCAN_CCCR, if the integration phase ends exactly on a falling
+    edge, the first bit of a frame can be received wrongly; the CRC rejects the frame and an error frame
+    is sent. Standard frames are not affected.
+  trigger_conditions:
+  - EFBI set in FDCAN_CCCR
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable edge filtering, or rely on the retransmission.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.15.1
+  tags:
+  - fdcan
+  - edge-filtering
+- id: st-stm32g4-431-fdcan-tx-fifo-order-inverted
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN Tx FIFO messages sent out of order
+  description_summary: When dedicated Tx buffers and the Tx FIFO are both used (TFQM = 0) and buffer messages
+    have higher CAN priority than FIFO messages, two consecutive FIFO messages can be sent in the wrong
+    order.
+  trigger_conditions:
+  - TFQM = 0 in FDCAN_TXBC
+  - Dedicated Tx buffers with higher priority than queued FIFO messages
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep one FIFO element pending at a time, send everything through the FIFO, or alternate two
+      dedicated Tx buffers instead of the FIFO.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.15.2
+  tags:
+  - fdcan
+  - tx-fifo
+- id: st-stm32g4-431-esof-desync-after-resume
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB SUSP raised too early after resume signalling
+  description_summary: After the device signals resume, it waits only two full milliseconds instead of
+    three for the host's first SOF, so SUSP is raised if that SOF comes in the third millisecond.
+  trigger_conditions:
+  - Device-initiated resume (remote wakeup)
+  impact: functional
+  workaround:
+    status: available
+    summary: Set SUSPM for 3 ms after starting resume, then clear it.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.16.1
+  tags:
+  - usb
+  - remote-wakeup
+- id: st-stm32g4-431-rx-buffer-crc16-wrong
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB writes a wrong CRC16 into the packet memory buffer
+  description_summary: The CRC16 stored after a received packet in the packet memory has its low byte
+    written in both byte positions; the hardware CRC check itself is correct.
+  trigger_conditions:
+  - Software reads the CRC16 bytes from the receive buffer
+  impact: cosmetic
+  workaround:
+    status: none
+    summary: Ignore the CRC16 bytes in the buffer.
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.16.2
+  tags:
+  - usb
+  - crc
+- id: st-stm32g4-431-txhrst-underflow-crc
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: ucpd
+  title: UCPD TXHRST on a write underflow corrupts the next packet's CRC
+  description_summary: Issuing TXHRST just as a transmit write underflow is detected can corrupt the CRC
+    of the next packet.
+  trigger_conditions:
+  - UCPD transmit data written by software
+  - TXHRST issued on a write underflow
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Feed UCPD_TXDR by DMA (TXDMAEN), which avoids underflow and retransmits until the CRC is
+      accepted.
+  detectability: static
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.17.1
+  tags:
+  - usb-pd
+- id: st-stm32g4-431-ordered-set-kcode-errors-invalid
+  vendor: st
+  family: stm32g4
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: ucpd
+  title: UCPD reports an ordered set with several errors in one K-code as invalid
+  description_summary: RXERR is raised for any multiple errors, even when they are all in one K-code,
+    where the reference manual says RXSOP3OF4 should flag it; the device still meets the Power Delivery
+    standard.
+  trigger_conditions:
+  - Ordered set received with several errors inside one K-code
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0431
+    document_revision: '10'
+    date: '2026-11-02'
+    title: STM32G431xx/441xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0431-stm32g431xx441xx-device-errata-stmicroelectronics.pdf
+    section: 2.17.2
+  tags:
+  - usb-pd

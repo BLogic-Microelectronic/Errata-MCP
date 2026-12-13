@@ -142,3 +142,17 @@ with the `pdftotext -layout` output; `--only` limits the check to the named shee
 - STM32F101xC/D/E is left out for the same reason as on ES096.
 - `gen/st/es096.py` and `gen/st/es0340.py` (untracked drafting scripts) wrote
   both files; the YAML is the data.
+
+## Status for STM32G431xx (ES0431)
+
+- `data/st/stm32g4/errata-es0431.yaml` holds all 62 limitations of ES0431
+  Rev 10 (2 November 2026), Table 3, read on 2026-12-13. The summaries are
+  new except the three Arm core errata, which reuse the ES0182 text. STM32G441xx
+  is covered by the same sheet but not recorded.
+- Section 2.6.1 (comparator offset) is listed in Table 3 for revisions Z and
+  Y, while the revision history says it was removed in sheet revision 5; the
+  record follows Table 3 and marks its revisions unverified.
+- `data/st/stm32g4/revisions-stm32g431.yaml` comes from Table 2: Z 0x2001,
+  Y 0x2002, X 0x2003. No `device_id` is set.
+- `schema/peripherals.yaml` gains `opamp` and `ucpd`, and the synonyms
+  `dmamux` (dma), `lptim` (timer), `lpuart` (usart) and `tamp` (rtc).
