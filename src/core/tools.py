@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from functools import wraps
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from mcp.server.mcpserver.exceptions import ToolError
 
@@ -17,6 +17,7 @@ from .errors import ErrataGuardError
 from .loader import ErrataDataset
 from .models import ChipInfo, ErrataRecord, IdEncoding
 from .resolve import read_revision, record_applies_to_part, resolve_chip
+from .schemas import GetErrataAnswer, GetWorkaroundAnswer, ListChipsAnswer
 from .vocabulary import canonical_peripheral
 
 F = TypeVar("F", bound=Callable[..., Any])
@@ -48,11 +49,11 @@ def _tool_errors(fn: F) -> F:
     return wrapper  # type: ignore[return-value]
 
 
-def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str, Any]]]:
+def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., Any]]:
     """Build the core tool functions bound to ``dataset``, keyed by tool name."""
 
     @_tool_errors
-    def list_chips(vendor: str | None = None) -> dict[str, Any]:
+    def list_chips(vendor: str | None = None) -> ListChipsAnswer:
         """List the chips errata-guard has errata for, with their silicon revisions.
 
         Use the part numbers shown here as the `chip` argument of get_errata.
@@ -60,14 +61,14 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
         revision's `id_value` is the value read there.
         """
         chips = dataset.chips(vendor)
-        return {"chips": [_chip_view(c) for c in chips], "count": len(chips)}
+        return cast(ListChipsAnswer, {"chips": [_chip_view(c) for c in chips], "count": len(chips)})
 
     @_tool_errors
     def get_errata(
         chip: str,
         silicon_revision: str | int | None = None,
         peripheral: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> GetErrataAnswer:
         """Known silicon errata for a chip, before you write code for it.
 
         chip: part number or series, e.g. "STM32F407VGT6", "STM32F407",
@@ -148,10 +149,10 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
             )
         if notes:
             out["notes"] = notes
-        return out
+        return cast(GetErrataAnswer, out)
 
     @_tool_errors
-    def get_workaround(errata_id: str) -> dict[str, Any]:
+    def get_workaround(errata_id: str) -> GetWorkaroundAnswer:
         """Full details of one erratum: what triggers it and how to work around it.
 
         errata_id: an id returned by get_errata.
@@ -199,7 +200,7 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., dict[str,
             notes.append(UNVERIFIED_NOTE)
         if notes:
             out["notes"] = notes
-        return out
+        return cast(GetWorkaroundAnswer, out)
 
     return {
         "list_chips": list_chips,
