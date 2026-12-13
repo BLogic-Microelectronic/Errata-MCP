@@ -34,8 +34,17 @@ uv run python importers/espressif/esp_errata_import.py --source /tmp/esp-chip-er
 uv run errata-guard-validate data
 ```
 
+To check whether the data is current without keeping a checkout, `--fetch`
+clones the latest upstream (`master`, or a given branch or tag) into a
+temporary directory and runs the same report:
+
+```sh
+uv run python importers/espressif/esp_errata_import.py --fetch          # latest master
+uv run python importers/espressif/esp_errata_import.py --fetch v1.4     # a tag or branch
+```
+
 Exit status: 0 when everything is current, 1 when something needs a person
-(STALE, MISSING EDITORIAL or ORPHAN entries), 2 for parse errors or a source
+(STALE, MISSING EDITORIAL, ORPHAN or NEEDS NOTE entries), 2 for parse errors, a failed clone or a source
 that contradicts itself (for example, tags that disagree with the summary table).
 
 ## When the vendor updates the errata

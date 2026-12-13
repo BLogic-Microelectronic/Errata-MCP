@@ -22,3 +22,22 @@ records:
       date: 2025-04-05
       url: https://example.com/fake/FAKE-ES-9.pdf
       section: "2.5.1"
+  - id: fakest-fk4-ethernet-fake-mac-pause
+    vendor: fakest
+    family: fk4
+    part_numbers: [FK407xx]
+    affected_silicon_revisions: [A, Z, Y]
+    fixed_in_revision: null
+    peripheral: ethernet
+    title: Fake Ethernet MAC ignores pause frames
+    description_summary: Invented for tests. Only the fake FK407 parts have the MAC; it ignores pause frames.
+    trigger_conditions: [Fake flow control is enabled]
+    workaround:
+      status: none
+    detectability: documentation_only
+    source:
+      document_id: FAKE-ES-9
+      document_revision: "4"
+      date: 2025-04-05
+      url: https://example.com/fake/FAKE-ES-9.pdf
+      section: "2.9.1"

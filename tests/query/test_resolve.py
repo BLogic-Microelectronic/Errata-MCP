@@ -156,3 +156,16 @@ def test_register_style_small_numbers_are_not_mxx(qdata):
 def test_uses_version_ids(qdata):
     assert uses_version_ids(chip(qdata, "FK32"))
     assert not uses_version_ids(chip(qdata, "FK407"))
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [("FK407VGT6", True), ("FK407", True), ("FK405RG", False), ("FK405", False)],
+)
+def test_record_applies_to_part(qdata, query, expected):
+    from errata_guard.query.resolve import record_applies_to_part
+
+    record = next(
+        r for r in qdata.records if r.id == "fakest-fk4-ethernet-fake-mac-pause"
+    )
+    assert record_applies_to_part(record, query, chip(qdata, "FK407")) is expected

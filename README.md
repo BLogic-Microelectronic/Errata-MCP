@@ -32,6 +32,16 @@ SVD checker.
 | `get_errata(chip, silicon_revision?, peripheral?)` | Errata for a part number, optionally for one revision (name such as `A`, or the value read from the chip such as `0x1000`) and one peripheral |
 | `get_workaround(errata_id)` | Trigger conditions, workaround steps and the full source reference |
 
+The query extension (`src/query/`, loaded by default) adds:
+
+| Tool or prompt | Purpose |
+| --- | --- |
+| `check_before_coding(chip, peripheral, silicon_revision?)` | The call to make before coding a peripheral: that chip's errata for the peripheral, most important first, with trigger conditions, workaround steps and the source to cite. Accepts module and package names (`ESP32-S3-WROOM-1`, `STM32F407VGT6`), ESP-IDF's revision number (`301` = v3.1) and STM32 REV_ID values. It says when ESP-IDF already applies a workaround and when a revision is affected only in some batches. |
+| `search_errata(query, chip?, limit?)` | Free text (`"twai bus-off"`, `"I2C analog filter"`) or an errata id / vendor number (`GPIO-3.14`) |
+| prompt `errata_aware_coding(chip?, peripheral?)` | Tells the agent to call `check_before_coding` first and cite each applied workaround in a code comment |
+
+Details: [`src/query/README.md`](src/query/README.md).
+
 Every answer cites the vendor document, its revision, date and section, with a
 link. Values that could not be confirmed from the document are listed under
 `unverified_fields`.
@@ -113,6 +123,11 @@ instructions (`CLAUDE.md`, Cursor rules):
 > Before writing code for a microcontroller peripheral, call errata-guard
 > `get_errata` for the exact part number and silicon revision, and apply the
 > workarounds it returns.
+
+With the query extension the same rule can name `check_before_coding(chip,
+peripheral, silicon_revision)`, which returns only that peripheral's errata in
+order of importance. Clients that support MCP prompts can use the
+`errata_aware_coding` prompt instead of writing the rule yourself.
 
 ## Repository layout
 

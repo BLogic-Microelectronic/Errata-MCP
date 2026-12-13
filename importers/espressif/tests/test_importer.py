@@ -548,3 +548,46 @@ def test_written_fake_data_passes_core_validation(env):
     imp.run(src, data, ["esp32c3"], write=True, allow_stale=False)
     ds = load_dataset(data)
     assert len(ds.records) == 2 and len(ds.revision_maps) == 1
+
+
+def test_fetch_clones_into_a_temporary_source(env, monkeypatch, capsys):
+    """--fetch hands a fresh clone to the normal report (git itself is faked)."""
+    import shutil
+    import subprocess
+
+    src, data, sha, write_editorial = env
+    write_editorial(_full_editorial(sha))
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append(cmd)
+        if cmd[:2] == ["git", "clone"]:
+            shutil.copytree(src, cmd[-1])
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+        raise subprocess.CalledProcessError(1, cmd)  # rev-parse: not a git checkout
+
+    monkeypatch.setattr(imp.subprocess, "run", fake_run)
+    code = imp.main(["--fetch", "v1", "--target", "esp32c3", "--data-dir", str(data)])
+    out = capsys.readouterr().out
+    assert code == 0  # report only; both records are new
+    assert calls[0][:6] == ["git", "clone", "--quiet", "--depth", "1", "--branch"]
+    assert calls[0][6] == "v1" and calls[0][7] == imp.UPSTREAM_URL
+    assert "fetched" in out and "2 new" in out
+
+
+def test_fetch_failure_is_reported(monkeypatch, capsys):
+    import subprocess
+
+    def fail(cmd, **kwargs):
+        raise subprocess.CalledProcessError(
+            128, cmd, "", "fatal: Remote branch nope not found"
+        )
+
+    monkeypatch.setattr(imp.subprocess, "run", fail)
+    assert imp.main(["--fetch", "nope"]) == 2
+    assert "could not clone" in capsys.readouterr().err
+
+
+def test_source_or_fetch_is_required():
+    with pytest.raises(SystemExit):
+        imp.main([])

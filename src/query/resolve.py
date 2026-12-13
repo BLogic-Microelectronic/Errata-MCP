@@ -27,6 +27,7 @@ from errata_guard.core import (
     AmbiguousChipError,
     ChipInfo,
     ErrataDataset,
+    ErrataRecord,
     IdEncoding,
     SiliconRevision,
     UnknownChipError,
@@ -161,6 +162,21 @@ def resolve_chip(
     if len(winners) > 1:
         raise AmbiguousChipError(query, [c.key for c in winners])
     return winners[0]
+
+
+def record_applies_to_part(record: ErrataRecord, query: str, chip: ChipInfo) -> bool:
+    """False if ``record`` covers only some parts of ``chip`` and ``query`` names another one.
+
+    Example: an Ethernet erratum listed for STM32F407xx only, in the
+    STM32F405xx/STM32F407xx group, does not apply to "STM32F405RG". A query too
+    general to tell (an exact series name) keeps the record: the safe side.
+    """
+    if set(record.part_numbers) == set(chip.part_numbers):
+        return True
+    q = query.strip()
+    if any(part_matches(q, p) for p in record.part_numbers):
+        return True
+    return not any(part_matches(q, p) for p in chip.part_numbers)
 
 
 def _longest_series(
