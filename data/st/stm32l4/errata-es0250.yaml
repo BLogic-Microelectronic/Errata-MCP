@@ -138,6 +138,11 @@ records:
     status: available
     summary: Keep MSI as both system and wake-up clock, or lower MSI to 16 MHz or less and wait at least
       200 ns before stopping it.
+    steps:
+    - Either keep MSI (or the PLL fed by MSI) as system clock and MSI as wake-up clock when requesting low-power mode; then any MSI frequency is fine.
+    - Or, with another system clock, set MSI to 16 MHz or less and wait at least 200 ns before software stops MSI.
+    - Or, with MSI as system clock but another wake-up clock, set MSI to 16 MHz or less and wait at least 200 ns before requesting low-power mode.
+    - With the PLL fed by MSI as system clock and another wake-up clock, keep the MSI input to the PLL at 16 MHz or less.
   detectability: static
   source:
     document_id: ES0250
@@ -169,6 +174,8 @@ records:
   workaround:
     status: available
     summary: Make the PCROP area cross at least one flash page boundary.
+    steps:
+    - Place the PCROP area so that it spans at least one flash page boundary.
   detectability: static
   source:
     document_id: ES0250
@@ -200,6 +207,10 @@ records:
     status: available
     summary: Before Stop entry switch to HSI16, stop MSI and mask interrupts with PRIMASK; on exit restart
       MSI, wait for MSIRDY, select it again and unmask.
+    steps:
+    - 'Before Stop: select HSI16 as system clock, turn MSI off and wait until MSIRDY reads 0.'
+    - Set PRIMASK to mask interrupts, then enter Stop with MSI selected as the wake-up system clock.
+    - 'After Stop (or after an early wake-up that skipped it): enable MSI, wait for MSIRDY, select MSI as system clock, then clear PRIMASK.'
   detectability: static
   source:
     document_id: ES0250
@@ -232,6 +243,8 @@ records:
     status: available
     summary: Disable the ADCs that use the temperature sensor, or clear CH17SEL in ADCx_CCR, before entering
       Stop.
+    steps:
+    - Before entering Stop, disable every ADC that converts the temperature sensor, or clear CH17SEL in ADCx_CCR, or both (both saves the most power in Stop).
   detectability: static
   source:
     document_id: ES0250
@@ -264,6 +277,9 @@ records:
     status: available
     summary: Wait in Run mode for at least the minimum time before entering Stop again; the clock may
       be lowered during the wait.
+    steps:
+    - After leaving Stop, stay in Run long enough before the next Stop entry, using a software delay loop or a timer.
+    - Optionally lower the system clock during that wait to save power.
   detectability: static
   source:
     document_id: ES0250
@@ -294,6 +310,8 @@ records:
   workaround:
     status: available
     summary: Debug through SWD instead of 4-wire JTAG.
+    steps:
+    - Connect the debugger through SWD instead of the 4-wire JTAG port.
   detectability: static
   source:
     document_id: ES0250
@@ -325,6 +343,8 @@ records:
   workaround:
     status: available
     summary: Set BOOSTEN in SYSCFG_CFGR1 whenever VDDA is below 2.4 V and VDD is above 3 V.
+    steps:
+    - Set BOOSTEN in SYSCFG_CFGR1 whenever VDDA is below 2.4 V while VDD is above 3 V.
   detectability: static
   source:
     document_id: ES0250
@@ -357,6 +377,9 @@ records:
     status: partial
     summary: Clock the RTC from LSE or HSE/32 without the CSS on LSE, or reset the backup domain at each
       power-up when BORRSTF is set.
+    steps:
+    - Either clock the RTC from LSE or HSE/32 and do not use the CSS on LSE.
+    - Or, when LSI clocks the RTC or LSECSSON is set, reset the backup domain at each VDD power-up (BORRSTF set); if VBAT is supplied separately, restore the RTC settings, backup registers and tamper configuration afterwards.
   detectability: static
   source:
     document_id: ES0250
@@ -387,6 +410,8 @@ records:
   workaround:
     status: available
     summary: Erase the page or pages that hold the interrupted location.
+    steps:
+    - Erase the flash page or pages that hold the location being programmed when the reset occurred.
   detectability: documentation_only
   source:
     document_id: ES0250
@@ -416,6 +441,9 @@ records:
   workaround:
     status: partial
     summary: Drive PH0 and PH1 low as GPIO outputs before enabling HSE.
+    steps:
+    - Configure PH0 and PH1 as GPIO outputs driving low.
+    - Then enable the HSE oscillator.
   detectability: static
   source:
     document_id: ES0250
@@ -477,6 +505,9 @@ records:
     status: available
     summary: After reset, do a dummy read of each SRAM instance (for example 0x20000000, 0x20008000, 0x20010000
       and SRAM2 at 0x10000000) before writing.
+    steps:
+    - After every system reset, read once from each 32-Kbyte SRAM instance the application uses (0x20000000, 0x20008000, 0x20010000 and SRAM2 at 0x10000000) before writing to it.
+    - For SRAM with parity checking on, do this with a dummy variable initialisation that the compiler turns into a read; with parity off, a short assembly sequence of LDR reads from those addresses also works.
   detectability: static
   source:
     document_id: ES0250
@@ -507,6 +538,10 @@ records:
     status: available
     summary: Hold VDD and VBAT below 100 mV for over 200 ms before power-on, or check BORRSTF at boot
       and reset the backup domain through RCC_BDCR (a CRC check of the backup contents is more robust).
+    steps:
+    - Either let VDD and VBAT drop below 100 mV for more than 200 ms before each power-on.
+    - 'Or detect a power-on at the start of the boot code: BORRSTF in RCC_CSR is set and, when Shutdown mode is used, a marker backup register (a fixed half-set pattern, or better a CRC of RCC_BDCR and the RTC registers) does not hold its expected value and no tamper flag is set.'
+    - 'On a power-on: set PWREN, set DBP, write 0x00010000 to RCC_BDCR (BDRST set), read RCC_BDCR back, write 0x00000000 to clear BDRST, then set RMVF in RCC_CSR to clear BORRSTF.'
   detectability: documentation_only
   source:
     document_id: ES0250
@@ -538,6 +573,9 @@ records:
   workaround:
     status: available
     summary: Clear DCEN before such flash writes, then reset the cache with DCRST and enable it again.
+    steps:
+    - When data is read from both flash banks, clear DCEN to disable the data cache before any flash write.
+    - After the write, set and then clear DCRST to reset the data cache, then set DCEN again.
   detectability: static
   source:
     document_id: ES0250
@@ -568,6 +606,8 @@ records:
   workaround:
     status: available
     summary: Read an address that is not in the cache first, so the flash is ready before the write.
+    steps:
+    - Before a flash write, read a flash address that is not in the cache so the flash is ready.
   detectability: static
   source:
     document_id: ES0250
@@ -597,6 +637,8 @@ records:
   workaround:
     status: available
     summary: Configure unbonded I/Os as analog inputs or as push-pull outputs driven low.
+    steps:
+    - Configure every I/O that is not bonded in the package as analog input, or as push-pull output driven low.
   detectability: static
   source:
     document_id: ES0250
@@ -711,6 +753,8 @@ records:
   workaround:
     status: partial
     summary: Keep PH0 and PH1 in analog mode (their reset state) while HSE is in use.
+    steps:
+    - While HSE is enabled, leave PH0 and PH1 in analog mode, their reset configuration.
   detectability: static
   source:
     document_id: ES0250
@@ -741,6 +785,8 @@ records:
   workaround:
     status: available
     summary: Read PWR_CR4 back after writing it and before entering the low-power mode.
+    steps:
+    - After writing PWR_CR4, read it back before entering the low-power mode.
   detectability: static
   source:
     document_id: ES0250
@@ -799,6 +845,8 @@ records:
   workaround:
     status: available
     summary: Lower MSI to 4 MHz or less before setting OBL_LAUNCH in FLASH_CR.
+    steps:
+    - If MSI runs at 8 MHz or more, lower it to 4 MHz or less before setting OBL_LAUNCH in FLASH_CR.
   detectability: static
   source:
     document_id: ES0250
@@ -830,6 +878,9 @@ records:
   workaround:
     status: partial
     summary: Wake up at a lower MSI frequency and wait 6 us before raising it, or use Stop 1 or Stop 2.
+    steps:
+    - Either wait 6 us after leaving Stop 0 before switching MSI to the higher frequency.
+    - Or use Stop 1 or Stop 2 instead of Stop 0.
   detectability: revision_check
   source:
     document_id: ES0250
@@ -860,6 +911,8 @@ records:
   workaround:
     status: available
     summary: Program the VCO at 96 MHz or more.
+    steps:
+    - Choose PLL settings that put the VCO at 96 MHz or above.
   detectability: static
   source:
     document_id: ES0250
@@ -921,6 +974,8 @@ records:
   workaround:
     status: available
     summary: Always give the non-volatile data segment a non-zero length, even when no data needs protecting.
+    steps:
+    - Write a non-zero value to LENG[21:8] in FW_NVDSL even when no non-volatile data needs firewall protection.
   detectability: static
   source:
     document_id: ES0250
@@ -950,6 +1005,8 @@ records:
     status: available
     summary: Put the code and non-volatile data segments in different banks, at the same relative address
       and with the same length.
+    steps:
+    - Place the firewall code segment in one flash bank and the non-volatile data segment in the other, at the same offset within the bank and with the same length.
   detectability: static
   source:
     document_id: ES0250
@@ -980,6 +1037,8 @@ records:
     status: available
     summary: Do not clear GIFx while the channel is active; clear HTIFx, TCIFx and TEIFx individually
       instead.
+    steps:
+    - While a channel is active, do not clear its GIFx flag; clear HTIFx, TCIFx and TEIFx through their own clear bits instead.
   detectability: static
   source:
     document_id: ES0250
@@ -1037,6 +1096,8 @@ records:
   workaround:
     status: available
     summary: Set RBURST in FMC_SDCR1 to use the read FIFO.
+    steps:
+    - Set RBURST in FMC_SDCR1 to enable the read FIFO.
   detectability: static
   source:
     document_id: ES0250
@@ -1067,6 +1128,8 @@ records:
     status: available
     summary: Use a bank other than bank 1 for the synchronous memory; the continuous clock feature is
       then not available.
+    steps:
+    - When asynchronous and synchronous banks are mixed, do synchronous reads through any NOR/PSRAM bank except bank 1; the continuous clock feature is then not available.
   detectability: static
   source:
     document_id: ES0250
@@ -1096,6 +1159,10 @@ records:
     status: available
     summary: Put the SDRAM in self-refresh before using static memory and wake it with a Normal command
       before going back.
+    steps:
+    - Do not access SDRAM and static memory at the same time.
+    - Put the SDRAM in self-refresh before accessing memory on the NOR/PSRAM or NAND controller.
+    - Before going back to SDRAM, send a Normal mode command to bring it out of self-refresh.
   detectability: documentation_only
   source:
     document_id: ES0250
@@ -1159,6 +1226,10 @@ records:
   workaround:
     status: available
     summary: Set WAITEN and the same WAITPOL on all static banks, and enable the pull-up on PD6.
+    steps:
+    - Set WAITEN on every FMC static bank, including banks whose memory has no wait signal.
+    - Give WAITPOL the same setting on every static bank.
+    - Enable the internal pull-up on PD6 (FMC_NWAIT).
   detectability: static
   source:
     document_id: ES0250
@@ -1190,6 +1261,8 @@ records:
   workaround:
     status: available
     summary: Give every NOR/PSRAM bank in use a non-zero BUSTURN.
+    steps:
+    - When more than one NOR/PSRAM bank is used, set BUSTURN to a non-zero value on each of them.
   detectability: static
   source:
     document_id: ES0250
@@ -1221,6 +1294,8 @@ records:
   workaround:
     status: available
     summary: Set MEMSET above 0x00 or ATTHOLD above 0x01.
+    steps:
+    - Set MEMSET above 0x00, or set ATTHOLD above 0x01.
   detectability: static
   source:
     document_id: ES0250
@@ -1251,6 +1326,8 @@ records:
   workaround:
     status: available
     summary: Do not use a division ratio of 2 in that configuration.
+    steps:
+    - With the continuous clock on, do not use an FMC_CLK division ratio of 2 for byte accesses to 32-bit asynchronous memories.
   detectability: static
   source:
     document_id: ES0250
@@ -1279,6 +1356,10 @@ records:
   workaround:
     status: partial
     summary: Keep the stack in internal SRAM and limit LDM/VLDM to eight registers in assembly code.
+    steps:
+    - Keep the stack in internal SRAM.
+    - In hand-written assembly, use LDM/VLDM with at most eight registers.
+    - Use a compiler that limits LDM/VLDM to eight registers (the document names IAR EWARM, Keil MDK 5.16 or later and TASKING v5.2r1 or later, except where setjmp/longjmp are used).
   detectability: static
   source:
     document_id: ES0250
@@ -1310,6 +1391,9 @@ records:
     status: available
     summary: Add a phase to the frame (for example write the status register) or reset the memory through
       its reset pin.
+    steps:
+    - With two or four data lines, do not send a frame that holds only a command; add another phase (for example write the status register in the same frame as Write Enable).
+    - Or reset the memory through its reset pin, if it has one, so it returns to single-line mode before a command-only frame.
   detectability: static
   source:
     document_id: ES0250
@@ -1368,6 +1452,9 @@ records:
     status: available
     summary: Read and discard data until BUSY clears, or set ABORT in QUADSPI_CR after reading the expected
       amount.
+    steps:
+    - Either keep reading data until BUSY goes low and discard what arrives after the expected amount.
+    - Or, once all expected data is read, set ABORT in QUADSPI_CR to flush the FIFO and clear BUSY; the register settings stay as they were.
   detectability: static
   source:
     document_id: ES0250
@@ -1397,6 +1484,9 @@ records:
   workaround:
     status: available
     summary: Replace the dummy cycles with alternate bytes in multiples of eight bits.
+    steps:
+    - Replace the dummy phase with alternate bytes that give the same latency; this works only when the dummy cycles add up to a whole number of bytes.
+    - 'For example: 2 dummy cycles = 1 alternate byte in SDR on 4 lines; 4 cycles = 2 bytes in SDR on 4 lines or 1 byte in SDR on 2 lines; 8 cycles = 1 byte in SDR on 1 line; 1 cycle = 1 byte in DDR on 4 lines.'
   detectability: static
   source:
     document_id: ES0250
@@ -1427,6 +1517,10 @@ records:
     status: available
     summary: Clear QUADSPI_AR before entering memory-mapped mode and abort indirect reads so BUSY clears;
       do not write QUADSPI_DR after clearing QUADSPI_AR.
+    steps:
+    - 'Before switching to memory-mapped mode after indirect read: clear QUADSPI_AR, then request an abort so the read stops and BUSY clears.'
+    - 'After indirect write: clear QUADSPI_AR.'
+    - Do not write QUADSPI_DR after QUADSPI_AR has been cleared.
   detectability: static
   source:
     document_id: ES0250
@@ -1456,6 +1550,9 @@ records:
   workaround:
     status: partial
     summary: Disable the timeout counter, and abort after each memory-mapped read if needed.
+    steps:
+    - Disable the timeout counter.
+    - To release chip select, abort at the end of each memory-mapped read.
   detectability: static
   source:
     document_id: ES0250
@@ -1486,6 +1583,9 @@ records:
   workaround:
     status: partial
     summary: Avoid such accesses, or write QUADSPI_AR again after each one.
+    steps:
+    - Either do not make memory-mapped accesses while the QUADSPI is in indirect mode.
+    - Or write the wanted value to QUADSPI_AR again after each such access.
   detectability: static
   source:
     document_id: ES0250
@@ -1514,6 +1614,8 @@ records:
   workaround:
     status: available
     summary: Clear QUADSPI_AR when starting an ADMODE = 0 transaction (the ST HAL already does this).
+    steps:
+    - Clear QUADSPI_AR when starting a transfer with ADMODE = 0 (the updated ST HAL driver does this).
   detectability: static
   source:
     document_id: ES0250
@@ -1542,6 +1644,9 @@ records:
   workaround:
     status: available
     summary: Ignore CCRCFAIL after the CMD5 response and clear it with CCRCFAILC in SDMMC_ICR.
+    steps:
+    - Ignore CCRCFAIL in SDMMC_STA for the CMD5 response.
+    - After that response, clear the flag by setting CCRCFAILC in SDMMC_ICR.
   detectability: static
   source:
     document_id: ES0250
@@ -1572,6 +1677,8 @@ records:
   workaround:
     status: available
     summary: Use CMD16 then CMD24 instead of CMD20 for writes under 8 bytes.
+    steps:
+    - For writes shorter than 8 bytes, do not use CMD20; send CMD16 with the wanted block length, then CMD24.
   detectability: static
   source:
     document_id: ES0250
@@ -1599,6 +1706,8 @@ records:
   workaround:
     status: available
     summary: Use CLKDIV values from 0 to 254.
+    steps:
+    - Keep CLKDIV between 0 and 254.
   detectability: static
   source:
     document_id: ES0250
@@ -1627,6 +1736,8 @@ records:
   workaround:
     status: available
     summary: Use WAITRESP = 00 when no response is expected.
+    steps:
+    - For a command with no response, set WAITRESP to 00, not 10.
   detectability: static
   source:
     document_id: ES0250
@@ -1685,6 +1796,8 @@ records:
     status: available
     summary: Keep the compiler from generating such instructions, for example by not accessing adjacent
       ADC registers back to back.
+    steps:
+    - Keep the compiler from generating LDM, STM, LDRD or STRD for ADC register accesses.
   detectability: static
   source:
     document_id: ES0250
@@ -1717,6 +1830,10 @@ records:
     status: available
     summary: Ignore the first conversion, use JQM = 1, or change only the sequence and not the trigger
       or polarity.
+    steps:
+    - Either discard the first conversion.
+    - Or use the context queue with JQM = 1.
+    - Or, with JQM = 0, change only the conversion sequence and never the trigger selection or polarity.
   detectability: static
   source:
     document_id: ES0250
@@ -1747,6 +1864,8 @@ records:
   workaround:
     status: available
     summary: Write the new context in step with the arrival of the next trigger.
+    steps:
+    - Where possible, write the new context in step with the arrival of the next trigger.
   detectability: static
   source:
     document_id: ES0250
@@ -1778,6 +1897,9 @@ records:
     status: available
     summary: Space injected triggers by more than the conversion time, or do injected conversions on one
       ADC only.
+    steps:
+    - In interleaved mode with simultaneous injected conversions, keep the time between injected triggers longer than the injected conversion time.
+    - In interleaved-only mode, run injected conversions on one ADC only (master or slave), with the same spacing between triggers.
   detectability: static
   source:
     document_id: ES0250
@@ -1808,6 +1930,9 @@ records:
   workaround:
     status: available
     summary: Convert only guarded channels when using AWDy_OUT, or use only its rising edge.
+    steps:
+    - With ADC_AWDy_OUT enabled, convert only channels that a watchdog guards.
+    - If unguarded channels are converted too, use only the rising edge of ADC_AWDy_OUT.
   detectability: static
   source:
     document_id: ES0250
@@ -1837,6 +1962,8 @@ records:
   workaround:
     status: available
     summary: Check that JEOS in ADC_ISR is set before setting JADSTP.
+    steps:
+    - Before setting JADSTP, check that JEOS is set in ADC_ISR.
   detectability: static
   source:
     document_id: ES0250
@@ -1868,6 +1995,9 @@ records:
   workaround:
     status: available
     summary: Set OVRMOD = 1 in ADC_CFGR, or use separate DMA channels for master and slave.
+    steps:
+    - Either set OVRMOD = 1 in ADC_CFGR, which disables the ADC_DR FIFO.
+    - Or read master and slave data with two separate DMA channels.
   detectability: static
   source:
     document_id: ES0250
@@ -1897,6 +2027,8 @@ records:
   workaround:
     status: available
     summary: Do two conversions back to back and discard the first.
+    steps:
+    - Run two conversions back to back (single, scan or continuous mode) and keep only the second result.
   detectability: static
   source:
     document_id: ES0250
@@ -1925,6 +2057,9 @@ records:
   workaround:
     status: available
     summary: Take at least 64 samples and average only the middle two quartiles.
+    steps:
+    - Take at least 64 temperature samples.
+    - Sort them, drop the lowest and highest quarter, and average the rest (interquartile mean).
   detectability: documentation_only
   source:
     document_id: ES0250
@@ -1954,6 +2089,9 @@ records:
   workaround:
     status: partial
     summary: Enable the EXTI line as an interrupt in EXTI and NVIC and clear its flag in the handler.
+    steps:
+    - Configure the EXTI line used as trigger as an interrupt source in EXTI and enable it in the NVIC.
+    - Clear the EXTI pending flag in the interrupt handler so the next trigger is detected.
   detectability: revision_check
   source:
     document_id: ES0250
@@ -1984,6 +2122,9 @@ records:
     status: partial
     summary: Map ADC2 to DMA1 channel 2 or ADC3 to DMA1 channel 3, or plan the other DMA2 mappings around
       it.
+    steps:
+    - Serve ADC2 requests from DMA1 channel 2, or move the other peripherals mapped on DMA2 channel 2 to another mapping.
+    - Serve ADC3 requests from DMA1 channel 3, or move the other peripherals mapped on DMA2 channel 3 to another mapping.
   detectability: static
   source:
     document_id: ES0250
@@ -2013,6 +2154,9 @@ records:
     status: available
     summary: Keep the compiler from generating these instructions, and access the higher address first
       when consecutive accesses cannot be avoided.
+    steps:
+    - Keep the compiler from generating LDM, STM, LDRD or STRD, mainly by avoiding back-to-back accesses to neighbouring addresses in ascending order.
+    - Where such accesses cannot be avoided, write the code so the higher address is accessed first.
   detectability: static
   source:
     document_id: ES0250
@@ -2045,6 +2189,8 @@ records:
   workaround:
     status: available
     summary: Set DMA2_CSELR bits 7:4 to a request from 1 to 7 without enabling DMA2 channel 2.
+    steps:
+    - Write a request number from 1 to 7 into DMA2_CSELR bits 7:4, even if unused; DMA2 channel 2 does not need to be enabled.
   detectability: static
   source:
     document_id: ES0250
@@ -2077,6 +2223,9 @@ records:
     status: available
     summary: Set DMA2_CSELR bits 11:8 to a request from 1 to 7 without enabling DMA2 channel 3, and move
       ADC1 to DMA1 channel 1 if it used DMA2 channel 3.
+    steps:
+    - Write a request number from 1 to 7 into DMA2_CSELR bits 11:8, even if unused; DMA2 channel 3 does not need to be enabled.
+    - If ADC1 used DMA2 channel 3, move its transfers to DMA1 channel 1.
   detectability: static
   source:
     document_id: ES0250
@@ -2109,6 +2258,10 @@ records:
     status: available
     summary: Keep VDDA below VDD + 0.3 V, keep one analog peripheral on, or deselect the inputs in ADC_SQRx
       and ADC_JSQR.
+    steps:
+    - Either keep VDDA below VDD + 0.3 V.
+    - Or, while GPIOs are selected as ADC inputs, keep at least one analog peripheral other than VREFBUF enabled.
+    - Or, when no analog peripheral other than VREFBUF is on, deselect the GPIOs as ADC inputs by clearing ADC_SQRx and ADC_JSQR.
   detectability: static
   source:
     document_id: ES0250
@@ -2335,6 +2488,8 @@ records:
   workaround:
     status: available
     summary: Clock the DFSDM from the system clock (DFSDMSEL = 1 in RCC_CCIPR).
+    steps:
+    - Clock the DFSDM from the system clock by setting DFSDMSEL = 1 in RCC_CCIPR.
   detectability: static
   source:
     document_id: ES0250
@@ -2364,6 +2519,9 @@ records:
   workaround:
     status: partial
     summary: Enable the EXTI line as an interrupt in EXTI and NVIC and clear its flag in the handler.
+    steps:
+    - Configure the EXTI line used as trigger as an interrupt source in EXTI and enable it in the NVIC.
+    - Clear the EXTI pending flag in the interrupt handler so the next trigger is detected.
   detectability: revision_check
   source:
     document_id: ES0250
@@ -2393,6 +2551,8 @@ records:
   workaround:
     status: partial
     summary: Use both PC5 and PC6 as LCD segments, or neither.
+    steps:
+    - When the LCD is used, use both PC5 and PC6 as LCD segments, or neither.
   detectability: static
   source:
     document_id: ES0250
@@ -2423,6 +2583,9 @@ records:
   workaround:
     status: available
     summary: Use the largest sampling capacitor possible, or use group 2 as an active shield.
+    steps:
+    - Either make the sampling capacitor (CS) as large as possible.
+    - Or use analog I/O group 2 as an active shield.
   detectability: static
   source:
     document_id: ES0250
@@ -2452,6 +2615,9 @@ records:
     status: available
     summary: Avoid ascending back-to-back accesses so the compiler does not merge them, or access the
       higher address first.
+    steps:
+    - Keep the compiler from generating LDM, STM, LDRD or STRD, mainly by avoiding back-to-back accesses to neighbouring addresses in ascending order.
+    - Where such accesses cannot be avoided, write the code so the higher address is accessed first.
   detectability: static
   source:
     document_id: ES0250
@@ -2484,6 +2650,8 @@ records:
   workaround:
     status: partial
     summary: Leave MSM clear unless cycle-exact synchronization is needed.
+    steps:
+    - Unless cycle-exact synchronisation is required, leave MSM cleared; the issue then does not occur and trigger latency is lower.
   detectability: static
   source:
     document_id: ES0250
@@ -2543,6 +2711,9 @@ records:
   workaround:
     status: partial
     summary: Use BKIN or BKIN2 with AOE = 1, or mask the timer reset during the PWM on-time.
+    steps:
+    - Either clear the output through BKIN (or BKIN2) with automatic output enable (AOE = 1).
+    - Or mask the timer reset during the PWM on-time so it cannot come before the compare event, for example by pulling the reset line low with a spare compare channel's open-drain output.
   detectability: static
   source:
     document_id: ES0250
@@ -2572,6 +2743,8 @@ records:
   workaround:
     status: available
     summary: Reset the LPTIM through its RCC reset bit instead of clearing ENABLE.
+    steps:
+    - To stop an LPTIM, do not clear ENABLE in LPTIM_CR; set and then clear its LPTIMxRST bit in the RCC instead.
   detectability: static
   source:
     document_id: ES0250
@@ -2604,6 +2777,10 @@ records:
     status: available
     summary: Clear flags only for enabled interrupts and only inside the handler, clearing disabled-interrupt
       flags early in it.
+    steps:
+    - Clear an LPTIM flag only when its interrupt is enabled.
+    - If flags of disabled interrupts must be cleared, clear them in the handler before the flags of enabled interrupts.
+    - Never clear the flags outside the interrupt handler (the STM32Cube HAL_LPTIM_IRQHandler follows this order).
   detectability: static
   source:
     document_id: ES0250
@@ -2633,6 +2810,8 @@ records:
   workaround:
     status: available
     summary: Program the compare value one less than the wanted match.
+    steps:
+    - Program the compare register with the wanted match value minus 1 (for example 0x07 to match at 0x08).
   detectability: static
   source:
     document_id: ES0250
@@ -2691,6 +2870,8 @@ records:
     status: partial
     summary: Set TAMPxNOERASE before clearing TAMPxE, in two separate RTC_TAMPCR writes, so the false
       event erases nothing.
+    steps:
+    - To keep the backup registers, set TAMPxNOERASE first and clear TAMPxE afterwards, in two separate RTC_TAMPCR writes; the false tamper event itself cannot be avoided.
   detectability: static
   source:
     document_id: ES0250
@@ -2721,6 +2902,9 @@ records:
   workaround:
     status: available
     summary: Use BYPSHAD = 1, or read RTC_SSR again after SSR, TR and DR and repeat the reads if it changed.
+    steps:
+    - Either set BYPSHAD = 1 to bypass the shadow registers.
+    - Or, with BYPSHAD = 0, read RTC_SSR again after reading SSR, TR and DR; if it changed, read all three again.
   detectability: static
   source:
     document_id: ES0250
@@ -2750,6 +2934,8 @@ records:
   workaround:
     status: available
     summary: In the handler check ALRAF, then ALRBF, then ALRAF again.
+    steps:
+    - In the alarm handler, clear the EXTI flag, then check and handle ALRAF, then ALRBF, then ALRAF once more, clearing each flag before processing its event.
   detectability: static
   source:
     document_id: ES0250
@@ -2780,6 +2966,9 @@ records:
     status: available
     summary: After leaving INIT mode, clear BYPSHAD if set and wait for RSF before entering INIT again;
       write all registers in one session.
+    steps:
+    - After leaving initialisation mode, clear BYPSHAD if it is set and wait for RSF before entering initialisation mode again.
+    - Write all calendar registers in one initialisation session.
   detectability: static
   source:
     document_id: ES0250
@@ -2869,6 +3058,9 @@ records:
   workaround:
     status: partial
     summary: Use Stop 1, or map RTC_OUT to PC13 (this does not help RTC_REFIN).
+    steps:
+    - Use Stop 1 instead of Stop 2; both RTC_REFIN and RTC_OUT then work.
+    - Or map RTC_OUT to PC13, which keeps RTC_OUT working in either Stop mode but does not help RTC_REFIN.
   detectability: static
   source:
     document_id: ES0250
@@ -2900,6 +3092,11 @@ records:
   workaround:
     status: available
     summary: After STOPF is set, clear PE, wait at least three APB cycles and set PE again.
+    steps:
+    - Wait for the STOP condition (STOPF = 1 in I2C_ISR).
+    - Clear PE to disable the I2C peripheral.
+    - Wait at least three APB clock cycles.
+    - Set PE again.
   detectability: static
   source:
     document_id: ES0250
@@ -2929,6 +3126,9 @@ records:
     status: partial
     summary: Raise I2CCLK so its period fits in the setup time (for example 4 MHz or more for 250 ns in
       Standard mode), or lengthen the transmitter setup time.
+    steps:
+    - 'Raise the I2C kernel clock so its period is shorter than the transmitter''s minimum data setup time: at least 4 MHz for 250 ns (Standard mode), 10 MHz for 100 ns (Fast mode), 20 MHz for 50 ns (Fast-mode Plus).'
+    - Or lengthen the transmitter's minimum data setup time.
   detectability: static
   source:
     document_id: ES0250
@@ -2957,6 +3157,8 @@ records:
   workaround:
     status: available
     summary: Clear BERR in software; nothing else is needed.
+    steps:
+    - When a bus error interrupt comes in controller mode, clear BERR in software and carry on with the transfer as normal.
   detectability: documentation_only
   source:
     document_id: ES0250
@@ -2987,6 +3189,10 @@ records:
     status: partial
     summary: Use reload with NBYTES = 1, split transfers over 255 bytes with repeated STARTs, and make
       sure byte N-1 is read before TCR.
+    steps:
+    - In controller mode, or target mode with SBC = 1, use reload mode with NBYTES = 1.
+    - 'As a controller receiver, do not use reload for more than 255 bytes: split the transfer into parts of 255 bytes or fewer separated by repeated START conditions.'
+    - Make sure byte N-1 is always read before TCR is set, for example with DMA; check this timing for each application.
   detectability: static
   source:
     document_id: ES0250
@@ -3018,6 +3224,10 @@ records:
     status: partial
     summary: Clear ADDRCF and rewrite I2C_CR2 with START low before the STOP; with SBC = 1, wait more
       than three kernel clocks before clearing ADDRCF.
+    steps:
+    - 'With SBC = 0: on ADDR, set ADDRCF, then write I2C_CR2 with START low before the STOP condition.'
+    - 'With SBC = 1: on ADDR, write I2C_CR2 with the target configuration and START low, wait more than three I2C kernel clock cycles, set ADDRCF, then write I2C_CR2 again with its current value before the STOP condition.'
+    - Do not rely on polling BUSY before starting a controller transfer.
   detectability: static
   source:
     document_id: ES0250
@@ -3079,6 +3289,9 @@ records:
     status: available
     summary: Write the first byte before the transfer starts, or keep the clock ratio below 1.5 or above
       3.
+    steps:
+    - Either write the first byte to I2C_TXDR before the transmission starts.
+    - Or choose clocks so the APB to I2C kernel clock ratio is below 1.5 or above 3.
   detectability: static
   source:
     document_id: ES0250
@@ -3109,6 +3322,10 @@ records:
     status: available
     summary: After TIMEOUT, wait for the frame end; if STOPF stays low, clear PE in I2C_CR1, wait three
       APB cycles and enable it again.
+    steps:
+    - When TIMEOUT is set in target mode, wait until the frame should have ended.
+    - Read STOPF in I2C_ISR; if it is low, clear PE in I2C_CR1 to reset the I2C kernel.
+    - Wait at least three APB clock cycles, then set PE again.
   detectability: static
   source:
     document_id: ES0250
@@ -3166,6 +3383,8 @@ records:
   workaround:
     status: available
     summary: Configure both PC0 and PC1 as I2C3 alternate functions when the filter is needed.
+    steps:
+    - When the I2C3 analog filter is needed, configure both PC0 and PC1 as I2C3 alternate functions.
   detectability: static
   source:
     document_id: ES0250
@@ -3198,6 +3417,10 @@ records:
     status: available
     summary: Use NBYTES = 1 in target byte control mode; in controller mode avoid reload, split long transfers,
       or read through DMA.
+    steps:
+    - In target byte control mode, use reload mode with NBYTES = 1.
+    - 'In controller mode, do not use reload mode: split transfers longer than 255 bytes into parts of 255 bytes or fewer separated by repeated START conditions.'
+    - DMA can make sure byte N-1 is read early enough, but check this timing for each application.
   detectability: static
   source:
     document_id: ES0250
@@ -3256,6 +3479,8 @@ records:
   workaround:
     status: available
     summary: Request a break only once TC is set.
+    steps:
+    - Request a break only after TC is set.
   detectability: static
   source:
     document_id: ES0250
@@ -3286,6 +3511,8 @@ records:
   workaround:
     status: available
     summary: Switch the RTS pin to its alternate function only after UE and RE are set.
+    steps:
+    - Configure the RTS pin as its alternate function only when UE and RE are set.
   detectability: static
   source:
     document_id: ES0250
@@ -3316,6 +3543,8 @@ records:
   workaround:
     status: available
     summary: Program RTO in USARTx_RTOR one bit duration lower than the wanted timeout.
+    steps:
+    - Program RTO in USARTx_RTOR one bit duration lower than the wanted timeout.
   detectability: static
   source:
     document_id: ES0250
@@ -3346,6 +3575,8 @@ records:
   workaround:
     status: available
     summary: Keep the receive line free of noise, or filter out the glitches.
+    steps:
+    - Use a receive line free of noise, or add a filter that removes the glitches.
   detectability: static
   source:
     document_id: ES0250
@@ -3376,6 +3607,8 @@ records:
   workaround:
     status: available
     summary: Leave ABREN set.
+    steps:
+    - Do not clear ABREN.
   detectability: static
   source:
     document_id: ES0250
@@ -3435,6 +3668,8 @@ records:
   workaround:
     status: available
     summary: Request a break only once TC is set.
+    steps:
+    - Request a break only after TC is set.
   detectability: static
   source:
     document_id: ES0250
@@ -3466,6 +3701,8 @@ records:
   workaround:
     status: available
     summary: Switch the RTS pin to its alternate function only after UE and RE are set.
+    steps:
+    - Configure the RTS pin as its alternate function only when UE and RE are set.
   detectability: static
   source:
     document_id: ES0250
@@ -3499,6 +3736,9 @@ records:
     status: partial
     summary: Raise the LPUART kernel clock or lower the baud rate; on the receiver side, oversample from
       a faster clock where possible.
+    steps:
+    - 'On the transmitter, raise the ratio of LPUART kernel clock to baud rate: increase the kernel clock or lower the baud rate.'
+    - On the receiver, generate the baud rate from a higher frequency with oversampling where the receiver supports it.
   detectability: static
   source:
     document_id: ES0250
@@ -3560,6 +3800,10 @@ records:
     status: available
     summary: In master transmit mode disable the SPI only when TXE = 1 and BSY = 0; in master receive-only
       mode ignore BSY; in slave mode keep NSS active during the transfer.
+    steps:
+    - In master transmit mode, disable the SPI only when TXE = 1 and BSY = 0.
+    - In master receive-only mode, ignore BSY.
+    - In slave mode, keep NSS active for the whole transfer.
   detectability: static
   source:
     document_id: ES0250
@@ -3590,6 +3834,11 @@ records:
     status: available
     summary: Detect the end of a transfer with the NSS flag (hardware NSS from the master), with RXNE
       when receiving, or with BSY plus a timeout in transmit-only mode.
+    steps:
+    - With hardware NSS driven by the master, detect the end of the transfer with the NSS flag.
+    - When receiving, use the RXNE flag.
+    - In transmit-only mode, use BSY together with a timeout that starts at the TXE event of the last frame and lasts longer than that frame; the transfer ends at whichever comes first.
+    - 'Or, with a fast CPU and slow SPI clock: write the last data, poll TXE until high, clear SPE before the frame ends, then poll BSY until low.'
   detectability: static
   source:
     document_id: ES0250
@@ -3622,6 +3871,8 @@ records:
   workaround:
     status: partial
     summary: Do not let another peripheral use the SPI's DMA channel at the same time.
+    steps:
+    - Make sure no other peripheral uses the SPI's DMA channel at the same time.
   detectability: static
   source:
     document_id: ES0250
@@ -3681,6 +3932,8 @@ records:
   workaround:
     status: available
     summary: Set OUTDRIV in SAI_xCR1.
+    steps:
+    - Set OUTDRIV in the SAI_xCR1 register of the block.
   detectability: static
   source:
     document_id: ES0250
@@ -3712,6 +3965,9 @@ records:
     status: available
     summary: Use SAI_SCK_x as both master and bit clock (optionally set NODIV), or set the SAI kernel
       clock to an integer multiple of the wanted MCLK and divide it with MCKDIV.
+    steps:
+    - Either use SAI_SCK_x as both master and bit clock output, optionally setting NODIV to turn off SAI_MCLK_x.
+    - Or set the SAI kernel clock in RCC to an integer multiple of the wanted master clock and set MCKDIV[5:0] to divide it down.
   detectability: static
   source:
     document_id: ES0250
@@ -3769,6 +4025,9 @@ records:
     status: partial
     summary: Keep SWPMI1SEL in RCC_CCIPR cleared (PCLK1 as SWPMI clock) and set the PCLK1 prescaler so
       the SWPMI clock is 8 MHz or less.
+    steps:
+    - Keep SWPMI1SEL in RCC_CCIPR cleared so PCLK1 clocks the SWPMI.
+    - Set the PCLK1 prescaler so the SWPMI clock is 8 MHz or lower.
   detectability: static
   source:
     document_id: ES0250
@@ -3831,6 +4090,8 @@ records:
     status: available
     summary: Deactivate the SWP bus (procedure in the reference manual's SWPMI section) before entering
       Stop 0 or Stop 1.
+    steps:
+    - Deactivate the SWP bus, as described in the SWPMI section of the reference manual, before entering Stop 0 or Stop 1.
   detectability: static
   source:
     document_id: ES0250
@@ -3920,6 +4181,8 @@ records:
     status: available
     summary: Do not access OTG_FS registers while a transmit FIFO write sequence is in progress, for example
       by masking interrupts around it.
+    steps:
+    - Do not access OTG_FS registers while a transmit FIFO write sequence is running, for example by masking interrupts around the sequence.
   detectability: static
   source:
     document_id: ES0250
