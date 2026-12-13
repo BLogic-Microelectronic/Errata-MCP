@@ -99,12 +99,19 @@ def make_query_tools(
         peripheral: block you are coding for, e.g. "adc", "uart", "i2c", "can"/"twai",
           "pwm"/"ledc", "gpio". Synonyms are understood, and so are compound names such
           as ESP-IDF's "adc_continuous" or "esp_sleep" (the answer says how they were read).
-        silicon_revision: if known, e.g. "v3.1", ESP-IDF's 301, STM32 REV_ID "0x1001"
-          or revision letter "Z". Leave empty if unknown.
+        silicon_revision: if known, e.g. "v3.1", ESP-IDF's 301, esptool's line "Chip is
+          ESP32-D0WD-V3 (revision v3.1)", STM32 REV_ID "0x1001" or revision letter "Z".
+          Leave empty if unknown.
 
         Apply the workarounds in your code and add a comment citing the errata id.
         """
         info = resolve_chip(dataset, chip, known_series=known_series)
+        if not peripheral.strip():
+            known = dataset.peripherals(info)
+            raise ToolError(
+                "peripheral is required: name the block you are coding for. Peripherals with "
+                f"errata on this chip: {', '.join(known) if known else 'none'}."
+            )
         rev = (
             resolve_revision(dataset, info, silicon_revision)
             if silicon_revision not in (None, "")

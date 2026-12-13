@@ -58,6 +58,7 @@ ESPRESSIF_SERIES: tuple[str, ...] = (
 DEFAULT_KNOWN_SERIES: Mapping[str, tuple[str, ...]] = {"espressif": ESPRESSIF_SERIES}
 
 _VERSION_ID = re.compile(r"^v?[0-9]+\.[0-9]+$", re.IGNORECASE)
+_VERSION_IN_TEXT = re.compile(r"(?<![\w.])[vV]?([0-9]+)\.([0-9]+)(?![\w.])")
 _REV_PREFIX = re.compile(
     r"^(?:silicon\s+|chip\s+)?(?:rev(?:ision)?\.?\s*)", re.IGNORECASE
 )
@@ -318,4 +319,15 @@ def resolve_revision(
     rev = dataset.resolve_revision(chip, text)
     if rev is not None:
         return rev
+
+    # A line copied from a tool, e.g. esptool's "Chip is ESP32-D0WD-V3 (revision v3.1)":
+    # use the one vM.X it contains. Two different versions are not guessed between.
+    if uses_version_ids(chip):
+        found = {f"v{a}.{b}" for a, b in _VERSION_IN_TEXT.findall(text)}
+        if len(found) == 1:
+            name = found.pop()
+            try:
+                return dataset.get_revision(chip, name)
+            except UnknownRevisionError:
+                raise UnknownRevisionError(part, f"{value} (= {name})", known) from None
     raise UnknownRevisionError(part, str(value), known)
