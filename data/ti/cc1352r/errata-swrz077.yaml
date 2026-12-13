@@ -1,0 +1,771 @@
+# CC1352R errata from TI SWRZ077C (revision history "Changes from March 29, 2019 to December 2, 2020",
+# so 2020-12-02). Summaries are our own words; read the cited advisory before
+# relying on them. The document's text was read from the PDF supplied by the
+# maintainer. Table 1-1 (Advisories Matrix) lists 20 advisories and marks all of
+# them for silicon revision E; each advisory says "Revision E and earlier"
+# and no later revision exists, so fixed_in_revision is null. vendor_ref and
+# source.section are the advisory ids (Radio_01 and so on).
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: ti-cc1352r-radio-radio-01
+  vendor_ref: Radio_01
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: radio
+  title: 'Proprietary radio modes: internal crystal load capacitors cause spurious emissions'
+  description_summary: With the internal load capacitors on the external 48-MHz crystal, energy couples from the crystal oscillator
+    into the RF output and gives spurious emissions at N x 48 MHz from the carrier. This can affect regulatory compliance
+    in proprietary radio modes, for example ARIB T-108 (Japan) with the +14-dBm power amplifier.
+  trigger_conditions:
+  - A proprietary radio mode is used
+  - The 48-MHz crystal uses the internal load capacitors
+  impact: functional
+  workaround:
+    status: available
+    summary: Where compliance needs it, fit external load capacitors to the 48-MHz crystal and disconnect the internal ones
+      through ccfg.c.
+    steps:
+    - Fit external load capacitors to the 48-MHz crystal.
+    - Disconnect the internal capacitors (default 7 pF) by defining SET_CCFG_MODE_CONF_XOSC_CAPARRAY_DELTA as -128 and SET_CCFG_MODE_CONF_XOSC_CAP_MOD
+      as 0 in the ccfg.c customer configuration file of the SDK examples.
+  detectability: documentation_only
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: Radio_01
+    page: 4
+  tags:
+  - spurious-emissions
+  - crystal
+  - regulatory
+- id: ti-cc1352r-power-power-03
+  vendor_ref: Power_03
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: power
+  title: About 10 mV ripple on VDDR below 2.0 V supply with the DC/DC converter enabled
+  description_summary: Below a 2.0 V supply a hardware control module turns the DC/DC converter off to save energy, but it
+    has too little hysteresis and causes about 10 mV of ripple on the regulated VDDR supply. TI's testing does not expect
+    an effect on RF performance but cannot rule one out for an application.
+  trigger_conditions:
+  - The DC/DC converter is enabled
+  - The supply voltage is below 2.0 V
+  impact: performance
+  workaround:
+    status: available
+    summary: Use TI's power driver (PowerCC26X2.c), which turns the DC/DC converter off below 2.2 V.
+    steps:
+    - Use the TI power driver PowerCC26X2.c, available in all SDK versions; it disables the DC/DC converter when the supply
+      voltage is below 2.2 V.
+    - Without the driver, disable the DC/DC converter in software below 2.2 V supply.
+    handled_by:
+    - component: simplelink-cc13x2-sdk
+      note: PowerCC26X2.c power driver, all versions
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: Power_03
+    page: 4
+  tags:
+  - dcdc
+  - ripple
+  - vddr
+- id: ti-cc1352r-crypto-pka-01
+  vendor_ref: PKA_01
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: crypto
+  title: The PKA interrupt line stays high while the PKA is enabled and idle
+  description_summary: While the public key accelerator (PKA) is enabled and idle, its interrupt line is always high, so the
+    interrupt cannot be used as is.
+  trigger_conditions:
+  - The PKA module is enabled and its interrupt is used
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable the PKA interrupt while the PKA is idle and enable it again right after starting an operation; TI's crypto
+      drivers do this.
+    steps:
+    - In the interrupt service routine, disable the PKA interrupt while the PKA is idle.
+    - Re-enable the PKA interrupt right after starting a PKA operation.
+    - Or use the TI ECDH, ECDSA and EC-JPAKE drivers from SimpleLink CC13x2 SDK 1.60.00.xx or later, which include this.
+    handled_by:
+    - component: simplelink-cc13x2-sdk
+      since: 1.60.00.xx
+      note: ECDH, ECDSA and EC-JPAKE drivers
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: PKA_01
+    page: 5
+  tags:
+  - pka
+  - interrupt
+- id: ti-cc1352r-crypto-pka-02
+  vendor_ref: PKA_02
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: crypto
+  title: PKA RAM is not byte accessible
+  description_summary: A single-byte read or write of the PKA RAM accesses 4 bytes instead.
+  trigger_conditions:
+  - Software reads or writes the PKA RAM one byte at a time
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Access the PKA RAM with 32-bit word accesses only; TI's crypto drivers do this.
+    steps:
+    - Use word (4-byte) accesses for all PKA RAM reads and writes.
+    - Or use the TI ECDH, ECDSA and EC-JPAKE drivers from SimpleLink CC13x2 SDK 1.60.00.xx or later, which include this.
+    handled_by:
+    - component: simplelink-cc13x2-sdk
+      since: 1.60.00.xx
+      note: ECDH, ECDSA and EC-JPAKE drivers
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: PKA_02
+    page: 5
+  tags:
+  - pka
+  - byte-access
+- id: ti-cc1352r-i2c-i2c-01
+  vendor_ref: I2C_01
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: i2c
+  title: The I2C master busy bit is set late after writing MCTRL
+  description_summary: I2C.MSTAT[0] is not set immediately after a write to I2C.MCTRL, so a master that polls it right away
+    can think the bus is no longer busy and keep writing data.
+  trigger_conditions:
+  - Software polls I2C.MSTAT right after writing I2C.MCTRL
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Wait four NOPs after writing MCTRL before polling MSTAT; TI's I2C driver and driverlib do this.
+    steps:
+    - Insert four NOPs between the write to I2C.MCTRL and the first poll of I2C.MSTAT.
+    - Or use the TI I2C master driver (I2CCC26XX.c) or driverlib i2c.c, which include this in all SDK versions.
+    handled_by:
+    - component: simplelink-cc13x2-sdk
+      note: I2CCC26XX.c master driver and driverlib i2c.c, all versions
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: I2C_01
+    page: 6
+  tags:
+  - i2c-master
+  - busy-flag
+- id: ti-cc1352r-i2s-i2s-01
+  vendor_ref: I2S_01
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S does not report bus faults
+  description_summary: If an I2S read or write causes a system bus fault by accessing an illegal address, the I2S module does
+    not set the bus error flag I2S0.IRQFLAGS.BUS_ERR.
+  trigger_conditions:
+  - The I2S DMA accesses memory that is powered off or not connected to the system bus
+  impact: functional
+  workaround:
+    status: available
+    summary: Make sure the memory used by the I2S DMA stays powered and connected to the bus.
+    steps:
+    - Keep the memory areas used by the I2S DMA powered on and connected to the system bus for the whole transfer.
+    - If buffers can be in flash, keep flash accessible in idle power mode, as TI's SPICC26X2DMA.c driver does for SPI.
+  detectability: documentation_only
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: I2S_01
+    page: 6
+  tags:
+  - i2s
+  - bus-fault
+  - dma
+- id: ti-cc1352r-core-cpu-01
+  vendor_ref: CPU_01
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: core
+  title: 'Arm erratum 838869: a store before exception return can vector to the wrong interrupt'
+  description_summary: On the Cortex-M4, if a store with immediate offset to memory with wait states is still in the write
+    buffer when an exception returns with BX, and a new interrupt C arrives with priority between the current one and a pending
+    one, the pending state of C can be cleared and handler B run twice; a pulsed interrupt C can be lost. System SRAM has
+    no wait states. TI-RTOS kernel interrupts are not affected; zero-latency interrupts and no-RTOS code are.
+  trigger_conditions:
+  - An interrupt handler ends with a store with immediate offset to bufferable memory with 2 or more wait states, followed
+    by the BX exception return
+  - A lower-priority interrupt is pending and another interrupt of intermediate priority is asserted before the store completes
+  impact: functional
+  workaround:
+    status: available
+    summary: Put a DSB between the last store and the exception return in interrupt handlers; without the MPU, disabling write
+      buffering also works but is much slower.
+    steps:
+    - 'Recommended: end each interrupt handler with a DSB before returning (for example a barrier with __asm{DSB} in ARMCC
+      or __asm volatile ("dsb 0xf" ::: "memory") in GCC); the compiler does not add it.'
+    - Without the MPU, alternatively set CPU_SCS.ACTLR.DISDEFWBUF to disable write buffering, at a large speed cost.
+    - Interrupts dispatched by the TI-RTOS kernel need nothing; zero-latency interrupts do.
+    handled_by:
+    - component: ti-rtos
+      note: kernel-dispatched interrupts; not zero-latency interrupts
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: CPU_01
+    page: 7
+  tags:
+  - arm-erratum
+  - '838869'
+  - interrupt
+- id: ti-cc1352r-core-cpu-02
+  vendor_ref: CPU_02
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: core
+  title: 'Arm erratum 752770: an interrupted load to SP can repeat or load SP from the wrong address'
+  description_summary: If an interrupt is taken during the data phase of a single-word LDR to SP, the load runs again after
+    the interrupt. For the write-back forms (LDR SP,[Rn],#imm and LDR SP,[Rn,#imm]!) the base register is updated twice and
+    SP is loaded from the wrong address, which can corrupt the stack and memory.
+  trigger_conditions:
+  - Code contains an LDR with SP as the destination
+  - An interrupt is taken before the loaded data is written to SP
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: 'Do not load SP directly: load a general-purpose register and move it to SP; IAR from v6.21 and all TI Arm compiler
+      versions avoid the sequence.'
+    steps:
+    - 'Build with a compiler that never emits the affected sequence: IAR from v6.21 or any version of TI''s Arm compiler.'
+    - In hand-written assembly, replace a load to SP with a load to a general-purpose register followed by a MOV to SP.
+    - If a repeated read is acceptable, load SP without base write-back and update the base register with a separate ADD or
+      SUB.
+    handled_by:
+    - component: iar-ewarm
+      since: v6.21
+    - component: ti-arm-compiler
+      note: all versions
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: CPU_02
+    page: 9
+  tags:
+  - arm-erratum
+  - '752770'
+  - stack-pointer
+- id: ti-cc1352r-core-cpu-03
+  vendor_ref: CPU_03
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: core
+  title: 'Arm erratum 776924: VDIV or VSQRT may not complete with very short ISRs'
+  description_summary: With the FPU enabled and lazy context save on, a VDIV or VSQRT (14 cycles) interrupted by an ISR of
+    only one or two instructions with no floating-point instruction can fail to write its result to s0 to s15 or FPSCR. Wait
+    states on stack accesses prevent it; ISRs under TI-RTOS are long enough.
+  trigger_conditions:
+  - The FPU is enabled with lazy context save
+  - A VDIV or VSQRT writes s0 to s15 and an interrupt is taken
+  - The ISR has no floating-point instruction and returns 14 cycles after the VDIV or VSQRT
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Disable lazy FP context save (FPCCR.LSPEN = 0), or make every ISR more than 2 instructions long.
+    steps:
+    - 'Workaround 1: clear LSPEN (bit 30 of FPCCR at 0xE000EF34) to disable lazy floating-point context save.'
+    - 'Workaround 2: make sure every interrupt service routine has more than 2 instructions besides the exception return.'
+    - No change is needed with TI-RTOS interrupts or when every stack access has a wait state.
+    handled_by:
+    - component: ti-rtos
+      note: TI-RTOS interrupt service routines
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: CPU_03
+    page: 10
+  tags:
+  - arm-erratum
+  - '776924'
+  - fpu
+- id: ti-cc1352r-core-cpu-sys-01
+  vendor_ref: CPU_Sys_01
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: core
+  title: SysTick TENMS calibration value is wrong when the CPU clock is divided
+  description_summary: The SysTick calibration field CPU_SCS.STCR.TENMS always shows the value for a 48-MHz CPU clock, whatever
+    CPU clock division is set.
+  trigger_conditions:
+  - The system CPU runs from a divided-down 48-MHz clock
+  - Software uses TENMS to set up 10-ms SysTick periods
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not divide the CPU clock, or scale TENMS in software by the division factor in PRCM.CPUCLKDIV.RATIO.
+    steps:
+    - 'Workaround 1: run the system CPU at the undivided clock (TI drivers do not divide it).'
+    - 'Workaround 2: read the CPU division factor from PRCM.CPUCLKDIV.RATIO and correct the TENMS value in software.'
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: CPU_Sys_01
+    page: 11
+  tags:
+  - systick
+  - calibration
+  - cpu-clock
+- id: ti-cc1352r-rom-sys-01
+  vendor_ref: Sys_01
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: rom
+  title: Waking from shutdown can enter the ROM serial bootloader
+  description_summary: 'When a wake-up from Shutdown is caused by toggling or noise on the JTAG TCK pin, and CCFG enables
+    the bootloader and its pin backdoor, the device can boot into the ROM serial bootloader instead of the application: if
+    BL_LEVEL is active low and the backdoor DIO''s input buffer is disabled (it then reads 0), or if the latched DIO level
+    equals BL_LEVEL.'
+  trigger_conditions:
+  - The device wakes from Shutdown because of toggling or noise on JTAG TCK
+  - CCFG sets BOOTLOADER_ENABLE and BL_ENABLE to 0xC5 with a backdoor pin in BL_PIN_NUMBER
+  - BL_LEVEL is active low with the pin's input buffer disabled, or the latched pin level equals BL_LEVEL
+  impact: functional
+  workaround:
+    status: available
+    summary: Use an active-high backdoor level if the pin's input buffer is off; otherwise make sure the pin level differs
+      from BL_LEVEL when entering Shutdown.
+    steps:
+    - If the backdoor DIO's input buffer (IOC.IOCFGn.IE) is disabled, use only an active-high BL_LEVEL.
+    - If the input buffer is enabled, make sure the DIO input level differs from BL_LEVEL when entering Shutdown.
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: Sys_01
+    page: 12
+  tags:
+  - bootloader
+  - shutdown
+  - ccfg
+- id: ti-cc1352r-reset-sysctrl-01
+  vendor_ref: SYSCTRL_01
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: reset
+  title: A reset in a 2-MHz window during power up is reported as power-on reset
+  description_summary: If a reset occurs in a specific 2-MHz period (a 0.5 us window) during initial power up, AON_PMCTL.RESETCTL.RESET_SRC
+    reports PWR_ON whatever the real reset source was.
+  trigger_conditions:
+  - A reset occurs in the 0.5-us window during initial power up
+  - Software reads AON_PMCTL.RESETCTL.RESET_SRC
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: SYSCTRL_01
+    page: 12
+  tags:
+  - reset-source
+  - power-up
+- id: ti-cc1352r-gpio-ioc-01
+  vendor_ref: IOC_01
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: gpio
+  title: The bootloader backdoor pin can only be DIO0 to DIO(n-1) of the n GPIOs
+  description_summary: The highest DIO that can be the bootloader backdoor pin (SET_CCFG_BL_CONFIG_BL_PIN_NUMBER in ccfg.c)
+    is the number of available GPIOs minus 1, even when the device has higher DIO numbers.
+  trigger_conditions:
+  - The bootloader backdoor pin in ccfg.c is set to a DIO number at or above the number of available GPIOs
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: IOC_01
+    page: 13
+  tags:
+  - bootloader
+  - backdoor
+  - ccfg
+- id: ti-cc1352r-ram-sram-01
+  vendor_ref: SRAM_01
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: ram
+  title: Reserved SRAM_MMR addresses alias into the SRAM array
+  description_summary: Reads and writes to SRAM_MMR addresses above SRAM_MMR.MEM_CTL (0x40035010 to 0x4003FFFC) reach the
+    SRAM array (from 0x20000010) instead.
+  trigger_conditions:
+  - Software or a bus master accesses reserved SRAM_MMR addresses 0x40035010 to 0x4003FFFC
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Do not access the reserved SRAM_MMR addresses; if the MPU protects the SRAM array, protect them too.
+    steps:
+    - Do not read or write the reserved addresses within SRAM_MMR.
+    - When the MPU guards the SRAM array, also cover the reserved SRAM_MMR addresses 0x40035010 to 0x4003FFFC.
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: SRAM_01
+    page: 14
+  tags:
+  - sram
+  - alias
+  - mpu
+- id: ti-cc1352r-timer-gptm-01
+  vendor_ref: GPTM_01
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: timer
+  title: GP timer register writes can be corrupted while another master accesses PKA or AES
+  description_summary: Writing a general-purpose timer register from one bus master while another master reads or writes the
+    PKA or AES engine can store a wrong value in the timer register; sometimes it is corrected two cycles later, but not always.
+    Accesses from the same master are fine.
+  trigger_conditions:
+  - One bus master writes GP timer registers
+  - Another master accesses the PKA or AES engine at the same time
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Keep other masters off PKA and AES while writing GP timer registers, or read back and correct the written value.
+    steps:
+    - 'Workaround 1: acquire the PKA/AES semaphores used by the drivers or stacks before writing GP timer registers; the BLE
+      stack runs crypto from ISR context, so release them from a higher-priority ISR to avoid deadlock.'
+    - 'Workaround 2: read each written GP timer register back and write it again if the value is wrong.'
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: GPTM_01
+    page: 14
+  tags:
+  - gptimer
+  - pka
+  - aes
+  - bus-contention
+- id: ti-cc1352r-adc-adc-01
+  vendor_ref: ADC_01
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: adc
+  title: Periodic 200-kHz ADC triggers can be missed when XOSC_HF turns on or off
+  description_summary: The ADC clock comes from XOSC_HF when it is on, otherwise from RCOSC_HF. Switching stops the ADC clock
+    for 2 cycles (to XOSC_HF) or 14 cycles (back to RCOSC_HF) at 24 MHz; with the frequency difference, a conversion can end
+    too late for the next trigger at a 200-kHz rate.
+  trigger_conditions:
+  - The ADC is triggered periodically at 200 kHz
+  - XOSC_HF is turned on or off while the ADC runs
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use asynchronous sampling, keep XOSC_HF steady while the ADC runs, or lengthen the sampling period by 13/24 us.
+    steps:
+    - 'Workaround 1: use asynchronous sampling: adcEnableAsync() in the Sensor Controller, the ADCBuf asynchronous sampling
+      mode, or AUXADCEnableAsync() in driverlib.'
+    - 'Workaround 2: do not turn XOSC_HF on or off while the ADC is used.'
+    - 'Workaround 3: increase the sampling period by (12 + 1)/24 us or more.'
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: ADC_01
+    page: 15
+  tags:
+  - xosc-hf
+  - trigger
+  - clock-switch
+- id: ti-cc1352r-adc-adc-02
+  vendor_ref: ADC_02
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC samples are delayed by 2 or 14 clocks when XOSC_HF turns on or off
+  description_summary: Switching the ADC clock between XOSC_HF and RCOSC_HF stops it for 2 or 14 cycles at 24 MHz, and SCLK_HF
+    switches at a different time from the ADC clock, so samples are delayed and jitter.
+  trigger_conditions:
+  - XOSC_HF is turned on or off while the ADC samples
+  impact: performance
+  workaround:
+    status: available
+    summary: Use asynchronous sampling (with a GPIO trigger to remove the delay), or keep XOSC_HF steady while the ADC runs.
+    steps:
+    - 'Workaround 1: use asynchronous sampling, which cuts the delay from 14 to 2 cycles; with an external GPIO trigger the
+      delay goes away.'
+    - 'Workaround 2: do not turn XOSC_HF on or off while the ADC is used.'
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: ADC_02
+    page: 16
+  tags:
+  - xosc-hf
+  - jitter
+  - clock-switch
+- id: ti-cc1352r-adc-adc-03
+  vendor_ref: ADC_03
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: adc
+  title: Reading the ADC FIFO can hang after a manual trigger right after enabling the ADC
+  description_summary: A clock switch from XOSC_HF to RCOSC_HF stops the ADC clock for 12 extra cycles, which creates a race
+    between a manual trigger issued right after enabling the ADC and the trigger detector leaving reset. The trigger is lost
+    and software waiting on the FIFO hangs.
+  trigger_conditions:
+  - A single manual ADC trigger is generated immediately after the ADC is enabled
+  - The ADC clock source switches at that time
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Use the updated TI software that adds a delay after enabling the ADC, or keep XOSC_HF steady while the ADC runs.
+    steps:
+    - 'System CPU (TI drivers or driverlib): use SimpleLink CC13x2 and CC26x2 SDK 4.30 or later.'
+    - 'Sensor Controller: use Sensor Controller Studio 2.7.0 or later, or the patch for versions 2.0.0 to 2.6.0.'
+    - Otherwise do not turn XOSC_HF on or off while the ADC is used.
+    handled_by:
+    - component: simplelink-cc13x2-cc26x2-sdk
+      since: '4.30'
+    - component: sensor-controller-studio
+      since: 2.7.0
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: ADC_03
+    page: 17
+  tags:
+  - fifo
+  - manual-trigger
+  - hang
+- id: ti-cc1352r-adc-adc-04
+  vendor_ref: ADC_04
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC FIFO status flags misbehave when a read and a new sample coincide
+  description_summary: 'If the ADC FIFO is read in the same clock cycle as a new sample is added, AUX_ANAIF:ADCFIFOSTAT goes
+    wrong: EMPTY can be set with one sample left (a read then underflows), ALMOST_FULL can clear with three samples, or FULL
+    can clear while ALMOST_FULL and OVERFLOW are set with four.'
+  trigger_conditions:
+  - Software reads the ADC FIFO in the same cycle as the ADC adds a sample
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Read the ADC FIFO as soon as a sample is signalled so it never holds more than one sample at a conversion's end.
+    steps:
+    - After a sample notification, read the ADC FIFO before any other processing, within one sampling period.
+    - 'Sensor Controller, manual or timer trigger: call adcReadFifo() before or right after generating the next trigger, keeping
+      each loop iteration shorter than one sample period.'
+    - 'Sensor Controller, other triggers: poll with adcGetFifoState() and empty the FIFO with adcPopFifo() as fast as possible.'
+    - Before disabling the ADC, stop further triggers and wait for any ongoing conversion to finish.
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: ADC_04
+    page: 18
+  tags:
+  - fifo
+  - status-flags
+- id: ti-cc1352r-adc-adc-05
+  vendor_ref: ADC_05
+  vendor: ti
+  family: cc1352r
+  part_numbers:
+  - CC1352R
+  affected_silicon_revisions:
+  - E
+  fixed_in_revision: null
+  peripheral: adc
+  title: Any write to ADCTRIG.START triggers the ADC
+  description_summary: Writing any value, not only 1, to AUX_ANAIF:ADCTRIG.START creates a manual ADC trigger.
+  trigger_conditions:
+  - Software writes a value other than 1 to AUX_ANAIF:ADCTRIG.START
+  impact: functional
+  workaround:
+    status: available
+    summary: Write AUX_ANAIF:ADCTRIG.START only when an ADC trigger is wanted.
+    steps:
+    - Do not write AUX_ANAIF:ADCTRIG.START unless a manual ADC trigger should be generated.
+  detectability: static
+  source:
+    document_id: SWRZ077
+    document_revision: C
+    date: '2020-12-02'
+    title: CC1352R SimpleLink Wireless MCU Device Revision E
+    url: https://www.ti.com/lit/pdf/SWRZ077
+    section: ADC_05
+    page: 19
+  tags:
+  - manual-trigger

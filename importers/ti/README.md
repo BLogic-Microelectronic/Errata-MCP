@@ -308,6 +308,29 @@ below), in our own words.
   BOR `reset`, VDD supply and LPM `power`, and the CLKSRCCTL1 restriction
   ("SYSTEM") `clock`.
 
+## CC1352R (SWRZ077) and CC2652R (SWRZ080)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SWRZ077, CC1352R SimpleLink Wireless MCU Device Revision E | C (2020-12-02) | 20 |
+| SWRZ080, CC2652R SimpleLink Wireless MCU Device Revision E/F | D (2023-06-12) | 20 |
+
+- Written from the PDFs the maintainer supplied. The dates are the ends of the
+  revision history ranges. `vendor_ref` and `source.section` are the advisory
+  ids (Radio_01, PKA_01 and so on); `ti_table.yes_matrix` keys these sheets by
+  id, and reads the CC2652R column "E/F" as both revisions.
+- Table 1-1 marks every advisory for the only revision column, and each
+  advisory says "Revision E (F) and earlier"; no later revision exists, so
+  `fixed_in_revision` is null.
+- The revision is identified only by the device revision code in the package
+  marking (E is PG2.1, F is PG3.0, functionally equivalent). The CC2652R map
+  excludes CC2652RB, CC2652R7 and CC2652RSIP, which have their own errata.
+- Peripherals: PKA `crypto` (new synonym `pka`), the CPU and SysTick advisories
+  `core`, the shutdown bootloader advisory `rom`, POR and reset-source
+  advisories `reset`, IOC `gpio`, GPTM `timer`. `handled_by` names the SDK
+  version the document gives (`simplelink-cc13x2-sdk`, `simplelink-cc26x2-sdk`,
+  `simplelink-cc13xx-cc26xx-sdk`), TI-RTOS, IAR and Sensor Controller Studio.
+
 ## MSP430FR2355 (SLAZ695)
 
 | Document | Revision (date) | Records |

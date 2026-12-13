@@ -1,0 +1,35 @@
+# Silicon revisions of the CC2652R, from TI SWRZ080D section 2.3
+# ("Package Symbolization and Revision Identification").
+# PG2.1 and PG3.0 are functionally equivalent and share the same data sheet
+# specifications (SWRZ080D Table 2-1 note). CC2652RB, CC2652R7 and CC2652RSIP
+# are other devices with their own errata, so they are excluded.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: cc2652r
+part_numbers:
+- CC2652R
+excluded_part_prefixes:
+- CC2652RB
+- CC2652R7
+- CC2652RSIP
+id_source:
+  location: Package marking
+  field: Device revision code
+  notes: The errata identify the silicon revision only by the device revision code letter in the package marking (Figure 2-1,
+    Table 2-1).
+revisions:
+- name: E
+  id_value: E
+  notes: Silicon revision PG2.1
+- name: F
+  id_value: F
+  notes: Silicon revision PG3.0
+source:
+  document_id: SWRZ080
+  document_revision: D
+  date: '2023-06-12'
+  title: CC2652R SimpleLink Wireless MCU Device Revision E/F
+  url: https://www.ti.com/lit/pdf/SWRZ080
+  section: '2.3'
