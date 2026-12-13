@@ -169,10 +169,14 @@ tests/                         tests; tests/fixtures holds fake data only
 ```sh
 uv sync
 uv run errata-guard-validate data tests/fixtures/data   # schema + cross-file checks
+uv run errata-guard-report data                         # source links, unverified fields
 uv run pytest
 ```
 
-CI runs both on every pull request and push to `main`.
+CI runs all three on every pull request and push to `main`, and puts the
+report (records with unverified fields per chip group, link problems) in the
+job summary. `errata-guard-report --online` also fetches every source URL; it
+needs the network, so CI does not run it.
 
 ## License
 
