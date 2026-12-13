@@ -132,6 +132,7 @@ section), a count per peripheral and the source document once. Ask again with
 | nRF54L10 | Nordic nRF54L10 Revision 1 and 2 Errata | v1.1, v1.1 (2026-05-12) | 36 |
 | nRF54L05 | Nordic nRF54L05 Revision 1 and 2 Errata | v1.1, v1.1 (2026-05-12) | 36 |
 | nRF9161 | Nordic nRF9161 Revision 1 Errata | v1.0 (2024-02-20) | 18 |
+| nRF9160 | Nordic nRF9160 Revision 1 and 2 Errata | v1.3 (2020-03-03), v1.0 (2020-09-21) | 18 |
 | MSPM0G3x0x, MSPM0G1x0x | TI SLAZ742 | Rev H (2026-08-31) | 87 |
 | MSPM0L110x, MSPM0L13xx | TI SLAZ741 | Rev E (2026-07-30) | 80 |
 | MSPM0C110x, MSPS003Fx | TI SLAZ753 | Rev D (2026-07-30) | 55 |
@@ -172,6 +173,10 @@ Fields we could not confirm from the source are listed in the record's
 - nRF9161: revision 1 (`LACA-A0A`) is the only revision with an errata
   document; `id_source` is unverified. The LTE modem firmware has its own
   release notes, which are not covered.
+- nRF9160: revisions 1 (`SICA-B0A`) and 2 (`SICA-B1A`, `SIBA-B1A`,
+  `SIAA-B1A`) share build-code letter B, so the letter alone is refused as
+  ambiguous; the full marking or the revision name tells them apart.
+  `id_source` is unverified.
 - MSPM0G3x0x and MSPM0G1x0x: the revision is `DEVICEID.VERSION` (1, 2, 3 for
   B, C, D). The affected revisions of SYSPLL_ERR_01 and PMCU_ERR_06 are
   marked unverified; see [`importers/ti/README.md`](importers/ti/README.md).

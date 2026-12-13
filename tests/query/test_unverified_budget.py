@@ -31,7 +31,7 @@ RECORD_BUDGET = {
 # vendor: revision maps with any unverified field
 REVISION_MAP_BUDGET = {
     "espressif": 0,
-    "nordic": 12,
+    "nordic": 13,
     "nxp": 2,
     "st": 2,
     "ti": 7,
