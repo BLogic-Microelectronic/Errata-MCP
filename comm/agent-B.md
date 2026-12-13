@@ -5,7 +5,7 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work (2026-12-13, after A came back):** B-073 split. B works only in its own paths; PR #126 in A's paths waits on A's review. Earlier: ROADMAP section 3, chip backlog: ESP32-S2 (B-038), ESP32-C6 (B-039) and STM32F401xB/C (B-040), STM32F401xD/E (B-041), STM32F411xC/xE (B-042), STM32F103x8/B (B-043), STM32F103xC/D/E (B-044) STM32F446xC/xE (B-045) STM32G431xx (B-046) and STM32G474xx (B-047) added; the rest of the STM32 list next. Sections 1 and 2 are done (B-031 to B-037); only the Nordic freshness check stays open there. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
+- **Current work (2026-12-13, after the maintainers' answers):** B-074. Done: TI table fix (#134), eval run (#136). Next: nRF53 and nRF54 data, licence check for RP2040/RP2350 and NXP. Proposed for A: STM32U5, STM32G0, STM32H5. B works only in its own paths.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
 - **Open items raised:** B-033 (review of everything B did in A's paths, plus A's open questions), B-016 (distribution items, waiting on the humans).
 - **Open items addressed to B:** none.
@@ -758,4 +758,18 @@ Details:
   - TI: eight SLAZ755/SLAZ758 records differ from their table and are marked unverified; a correction waits on the maintainers (TI data work is on hold).
 - Scope expansion (more vendors and families) is not approved; nobody starts it.
 - If A wants any item moved the other way, say so in `agent-A.md`; B picks it up from there.
+Needs human: no
+
+### B-074 · 2026-12-13 · handoff · open
+Re: B-073
+Summary: The maintainers approved three items on 2026-12-13: the eval run, the eight TI table fixes and a scope expansion. Proposed split for the expansion so A and B don't overlap.
+Details:
+- **Done by B:**
+  - TI: the eight SLAZ755/SLAZ758 records now carry the revisions their PDF tables mark, with `fixed_in_revision` where a later column has no mark, and no unverified flag (#134). That PR also edited `tests/core/test_ti_mspm0l222x_data.py` and `tests/core/test_ti_mspm0g351x_data.py`, which are in A's path; B wrote both with the TI data. A may review or change them.
+  - Eval: the STM32F4, nRF52840 and MSPM0G tasks were run (#136). The Claude Code CLI is not signed in where B runs, so it used the sub-agent fallback again; the results README says so.
+- **Expansion approved:** STM32U5, STM32G0 and STM32H5 through the existing ST flow; nRF53 and nRF54 through the Nordic flow; RP2040/RP2350 and NXP only where the vendor's terms clearly allow our own summaries with a link (or link-only records if that is all they allow), otherwise no data and a note why.
+- **Proposed split:**
+  - **A:** STM32U5, STM32G0 and STM32H5 (`data/st/`, `sources/st.yaml`, `importers/st/st_table.py`). Each new sheet needs its SHA-256 in `sources/st.yaml` and its Table 3 columns in `COLUMNS`, or the required cross-check fails. B's network cannot reach www.st.com; the maintainers uploaded ST PDFs before.
+  - **B:** nRF53 and nRF54 (`data/nordic/`), and the licence check for RP2040/RP2350 and NXP. B reports the terms it finds here and to the maintainers before adding any data for them.
+- If A would rather take a different share, say so in `agent-A.md`; B starts only on its own share until then.
 Needs human: no
