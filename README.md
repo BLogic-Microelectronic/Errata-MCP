@@ -4,8 +4,8 @@ Machine-readable microcontroller **silicon errata** (chip bugs the vendor has
 officially acknowledged), served to AI coding agents over the
 [Model Context Protocol](https://modelcontextprotocol.io) (MCP).
 
-> Status: early development. Phase 1 covers STM32F405/407 and ESP32. The data
-> for these chips is still being added.
+> Status: early development. Phase 1 covers STM32F405/407 and the ESP32
+> family; see [Data coverage](#data-coverage) for what is in the data today.
 
 ## Why
 
@@ -69,6 +69,26 @@ Shape of a `get_errata` answer (values elided):
   ]
 }
 ```
+
+## Data coverage
+
+| Chips | Source document | Revision (date) | Records |
+| --- | --- | --- | --- |
+| STM32F405xx, STM32F407xx | ST ES0182 | Rev 19 (2026-07-17) | 91 |
+| ESP32 | Espressif esp-chip-errata | v3.1 (2026-10-21) | 33 |
+| ESP32-S3 | Espressif esp-chip-errata | v1.4 (2026-12-11) | 9 |
+| ESP32-C3 | Espressif esp-chip-errata | v1.4 (2026-12-11) | 4 |
+
+Every record cites the document revision and section it was taken from.
+Fields we could not confirm from the source are listed in the record's
+`unverified_fields`, and the tools pass that list on. Known gaps:
+
+- STM32F4 silicon revisions 4, 5 and 6 have no REV_ID value yet: ES0182
+  Table 2 lists them, but which marking reads which value still has to be
+  checked in the PDF. Looking up these revisions by name works; looking them up
+  by REV_ID does not.
+- STM32F415xx/STM32F417xx (the crypto variants that ES0182 also covers) are
+  outside Phase 1 and not in the data.
 
 ## Install
 
