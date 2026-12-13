@@ -28,6 +28,9 @@ records:
   workaround:
     status: available
     summary: After disabling, perform a memory access to SHUTDNSTORE so the change completes.
+    steps:
+    - Disable the prefetcher (CPUSS.CTL.PREFETCH = 0).
+    - Then do one access to the shutdown memory (SYSCTL.SOCLOCK.SHUTDNSTORE0); once it completes, the prefetcher is really off.
   detectability: static
   source:
     document_id: SLAZ763
@@ -57,6 +60,10 @@ records:
     status: available
     summary: Clear the prefetch enable in CPUSS.CTL before low-power entry, read SHUTDNSTORE0, run WFI/WFE,
       and enable the prefetcher again after wake-up.
+    steps:
+    - Before entering a low-power mode, disable the prefetcher and read SHUTDNSTORE0 in the shutdown memory.
+    - Enter the low-power mode with WFI or WFE.
+    - Enable the prefetcher again after wake-up.
   detectability: static
   source:
     document_id: SLAZ763
@@ -86,6 +93,9 @@ records:
     status: available
     summary: Use DEBUGACCESS = 0xCCDD with a unique random PWDDEBUGLOCK password, or disable the SW debug
       port through SWDP_MODE (this can hinder failure analysis).
+    steps:
+    - Set DEBUGACCESS to debug enabled with password (0xCCDD) and put a unique, ideally cryptographically random per-device password in PWDDEBUGLOCK; some debug commands and the CFG-AP and SEC-AP stay reachable.
+    - Or disable the SW debug port entirely through SWDP_MODE, which blocks all debug access but can affect failure analysis and returns.
   detectability: static
   source:
     document_id: SLAZ763
@@ -116,6 +126,9 @@ records:
     status: available
     summary: For values of the form 0x00Cxxxxx, OR the value with 0x41000000 to get the NONMAIN or factory
       address.
+    steps:
+    - If SYSCTL_DEDERRADDR reads 0x00Cxxxxx, OR it with 0x41000000 to get the real NONMAIN or factory region address (0x00C4013C becomes 0x41C4013C).
+    - For a 0x00Dxxxxx (data bank) value, the document's text says to OR with 0x41000000 but its example keeps the address unchanged; check before relying on either.
   detectability: static
   source:
     document_id: SLAZ763
@@ -144,6 +157,8 @@ records:
   workaround:
     status: available
     summary: Treat both 0x00000000 and 0x00C4013C as valid reset values.
+    steps:
+    - Treat 0x00C4013C as a valid reset value besides 0x00000000; it lies outside MAIN flash, so it cannot be a real DED error address.
   detectability: static
   source:
     document_id: SLAZ763
@@ -199,6 +214,8 @@ records:
   workaround:
     status: available
     summary: Do not use fast-wake-only when the pins must be read through DIN.
+    steps:
+    - Do not use the GPIO fast-wake-only function when data on that pin must reach the DIN register.
   detectability: static
   source:
     document_id: SLAZ763
@@ -229,6 +246,10 @@ records:
     status: available
     summary: Disable fast wake for the pin (DL_GPIO_disableFastWakePins) or globally (DL_GPIO_disableGlobalFastWake),
       or set BLOCKASYNCALL in SYSCTL SYSOSCCFG.
+    steps:
+    - 'Case 1: do not enable FASTWAKE on the affected pin (for example PA2).'
+    - 'Case 2: do not enable global fast wake for any pin.'
+    - 'General: block all asynchronous fast clock requests by setting BLOCKASYNCALL in SYSCTL SYSOSCCFG.'
   detectability: static
   source:
     document_id: SLAZ763
@@ -258,6 +279,10 @@ records:
   workaround:
     status: available
     summary: Clear SWUEN.
+    steps:
+    - If the I2C target need not receive data in low power through the asynchronous fast clock request, keep SWUEN cleared, including after reset or power cycle.
+    - If it must, set SWUEN just before entering low power and clear it after waking.
+    - To recover from an SCL line held low, enable the low timeout interrupt on the target and reset and re-initialize the I2C module in that interrupt.
   detectability: static
   source:
     document_id: SLAZ763
@@ -286,6 +311,8 @@ records:
   workaround:
     status: available
     summary: Do not toggle ACTIVE during a transaction.
+    steps:
+    - Do not toggle the ACTIVE bit while a transaction is in progress.
   detectability: static
   source:
     document_id: SLAZ763
@@ -312,6 +339,8 @@ records:
   workaround:
     status: available
     summary: Do not use the SMBus high timeout below 24 kHz.
+    steps:
+    - Do not use the SMBus high timeout feature when the I2C clock is below 24 kHz.
   detectability: static
   source:
     document_id: SLAZ763
@@ -341,6 +370,8 @@ records:
     status: available
     summary: Write all CTR bits including START in one write, or wait one clock cycle before the START
       write.
+    steps:
+    - Write all CTR bits, CTR.START included, in one write, or wait one clock cycle between writing the other CTR bits and writing CTR.START.
   detectability: static
   source:
     document_id: SLAZ763
@@ -368,6 +399,8 @@ records:
   workaround:
     status: available
     summary: Wait two I2C clock cycles (as set by CLKSEL) after RXDONE before reading the FIFO.
+    steps:
+    - Wait 2 I2C clock cycles (clock set by the I2C CLKSEL register) before reading the FIFO, so it holds the latest data.
   detectability: static
   source:
     document_id: SLAZ763
@@ -397,6 +430,8 @@ records:
   workaround:
     status: available
     summary: Wait at least one I2C clock cycle before reading ADDRMATCH.
+    steps:
+    - Below 100 kHz, wait at least 1 I2C clock cycle before reading the ADDRMATCH bit.
   detectability: static
   source:
     document_id: SLAZ763
@@ -425,6 +460,9 @@ records:
   workaround:
     status: available
     summary: Have the controller send a STOP and not NACK the last byte.
+    steps:
+    - Have the controller send a STOP bit instead of a NACK after the last byte.
+    - End every transfer with a STOP condition so BUSY status and the asynchronous clock request stay correct for re-entering low power.
   detectability: static
   source:
     document_id: SLAZ763
@@ -455,6 +493,8 @@ records:
   workaround:
     status: available
     summary: Wait about 3 x CPU clock / (I2C clock) cycles before polling BUSY.
+    steps:
+    - Before polling BUSY, add a software delay of 3 x CPU clock / I2C functional clock (CLKSEL / CLKDIV) CPU cycles; for example 192 cycles at a 32 MHz CPU clock, 4 MHz MFCLK and CLKDIV 8.
   detectability: static
   source:
     document_id: SLAZ763
@@ -485,6 +525,8 @@ records:
   workaround:
     status: available
     summary: Do not use PA26 or PA27 for I/O when LFXT is in use.
+    steps:
+    - When the LFXT function is used, do not use PA26 and PA27 as I/O.
   detectability: static
   source:
     document_id: SLAZ763
@@ -515,6 +557,8 @@ records:
   workaround:
     status: available
     summary: Tie PA26 to GND or VDD on the board.
+    steps:
+    - In the DGS28, RGE, RHB, RGZ and PT packages, where LFXT is on PA3/PA4, tie PA26 to GND or VDD on the board.
   detectability: static
   source:
     document_id: SLAZ763
@@ -548,6 +592,8 @@ records:
     status: available
     summary: Disable the prefetcher and read a shutdown store register before low-power entry, which blocks
       new prefetches and lets the pending one finish.
+    steps:
+    - Disable prefetch and do a read of the shutdown store memory, so no new prefetch starts and any pending prefetch completes.
   detectability: static
   source:
     document_id: SLAZ763
@@ -579,6 +625,8 @@ records:
   workaround:
     status: available
     summary: Keep NRST pulses longer than 608 us.
+    steps:
+    - Hold the NRST pulse for longer than 608 us.
   detectability: static
   source:
     document_id: SLAZ763
@@ -609,6 +657,8 @@ records:
   workaround:
     status: available
     summary: Use transmit-and-receive mode without loading TX data instead of receive-only.
+    steps:
+    - Do not use the SPI peripheral in receive-only mode; configure it for transmit and receive. The TX FIFO does not need to be filled.
   detectability: static
   source:
     document_id: SLAZ763
@@ -637,6 +687,9 @@ records:
   workaround:
     status: available
     summary: Disable RXTIMEOUT after the last packet and enable it again when the next transfer starts.
+    steps:
+    - After the last packet arrives (for example in the ISR), disable RXTIMEOUT.
+    - Enable it again when SPI communication restarts.
   detectability: static
   source:
     document_id: SLAZ763
@@ -664,6 +717,8 @@ records:
   workaround:
     status: available
     summary: Do not rely on IDLE/BUSY while the SPI is halted by the debugger.
+    steps:
+    - Do not rely on the IDLE or BUSY status while the SPI module is halted.
   detectability: documentation_only
   source:
     document_id: SLAZ763
@@ -694,6 +749,9 @@ records:
   workaround:
     status: available
     summary: Keep the TX FIFO from running empty, or use a CRC to detect bad frames and resend them.
+    steps:
+    - Keep the TX FIFO from running empty while the controller addresses the device, for example by preloading data.
+    - Or check packets with CRC or a similar method and resend when the check fails.
   detectability: static
   source:
     document_id: SLAZ763
@@ -723,6 +781,9 @@ records:
     status: available
     summary: At start-up set PIPU in the pin's PINCM to 1, or switch the pin to GPIO or another function
       through PF in PINCM, or add an external pull-down near SWCLK.
+    steps:
+    - In the initialization code, set the PIPU bit in the SWCLK pin's PINCM register to enable its pull-up, or switch the pin to GPIO or another function through the PF bit.
+    - Or fit an external pull-down near the SWCLK pin, which also stops the floating-node current during boot code or while NRST is applied.
   detectability: static
   source:
     document_id: SLAZ763
@@ -834,6 +895,8 @@ records:
     status: available
     summary: In FCL mode, do not enable MFCLK for a peripheral when entering a mode that turns SYSOSC
       off.
+    steps:
+    - When SYSOSC runs in FCL mode, do not leave MFCLK enabled for a peripheral while entering a low-power mode that normally turns SYSOSC off.
   detectability: static
   source:
     document_id: SLAZ763
@@ -864,6 +927,9 @@ records:
   workaround:
     status: available
     summary: Wait one functional clock before re-enabling, or clear and set CTRCTL.EN again.
+    steps:
+    - Wait 1 functional clock cycle before re-enabling the timer.
+    - Or first disable the counter (CTRCTL.EN = 0) and then enable it again (CTRCTL.EN = 1).
   detectability: static
   source:
     document_id: SLAZ763
@@ -890,6 +956,8 @@ records:
   workaround:
     status: available
     summary: Stop the timer by clearing CTRCTL.EN.
+    steps:
+    - Stop the timer by writing 0 to the CTRCTL.EN bit.
   detectability: static
   source:
     document_id: SLAZ763
@@ -916,6 +984,9 @@ records:
     status: available
     summary: Load RCLD one higher for the first repeat and set the intended value in the first REPC zero-event
       interrupt.
+    steps:
+    - Load RCLD with one more than the intended repeat count.
+    - In the repeat counter zero (REPC) interrupt, write the intended value to RCLD; for 4 repeats, start with 0x5 and write 0x4 in the ISR.
   detectability: static
   source:
     document_id: SLAZ763
@@ -944,6 +1015,8 @@ records:
   workaround:
     status: available
     summary: Use STANDBY0 or a higher-power mode when repeated start conditions are expected.
+    steps:
+    - Use STANDBY0 or a higher-power mode when repeated UART start conditions are expected.
   detectability: static
   source:
     document_id: SLAZ763
@@ -972,6 +1045,8 @@ records:
   workaround:
     status: available
     summary: Set both TXE and RXE; the RX pin does not need to be assigned.
+    steps:
+    - Set both CTL0.TXE and CTL0.RXE when using the UART end-of-transmission interrupt; no pin needs to be assigned to UART receive.
   detectability: static
   source:
     document_id: SLAZ763
@@ -1002,6 +1077,8 @@ records:
   workaround:
     status: available
     summary: Enable the UART fast-clock request when the UART is used in low-power modes.
+    steps:
+    - Enable the UART fast clock request when the UART is used in low-power modes.
   detectability: static
   source:
     document_id: SLAZ763
@@ -1030,6 +1107,8 @@ records:
   workaround:
     status: available
     summary: Do not write the TX FIFO after a debug halt is asserted.
+    steps:
+    - Do not write data into the TX FIFO after a debug halt has been asserted.
   detectability: documentation_only
   source:
     document_id: SLAZ763
@@ -1058,6 +1137,8 @@ records:
   workaround:
     status: available
     summary: Do not rely on RTOUT, BUSY or the async clock request in multi-node setups.
+    steps:
+    - Do not use RTOUT, BUSY or the asynchronous clock request in multi-node UART setups where one controller is wired to several peripherals.
   detectability: static
   source:
     document_id: SLAZ763
@@ -1089,6 +1170,8 @@ records:
   workaround:
     status: available
     summary: Do not enable RTOUT in idle-line mode or in multi-node applications.
+    steps:
+    - Do not enable RTOUT when the UART runs in IDLELINE mode or in a multi-node application.
   detectability: static
   source:
     document_id: SLAZ763
@@ -1117,6 +1200,8 @@ records:
   workaround:
     status: available
     summary: Use the TX FIFO status and CTL0.ENABLE to judge whether the UART is busy.
+    steps:
+    - Judge whether the UART is busy by polling the TX FIFO status and the CTL0.ENABLE bit.
   detectability: static
   source:
     document_id: SLAZ763
@@ -1145,6 +1230,9 @@ records:
   workaround:
     status: available
     summary: Wait one bit time before checking BUSY, or wait for BUSY to go 0 and then 1.
+    steps:
+    - Wait one bit time before checking BUSY.
+    - Or wait for STAT.BUSY to read 0 and then 1, which gives a delay independent of baud rate and other interrupts.
   detectability: static
   source:
     document_id: SLAZ763
@@ -1173,6 +1261,8 @@ records:
   workaround:
     status: available
     summary: Use RXTOSEL greater than 1; the timeout equals (RXTOSEL - 0.5) bit times.
+    steps:
+    - Set IFLS.RXTOSEL greater than 1 so RTOUT does not fire early; the timeout is (RXTOSEL - 0.5) / baud rate.
   detectability: static
   source:
     document_id: SLAZ763

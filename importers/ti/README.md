@@ -11,6 +11,14 @@ poppler-utils) and reports a newer revision letter after the literature number
 nothing. The `ti-freshness.yml` workflow runs it every Monday and on demand,
 not on pull requests. Offline: `python importers/ti/ti_freshness.py --only
 SLAZ742 --text SLAZ742=slaz742.txt` with the `pdftotext -layout` output.
+Ids that a document's errata notes say do not affect the device ("UART_ERR_02
+does not affect this device") are not reported as missing records. Ids a
+document only mentions in passing are listed by hand in `MENTIONED_ONLY`, per
+document revision, so a new revision is checked again.
+
+`workaround.steps` for every TI record with a workaround were written on
+2026-12-13 from each record's own document (the revisions in the tables
+below), in our own words.
 
 ## MSPM0G3x0x, MSPM0G1x0x (SLAZ742)
 
