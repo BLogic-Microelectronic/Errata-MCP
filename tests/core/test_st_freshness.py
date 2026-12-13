@@ -78,11 +78,16 @@ def test_wrong_document_and_missing_cover(es0182):
 def test_main_with_local_text(tmp_path, es0182, capsys):
     current = tmp_path / "current.txt"
     current.write_text(sheet("ES0182", "19", sorted(es0182.sections)), encoding="utf-8")
-    assert st_freshness.main(["--text", f"ES0182={current}"]) == 0
+    assert st_freshness.main(["--only", "ES0182", "--text", f"ES0182={current}"]) == 0
     assert "ES0182: current" in capsys.readouterr().out
 
     newer = tmp_path / "newer.txt"
     newer.write_text(sheet("ES0182", "20", sorted(es0182.sections)), encoding="utf-8")
-    assert st_freshness.main(["--text", f"ES0182={newer}"]) == 1
+    assert st_freshness.main(["--only", "ES0182", "--text", f"ES0182={newer}"]) == 1
 
-    assert st_freshness.main(["--text", f"ES0182={tmp_path / 'missing.txt'}"]) == 2
+    assert (
+        st_freshness.main(
+            ["--only", "ES0182", "--text", f"ES0182={tmp_path / 'missing.txt'}"]
+        )
+        == 2
+    )

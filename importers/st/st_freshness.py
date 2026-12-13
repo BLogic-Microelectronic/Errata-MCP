@@ -130,9 +130,13 @@ def fetch_text(url: str, timeout: float = 60.0) -> str:
         return es_index.pdf_to_text(pdf)
 
 
-def check(data_dir: Path, texts: dict[str, Path]) -> list[Result]:
+def check(
+    data_dir: Path, texts: dict[str, Path], only: set[str] | None = None
+) -> list[Result]:
     results: list[Result] = []
     for doc_id, cited in sorted(cited_documents(data_dir).items()):
+        if only and doc_id not in only:
+            continue
         try:
             if doc_id in texts:
                 text = texts[doc_id].read_text(encoding="utf-8")
@@ -166,10 +170,17 @@ def main(argv: list[str] | None = None) -> int:
         metavar="DOCUMENT_ID=PATH",
         help="use this pdftotext -layout output instead of fetching the sheet",
     )
+    ap.add_argument(
+        "--only",
+        action="append",
+        default=[],
+        metavar="DOCUMENT_ID",
+        help="check only this sheet (repeatable); default: every cited sheet",
+    )
     args = ap.parse_args(argv)
     texts = _parse_text_args(args.text)
 
-    results = check(args.data, texts)
+    results = check(args.data, texts, set(args.only))
     if not results:
         print("no ST documents cited in the data")
         return 0
