@@ -59,3 +59,16 @@ with the `pdftotext -layout` output; `--only` limits the check to the named shee
   conditions unverified.
 - The sheet lists DAC items (2.5) and names QUADSPI and FSMC in 2.2.11 as
   printed; the records keep them and do not check the datasheet.
+
+## Status for STM32F401xD/E (ES0299)
+
+- `data/st/stm32f4/revisions-stm32f401de.yaml` comes from ES0299 Rev 6
+  (25 February 2025), Table 2, with the same values as ES0222: A is 0x1000,
+  revisions 1 and Z both print 0x1001. No `device_id` is set, for the same
+  reason as STM32F401xB/C, so the short name `STM32F401` is answered with both
+  groups and a fuller part number picks one.
+- `data/st/stm32f4/errata-es0299.yaml` holds all 66 limitations of ES0299
+  Rev 6, Table 3, read on 2026-12-13 the same way. The list is ES0222's without
+  the PB11 erratum, and every section was read against its ES0222 twin.
+- Both F401 files are written by one draft script from the ES0182 records
+  plus the new F401 entries; the records are then data like any other.

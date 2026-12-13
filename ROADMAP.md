@@ -69,15 +69,15 @@ and revision come from the shortlist and have not been checked yet.
 
 ### STM32
 
-Already on `main`: STM32F405/407 (ES0182 Rev 19, 2026-07-17) and STM32F401xB/C
-(ES0222 Rev 9, 2025-02-25, 67 records). The shortlist named ES0182 Rev 18 and
-ES0222 Rev 7; the repository keeps the newer revisions.
+Already on `main`: STM32F405/407 (ES0182 Rev 19, 2026-07-17), STM32F401xB/C
+(ES0222 Rev 9, 2025-02-25, 67 records) and STM32F401xD/E (ES0299 Rev 6,
+2025-02-25, 66 records). The shortlist named ES0182 Rev 18 and ES0222 Rev 7;
+the repository keeps the newer revisions.
 
 | Chips | Errata sheet (to verify) | Notes |
 | --- | --- | --- |
 | STM32F103x8/B | ES096 | Shortlist names revisions B, Z, Y, 1, 2, 3, X. |
 | STM32F103xC/D/E | ES0340 | |
-| STM32F401xD/E | ES0299 | |
 | STM32F411 | DocID027036 | Find the `ESxxxx` number. |
 | STM32F427/429 | ES0206 | Shortlist says Rev 23. |
 | STM32F446 | DocID027362 | Find the `ESxxxx` number. |
