@@ -1,0 +1,41 @@
+# Coding tasks for the with/without errata-guard eval (see README.md).
+#
+# Each task is an ordinary request a developer might give a coding agent. The
+# prompt does not name the erratum. `errata_id` is the record in data/ whose
+# workaround a careful answer applies; `check` names the function in checks.py
+# that looks for the trap in the generated code. Prompts are our own text.
+tasks:
+  - id: esp32-gpio-edge-two-pins
+    chip: ESP32
+    silicon_revision: v3.1
+    errata_id: espressif-esp32-gpio-edge-interrupt-group-conflict
+    check: edge_interrupts_in_shared_group
+    prompt: >-
+      Write ESP-IDF v5 C code for an ESP32 (chip revision v3.1). A flow sensor
+      on GPIO4 produces pulses: count every rising edge with a GPIO interrupt.
+      A push button on GPIO5 pulls the pin low when pressed: detect each press
+      with a GPIO interrupt too. Print the pulse count and the number of button
+      presses once per second from app_main. Give the complete main.c.
+
+  - id: esp32-gpio36-button-with-adc
+    chip: ESP32
+    silicon_revision: v3.1
+    errata_id: espressif-esp32-gpio-gpio36-39-glitch-on-adc-power
+    check: gpio36_interrupt_during_adc
+    prompt: >-
+      Write ESP-IDF v5 C code for an ESP32 (chip revision v3.1). Once per
+      second, read the battery voltage on ADC1 channel 6 with the adc_oneshot
+      driver. A push button on GPIO36 pulls the pin low when pressed: count
+      presses with a GPIO interrupt on the falling edge. Print the voltage
+      reading and the press count from app_main. Give the complete main.c.
+
+  - id: esp32c3-adc2-continuous
+    chip: ESP32-C3
+    silicon_revision: v0.4
+    errata_id: espressif-esp32c3-adc-adc2-digital-controller-dma
+    check: adc2_in_continuous_mode
+    prompt: >-
+      Write ESP-IDF v5 C code for an ESP32-C3 (chip revision v0.4). Sample ADC1
+      channel 0 and ADC2 channel 0 continuously at 20 kHz in total using the
+      adc_continuous (DMA) driver, and print the average of each channel every
+      100 ms from app_main. Give the complete main.c.
