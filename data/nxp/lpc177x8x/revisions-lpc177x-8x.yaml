@@ -1,0 +1,38 @@
+# Silicon revisions of the LPC177x/8x, from NXP errata sheet ES_LPC177X_8X
+# ("Errata sheet LPC177x/8x"), Rev. 4.2, 2022-01-11.
+# Section 1 (Product identification, Table 1): field R of the third line of
+# the top-side marking ("xxYYWWR[x]") identifies the revision: '-' initial,
+# 'A' second, 'E' third, 'F' fourth. The Table 2 footnote says revision 'F'
+# applies to LPC1774FBD144 only. Pre-production parts are marked differently.
+# The sheet gives no register value.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc177x8x
+part_numbers: [LPC1788, LPC1787, LPC1786, LPC1785, LPC1778, LPC1777, LPC1776, LPC1774]
+id_source:
+  location: Package marking, third line
+  field: Revision letter (field R)
+  notes: >-
+    Field R of the third line ("xxYYWWR[x]"). No register that holds the
+    revision is given in the errata sheet.
+revisions:
+  - name: "-"
+    id_value: "-"
+    notes: Initial device revision.
+  - name: A
+    id_value: A
+  - name: E
+    id_value: E
+  - name: F
+    id_value: F
+    notes: LPC1774FBD144 only.
+source:
+  document_id: ES_LPC177X_8X
+  document_revision: "4.2"
+  date: "2022-01-11"
+  title: Errata sheet LPC177x/8x
+  url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+  section: "1"
+  page: 4

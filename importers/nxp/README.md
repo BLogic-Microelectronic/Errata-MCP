@@ -11,13 +11,14 @@ and the tools tell agents to read the cited section.
 There is no importer script. The records were written by hand on 2026-12-13
 from the summary tables and section headings of each errata sheet, read twice
 on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` and
-`tests/query/test_nxp_lpc176x_data.py`.
+`tests/query/test_nxp_lpc176x_data.py` and `tests/query/test_nxp_lpc177x8x_data.py`.
 
 | Chips | Document | Revision (date) | Records |
 | --- | --- | --- | --- |
 | LPC55S6x | ES_LPC55S6x | Rev. 2.8 (2023-12-19) | 35 |
 | i.MX RT1170 (silicon A) | IMXRT1170ACE | Rev. 1.6 (2024-10-24) | 31 |
 | LPC1769/68/67/66/65/64/63 | ES_LPC176X | Rev. 10.6 (2022-01-11) | 18 |
+| LPC177x/8x | ES_LPC177X_8X | Rev. 4.2 (2022-01-11) | 16 |
 
 ## LPC55S6x
 
@@ -68,6 +69,28 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
   footnotes and headings); their `part_numbers` list just those.
 - Peripheral classes: IBAT and VDD(REG)(3V3) are `power`, MCPWM is `pwm`,
   PCLKSELx and PLL0 are `clock`, USB and Note.1 are `usb_otg`, Note.2 is
+  `gpio`.
+
+## LPC177x/8x
+
+- Errata sheet ES_LPC177X_8X Rev. 4.2: revision history "4.2 20220111", page
+  footers "11 January 2022". Read three times on nxp.com on 2026-12-13.
+- Section 3 (Table 2, 14 functional problems), section 4 (Table 3, one AC/DC
+  deviation, DPD.1) and section 5 (Table 4, one errata note). Data is in
+  `data/nxp/lpc177x8x/` (family `lpc177x8x`, since a family slug in a record
+  id cannot hold `_` or `/`).
+- Revisions (section 1, Table 1): field R of the third marking line is `-`
+  (initial), `A`, `E` or `F`. The Table 2 footnote says `F` applies to
+  LPC1774FBD144 only. No register value is given.
+- The tables list revision identifiers, not a "fixed" column. DPD.1 says it
+  was fixed in `A`; elsewhere `fixed_in_revision` is the first later revision
+  not listed (`F` after `E`), null where all four are listed. On parts other
+  than LPC1774FBD144 an erratum fixed in `F` stays.
+- `part_numbers` are the eight base part numbers from the document keywords.
+  The sheet does not narrow any entry to some parts, so all records list all
+  eight.
+- Peripheral classes: APB is `system`, IAP is `flash`, ISP is `rom`, IBAT,
+  PBOOST and DPD are `power`, USB is `usb_otg`, WDT is `watchdog`, Note.1 is
   `gpio`.
 
 ## Not covered

@@ -1,0 +1,487 @@
+# NXP LPC177x/8x errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC177X_8X ("Errata sheet LPC177x/8x"), Rev. 4.2,
+# 2022-01-11 (revision history "4.2 20220111"; page footers "11 January
+# 2022"). Sections 3 (functional problems, Table 2), 4 (AC/DC deviations,
+# Table 3) and 5 (errata notes, Table 4) are covered: 14 + 1 + 1 entries.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revision identifiers of Tables 2, 3
+#   and 4 for device revisions '-', 'A', 'E' and 'F' (Table 1, section 1; '-'
+#   is the initial revision, P20). The Table 2 footnote says revision 'F'
+#   applies to LPC1774FBD144 only.
+# - The sheet gives no "fixed" column except for DPD.1, whose section says it
+#   was fixed in revision 'A'. Elsewhere fixed_in_revision is the first later
+#   revision the table does not list ('F' after 'E'); null where all four are
+#   listed. Revision 'F' exists only for LPC1774FBD144, so on every other part
+#   an erratum listed for 'E' stays.
+# - part_numbers are the part numbers of the document's keywords, without the
+#   package suffix. The sheet does not narrow any entry to some parts (for
+#   example ETHERNET.1 or USB.1 to the parts that have the peripheral), so
+#   every record lists all eight.
+# - page is the page footer ("N of 19") where the section starts; the sheet's
+#   contents list is one lower from section 3 on.
+# - Peripheral classes are ours: APB is system, IAP is flash, ISP is rom,
+#   IBAT, PBOOST and DPD are power, USB is usb_otg, WDT is watchdog, Note.1
+#   (pin glitch at power-up) is gpio.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc177x8x-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  fixed_in_revision: F
+  peripheral: adc
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.1'
+    page: 6
+- id: nxp-lpc177x8x-adc-adc-2
+  vendor_ref: ADC.2
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  fixed_in_revision: F
+  peripheral: adc
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.2'
+    page: 7
+- id: nxp-lpc177x8x-system-apb-1
+  vendor_ref: APB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  - F
+  fixed_in_revision: null
+  peripheral: system
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.3'
+    page: 7
+- id: nxp-lpc177x8x-ethernet-ethernet-1
+  vendor_ref: ETHERNET.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  fixed_in_revision: F
+  peripheral: ethernet
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.4'
+    page: 8
+- id: nxp-lpc177x8x-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  - F
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.5'
+    page: 9
+- id: nxp-lpc177x8x-flash-iap-1
+  vendor_ref: IAP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  - F
+  fixed_in_revision: null
+  peripheral: flash
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.6'
+    page: 10
+- id: nxp-lpc177x8x-power-ibat-1
+  vendor_ref: IBAT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  - F
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.7'
+    page: 11
+- id: nxp-lpc177x8x-rom-isp-1
+  vendor_ref: ISP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  fixed_in_revision: F
+  peripheral: rom
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.8'
+    page: 12
+- id: nxp-lpc177x8x-power-pboost-1
+  vendor_ref: PBOOST.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  fixed_in_revision: F
+  peripheral: power
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.9'
+    page: 13
+- id: nxp-lpc177x8x-rtc-rtc-1
+  vendor_ref: RTC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  - F
+  fixed_in_revision: null
+  peripheral: rtc
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.10'
+    page: 13
+- id: nxp-lpc177x8x-usart-usart-1
+  vendor_ref: USART.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  fixed_in_revision: F
+  peripheral: usart
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.11'
+    page: 14
+- id: nxp-lpc177x8x-usart-usart-2
+  vendor_ref: USART.2
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  fixed_in_revision: F
+  peripheral: usart
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.12'
+    page: 15
+- id: nxp-lpc177x8x-usbotg-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  fixed_in_revision: F
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.13'
+    page: 16
+- id: nxp-lpc177x8x-watchdog-wdt-1
+  vendor_ref: WDT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  fixed_in_revision: F
+  peripheral: watchdog
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '3.14'
+    page: 17
+- id: nxp-lpc177x8x-power-dpd-1
+  vendor_ref: DPD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: power
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '4.1'
+    page: 18
+- id: nxp-lpc177x8x-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc177x8x
+  part_numbers:
+  - LPC1788
+  - LPC1787
+  - LPC1786
+  - LPC1785
+  - LPC1778
+  - LPC1777
+  - LPC1776
+  - LPC1774
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - E
+  - F
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC177X_8X
+    document_revision: '4.2'
+    date: '2022-01-11'
+    title: Errata sheet LPC177x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC177X_8X.pdf
+    section: '5.1'
+    page: 18
