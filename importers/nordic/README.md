@@ -10,8 +10,9 @@ web fetch.
 with the records: an anomaly the page lists that no record of the chip has, or
 a record whose anomaly the page no longer lists, is reported. The front page
 has no version number, so a new version that only changes an anomaly's text
-is not seen. It writes nothing. The `nordic-freshness.yml` workflow runs it
-every Monday and on demand, not on pull requests. Offline: `python
+is not seen. It writes nothing. The `nordic-freshness.yml` workflow runs it on
+demand only: docs.nordicsemi.com answered GitHub's runners with HTTP 403 on
+the first run, so there is no weekly schedule. Offline: `python
 importers/nordic/nordic_freshness.py --only nRF52840-Rev3-Errata --html
 nRF52840-Rev3-Errata=err_840.html` with a saved copy of the page.
 

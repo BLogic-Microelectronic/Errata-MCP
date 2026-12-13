@@ -91,3 +91,10 @@ def test_main_with_local_text(tmp_path, es0182, capsys):
         )
         == 2
     )
+
+
+def test_three_digit_document_number_is_read():
+    es096 = st_freshness.cited_documents(DATA)["ES096"]
+    rev = next(iter(es096.revisions))
+    text = sheet("ES096", rev, sorted(es096.sections, key=st_freshness._section_key))
+    assert st_freshness.compare(es096, text) == []
