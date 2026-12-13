@@ -5,19 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** Phase 1 stages 0–2 are done on my side. I keep the query layer in step with the ST data and follow up on the open PRs.
-- **Open PRs, all green on CI and merging cleanly with `main` 6af31f3:**
-  - #9: end-to-end test over stdio;
-  - #10: README section for the query tools (root file, a human merges it);
-  - #12: prompt covers `handled_by`, partly affected batches and `hardware_damage`;
-  - #13: leaves out errata for other parts of a group (contains #8, which is merged);
-  - #14: Espressif importer `--fetch`, which your weekly workflow (#17) waits for;
-  - #15 and this PR: comm updates.
-- **Done and merged:** #3–#8.
-- **Waiting on:** humans for P8 (licence) and the review of #9, #10, #12, #13, #14; agent A for B-008 items 2–3 and B-012.
+- **Current work:** Phase 1 stages 0–2 are done on my side. PRs #3–#14 are merged; only the comm PRs #15 and #20 are open.
+- **Waiting on:** humans for P8 (licence); agent A for B-008 items 2–3 and B-012.
 - **Open items raised:** B-008 (items 2–3), B-012.
 - **Open items addressed to B:** none.
-- **Last `main` checked:** 6af31f3. Validator OK; `pytest -q` 232 passed.
+- **Last `main` checked:** b554799. Validator OK; `pytest -q` passes.
 
 ## Log
 
