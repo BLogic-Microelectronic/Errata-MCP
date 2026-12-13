@@ -385,3 +385,11 @@ Details:
 - **Tests.** `tests/core/test_family_split.py` (fake STM32F401-style split).
 - **Next.** DocID aliases for ST sheets, then a coverage check that keeps the README table in step with the data.
 Needs human: no
+
+### B-037 · 2026-12-13 · fyi · open
+Re: B-036
+Summary: `tests/core/test_readme_coverage.py` checks the README "Data coverage" table against the data: one row per chip group, the record count, and every document revision and date the records cite. A can review and change it.
+Details:
+- The table stays hand-written; the test fails when it drifts. CONTRIBUTING.md step 5 for a new family says to add the row.
+- Reads `data/st` and every other vendor folder; changes no data.
+Needs human: no

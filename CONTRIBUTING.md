@@ -120,7 +120,10 @@ uv run pytest
 4. If the family needs a semi-automatic extractor, put it under
    `importers/<vendor>/`. Importers produce draft YAML; a person checks every
    record against the document before it is committed.
-5. Run the validator and the tests.
+5. Add a row to the "Data coverage" table in README.md: the group's part
+   numbers, the documents, their revisions and dates, and the record count.
+   `tests/core/test_readme_coverage.py` checks the row against the data.
+6. Run the validator and the tests.
 
 ## Families with several revision maps and documents
 

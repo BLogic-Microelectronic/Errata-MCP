@@ -53,7 +53,10 @@ below, so that adding a chip is data work and not core work. Proposals go to [SC
   CONTRIBUTING.md; a Nordic freshness check follows with the coverage work.
 - **Tests and coverage table.** Per-family data tests in the style of
   `tests/core/test_nordic_data.py`, and the README coverage table generated
-  from the data so it cannot drift.
+  from the data so it cannot drift. *Done:* every family has data tests
+  (`tests/core/test_nordic_*`, `tests/query/test_real_data*.py`), and
+  `tests/core/test_readme_coverage.py` fails when the README table and the
+  data disagree on chip groups, record counts or cited revisions.
 
 ## 3. Chip backlog
 
