@@ -375,3 +375,22 @@ needs its columns added to `COLUMNS`.
   (ES0468 2.2.10, ES0547 2.2.9) lacks ES0418's Shutdown-mode check and has its
   own entry. Documentation errata (ES0468 2.2.9, 2.5.6, 2.8.4, 2.9.3; ES0547
   2.2.6, 2.10.3) have no record.
+
+## Status for STM32H523/H533 (ES0621), STM32H543/H553 (ES0683) and STM32U59x/U5Ax (ES0553)
+
+- `data/st/stm32h5/errata-es0621.yaml` holds all 84 limitations of ES0621
+  Rev 3 (2026-01-05), `errata-es0683.yaml` all 45 of ES0683 Rev 1
+  (2026-06-26) and `data/st/stm32u5/errata-es0553.yaml` all 78 of ES0553
+  Rev 6 (2026-06-30), read from the PDFs themselves (SHA-256 in
+  `sources/st.yaml`). Affected revisions and workaround status follow Table 3;
+  the cross-check confirms every row.
+- ES0621 and ES0683 have one column, Rev. A, REV_ID 0x1000
+  (`revisions-stm32h523.yaml`, `revisions-stm32h543.yaml`). ES0553 has Rev. X
+  (0x3001) and Rev. W (0x3003) (`revisions-stm32u59x.yaml`). No `device_id` is
+  set.
+- Where a section reads the same as in ES0565, ES0561 or ES0621 (for the H5
+  sheets) or ES0499 or ES0587 (for ES0553), the record reuses that summary and
+  its steps, with revision names restated where the earlier sheet's columns
+  differ. HSPI errata in ES0553 use peripheral `qspi` and the tag `hspi`.
+  Documentation errata (ES0621 2.4.13; ES0683 2.2.13, 2.2.14; ES0553 2.2.11,
+  2.8.4) have no record.
