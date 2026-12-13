@@ -278,3 +278,12 @@ def test_unknown_compound_name_matches_nothing(real):
         chip="ESP32", peripheral="foo_bar"
     )
     assert out["count"] == 0 and "peripheral_read_as" not in out
+
+
+@pytest.mark.parametrize(
+    "query,first",
+    [("uart_read_bytes fifo", "UART-3.17"), ("adc_continuous restart", "ADC-270")],
+)
+def test_search_reads_esp_idf_function_names(real, query, first):
+    out = make_query_tools(real)["search_errata"](query=query)
+    assert out["results"][0].get("vendor_ref") == first
