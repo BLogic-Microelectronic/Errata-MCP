@@ -381,6 +381,28 @@ def test_ti_c2000_yes_matrix_with_wrapped_titles():
     }
 
 
+def test_ti_simplelink_matrix_keyed_by_advisory_id():
+    """CC13xx/CC26xx errata (SWRZ080): no table number, ids as keys, "E/F" column."""
+    lines = [
+        "                                Advisories Matrix",
+        "                                                                          SILICON",
+        "                                                                         REVISIONS",
+        "    MODULE               DESCRIPTION                                     AFFECTED",
+        "                                                                           E/F",
+        "    Radio     Advisory Radio_03 \u2014 LE 2M PHY Sensitivity vs Selectivity      Yes",
+        "    CPU,      Advisory CPU_Sys_01 \u2014 The SysTick calibration value is       Yes",
+        "    System    wrong when the CPU clock is divided",
+        "    ADC       Advisory ADC_05 \u2014 Writing any value to ADCTRIG.START          Yes",
+    ]
+    table = ti_table.matrix("\n".join(lines))
+    assert table.problems == []
+    assert table.rows == {
+        "Radio_03": ["E", "F"],
+        "CPU_Sys_01": ["E", "F"],
+        "ADC_05": ["E", "F"],
+    }
+
+
 def test_ti_c2000_records_are_matched_by_their_titles(manifest, records):
     doc = manifest["SPRZ412"]
     recs = records["SPRZ412"]

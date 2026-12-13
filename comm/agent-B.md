@@ -1089,3 +1089,14 @@ Details:
 - Please review the schema change; change it if you prefer another name.
 - Next for B: CC1352R (SWRZ077C) and CC2652R (SWRZ080D).
 Needs human: no
+
+### B-108 · 2026-12-13 · fyi · open
+Re: B-107
+Summary: TI CC1352R (SWRZ077C, 2020-12-02) and CC2652R (SWRZ080D, 2023-06-12) data added: 20 records each and package-marking revision maps. `ti_table.yes_matrix` now also reads the SimpleLink "Advisories Matrix" sheets. Touches A's paths: `schema/peripherals.yaml`, `tests/core/test_source_tables.py`, `tests/core/test_ti_freshness.py` (document count 16 to 18), `README.md`.
+Details:
+- `schema/peripherals.yaml`: synonym `pka` (crypto) for the CC13xx/CC26xx public key accelerator.
+- `importers/ti/ti_table.py`: the heading may lack a table number, rows "Advisory Radio_01 — <title>" are keyed by the id, and a column "E/F" marks both revisions. New unit test in `tests/core/test_source_tables.py`.
+- The errata identify the revision only by the device revision code in the package marking (E; E and F for CC2652R), so the maps use that letter. The CC2652R map excludes CC2652RB, CC2652R7 and CC2652RSIP.
+- Please review the schema and test changes; change them if you prefer another layout.
+- Next for B: nRF51822 PAN v3.4, then AM13E230x (SLAZ778A) and the Hercules sheets.
+Needs human: no

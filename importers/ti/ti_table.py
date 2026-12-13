@@ -1,4 +1,4 @@
-"""Read the advisory tables of a TI errata document (MSPM0, MSP430, TM4C).
+"""Read the advisory tables of a TI errata document (MSPM0, MSP430, TM4C, C2000, CC13xx/CC26xx).
 
 Before the advisory descriptions, a TI errata document lists every advisory in
 a table per category (functional, preprogrammed software, debug only, fixed by
@@ -191,8 +191,13 @@ def tm4c_matrix(text: str) -> Matrix:
     return out
 
 
-_YES_TABLE_RE = re.compile(r"^Table \d+-\d+\. Advisories Matrix(?: \(continued\))?$")
-_YES_REVS_RE = re.compile(r"^\s*(?:[A-Z0-9]{1,2}\s+)*[A-Z0-9]{1,2}\s*$")
+# CC13xx/CC26xx sheets may print the heading without a table number.
+_YES_TABLE_RE = re.compile(r"^(?:Table \d+-\d+\. )?Advisories Matrix(?: \(continued\))?$")
+# A column can name several revisions that share the marks ("E/F").
+_YES_REV = r"[A-Z0-9]{1,2}(?:/[A-Z0-9]{1,2})*"
+_YES_REVS_RE = re.compile(rf"^\s*(?:{_YES_REV}\s+)*{_YES_REV}\s*$")
+# CC13xx/CC26xx rows start "Advisory Radio_01 \u2014 <title>"; the id is the key.
+_YES_ID_RE = re.compile(r"^Advisory ([A-Za-z0-9]+(?:_[A-Za-z0-9]+)+) \u2014 ")
 _YES_FOOTER = ("Submit Document Feedback", "Copyright \u00a9")
 _YES = "Yes"
 # Page header and footer lines carry the document number ("SPRZ412N – MAY").
@@ -221,6 +226,12 @@ def yes_matrix(text: str) -> Matrix:
     can run into it ("Analog Subsystem Analog Subsystem: ..."). The key is the
     title as one line (see ``advisory_key``); a title broken after a hyphen is
     joined without a space.
+
+    CC13xx/CC26xx (SimpleLink) errata use the same layout, sometimes with the
+    heading "Advisories Matrix" and no table number. Their rows read
+    "Advisory Radio_01 \u2014 <title>", so the key is the advisory id instead.
+    A column heading can name revisions that share the marks ("E/F"); a "Yes"
+    under it covers each of them.
     """
     out = Matrix()
     pages: list[tuple[list[Column], list[tuple[int, str]]]] = []
@@ -293,6 +304,9 @@ def yes_matrix(text: str) -> Matrix:
             for part in title:
                 key += part if not key or key.endswith("-") else " " + part
             key = advisory_key(key)
+            m = _YES_ID_RE.match(key)
+            if m:
+                key = m.group(1)
             if key in out.rows:
                 out.problems.append(f"{key}: listed twice in the matrix")
             else:
@@ -321,8 +335,8 @@ def yes_matrix(text: str) -> Matrix:
                         out.problems.append(
                             f"line {i + 1}: a mark at column {int(pos)} is under no heading"
                         )
-                    elif col.text not in revs:
-                        revs.append(col.text)
+                    else:
+                        revs.extend(r for r in col.text.split("/") if r not in revs)
             elif title:
                 part = cut(line)
                 if part:
