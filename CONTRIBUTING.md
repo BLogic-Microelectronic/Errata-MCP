@@ -181,3 +181,6 @@ These rules keep a new chip in a known family a data change, not a core change
   clearly fake.
 - Work done by an AI agent says so: its commits end with a
   `Co-Authored-By: Claude <noreply@anthropic.com>` line. A maintainer merges.
+- `main` is protected: every change comes through a pull request whose checks
+  pass, and force-pushes and branch deletion are not allowed. Pull requests
+  need no approving review.
