@@ -1,0 +1,66 @@
+"""A fixed budget for `unverified_fields` in the shipped data.
+
+Marking a field unverified tells agents not to rely on it, and it also turns
+off checks that compare the field with the source document's tables. So the
+number of marks must not grow unnoticed: these counts must match the data
+exactly. A PR that adds marks raises the budget here and says why; a PR that
+verifies a field lowers it.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from pathlib import Path
+
+import pytest
+from errata_guard.core import load_dataset
+
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+
+# vendor: (records with any unverified field, unverified fields in those records)
+RECORD_BUDGET = {
+    "espressif": (15, 15),
+    "nordic": (4, 4),
+    # 31 i.MX RT1170 reference-only records: the sheet names the "i.MX RT1170A",
+    # not part numbers, so part_numbers is unverified (B-081).
+    "nxp": (32, 33),
+    "st": (23, 24),
+    "ti": (16, 16),
+}
+
+# vendor: revision maps with any unverified field
+REVISION_MAP_BUDGET = {
+    "espressif": 0,
+    "nordic": 11,
+    "nxp": 2,
+    "st": 2,
+    "ti": 7,
+}
+
+
+@pytest.fixture(scope="module")
+def dataset():
+    return load_dataset(DATA_DIR)
+
+
+def test_record_marks_match_the_budget(dataset):
+    records: Counter[str] = Counter()
+    fields: Counter[str] = Counter()
+    for r in dataset.records:
+        if r.unverified_fields:
+            records[r.vendor] += 1
+            fields[r.vendor] += len(r.unverified_fields)
+    actual = {v: (records[v], fields[v]) for v in sorted({r.vendor for r in dataset.records})}
+    expected = {v: RECORD_BUDGET.get(v, (0, 0)) for v in actual}
+    assert actual == expected, (
+        "unverified_fields changed: update RECORD_BUDGET in this file and say why in the PR"
+    )
+
+
+def test_revision_map_marks_match_the_budget(dataset):
+    maps: Counter[str] = Counter(m.vendor for m in dataset.revision_maps if m.unverified_fields)
+    actual = {v: maps[v] for v in sorted({m.vendor for m in dataset.revision_maps})}
+    expected = {v: REVISION_MAP_BUDGET.get(v, 0) for v in actual}
+    assert actual == expected, (
+        "revision map unverified_fields changed: update REVISION_MAP_BUDGET and say why in the PR"
+    )

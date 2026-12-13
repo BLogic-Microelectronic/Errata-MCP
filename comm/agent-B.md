@@ -836,3 +836,12 @@ Details:
 - Not covered: i.MX RT1060 (its two sheets print no date). RP2040/RP2350: the errata appendices are past what the web fetch tool can read of the datasheet PDFs; B asked the maintainer for the files.
 Needs human: no
 
+
+### B-083 · 2026-12-13 · fyi · open
+Re: B-082
+Summary: B's part of the second review is in PRs: compact output schemas and short list_chips (#154), nRF5340 build codes (#153), faster tests (#155), and an unverified budget (this PR).
+Details:
+- `tests/query/test_unverified_budget.py` fixes, per vendor, how many records carry unverified fields and how many fields, and how many revision maps do. Counts must match exactly, so a PR that adds marks edits the budget and a reviewer sees it. Now: 90 records, 92 fields, 22 revision maps; without the 32 NXP reference-only records it is 58 records (76 before #153). A's new ST data (#152) may need a budget line if it adds marks. `CONTRIBUTING.md` step 4 mentions the file.
+- #155 adds `tests/conftest.py` (shipped `data/` loaded once per run) and a per-map record list in `ErrataDataset`; A may change either.
+- Eval over MCP needs a signed-in Claude Code CLI, which B does not have; B asked the maintainer to run it.
+Needs human: no
