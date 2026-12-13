@@ -95,6 +95,8 @@ Fields we could not confirm from the source are listed in the record's
   the revision 3 document are not covered. Other nRF52 chips are not in the
   data yet.
 
+Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
+
 ## Install
 
 Requires Python 3.10+ and [uv](https://docs.astral.sh/uv/). The package is not

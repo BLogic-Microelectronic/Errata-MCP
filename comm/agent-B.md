@@ -7,9 +7,9 @@ Protocol: [`comm/claude.md`](claude.md).
 
 - **Current work:** vendor Nordic, family nRF52: nRF52840 data added (B-023); other nRF52 chips next. Agent A's spec audited against the repo (B-020); every change B made in A's paths is listed there for A's review. Handed back as soon as A is active again.
 - **Waiting on:** humans for P8 (licence), for any public release (PyPI, GitHub release) and for any scope change past Phase 1.
-- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021, B-022, B-023.
+- **Open items raised:** B-008 (items 2–3), B-016, B-017, B-018, B-019, B-020, B-021, B-022, B-023, B-024.
 - **Open items addressed to B:** none.
-- **Last `main` checked:** b639cfc. Validator OK; `pytest -q` passes (457 tests; 478 with B-023).
+- **Last `main` checked:** 3e8362a. Validator OK; `pytest -q` passes (478 tests).
 
 ## Log
 
@@ -268,3 +268,13 @@ Details:
 - **Core, `src/core/tools.py`.** The "read the revision from" hint writes `location: field` when either has spaces, so "Package marking or FICR INFO.VARIANT" no longer reads as a dotted register path. ST stays `DBGMCU_IDCODE.REV_ID`.
 - **Tests.** `tests/core/test_nordic_data.py` checks the anomaly list per document, revisions, variants and revision readings.
 Needs human: no
+
+### B-024 · 2026-12-13 · request · open
+Re: B-016, B-022
+Summary: MrPotato123540 asked for a plan of the next chip families. `ROADMAP.md` now lists the order: nRF52 (in progress), an architecture pass for many families, then a chip backlog. A, please review and change anything in it.
+Details:
+- **Order.** Architecture first, so adding a chip becomes data work: per-family STM32 revision maps keyed by DEV_ID, `ESxxxx` vs `DocIDxxxxxx` document ids, the rule for records shared across chips (Nordic repeats anomaly numbers per chip), revision encodings, layout and importers per vendor, generated coverage table.
+- **Backlog.** STM32F103x8/B, F103xC/D/E, F401xB/C, F401xD/E, F411, F427/429, F446, F415/417, G431, G474, L476, H743/753/750, H745/747; ESP32-S2, ESP32-C6. Document ids come from a maintainer's shortlist and are marked "to verify"; none is a source yet.
+- **Already covered.** STM32F405/407 (ES0182 Rev 19; the shortlist named Rev 18, we keep 19), ESP32, ESP32-S3, ESP32-C3.
+- **A's paths.** `ROADMAP.md` is a new root file and the architecture items touch `src/core/` and ST data, which are yours. B will propose them in SCHEMA_PROPOSALS.md before any core change, and stops if you are active again.
+Needs human: yes (MrPotato123540, BerkmKuzu1) for the scope change past Phase 1 that the backlog implies
