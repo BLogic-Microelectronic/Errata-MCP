@@ -1,0 +1,2176 @@
+# STM32F103xC/D/E errata from ST ES0340 Rev 17 (2022-06-28).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# ES0340 also covers STM32F101xC/D/E, which lacks some peripherals named here
+# (USB, CAN, SDIO, I2S); that line is not recorded yet, so part_numbers name
+# STM32F103 only.
+# Affected revisions come from Table 3 (columns Z, 1, Y, 2, 3, X). The TIM
+# and DMA documentation errata (2.4.2, 2.7.2, Table 4) have no record, and
+# sections 2.7.8 to 2.7.11, 2.8.4 and 2.8.5 repeat earlier sections word for
+# word and are not recorded twice.
+# Where ES0340 and ES096 describe the same erratum, the summary written for
+# ES096 was reused after reading both sections; each record cites ES0340.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32f1-103hd-ldrd-base-in-list-interrupted
+  vendor_ref: Arm 602117
+  vendor: st
+  family: stm32f1
+  part_numbers: &id001
+  - STM32F103xC
+  - STM32F103xD
+  - STM32F103xE
+  affected_silicon_revisions: &id002
+  - Z
+  - '1'
+  - Y
+  - '2'
+  - '3'
+  - X
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 LDRD whose base register is also loaded can leave a wrong base
+  description_summary: 'An LDRD that loads its own base register (LDRD Ra, Rb, [Ra, #imm]) and runs from
+    the system-bus region can stop after the first load if an interrupt or a bus fault hits the second
+    one, leaving the base register wrong.'
+  trigger_conditions:
+  - 'LDRD Ra, Rb, [Ra, #imm] executed from the system-bus memory region'
+  - An interrupt or a bus fault during the second load
+  workaround:
+    status: available
+    summary: Code running from internal flash is not affected; current compilers do not emit the sequence,
+      and a compiler vendor scan tool can find it in older builds.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+  tags:
+  - cortex-m3
+  - assembly
+- id: st-stm32f1-103hd-event-register-not-set-by-interrupt
+  vendor_ref: Arm 563915
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 WFE misses an interrupt that arrives just before it
+  description_summary: If the interrupt meant to end a WFE arrives before the WFE executes, the event
+    register is not set, so the core sleeps until some other event or interrupt comes.
+  trigger_conditions:
+  - WFE used to wait for an interrupt
+  - The interrupt occurs before the WFE instruction executes
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: 'Wake the core from WFE with an event instead of an interrupt: configure the EXTI line in
+      event mode.'
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.1.2
+  tags:
+  - cortex-m3
+  - low-power
+- id: st-stm32f1-103hd-interrupted-load-to-sp
+  vendor_ref: Arm 752419
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 load into SP interrupted mid-transfer can misbehave
+  description_summary: If an interrupt arrives during the data phase of a single-word load whose destination
+    is SP, the load is executed again after the interrupt returns. With base-register writeback forms
+    the base register is updated twice, so SP can end up loaded from the wrong address.
+  trigger_conditions:
+  - A single-word LDR with SP (R13) as destination, typically in hand-written assembly
+  - An interrupt is taken during the data phase of that load
+  workaround:
+    status: available
+    summary: Load the value into a general-purpose register first, then move it into SP.
+    steps:
+    - Replace LDR SP, [...] with LDR Rx, [...] followed by MOV SP, Rx.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.1.3
+  tags:
+  - cortex-m3
+  - assembly
+- id: st-stm32f1-103hd-svc-busfault-out-of-order
+  vendor_ref: Arm 740455
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 SVC and a following fetch fault may be taken out of order
+  description_summary: When an SVC executes while the fetch of the next instruction faults, the MemManage
+    or BusFault handler can be entered for an instruction that should not have run.
+  trigger_conditions:
+  - SVC handler does not return to the stacked return address
+  - The instruction fetch right after the SVC faults
+  workaround:
+    status: available
+    summary: Only relevant when both conditions hold; then put padding such as NOPs between the SVC and
+      the faulting code.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.1.4
+  tags:
+  - cortex-m3
+- id: st-stm32f1-103hd-bkpt-debug-monitor-dfsr
+  vendor_ref: Arm 463763
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 BKPT in debug monitor mode can leave DFSR bit 1 clear
+  description_summary: A BKPT executed in debug monitor mode runs the monitor handler without setting
+    bit 1 of DFSR when another interrupt was being handled just before the BKPT.
+  trigger_conditions:
+  - Debug monitor mode in use
+  - An interrupt is being processed just before a BKPT executes
+  workaround:
+    status: available
+    summary: If the debug monitor is entered with no DFSR bit set, treat it as a BKPT in debug monitor
+      mode.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.1.5
+  tags:
+  - cortex-m3
+- id: st-stm32f1-103hd-sleeponexit-single-instruction-isr
+  vendor_ref: Arm 463764
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 may freeze with SLEEPONEXIT and single-instruction ISRs
+  description_summary: With SLEEPONEXIT set, the core can freeze when a one-instruction ISR is preempted
+    by another one-instruction ISR while only one interrupt is active; a new preempting interrupt releases
+    it.
+  trigger_conditions:
+  - SLEEPONEXIT enabled
+  - ISRs that contain a single instruction, one preempting the other
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: 'Make sure no ISR is a single instruction: add a NOP before the BX or BLX that ends an empty
+      handler.'
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.1.6
+  tags:
+  - cortex-m3
+  - low-power
+- id: st-stm32f1-103hd-flash-read-after-short-wfi
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: flash
+  title: Flash fetch after a very short WFI/WFE sleep can be corrupted
+  description_summary: If WFI or WFE is executed during a flash access and the sleep lasts under two clock
+    cycles, the instruction fetched from flash at wakeup can be wrong. It needs prefetch on, two wait
+    states and the FLITF clock stopped in Sleep mode.
+  trigger_conditions:
+  - Flash prefetch enabled with 2 wait states
+  - FLITFEN cleared in RCC_AHBENR (FLITF clock off in Sleep mode)
+  - WFI/WFE sleep shorter than 2 clock cycles
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: 'Keep the FLITF clock on in Sleep mode: leave FLITFEN in RCC_AHBENR at its reset value (set).'
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - low-power
+- id: st-stm32f1-103hd-dbgmcu-not-readable-by-software
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: debug
+  title: DBGMCU_IDCODE and DBGMCU_CR read as zero outside debug mode
+  description_summary: The DBGMCU registers are reachable only in debug mode; user software reads 0x00
+    from DBGMCU_IDCODE and DBGMCU_CR, so firmware cannot read the REV_ID itself.
+  trigger_conditions:
+  - Firmware reads DBGMCU_IDCODE or DBGMCU_CR without a debugger attached
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+  tags:
+  - revision-id
+- id: st-stm32f1-103hd-debug-stop-systick-wakeup
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: debug
+  title: SysTick interrupt wakes Stop mode while debugging Stop
+  description_summary: With DBG_STOP set in DBGMCU_CR, an enabled SysTick interrupt brings the chip out
+    of Stop mode.
+  trigger_conditions:
+  - DBG_STOP set in DBGMCU_CR
+  - SysTick interrupt enabled when entering Stop mode
+  workaround:
+    status: available
+    summary: Disable the SysTick interrupt while debugging Stop mode.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+  tags:
+  - low-power
+- id: st-stm32f1-103hd-debug-stop-wfe-skips-instructions
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: debug
+  title: Instructions after WFE can be skipped when debugging Stop mode
+  description_summary: With DBG_STOP set and Stop mode entered through WFE, some instructions that follow
+    the WFE may not run after wakeup.
+  trigger_conditions:
+  - DBG_STOP set in DBGMCU_CR
+  - Stop mode entered with WFE
+  workaround:
+    status: available
+    summary: Put the WFE in its own function with one NOP between the WFE and the BX LR.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+  tags:
+  - low-power
+- id: st-stm32f1-103hd-standby-multiple-wakeup-sources
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: power
+  title: Standby may not wake up when several wakeup sources are used
+  description_summary: Wakeup sources are OR-ed before the edge detector that sets WUF. If one source
+    is still high when CWUF clears the flag, later wakeup edges are masked and the chip can stay in Standby.
+  trigger_conditions:
+  - More than one wakeup source configured for Standby
+  - A source is still high when WUF is cleared
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Disable the wakeup sources, clear their flags, enable them again and only then enter Standby.
+      A source still high then causes an immediate wakeup (power reset) instead of a missed one.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+  tags:
+  - low-power
+  - standby
+- id: st-stm32f1-103hd-lse-startup-harsh-environment
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSE may not start on uncoated boards in damp or frosty conditions
+  description_summary: Leakage paths on the OSC32_IN/OSC32_OUT tracks of an uncoated PCB, made worse by
+    humidity or frost, can stop the LSE oscillator from starting at the first backup-domain power-on,
+    whatever the crystal.
+  trigger_conditions:
+  - Uncoated PCB
+  - Humidity or frost around the LSE tracks
+  - First power-on of the backup domain
+  workaround:
+    status: available
+    summary: Fit an external 16 to 22 MΩ feedback resistor in parallel with the crystal; AN2867 covers
+      crystal choice and layout.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+  tags:
+  - lse
+  - board-design
+- id: st-stm32f1-103hd-rdp-pc-nvic-accessible
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: flash
+  title: Read protection still lets a debugger reach the PC and NVIC
+  description_summary: With readout protection set, a debugger can still access the program counter and
+    NVIC registers; moving the vector table and triggering interrupts can expose parts of the flash contents
+    in core registers.
+  trigger_conditions:
+  - Readout protection (RDP) relied on to keep flash contents secret
+  - Debug port reachable
+  impact: security
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+  tags:
+  - rdp
+- id: st-stm32f1-103hd-pvd-usb-wakeup-not-events
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: exti
+  title: PVD and USB wakeup lines cannot end a WFE sleep
+  description_summary: EXTI lines 16 (PVD) and 18 (USB wakeup) cannot be event sources for the core, so
+    they cannot wake it from Sleep or Stop entered with WFE.
+  trigger_conditions:
+  - Sleep or Stop entered with WFE
+  - Wakeup expected from PVD (EXTI16) or USB wakeup (EXTI18)
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Use these lines as interrupts and enter low-power mode with WFI.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+  tags:
+  - low-power
+  - pvd
+  - usb
+- id: st-stm32f1-103hd-tap-capture-ir-pattern
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: debug
+  title: Boundary-scan TAP shifts out the last IR value after Capture-IR
+  description_summary: After the Capture-IR state the two low instruction-register bits should read 01,
+    but the TAP shifts out whatever was last loaded.
+  trigger_conditions:
+  - JTAG boundary-scan test that checks the Capture-IR pattern
+  workaround:
+    status: available
+    summary: Ignore the value shifted out after Capture-IR; check all IR bits rather than the fixed 01
+      pattern.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.2.9
+  tags:
+  - jtag
+  - boundary-scan
+- id: st-stm32f1-103hd-flash-bsy-one-cycle-late
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: flash
+  title: Flash BSY bit rises one cycle after STRT is set
+  description_summary: After STRT is set in the flash control register to start an erase, BSY is set one
+    cycle later, so reading the status register straight away returns BSY = 0.
+  trigger_conditions:
+  - Software sets STRT and polls BSY in the very next cycle
+  workaround:
+    status: available
+    summary: Read BSY at least one cycle after setting STRT.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.2.10
+  tags:
+  - erase
+- id: st-stm32f1-103hd-pc3-not-bonded-wlcsp64
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Unbonded PC3 in WLCSP64 floats and raises low-power current
+  description_summary: In the WLCSP64 package PC3 is not connected to a ball. It resets as a floating
+    input, which draws extra current in low-power modes unless software drives it.
+  trigger_conditions:
+  - WLCSP64 package
+  - PC3 left in its reset state (floating input)
+  - Low-power modes used
+  impact: performance
+  workaround:
+    status: available
+    summary: Configure PC3 as a push-pull output and write 0 to it.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+  tags:
+  - wlcsp64
+  - low-power
+- id: st-stm32f1-103hd-lsi-not-stable-at-lsirdy
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSI may still be off its specified frequency when LSIRDY sets
+  description_summary: When LSIRDY goes high, the LSI clock can still be outside the fLSI range given
+    in the datasheet.
+  trigger_conditions:
+  - Code uses the LSI (e.g. for IWDG or RTC) right after LSIRDY is set
+  workaround:
+    status: available
+    summary: Wait 100 µs in software after LSIRDY is set.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.2.12
+  tags:
+  - lsi
+- id: st-stm32f1-103hd-usart1-rts-blocked-by-can-tx
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: USART1_RTS on PA12 is blocked by CAN_TX
+  description_summary: When USART1 is clocked, CAN is not, and PA12 is an alternate-function output, the
+    unused CAN_TX output holds the pin at 1, so USART1_RTS cannot drive it.
+  trigger_conditions:
+  - USART1 clocked and CAN not clocked
+  - PA12 configured as alternate-function output for USART1_RTS
+  impact: functional
+  workaround:
+    status: available
+    summary: If CAN is used, remap it to other pins; if CAN is unused, set CAN_REMAP[1:0] to 01.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - pin-conflict
+  - usart
+  - can
+- id: st-stm32f1-103hd-spi1-slave-blocks-usart2-ck
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: USART2 synchronous clock cannot be used while SPI1 is a slave
+  description_summary: With SPI1 and USART2 clocked and PA4 an alternate-function output, USART2_CK does
+    not work while SPI1 is in slave mode.
+  trigger_conditions:
+  - SPI1 and USART2 clocked
+  - SPI1 in slave mode
+  - USART2 in synchronous mode (USART2_CK on PA4)
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.3.2
+  tags:
+  - pin-conflict
+  - spi
+  - usart
+- id: st-stm32f1-103hd-spi1-master-blocks-usart2-ck
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: USART2_CK not output while SPI1 is master with software NSS
+  description_summary: With SPI1 and USART2 clocked and PA4 an alternate-function output, USART2_CK does
+    not reach the pin when SPI1 is a master with software NSS management.
+  trigger_conditions:
+  - SPI1 and USART2 clocked
+  - SPI1 master with software NSS
+  - USART2 in synchronous mode (USART2_CK on PA4)
+  impact: functional
+  workaround:
+    status: available
+    summary: Set SSOE in SPI1_CR2 so the pin is driven as an output.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.3.3
+  tags:
+  - pin-conflict
+  - spi
+  - usart
+- id: st-stm32f1-103hd-spi2-slave-blocks-usart3-ck
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: USART3 synchronous clock cannot be used while SPI2 is a slave
+  description_summary: With SPI2 and USART3 clocked and PB12 an alternate-function output, USART3_CK does
+    not work while SPI2 is in slave mode.
+  trigger_conditions:
+  - SPI2 and USART3 clocked
+  - SPI2 in slave mode
+  - USART3 in synchronous mode (USART3_CK on PB12)
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.3.4
+  tags:
+  - pin-conflict
+  - spi
+  - usart
+- id: st-stm32f1-103hd-spi2-master-blocks-usart3-ck
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: USART3_CK not output while SPI2 is master with software NSS
+  description_summary: With SPI2 and USART3 clocked and PB12 an alternate-function output, USART3_CK does
+    not reach the pin when SPI2 is a master with software NSS management.
+  trigger_conditions:
+  - SPI2 and USART3 clocked
+  - SPI2 master with software NSS
+  - USART3 in synchronous mode (USART3_CK on PB12)
+  impact: functional
+  workaround:
+    status: available
+    summary: Set SSOE in SPI2_CR2 so the pin is driven as an output.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.3.5
+  tags:
+  - pin-conflict
+  - spi
+  - usart
+- id: st-stm32f1-103hd-sdio-d1-conflicts-tim8-ch4
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: TIM8_CH4 output clashes with SDIO_D1
+  description_summary: With the SDIO in 1-bit or 4-bit mode, a TIM8_CH4 output conflicts with SDIO_D1.
+  trigger_conditions:
+  - SDIO in 1-bit or 4-bit mode
+  - TIM8_CH4 configured as an output
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not use TIM8_CH4 as an output while the SDIO is in use.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.3.6
+  tags:
+  - pin-conflict
+  - sdio
+  - timer
+- id: st-stm32f1-103hd-sdio-d1-conflicts-tim3-remap
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Remapped TIM3_CH4 output clashes with SDIO_D1
+  description_summary: With the SDIO in 1-bit or 4-bit mode and the TIM3 channels remapped to PC6 to PC9
+    as outputs, TIM3_CH4 conflicts with SDIO_D1.
+  trigger_conditions:
+  - SDIO in 1-bit or 4-bit mode
+  - TIM3 channels remapped to PC6-PC9 and used as outputs
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not use TIM3_CH4 as an output while the SDIO is in use.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.3.7
+  tags:
+  - pin-conflict
+  - sdio
+  - timer
+- id: st-stm32f1-103hd-sdio-d2-conflicts-usart3-uart4-tx
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Remapped USART3_TX and UART4_TX clash with SDIO_D2
+  description_summary: With the SDIO in 1-bit mode, a remapped USART3_TX and UART4_TX each conflict with
+    SDIO_D2.
+  trigger_conditions:
+  - SDIO in 1-bit mode
+  - USART3_TX remapped, or UART4_TX used
+  impact: functional
+  workaround:
+    status: available
+    summary: While the SDIO is in use, keep USART3_TX on PB10 or remap it to PD8, and do not use UART4_TX.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.3.8
+  tags:
+  - pin-conflict
+  - sdio
+  - usart
+- id: st-stm32f1-103hd-fsmc-nadv-conflicts-i2c1-tim4-ch2
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: FSMC NADV clashes with I2C1 SDA and TIM4_CH2
+  description_summary: When the FSMC is used, its NADV signal is driven high by default once the pin is
+    an alternate-function output, and it conflicts with I2C1 SDA and with a TIM4_CH2 output.
+  trigger_conditions:
+  - FSMC in use
+  - I2C1 on its default pins, or TIM4_CH2 used as an output
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not use TIM4_CH2 as an output with the FSMC; for I2C1 use the PB8/PB9 remap, or turn off
+      the FSMC clock in RCC_AHBENR before using I2C1.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.3.9
+  tags:
+  - pin-conflict
+  - fsmc
+  - i2c
+  - timer
+- id: st-stm32f1-103hd-fsmc-conflicts-usart2-remap
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Remapped USART2 pins clash with FSMC control signals
+  description_summary: With the FSMC in use and PD4, PD5 and PD7 as alternate-function outputs, remapped
+    USART2_RTS, USART2_TX and USART2_CK conflict with FSMC_NOE, FSMC_NWE and FSMC_NE1/NCE2.
+  trigger_conditions:
+  - FSMC in use
+  - USART2 remapped to PD4, PD5 and PD7
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep USART2 on its default pins.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.3.10
+  tags:
+  - pin-conflict
+  - fsmc
+  - usart
+- id: st-stm32f1-103hd-fsmc-8bit-conflicts-usart3-tim1-remap
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Remapped USART3 and TIM1 outputs clash with unused FSMC data lines
+  description_summary: 'With the FSMC in 8-bit mode, its unused data lines D8 to D15 still conflict with
+    alternate-function outputs on the same pins: remapped USART3_TX and USART3_CK on PD8 and PD10, and
+    remapped TIM1_CH2, CH3N, CH3 and CH4 on PE11 to PE14.'
+  trigger_conditions:
+  - FSMC in 8-bit mode
+  - USART3 fully remapped, or TIM1 channels remapped to PE11-PE14 as outputs
+  impact: functional
+  workaround:
+    status: available
+    summary: Use the USART3 default or partial remap, and do not use the remapped TIM1_CH2, CH3N, CH3
+      or CH4 outputs on PE11 to PE14.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.3.11
+  tags:
+  - pin-conflict
+  - fsmc
+  - usart
+  - timer
+- id: st-stm32f1-103hd-i2s2-ws-conflicts-usart3-ck
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Earlier use of I2S2 leaves I2S2_WS clashing with USART3_CK
+  description_summary: If I2S2 was used and its clock then disabled, I2S2_WS still conflicts with USART3_CK
+    on PB12 when USART3 runs in synchronous mode with PB12 as an alternate-function output.
+  trigger_conditions:
+  - I2S2 used earlier, then its clock disabled
+  - USART3 clocked in synchronous mode with PB12 as alternate-function output
+  impact: functional
+  workaround:
+    status: available
+    summary: After disabling the I2S2 clock, reset SPI2 (I2S2) through its software reset.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.3.12
+  tags:
+  - pin-conflict
+  - i2s
+  - usart
+- id: st-stm32f1-103hd-usart-tx-blocks-shared-pin
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Idle USARTx_TX output blocks other alternate functions on its pin
+  description_summary: In receive-only mode the USARTx_TX output is still held at 1, so the same pin cannot
+    output another alternate function. This applies to every USARTx_TX pin shared with another alternate-function
+    output.
+  trigger_conditions:
+  - USART clocked in receive-only mode (TE = 0 in USARTx_CR1)
+  - Another peripheral's alternate-function output on the USARTx_TX pin
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not use that pin in alternate-function output mode for the other peripheral; use it as
+      an input only.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.3.13
+  tags:
+  - pin-conflict
+  - usart
+  unverified_fields:
+  - workaround
+- id: st-stm32f1-103hd-dma-gif-clear-hides-transfer-error
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: dma
+  title: Clearing GIFx at a transfer error leaves the DMA channel enabled
+  description_summary: If software clears a channel's global flag through CGIFx in DMA_IFCR in the same
+    cycle as a transfer error raises TEIFx and GIFx, the channel is not disabled automatically and TEIFx
+    is not set.
+  trigger_conditions:
+  - DMA channel active
+  - Software clears GIFx (CGIFx) while the channel runs
+  - A transfer error occurs in that same cycle
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not clear GIFx while the channel is active; use the HTIFx, TCIFx and TEIFx flags and their
+      own clear bits.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - dma-errors
+- id: st-stm32f1-103hd-multimaster-access
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Two bus masters on the FSMC region at once can fault
+  description_summary: Simultaneous accesses to the FSMC address range 0x6000 0000 to 0xA000 0FFF by two
+    masters (DMA1, DMA2 or the CPU) can cause a bus fault or a DMA transfer error.
+  trigger_conditions:
+  - Two of DMA1, DMA2 and the CPU access the FSMC memory map at the same time
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Arrange the software so that only one master accesses the FSMC region at a time.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - dma
+  - bus-fault
+- id: st-stm32f1-103hd-dummy-reads-synchronous-burst
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Extra dummy reads at the end of synchronous burst reads
+  description_summary: A burst read from a synchronous memory ends with extra reads, as many as the AHB
+    data size needs (two 16-bit reads for a 32-bit access to a 16-bit memory). The values are discarded,
+    so nothing fails functionally.
+  trigger_conditions:
+  - Burst reads from a synchronous memory through the FSMC
+  - Memory where an extra read has side effects (e.g. a FIFO)
+  impact: performance
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.5.2
+  tags:
+  - synchronous-memory
+- id: st-stm32f1-103hd-extra-clock-write-clkdiv1
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: One extra clock cycle after synchronous writes with CLKDIV = 1
+  description_summary: With CLKDIV = 1 in FSMC_BTRx, each write burst to a synchronous memory is followed
+    by one extra clock cycle after nWE goes inactive; no data is written in that cycle.
+  trigger_conditions:
+  - Synchronous memory writes
+  - CLKDIV = 1 in FSMC_BTRx
+  impact: performance
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.5.3
+  tags:
+  - synchronous-memory
+- id: st-stm32f1-103hd-adc-in0-glitch-on-injection
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: adc
+  title: Small glitch on PA0 (ADC input 0) at injected conversions
+  description_summary: Internal coupling puts a glitch under 150 mV, about 10 ns long, on PA0 at the start
+    and end of each injected sequence, whatever channels are converted. A digital output or a digital
+    input driven below 5 kΩ is not disturbed, and single-ADC injected results are not affected.
+  trigger_conditions:
+  - ADC injected conversions with a trigger
+  - PA0 used as an analog input or as a high-impedance signal
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - injected
+- id: st-stm32f1-103hd-pwm-rearmed-after-system-break
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: PWM restarts after a system break in automatic output enable mode
+  description_summary: With AOE set, a break only stops PWM until the next counter period. Because the
+    timer's system break input is not latched, a system break (for example from the clock security system)
+    also lets the PWM restart on the next period instead of stopping it for good.
+  trigger_conditions:
+  - Advanced-control timer with automatic output enable (AOE) set
+  - System break source such as the clock security system relied on to stop PWM
+  impact: functional
+  workaround:
+    status: partial
+    summary: Do cycle-by-cycle control with the output-clear function (OCxCE in TIMx_CCMRx) and keep the
+      break input for fault protection only, with AOE cleared.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - pwm
+  - break
+- id: st-stm32f1-103hd-consecutive-compare-missed
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: Second of two back-to-back compare matches is missed
+  description_summary: 'If CCR is changed so that the counter matches it on two consecutive timer clocks,
+    the second match is lost at the period edges: edge-aligned ARR to 0, centre-aligned ARR-1 to ARR at
+    the crest, or 1 to 0 at the valley (RCR = 0). Toggle mode then toggles once, and in centre mode no
+    compare interrupt is raised.'
+  trigger_conditions:
+  - CCR updated so that CNT equals it on two consecutive counter clocks
+  - Edge-aligned rollover, or centre-aligned crest or valley with TIMx_RCR = 0
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.7.3
+  tags:
+  - output-compare
+- id: st-stm32f1-103hd-ocref-clr-with-external-reset
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: Output-compare clear fails with an external counter reset
+  description_summary: In reset, combined reset plus trigger, or combined gated plus reset slave modes,
+    the ocref_clr event is not generated correctly; if ocref_clr clears the output and the timer reset
+    comes before the compare event, the PWM output stays inactive one extra cycle.
+  trigger_conditions:
+  - Slave mode reset, combined reset + trigger, or combined gated + reset
+  - Output cleared by ocref_clr
+  - Timer reset before the programmed compare event
+  impact: functional
+  workaround:
+    status: partial
+    summary: Clear the output with the BKIN input and AOE = 1, or mask the timer reset during the PWM
+      on-time (for example with a spare compare channel in open-drain mode pulling the reset line low).
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.7.4
+  tags:
+  - pwm
+  - ocref-clr
+- id: st-stm32f1-103hd-capture-flag-missing
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: Capture during a CCRx read can clear CCxIF without setting CCxOF
+  description_summary: A capture that happens while software reads CCRx can clear the capture flag without
+    setting the overcapture flag, although the new value is stored in the register.
+  trigger_conditions:
+  - Input capture in use
+  - A new capture occurs while CCRx is being read
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Enable an EXTI interrupt on the capture pin just before reading the capture register in the
+      capture interrupt and disable it just after, so a missed capture is seen by EXTI.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.7.5
+  tags:
+  - input-capture
+- id: st-stm32f1-103hd-overcapture-detected-early
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: Overcapture flag set although no capture was lost
+  description_summary: CCxOF can be set when a capture occurs during a read of the capture register even
+    though both the old and the new value were handled correctly, at the overcapture limit.
+  trigger_conditions:
+  - Input capture at the overcapture limit
+  - A capture occurs during a read of the capture register
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.7.6
+  tags:
+  - input-capture
+- id: st-stm32f1-103hd-ocref-clr-100-percent-pwm
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: PWM at 100 % duty does not restart after OCREF_CLR
+  description_summary: When OCREF_CLR is high, OCxREF is de-asserted and the PWM normally restarts at
+    the next overflow. With 100 % duty (CCRx above ARR) it never restarts and OCxREF stays de-asserted.
+  trigger_conditions:
+  - OCREF_CLR used to clear the PWM output
+  - PWM duty set to 100 % (CCRx > ARR)
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.7.7
+  tags:
+  - pwm
+  - ocref-clr
+- id: st-stm32f1-103hd-iwdg-rvu-not-cleared-low-apb
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG RVU flag never clears when the APB clock is too slow
+  description_summary: After a write to IWDG_RLR sets RVU, hardware clears it only if the APB clock is
+    at least twice the IWDG clock; otherwise RVU stays set and IWDG_RLR cannot be written again.
+  trigger_conditions:
+  - IWDG reload value written
+  - APB clock lower than twice the IWDG clock
+  impact: functional
+  workaround:
+    status: available
+    summary: Run the APB clock above twice the IWDG clock frequency.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - iwdg
+- id: st-stm32f1-103hd-iwdg-pvu-not-cleared-low-apb
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG PVU flag never clears when the APB clock is too slow
+  description_summary: After a write to IWDG_PR sets PVU, hardware clears it only if the APB clock is
+    at least twice the IWDG clock; otherwise PVU stays set and IWDG_PR cannot be written again.
+  trigger_conditions:
+  - IWDG prescaler written
+  - APB clock lower than twice the IWDG clock
+  impact: functional
+  workaround:
+    status: available
+    summary: Run the APB clock above twice the IWDG clock frequency.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - iwdg
+- id: st-stm32f1-103hd-iwdg-flags-stuck-in-stop
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG RVU/PVU stay set if Stop mode follows the write at once
+  description_summary: Entering Stop mode straight after writing IWDG_RLR or IWDG_PR leaves RVU or PVU
+    set; the next write then waits forever for the flag and the watchdog resets the chip when it times
+    out.
+  trigger_conditions:
+  - IWDG_RLR or IWDG_PR written
+  - Stop mode entered before RVU/PVU in IWDG_SR clear
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Wait for RVU and PVU in IWDG_SR to clear before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.8.3
+  tags:
+  - iwdg
+  - low-power
+- id: st-stm32f1-103hd-events-before-current-byte
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C events must be handled before the current byte finishes
+  description_summary: If events EV7, EV7_1, EV6_1, EV6_3, EV2, EV8 or EV3 are not serviced before the
+    byte in progress completes, the peripheral can receive an extra byte, read the same data twice or
+    lose data.
+  trigger_conditions:
+  - I2C driven by polling or by interrupts that can be delayed
+  - An event (EV7, EV7_1, EV6_1, EV6_3, EV2, EV8, EV3) serviced late
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use DMA (except for single-byte master reception), or give the I2C interrupts the highest
+      priority; for EV6_1 and EV6_3 the sheet also gives an SCL-stretching sequence using the GPIO.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - master-receiver
+- id: st-stm32f1-103hd-wrong-data-read-at-stop
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Last byte can be corrupted when a master receiver closes with method 2
+  description_summary: In master receiver mode with BTF-based closing (method 2), if Data N-1 is not read
+    before the STOP is sent, the byte in the shift register (Data N) is shifted one bit left and read
+    wrong.
+  trigger_conditions:
+  - I2C master receiver ending a transfer with BTF (method 2)
+  - An interrupt delays the read of Data N-1 after STOP is programmed
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Stretch SCL by switching it to GPIO open-drain low around the STOP and the read of Data N-1,
+      or mask interrupts over that window, or handle RxNE with DMA or a top-priority interrupt so BTF
+      never sets.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - master-receiver
+- id: st-stm32f1-103hd-smbus-not-fully-supported
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C cannot NACK an invalid byte, so SMBus 2.0 is not fully met
+  description_summary: The I2C peripheral cannot answer an invalid byte or command with a NACK, so it
+    does not fully comply with SMBus 2.0.
+  trigger_conditions:
+  - I2C used as an SMBus device that must reject invalid bytes or commands
+  impact: functional
+  workaround:
+    status: available
+    summary: Check writes at a higher level, for example with the SMBALERT pin, the alert response address
+      protocol or the host notify protocol.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.9.3
+  tags:
+  - smbus
+- id: st-stm32f1-103hd-master-misplaced-stop
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master misbehaves after a misplaced STOP
+  description_summary: After a STOP that is not at the end of a byte, a START immediately followed by
+    STOP leaves BERR clear and the peripheral cannot send another START; other misplaced STOPs set BERR,
+    and a pending START is then not generated correctly.
+  trigger_conditions:
+  - I2C master mode
+  - A STOP appears on the bus outside a byte boundary, for example from noise
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Use a timeout on SB after setting START, and on timeout or on BERR with START set, reset
+      the peripheral with its SWRST bit.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.9.4
+  tags:
+  - bus-error
+  unverified_fields:
+  - workaround
+- id: st-stm32f1-103hd-repeated-start-setup-time
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Repeated-START setup time slightly violated at 88 to 100 kHz
+  description_summary: In standard-mode master operation between 88 and 100 kHz, tSU;STA for a repeated
+    START can be slightly short when SCL rises in more than 300 ns without stretching, or when the slave
+    stretches SCL. Fast mode is not affected.
+  trigger_conditions:
+  - I2C master in standard mode at 88 to 100 kHz
+  - Repeated START with slow SCL rise or slave clock stretching
+  impact: functional
+  workaround:
+    status: available
+    summary: Run the bus at 88 kHz or below, or use Fast mode if the slave supports it.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.9.5
+  tags:
+  - timing
+- id: st-stm32f1-103hd-slave-nostretch-data-valid-time
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Slave transmitter with NOSTRETCH can break data timing without OVR
+  description_summary: In slave transmit mode with NOSTRETCH = 1, writing DR late but just before the
+    SCL rising edge breaks tVD;DAT, tVD;ACK and tHD;DAT, and SDA may change while SCL is high; OVR is
+    not set, so the fault goes unnoticed.
+  trigger_conditions:
+  - I2C slave transmitter with NOSTRETCH = 1 in I2C_CR1
+  - DR written late after TXE or ADDR
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Enable clock stretching if the master allows it; otherwise write DR quickly (high-priority
+      interrupt or DMA), keep NOSTRETCH for slow buses, and use the sheet's OVR-based sequence for the
+      first byte if it cannot be written in time.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.9.6
+  tags:
+  - slave
+  - nostretch
+- id: st-stm32f1-103hd-analog-filter-locks-busy
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C analog filter can stick low and lock the BUSY flag
+  description_summary: After power-on reset or ESD stress the analog filters can randomly stay low while
+    SCL and SDA are high. BUSY is then set, the peripheral cannot become master, and neither SWRST, a
+    peripheral reset nor a system reset clears it.
+  trigger_conditions:
+  - After power-on reset or ESD stress
+  - I2C peripheral reports BUSY with both lines high
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Toggle SCL and SDA by hand as GPIO open-drain outputs in the order the sheet gives, restore
+      them to alternate-function open-drain, then pulse SWRST and set PE again.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.9.7
+  tags:
+  - busy-flag
+- id: st-stm32f1-103hd-pe-set-again-after-clear
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART parity error flag can be set again after software clears it
+  description_summary: PE is set at the end of the last data bit; if software clears it before the middle
+    of the stop bit it is set again, so the same parity error can enter the interrupt handler several
+    times.
+  trigger_conditions:
+  - Parity enabled
+  - PE cleared (SR then DR read) before the middle of the stop bit
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait for RXNE before clearing PE.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - parity
+- id: st-stm32f1-103hd-idle-not-detected-fast-transmitter
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART IDLE not detected when the transmitter clock is faster
+  description_summary: If the remote transmitter's clock is faster than the receiver's, the start bit
+    after an idle frame arrives too early, the idle frame is missed and IDLE is not set.
+  trigger_conditions:
+  - IDLE detection relied on
+  - Transmitter clock faster than the USART receiver clock
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - idle-line
+- id: st-stm32f1-103hd-pe-cleared-by-dr-write-full-duplex
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART PE flag can be cleared by a transmit in full duplex
+  description_summary: In full-duplex mode, reading USART_SR for TXE or TC and then writing the data register
+    clears a PE that was set at the end of reception, so software can see PE = 0 after a parity error.
+  trigger_conditions:
+  - Full-duplex USART with parity
+  - Status read and data register written for transmit after a reception with a parity error
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Check PE after each reception and before starting the next transmission.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+  tags:
+  - parity
+- id: st-stm32f1-103hd-pe-not-set-mute-address-mark
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART PE not set for an address received in Mute mode
+  description_summary: When the receiver leaves Mute mode through address-mark detection, an address byte
+    with a parity error still wakes it and PE is not set.
+  trigger_conditions:
+  - Multiprocessor Mute mode with address-mark wakeup
+  - Parity enabled
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.10.4
+  tags:
+  - parity
+  - mute-mode
+- id: st-stm32f1-103hd-break-ignores-ncts
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART sends a break frame regardless of nCTS
+  description_summary: With CTS flow control enabled (CTSE = 1), setting SBK sends a break at the end
+    of the current transmission whatever the nCTS level, so a receiver that is not ready loses it.
+  trigger_conditions:
+  - CTS hardware flow control enabled (CTSE = 1)
+  - Break sent with SBK
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.10.5
+  tags:
+  - flow-control
+  - break
+- id: st-stm32f1-103hd-nrts-low-after-protocol-violation
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART nRTS goes low again after the sender ignores it
+  description_summary: With RTS flow control, nRTS goes high when a byte arrives; if the sender still
+    sends another byte before the first is read, nRTS goes low again at its end and the USART overruns.
+  trigger_conditions:
+  - RTS hardware flow control enabled
+  - The remote device sends while nRTS is high
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Hold nRTS high through the GPIO registers until the data is read, or always read received
+      data faster than the next byte arrives, for example with DMA. Needed only if the remote device breaks
+      the protocol.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.10.6
+  tags:
+  - flow-control
+- id: st-stm32f1-103hd-i2s3-slave-ws-ck-timing
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: I2S3 slave can start one bit early in Philips or PCM mode
+  description_summary: 'In I2S Philips or PCM slave mode, if I2S3_WS changes too close to the active I2S3_CK
+    edge, the slave starts too early: data shift by one bit, or the first left and right samples are lost
+    and the rest shift.'
+  trigger_conditions:
+  - SPI3 used as I2S slave
+  - I2S Philips or PCM standard
+  impact: data_corruption
+  workaround:
+    status: none
+    summary: None; the sheet advises using I2S3 as a slave only in MSB- or LSB-justified mode.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - i2s
+  - slave
+- id: st-stm32f1-103hd-crc-runs-with-nss-high
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave CRC keeps counting while NSS is high
+  description_summary: With CRC enabled in slave mode, the CRC is still calculated on the clock while
+    NSS deselects the SPI, so master and slave CRCs can drift apart.
+  trigger_conditions:
+  - SPI slave with CRC enabled
+  - Clock activity while NSS is high
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: 'Between deselection and the next selection, reset the CRC on both sides: clear SPE, clear
+      and set CRCEN, then set SPE.'
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - crc
+- id: st-stm32f1-103hd-spi2-i2s2-slave-tx-rx
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI2/I2S2 slave can lose data or report false CRC errors
+  description_summary: In slave mode on revision Z, TXE can rise twice before RXNE so transmit data is
+    lost, a correct frame can be flagged with CRCERR when receiving with CRC, and the CRC may not be sent
+    after CRCNEXT or at DMA end of transfer.
+  trigger_conditions:
+  - Revision Z silicon
+  - SPI2/I2S2 in slave mode
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Transmit or full duplex only without CRC, without DMA, and with the master stopping the clock
+      after each transfer; in receive-only mode with CRC, on CRCERR read SPI_RXCRC and treat 0 as success.
+  detectability: revision_check
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+  tags:
+  - slave
+  - crc
+  - i2s
+- id: st-stm32f1-103hd-crc-corrupted-shared-dma-channel
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI CRC can freeze when another peripheral uses its DMA channel
+  description_summary: With CRC enabled and transfers handled by software, DMA traffic from another peripheral
+    on the SPI's DMA channel near the end of the transfer can freeze the CRC before CRCNEXT is written,
+    giving a CRC error.
+  trigger_conditions:
+  - SPI master or slave with CRC enabled
+  - SPI transfers handled by interrupt or polling
+  - Another peripheral on the same DMA channel running DMA transfers
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use DMA for the SPI transfers where the application allows it.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.11.4
+  tags:
+  - crc
+  - dma
+- id: st-stm32f1-103hd-ws-pcm-long-16-to-32
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S master generates WS every 16 bits in 16-in-32 PCM long mode
+  description_summary: As master in PCM long-frame synchronisation with 16-bit data extended to 32 bits,
+    the I2S toggles WS every 16 bits instead of every 32.
+  trigger_conditions:
+  - I2S master
+  - PCM standard with long frame synchronisation
+  - 16-bit data extended to 32-bit frames
+  impact: functional
+  workaround:
+    status: available
+    summary: Use plain 16-bit mode without extension when PCM long synchronisation is needed as master.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+  tags:
+  - pcm
+- id: st-stm32f1-103hd-slave-enable-ws-level
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S slave enabled at the wrong WS level stays out of sync
+  description_summary: If an I2S slave is enabled while the master is already clocking and WS is low (I2S
+    standard) or high (MSB/LSB-justified), the slave starts at once and stays desynchronised.
+  trigger_conditions:
+  - I2S slave enabled while the master clock runs
+  - WS at the active level at enable time
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Enable the slave only while the master holds WS high for the I2S standard, or low for MSB/LSB-justified.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.12.2
+  tags:
+  - slave
+- id: st-stm32f1-103hd-slave-desync-on-glitch
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S slave silently loses sync after a glitch on SCK or WS
+  description_summary: A glitch on SCK or WS can put master and slave out of step, and the slave reports
+    no error.
+  trigger_conditions:
+  - I2S slave mode
+  - Noise or glitches on SCK or WS
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Watch WS with an external interrupt and/or SCK with an input-capture interrupt; on a desynchronisation,
+      disable and re-enable the I2S.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.12.3
+  tags:
+  - slave
+- id: st-stm32f1-103hd-cmd53-power-of-two-only
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDIO CMD53 byte mode only moves power-of-two byte counts
+  description_summary: A CMD53 byte-mode transfer can only move 1, 2, 4 and so on up to 512 bytes, so
+    an arbitrary byte count cannot be read in one command.
+  trigger_conditions:
+  - SDIO card access with CMD53 byte mode
+  - Transfer size that is not a power of two
+  impact: functional
+  workaround:
+    status: available
+    summary: If the card supports block mode, set the block size to 1 byte and read N bytes with a multiblock
+      CMD53.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+  tags:
+  - cmd53
+- id: st-stm32f1-103hd-hw-flow-control-data-errors
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDIO hardware flow control can corrupt written data
+  description_summary: With hardware flow control on (bit 14 of SDIO_CLKCR), glitches on SDIO_CK can corrupt
+    data written to the card, which shows as a data CRC failure (DCRCFAIL in SDIO_STA).
+  trigger_conditions:
+  - Hardware flow control enabled (HWFC_EN, bit 14 of SDIO_CLKCR)
+  impact: data_corruption
+  workaround:
+    status: none
+    summary: None; do not use hardware flow control and handle receive overrun and transmit underrun in
+      software.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.13.2
+  tags:
+  - flow-control
+- id: st-stm32f1-103hd-ccrcfail-on-cmd5
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDIO flags CCRCFAIL on the CRC-less CMD5 response
+  description_summary: The response to IO_SEND_OP_COND (CMD5) has no CRC, but the controller checks one
+    anyway and sets CCRCFAIL in SDIO_STA.
+  trigger_conditions:
+  - CMD5 (IO_SEND_OP_COND) sent to an SDIO card
+  impact: cosmetic
+  workaround:
+    status: available
+    summary: Ignore CCRCFAIL for the CMD5 response and clear it with CCRCFAILC in SDIO_ICR.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.13.3
+  tags:
+  - cmd5
+- id: st-stm32f1-103hd-negedge-data-corruption
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDIO NEGEDGE mode can read invalid data and responses
+  description_summary: With NEGEDGE set, the controller can read invalid data and invalid command responses.
+  trigger_conditions:
+  - NEGEDGE set in SDIO_CLKCR
+  impact: data_corruption
+  workaround:
+    status: none
+    summary: None; keep NEGEDGE cleared.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.13.4
+  tags:
+  - clock
+- id: st-stm32f1-103hd-ce-ata-busy-multiple-write
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: sdio
+  title: CE-ATA multiple write can corrupt data while the card is busy
+  description_summary: After RW_MULTIPLE_REGISTER or RW_MULTIPLE_BLOCK write commands a CE-ATA card can
+    hold D0 low as busy, but the data state machine starts sending as soon as DTEN = 1, DTDIR = 0 and
+    TXFIFOE = 0, so the write fails and the data lines are corrupted.
+  trigger_conditions:
+  - CE-ATA card
+  - RW_MULTIPLE_REGISTER or RW_MULTIPLE_BLOCK write command
+  - Data path enabled while the card signals busy
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: After the write command, poll the ATA status BSY bit with FAST_IO (CMD39) and enable the
+      data state machine only once the card is not busy.
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.13.5
+  tags:
+  - ce-ata
+- id: st-stm32f1-103hd-underrun-not-detected
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDIO can send a corrupted block without flagging underrun
+  description_summary: In a host-to-card transfer without hardware flow control, an underrun can go undetected
+    and a bad block is sent when 3 PCLK2 periods plus 3 SDIOCLK periods are at least (32 / bus width)
+    SDIO_CK periods.
+  trigger_conditions:
+  - Host-to-card transfer
+  - Hardware flow control disabled
+  - 3 x T(PCLK2) + 3 x T(SDIOCLK) >= (32 / bus width) x T(SDIO_CK)
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: 'Keep out of that clock ratio: raise the APB2 clock, lower the transfer bandwidth or lower
+      SDIO_CK.'
+  detectability: documentation_only
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.13.6
+  tags:
+  - underrun
+  - clock
+- id: st-stm32f1-103hd-ttcm-not-supported
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: can
+  title: bxCAN time-triggered communication mode is not supported
+  description_summary: The time-triggered communication mode described in the reference manual does not
+    work, so no timestamp values are available; TTCM in CAN_MCR must stay cleared.
+  trigger_conditions:
+  - TTCM set in CAN_MCR or CAN timestamps needed
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.14.1
+  tags:
+  - timestamp
+- id: st-stm32f1-103hd-false-wakeup-before-suspend
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB raises a false wakeup when entering suspend
+  description_summary: A K-state seen outside suspend leaves a resume pending until an EOP, a USB reset
+    or FRES; if suspend is entered with FSUSP before that, WKUP fires at once and power consumption rises.
+  trigger_conditions:
+  - USB device suspend handling
+  - Last K-state on the bus not ended by EOP or reset before suspend
+  impact: performance
+  workaround:
+    status: available
+    summary: Set FRES (software reset) before setting FSUSP to clear the pending resume.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.15.1
+  tags:
+  - suspend
+- id: st-stm32f1-103hd-esof-after-resume
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB SUSP fires early after the device signals resume
+  description_summary: After the device signals resume it waits only two full milliseconds instead of
+    three for the host's first SOF, so an SOF in the third millisecond triggers a false SUSP interrupt.
+  trigger_conditions:
+  - Remote wakeup (device-initiated resume) used
+  impact: functional
+  workaround:
+    status: available
+    summary: Mask SUSP with SUSPM for 3 ms after starting resume, then clear SUSPM.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.15.2
+  tags:
+  - remote-wakeup
+  - suspend
+- id: st-stm32f1-103hd-crc16-wrong-in-buffer
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB writes a wrong CRC16 copy into the packet buffer
+  description_summary: When the received CRC16 bytes are stored in the packet buffer, the low byte is
+    written into both CRC positions. The peripheral's own CRC check is still correct.
+  trigger_conditions:
+  - Software reads the CRC16 bytes stored after received data
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.15.3
+  tags:
+  - packet-buffer
+- id: st-stm32f1-103hd-count-rx-short-low-apb1
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB COUNTn_RX one byte short at APB1 below 13 MHz
+  description_summary: With APB1 between 8 and 13 MHz, an OUT packet exactly as long as the allocated
+    buffer is stored correctly but COUNTn_RX[9:0] reports one byte less, which can make software stall
+    the endpoint.
+  trigger_conditions:
+  - USB device with APB1 below 13 MHz
+  - OUT payload equal to the buffer size set by BLSIZE and NUM_BLOCK
+  impact: functional
+  workaround:
+    status: available
+    summary: Run APB1 at 13 MHz or more, or at 10 MHz or more with the reception buffer allocated larger
+      than the maximum packet size.
+  detectability: static
+  source:
+    document_id: ES0340
+    document_revision: '17'
+    date: '2022-06-28'
+    title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+    section: 2.15.4
+  tags:
+  - packet-buffer
+  - apb1

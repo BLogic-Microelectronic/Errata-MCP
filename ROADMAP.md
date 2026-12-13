@@ -72,13 +72,13 @@ and revision come from the shortlist and have not been checked yet.
 Already on `main`: STM32F405/407 (ES0182 Rev 19, 2026-07-17), STM32F401xB/C
 (ES0222 Rev 9, 2025-02-25, 67 records), STM32F401xD/E (ES0299 Rev 6,
 2025-02-25, 66 records), STM32F411xC/xE (ES0287 Rev 6, 2025-02-25,
-65 records) and STM32F103x8/B (ES096 Rev 15, 2022-03-30, 59 records; the
-STM32F101 and STM32F102 lines of the same sheet are not recorded yet). The shortlist named ES0182 Rev 18 and ES0222 Rev 7;
+65 records), STM32F103x8/B (ES096 Rev 15, 2022-03-30, 59 records) and
+STM32F103xC/D/E (ES0340 Rev 17, 2022-06-28, 76 records). The STM32F101 and
+STM32F102 lines of those two sheets are not recorded yet. The shortlist named ES0182 Rev 18 and ES0222 Rev 7;
 the repository keeps the newer revisions.
 
 | Chips | Errata sheet (to verify) | Notes |
 | --- | --- | --- |
-| STM32F103xC/D/E | ES0340 | |
 | STM32F427/429 | ES0206 | Shortlist says Rev 23. |
 | STM32F446 | DocID027362 | Find the `ESxxxx` number. |
 | STM32F415/417 | ES0182 | Covered by the same sheet as F405/407; outside Phase 1 so far. |
