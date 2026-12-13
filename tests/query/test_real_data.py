@@ -122,3 +122,15 @@ def test_esp_idf_handled_workaround_is_reported(real):
 def test_esp32_c2_is_not_answered_with_esp32_errata(real, query):
     with pytest.raises(ToolError, match="ESP32-C2 series"):
         make_query_tools(real)["check_before_coding"](chip=query, peripheral="gpio")
+
+
+def test_permanent_damage_ranks_first_on_s3(real):
+    out = make_query_tools(real)["check_before_coding"](
+        chip="ESP32-S3", peripheral="power"
+    )
+    assert out["errata"][0]["vendor_ref"] == "ANALOG-160"
+    assert out["errata"][0]["impact"] == "hardware_damage"
+
+
+def test_esp32_map_excludes_esp32_c2(real):
+    assert "ESP32-C2" in resolve_chip(real, "ESP32").revision_map.excluded_part_prefixes

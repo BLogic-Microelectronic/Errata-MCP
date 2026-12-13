@@ -3,6 +3,9 @@
 # ESP32 Series SoC Errata v3.1 (2026-10-21).
 # Facts come from that document; all text is our own summary (see
 # importers/espressif/editorial/esp32.yaml). Do not edit by hand.
+# excluded_part_prefixes (revision maps): other series named in the source's
+# docs/conf_common.py (idf_target_to_chip_series) and .lbcf.yml
+# (soc_series_base_filter; e.g. ESP32-C2 for "ESP32-C2 (ESP8684) Series SoC Errata").
 # License: CC BY 4.0 (see data/LICENSE).
 schema_version: '0.2'
 kind: revision_map
@@ -11,6 +14,7 @@ family: esp32
 part_numbers:
 - ESP32
 excluded_part_prefixes:
+- ESP32-C2
 - ESP32-C3
 - ESP32-C5
 - ESP32-C6

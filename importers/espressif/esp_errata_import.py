@@ -44,7 +44,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from errata_guard.core import canonical_peripheral
+from errata_guard.core import Impact, canonical_peripheral
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
@@ -70,14 +70,7 @@ EDITORIAL_RECORD_FIELDS = (
     "detectability",
 )
 DETECTABILITY = {"static", "revision_check", "documentation_only"}
-IMPACT = {
-    "data_corruption",
-    "hang_or_reset",
-    "functional",
-    "performance",
-    "security",
-    "cosmetic",
-}
+IMPACT = frozenset(i.value for i in Impact)  # core enum (schema v0.2 + P10)
 GITHUB_BLOB = (
     "https://github.com/espressif/esp-chip-errata/blob/{commit}/docs/en/{path}"
 )
@@ -246,15 +239,31 @@ def errata_files(source: Path, target: str) -> list[str]:
 
 
 def chip_series(source: Path) -> list[str]:
-    """Every chip series with an errata document, from idf_target_to_chip_series in conf_common.py."""
+    """Every chip series name with an errata document in the source.
+
+    Two places name them: ``idf_target_to_chip_series`` in docs/conf_common.py
+    (the series a document covers, e.g. "ESP8684" for target esp32c2) and the
+    ``soc_series_base_filter`` of each document in .lbcf.yml (the product name
+    the vendor files it under, e.g. "ESP32-C2" for the "ESP32-C2 (ESP8684)
+    Series SoC Errata"). Both are used, so ESP32-C2 is excluded from the ESP32
+    map although its series is called ESP8684.
+    """
     conf = source / "docs" / "conf_common.py"
+    names: set[str] | None = None
     for node in ast.parse(conf.read_text(encoding="utf-8")).body:
         if isinstance(node, ast.Assign) and any(
             isinstance(t, ast.Name) and t.id == "idf_target_to_chip_series"
             for t in node.targets
         ):
-            return sorted(set(ast.literal_eval(node.value).values()))
-    raise ImportErrorReport(f"{conf}: no idf_target_to_chip_series")
+            names = set(ast.literal_eval(node.value).values())
+    if names is None:
+        raise ImportErrorReport(f"{conf}: no idf_target_to_chip_series")
+    lbcf = yaml.safe_load((source / ".lbcf.yml").read_text(encoding="utf-8"))
+    for e in lbcf.get("documents", []):
+        base = e.get("soc_series_base_filter")
+        if isinstance(base, str) and base.strip():
+            names.add(base.strip())
+    return sorted(names)
 
 
 def excluded_prefixes(series: str, all_series: list[str]) -> list[str]:
@@ -795,6 +804,9 @@ HEADER = """\
 # {title} {version} ({date}).
 # Facts come from that document; all text is our own summary (see
 # importers/espressif/editorial/{target}.yaml). Do not edit by hand.
+# excluded_part_prefixes (revision maps): other series named in the source's
+# docs/conf_common.py (idf_target_to_chip_series) and .lbcf.yml
+# (soc_series_base_filter; e.g. ESP32-C2 for "ESP32-C2 (ESP8684) Series SoC Errata").
 # License: CC BY 4.0 (see data/LICENSE).
 """
 

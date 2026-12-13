@@ -327,3 +327,27 @@ def test_unverified_revision_table_is_reported(server):
     assert any(
         n.startswith("Revision 4: Fake. Listed next to 0x1007") for n in out["notes"]
     )
+
+
+def test_hardware_damage_ranks_above_every_other_impact():
+    from types import SimpleNamespace
+
+    from errata_guard.core import Impact
+    from errata_guard.query.ranking import sort_key
+
+    def rec(rid, impact):
+        return SimpleNamespace(
+            id=rid,
+            impact=Impact(impact),
+            detectability=SimpleNamespace(
+                value="documentation_only" if impact == "hardware_damage" else "static"
+            ),
+            workaround=SimpleNamespace(status=SimpleNamespace(value="available")),
+        )
+
+    records = [
+        rec("a", "security"),
+        rec("b", "hardware_damage"),
+        rec("c", "data_corruption"),
+    ]
+    assert min(records, key=sort_key).id == "b"
