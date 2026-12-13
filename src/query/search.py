@@ -64,6 +64,12 @@ _STOPWORDS = frozenset(
     ]
 )
 
+# Peripheral names that are also common English words ("this can hang"). In
+# free text they say nothing about the peripheral, so such a word matches only
+# a record's peripheral or tags (CAN errata), never its prose, and is not
+# required the way other peripheral words are.
+_PROSE_WORDS = frozenset({"can"})
+
 # Field weights: a hit in the title or tags says more than one in the long text.
 _WEIGHTS = {"id": 4, "vendor_ref": 6, "title": 3, "tags": 3, "peripheral": 3, "body": 1}
 
@@ -105,6 +111,8 @@ def _word_hits(word: str, fields: dict[str, str], record: ErrataRecord) -> int:
         score += _WEIGHTS["peripheral"]
     if any(compact(t) in synonyms for t in record.tags):
         score += _WEIGHTS["tags"]
+    if word in _PROSE_WORDS:
+        return score
     pattern = re.compile(rf"(?<![a-z0-9]){re.escape(word)}")
     for name, text in fields.items():
         if name == "peripheral":
@@ -161,7 +169,11 @@ def search(
     words = list(dict.fromkeys(tokenize(q)))
     if not words:
         return []
-    required = [i for i, w in enumerate(words) if is_peripheral_word(w)]
+    required = [
+        i
+        for i, w in enumerate(words)
+        if is_peripheral_word(w) and w not in _PROSE_WORDS
+    ]
     hits = []
     for r in records:
         fields = _fields(r)

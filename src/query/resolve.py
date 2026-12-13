@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
 
 from errata_guard.core import (
     AmbiguousChipError,
@@ -197,6 +198,62 @@ def _longest_series(
         names.update(s.upper() for s in listed)
     hits = [n for n in names if n and compact_query.startswith(_compact(n))]
     return max(hits, key=lambda n: len(_compact(n)), default=None)
+
+
+_WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9_\-]*")
+_STEM = re.compile(r"[A-Z]+(?=[0-9])")
+
+
+@dataclass(frozen=True)
+class ChipsInText:
+    """Chip names found among the words of a free-text query.
+
+    ``found`` holds (word, chip group) for each word that names one covered
+    chip group; ``errors`` holds the lookup error for each chip-like word that
+    names no single covered group (a series without data, an unknown part, an
+    ambiguous name).
+    """
+
+    found: tuple[tuple[str, ChipInfo], ...]
+    errors: tuple[UnknownChipError | AmbiguousChipError, ...]
+
+    @property
+    def words(self) -> tuple[str, ...]:
+        return tuple(w for w, _ in self.found)
+
+
+def chips_in_text(
+    dataset: ErrataDataset,
+    text: str,
+    *,
+    known_series: Mapping[str, Iterable[str]] = DEFAULT_KNOWN_SERIES,
+) -> ChipsInText:
+    """The words of ``text`` that name a chip ("ESP32-S3", "stm32f407vg").
+
+    A word counts as a chip name when it starts with a vendor stem from the data
+    or the vendor series lists ("ESP" or "STM" followed by digits). Each such
+    word goes through resolve_chip, so it is mapped the same way as the chip
+    argument of a tool, and nothing is guessed.
+    """
+    stems = {
+        m.group(0)
+        for name in [
+            *(p for c in dataset.chips() for p in c.part_numbers),
+            *(s for listed in known_series.values() for s in listed),
+        ]
+        if (m := _STEM.match(_compact(name)))
+    }
+    found: list[tuple[str, ChipInfo]] = []
+    errors: list[UnknownChipError | AmbiguousChipError] = []
+    for word in dict.fromkeys(_WORD.findall(text)):
+        m = _STEM.match(_compact(word))
+        if not m or m.group(0) not in stems:
+            continue
+        try:
+            found.append((word, resolve_chip(dataset, word, known_series=known_series)))
+        except (UnknownChipError, AmbiguousChipError) as exc:
+            errors.append(exc)
+    return ChipsInText(tuple(found), tuple(errors))
 
 
 # --------------------------------------------------------------------------- #

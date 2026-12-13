@@ -207,3 +207,42 @@ def test_sleep_words_find_both_sleep_modes(real, word):
     refs = {e.get("vendor_ref") for e in out["errata"]}
     # deep-sleep wake (RES-3.1, ULP-3.19) and light-sleep (RTC-126) errata
     assert {"RES-3.1", "ULP-3.19", "RTC-126"} <= refs
+
+
+def test_chip_named_in_search_query_filters_results(real):
+    search = make_query_tools(real)["search_errata"]
+    out = search(query="ESP32 psram")
+    assert out["chip"]["family"] == "esp32"
+    assert {e.get("vendor_ref") for e in out["results"]} >= {"CPU-3.2", "CPU-3.9"}
+    assert all(e["id"].startswith("espressif-esp32-") for e in out["results"])
+    assert any("only errata for that chip" in n for n in out["notes"])
+    # The part number in the query narrows the group as the chip argument does:
+    # the STM32F405 has no Ethernet MAC, so the F407-only errata do not apply.
+    assert search(query="stm32f405rg ethernet")["count"] == 0
+    assert search(query="stm32f407vg ethernet")["count"] > 0
+
+
+def test_series_without_data_in_search_query_is_an_error(real):
+    with pytest.raises(ToolError, match="ESP32-C6"):
+        make_query_tools(real)["search_errata"](query="ESP32-C6 psram")
+
+
+@pytest.mark.parametrize(
+    "query,note",
+    [("esp32 vs esp32-s3 psram", "several chips"), ("stm32h743 dma", "unknown chip")],
+)
+def test_unclear_chip_in_search_query_searches_every_chip(real, query, note):
+    out = make_query_tools(real)["search_errata"](query=query)
+    assert out["chip"] is None and out["count"] > 0
+    assert any(note in n for n in out["notes"])
+
+
+def test_can_as_an_english_word_does_not_match_prose(real):
+    search = make_query_tools(real)["search_errata"]
+    out = search(query="can bus off", limit=50)
+    assert out["count"] > 0 and all(e["peripheral"] == "can" for e in out["results"])
+    # As a modal verb it does not hide the real subject of the query.
+    refs = {
+        e.get("vendor_ref") for e in search(query="the read can hang uart")["results"]
+    }
+    assert "CPU-3.21" in refs
