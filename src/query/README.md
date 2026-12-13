@@ -31,6 +31,15 @@ Matching is done in three steps:
 3. The most specific remaining pattern wins. Only an exact tie raises
    `AmbiguousChipError`.
 
+## Records for some parts of a group
+
+A chip group can hold records that list only some of its parts. For example,
+the Ethernet errata in ES0182 name STM32F407xx only, while the group covers
+STM32F405xx and STM32F407xx. When the query names a part outside a record's
+parts ("STM32F405RG"), `check_before_coding` and `search_errata(chip=...)`
+leave that record out, and a note says how many were left out and for which
+parts. A query too general to tell keeps the record.
+
 ## Resolving the revision
 
 `resolve.resolve_revision` accepts:

@@ -23,7 +23,12 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from .peripherals import expand, match_kind
 from .ranking import sort_key
-from .resolve import DEFAULT_KNOWN_SERIES, resolve_chip, resolve_revision
+from .resolve import (
+    DEFAULT_KNOWN_SERIES,
+    record_applies_to_part,
+    resolve_chip,
+    resolve_revision,
+)
 from .search import search
 
 F = TypeVar("F", bound=Callable[..., Any])
@@ -105,9 +110,13 @@ def make_query_tools(
 
         matched: list[tuple[ErrataRecord, str]] = []
         not_affecting: list[ErrataRecord] = []
+        other_parts: list[ErrataRecord] = []
         for record in dataset.records_for_chip(info):
             kind = match_kind(record, words)
             if kind is None:
+                continue
+            if not record_applies_to_part(record, chip, info):
+                other_parts.append(record)
                 continue
             if rev is not None and not record.affects(rev.name):
                 not_affecting.append(record)
@@ -146,6 +155,12 @@ def make_query_tools(
             notes.append(NO_REVISION_NOTE.format(where=_revision_location(info)))
         if any(r.unverified_fields for r, _ in matched):
             notes.append(UNVERIFIED_NOTE)
+        if other_parts:
+            parts = sorted({p for r in other_parts for p in r.part_numbers})
+            notes.append(
+                f"{len(other_parts)} errata for '{peripheral.strip()}' in this chip group apply "
+                f"only to {', '.join(parts)}, not to {chip.strip()}; they are left out."
+            )
         if "revisions" in info.revision_map.unverified_fields:
             notes.append(REVISION_MAP_UNVERIFIED_NOTE)
         if rev is not None and rev.id_value is None and rev.notes:
@@ -173,7 +188,15 @@ def make_query_tools(
         """
         limit = max(1, min(int(limit), 50))
         info = resolve_chip(dataset, chip, known_series=known_series) if chip else None
-        pool = dataset.records_for_chip(info) if info else list(dataset.records)
+        pool = (
+            [
+                r
+                for r in dataset.records_for_chip(info)
+                if record_applies_to_part(r, chip, info)
+            ]
+            if info and chip
+            else list(dataset.records)
+        )
         hits = search(pool, query, limit=limit)
         out: dict[str, Any] = {
             "query": query,
