@@ -74,7 +74,7 @@ records:
   - TX output power is above 0 dBm
   workaround:
     status: available
-    summary: Right after selecting 802.15.4 mode, write 2 to an address the document does not name.
+    summary: Right after selecting 802.15.4 mode, write 2 to a register the document gives only by address.
     steps:
     - 'Immediately after setting RADIO MODE to Ieee802154_250Kbit, run: *(volatile uint32_t *) 0x5008A810
       = 2;'
@@ -742,7 +742,7 @@ records:
   - The device enters System OFF mode shortly afterwards
   workaround:
     status: available
-    summary: Write 1 to an address the document does not name, and let 40 CPU cycles pass before entering
+    summary: Write 1 to a register the document gives only by address, and let 40 CPU cycles pass before entering
       System OFF.
     steps:
     - 'Run: *(volatile uint32_t *) 0x5005340C =1;'
@@ -955,7 +955,7 @@ records:
   - The MCU power domain is powered down
   workaround:
     status: available
-    summary: For a non-zero S1LEN, write 1 to an address the document does not name or use constant latency;
+    summary: For a non-zero S1LEN, write 1 to a register the document gives only by address, or use constant latency;
       for S1LEN 0, make S1 equal to the packet's first byte.
     steps:
     - 'If S1LEN is not 0, run: *(volatile uint32_t *) 0x5008C58C = 1;'
