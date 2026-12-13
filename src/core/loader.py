@@ -376,12 +376,35 @@ def default_data_dir() -> Path:
     return package_dir("errata_guard._data")
 
 
+def is_bundled_data(data_dir: str | Path | None = None) -> bool:
+    """True when ``data_dir`` resolves to the data shipped with the package
+    (no directory given and no $ERRATA_GUARD_DATA_DIR)."""
+    if data_dir is not None or os.environ.get(DATA_DIR_ENV):
+        return False
+    return True
+
+
 def load_dataset(data_dir: str | Path | None = None) -> ErrataDataset:
     """Load, validate and index every YAML file under ``data_dir``.
 
     Raises DataValidationError listing every problem found (schema errors and
     cross-file rules) so a contributor sees them all at once.
     """
+    return _load(data_dir, check_schema=True)
+
+
+def load_bundled_or(data_dir: str | Path | None = None) -> ErrataDataset:
+    """Server start-up load: like ``load_dataset``, but the bundled ``data/``
+    skips the JSON Schema step, which takes most of the load time.
+
+    CI checks the bundled data against the schema on every change; the
+    cross-file rules still run here. A data directory of your own (argument
+    or $ERRATA_GUARD_DATA_DIR) is checked in full.
+    """
+    return _load(data_dir, check_schema=not is_bundled_data(data_dir))
+
+
+def _load(data_dir: str | Path | None, *, check_schema: bool) -> ErrataDataset:
     root = Path(data_dir) if data_dir is not None else default_data_dir()
     problems: list[ValidationProblem] = []
     located: list[_Located] = []
@@ -393,7 +416,7 @@ def load_dataset(data_dir: str | Path | None = None) -> ErrataDataset:
         except yaml.YAMLError as exc:
             problems.append(ValidationProblem(file, "", f"YAML parse error: {exc}"))
             continue
-        file_problems = validate_document(doc, file)
+        file_problems = validate_document(doc, file) if check_schema else []
         if file_problems:
             problems.extend(file_problems)
             continue
