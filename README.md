@@ -91,6 +91,7 @@ Shape of a `get_errata` answer (values elided):
 | ESP32-C6 | Espressif esp-chip-errata | v1.3 (2026-08-18) | 10 |
 | ESP32-H2 | Espressif esp-chip-errata | v1.4 (2026-10-09) | 16 |
 | ESP32-P4 | Espressif esp-chip-errata | v1.6 (2026-12-11) | 16 |
+| ESP32-C5 | Espressif esp-chip-errata | v1.3 (2026-12-11) | 6 |
 | nRF52840 | Nordic nRF52840 Revision 1, 2 and 3 Errata | v2.0, v1.8, v1.4 (2026-05-11) | 63 |
 | nRF52832 | Nordic nRF52832 Revision 1, 2 and 3 Errata | v2.7, v2.0, v1.4 (2026-05-11) | 73 |
 | nRF52833 | Nordic nRF52833 Revision 1 and 2 Errata | v1.6, v1.4 (2026-05-11) | 42 |

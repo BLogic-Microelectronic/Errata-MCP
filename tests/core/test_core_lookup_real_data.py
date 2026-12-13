@@ -46,6 +46,7 @@ def call(server, **args):
         ("esp32c6", "ESP32-C6"),
         ("esp32h2", "ESP32-H2"),
         ("esp32p4", "ESP32-P4"),
+        ("esp32c5", "ESP32-C5"),
         ("esp32", "ESP32"),
         ("ESP32-D0WD-V3", "ESP32"),
     ],

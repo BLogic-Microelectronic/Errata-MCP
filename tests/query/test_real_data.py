@@ -45,6 +45,8 @@ def real():
         ("esp32h2", "esp32h2"),
         ("ESP32-P4", "esp32p4"),
         ("esp32p4", "esp32p4"),
+        ("ESP32-C5", "esp32c5"),
+        ("esp32c5", "esp32c5"),
     ],
 )
 def test_espressif_names(real, query, family):
@@ -146,6 +148,30 @@ def test_p4_v3_1_drops_mspi_errata_but_keeps_apm_and_power(real):
         chip="ESP32-P4", peripheral="power", silicon_revision="v3.2"
     )
     assert [e["vendor_ref"] for e in power["errata"]] == ["ANALOG-898"]
+
+
+def test_c5_v1_2_fixes_psram_but_not_ecdsa_bypass(real):
+    tools = make_query_tools(real)
+    old = tools["check_before_coding"](
+        chip="ESP32-C5", peripheral="psram", silicon_revision="v1.0"
+    )
+    assert [e["vendor_ref"] for e in old["errata"]] == ["CPU-718"]
+    new = tools["check_before_coding"](
+        chip="esp32c5", peripheral="psram", silicon_revision=102
+    )
+    assert new["silicon_revision"] == "v1.2" and new["count"] == 0
+    crypto = tools["check_before_coding"](
+        chip="ESP32-C5", peripheral="crypto", silicon_revision="v1.2"
+    )
+    assert [e["vendor_ref"] for e in crypto["errata"]] == ["ECC-833"]
+    # SRAM-436: "Fixed in hardware starting from chip revision v1.2".
+    power = tools["check_before_coding"](
+        chip="ESP32-C5", peripheral="power", silicon_revision="v1.2"
+    )
+    assert power["count"] == 0
+    assert [r["fixed_in_revision"] for r in power["not_affecting_this_revision"]] == [
+        "v1.2"
+    ]
 
 
 def test_c6_adc_dma_erratum_is_fixed_in_v0_2(real):
