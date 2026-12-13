@@ -257,7 +257,9 @@ needs the network, so CI does not run it.
 
 ## License
 
-Code: [Apache-2.0](LICENSE). Data under `data/`: [CC BY 4.0](data/LICENSE).
+Code: [Apache-2.0](LICENSE). Data under `data/`: [CC BY 4.0](data/LICENSE),
+except `data/espressif/`, which is [CC BY-SA 4.0](data/espressif/LICENSE)
+because it summarises Espressif's CC BY-SA 4.0 errata documents.
 
 Errata records are summaries in our own words with links to the vendor
 documents; they are not copies of vendor text. Always check the cited vendor

@@ -828,7 +828,7 @@ HEADER = """\
 # excluded_part_prefixes (revision maps): other series named in the source's
 # docs/conf_common.py (idf_target_to_chip_series) and .lbcf.yml
 # (soc_series_base_filter; e.g. ESP32-C2 for "ESP32-C2 (ESP8684) Series SoC Errata").
-# License: CC BY 4.0 (see data/LICENSE).
+# License: CC BY-SA 4.0 (see data/espressif/LICENSE).
 """
 
 

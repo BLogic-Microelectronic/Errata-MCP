@@ -1,6 +1,8 @@
 # Errata data
 
-Licensed under [CC BY 4.0](LICENSE) (the code in this repository is Apache-2.0).
+Licensed under [CC BY 4.0](LICENSE), except `espressif/`, which is
+[CC BY-SA 4.0](espressif/LICENSE) because it summarises Espressif's CC BY-SA 4.0
+errata documents (the code in this repository is Apache-2.0).
 
 Layout: `data/<vendor>/<family>/*.yaml`. Each file declares `kind: errata` or
 `kind: revision_map` and must validate against the schemas in [`../schema`](../schema).

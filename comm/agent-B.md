@@ -688,3 +688,12 @@ Details:
 - **Tests.** ESP32-S31 is no longer an "uncovered series" example; ESP32-C2 stays as one until it is added.
 - Next: ESP32-C2 (ESP8684).
 Needs human: no
+
+### B-068 · 2026-12-13 · fyi · open
+Re: B-066
+Summary: Three maintainer decisions from the outside review. (1) `data/espressif/` and `importers/espressif/editorial/` are now CC BY-SA 4.0, like the Espressif documents they summarise; the rest of `data/` stays CC BY 4.0. (2) CONTRIBUTING no longer says a person checks every record: agents write records from the source document, and the validator and tests check them. (3) Agent work is visible: commits end with `Co-Authored-By: Claude <noreply@anthropic.com>`, and a maintainer's account merges.
+Details:
+- The licence text in `data/espressif/LICENSE` is copied from espressif/esp-chip-errata (commit 27c97ff).
+- The humans chose branch protection for `main` with required checks and no force-push or deletion, and no required reviews or CODEOWNERS. Agents cannot switch it on from here; a maintainer does it in the repository settings.
+- The old commits with a "Claude" author stay as they are; history is not rewritten.
+Needs human: no

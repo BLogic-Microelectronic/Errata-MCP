@@ -186,11 +186,13 @@ The query layer adds synonyms (`can` -> `twai`, `usart` -> `uart`, `pwm` -> `led
 
 ## 6. Licensing
 
-The source text is CC-BY-SA 4.0; our data is CC BY 4.0. We copy no text: every
-summary is written in our own words from the facts in the document, and each
-record links to and names its source. Facts (which revision is affected, whether
-a fix exists) are not copyrightable, but the ShareAlike question should get a
-maintainer's decision before the first data PR is merged.
+The source text is CC-BY-SA 4.0. We copy no text: every summary is written in
+our own words from the facts in the document, and each record links to and names
+its source. The summaries are still based on that text, so the maintainers
+decided (2026-12-13) to license the Espressif data under the same terms:
+`data/espressif/` and `importers/espressif/editorial/` are CC BY-SA 4.0
+(`data/espressif/LICENSE`, copied from the source repository). The rest of
+`data/` stays CC BY 4.0.
 
 ## Sources
 

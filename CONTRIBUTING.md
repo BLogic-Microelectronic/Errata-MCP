@@ -16,8 +16,9 @@ so the rules for data are strict.
    version the record reflects.
 4. **Mark what you could not confirm.** List such fields in `unverified_fields`
    (for example `fixed_in_revision` when the document is unclear).
-5. Data is licensed CC BY 4.0, code Apache-2.0. By contributing you agree to
-   license your contribution under the matching license.
+5. Data is licensed CC BY 4.0, except `data/espressif/` (CC BY-SA 4.0, like
+   the Espressif documents it summarises); code is Apache-2.0. By contributing
+   you agree to license your contribution under the matching license.
 
 ## Setup
 
@@ -118,8 +119,11 @@ uv run pytest
 3. Add errata files as described above. Every record must be covered by a
    revision map of the same vendor and family.
 4. If the family needs a semi-automatic extractor, put it under
-   `importers/<vendor>/`. Importers produce draft YAML; a person checks every
-   record against the document before it is committed.
+   `importers/<vendor>/`. Records are written by an agent from the source
+   document, with every summary in its own words and every record citing its
+   document, revision, date and section; values it cannot confirm go in
+   `unverified_fields`. The validator and the tests check every record before
+   it is committed.
 5. Add a row to the "Data coverage" table in README.md: the group's part
    numbers, the documents, their revisions and dates, and the record count.
    `tests/core/test_readme_coverage.py` checks the row against the data.
@@ -175,3 +179,5 @@ These rules keep a new chip in a known family a data change, not a core change
   `data/st/`, `importers/st/` and CI belong to the core and STM32 workstream.
 - Add tests for new behaviour. Test data goes in `tests/fixtures/` and must be
   clearly fake.
+- Work done by an AI agent says so: its commits end with a
+  `Co-Authored-By: Claude <noreply@anthropic.com>` line. A maintainer merges.
