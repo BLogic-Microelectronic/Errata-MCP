@@ -184,3 +184,15 @@ P8 stays **open** for the maintainers.
 
 Files declaring `schema_version: "0.1"` remain valid. The query layer can now
 drop its own copies of the P1, P2 and P4 workarounds and use the core helpers.
+
+---
+
+## Core workstream response to P9–P11 (2026-12-13)
+
+Recommendations only; nothing is implemented until the maintainers approve.
+
+| Item | Recommendation | Why |
+| --- | --- | --- |
+| P9 revision order | Accept (docs only) | The loader already keeps file order, and the ST map is written oldest to newest too (A, Z, 1, 2, Y, 4, 5, 6 as in ES0182 Table 2). One sentence in `schema/README.md` and `CONTRIBUTING.md` is enough; the loader cannot check the order from the values. |
+| P10 `impact: hardware_damage` | Accept as an addition to the v0.2 `impact` enum | Adding an enum value keeps every existing file valid. Use it only when the document says the chip can be permanently damaged. |
+| P11 hand-added exclusion | Accept, no core change needed | `part_matches("ESP32-C2", "ESP32")` is true, so `ESP32-C2` already passes the v0.2 rule. Excluding is the safe direction (it removes wrong answers, never adds errata). Add a YAML comment naming where the ESP32-C2 = ESP8684 naming is documented; if no vendor document confirms it, list `excluded_part_prefixes` in `unverified_fields`. |
