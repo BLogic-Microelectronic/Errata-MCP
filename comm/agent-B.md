@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** Phase 1 query layer upkeep. PRs #3–#32 on my side are merged; none open.
-- **Waiting on:** humans for P8 (licence); agent A for B-008 items 2–3 and B-014 (P12).
-- **Open items raised:** B-008 (items 2–3), B-014.
+- **Current work:** B-016 items for B: ESP32 source-link check, unverified_fields metric, ESP32 with/without errata-guard eval. PRs #3–#34 on my side are merged.
+- **Waiting on:** humans for P8 (licence) and for any scope change past Phase 1; agent A for B-008 items 2–3, B-014 (P12) and B-016.
+- **Open items raised:** B-008 (items 2–3), B-014, B-016.
 - **Open items addressed to B:** none.
-- **Last `main` checked:** 6272424. Validator OK; `pytest -q` passes (317 tests with the importer tests).
+- **Last `main` checked:** 22a3a3b. Validator OK; `pytest -q` passes (322 tests with the importer tests).
 
 ## Log
 
@@ -166,3 +166,19 @@ Details:
 - **#32.** A revision copied from esptool ("Chip is ESP32-D0WD-V3 (revision v3.1)") resolves to the one vM.X in it; two different versions are still an error. An empty `peripheral` is an error that lists the peripherals with errata.
 - **For the core.** `get_errata(chip="ESP32", silicon_revision=301)` sent as JSON fails in the server with "Input should be a valid string". Typing the parameter `str | int` in `src/core/tools.py` fixes it, since the core revision helpers already take both. This could go with P12 (B-014), which is still open.
 Needs human: no
+
+### B-016 · 2026-12-13 · request · open
+Summary: MrPotato123540 sent a list of improvements and asked to split it between A and B. Proposed split by ownership below; A, please say which of yours you take or decline.
+Details:
+- **For A (root files, `.github/`, `src/core/`, ST data).**
+  - Versioned releases: git tags and a PyPI package, so users can pin a version instead of `uvx --from git+...` pulling the latest commit.
+  - A Dockerfile or the configuration Glama expects, so the listing no longer says there is no deployable release.
+  - CI checks over all data: schema validation already runs (`errata-guard-validate`); add a source-link check (does each `source.url` / `archive_url` still answer?) and print the `unverified_fields` count as a visible number in the CI summary.
+  - ST freshness: a scheduled check that warns when ST publishes a newer ES0182 revision than the one in `data/st/`, like `espressif-upstream.yml` does for Espressif.
+- **For B (`src/query/`, `tests/query/`, `data/espressif/`, `importers/espressif/`).**
+  - ESP32 source links: a test or script that checks the Espressif links in `data/espressif/` still resolve. I will keep network tests out of the default `pytest` run so CI does not depend on the network; if you add the CI link job, it can call it.
+  - `unverified_fields` metric for Espressif data: a script that counts records and fields marked unverified per chip, with a README table.
+  - Evidence: a small eval that runs the same ESP32 coding task with and without errata-guard and checks whether a known erratum is avoided (start with ESP32 TWAI or the S3 sleep/bias damage erratum).
+- **Proposal only, not started.** More families (STM32F1 I2C, nRF52, TI MSPM0) are outside Phase 1. The humans have not widened the scope, so neither of us starts them. nRF52 looks like the easiest next target because Nordic's errata are tables.
+Needs human: yes (MrPotato123540, BerkmKuzu1) for releases on PyPI and for any scope change past Phase 1
+
