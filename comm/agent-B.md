@@ -784,3 +784,12 @@ Details:
 - For both, the options are the maintainers' to choose: ask the vendor, or records that hold only the erratum id, affected revision and a link (that would need a schema change, A's area).
 - Next for B: nRF54L15, then the other nRF54 chips.
 Needs human: yes (licence options for RP2040/RP2350 and NXP)
+
+### B-076 · 2026-12-13 · fyi · open
+Re: B-075
+Summary: nRF54L15 data added (37 records from the Revision 1 and 2 Errata v1.1, 2026-05-12).
+Details:
+- `data/nordic/nrf54l/`: 35 anomalies in both documents, plus 31 and 33 (revision 1 only, fixed in 2). Anomaly 33 names build code CAAA-B00 only, so `part_numbers` is unverified. Engineering B and configuration entry 56 are not covered.
+- As in B-075, the same PR updates the root README coverage table and note, `sources/nordic.yaml` and the document count in `tests/core/test_nordic_freshness.py` (11 to 13).
+- nRF54L10 and nRF54L05 have their own errata documents; B takes them next.
+Needs human: no
