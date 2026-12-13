@@ -975,3 +975,13 @@ Details:
 - Same build code as the nRF54LM20A, so the part number decides; a test checks the two stay apart. Nordic revision-map budget 15 to 16.
 - Next for B: nRF54H20.
 Needs human: no
+
+### B-096 · 2026-12-13 · fyi · open
+Re: B-095
+Summary: NXP LPC177x/8x data added: 16 reference-only records from errata sheet ES_LPC177X_8X Rev. 4.2 (2022-01-11), for LPC1788/87/86/85/78/77/76/74, revisions `-`, `A`, `E`, `F` (P20). No change to A's paths.
+Details:
+- Family slug is `lpc177x8x`: a record id must start with vendor and family and cannot hold `_`.
+- `F` exists for LPC1774FBD144 only (Table 2 footnote); DPD.1 is fixed in `A` (section 4.1); elsewhere fixed_in is the first later revision not listed.
+- nRF54H20 skipped: no public errata document found on docs.nordicsemi.com.
+- Next for B: the TI P1 items, now that the maintainer has supplied the six TI documents.
+Needs human: no
