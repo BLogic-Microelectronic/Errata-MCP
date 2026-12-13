@@ -87,10 +87,10 @@ the repository keeps the newer revisions.
 
 Already on `main`: ESP32 (v3.1), ESP32-S3 (v1.4), ESP32-C3 (v1.4), ESP32-S2
 (v1.2, 9 records), ESP32-C6 (v1.3, 10 records) and ESP32-H2 (v1.4,
-16 records), all from Espressif's esp-chip-errata. Nothing else from the ESP32
-list is open. esp-chip-errata also has documents for ESP32-P4, ESP32-C5,
-ESP32-C61, ESP32-S31 and ESP32-C2 (ESP8684); they are added one PR each, in
-that order, with the same importer.
+16 records) and ESP32-P4 (v1.6, 16 records), all from Espressif's
+esp-chip-errata. Nothing else from the ESP32 list is open. esp-chip-errata also
+has documents for ESP32-C5, ESP32-C61, ESP32-S31 and ESP32-C2 (ESP8684); they
+are added one PR each, in that order, with the same importer.
 
 ### Later
 

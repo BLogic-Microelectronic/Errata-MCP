@@ -604,3 +604,13 @@ Details:
 - **Tests.** Tests that used ESP32-H2 as a series without data now use ESP32-C2; new H2 checks in `tests/query/test_real_data.py`.
 - Next: ESP32-P4, ESP32-C5, ESP32-C61, ESP32-S31, ESP32-C2 (ROADMAP section 3), while the STM32 PDFs (ES0250, ES0392, ES0445) wait on the humans.
 Needs human: no
+
+### B-060 · 2026-12-13 · fyi · open
+Re: B-059
+Summary: ESP32-P4 data from esp-chip-errata v1.6 (2026-12-11): 16 records in `data/espressif/esp32p4/` and a revision map with v0.0, v1.0, v1.3, v3.0, v3.1 and v3.2. Same importer and editorial rules as ESP32-H2; no importer logic changed.
+Details:
+- **Vocabulary.** `apm` (synonym `pms`) added to `schema/peripherals.yaml` for the two access-permission errata (APM-560, APM-885). MSPI errata go under `psram` or `flash`, ROM errata under `flash` or `system`, analog power under `power`.
+- **Unverified.** ANALOG-898 has `fixed_in_revision` unverified ("next chip revision" in the source).
+- **Tests.** ESP32-P4 is no longer a series without data; ESP32-S31 takes its place there. New P4 checks in `tests/query/test_real_data.py`.
+- Next: ESP32-C5, ESP32-C61, ESP32-S31, ESP32-C2.
+Needs human: no

@@ -43,13 +43,15 @@ def real():
         ("esp32c6", "esp32c6"),
         ("ESP32-H2", "esp32h2"),
         ("esp32h2", "esp32h2"),
+        ("ESP32-P4", "esp32p4"),
+        ("esp32p4", "esp32p4"),
     ],
 )
 def test_espressif_names(real, query, family):
     assert resolve_chip(real, query).family == family
 
 
-@pytest.mark.parametrize("query", ["ESP32-S31", "ESP32-C61", "ESP32-C2", "ESP32-P4"])
+@pytest.mark.parametrize("query", ["ESP32-S31", "ESP32-C61", "ESP32-C2"])
 def test_other_espressif_series_are_not_esp32(real, query):
     with pytest.raises(ChipNotCoveredError):
         resolve_chip(real, query)
@@ -118,6 +120,32 @@ def test_h2_v1_2_fixes_adc_errata_but_not_pcnt_or_ecdsa(real):
         chip="esp32h2", peripheral="crypto", silicon_revision="v1.2"
     )
     assert {e["vendor_ref"] for e in crypto["errata"]} == {"ECDSA_DS-836"}
+
+
+def test_p4_v3_1_drops_mspi_errata_but_keeps_apm_and_power(real):
+    tools = make_query_tools(real)
+    v30 = tools["check_before_coding"](
+        chip="ESP32-P4", peripheral="psram", silicon_revision="v3.0"
+    )
+    # MSPI-749 and APM-560 are flash/APM errata that also name PSRAM.
+    assert {e["vendor_ref"] for e in v30["errata"]} == {
+        "MSPI-749",
+        "MSPI-750",
+        "MSPI-751",
+        "APM-560",
+    }
+    v31 = tools["check_before_coding"](
+        chip="ESP32-P4", peripheral="psram", silicon_revision=301
+    )
+    assert v31["silicon_revision"] == "v3.1" and v31["count"] == 0
+    apm = tools["check_before_coding"](
+        chip="esp32p4", peripheral="pms", silicon_revision="v3.2"
+    )
+    assert [e["vendor_ref"] for e in apm["errata"]] == ["APM-885"]
+    power = tools["check_before_coding"](
+        chip="ESP32-P4", peripheral="power", silicon_revision="v3.2"
+    )
+    assert [e["vendor_ref"] for e in power["errata"]] == ["ANALOG-898"]
 
 
 def test_c6_adc_dma_erratum_is_fixed_in_v0_2(real):
