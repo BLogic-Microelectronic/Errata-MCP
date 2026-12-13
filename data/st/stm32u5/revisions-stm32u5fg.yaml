@@ -1,0 +1,23 @@
+# Silicon revisions of STM32U5Fxxx and STM32U5Gxxx, from ES0595 Rev 4, Table 2
+# ("Device variants"). Table 2 lists one marking, Z, with REV_ID 0x1001. The
+# DEV_ID of this group is not set here: no ST document read for this file
+# states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32u5
+part_numbers: [STM32U5Fxxx, STM32U5Gxxx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0595 Table 2).
+revisions:
+  - name: "Z"
+    id_value: "0x1001"
+source:
+  document_id: ES0595
+  document_revision: "4"
+  date: 2026-07-01
+  title: STM32U5Fxxx and STM32U5Gxxx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0595-stm32u5fxxx-and-stm32u5gxxx-device-errata-stmicroelectronics.pdf
+  section: Table 2
