@@ -502,3 +502,15 @@ needs its columns added to `COLUMNS`.
 - ES0236 2.11.3 adds an I2S case to the delayed-SCK erratum (odd prescaler,
   APB at half the system clock), so its summary says so. Neither sheet has
   the SPI2 DMA remap sentence of the STM32F07x sheets.
+
+## Status for STM32F042 (ES0243) and STM32F091 (ES0282)
+
+- `data/st/stm32f0/errata-es0243.yaml` holds all 47 limitations of ES0243
+  Rev 4 (2020-12-01) and `data/st/stm32f0/errata-es0282.yaml` all 44 of
+  ES0282 Rev 4 (2020-12-02), read from the PDFs themselves (SHA-256 in
+  `sources/st.yaml`). The cross-check confirms every Table 3 row.
+- Table 3 of each sheet has a single column (A/1 for STM32F042, A for
+  STM32F091, both REV_ID 0x1000), so every record lists all revisions and
+  none has a fixed revision. Documentation errata in Table 4 have no record.
+- Summaries are reused where the text matches a sheet already in the
+  repository; neither sheet has the SPI2 DMA remap sentence.
