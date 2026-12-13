@@ -171,3 +171,32 @@ extractor; no importer script ships yet.
   and SYSCTL_ERR_12 are new. The rest reuse SLAZ742H (16, SYSCTL_ERR_04
   without a workaround as in SLAZ755), SLAZ741E (3), SLAZ758E (3), SLAZ759B
   (PMCU_ERR_14) and SLAZ763B (RST_ERR_01) summaries after both texts were read.
+
+## MSPM0G321x, MSPM0G320x, MSPM0G121x and MSPM0G120x (SLAZ771)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ771, MSPM0G321x, MSPM0G320x, MSPM0G321x-Q1, MSPM0G320x-Q1, MSPM0G121x, MSPM0G120x Mixed-Signal Microcontrollers Errata | A (2026-10-05) | 50 |
+
+- Part patterns `MSPM0G321x`, `MSPM0G320x`, `MSPM0G121x` and `MSPM0G120x`.
+  `MSPM0G320x` and `MSPM0G120x` also fit the SLAZ742 patterns `MSPM0G3x0x`
+  and `MSPM0G1x0x`; the more specific SLAZ771 patterns win, so MSPM0G3205
+  finds this group and MSPM0G3507 still finds SLAZ742.
+- As with SLAZ766, the literature number is SLAZ771A while the revision
+  history line says "Revision A (May 2026) to Revision B (October 2026)"; we
+  cite SLAZ771A and the date at the end of the range, October 5, 2026.
+- Revisions A (prototypes) and B both read DEVICEID.VERSION 0 (section 6.1,
+  Table 6-1), so the value alone is refused as ambiguous.
+- The errata notes say GPIO_ERR_05/06, PMCU_ERR_13, RST_ERR_01,
+  SYSCTL_ERR_01/05/06, SYSPLL_ERR_01 and VREF_ERR_05 no longer affect the
+  device. Each has one mark in the table whose column the text extract does
+  not show; they are recorded for revision A with revisions unverified. The
+  notes say the same of SYSOSC_ERR_01 and SYSOSC_ERR_04, but the table marks
+  both revisions; those are recorded for A and B, also unverified.
+- UNICOMMI2CC_ERR_01 (2 to 3 clocks), UNICOMMUART_ERR_06 (LTOUT as well as
+  RTOUT) and UNICOMMUART_ERR_10 (CLKDIV must be 0, with a workaround) differ
+  from SLAZ766 and have their own summaries. RST_ERR_03, VREF_ERR_05 and
+  UNICOMMUART_ERR_12 to _15 are new. The rest reuse SLAZ742H (21), SLAZ741E
+  (4), SLAZ758E (3), SLAZ759B (2), SLAZ763B (PMCU_ERR_13) and SLAZ766A (10)
+  summaries after both texts were read.
+

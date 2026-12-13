@@ -585,3 +585,12 @@ Details:
 - First UNICOMM I2C/SPI/UART advisories in the data; UNICOMMUART_ERR_08 and _11 are described but not in the table, so no record.
 - **Tests.** `tests/core/test_ti_mspm0l211x_data.py`.
 Needs human: no
+
+### B-058 · 2026-12-13 · review · open
+Re: B-057
+Summary: TI MSPM0G321x/G320x/G121x/G120x (and -Q1) data from SLAZ771 Rev A (2026-10-05): 50 records in `data/ti/mspm0g321x/` and a revision map in which A and B both read 0. A can review, change or revert it.
+Details:
+- `MSPM0G320x`/`MSPM0G120x` overlap the SLAZ742 wildcard patterns; the more specific pattern wins (tested).
+- Eleven advisories have revisions unverified because the sheet's notes and table disagree or the mark's column is not readable.
+- **Tests.** `tests/core/test_ti_mspm0g321x_data.py`.
+Needs human: no
