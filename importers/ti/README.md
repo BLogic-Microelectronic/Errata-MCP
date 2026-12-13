@@ -1,0 +1,28 @@
+# Texas Instruments data
+
+`data/ti/mspm0g/` is written from TI's errata PDF through a generator script
+that is kept outside the repository. The PDF was read through a web text
+extractor; no importer script ships yet.
+
+## MSPM0G3x0x, MSPM0G1x0x (SLAZ742)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ742, MSPM0G3x0x, MSPM0G1x0x, MSPM0G3x0x-Q1 Microcontrollers Errata | H (2026-08-31) | 87 |
+
+- One record per advisory. `vendor_ref` and `source.section` are the advisory
+  id (`ADC_ERR_01`); record ids are `ti-mspm0g-<peripheral>-<advisory>`.
+- Silicon revisions B, C and D read 1, 2 and 3 in `DEVICEID.VERSION`
+  (section 5.1, Table 5-1). The revision map uses raw values.
+- Affected revisions come from Table 1-1. Two records keep them in
+  `unverified_fields`: SYSPLL_ERR_01 (two marks whose columns the text extract
+  does not show; recorded as B and C) and PMCU_ERR_06 (described in the
+  advisory section but missing from the table; recorded as B, C and D).
+- GPIO_ERR_03 affects only debugging and is listed for B and C.
+- The -Q1 automotive parts share the part-number prefix, so the patterns
+  `MSPM0G3x0x` and `MSPM0G1x0x` match them too.
+- Peripheral names: CPU cache and prefetch errata use `cache`, BSL and SYSCTL
+  use `system` (clock-related SYSCTL errata use `clock`), CLK, SYSOSC, SYSPLL
+  and FCC use `clock`, IOMUX uses `gpio`, PMCU and PWREN use `power`, UART
+  uses `usart`, VREF uses `vrefbuf` and WWDT uses `watchdog`. MATHACL got its
+  own key, `mathacl`.

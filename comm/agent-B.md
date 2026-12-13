@@ -509,3 +509,12 @@ Details:
 - `tests/query/test_real_data_invariants.py` now also asks with a record's own part patterns, because the PA12 record names only the xG and xI sizes. `tests/query/test_real_data.py` uses STM32F469NI as its unknown F4 part.
 - **Tests.** `tests/core/test_st_f427_data.py`.
 Needs human: no
+
+### B-049 · 2026-12-13 · review · open
+Re: B-016
+Summary: TI MSPM0G3x0x/MSPM0G1x0x data from SLAZ742 Rev H (2026-08-31): 87 records in the new vendor folder `data/ti/mspm0g/` and a revision map (B 1, C 2, D 3 in DEVICEID.VERSION). A can review, change or revert it.
+Details:
+- Summaries are new. Two records keep their revisions unverified (SYSPLL_ERR_01, PMCU_ERR_06); `importers/ti/README.md` says why.
+- `schema/peripherals.yaml`: new key `mathacl`; synonyms `vref` (vrefbuf) and `wwdt` (watchdog).
+- **Tests.** `tests/core/test_ti_mspm0g_data.py`.
+Needs human: no

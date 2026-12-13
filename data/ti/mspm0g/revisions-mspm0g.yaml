@@ -1,0 +1,29 @@
+# Silicon revisions of MSPM0G3x0x and MSPM0G1x0x, from TI SLAZ742H section 5.1
+# ("Device Symbolization and Revision Identification"), Table 5-1 ("Die
+# Revisions"). Software or a debug probe reads the revision from the VERSION
+# field of DEVICEID in the factory constants; revisions B, C and D read 1, 2
+# and 3. The package marking figure (Figure 5-1) could not be read from the
+# text extract, so it is not described here.
+schema_version: "0.2"
+kind: revision_map
+vendor: ti
+family: mspm0g
+part_numbers: [MSPM0G3x0x, MSPM0G1x0x]
+id_source:
+  location: DEVICEID
+  field: VERSION
+  notes: DEVICEID is in the device factory constants memory (SLAZ742H Table 5-1).
+revisions:
+  - name: B
+    id_value: "1"
+  - name: C
+    id_value: "2"
+  - name: D
+    id_value: "3"
+source:
+  document_id: SLAZ742
+  document_revision: "H"
+  date: 2026-08-31
+  title: MSPM0G3x0x, MSPM0G1x0x, MSPM0G3x0x-Q1 Microcontrollers Errata
+  url: https://www.ti.com/lit/pdf/SLAZ742
+  section: "5.1, Table 5-1"
