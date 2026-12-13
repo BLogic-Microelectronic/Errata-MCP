@@ -220,13 +220,18 @@ class ErrataDataset:
         self.records: tuple[ErrataRecord, ...] = tuple(sorted(records, key=lambda r: r.id))
         self.revision_maps: tuple[RevisionMap, ...] = tuple(revision_maps)
         self._by_id = {r.id: r for r in self.records}
+        # Records each revision map covers, keyed by the map object's id(): the
+        # maps live as long as the data set, and every tool call needs this list.
+        self._covered: dict[int, tuple[RevisionMap, tuple[ErrataRecord, ...]]] = {
+            id(m): (m, tuple(r for r in self.records if _covers(m, r))) for m in self.revision_maps
+        }
         self._chips = tuple(
             ChipInfo(
                 vendor=m.vendor,
                 family=m.family,
                 part_numbers=m.part_numbers,
                 revision_map=m,
-                errata_count=sum(1 for r in self.records if _covers(m, r)),
+                errata_count=len(self._covered[id(m)][1]),
             )
             for m in self.revision_maps
         )
@@ -329,7 +334,12 @@ class ErrataDataset:
         ``silicon_revision`` is a revision name or alias; unknown names raise
         UnknownRevisionError rather than silently returning nothing.
         """
-        records = [r for r in self.records if _covers(chip.revision_map, r)]
+        m = chip.revision_map
+        cached = self._covered.get(id(m))
+        if cached is not None and cached[0] is m:
+            records = list(cached[1])
+        else:
+            records = [r for r in self.records if _covers(m, r)]
         if silicon_revision is not None:
             rev = self.get_revision(chip, silicon_revision)
             records = [r for r in records if r.affects(rev.name)]
