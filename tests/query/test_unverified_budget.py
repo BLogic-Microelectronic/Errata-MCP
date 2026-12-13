@@ -34,8 +34,9 @@ REVISION_MAP_BUDGET = {
     "nordic": 16,
     # LPC55S6x, i.MX RT1170, LPC84x and LPC804: the sheets give revisions by
     # package marking only, with no register value. MCX A17x and A15x/A14x:
-    # the sheets name a mask set and say nothing about how to read it.
-    "nxp": 6,
+    # the sheets name a mask set and say nothing about how to read it. Kinetis
+    # K (mask 1N83J): the same (B-114).
+    "nxp": 7,
     # STM32F030 (ES0219): note 2 on the REV_ID source does not fit the part,
     # so the three maps mark id_source unverified.
     "st": 5,

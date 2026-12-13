@@ -168,6 +168,7 @@ section), a count per peripheral and the source document once. Ask again with
 | LPC804 | NXP ES_LPC804 (reference only) | Rev 1.3 (2019-12-12) | 2 |
 | MCXA174VLL, MCXA174VLH, MCXA174VLF, MCXA174VFM, MCXA173VLL, MCXA173VLH, MCXA173VLF, MCXA173VFM | NXP MCXA174VLL_0P25N (reference only) | Rev 1.1 (2026-04-29) | 9 |
 | MCXA154VMP, MCXA156VPJ, MCXA155VPJ, MCXA154VPJ, MCXA146VPJ, MCXA145VPJ, MCXA144VPJ, MCXA146VLL, MCXA146VMP, MCXA145VLL, MCXA145VMP, MCXA144VLL, MCXA144VMP, MCXA156VMP, MCXA155VLL, MCXA155VMP, MCXA154VLL | NXP MCXA156VLL_0P29K (reference only) | Rev 2.0 (2025-11-24) | 13 |
+| MK64FN1M0VMD12, MK64FN1M0VLQ12, MK64FN1M0VDC12, MK64FN1M0VLL12, MK64FN1M0CAJ12, MK64FX512VMD12, MK64FX512VLQ12, MK64FX512VDC12, MK64FX512VLL12, MK63FN1M0VMD12, MK63FN1M0VLQ12, MK24FN1M0VLQ12, MK24FN1M0VDC12, MK24FN1M0VLL12, MK24FN1M0CAJ12 | NXP Kinetis_K_1N83J (reference only) | Rev 1 (2017-09) | 34 |
 | RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
@@ -295,7 +296,10 @@ Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
   earlier); the records keep `C` as affected. i.MX RT1060, RT1050, RT1010,
   RT1015, RT1020, RT1024 and RT1160 are not in the data: their errata sheets
   print no full date, only a month and year or a copyright year. KL25Z is not
-  in the data either: its mask set errata name only "KINETIS_L", not the part. The MCX A
+  in the data either: its mask set errata name only "KINETIS_L", not the part.
+  Kinetis K64F, K63F and K24F parts (mask 1N83J) are in the data; the sheet
+  prints "SEP 2017" with no day, so its date is `2017-09` (schema 0.4), and the
+  revision is the mask set, which the sheet does not say how to read. The MCX A
   revisions are mask sets (0P25N, 0P29K); MCXA152/153/142/143 are not in the
   data, since their sheet (MCXA153VLH_0P07H) gives only "3/2024".
 - RP2040 (Raspberry Pi): reference-only records too, because the datasheet is
