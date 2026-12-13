@@ -168,6 +168,7 @@ section), a count per peripheral and the source document once. Ask again with
 | TMS320F280049, TMS320F280049-Q1, TMS320F280049C, TMS320F280049C-Q1, TMS320F280048-Q1, TMS320F280048C-Q1, TMS320F280045, TMS320F280041, TMS320F280041-Q1, TMS320F280041C, TMS320F280041C-Q1, TMS320F280040-Q1, TMS320F280040C-Q1 | TI SPRZ439 | Rev I (2026-08-31) | 44 |
 | CC1352R | TI SWRZ077 | Rev C (2020-12-02) | 20 |
 | CC2652R | TI SWRZ080 | Rev D (2023-06-12) | 20 |
+| AM13E23019, AM13E23018, AM13E23017 | TI SLAZ778 | Rev A (2026-11-13) | 24 |
 | MSP430FR2355 | TI SLAZ695 | Rev J (2021-08-27) | 13 |
 | MSP430FR5994 | TI SLAZ681 | Rev O (2021-08-25) | 20 |
 | MSP430F5529 | TI SLAZ314 | Rev AD (2021-05-19) | 85 |
@@ -252,6 +253,8 @@ Fields we could not confirm from the source are listed in the record's
   the device revision code in the package marking (E, and F for CC2652R), so
   give that letter. CC2652RB, CC2652R7 and CC2652RSIP are other devices and
   are not covered by the CC2652R data.
+- AM13E230x: the revision is USERID.MAJORREV at 0x60111008 (SLAZ778A
+  Table 2-1): `0` for revision 0 (TMX) and `1` for revision A (TMS).
 - MSP430FR2355: SLAZ695 lists only revision B (TLV hardware revision `0x20`).
   Its date is the end of the revision history range (August 27, 2021) while
   the page footers say "Revised September 2021".

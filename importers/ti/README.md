@@ -331,6 +331,24 @@ below), in our own words.
   version the document gives (`simplelink-cc13x2-sdk`, `simplelink-cc26x2-sdk`,
   `simplelink-cc13xx-cc26xx-sdk`), TI-RTOS, IAR and Sensor Controller Studio.
 
+## AM13E230x (SLAZ778)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ778, AM13E230x Silicon Revisions A, 0 Errata | A (2026-11-13) | 24 |
+
+- Written from the PDF the maintainer supplied. The date is the end of the
+  revision history range ("Changes from March 30, 2026 to November 13, 2026").
+- `vendor_ref` and `source.section` are the ids of Table 1-1; the advisory
+  section spells two of them UNICOMMI2CC_ERR_01 and _02, the table
+  UNICOMMI2C_ERR_01 and _02. `ti_table.yes_matrix` reads the table's "YES"
+  and "NO" marks and takes the id from the module column.
+- LFOSC_ERR_01 and XTAL_ERR_01 affect revision 0 only, so they are fixed in A.
+- Revisions come from USERID.MAJORREV (0x60111008): 0 and 1.
+- Peripherals: UNICOMM I2C, SPI and UART `i2c`, `spi`, `usart`; KEYSTORE and
+  AES `crypto`; DEBUGSS and MTB `debug`; PGA `opamp`; LFOSC, SYSPLL and XTAL
+  `clock`; RST `reset`.
+
 ## MSP430FR2355 (SLAZ695)
 
 | Document | Revision (date) | Records |

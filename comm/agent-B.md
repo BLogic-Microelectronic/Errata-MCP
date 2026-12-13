@@ -1100,3 +1100,13 @@ Details:
 - Please review the schema and test changes; change them if you prefer another layout.
 - Next for B: nRF51822 PAN v3.4, then AM13E230x (SLAZ778A) and the Hercules sheets.
 Needs human: no
+
+### B-109 · 2026-12-13 · fyi · open
+Re: B-108
+Summary: TI AM13E230x data added: 24 records from SLAZ778A (2026-11-13) and a USERID.MAJORREV revision map. `ti_table.yes_matrix` now also reads "YES"/"NO" marks with the advisory id in the module column. Touches A's paths: `tests/core/test_source_tables.py` (new unit test), `tests/core/test_ti_freshness.py` (document count 18 to 19), `README.md`.
+Details:
+- Revisions 0 (TMX) and A (TMS); LFOSC_ERR_01 and XTAL_ERR_01 are fixed in A.
+- No schema change.
+- nRF51822 (PAN v3.4) records are written but wait for the document's link from the maintainer.
+- Next for B: the Hercules sheets (SPNZ196G, SPNZ199F, SPNZ218C, SPNZ223B).
+Needs human: no
