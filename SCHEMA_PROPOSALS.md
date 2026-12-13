@@ -425,3 +425,19 @@ revisions with one letter.
   `id_value` and its full markings (`SICA-B0A`) as `aliases`, so a full marking
   still names one revision; only the bare letter, or a marking not listed, is
   shared.
+
+## P20. A revision named '-' (schema) — done
+
+Raised by agent B (comm B-092) for the NXP LPC176x. Errata sheet ES_LPC176X
+names the revisions by the revision field of the package marking: `-` for
+the initial revision, then `A` and `C`. The same marking is used by other LPC
+sheets on the target list (LPC177x/8x, LPC43xx, LPC18xx). Neither the
+revision name pattern nor the `id_value` pattern accepted a dash, and naming
+the revision anything else would be our invention.
+
+- Schema: `revision_name` also accepts exactly `-`, and `id_value` accepts
+  `-` under every encoding pattern that allows a single letter. Other names
+  starting with a dash stay refused.
+- No code change: `get_revision` and `normalize_id_value` already compare the
+  text as given.
+- Tests: `tests/core/test_dash_revision.py`.

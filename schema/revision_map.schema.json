@@ -130,11 +130,11 @@
           "$ref": "common.schema.json#/$defs/revision_name"
         },
         "id_value": {
-          "description": "Value read from id_source for this revision, written as in the source (hex like '0x1000', decimal, a version like 'v3.0', or with id_encoding build_code_letter one upper-case letter like 'F'). Null when the document names the revision but gives no value; then list 'revisions' in unverified_fields.",
+          "description": "Value read from id_source for this revision, written as in the source (hex like '0x1000', decimal, a version like 'v3.0', or with id_encoding build_code_letter one upper-case letter like 'F'; a single '-' is NXP's package marking for the initial revision, P20). Null when the document names the revision but gives no value; then list 'revisions' in unverified_fields.",
           "oneOf": [
             {
               "type": "string",
-              "pattern": "^(0x[0-9A-Fa-f]+|[0-9]+|v?[0-9]+\\.[0-9]+|[A-Z])$"
+              "pattern": "^(0x[0-9A-Fa-f]+|[0-9]+|v?[0-9]+\\.[0-9]+|[A-Z]|-)$"
             },
             {
               "type": "null"
@@ -148,7 +148,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^(0x[0-9A-Fa-f]+|[0-9]+|v?[0-9]+\\.[0-9]+|[A-Z])$"
+            "pattern": "^(0x[0-9A-Fa-f]+|[0-9]+|v?[0-9]+\\.[0-9]+|[A-Z]|-)$"
           }
         },
         "aliases": {

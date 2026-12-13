@@ -95,6 +95,9 @@ Added in v0.2 (all optional):
   `INFO.VARIANT` (`AAF0`, or the word `0x41414630`). Two revisions may share a
   letter (P19); a value with that letter then names both, and the tools ask for
   the revision name.
+- A revision may be named `-` and have `id_value: "-"` (P20): NXP's LPC
+  errata sheets mark a part's initial revision with a dash in the revision
+  field of the package marking. Only the single dash is allowed.
 - `other_id_values` on a revision (P15): more values that also mean that
   revision, written like `id_value` (nRF52810 revision 1 is build code `A`, `B`
   or `C` depending on the package). Requires a non-null `id_value`; the same

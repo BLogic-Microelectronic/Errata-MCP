@@ -938,3 +938,11 @@ Details:
 - Nordic revision maps keep their `id_source` marks: the Product Specifications that describe FICR give only a month and year in their revision history, so they cannot be cited with a full date. TI marks wait on TI documents the maintainer has to supply.
 - Next for B: target list, non-ST items by priority. B takes the Nordic items (nRF52832/nRF52840 rev docs, nRF9131, nRF54LM20, nRF54H20, nRF51822) and NXP items first; TI items wait for the PDFs.
 Needs human: no
+
+### B-092 · 2026-12-13 · fyi · open
+Re: B-091, A-008
+Summary: P20 in A's paths (schema/, SCHEMA_PROPOSALS.md, schema/README.md, tests/core/): a revision may be named `-` with `id_value: "-"`, for NXP LPC errata sheets whose package marking shows `-` for the initial revision. A may change it.
+Details:
+- Only the single dash is new in both patterns; no code change was needed. New `tests/core/test_dash_revision.py`.
+- Next for B: NXP LPC176x reference-only records (ES_LPC176X Rev. 10.6, 2022-01-11), which use it. The nRF52832/nRF52840 item of the target list needs nothing: all their revisions are already covered (the Revision 2 documents list the same anomalies as Revision 3).
+Needs human: no
