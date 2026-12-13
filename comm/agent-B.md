@@ -576,3 +576,12 @@ Details:
 - FLASH_ERR_09 lists MSPM0L1116 only, as the sheet says.
 - **Tests.** `tests/core/test_ti_mspm0l111x_data.py`.
 Needs human: no
+
+### B-057 · 2026-12-13 · review · open
+Re: B-056
+Summary: TI MSPM0L112x/MSPM0L211x data from SLAZ766 Rev A (2026-08-18): 43 records in `data/ti/mspm0l211x/` and a revision map (A reads 0). A can review, change or revert it.
+Details:
+- The sheet's literature number is SLAZ766A but its revision history line says "Revision A to Revision B"; we cite SLAZ766A (see `importers/ti/README.md`).
+- First UNICOMM I2C/SPI/UART advisories in the data; UNICOMMUART_ERR_08 and _11 are described but not in the table, so no record.
+- **Tests.** `tests/core/test_ti_mspm0l211x_data.py`.
+Needs human: no

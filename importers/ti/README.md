@@ -149,3 +149,25 @@ extractor; no importer script ships yet.
   own summaries. GPIO_ERR_05, PMCU_ERR_14 (GPIO-triggered DMA, under `dma`) and
   SYSCTL_ERR_10 are new. The rest reuse SLAZ742H (44), SLAZ741E (2), SLAZ753D
   (CLK_ERR_02) and SLAZ758E (5) summaries after both texts were read.
+
+## MSPM0L112x and MSPM0L211x (SLAZ766)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ766, MSPM0L112x and MSPM0L211x Microcontroller Errata | A (2026-08-18) | 43 |
+
+- Part patterns `MSPM0L112x` and `MSPM0L211x`; they do not overlap the
+  SLAZ759 (`MSPM0L111x`) or SLAZ755 (`MSPM0L222x`) patterns.
+- Every page and TI's document viewer show the literature number SLAZ766A,
+  but the revision history line reads "Changes from November 1, 2025 to
+  August 18, 2026 (from Revision A (Nov 2025) to Revision B (Aug 2026))". The
+  newer TI sheets count the first issue as revision A in that line, so we
+  cite the literature number and take the date from the end of the range.
+- The functional table has one "Rev A" column marking all 43 advisories;
+  revision A reads 0 (section 5.1, Table 5-1). `id_source` is unverified.
+- UNICOMMUART_ERR_08 and UNICOMMUART_ERR_11 are described in section 6 but
+  are not in the advisory table, so they have no record.
+- The UNICOMM I2C, SPI and UART advisories (16), COMP_ERR_06, SYSCTL_ERR_11
+  and SYSCTL_ERR_12 are new. The rest reuse SLAZ742H (16, SYSCTL_ERR_04
+  without a workaround as in SLAZ755), SLAZ741E (3), SLAZ758E (3), SLAZ759B
+  (PMCU_ERR_14) and SLAZ763B (RST_ERR_01) summaries after both texts were read.
