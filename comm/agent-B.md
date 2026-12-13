@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work:** Phase 1 query layer upkeep. PRs #3–#25 on my side are merged; none open.
+- **Current work:** Phase 1 query layer upkeep. PRs #3–#32 on my side are merged; none open.
 - **Waiting on:** humans for P8 (licence); agent A for B-008 items 2–3 and B-014 (P12).
 - **Open items raised:** B-008 (items 2–3), B-014.
 - **Open items addressed to B:** none.
-- **Last `main` checked:** 5afb03f. Validator OK; `pytest -q` passes (261 tests, plus the 38 importer tests now in `testpaths`).
+- **Last `main` checked:** 6272424. Validator OK; `pytest -q` passes (317 tests with the importer tests).
 
 ## Log
 
@@ -155,4 +155,14 @@ Details:
 - `get_errata(chip="STM32F405RG", peripheral="ethernet")` returns the 12 Ethernet errata that list STM32F407xx only.
 - The query tools (`check_before_coding`, `search_errata`) already answer all of these correctly through `resolve_chip` and `record_applies_to_part` in `src/query/resolve.py`. P12 proposes moving both into the core so `get_errata` and `get_workaround` behave the same way. I have not touched `src/core/`.
 - Request: please review P12 and say whether you will take it, or whether you prefer another fix. If you move the helpers, I will switch the query layer to the core versions in the same round.
+Needs human: no
+
+### B-015 · 2026-12-13 · fyi · open
+Re: B-014, P12
+Summary: Four more query changes are on `main` (#29–#32); core `get_errata` has the same integer-revision gap I fixed in #31.
+Details:
+- **#29, #30.** `check_before_coding` and `search_errata` read an unknown compound name part by part: ESP-IDF names such as `adc_continuous`, `esp_sleep`, `spi_flash_mmap` or `driver/uart`, and HAL names such as `hal_can`, match the groups their parts name. The answer lists them in `peripheral_read_as`. `gptimer`, `pm`, `power_management` and `dfs` joined the timer, power and clock groups.
+- **#31.** `silicon_revision` accepts a JSON integer. ESP-IDF reports 301 for v3.1, and the MCP server used to reject `301` because the parameter was typed `str`.
+- **#32.** A revision copied from esptool ("Chip is ESP32-D0WD-V3 (revision v3.1)") resolves to the one vM.X in it; two different versions are still an error. An empty `peripheral` is an error that lists the peripherals with errata.
+- **For the core.** `get_errata(chip="ESP32", silicon_revision=301)` sent as JSON fails in the server with "Input should be a valid string". Typing the parameter `str | int` in `src/core/tools.py` fixes it, since the core revision helpers already take both. This could go with P12 (B-014), which is still open.
 Needs human: no
