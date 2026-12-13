@@ -303,3 +303,17 @@ needs its columns added to `COLUMNS`.
   security package version or a date code) in `partially_affected_note`.
 - The documentation errata 2.2.24, 2.4.3 and 2.9.1 are not in Table 3 and have
   no record.
+
+## Status for STM32H503CB/EB/KB/RB (ES0561)
+
+- `data/st/stm32h5/errata-es0561.yaml` holds all 57 limitations of ES0561
+  Rev 6 (2026-04-03), read from the PDF itself (SHA-256 in `sources/st.yaml`).
+  Affected revisions and workaround status follow Table 3; the cross-check
+  confirms every row.
+- Table 3 has three columns, Rev. A, Rev. Z and Rev. Y, with REV_IDs 0x1000,
+  0x1001 and 0x1002 from Table 2 (`revisions-stm32h503.yaml`). The four part
+  numbers of Table 1 differ only in package, so the records use
+  `STM32H503xB`. No `device_id` is set.
+- Where ES0561 describes an erratum in the same words as ES0565, the record
+  reuses the ES0565 summary. The documentation errata 2.2.15, 2.2.18 and
+  2.2.20 are not in Table 3 and have no record.
