@@ -233,4 +233,42 @@ every new or changed anomaly page. Summaries must stay in our own words.
 - Not covered: engineering samples and the configuration entry of both
   documents (56, RADIO regulatory limits with an external FEM or PA).
 - nRF54L10 and nRF54L05 have errata documents of their own (revisions 1 and 2
-  each, `errata_nrf54l10_revN`, `errata_nrf54l05_revN`); they are not covered.
+  each, `errata_nrf54l10_revN`, `errata_nrf54l05_revN`); nRF54L10 has its own
+  section below, nRF54L05 is not covered yet.
+
+## nRF54L10
+
+| Revision | Build codes | Document | Version (date) |
+| --- | --- | --- | --- |
+| 1 | QFAA-A00 | nRF54L10 Revision 1 Errata | v1.1 (2026-05-12) |
+| 2 | QGAA-B00, QDAA-B00, QFAA-B00 | nRF54L10 Revision 2 Errata | v1.1 (2026-05-12) |
+
+- Data is in `data/nordic/nrf54l/errata-nrf54l10.yaml` and
+  `revisions-nrf54l10.yaml` (family `nrf54l`). Ids start with
+  `nordic-nrf54l-l10-` so that they stay distinct from the nRF54L15 ids;
+  `source.document_id` is `nRF54L10-RevN-Errata`. Anomaly pages are named
+  `anomaly_l10_NN.html` and the front page `err_l10.html`; dates come from
+  `err_l10_changelog.html` (both v1.1 rows read 12.05.2026).
+- Revision 2 lists 35 anomalies, the same numbers as the nRF54L15 revision 2
+  document, and marks every one as inherited from revision 1; those records
+  cite revision 2 and affect "1" and "2". Revision 1 lists the same 35 plus 31
+  (System ON sleep current), which the revision 2 document lists as fixed; it
+  cites revision 1, affects "1" and is fixed in "2". The nRF54L15's anomaly 33
+  is not in either nRF54L10 document.
+- Revision 2 lists anomaly 103 for build code QFAA-B00 only, without saying
+  that QGAA or QDAA is unaffected, so its record stays on `nRF54L10` with
+  `part_numbers` in `unverified_fields`.
+- All 36 records reuse the wording of the nRF54L15 record with the same
+  number, after reading the nRF54L10 and nRF54L15 pages side by side; they
+  said the same thing, including every register address and value. Only the
+  build-code note on 103 is new.
+- The revision map reads the revision from the build code letter: A for
+  revision 1 and B for revision 2, one letter earlier than on the nRF54L15.
+  The compatibility matrix page agrees but shows no version or date, so the
+  map cites the revision 2 errata. No Product Specification was read, so it
+  has no `device_id` and `id_source` is unverified.
+- Not covered: the configuration entry of both documents (56, RADIO
+  regulatory limits with an external FEM or PA), and anomaly 32 (regulator
+  trims), which the revision 1 revision history records as added in v0.8 but
+  which the current documents no longer list or link. Neither document names
+  engineering samples.

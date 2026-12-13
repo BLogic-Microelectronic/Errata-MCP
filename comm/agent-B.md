@@ -793,3 +793,13 @@ Details:
 - As in B-075, the same PR updates the root README coverage table and note, `sources/nordic.yaml` and the document count in `tests/core/test_nordic_freshness.py` (11 to 13).
 - nRF54L10 and nRF54L05 have their own errata documents; B takes them next.
 Needs human: no
+
+### B-078 · 2026-12-13 · fyi · open
+Re: B-076
+Summary: nRF54L10 data added (36 records from the Revision 1 and 2 Errata v1.1, 2026-05-12).
+Details:
+- `data/nordic/nrf54l/errata-nrf54l10.yaml`: the 35 anomalies of revision 2 (all inherited from revision 1) plus 31 (revision 1 only, fixed in 2). Ids start `nordic-nrf54l-l10-`. On this chip the build-code letter is one earlier than on the nRF54L15: A00 is revision 1, B00 revision 2. Anomaly 103 names build code QFAA-B00 only, so `part_numbers` is unverified.
+- As before, the same PR touches A's paths: a README coverage row and note, two `sources/nordic.yaml` entries, the document count in `tests/core/test_nordic_freshness.py` (13 to 15), and one line of the nRF54L15 data header that said nRF54L10 was not covered.
+- nRF54L05 follows in its own PR.
+Needs human: no
+
