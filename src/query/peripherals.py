@@ -15,6 +15,7 @@ those groups; it never splits or renames a core group.
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 
 from errata_guard.core import ErrataRecord, peripheral_vocabulary
 
@@ -37,7 +38,7 @@ SEARCH_EXTRAS: tuple[frozenset[str], ...] = tuple(
         {"ethernet", "eth", "emac", "rmii", "mii"},
         {"sdio", "sdmmc"},
         {"fsmc", "fmc"},
-        {"timer", "tim", "timers"},
+        {"timer", "tim", "timers", "gptimer"},
         {"rtc"},
         {
             "power",
@@ -50,11 +51,13 @@ SEARCH_EXTRAS: tuple[frozenset[str], ...] = tuple(
             "sleep_mode",
             "stop_mode",
             "standby",
+            "pm",
+            "power_management",
         },
         # Interrupt handling: Espressif records tag "interrupts", ST records
         # "interrupt" and "nvic"; EXTI is ST's external interrupt controller.
         {"exti", "interrupt", "interrupts", "irq", "isr", "intr", "nvic"},
-        {"clock", "rcc", "clk", "pll", "apll"},
+        {"clock", "rcc", "clk", "pll", "apll", "dfs"},
         {"reset", "bor", "brownout"},
         {"watchdog", "wdt", "iwdg", "wwdg"},
         {"flash", "spi_flash"},
@@ -107,6 +110,40 @@ def expand(peripheral: str) -> frozenset[str]:
     """The compacted synonym group of ``peripheral`` (just itself if unknown)."""
     c = compact(peripheral)
     return _BY_WORD.get(c, frozenset({c}))
+
+
+# Leading words of ESP-IDF component and STM32 HAL names that do not name a
+# block: "esp_sleep", "driver/i2c", "hal_uart", "ll_adc".
+_NAME_PREFIXES = frozenset({"esp", "driver", "hal", "ll", "soc"})
+
+
+def _canonical(group: frozenset[str]) -> str:
+    """The core vocabulary name of a synonym group (its first word if none)."""
+    keys = {compact(k): k for k in peripheral_vocabulary().synonyms}
+    return min((keys[w] for w in group if w in keys), default=min(group))
+
+
+def expand_name(peripheral: str) -> tuple[frozenset[str], tuple[str, ...]]:
+    """Synonym words for ``peripheral``, read part by part when it is a compound name.
+
+    A known word ("twai", "usb-otg", "deep sleep") expands to its group, and the
+    second value is empty. An unknown compound name such as ESP-IDF's
+    "adc_continuous", "esp_sleep" or "spi_master" is split at its separators;
+    every part (or pair of adjacent parts) that names a peripheral adds its group,
+    and the second value lists those peripherals so the answer can say how the
+    name was read. A name with no known part expands to itself.
+    """
+    c = compact(peripheral)
+    if c in _BY_WORD:
+        return _BY_WORD[c], ()
+    parts = [p for p in re.split(r"[^a-z0-9]+", peripheral.lower()) if p]
+    while parts and parts[0] in _NAME_PREFIXES:
+        parts = parts[1:]
+    candidates = parts + [a + b for a, b in pairwise(parts)]
+    groups = list(dict.fromkeys(_BY_WORD[w] for w in candidates if w in _BY_WORD))
+    if not groups:
+        return frozenset({c}), ()
+    return frozenset().union(*groups), tuple(_canonical(g) for g in groups)
 
 
 def match_kind(record: ErrataRecord, words: frozenset[str]) -> str | None:
