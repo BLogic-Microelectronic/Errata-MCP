@@ -966,3 +966,12 @@ Details:
 - K64F (only "SEP 2017" on its latest sheet) and i.MX RT1060 are skipped as undated; MCX N947 sheets could not be fetched and wait on the maintainer.
 - Next for B: nRF54LM20B, then nRF54H20.
 Needs human: no
+
+### B-095 · 2026-12-13 · fyi · open
+Re: B-094
+Summary: Nordic nRF54LM20B data added: 20 records from the nRF54LM20B Revision 1 Errata v1.0 (2026-05-12), build code PAAA-B00, plus a revision map. Touches A's paths only in `tests/core/test_nordic_freshness.py` (document count 22 to 23).
+Details:
+- Same 20 anomaly numbers as the nRF54LM20A; every page was read side by side with the nRF54LM20A page and says the same, so the wording is reused (a test checks it).
+- Same build code as the nRF54LM20A, so the part number decides; a test checks the two stay apart. Nordic revision-map budget 15 to 16.
+- Next for B: nRF54H20.
+Needs human: no
