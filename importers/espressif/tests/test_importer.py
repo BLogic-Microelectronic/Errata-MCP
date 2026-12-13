@@ -263,6 +263,7 @@ def test_select_for_target_keeps_only_matching_blocks():
     "solution,expected",
     [
         (":bdg-warning:`No fix` scheduled.", (None, "no_fix")),
+        ("To be fixed in the :bdg-warning:`next chip revision`.", (None, "pending")),
         ("Fixed in chip revision :bdg-success:`v3.0`.", ("v3.0", "fixed")),
         (
             "Fixed in chip revision :bdg-success:`v1.0`. .. note:: Some note.",
