@@ -1,0 +1,26 @@
+# Silicon revisions of STM32U575xx and STM32U585xx, from ES0499 Rev 12,
+# Table 2 ("Device variants"). The DEV_ID of this group is not set here: no ST
+# document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32u5
+part_numbers: [STM32U575xx, STM32U585xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0499 Table 2).
+revisions:
+  - name: "X"
+    id_value: "0x2001"
+  - name: "W"
+    id_value: "0x3001"
+  - name: "U"
+    id_value: "0x3007"
+source:
+  document_id: ES0499
+  document_revision: "12"
+  date: 2026-06-24
+  title: STM32U575xx and STM32U585xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0499-stm32u575xx-and-stm32u585xx-device-errata-stmicroelectronics.pdf
+  section: Table 2

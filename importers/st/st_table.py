@@ -10,7 +10,7 @@ its section number, its title and one status cell per silicon revision column:
 
 The documentation errata are in a separate table (Table 4) and are not
 limitations, so they are not read here. A cell may carry a footnote mark, as in
-``N(1)``; the mark is dropped.
+``N(1)`` or ``N (1)``; the mark is dropped.
 
 Some sheets (ES0565 Rev 9) also print ``A/-``, ``P/-`` or ``N/-``: the
 limitation applies to early parts of that revision and is fixed on later parts
@@ -47,6 +47,7 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0340", "17"): [["Z"], ["1"], ["Y"], ["2"], ["3"], ["X"]],
     ("ES0392", "16"): [["Y", "W"], ["X"], ["T", "V", "4", "5", "6"]],
     ("ES0418", "6"): [["B"], ["Y", "1", "2"], ["X", "3"]],
+    ("ES0499", "12"): [["X"], ["W"], ["U"]],
     ("ES0565", "9"): [["A"], ["Z"], ["X"], ["W", "4"]],
     ("ES0430", "10"): [["Z"], ["Y"], ["X"]],
     ("ES0431", "10"): [["Z"], ["Y"], ["X"]],
