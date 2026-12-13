@@ -21,7 +21,7 @@ from dataclasses import dataclass
 
 from errata_guard.core import ErrataRecord
 
-from .peripherals import compact, expand, is_peripheral_word
+from .peripherals import compact, expand_name, is_peripheral_word
 
 _STOPWORDS = frozenset(
     [
@@ -106,7 +106,7 @@ def _fields(r: ErrataRecord) -> dict[str, str]:
 
 def _word_hits(word: str, fields: dict[str, str], record: ErrataRecord) -> int:
     score = 0
-    synonyms = expand(word)
+    synonyms, _ = expand_name(word)
     if compact(record.peripheral) in synonyms:
         score += _WEIGHTS["peripheral"]
     if any(compact(t) in synonyms for t in record.tags):
