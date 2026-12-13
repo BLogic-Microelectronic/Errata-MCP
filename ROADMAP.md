@@ -8,16 +8,20 @@ record is written. The data rules in [CONTRIBUTING.md](CONTRIBUTING.md) apply
 to every item (own-words summaries, document revision and date, no invented
 records, `unverified_fields` where unsure).
 
-## 1. In progress
+## 1. Current work (finished first)
+
+Everything already assigned is finished before sections 2 and 3 start.
 
 - **Nordic nRF52.** nRF52840 is on `main` (63 records). nRF52832 next
   (revisions 1, 2 and 3 errata), then the other nRF52 chips whose errata
   documents can be reached.
+- **Open items in `comm/`.** Requests and reviews still open in the agent
+  channels are closed out as part of this section.
 
 ## 2. Architecture for many families
 
-Done before the chip backlog below, so that adding a chip is data work and
-not core work. Proposals go to [SCHEMA_PROPOSALS.md](SCHEMA_PROPOSALS.md) and
+Starts only after section 1 is finished, and comes before the chip backlog
+below, so that adding a chip is data work and not core work. Proposals go to [SCHEMA_PROPOSALS.md](SCHEMA_PROPOSALS.md) and
 `comm/` first.
 
 - **Per-family revision maps for STM32.** One revision map per device id
@@ -46,7 +50,7 @@ not core work. Proposals go to [SCHEMA_PROPOSALS.md](SCHEMA_PROPOSALS.md) and
 
 ## 3. Chip backlog
 
-Each line is one PR after section 2 is done. "To verify" means the document id
+Starts after sections 1 and 2 are done. Each line is one PR. "To verify" means the document id
 and revision come from the shortlist and have not been checked yet.
 
 ### STM32
