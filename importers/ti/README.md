@@ -48,3 +48,19 @@ extractor; no importer script ships yet.
 - PMCU_ERR_01 and PMCU_ERR_02 are listed under the GPIO module (PA2/ROSC pin)
   and use `gpio`; PMCU_ERR_03, PMCU_ERR_13 and SYSCTL_ERR_11 (brown-out and
   wake-up) use `power`.
+
+## MSPM0C1103, MSPM0C1104, MSPS003F3, MSPS003F4 (SLAZ753)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ753, MSPM0C1103, MSPM0C1104, MSPM0C1103-Q1, MSPM0C1104-Q1, MSPS003F3, MSPS003F4 Microcontrollers Errata | D (2026-07-30) | 55 |
+
+- Part patterns `MSPM0C110x` and `MSPS003Fx`; the -Q1 parts match by prefix.
+- The functional table has a single "Rev B, C, D" column that marks every
+  advisory. Revisions B, C and D read 0x1, 0x2 and 0x3 (section 5.1,
+  Table 5-1); as on MSPM0L, `id_source` is unverified.
+- Fifty-one advisories have the same text as in SLAZ741E and reuse those
+  summaries after both were read. ADC_ERR_09 (offset calibration), CLK_ERR_02,
+  GPIO_ERR_09 and SYSCTL_ERR_07 are new.
+- GPIO_ERR_03 is also in the debug-only table under "Rev A, C, D", though the
+  sheet knows no revision A, so its revisions are unverified.

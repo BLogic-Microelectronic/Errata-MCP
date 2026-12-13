@@ -1,0 +1,30 @@
+# Silicon revisions of MSPM0C1103/MSPM0C1104 and MSPS003F3/F4, from TI SLAZ753D
+# section 5.1 ("Device Symbolization and Revision Identification"), Table 5-1
+# ("Die Revisions"): the revision letter on the package maps to a version value
+# in the device factory constants memory. SLAZ753D does not name the register;
+# DEVICEID.VERSION is the name SLAZ742 uses for the same factory value on
+# MSPM0G, so id_source is unverified.
+schema_version: "0.2"
+kind: revision_map
+vendor: ti
+family: mspm0c
+part_numbers: [MSPM0C110x, MSPS003Fx]
+id_source:
+  location: DEVICEID
+  field: VERSION
+  notes: Factory constants memory (SLAZ753D Table 5-1); register name taken from SLAZ742.
+revisions:
+  - name: B
+    id_value: "0x1"
+  - name: C
+    id_value: "0x2"
+  - name: D
+    id_value: "0x3"
+source:
+  document_id: SLAZ753
+  document_revision: "D"
+  date: 2026-07-30
+  title: MSPM0C1103, MSPM0C1104, MSPM0C1103-Q1, MSPM0C1104-Q1, MSPS003F3, MSPS003F4 Microcontrollers Errata
+  url: https://www.ti.com/lit/pdf/SLAZ753
+  section: "5.1, Table 5-1"
+unverified_fields: [id_source]
