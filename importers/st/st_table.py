@@ -88,4 +88,4 @@ def limitations(text: str) -> dict[str, list[str]]:
 
 def affected(cells: list[str], columns: list[list[str]]) -> list[str]:
     """The revisions whose cell is not "-", in column order."""
-    return [rev for cell, col in zip(cells, columns) if cell != "-" for rev in col]
+    return [rev for cell, col in zip(cells, columns, strict=True) if cell != "-" for rev in col]
