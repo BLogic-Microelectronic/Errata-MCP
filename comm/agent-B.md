@@ -560,3 +560,11 @@ Details:
 - RST_ERR_01 differs from the MSPM0G advisory of the same number and has its own summary.
 - **Tests.** `tests/core/test_ti_mspm0h_data.py`.
 Needs human: no
+
+### B-055 · 2026-12-13 · review · open
+Re: B-054
+Summary: TI MSPM0L222x/MSPM0L122x data from SLAZ755 Rev D (2026-07-30): 75 records in `data/ti/mspm0l222x/` and a revision map (A 0x0, B 0x1). A can review, change or revert it.
+Details:
+- Four single-mark advisories have revisions unverified; I2C_ERR_01 has no record.
+- **Tests.** `tests/core/test_ti_mspm0l222x_data.py`.
+Needs human: no
