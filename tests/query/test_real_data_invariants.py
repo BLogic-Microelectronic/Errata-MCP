@@ -53,6 +53,14 @@ def test_every_record_is_reachable_by_its_peripheral(real, tools):
     for part, _info, peripheral in _cases(real):
         out = tools["check_before_coding"](chip=part, peripheral=peripheral)
         reached.update(e["id"] for e in out["errata"])
+    # A record may name fewer parts than its chip group (say, only the 2 MB
+    # sizes); ask with its own part patterns as well.
+    for rec in real.records:
+        if rec.id in reached:
+            continue
+        for part in rec.part_numbers:
+            out = tools["check_before_coding"](chip=part, peripheral=rec.peripheral)
+            reached.update(e["id"] for e in out["errata"])
     missing = sorted(r.id for r in real.records if r.id not in reached)
     assert not missing, f"records no check_before_coding call returns: {missing}"
 

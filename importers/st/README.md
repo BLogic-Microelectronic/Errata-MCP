@@ -168,3 +168,20 @@ with the `pdftotext -layout` output; `--only` limits the check to the named shee
 - `data/st/stm32g4/revisions-stm32g474.yaml` comes from Table 2: Z 0x2001,
   Y 0x2002, X 0x2003, the same values as STM32G431xx. No `device_id` is set.
 - `schema/peripherals.yaml` gains `vrefbuf` and the synonym `hrtim` (timer).
+
+## Status for STM32F427xx/STM32F429xx (ES0206)
+
+- `data/st/stm32f4/errata-es0206.yaml` holds all 95 limitations of ES0206
+  Rev 24 (16 July 2026), Table 3, read on 2026-12-13. Eighty of them match
+  ES0182 sections and reuse those summaries after both texts were read, with
+  five workarounds or descriptions reworded where ES0206 differs; the other
+  15 (over-drive and 1.7 V supply limits, PA12 and flash bank 2, the
+  dual-bank cache, and the FMC SDRAM and NAND items) are new. STM32F437xx and
+  STM32F439xx are covered by the same sheet but not recorded.
+- The PA12 item (2.2.14) names only the 1 MB and 2 MB sizes (xG, xI), as the
+  sheet does.
+- The documentation errata in Table 4 (2.2.16, 2.3.10, 2.7.2) have no record.
+- `data/st/stm32f4/revisions-stm32f427-429.yaml` comes from Table 2: A
+  0x1000, Y 0x1003, 1 0x1007, 3 0x2001, and 4, 5 and B all 0x2003.
+- The sheet is longer than a single read of the text extractor; the revision
+  history at its end was read in a second pass.
