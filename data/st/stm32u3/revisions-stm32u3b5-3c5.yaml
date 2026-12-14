@@ -1,0 +1,23 @@
+# Silicon revisions of STM32U3B5/U3C5, from ES0659 Rev 2, Table 2
+# ("Device variants"): one revision, A, with REV_ID 0x1000 in the REV_ID[15:0]
+# field of the DBGMCU IDCODE register. The DEV_ID of this group is not set:
+# ES0659 does not state it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32u3
+part_numbers: [STM32U3B5xG, STM32U3B5xI, STM32U3C5xI]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of the DBGMCU IDCODE register (ES0659 Table 2).
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+source:
+  document_id: ES0659
+  document_revision: "2"
+  date: 2026-09-28
+  title: STM32U3B5xx and STM32U3C5xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0659-stm32u3b5xx-and-stm32u3c5xx-device-errata-stmicroelectronics.pdf
+  section: Table 2

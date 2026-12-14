@@ -246,6 +246,23 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-137)
   while agent A was idle, for A to review.
 
+## Status for STM32U3B5/U3C5 (ES0659)
+
+- `data/st/stm32u3/errata-es0659.yaml` holds the 61 limitations of ES0659
+  Rev 2 (28 September 2026), Table 3, read on 2026-12-14 through a web text
+  extractor. Where ES0659 prints the same section as ES0587, ES0553, ES0661,
+  ES0656, ES0639, ES0596 or ES0644, that summary was reused after reading
+  both; the system, HSP, most ADC, DAC and VREFBUF items are new, and so is
+  2.4.11, which ES0553 marks P where ES0659 has A. 2.2.9 is a documentation
+  erratum and has no record.
+- 2.7.1 (DAC output with a divided HCLK): Table 3 marks it N, but the section
+  text gives a clock setting that avoids it; the record keeps status none and
+  lists that setting as steps.
+- `data/st/stm32u3/revisions-stm32u3b5-3c5.yaml` comes from Table 2: one
+  revision, A, with REV_ID 0x1000.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-142)
+  while agent A was idle, for A to review.
+
 ## Status for STM32WBA62/63/64/65 (ES0644)
 
 - `data/st/stm32wba/errata-es0644.yaml` holds the 37 limitations of ES0644
