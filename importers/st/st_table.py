@@ -49,6 +49,7 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0332", "6"): [["A"], ["1", "Z"]],
     ("ES0251", "6"): [["A"], ["Z"], ["Y"], ["1", "P", "Q", "X"]],
     ("ES0247", "8"): [["Z"]],
+    ("ES0258", "8"): [["Z"]],
     ("ES0250", "13"): [["3"], ["4"]],
     ("ES0287", "6"): [["A"], ["1"], ["2"]],
     ("ES0298", "8"): [["A"], ["1"]],
@@ -128,16 +129,85 @@ _SECTION2_RE = re.compile(r"^\s*2\s+Description of device errata\s*$")
 _ROW_RE = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_/ ]*?\s{2,})?(2\.\d+\.\d+)\b(.*)$")
 _CELL_RE = re.compile(r"^([ANP](?:/-)?|-)\s?(?:\(\d+\))?$")
 
+_TABLE3_OLD = re.compile(r"Table \d+\. Summary of silicon limitations")
+# Older sheets (ES0258 Rev 8) print Table 3 as "Summary of silicon
+# limitations", with rows such as "Section 2.1.1: <title>" whose status cell
+# can sit on a wrapped line of the title, and no Table 4 after it: the body
+# then starts with the heading "2.1  <group title>".
+_OLD_ROW_RE = re.compile(r"^\s*(?:Section\s+)?(2\.\d+\.\d+)\b:?(.*)$")
+_OLD_END_RE = re.compile(r"^\s*2\.1\s{2,}\S")
+_OLD_ANY_RE = re.compile(r"^\s*(?:Section\s+)?2\.\d+(?:\.\d+)?\b")
+
+
+def _trailing_cells(text: str) -> list[str]:
+    cells: list[str] = []
+    for chunk in reversed(re.split(r"\s{2,}", text.strip())):
+        c = _CELL_RE.match(chunk)
+        if not c:
+            break
+        cells.append(c.group(1))
+    return cells[::-1]
+
+
+def _old_limitations(lines: list[str]) -> dict[str, list[str]]:
+    """Rows of an older "Summary of silicon limitations" table.
+
+    A row's cells are its trailing status tokens; when the row's own line has
+    none, they are taken from the first following line (before the next row)
+    that ends in status tokens, or from a line of status tokens alone just
+    above it. The first reading of a section wins, so the body's headings do
+    not overwrite the table.
+    """
+    rows: dict[str, list[str]] = {}
+    pending: str | None = None
+    above: list[str] = []
+    for line in lines:
+        if rows and _OLD_END_RE.match(line):
+            break
+        m = _OLD_ROW_RE.match(line)
+        if m:
+            section = m.group(1)
+            cells = _trailing_cells(m.group(2))
+            pending = None
+            if section in rows:
+                above = []
+                continue
+            if not cells and above:
+                cells = above
+            above = []
+            rows[section] = cells
+            if not cells:
+                pending = section
+            continue
+        if _OLD_ANY_RE.match(line):
+            pending = None
+            above = []
+            continue
+        cells = _trailing_cells(line)
+        if not cells:
+            continue
+        if pending is not None:
+            rows[pending] = cells
+            pending = None
+        elif all(_CELL_RE.match(c) for c in re.split(r"\s{2,}", line.strip())):
+            above = cells
+    return rows
+
 
 def limitations(text: str) -> dict[str, list[str]]:
     """Section -> status cells (left to right) of every row of Table 3.
 
     Empty when the text has no Table 3. The table may run over several pages;
-    it ends at Table 4 or at the heading of section 2.
+    it ends at Table 4 or at the heading of section 2. Older sheets whose table
+    is captioned "Summary of silicon limitations" are read by
+    :func:`_old_limitations`.
     """
     rows: dict[str, list[str]] = {}
     inside = False
-    for line in text.splitlines():
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if not inside and not _TABLE3.search(line) and _TABLE3_OLD.search(line):
+            return _old_limitations(lines[i + 1 :])
         if _TABLE3.search(line):
             inside = True
             continue
