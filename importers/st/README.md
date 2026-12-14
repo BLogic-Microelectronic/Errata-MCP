@@ -249,14 +249,15 @@ needs its columns added to `COLUMNS`.
   2.1.5 (bootloader on SPI1, TSSOP14), 2.8.1 (IWDG reset), 2.11.6 (USART2 RX
   on DMA channel 3), 2.12.1 (LPUART1 RX on DMA channel 5) and 2.13.3 (SPI
   last bit, no I2S on these parts) are new.
-- Table 3 has two columns, Rev. A and Rev. "1, Z"; 2.1.2, 2.1.3 and 2.8.1 are
-  fixed in the second column, recorded as fixed in 1. 2.11.6 sits among the
+- Table 3 has two columns, Rev. A and Rev. "1, Z". 2.11.6 sits among the
   RTC rows of Table 3 but under USART in the body; the record follows the body.
-- `data/st/stm32l0/revisions-stm32l011-021.yaml` comes from Table 2: A 0x1000,
-  1 and Z both 0x1008. The readable text of Table 2 puts STM32L011 on the A
-  row and STM32L021 on the "1, Z" row without showing whether the reference
-  cell spans both, so the map lists all three revisions for both lines and
-  marks `revisions` unverified. The ST map budget goes from 8 to 9.
+- Table 2 gives revision A (0x1000) to STM32L011x3/4 and revisions 1 and Z
+  (both 0x1008) to STM32L021x4, each reference cell covering its own row
+  (A-016). So there are two maps, `revisions-stm32l011.yaml` and
+  `revisions-stm32l021.yaml`, and Table 3's two columns are part groups
+  (`PART_COLUMNS` in `st_table.py`): 2.1.2, 2.1.3 and 2.8.1, marked only
+  under Rev. A, are listed for STM32L011xx alone with no fixed-in revision.
+  Nothing is unverified (B-130).
 - Documentation errata in Table 4 have no record. Written by agent B (B-127);
   an untracked drafting script wrote the file, and the YAML is the data.
 

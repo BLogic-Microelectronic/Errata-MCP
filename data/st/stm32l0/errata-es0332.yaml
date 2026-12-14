@@ -3,7 +3,10 @@
 # The document's text was read through a web text extractor, not the PDF itself.
 # Sections that read the same as in ES0292 (STM32L07x/L08x) reuse its
 # summaries after a check against ES0332's own titles and sections.
-# Table 3 has two status columns: Rev. A and Rev. "1, Z". Section 2.11.6
+# Table 3 has two status columns: Rev. A and Rev. "1, Z". Table 2 gives
+# revision A to STM32L011x3/4 only and revisions 1 and Z to STM32L021x4 only,
+# so the columns are part groups: a row marked only under Rev. A (2.1.2,
+# 2.1.3, 2.8.1) is listed for STM32L011xx alone. Section 2.11.6
 # (USART2 reception on DMA channel 3) sits among the RTC rows of Table 3 but
 # under USART in the body; the record follows the body.
 # The documentation errata of Table 4 (2.3.2, 2.6.2, 2.10.2, 2.10.7, 2.13.5)
@@ -47,10 +50,11 @@ records:
 - id: st-stm32l0-011-i2c-usart-stop-wakeup-reset
   vendor: st
   family: stm32l0
-  part_numbers: *id001
+  part_numbers:
+  - STM32L011xx
   affected_silicon_revisions:
   - A
-  fixed_in_revision: '1'
+  fixed_in_revision: null
   peripheral: power
   title: I2C and USART cannot wake the device from Stop mode
   description_summary: With the regulator in low-power mode, an I2C or USART wake-up from Stop can cause
@@ -62,7 +66,7 @@ records:
   workaround:
     status: none
     summary: None; keep WUPEN and UESM at 0, and avoid Stop during communication or keep LPSDSR at 0.
-  detectability: revision_check
+  detectability: static
   source:
     document_id: ES0332
     document_revision: '6'
@@ -73,10 +77,11 @@ records:
 - id: st-stm32l0-011-ldm-stm-ioport
   vendor: st
   family: stm32l0
-  part_numbers: *id001
+  part_numbers:
+  - STM32L011xx
   affected_silicon_revisions:
   - A
-  fixed_in_revision: '1'
+  fixed_in_revision: null
   peripheral: system
   title: LDM, STM, PUSH and POP do not work on the IOPORT bus
   description_summary: LDM, STM, PUSH and POP instructions fail when they address the IOPORT area (0x5XXX
@@ -86,7 +91,7 @@ records:
   workaround:
     status: none
     summary: None; use single loads and stores on the GPIO registers.
-  detectability: revision_check
+  detectability: static
   source:
     document_id: ES0332
     document_revision: '6'
@@ -598,10 +603,11 @@ records:
 - id: st-stm32l0-011-iwdg-no-reset
   vendor: st
   family: stm32l0
-  part_numbers: *id001
+  part_numbers:
+  - STM32L011xx
   affected_silicon_revisions:
   - A
-  fixed_in_revision: '1'
+  fixed_in_revision: null
   peripheral: watchdog
   title: IWDG does not always reset the device
   description_summary: With the IWDG set to count down and reset at the end of count, some configurations
@@ -611,7 +617,7 @@ records:
   workaround:
     status: none
     summary: None.
-  detectability: revision_check
+  detectability: static
   source:
     document_id: ES0332
     document_revision: '6'
