@@ -1,0 +1,29 @@
+# Silicon revisions of STM32F105xx/STM32F107xx, from ES022 Rev 11, Table 2
+# ("Device variants"): markings Z and 2 for both lines, both with REV_ID
+# 0x1001, so the REV_ID cannot tell them apart; the device marking can.
+# Revisions are listed in the table's order. The DEV_ID of this group is not
+# set here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f1
+part_numbers: [STM32F105xx, STM32F107xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    REV_ID is bits 15:0 of DBGMCU_IDCODE (ES022 Table 2, note 2).
+revisions:
+  - name: "Z"
+    id_value: "0x1001"
+    notes: Revisions Z and 2 share this REV_ID (ES022 Table 2); the device marking tells them apart.
+  - name: "2"
+    id_value: "0x1001"
+    notes: Revisions Z and 2 share this REV_ID (ES022 Table 2); the device marking tells them apart.
+source:
+  document_id: ES022
+  document_revision: "11"
+  date: 2022-06-30
+  title: STM32F105xx, STM32F107xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es022-stm32f105xx-stm32f107xx-device-errata-stmicroelectronics.pdf
+  section: Table 2
