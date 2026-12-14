@@ -1,0 +1,869 @@
+# STM32C011x4/x6 errata from ST ES0569 Rev 4 (2023-06-22).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 3 has columns Rev. A and Rev. Z: the five System limitations (2.2.x)
+# are present in A only and absent ("-") in Z, which is their fixed-in
+# revision; every other row has the same status in both.
+# Where ES0569 prints the same section as ES0544 (STM32G050), the summary
+# written for ES0544 was reused after reading both; each record cites ES0569.
+# Section 2.1 (Cortex-M0+ core) points to Arm's documentation and lists no
+# erratum of its own.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32c0-011-hsi48-runs-in-stop
+  vendor: st
+  family: stm32c0
+  part_numbers: &id001
+  - STM32C011x4
+  - STM32C011x6
+  affected_silicon_revisions: &id002
+  - A
+  fixed_in_revision: Z
+  peripheral: clock
+  title: HSI48 keeps running in Stop mode when LSI or LSE is the system clock
+  description_summary: With LSI or LSE selected as the system clock, the HSI48 oscillator does not stop
+    when the device enters Stop mode, so the device draws more current than expected.
+  trigger_conditions:
+  - LSI or LSE selected as system clock
+  - HSI48 on when entering Stop mode
+  workaround:
+    status: available
+    summary: Switch HSI48 off before entering Stop mode.
+    steps:
+    - Disable the HSI48 oscillator before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32c0-011-pa11-schmitt-active-analog
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: Z
+  peripheral: gpio
+  title: PA11 input Schmitt trigger stays on in analog mode
+  description_summary: The Schmitt-trigger input buffer of PA11 stays active when PA11 is in analog input
+    mode, so current consumption rises when the pin floats or its voltage sits near the GPIO input thresholds.
+  trigger_conditions:
+  - PA11 configured in analog input mode
+  - PA11 floating or near the GPIO input thresholds
+  workaround:
+    status: partial
+    summary: Keep the PA11 voltage away from the input thresholds, for example with a weak pull when the
+      pin is unused.
+    steps:
+    - If PA11 is unused, connect a weak pull-up or pull-down, internal or external.
+    - Keep the PA11 input voltage well away from the GPIO input thresholds.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+- id: st-stm32c0-011-wakeup-missed-at-stop-entry
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: Z
+  peripheral: power
+  title: A wakeup event at the moment of Stop entry can be lost
+  description_summary: A wakeup event that occurs in the same cycle as, or one CPU cycle before, the core's
+    Stop mode request can be missed, and the device then stays in Stop mode until the next wakeup event.
+  trigger_conditions:
+  - Wakeup event coinciding with Stop mode entry
+  workaround:
+    status: available
+    summary: Enter Stop with WFE on an EXTI line set to give both an event and an interrupt, and clear
+      its pending flags after wakeup.
+    steps:
+    - Clear pending events so that the core can enter WFE.
+    - Configure the event line, for example EVT1 as a rising-edge trigger in EXTI_RTSR1.
+    - Set EVT1 in EXTI_EMR1 and EXTI_IMR1 so that it gives both an event and an interrupt.
+    - Execute WFE.
+    - After wakeup, clear the pending flags in EXTI_RPR1 and EXTI_FPR1.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+- id: st-stm32c0-011-hsidiv-stop-deadlock
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: Z
+  peripheral: clock
+  title: Non-zero HSIDIV at Stop entry can deadlock the device
+  description_summary: If HSIDIV[2:0] is not zero when the device enters Stop mode, the device can deadlock
+    and not wake up.
+  trigger_conditions:
+  - HSIDIV[2:0] not zero when entering Stop mode
+  workaround:
+    status: available
+    summary: Set HSIDIV to 0 before Stop entry and restore it after wakeup.
+    steps:
+    - Save the current HSIDIV[2:0] value.
+    - Write 0 to HSIDIV[2:0] before entering Stop mode.
+    - Restore the saved value after wakeup.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+- id: st-stm32c0-011-first-sram-access-after-reset
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: Z
+  peripheral: ram
+  title: The first SRAM access after a reset can fail
+  description_summary: If an asynchronous system reset hits a critical phase of an SRAM write, the SRAM
+    controller can be left in a state where the first SRAM access after the reset fails; later accesses
+    work. The failure is rare.
+  trigger_conditions:
+  - Asynchronous system reset during an SRAM write
+  workaround:
+    status: available
+    summary: Make a dummy SRAM read right after every reset.
+    steps:
+    - 'After each reset, read SRAM once before using it, for example load 0x20000000 into R0 and execute
+      LDR R1, [R0, #+0].'
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+- id: st-stm32c0-011-gif-clear-misses-transfer-error
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: dma
+  title: Clearing GIFx at the moment of a transfer error stops channel disable and TEIFx
+  description_summary: If software clears a channel's global flag GIFx (CGIFx in DMA_IFCR) in the same
+    cycle as a transfer error, the channel is not disabled automatically and TEIFx is not set. ST's HAL
+    does not clear GIFx on an active channel.
+  trigger_conditions:
+  - Software writes CGIFx while the channel is active
+  - A transfer error occurs in the same clock cycle
+  workaround:
+    status: available
+    summary: Do not clear GIFx on an active channel; use the HTIFx, TCIFx and TEIFx flags and their clear
+      bits.
+    steps:
+    - Clear only HTIFx, TCIFx and TEIFx (CHTIFx, CTCIFx, CTEIFx) while a channel is active, never CGIFx.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - dma-flags
+- id: st-stm32c0-011-sofx-lost-on-cfr-write
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX sync overrun flag SOFx can be lost while DMAMUX_CFR is written
+  description_summary: An overrun on one DMAMUX channel does not set its SOFx flag if it happens while
+    software writes DMAMUX_CFR to clear another channel's flag. This matters when several channels use
+    synchronization mode and can overrun.
+  trigger_conditions:
+  - Several DMAMUX channels in synchronization mode that can overrun
+  - Software clears a SOFx flag through DMAMUX_CFR
+  workaround:
+    status: none
+    summary: None; avoid synchronization mode on concurrent channels when two or more can overrun.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - dmamux
+  - overrun
+- id: st-stm32c0-011-ofx-missed-last-request
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: dma
+  title: Request generator overrun flag OFx missed at the last request, then one request only
+  description_summary: A trigger event that arrives in the last clock cycle of the trigger overrun condition,
+    while the last generated request is being served, does not set OFx; the next trigger then produces
+    a single DMA request whatever GNBREQ says. Only when GNBREQ[4:0] > 00001.
+  trigger_conditions:
+  - DMAMUX request generator with GNBREQ[4:0] greater than 00001
+  - Trigger event coinciding with the end of serving the last generated request
+  workaround:
+    status: none
+    summary: Make the trigger period longer than the time needed to serve all programmed requests.
+    steps:
+    - Choose a trigger period that leaves the DMA time to serve all GNBREQ+1 requests before the next
+      trigger.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.4.2
+  tags:
+  - dmamux
+  - overrun
+- id: st-stm32c0-011-ofx-lost-on-rgcfr-write
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: dma
+  title: Request generator overrun flag OFx can be lost while DMAMUX_RGCFR is written
+  description_summary: An overrun on one request generator channel does not set its OFx flag if it happens
+    while software writes DMAMUX_RGCFR to clear another channel's flag.
+  trigger_conditions:
+  - Several DMAMUX request generator channels that can overrun
+  - Software clears an OFx flag through DMAMUX_RGCFR
+  workaround:
+    status: none
+    summary: None; avoid request generator mode on concurrent channels when two or more can overrun.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.4.3
+  tags:
+  - dmamux
+  - overrun
+- id: st-stm32c0-011-wrong-request-on-cxcr-sync-write
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: dma
+  title: A DMAMUX_CxCR write that enables sync can route the old request
+  description_summary: A single DMAMUX_CxCR write that sets SE, changes DMAREQ_ID and SYNC_ID but leaves
+    a non-zero SPOL unchanged, made two AHB cycles after a sync event on the old sync input, routes the
+    previously selected DMA request.
+  trigger_conditions:
+  - SE = 0 with SPOL[1:0] not 00 before the write
+  - One write sets SE, changes DMAREQ_ID and SYNC_ID, keeps SPOL
+  - A sync event on the old input two AHB cycles before the write
+  workaround:
+    status: available
+    summary: Keep SPOL at 00 while SE is 0, and set SPOL in the same write that sets SE.
+    steps:
+    - Whenever SE is 0, keep SPOL[1:0] at 00.
+    - Enable synchronization with one DMAMUX_CxCR write that sets SE and a non-zero SPOL together.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.4.4
+  tags:
+  - dmamux
+- id: st-stm32c0-011-ovr-missed-eoc-clear
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC overrun flag may stay low if EOC is cleared as a new conversion ends
+  description_summary: If EOC is cleared, by reading ADC_DR or by software, in the same APB cycle as a
+    new result is written to ADC_DR, data is lost to the overrun but OVR may not be set.
+  trigger_conditions:
+  - EOC cleared in the same APB cycle as the end of a new conversion
+  workaround:
+    status: partial
+    summary: Clear EOC within one conversion period of the last conversion end, away from the next one.
+    steps:
+    - Read ADC_DR or clear EOC less than one ADC conversion cycle after the previous conversion ended.
+  detectability: documentation_only
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - overrun
+  - eoc
+- id: st-stm32c0-011-opm-trigger-missed-msm
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-pulse master timer misses a trigger at ARR in reset + trigger mode with MSM
+  description_summary: With cascaded one-pulse timers and the master in combined reset + trigger mode
+    with MSM set, a trigger arriving when the counter equals ARR produces no pulse.
+  trigger_conditions:
+  - OPM = 1, SMS[3:0] = 1000 and MSM = 1 on the master timer
+  - Trigger arrives while CNT equals ARR
+  workaround:
+    status: partial
+    summary: Keep MSM cleared unless cycle-accurate synchronization is required.
+    steps:
+    - Leave MSM = 0 in TIMx_SMCR when cycle-level synchronization of slaves is not needed; this also lowers
+      trigger latency.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - one-pulse
+  - master-slave
+- id: st-stm32c0-011-consecutive-compare-missed
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Second of two compare matches in consecutive cycles is missed
+  description_summary: When a CCR change makes the counter match CCR in two consecutive timer clock cycles
+    (ARR then 0 in edge-aligned mode, ARR-1 then ARR at the crest or 1 then 0 at the valley in center-aligned
+    mode with RCR = 0), the second compare event is lost. In toggle mode the output toggles once per period;
+    in center mode the compare flag and interrupt are missing.
+  trigger_conditions:
+  - CCR changed so that two compare matches fall on consecutive counter cycles at ARR/0, the crest or
+    the valley
+  - Typically toggle mode used to make a one-clock-wide pulse
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - output-compare
+  - toggle
+- id: st-stm32c0-011-ocref-clr-with-slave-reset
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Output compare clear misbehaves with an external counter reset
+  description_summary: 'In slave Reset, combined reset + trigger, or combined gated + reset mode, ocref_clr
+    is not generated correctly: if the output was cleared by ocref_clr and the counter reset comes before
+    the compare event, the PWM output stays inactive for one extra period.'
+  trigger_conditions:
+  - Slave mode Reset, combined reset + trigger, or combined gated + reset
+  - Output cleared by ocref_clr, then counter reset before the programmed compare event
+  workaround:
+    status: partial
+    summary: Clear the output with the break input and AOE = 1, or mask the counter reset during the PWM
+      on time.
+    steps:
+    - Use BKIN (or BKIN2) to clear the output, with automatic output enable (AOE = 1), or
+    - prevent the timer reset during the PWM on time, for example with a spare open-drain compare output
+      pulling the reset line low.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+  tags:
+  - pwm
+  - ocref-clr
+  - slave-mode
+- id: st-stm32c0-011-init-reentry-calendar-corrupt
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Re-entering RTC init mode one to two RTCCLK cycles after leaving can corrupt the calendar
+  description_summary: If INIT in RTC_ICSR is set one to two RTCCLK cycles after being cleared, INITF
+    can rise at once, drop for one RTCCLK period and rise again; calendar writes in that period are ignored
+    or corrupt calendar registers.
+  trigger_conditions:
+  - INIT set again within two RTCCLK cycles after being cleared
+  workaround:
+    status: available
+    summary: After leaving init mode, clear BYPSHAD and wait for RSF before entering it again.
+    steps:
+    - After exiting initialization, clear BYPSHAD if set, then wait for RSF before setting INIT again.
+    - Write all calendar registers in one initialization session.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - calendar
+  - initialization
+- id: st-stm32c0-011-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions: &id003
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm flag keeps setting while the core is halted in debug
+  description_summary: With the core halted in debug, the subsecond alarm downcounter keeps being clocked
+    even when the RTC is set to stop in debug; with MASKSS not zero and the alarm met just before the
+    halt, ALRAF or ALRBF is set again and again, so clearing it has no effect.
+  trigger_conditions:
+  - Core halted in debug
+  - MASKSS[3:0] not zero in RTC_ALRMASSR or RTC_ALRMBSSR
+  - Alarm condition met just before the halt
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.7.2
+- id: st-stm32c0-011-rtc-lost-on-system-reset
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: rtc
+  title: A system reset clears the RTC calendar and configuration
+  description_summary: A system reset also resets the RTC registers, so the calendar and the RTC configuration
+    are lost.
+  trigger_conditions:
+  - System reset while the RTC is in use
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.7.3
+- id: st-stm32c0-011-sda-setup-shorter-than-kernel-clock
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA sampled wrongly when data setup time is shorter than one I2C kernel clock
+  description_summary: If tSU;DAT on the bus is shorter than one I2CCLK period, the previous SDA value
+    is sampled, which can corrupt a received address, data byte or acknowledge.
+  trigger_conditions:
+  - Transmitter data setup time below one I2C kernel clock period
+  workaround:
+    status: partial
+    summary: Raise the I2C kernel clock or the transmitter's setup time.
+    steps:
+    - With the standard minimum setup times, use I2CCLK of at least 4 MHz in Standard mode, 10 MHz in
+      Fast mode and 20 MHz in Fast-mode Plus, or
+    - increase the transmitter's minimum data setup time.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - timing
+  - kernel-clock
+- id: st-stm32c0-011-spurious-berr-controller
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious bus error flag in controller mode
+  description_summary: In controller mode BERR in I2C_SR can be set and a bus error interrupt raised spuriously;
+    the transfer itself is not affected.
+  trigger_conditions:
+  - I2C in controller mode
+  workaround:
+    status: available
+    summary: Clear BERR in software and continue the transfer.
+    steps:
+    - On a bus error interrupt in controller mode, clear BERR; no other action is needed.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - bus-error
+  - controller
+- id: st-stm32c0-011-ovr-missed-underrun
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: OVR not set on target underrun when TXDR is written at the wrong moment
+  description_summary: In target transmit with NOSTRETCH = 1, an underrun sends 0xFF but OVR is not set
+    if I2C_TXDR is written between two kernel clocks before and three APB clocks after the start of the
+    next byte.
+  trigger_conditions:
+  - Target transmitter with clock stretching disabled (NOSTRETCH = 1)
+  - I2C_TXDR written right around the start of the next data byte
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.8.3
+  tags:
+  - target
+  - underrun
+  - nostretch
+- id: st-stm32c0-011-tx-stall-after-first-byte
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Transmission stalls after the first byte for some APB to kernel clock ratios
+  description_summary: If TXDATA holds no first byte, two bytes are requested in a row; when the first
+    is written within two kernel clocks of the request and APB/I2CCLK is between 1.5 and 3, the second
+    write is not seen and the peripheral stalls (with clock stretching) until PE is cleared or it is reset.
+  trigger_conditions:
+  - First byte not preloaded in I2C_TXDR
+  - APB clock to I2C kernel clock ratio between 1.5 and 3
+  - Clock stretching enabled (NOSTRETCH = 0)
+  workaround:
+    status: available
+    summary: Preload the first byte, or keep the APB to I2CCLK ratio below 1.5 or above 3.
+    steps:
+    - Write the first data byte to I2C_TXDR before the transfer starts, or
+    - set the APB clock so that APB/I2CCLK is below 1.5 or above 3.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.8.4
+  tags:
+  - dma
+  - clock-ratio
+- id: st-stm32c0-011-sda-held-smbus-timeout-target
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Target keeps SDA low after an SMBus timeout
+  description_summary: When tTIMEOUT or tLOW:SEXT expires while the target drives SDA low for an acknowledge,
+    TIMEOUT is reported but SDA is not released, stalling the bus so the controller cannot issue RESTART
+    or STOP.
+  trigger_conditions:
+  - SMBus target mode with timeout detection
+  - Timeout expires while the target acknowledges
+  workaround:
+    status: available
+    summary: On TIMEOUT in target mode, wait for the frame end; if STOPF is low, clear PE, wait three
+      APB clocks and re-enable.
+    steps:
+    - When TIMEOUT in I2C_ISR is set in target mode, wait until the frame should have ended.
+    - If STOPF is low, clear PE in I2C_CR1.
+    - Wait at least three APB clock cycles, then set PE again.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.8.5
+  tags:
+  - smbus
+  - timeout
+  - target
+- id: st-stm32c0-011-spi-slave-early-tc
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: TC set before the last bit in USART SPI slave mode at low baud rates
+  description_summary: In SPI slave mode, when the baud rate is low compared with the kernel and APB clocks,
+    TC can be set before the last bit is shifted out; disabling the USART on TC then corrupts that bit.
+  trigger_conditions:
+  - USART in SPI slave mode
+  - Low baud rate relative to USART kernel and APB clocks
+  - Peripheral disabled as soon as TC is set
+  workaround:
+    status: available
+    summary: After TC, wait until the clock line has been idle for more than half a clock period.
+    steps:
+    - On TC, wait until SCK has stayed idle for more than half a communication clock period before treating
+      the transmission as finished.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - spi-mode
+  - slave
+- id: st-stm32c0-011-glitch-in-stop-bit
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions: *id003
+  fixed_in_revision: null
+  peripheral: usart
+  title: A short low glitch in the second half of the stop bit corrupts received data
+  description_summary: In UART mode with oversampling by 8 or 16 and one or two stop bits, a low glitch
+    shorter than half a bit during the second half of the stop bit can corrupt the received data.
+  trigger_conditions:
+  - UART mode, oversampling by 8 or 16, one or two stop bits
+  - Noise on the receive line during the stop bit
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+- id: st-stm32c0-011-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during a reception can lose or corrupt data
+  description_summary: Disabling auto baud rate (clearing ABREN in USART_CR2) after a detection, while
+    data is being received, can make the receiver miss or corrupt data.
+  trigger_conditions:
+  - Auto baud rate detection used
+  - ABREN cleared while a reception is ongoing
+  workaround:
+    status: available
+    summary: Do not clear ABREN.
+    steps:
+    - Leave ABREN set once auto baud rate has been used.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.9.3
+  tags:
+  - auto-baud
+- id: st-stm32c0-011-ne-set-with-onebit
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: Noise error flag set although ONEBIT is set
+  description_summary: With ONEBIT set in USART_CR3 (one-sample method), NE should stay clear, but it
+    is set when noise is detected on the start bit.
+  trigger_conditions:
+  - ONEBIT = 1 in USART_CR3
+  - Noise on the start bit
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.9.4
+  tags:
+  - noise
+  - onebit
+- id: st-stm32c0-011-bsy-stays-high-on-disable
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY can stay high after the SPI is disabled
+  description_summary: BSY may remain set after disabling the SPI in master transmit with TXE low, in
+    master receive-only before an SCK edge follows RXNE, or in slave mode when NSS is removed mid-transfer.
+  trigger_conditions:
+  - SPI disabled in master transmit with TXE = 0, in master receive-only right after RXNE, or in slave
+    mode with NSS released during a transfer
+  workaround:
+    status: available
+    summary: Disable in master transmit only when TXE = 1 and BSY = 0, ignore BSY in receive-only, and
+      keep NSS asserted during slave transfers.
+    steps:
+    - 'Master transmit: disable SPI only when TXE = 1 and BSY = 0.'
+    - 'Master receive-only: do not rely on BSY.'
+    - 'Slave: do not release NSS during a transfer.'
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - bsy
+  - disable
+- id: st-stm32c0-011-bsy-unreliable-slave-end
+  vendor: st
+  family: stm32c0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: BSY may stay high at the end of a slave transfer
+  description_summary: In slave mode BSY can sporadically remain set after a transfer when the CPU clock
+    and the master's SCK coincide, so BSY cannot be trusted to detect the end of a transaction.
+  trigger_conditions:
+  - SPI slave mode
+  - Software uses BSY alone to detect the end of a transfer
+  workaround:
+    status: available
+    summary: Detect the end with NSS or RXNE, or with BSY plus a timeout in transmit-only mode.
+    steps:
+    - With hardware NSS from the master, use the NSS signal.
+    - When receiving, use RXNE.
+    - In transmit-only mode, use BSY together with a timeout started at the TXE of the last frame; or
+      write the last data, wait for TXE, clear SPE before the frame ends, then wait for BSY low.
+  detectability: static
+  source:
+    document_id: ES0569
+    document_revision: '4'
+    date: '2023-06-22'
+    title: STM32C011x4/x6 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0569-stm32c011x4x6-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - bsy
+  - slave
