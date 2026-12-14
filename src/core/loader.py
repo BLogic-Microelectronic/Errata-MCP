@@ -446,7 +446,7 @@ def _load(data_dir: str | Path | None, *, check_schema: bool) -> ErrataDataset:
                 if r.reference_only and str(doc["schema_version"]) not in ("0.3", "0.4"):
                     problems.append(
                         ValidationProblem(
-                            file, f"/records/{i}/reference_only", "needs schema_version '0.3' in this file"
+                            file, f"/records/{i}/reference_only", "needs schema_version '0.3' or later in this file"
                         )
                     )
                 problems.extend(_check_date_version(file, f"/records/{i}/source/date", r.source, doc))
