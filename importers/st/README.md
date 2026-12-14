@@ -210,6 +210,23 @@ needs its columns added to `COLUMNS`.
 - Written by agent B (A-012, B-121); an untracked drafting script wrote the
   file, and the YAML is the data.
 
+## Status for STM32L031xx/STM32L041xx (ES0322)
+
+- `data/st/stm32l0/errata-es0322.yaml` holds the 60 limitations of ES0322
+  Rev 5 (1 August 2024), Table 3, read on 2026-12-14 through a web text
+  extractor. 55 sections read the same as in ES0292 (STM32L07x/L08x) and reuse
+  those summaries; 2.1.7 (SRAM limited to 4 Kbytes), 2.1.9 (EEPROM on in
+  Standby), 2.2.1 (no hysteresis on PH0/PH1, LQFP48), 2.2.2 (TIM2/TIM21
+  functions missing on PA8, PB6, PA11) and 2.9.7 (tamper edge before enabling)
+  are new.
+- Table 3 has three columns: Rev. A, Rev. B and Rev. "Y, 1, X". Eight rows are
+  fixed in B and two (2.1.4, 2.1.6) in the third column, recorded as fixed in
+  Y, its first marking.
+- `data/st/stm32l0/revisions-stm32l031-041.yaml` comes from Table 2: A 0x1000,
+  B 0x2000, Y 0x2008, and 1 and X both 0x2018. No `device_id` is set.
+- Documentation errata in Table 4 have no record. Written by agent B (B-126);
+  an untracked drafting script wrote the file, and the YAML is the data.
+
 ## Status for STM32L07xxx/STM32L08xxx (ES0292)
 
 - `data/st/stm32l0/errata-es0292.yaml` holds the 69 limitations of ES0292
