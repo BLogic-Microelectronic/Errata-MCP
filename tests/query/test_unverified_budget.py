@@ -31,8 +31,9 @@ RECORD_BUDGET = {
     # ES0506 2.8.2: printed in the body with no Table 3 row, so its revisions
     # are unverified (B-146). ES0557 2.1.2: the table reader finds no row for
     # it, so its revisions are unverified (B-147); the same for ES0556 2.1.2
-    # (B-148).
-    "st": (28, 29),
+    # (B-148). ES0673 2.2.1: described in the body with no Table 3 row, so its
+    # revisions and workaround status are unverified (B-157).
+    "st": (29, 31),
     "ti": (16, 16),
 }
 
