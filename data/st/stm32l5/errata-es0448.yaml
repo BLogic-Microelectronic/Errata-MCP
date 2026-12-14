@@ -1,0 +1,3082 @@
+# STM32L552/L562 errata from ST ES0448 Rev 9 (2023-09-12).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 3 has three status columns, Rev. A, Rev. B and Rev. Z. Rows marked only
+# for A list B as fixed-in; 2.2.16 (A and B) lists Z; 2.2.17 (B only) lists Z.
+# Table 4 documentation errata (2.5.15, 2.13.4) have no record.
+# Where ES0448 prints the same section as another ST sheet already in this
+# repository (ES0510, ES0393, ES0456, ES0431, ES0587, ES0478 or ES0445), that
+# sheet's summary was reused after reading both; each record cites ES0448.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32l5-552-562-fp-state-cleared-on-exception-return-fault
+  vendor: st
+  family: stm32l5
+  part_numbers: &id001
+  - STM32L552xC
+  - STM32L552xE
+  - STM32L562xE
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: core
+  title: Floating-point state can be wrongly cleared on some exception return faults
+  description_summary: When an exception return raises SFSR.INVER, UFSR.INVPC or SFSR.LSERR with FPCCR.CLRONRET
+    set, EXC_RETURN[4] = 0 and LSPACT = 0, the floating-point state can be cleared although it should
+    not be, so a Non-secure function can clear the Secure floating-point context. The case always raises
+    a Secure fault and leaks no data.
+  trigger_conditions:
+  - Exception return fault (SFSR.INVER, UFSR.INVPC or SFSR.LSERR)
+  - FPCCR.CLRONRET set, EXC_RETURN[4] = 0 and LSPACT = 0
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+- id: st-stm32l5-552-562-mpu-permission-fault-before-unaligned
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: core
+  title: MPU permission fault is raised instead of an unaligned-access UsageFault on device memory
+  description_summary: When an unaligned load or store to device memory also hits an MPU region that forbids
+    the access, the Cortex-M33 raises a MemManage fault rather than the UNALIGNED UsageFault.
+  trigger_conditions:
+  - MPU enabled
+  - Unaligned load or store to a location the MPU marks as device memory
+  - The single region hit forbids the access (unprivileged or read-only)
+  workaround:
+    status: none
+    summary: None. ST notes that Armv7-M allowed this, so software is not expected to depend on it.
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.2
+  tags:
+  - mpu
+  - fault
+- id: st-stm32l5-552-562-jtag-without-njtrst
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: debug
+  title: Full JTAG cannot be used without the NJTRST pin
+  description_summary: When PB4 (NJTRST) is used as a GPIO or for another alternate function, a debugger
+    using the 4-wire JTAG port loses its connection.
+  trigger_conditions:
+  - 4-wire JTAG debugging
+  - PB4 used as GPIO or for an alternate function other than NJTRST
+  workaround:
+    status: available
+    summary: Debug through SWD instead of 4-wire JTAG.
+    steps:
+    - Connect the debugger through SWD instead of the 4-wire JTAG port.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - jtag
+  - pb4
+- id: st-stm32l5-552-562-stop2-overconsumption-pa15-pullup
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: power
+  title: Extra current in Stop 2 with the PA15 pull-up enabled
+  description_summary: With the PA15 pull-up enabled, the device draws extra current in Stop 2 because
+    the pull-up works against the UCPD dead battery pull-down.
+  trigger_conditions:
+  - Stop 2 mode
+  - PA15 pull-up enabled with UCPD dead battery behaviour active
+  workaround:
+    status: available
+    summary: Disable the UCPD dead battery behaviour before entering Stop 2.
+    steps:
+    - Set UCPD_DBDIS in PWR_CR3 before entering Stop 2.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+- id: st-stm32l5-552-562-pwr-scr-not-secure-lpmsec
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: power
+  title: PWR status clear register is not secure when LPMSEC is set
+  description_summary: With TrustZone enabled (TZEN = 1) and LPMSEC set, Non-secure code can still read
+    and write PWR_SCR, so it can clear the PWR status flags. The section title names PWR_SRR; its text
+    names PWR_SCR.
+  trigger_conditions:
+  - TZEN = 1
+  - LPMSEC set
+  - Non-secure access to PWR_SCR
+  workaround:
+    status: none
+    summary: None; secure boot code can take care of clearing the flags.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+- id: st-stm32l5-552-562-sdmmc1smen-word-access-only
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: clock
+  title: SDMMC1SMEN in RCC_AHB2SMENR changes only with a 32-bit write
+  description_summary: Byte and half-word writes to RCC_AHB2SMENR do not change the SDMMC1SMEN bit; only
+    word writes take effect.
+  trigger_conditions:
+  - SDMMC1SMEN in RCC_AHB2SMENR modified with a byte or half-word access
+  workaround:
+    status: available
+    summary: Write RCC_AHB2SMENR with word accesses only.
+    steps:
+    - Use a 32-bit read-modify-write of RCC_AHB2SMENR to change SDMMC1SMEN.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+  tags:
+  - sdmmc
+  - rcc
+  - access-width
+- id: st-stm32l5-552-562-hse-slow-start-low-vdd
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: clock
+  title: HSE can take hundreds of milliseconds to start below 2.7 V
+  description_summary: With VDD below 2.7 V, HSERDY can take several hundred milliseconds to rise after
+    HSE is enabled.
+  trigger_conditions:
+  - VDD below 2.7 V
+  - HSE enabled
+  workaround:
+    status: partial
+    summary: Drive PH0 and PH1 low as GPIO outputs before enabling HSE.
+    steps:
+    - Configure PH0 and PH1 as GPIO outputs driving low.
+    - Then enable the HSE oscillator.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+  tags:
+  - hse
+  - startup
+- id: st-stm32l5-552-562-smps-lp-mode-limited-6ma
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: power
+  title: SMPS low-power mode supplies only up to 6 mA
+  description_summary: In SMPS low-power mode the SMPS can deliver at most 6 mA.
+  trigger_conditions:
+  - SMPS in low-power mode
+  - Load above 6 mA
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+- id: st-stm32l5-552-562-lsi-unstable-rtc-css-lse
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: clock
+  title: LSI can become unstable when it clocks the RTC or the CSS on LSE
+  description_summary: After a VDD-domain reset that leaves the backup domain powered (for example Shutdown
+    exit), LSI clocking the RTC or the CSS on LSE can run with a duty cycle far from 50 % and a frequency
+    well above 32 kHz.
+  trigger_conditions:
+  - LSI clocks the RTC, or the CSS on LSE is enabled
+  - VDD domain reset while the backup domain keeps power
+  workaround:
+    status: partial
+    summary: Clock the RTC from LSE or HSE/32 without the CSS on LSE, or reset the backup domain at each
+      power-up when BORRSTF is set.
+    steps:
+    - Either clock the RTC from LSE or HSE/32 and do not use the CSS on LSE.
+    - Or, when LSI clocks the RTC or LSECSSON is set, reset the backup domain at each VDD power-up (BORRSTF
+      set); if VBAT is supplied separately, restore the RTC settings, backup registers and tamper configuration
+      afterwards.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+  tags:
+  - lsi
+  - lse-css
+  - shutdown
+- id: st-stm32l5-552-562-regulator-startup-fails-low-vdd
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: power
+  title: Internal regulator may fail to start with VDD below 2.9 V
+  description_summary: Depending on how fast VDD rises, the internal regulator might not start correctly
+    when VDD is below 2.9 V.
+  trigger_conditions:
+  - Power-up with VDD below 2.9 V
+  - VDD rise speed in the problematic range
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+  tags:
+  - regulator
+  - power-up
+- id: st-stm32l5-552-562-range-change-in-smps-bypass
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: power
+  title: Voltage scaling range cannot be changed while the SMPS is in bypass
+  description_summary: The voltage scaling range cannot be changed while the SMPS is in bypass mode. Leaving
+    bypass first works only when bypass was entered by software, not when it was forced by a VDD drop.
+  trigger_conditions:
+  - SMPS in bypass mode
+  - Voltage scaling range change requested
+  workaround:
+    status: partial
+    summary: Leave SMPS bypass, change the range, then enter bypass again; not possible when bypass came
+      from a VDD drop.
+    steps:
+    - Exit SMPS bypass mode.
+    - Change the voltage scaling range.
+    - Enter SMPS bypass mode again.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.9
+- id: st-stm32l5-552-562-bank2-read-during-ob-erase
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: flash
+  title: Reading Bank 2 while an option byte change erases it gives unpredictable results
+  description_summary: When an option byte write erases Bank 2, for example an RDP level decrease, reads
+    from Bank 2 during that erase return unpredictable results.
+  trigger_conditions:
+  - Option byte change that erases Bank 2 (for example RDP decrease)
+  - Bank 2 read during the erase
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.10
+- id: st-stm32l5-552-562-usb-crs-ucpd-not-restored-after-stop2
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: power
+  title: USB, CRS and UCPD may not be restored correctly after Stop 2
+  description_summary: After a wakeup from Stop 2, the USB, CRS and UCPD peripherals may not return to
+    their previous state correctly.
+  trigger_conditions:
+  - USB, CRS or UCPD in use
+  - Stop 2 entry and wakeup
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+- id: st-stm32l5-552-562-lprun-to-standby-sram2-not-direct
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: power
+  title: Low-power run cannot go straight to Standby with SRAM2 retention
+  description_summary: The device cannot go directly from Low-power run mode to Standby with SRAM2_4KB
+    or Standby with SRAM2_Full.
+  trigger_conditions:
+  - Low-power run mode
+  - Standby with SRAM2 retention entered directly
+  workaround:
+    status: available
+    summary: Switch to Run mode before entering Standby with SRAM2 retention.
+    steps:
+    - Leave Low-power run for Run mode.
+    - Then enter Standby mode with SRAM2 retention.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.12
+- id: st-stm32l5-552-562-pa15-pupen-inhibits-pb15-dead-battery
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: gpio
+  title: PA15_PUPEN option bit also inhibits the PB15 (UCPD1_CC2) dead battery pull-down
+  description_summary: Setting the PA15_PUPEN option bit in FLASH_OPTR, which enables JTAG on PA15, also
+    disables the UCPD dead battery pull-down on PB15 (UCPD1_CC2).
+  trigger_conditions:
+  - PA15_PUPEN option bit used
+  - UCPD1 dead battery behaviour expected on PB15
+  workaround:
+    status: available
+    summary: Debug through serial wire (SWD) instead.
+    steps:
+    - Use serial wire debug (SWD) rather than setting PA15_PUPEN for JTAG.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.13
+- id: st-stm32l5-552-562-pc1-spurious-secure-lptim2-in1-pc0
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: gpio
+  title: PC1 is spuriously made secure when LPTIM2_IN1 is on PC0
+  description_summary: When LPTIM2_IN1 is mapped on PC0 and both LPTIM2 and PC0 are secure, PC1 also becomes
+    secure.
+  trigger_conditions:
+  - LPTIM2_IN1 on PC0
+  - LPTIM2 and PC0 configured secure
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.14
+- id: st-stm32l5-552-562-unbonded-gpios-ufbga132-wlcsp81
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: gpio
+  title: Some GPIOs are not bonded in UFBGA132 and WLCSP81 packages
+  description_summary: PB12 is not bonded on the STM32L5x2QxIxQ (UFBGA132) parts, and PE13 to PE15 are
+    not bonded on the STM32L5x2MxYxP (WLCSP81) parts.
+  trigger_conditions:
+  - UFBGA132 package (PB12) or WLCSP81 package (PE13 to PE15)
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.15
+- id: st-stm32l5-552-562-smps-regulation-lost-entering-lp
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: Z
+  peripheral: power
+  title: SMPS regulation can be lost when entering SMPS low-power mode
+  description_summary: When the device enters SMPS low-power mode, SMPS regulation can stop and the Vcore
+    supply is lost, so SMPS low-power mode must not be selected.
+  trigger_conditions:
+  - SMPS low-power mode entered
+  workaround:
+    status: partial
+    summary: Use only the SMPS high-power mode.
+    steps:
+    - Keep the SMPS in high-power mode and do not use its low-power mode.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.16
+- id: st-stm32l5-552-562-smps-state-unpredictable-after-bypass-power-cycle
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Z
+  peripheral: power
+  title: SMPS state can be unpredictable after a power cycle in bypass
+  description_summary: After a power cycle while the SMPS was in bypass (BYPASS_RDY = 1), the SMPS state
+    can be unpredictable, for example stuck in bypass or with SMPSFSTEN set. The probability is low.
+  trigger_conditions:
+  - Power cycle with the SMPS in bypass (BYPASS_RDY = 1)
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.17
+- id: st-stm32l5-552-562-eccr-corrupted-reset-during-program
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: flash
+  title: FLASH_ECCR can be corrupted by a reset or power-down during program or erase
+  description_summary: If a reset or power-down hits a flash program or erase operation and the same location
+    is read afterwards, FLASH_ECCR can be corrupted.
+  trigger_conditions:
+  - Reset or power-down during a flash program or erase
+  - Later read of the interrupted location
+  workaround:
+    status: available
+    summary: Erase the page or pages that hold the interrupted location.
+    steps:
+    - Erase the flash page or pages that hold the location being programmed when the reset occurred.
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.18
+  tags:
+  - ecc
+- id: st-stm32l5-552-562-sram-first-write-lost-after-reset
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: ram
+  title: First SRAM write after a system reset can be lost
+  description_summary: A system reset at a critical moment can disturb the SRAM state machine, so the
+    first SRAM write after the reset may fail.
+  trigger_conditions:
+  - System reset
+  - First access to an SRAM instance after reset is a write
+  workaround:
+    status: available
+    summary: After reset, do a dummy read of each 32-Kbyte SRAM instance, with a dummy variable initialization
+      or a dummy LDR sequence.
+    steps:
+    - After every reset, read each 32-Kbyte SRAM instance once before writing to it.
+    - 'Method 1: initialise a dummy variable in each instance.'
+    - 'Method 2: a dummy LDR from 0x20000000, 0x20008000, 0x20010000 and so on in 32-Kbyte steps, ending
+      with 0x2003F000 where the last SRAM2 cut starts.'
+    - Instances with parity check enabled must use method 1.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.19
+- id: st-stm32l5-552-562-backup-domain-missed-por-100-700mv
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: power
+  title: Backup domain reset can be missed when its supply drops to 100-700 mV
+  description_summary: If the backup domain supply falls only into a window of about 100 mV to 700 mV
+    during power-off, its power-on reset can be missed and the backup registers come up with unpredictable
+    values.
+  trigger_conditions:
+  - VDD and VBAT drop that stays between about 100 and 700 mV before rising again
+  workaround:
+    status: available
+    summary: Keep VDD and VBAT below 100 mV for over 200 ms before power-on, or detect a power-on at boot
+      and reset the backup domain by software.
+    steps:
+    - Either let VDD and VBAT stay below 100 mV for more than 200 ms before each power-on.
+    - 'Or detect a power-on at the start of the boot code: BORRSTF in RCC_CSR is set, and, when Shutdown
+      mode is used, a backup register no longer holds its marker value (16 bits set, 16 cleared), and
+      no tamper flag is set when tamper detection is on.'
+    - 'On a power-on: set PWREN, set DBP, write 0x0001 0000 to RCC_BDCR, read RCC_BDCR back, write 0x0000
+      0000 to RCC_BDCR, then set RMVF in RCC_CSR to clear BORRSTF.'
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.20
+- id: st-stm32l5-552-562-pc13-disturbs-lse
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: clock
+  title: Toggling PC13 disturbs the LSE clock
+  description_summary: Signal transitions on the PC13 port disturb the LSE oscillator.
+  trigger_conditions:
+  - PC13 toggling while LSE runs
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.21
+  tags:
+  - lse
+  - gpio
+- id: st-stm32l5-552-562-gpio-output-blocked-internal-dac
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: dac
+  title: GPIO of a DAC channel cannot be an output when the DAC drives only on-chip peripherals
+  description_summary: When a DAC output is connected only to on-chip peripherals, the matching GPIO output
+    buffer stays disabled, so the pin works only in input or analog mode.
+  trigger_conditions:
+  - DAC output configured for on-chip peripheral connection only
+  - Its GPIO used in output or alternate function mode
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - gpio
+  - internal-connection
+- id: st-stm32l5-552-562-sync-burst-dummy-reads
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FSMC inserts two dummy reads at the end of synchronous bursts
+  description_summary: Synchronous memory burst reads end with two extra read cycles. The extra data is
+    discarded and the document reports no functional failure.
+  trigger_conditions:
+  - Burst read from a synchronous memory through the FSMC
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - burst
+- id: st-stm32l5-552-562-fsmc-nand-busy-wrong-data
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Wrong data read from a NAND that is still busy
+  description_summary: If R/B (on NWAIT) goes active as chip select is released after a read command,
+    the NAND controller can miss it and sample wrong data when MEMSET is 0x00 or ATTHOLD is 0x00 or 0x01.
+  trigger_conditions:
+  - NAND flash with R/B connected to NWAIT
+  - MEMSET = 0x00, or ATTHOLD = 0x00 or 0x01
+  workaround:
+    status: available
+    summary: Set MEMSET above 0x00 or ATTHOLD above 0x01.
+    steps:
+    - Set MEMSET above 0x00, or ATTHOLD above 0x01.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.2
+  tags:
+  - nand
+- id: st-stm32l5-552-562-psram-fifo-write-corruption
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Specific write FIFO sequence to synchronous PSRAM corrupts a byte
+  description_summary: With the FMC write FIFO on, a burst write that fills the FIFO, a FIFO address rollover,
+    a single byte written to the burst's first FIFO location and further data written while that byte
+    is sent can corrupt that byte or the next one.
+  trigger_conditions:
+  - FMC write FIFO enabled
+  - Synchronous PSRAM written with bursts mixed with single-byte writes
+  workaround:
+    status: available
+    summary: Use asynchronous write mode or disable the write FIFO.
+    steps:
+    - Use the FMC in asynchronous write mode.
+    - Or disable the FMC write FIFO.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.3
+  tags:
+  - psram
+  - write-fifo
+- id: st-stm32l5-552-562-octospi-transfer-without-address-phase-not-starting
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI indirect read or status polling with no address phase does not start
+  description_summary: An indirect read or automatic status-polling transfer set up in OCTOSPI_CCR with
+    a command phase and SDR or DTR octal data phase but no address phase never starts.
+  trigger_conditions:
+  - Indirect read or automatic status-polling mode
+  - Command phase and octal data phase, no address phase
+  workaround:
+    status: available
+    summary: Use an address phase instead of the command phase and send the command through OCTOSPI_AR.
+    steps:
+    - Configure the transfer with an address phase and no command phase.
+    - Write the command value into OCTOSPI_AR so that it goes out as the address.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - octospi
+  - polling
+- id: st-stm32l5-552-562-octospi-dtr-indirect-read-last-two-bytes
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI DTR octal indirect read can corrupt data when the last two bytes are read separately
+  description_summary: An indirect read from a DTR octal-SPI memory can return corrupted data when the
+    length in OCTOSPI_DLR is 32n + 2 (34, 66, 98, ...), the last two bytes are taken by different requests,
+    and the second-last request is wider than one byte.
+  trigger_conditions:
+  - Indirect read from a DTR octal-SPI memory
+  - OCTOSPI_DLR length of 32n + 2 bytes
+  - Last two bytes read by separate requests, the second-last one wider than a byte
+  workaround:
+    status: available
+    summary: Read the last two bytes with one request, or each with a one-byte access.
+    steps:
+    - Read the last two bytes of the transfer with a single request.
+    - Or read each of the last two bytes with a one-byte access.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.2
+  tags:
+  - octospi
+  - dtr
+- id: st-stm32l5-552-562-octospi-spurious-irq-and-match-mask-zero
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI AND-match polling with every bit masked can raise a spurious interrupt
+  description_summary: In automatic status-polling mode with AND match, setting MASK[31:0] to 0 (all bits
+    masked) can make the OCTOSPI raise an interrupt that does not correspond to a real match.
+  trigger_conditions:
+  - Automatic status-polling mode, AND-match method
+  - MASK[31:0] = 0x0000 0000
+  workaround:
+    status: available
+    summary: Do not program MASK[31:0] to 0x0000 0000.
+    steps:
+    - Leave at least one bit unmasked in MASK[31:0] when using AND-match polling.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.3
+  tags:
+  - octospi
+  - polling
+- id: st-stm32l5-552-562-octospi-hybrid-wrap-corrupted-by-internal-event
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI hybrid wrap transfer corrupted by a timeout, boundary, MAXTRAN or refresh event
+  description_summary: An internal event tied to TIMEOUT[15:0], CSBOUND[4:0], MAXTRAN[7:0] or REFRESH[31:0]
+    can disturb a hybrid wrap transaction in progress, and the rest of its data is then corrupted.
+  trigger_conditions:
+  - Hybrid wrap transaction in progress
+  - TIMEOUT, CSBOUND, MAXTRAN or REFRESH set so that its event can occur during the transaction
+  workaround:
+    status: available
+    summary: Program those bitfields so that none of their events can occur during hybrid wrap transactions.
+    steps:
+    - Choose TIMEOUT[15:0], CSBOUND[4:0], MAXTRAN[7:0] and REFRESH[31:0] so that no related internal event
+      falls inside a hybrid wrap transaction.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.4
+  tags:
+  - octospi
+  - wrap
+- id: st-stm32l5-552-562-octospi-hybrid-wrap-registers-not-functional
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI_WPABR and OCTOSPI_WPTCR have no effect
+  description_summary: The hybrid wrap registers OCTOSPI_WPABR and OCTOSPI_WPTCR do not work. Memories
+    that need other alternate-byte or timing settings for hybrid wrap than the OCTOSPI_ABR and OCTOSPI_TCR
+    settings used for reads are therefore not supported. ST notes that most memories accept the same settings
+    for both.
+  trigger_conditions:
+  - External memory needing hybrid wrap settings that differ from its read settings
+  workaround:
+    status: available
+    summary: Use only memories that accept the same settings for hybrid wrap and for reads.
+    steps:
+    - Pick external memories whose hybrid wrap can use the same alternate-byte and timing settings as
+      their reads.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.5
+  tags:
+  - octospi
+  - wrap
+- id: st-stm32l5-552-562-octospi-odd-address-count-modes
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI needs even addresses and byte counts in some modes
+  description_summary: Odd addresses and odd byte counts are not supported in some mode combinations (Table
+    5 of the sheet). In DQM = 1 mode and in octal-SPI RAM DTR mode without RDS or WDM, indirect accesses
+    need an even address and an even byte count, and a memory-mapped write gives a slave error on an odd
+    address and loses the last byte on an odd count. In DTR mode with RDS/WDM and in HyperBus mode, only
+    indirect reads need an even address and count.
+  trigger_conditions:
+  - DQM = 1, DTR without RDS, DTR with RDS/WDM, or HyperBus mode
+  - Odd address or odd byte count
+  workaround:
+    status: available
+    summary: Avoid odd addresses and odd byte counts where Table 5 does not support them.
+    steps:
+    - In DQM = 1 mode or DTR mode without RDS, use an even address and an even byte count for indirect
+      accesses and for memory-mapped writes.
+    - In DTR mode with RDS/WDM or in HyperBus mode, use an even address and an even byte count for indirect
+      reads.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.6
+- id: st-stm32l5-552-562-octospi-rxfifo-overrun-precise-frequency
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: qspi
+  title: OCTOSPI receive FIFO overrun at precise frequencies corrupts data
+  description_summary: At some precise frequencies the OCTOSPI receive FIFO can overrun during memory
+    reads, corrupting one byte, or two bytes in DTR octal-SPI mode. Indirect and memory-mapped reads of
+    any memory type can be affected.
+  trigger_conditions:
+  - OCTOSPI memory read at one of the affected frequencies
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.7
+- id: st-stm32l5-552-562-octospi-mm-write-error-dqse-clear
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI memory-mapped writes return errors when DQSE is cleared
+  description_summary: Clearing DQSE in OCTOSPI_WCCR, as for memories without a DQS pin, makes every memory-mapped
+    write answer with an error.
+  trigger_conditions:
+  - OCTOSPI memory-mapped writes
+  - DQSE = 0 in OCTOSPI_WCCR
+  workaround:
+    status: partial
+    summary: Set DQSE for memory-mapped writes even when the memory has no DQS pin.
+    steps:
+    - For memory-mapped writes, set DQSE in OCTOSPI_WCCR, even if the memory has no DQS pin.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.8
+  tags:
+  - octospi
+- id: st-stm32l5-552-562-octospi-byte-dropped-sdr-mode3-split
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI can drop a byte when an SDR read in clock mode 3 is split automatically
+  description_summary: In clock mode 3 with SDR reads, when CSBOUND, REFRESH, TIMEOUT or MAXTRAN splits
+    a continuous read, the last byte before the split is lost and later bytes appear one address early.
+  trigger_conditions:
+  - CKMODE = 1 (clock mode 3)
+  - SDR read (DDTR = 0)
+  - Automatic transfer split enabled
+  workaround:
+    status: available
+    summary: Use clock mode 0 in SDR mode.
+    steps:
+    - In SDR mode, use clock mode 0 by clearing the CKMODE bit in OCTOSPI_DCR1.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.9
+  tags:
+  - octospi
+- id: st-stm32l5-552-562-octospi-dqs-only-octal-mode
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI reads in single, dual or quad mode can be corrupted with DQS input enabled
+  description_summary: With DQSE set in OCTOSPI_CCR, data read in single-, dual- or quad-SPI mode can
+    be corrupted. Only octal-SPI mode (DMODE = 100) works with the DQS input enabled.
+  trigger_conditions:
+  - DQSE = 1 in OCTOSPI_CCR
+  - Data phase in single-, dual- or quad-SPI mode
+  workaround:
+    status: none
+    summary: None; use the DQS input only with octal-SPI data mode.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.10
+  tags:
+  - octospi
+  - dqs
+- id: st-stm32l5-552-562-octospi-extra-bytes-dqs-short-data
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI indirect reads with DQS can return extra bytes when the data phase is short
+  description_summary: In indirect read mode with DQS enabled, extra bytes can be received when the data
+    phase takes fewer cycles than the command, address, alternate-byte and dummy phases together.
+  trigger_conditions:
+  - Indirect read mode with DQSE = 1
+  - Data phase shorter than command + address + alternate + dummy phases
+  workaround:
+    status: available
+    summary: Avoid such short data phases, or abort right after reading the needed bytes.
+    steps:
+    - Do not program transfers whose data phase is shorter than the command, address, alternate-byte and
+      dummy phases together.
+    - Otherwise, abort the transfer as soon as all needed bytes have been read from OCTOSPI_DR.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.11
+  tags:
+  - octospi
+  - dqs
+- id: st-stm32l5-552-562-octospi-read-needs-two-cycles-before-data
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI reads without DQS sample wrong data when fewer than two cycles precede the data phase
+  description_summary: When DQS is disabled (DQSE = 0) and the command, address, alternate-byte and dummy
+    phases together take less than two cycles, data read in indirect or memory-mapped mode are not sampled
+    correctly.
+  trigger_conditions:
+  - DQSE = 0
+  - Data phase read in indirect or memory-mapped mode
+  - Command, address, alternate and dummy phases total fewer than two cycles
+  workaround:
+    status: available
+    summary: Make sure at least two cycles come before the data phase.
+    steps:
+    - For example send one address byte in SDR quad-SPI (ADMODE = 011, ADSIZE = 00, ADDDTR = 0) or two
+      address bytes in SDR octal-SPI (ADMODE = 100, ADSIZE = 01, ADDDTR = 0).
+    - Or send four address bytes in DTR octal-SPI (ADMODE = 100, ADSIZE = 11, ADDDTR = 1).
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.12
+  tags:
+  - octospi
+  - dqs
+- id: st-stm32l5-552-562-octospi-misaligned-ar-before-mm
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Misaligned address left in OCTOSPI_AR before switching to memory-mapped mode can deadlock or
+    corrupt writes
+  description_summary: Writing a misaligned address to OCTOSPI_AR in indirect write mode with DQSE = 1,
+    then switching to memory-mapped mode without triggering the write, may deadlock the first memory-mapped
+    request or corrupt the first memory-mapped writes. Rewriting AR with an aligned address before the
+    indirect write corrupts that write's data instead.
+  trigger_conditions:
+  - FMODE = 00 and DQSE = 1
+  - OCTOSPI_AR written with an address that is odd (two bytes per cycle) or not a multiple of four (four
+    bytes per cycle)
+  - Switch to memory-mapped mode without triggering the indirect write
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.13
+  tags:
+  - octospi
+- id: st-stm32l5-552-562-octospi-hyperbus-dqs-min-latency
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: HyperBus reads with DQS deadlock if latency is below six cycles
+  description_summary: With DQS used for a HyperBus memory, programming fewer than six latency cycles
+    in TACC[7:0] of OCTOSPI_HLCR deadlocks reads.
+  trigger_conditions:
+  - HyperBus memory with DQS
+  - TACC below 6
+  workaround:
+    status: available
+    summary: Configure the memory and the controller for at least six latency cycles.
+    steps:
+    - When DQS is used with HyperBus memory, configure both the memory and the OCTOSPI (TACC[7:0] in OCTOSPI_HLCR)
+      for at least six latency clock cycles.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.14
+  tags:
+  - octospi
+  - hyperbus
+- id: st-stm32l5-552-562-octospi-misaligned-write-then-same-address
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: OCTOSPI memory-mapped write to a misaligned address is lost if the same address is accessed right
+    after
+  description_summary: In memory-mapped mode with DQS, a write to an odd address in octal DTR or dual-quad
+    DTR mode is discarded when the next AHB cycle requests the same address.
+  trigger_conditions:
+  - Memory-mapped mode with DQS
+  - Octal DTR or dual-quad DTR
+  - Write to an odd address directly followed by an access to that address
+  workaround:
+    status: available
+    summary: Use even addresses, or put a NOP or delay between the write and the next access to that address.
+    steps:
+    - In Octal DTR or Dual-quad DTR mode, issue commands only to even (aligned) addresses, or
+    - After a memory-mapped write, insert a NOP or a software delay before the next access to the same
+      address instead of accessing it back to back.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.16
+  tags:
+  - octospi
+- id: st-stm32l5-552-562-octospi-abort-no-ahb-error-incr-burst
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Setting ABORT gives no AHB error for an undefined-length incremental burst
+  description_summary: Setting ABORT in OCTOSPI_CR should raise an AHB error for an ongoing request, but
+    it does not when that request is an undefined-length incremental burst.
+  trigger_conditions:
+  - ABORT set during an undefined-length incremental AHB burst
+  workaround:
+    status: partial
+    summary: Where possible, wait for the transfer to end before setting ABORT.
+    steps:
+    - Where possible, wait for the ongoing transfer to finish before setting the ABORT bit in OCTOSPI_CR.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.17
+  tags:
+  - octospi
+  - abort
+- id: st-stm32l5-552-562-context-converts-without-trigger
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: New injected context can start without a trigger when JQDIS = 0 and JQM = 0
+  description_summary: With JQDIS = 0 and JQM = 0, writing a new context to ADC_JSQR can start a conversion
+    with no trigger when the queue never empties and nothing is converting, so a new trigger choice or
+    polarity is not honoured.
+  trigger_conditions:
+  - JQDIS = 0 and JQM = 0
+  - New context written to ADC_JSQR changing trigger or polarity
+  workaround:
+    status: available
+    summary: Ignore the first conversion, use JQM = 1, or change only the sequence and not the trigger
+      or polarity.
+    steps:
+    - Either discard the first conversion.
+    - Or use the context queue with JQM = 1.
+    - Or, with JQM = 0, change only the conversion sequence and never the trigger selection or polarity.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - injected
+  - jsqr
+- id: st-stm32l5-552-562-consecutive-contexts-merged
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Two injected contexts written back to back can merge
+  description_summary: With JQDIS = 0 and JQM = 0, writing a longer context to ADC_JSQR right after the
+    previous one completes merges the two, and the first element of the first context is skipped.
+  trigger_conditions:
+  - JQDIS = 0 and JQM = 0
+  - Longer context written just after the previous one completes
+  workaround:
+    status: available
+    summary: Write the new context in step with the arrival of the next trigger.
+    steps:
+    - Where possible, write the new context in step with the arrival of the next trigger.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - injected
+  - jsqr
+- id: st-stm32l5-552-562-dual-interleaved-unexpected-regular
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Unexpected regular conversion in dual interleaved mode
+  description_summary: In dual interleaved modes (DUAL = 0b00011 or 0b00111), if the second injected conversion
+    starts exactly as the first ends, a regular conversion starts with no regular trigger.
+  trigger_conditions:
+  - Dual interleaved mode with injected conversions
+  - Second injected conversion starts as the first ends
+  workaround:
+    status: available
+    summary: Space injected triggers by more than the conversion time, or do injected conversions on one
+      ADC only.
+    steps:
+    - In interleaved mode with simultaneous injected conversions, keep the time between injected triggers
+      longer than the injected conversion time.
+    - In interleaved-only mode, run injected conversions on one ADC only (master or slave), with the same
+      spacing between triggers.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+  tags:
+  - dual-mode
+  - injected
+- id: st-stm32l5-552-562-awd-out-reset-unguarded
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC_AWDy_OUT cleared by conversions of unguarded channels
+  description_summary: The analog watchdog output is also reset at the end of regular and injected conversions
+    of channels the watchdog does not guard, so it can drop unexpectedly.
+  trigger_conditions:
+  - Analog watchdog output used
+  - Conversions of channels not guarded by that watchdog
+  workaround:
+    status: available
+    summary: Convert only guarded channels when using AWDy_OUT, or use only its rising edge.
+    steps:
+    - With ADC_AWDy_OUT enabled, convert only channels that a watchdog guards.
+    - If unguarded channels are converted too, use only the rising edge of ADC_AWDy_OUT.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.4
+  tags:
+  - analog-watchdog
+- id: st-stm32l5-552-562-injected-data-wrong-jdr
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Injected result stored in ADC_JDR1 when JADSTP is set at the wrong moment
+  description_summary: With the AHB clock more than ten times the ADC clock, setting JADSTP exactly when
+    injected data becomes ready stores it in ADC_JDR1 instead of ADC_JDR2, 3 or 4.
+  trigger_conditions:
+  - AHB clock above 10x the ADC clock
+  - JADSTP set as injected data arrives
+  workaround:
+    status: available
+    summary: Check that JEOS in ADC_ISR is set before setting JADSTP.
+    steps:
+    - Before setting JADSTP, check that JEOS is set in ADC_ISR.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.5
+  tags:
+  - injected
+  - jadstp
+- id: st-stm32l5-552-562-dual-simultaneous-slave-shift
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Slave data shifted in dual regular simultaneous mode with one DMA channel
+  description_summary: In dual regular simultaneous mode with OVRMOD = 0, slave ADC results read through
+    a single DMA channel can be shifted.
+  trigger_conditions:
+  - Dual regular simultaneous mode
+  - OVRMOD = 0
+  - One DMA channel for both results
+  workaround:
+    status: available
+    summary: Set OVRMOD = 1 in ADC_CFGR, or use separate DMA channels for master and slave.
+    steps:
+    - Either set OVRMOD = 1 in ADC_CFGR, which disables the ADC_DR FIFO.
+    - Or read master and slave data with two separate DMA channels.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.6
+  tags:
+  - dual-mode
+  - dma
+- id: st-stm32l5-552-562-late-conversion-wrong-result
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Conversion more than 1 ms after the previous one can be wrong
+  description_summary: A conversion started more than 1 ms after the previous conversion or calibration
+    can return an incorrect value.
+  trigger_conditions:
+  - More than 1 ms since the previous conversion or calibration
+  workaround:
+    status: available
+    summary: Do two conversions back to back and discard the first.
+    steps:
+    - Run two conversions back to back (single, scan or continuous mode) and keep only the second result.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.7
+  tags:
+  - accuracy
+- id: st-stm32l5-552-562-adc-end-of-conversion-disturbs-others
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: adc
+  title: End of an ADC conversion disturbs other ADCs
+  description_summary: When several ADCs convert at the same time, the end of conversion of one ADC disturbs
+    the reference voltage, and conversions still running on the other ADCs get an error.
+  trigger_conditions:
+  - Several ADCs converting at the same time
+  workaround:
+    status: available
+    summary: Keep one ADC's end of conversion out of the conversion phase of the others.
+    steps:
+    - Keep one ADC's end of conversion out of another ADC's conversion phase, for example with the same
+      resolution, the same sampling time and a common start of sampling.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.8
+- id: st-stm32l5-552-562-adc-differential-channel5-wrong
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC differential conversion of channel 5 gives wrong results
+  description_summary: In differential mode, conversions of channel 5 return wrong values.
+  trigger_conditions:
+  - ADC channel 5 converted in differential mode
+  workaround:
+    status: available
+    summary: Put channel 6 in an unused regular or injected sequence slot.
+    steps:
+    - Write channel 6 into an unused SQx field of ADC_SQRx, or an unused JSQx field of ADC_JSQR (for example
+      SQ16 = 00110 when L = 0001).
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.9
+  tags:
+  - differential
+  - channel
+- id: st-stm32l5-552-562-mode-before-init-invalid-output
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC output invalid if MODE is set before data initialization
+  description_summary: In normal mode with the DAC disabled, writing a non-zero MODE in DAC_MCR before
+    any data register write makes that channel's analog output invalid.
+  trigger_conditions:
+  - DAC normal mode, channel disabled
+  - Non-zero MODE written to DAC_MCR before any data write
+  workaround:
+    status: available
+    summary: Write any data register first, then program MODE.
+    steps:
+    - Write once to any DAC data register.
+    - Then program MODE in DAC_MCR.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - dac-mcr
+  - init
+- id: st-stm32l5-552-562-dac-dma-underrun-flag-missed
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC DMA underrun flag can miss an underrun
+  description_summary: If an internal trigger arrives in the same clock cycle as a DMA request acknowledge,
+    DMAUDR is not set and the application is not told about the underrun.
+  trigger_conditions:
+  - DAC channel in DMA mode (DMAEN set)
+  - Software and hardware triggers used at the same time
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.2
+  tags:
+  - dma
+  - underrun
+- id: st-stm32l5-552-562-output-not-open-drain
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: comparator
+  title: Comparator outputs are always push-pull
+  description_summary: The comparator outputs stay push-pull whatever the GPIO output type bit says, so
+    open-drain is not possible.
+  trigger_conditions:
+  - Comparator output on a GPIO configured as open-drain
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - open-drain
+- id: st-stm32l5-552-562-snr-group2-vdd-above-vdda
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: touch
+  title: TSC group 2 loses signal-to-noise ratio when VDD >= VDDA
+  description_summary: When VDD is at or above VDDA, the signal-to-noise ratio of TSC analog I/O group
+    2 degrades, more so with small sampling and electrode capacitances.
+  trigger_conditions:
+  - VDD greater than or equal to VDDA
+  - TSC analog I/O group 2 used
+  workaround:
+    status: available
+    summary: Use the largest sampling capacitor possible, or use group 2 as an active shield.
+    steps:
+    - Either make the sampling capacitor (CS) as large as possible.
+    - Or use analog I/O group 2 as an active shield.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - tsc
+- id: st-stm32l5-552-562-opm-trigger-missed-master-slave
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-pulse trigger missed in master-slave reset + trigger mode
+  description_summary: With cascaded timers using OPM = 1, SMS = 1000 and MSM = 1, a trigger arriving
+    when CNT equals ARR produces no pulse.
+  trigger_conditions:
+  - One-pulse mode
+  - Combined reset + trigger slave mode with MSM = 1
+  - Trigger when CNT = ARR
+  workaround:
+    status: partial
+    summary: Leave MSM clear unless cycle-exact synchronization is needed.
+    steps:
+    - Unless cycle-exact synchronisation is required, leave MSM cleared; the issue then does not occur
+      and trigger latency is lower.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - one-pulse
+  - master-slave
+- id: st-stm32l5-552-562-timer-consecutive-compare-missed
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer misses a compare event when CCR matches on two consecutive counts
+  description_summary: 'If the counter matches the compare value on two consecutive counter clocks because
+    CCR was changed in between, the second compare event is lost: toggle outputs toggle once instead of
+    twice, and in center-aligned mode no compare interrupt is raised.'
+  trigger_conditions:
+  - CCR changed so that CNT matches it on two consecutive counter clocks
+  - Edge-aligned ARR to 0, or center-aligned at the crest or valley with TIMx_RCR = 0
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - compare
+- id: st-stm32l5-552-562-timer-ocref-clear-with-counter-reset
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Output compare clear fails when the counter is reset externally
+  description_summary: In slave reset, combined reset + trigger, or combined gated + reset modes, if ocref_clr
+    clears the output and a counter reset follows before the compare event, the PWM output stays inactive
+    for one extra period.
+  trigger_conditions:
+  - Timer slave mode with counter reset (reset, reset + trigger, or gated + reset)
+  - Output cleared by ocref_clr, then counter reset before the compare event
+  workaround:
+    status: partial
+    summary: Clear the output through the break input with AOE set, or mask the counter reset during the
+      PWM on-time.
+    steps:
+    - Either clear the output through BKIN (or BKIN2) with automatic output enable (AOE = 1).
+    - Or mask the timer reset during the PWM on-time so it cannot come before the compare event, for example
+      by pulling the reset line low with a spare compare channel's open-drain output.
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+  tags:
+  - pwm
+  - ocref
+- id: st-stm32l5-552-562-bidirectional-break-short-pulse
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Bidirectional break mode fails with short pulses
+  description_summary: With BKBID or BK2BID set, a break pulse shorter than two tim_ker_clk periods, or
+    a software break, is not reflected by driving the break pin low.
+  trigger_conditions:
+  - BKBID or BK2BID set in TIMx_BDTR
+  - Break pulse shorter than two kernel clock periods, or software break
+  impact: functional
+  workaround:
+    status: none
+    summary: If latency is acceptable, use the break interrupt to check the input and drive it low in
+      software.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.4
+  tags:
+  - break
+- id: st-stm32l5-552-562-tim16-hse32-needs-rtc-on-hse
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: TIM16 input capture gets no HSE/32 unless the RTC runs from HSE
+  description_summary: Selecting HSE/32 as the TIM16 input capture source (TI1_RMP = 101 in TIM16_OR1)
+    gives no clock when the RTC clock is disabled or comes from another source than HSE.
+  trigger_conditions:
+  - TIM16 input capture on HSE/32 (TI1_RMP[2:0] = 101)
+  - RTC clock disabled or not taken from HSE
+  workaround:
+    status: available
+    summary: Clock the RTC from HSE before selecting HSE/32, or use TIM17 instead.
+    steps:
+    - Enable the PWR clock (PWREN in RCC_APB1ENR1) and allow backup-domain writes (DBP in PWR_CR1).
+    - Select HSE as RTC clock and enable it (RTCSEL = 11, RTCEN = 1 in RCC_BDCR).
+    - Then set TI1_RMP[2:0] = 101 in TIM16_OR1.
+    - Or use TIM17, which has the same features and does not have this limitation.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.5
+  tags:
+  - tim16
+  - input-capture
+  - hse
+- id: st-stm32l5-552-562-lptim-stuck-irq-disable
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM interrupt can stay stuck when the LPTIM is disabled
+  description_summary: Clearing ENABLE in LPTIM_CR in a short window around an LPTIM interrupt can leave
+    the wake-up interrupt line active, so the device cannot enter any Stop mode.
+  trigger_conditions:
+  - LPTIM disabled near an LPTIM interrupt
+  workaround:
+    status: available
+    summary: Reset the LPTIM through its RCC reset bit instead of clearing ENABLE.
+    steps:
+    - To stop an LPTIM, do not clear ENABLE in LPTIM_CR; set and then clear its LPTIMxRST bit in the RCC
+      instead.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32l5-552-562-lptim-arrm-cmpm-missed-slow-apb
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM one-shot can miss ARRM and CMPM with a slow APB clock and odd repetition
+  description_summary: In one-shot mode with the APB clock slower than the kernel clock and an odd REP
+    value, ARRM and CMPM may not be set at the end of the repetition cycle.
+  trigger_conditions:
+  - LPTIM one-shot mode
+  - APB clock lower than kernel clock
+  - Odd value in LPTIM_RCR
+  workaround:
+    status: partial
+    summary: Keep ARR and CMP at or above KER_CLK / (2 x APB_CLK).
+    steps:
+    - In one-shot mode with the APB clock slower than the kernel clock, program ARR and CMP to values
+      of at least KER_CLK / (2 x APB_CLK).
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - lptim
+- id: st-stm32l5-552-562-lptim-stuck-irq-flag-clear
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM interrupt can stay stuck when clearing a flag
+  description_summary: Clearing through LPTIM_ICR a flag whose interrupt is disabled, at the same time
+    as a new event, can leave the interrupt line high, so the device stays in the handler and cannot enter
+    Stop.
+  trigger_conditions:
+  - Flag of a disabled LPTIM interrupt cleared via LPTIM_ICR
+  - New LPTIM event at the same time
+  workaround:
+    status: partial
+    summary: Clear flags only for enabled interrupts and only inside the handler, clearing disabled-interrupt
+      flags early in it.
+    steps:
+    - Clear an LPTIM flag only when its interrupt is enabled.
+    - If flags of disabled interrupts must be cleared, clear them in the handler before the flags of enabled
+      interrupts.
+    - Never clear the flags outside the interrupt handler (the STM32Cube HAL_LPTIM_IRQHandler follows
+      this order).
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32l5-552-562-lptim-one-clock-delay
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM events and PWM output lag by one kernel clock
+  description_summary: CMPM, ARRM, the update event, PWM level and interrupts update one kernel clock
+    late, so 0 % and 100 % duty cycle cannot be produced.
+  trigger_conditions:
+  - LPTIM compare, autoreload or PWM used
+  workaround:
+    status: partial
+    summary: Program the compare value one below the wanted match.
+    steps:
+    - Program the compare register with the wanted match value minus 1 (for example 0x07 to match at 0x08).
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.4
+  tags:
+  - lptim
+  - pwm
+- id: st-stm32l5-552-562-lptim1-lptim3-output-not-open-drain
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM1 and LPTIM3 outputs cannot be open-drain
+  description_summary: The LPTIM1 and LPTIM3 outputs stay push-pull whatever the GPIO output type setting.
+  trigger_conditions:
+  - LPTIM1 or LPTIM3 output on a GPIO configured as open-drain
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.5
+- id: st-stm32l5-552-562-rtc-tamp-illegal-access-flag-unreliable
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC and TAMP illegal access notification is not reliable
+  description_summary: When an RTC or TAMP register is protected against non-secure access, the TrustZone
+    illegal access flag for RTC and TAMP is not reliable and must not be used. The protection itself works.
+  trigger_conditions:
+  - RTC or TAMP registers protected against non-secure access
+  - Application relies on the RTC/TAMP illegal access flag
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+- id: st-stm32l5-552-562-misr-readable-unprivileged
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC_MISR and TAMP_MISR bits stay readable by unprivileged code
+  description_summary: Unprivileged accesses can read RTC_MISR bits even for features set as privileged,
+    and can read TAMP_MISR even when TAMPPRIV in TAMP_PRIVCR is set. The privilege protection does not
+    cover these interrupt status registers.
+  trigger_conditions:
+  - RTC or TAMP privilege protection relied on (TAMPPRIV or RTC feature privilege bits)
+  - Unprivileged code can read RTC_MISR or TAMP_MISR
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.2
+  tags:
+  - privilege
+  - tamper
+  - security
+- id: st-stm32l5-552-562-rtc-config-ignored-short-run
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: rtc
+  title: RTC enable, calibration and flag-clear writes can be lost if Stop or Standby is re-entered too
+    soon
+  description_summary: After waking from Stop or Standby, a write to WUTE, ALRAE/ALRBE, a TAMPxE bit,
+    RTC_CALR or CWUTF can be stored in the register but never reach the RTC kernel if the device goes
+    back to Stop or Standby within one RTCCLK period (WUTE) or two RTCCLK periods (the others). A lost
+    CWUTF write can leave WUTF stuck low. Setting DBP just before the change and clearing it soon after
+    gives the same failure.
+  trigger_conditions:
+  - Wakeup from Stop or Standby followed by a change of WUTE, ALRAE, ALRBE, TAMPxE, RTC_CALR or CWUTF
+  - Stop or Standby re-entered within one or two RTCCLK periods
+  - Or DBP set before the RTC change and cleared shortly after
+  workaround:
+    status: available
+    summary: Keep DBP set, and after wakeup wait for RSF to be set again before re-entering Stop or Standby.
+    steps:
+    - Leave the DBP bit set at all times.
+    - After wakeup, clear RSF in RTC_ICSR and wait until it is set again before entering Stop or Standby.
+    - If BYPSHAD in RTC_CR is set, clear it before RSF sets; it can be set again afterwards.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.3
+  tags:
+  - stop-mode
+  - standby
+  - wakeup-timer
+  - alarm
+  - calibration
+- id: st-stm32l5-552-562-lpcal-changes-calibration-formula
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC smooth calibration uses a slightly different formula when LPCAL is set
+  description_summary: With LPCAL set, the smooth calibration output frequency follows a formula with
+    2^20 - 1 in place of 2^20, so an RTC running with LPCAL set ticks at a slightly different rate from
+    the one measured with LPCAL cleared.
+  trigger_conditions:
+  - LPCAL set in RTC_CALR
+  - Smooth calibration values (CALM, CALP) computed with the nominal formula
+  workaround:
+    status: available
+    summary: When keeping LPCAL set, compensate the calibration for the difference between the two formulas.
+    steps:
+    - In an application that keeps LPCAL set, correct CALM/CALP for the difference between the LPCAL formula
+      and the nominal one.
+    - LPCAL stays set when a new calibration value is written; measuring the calibrated output is only
+      for validation or test.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.4
+  tags:
+  - calibration
+  - lpcal
+- id: st-stm32l5-552-562-init-reentry-calendar-corrupt
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Re-entering RTC init mode one to two RTCCLK cycles after leaving can corrupt the calendar
+  description_summary: If INIT in RTC_ICSR is set one to two RTCCLK cycles after being cleared, INITF
+    can rise at once, drop for one RTCCLK period and rise again; calendar writes in that period are ignored
+    or corrupt calendar registers.
+  trigger_conditions:
+  - INIT set again within two RTCCLK cycles after being cleared
+  workaround:
+    status: available
+    summary: After leaving init mode, clear BYPSHAD and wait for RSF before entering it again.
+    steps:
+    - After exiting initialization, clear BYPSHAD if set, then wait for RSF before setting INIT again.
+    - Write all calendar registers in one initialization session.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.5
+  tags:
+  - calendar
+  - initialization
+- id: st-stm32l5-552-562-rtc-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC subsecond alarm flag keeps setting while the core is halted
+  description_summary: With a subsecond alarm configured, the alarm flag can be set again and again while
+    the core is stopped by the debugger, so clearing it has no effect.
+  trigger_conditions:
+  - Core halted in debug (breakpoint or semihosting printf)
+  - Subsecond alarm used (MASKSS non-zero in RTC_ALRMASSR or RTC_ALRMBSSR)
+  - Alarm condition met just before the halt
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.6
+  tags:
+  - alarm
+  - debug
+- id: st-stm32l5-552-562-tamper-missed-timestamp-after-tsf-clear
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Tamper event shortly after a TSF clear does not timestamp
+  description_summary: With TAMPTS set, a tamper event within four APB cycles after setting CTSF does
+    not set TSOVF, and one within two ck_apre cycles after TSF clears neither sets TSF nor saves a timestamp.
+  trigger_conditions:
+  - TAMPTS = 1
+  - Tamper event just after clearing TSF
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.7
+  tags:
+  - tamper
+  - timestamp
+- id: st-stm32l5-552-562-refckon-protected-by-init-key
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: REFCKON write protection follows the INIT key, not the CAL key
+  description_summary: Writing REFCKON is unlocked by the RTC_WPR key sequence under the INITPRIV and
+    INITSEC settings instead of CALPRIV and CALSEC.
+  trigger_conditions:
+  - Writing REFCKON with privilege or security settings in use
+  workaround:
+    status: available
+    summary: Unlock the INIT key before writing REFCKON.
+    steps:
+    - Unlock the INIT key before writing REFCKON.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.8
+  tags:
+  - write-protection
+- id: st-stm32l5-552-562-tamper-flag-missing-lse-failure
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Tamper flag not set when LSE failure is detected
+  description_summary: With TAMPTS set, an LSE failure on internal tamper 3 does not set ITAMP3F or ITAMP3MF,
+    although the configured erase or blocking of secrets still happens.
+  trigger_conditions:
+  - TAMPTS set in RTC_CR
+  - LSE stops with internal tamper 3 enabled
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.9
+  tags:
+  - tamper
+  - lse
+- id: st-stm32l5-552-562-rtc-binary-ssclr-no-reload
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: In binary mode SSR is not reloaded when RTC_ALRxBINR changes at the match
+  description_summary: With SSCLR set in binary mode, SSR should reload to 0xFFFF FFFF after it reaches
+    RTC_ALRxBINR, but if ALRxBINR is changed while SSR equals it, SSR keeps decrementing.
+  trigger_conditions:
+  - RTC binary mode
+  - SSCLR = 1
+  - RTC_ALRxBINR modified right after its alarm
+  workaround:
+    status: available
+    summary: Wait one ck_apre cycle after the alarm before changing ALRxBINR, or reprogram it from the
+      other alarm set to 0xFFFF FFFF.
+    steps:
+    - After an alarm event, wait one ck_apre cycle before changing that alarm's RTC_ALRxBINR register,
+      or
+    - Set the other alarm with its RTC_ALRxBINR at 0xFFFF FFFF and reprogram the first alarm's RTC_ALRxBINR
+      only after the other alarm's event.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.10
+  tags:
+  - binary-mode
+  - alarm
+- id: st-stm32l5-552-562-short-setup-time-wrong-sampling
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Wrong sampling when data setup time is shorter than one kernel clock
+  description_summary: If tSU;DAT is shorter than one I2CCLK period, the I2C samples the previous SDA
+    level, which can corrupt an address, a data byte or an ACK bit.
+  trigger_conditions:
+  - Data setup time on the line shorter than one I2CCLK period
+  workaround:
+    status: partial
+    summary: Raise I2CCLK so its period fits in the setup time (for example 4 MHz or more for 250 ns in
+      Standard mode), or lengthen the transmitter setup time.
+    steps:
+    - 'Raise the I2C kernel clock so its period is shorter than the transmitter''s minimum data setup
+      time: at least 4 MHz for 250 ns (Standard mode), 10 MHz for 100 ns (Fast mode), 20 MHz for 50 ns
+      (Fast-mode Plus).'
+    - Or lengthen the transmitter's minimum data setup time.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+  tags:
+  - timing
+- id: st-stm32l5-552-562-i2c-spurious-bus-error-controller
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious I2C bus error in controller mode
+  description_summary: In controller mode the I2C can flag a bus error (BERR, with its interrupt if enabled)
+    that did not happen. The transfer itself is not disturbed.
+  trigger_conditions:
+  - I2C in controller (master) mode
+  workaround:
+    status: available
+    summary: On a bus error interrupt in controller mode, just clear BERR and carry on with the transfer.
+    steps:
+    - When a bus error interrupt comes in controller mode, clear BERR in software and carry on with the
+      transfer as normal.
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.13.2
+  tags:
+  - berr
+- id: st-stm32l5-552-562-spurious-controller-transfer-own-address
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious controller transfer after an own-address match
+  description_summary: In multi-controller setups, if START was set before an ADDR match and I2C_CR2 is
+    written too close to clearing ADDRCF, a controller transfer can start once the lines are free.
+  trigger_conditions:
+  - Multi-controller use
+  - START set before an own-address match
+  - I2C_CR2 written close to the ADDRCF clear
+  workaround:
+    status: partial
+    summary: Clear ADDRCF and rewrite I2C_CR2 with START low before the STOP; with SBC = 1, wait more
+      than three kernel clocks before clearing ADDRCF.
+    steps:
+    - 'With SBC = 0: on ADDR, set ADDRCF, then write I2C_CR2 with START low before the STOP condition.'
+    - 'With SBC = 1: on ADDR, write I2C_CR2 with the target configuration and START low, wait more than
+      three I2C kernel clock cycles, set ADDRCF, then write I2C_CR2 again with its current value before
+      the STOP condition.'
+    - Do not rely on polling BUSY before starting a controller transfer.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.13.3
+  tags:
+  - multi-controller
+- id: st-stm32l5-552-562-ovr-not-set-underrun
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: OVR not set on underrun in target transmission with NOSTRETCH = 1
+  description_summary: In target transmit mode with NOSTRETCH = 1, writing I2C_TXDR around the start of
+    the next byte does not set OVR, and 0xFF is still sent.
+  trigger_conditions:
+  - Target transmitter
+  - NOSTRETCH = 1
+  - I2C_TXDR written late
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.13.5
+  tags:
+  - nostretch
+  - underrun
+- id: st-stm32l5-552-562-stall-after-first-byte
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Transmission can stall after the first byte
+  description_summary: If the first byte is written less than two kernel clocks after TXIS or the DMA
+    request, with an APB-to-kernel clock ratio between 1.5 and 3, the second byte is missed and the I2C
+    stalls until PE is cleared or the block is reset.
+  trigger_conditions:
+  - APB-to-kernel clock ratio between 1.5 and 3
+  - First byte written within two kernel clocks of TXIS
+  workaround:
+    status: available
+    summary: Write the first byte before the transfer starts, or keep the clock ratio below 1.5 or above
+      3.
+    steps:
+    - Either write the first byte to I2C_TXDR before the transmission starts.
+    - Or choose clocks so the APB to I2C kernel clock ratio is below 1.5 or above 3.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.13.6
+  tags:
+  - clock-ratio
+- id: st-stm32l5-552-562-sda-held-smbus-timeout
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA stays low after an SMBus timeout in target mode
+  description_summary: If the timeout expires while the target is driving SDA low for an ACK, TIMEOUT
+    is set but SDA is not released, so the controller cannot send a RESTART or STOP.
+  trigger_conditions:
+  - SMBus target mode
+  - Timeout during the target's ACK
+  workaround:
+    status: available
+    summary: After TIMEOUT, wait for the frame end; if STOPF stays low, clear PE in I2C_CR1, wait three
+      APB cycles and enable it again.
+    steps:
+    - When TIMEOUT is set in target mode, wait until the frame should have ended.
+    - Read STOPF in I2C_ISR; if it is low, clear PE in I2C_CR1 to reset the I2C kernel.
+    - Wait at least three APB clock cycles, then set PE again.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.13.7
+  tags:
+  - smbus
+  - timeout
+- id: st-stm32l5-552-562-early-tc-spi-slave
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART TC set before the last bit in SPI slave mode
+  description_summary: At a low baud rate relative to kernel and APB clocks, TC can rise before the last
+    bit is shifted out; disabling the USART on TC then corrupts the data.
+  trigger_conditions:
+  - USART in SPI slave mode
+  - Baud rate low compared with kernel and APB clocks
+  workaround:
+    status: available
+    summary: After TC, wait until the clock line has been idle for over half a clock cycle before treating
+      transmission as done.
+    steps:
+    - After TC is set, wait until the clock line has been idle for more than half a clock period before
+      treating the transmission as finished.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.14.1
+  tags:
+  - spi-slave
+  - tc
+- id: st-stm32l5-552-562-usart-stop-bit-glitch-corrupts-data
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: A short glitch in the second half of the stop bit can corrupt received data
+  description_summary: In every mode except synchronous slave, a glitch to 0 shorter than half a bit during
+    the second half of the stop bit can corrupt the received data.
+  trigger_conditions:
+  - Any USART mode except synchronous slave
+  - Short low glitch on RX in the second half of the stop bit
+  workaround:
+    status: none
+    summary: None in Table 3; the section text suggests a noiseless receive line or a glitch filter.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.14.2
+- id: st-stm32l5-552-562-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during reception can lose or corrupt data
+  description_summary: If software clears ABREN in USART_CR2 after an auto baud rate detection while a
+    reception is in progress, the receiver may miss or corrupt data.
+  trigger_conditions:
+  - Auto baud rate detection used
+  - ABREN cleared while a reception is ongoing
+  workaround:
+    status: available
+    summary: Leave ABREN set.
+    steps:
+    - Do not clear ABREN.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.14.3
+  tags:
+  - auto-baud-rate
+- id: st-stm32l5-552-562-ne-set-with-onebit
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: Noise error flag is set on the START bit with one-bit sampling
+  description_summary: With ONEBIT set in USART_CR3, NE should stay cleared, but noise on the START bit
+    still sets it.
+  trigger_conditions:
+  - ONEBIT = 1 (one sample bit method)
+  - Noise on the START bit
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.14.4
+  tags:
+  - noise-error
+  - onebit
+- id: st-stm32l5-552-562-lpuart-low-brr-jitter
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART transmit jitter at a non-integer clock-to-baud ratio between 3 and 4
+  description_summary: The LPUART bit-length sequence is not reset between bytes. If the kernel clock
+    to baud rate ratio is not an integer and lies between 3 and 4 (for example 32.768 kHz at 9600 baud),
+    the jitter can make the receiver lose sync and corrupt data.
+  trigger_conditions:
+  - LPUART transmitter
+  - Kernel clock / baud rate is a non-integer between 3 and 4
+  workaround:
+    status: partial
+    summary: Raise the LPUART kernel clock or lower the baud rate; on the receiver side, oversample from
+      a faster clock where possible.
+    steps:
+    - 'On the transmitter, raise the ratio of LPUART kernel clock to baud rate: increase the kernel clock
+      or lower the baud rate.'
+    - On the receiver, generate the baud rate from a higher frequency with oversampling where the receiver
+      supports it.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.15.1
+  tags:
+  - lpuart
+  - baud-rate
+  - lse
+- id: st-stm32l5-552-562-lpuart1-no-open-drain
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART1 outputs are always push-pull
+  description_summary: LPUART1 outputs are push-pull whatever the GPIO output type is set to, so they
+    cannot be open-drain.
+  trigger_conditions:
+  - LPUART1 output expected to be open-drain
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.15.2
+  tags:
+  - lpuart
+  - open-drain
+- id: st-stm32l5-552-562-lpuart1-tx-on-nonsecure-pa2
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: usart
+  title: Secure LPUART1 transmission on non-secure PA2 is not blocked
+  description_summary: With LPUART1 secure and PA2 non-secure, LPUART1_TX can still be selected as the
+    PA2 alternate function, although it should be inhibited.
+  trigger_conditions:
+  - LPUART1 configured secure
+  - PA2 configured non-secure
+  workaround:
+    status: available
+    summary: Keep PA2 secure while LPUART1 is secure.
+    steps:
+    - Configure PA2 as secure for as long as LPUART1 is secure.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.15.3
+- id: st-stm32l5-552-562-spi-bsy-stays-high-when-disabled
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag can stay set after the SPI is disabled
+  description_summary: The BSY flag can remain set after SPI is disabled, which can hang code that waits
+    for BSY to clear.
+  trigger_conditions:
+  - Master transmit mode disabled while TXE is low, or
+  - master receive-only mode disabled before an SCK edge followed RXNE, or
+  - slave mode with NSS removed during a transfer
+  workaround:
+    status: available
+    summary: Disable the SPI only in a safe state, and do not rely on BSY in receive-only master mode.
+    steps:
+    - 'Master transmit: disable SPI only when TXE = 1 and BSY = 0.'
+    - 'Master receive-only: ignore BSY.'
+    - 'Slave: keep NSS asserted for the whole transfer.'
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.16.1
+  tags:
+  - bsy
+- id: st-stm32l5-552-562-bsy-unreliable-slave-end
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: BSY can stay set at the end of a slave transfer
+  description_summary: In slave mode BSY can sporadically stay high after a transfer when the CPU clock
+    and the master's SCK coincide, so BSY cannot be trusted to detect the end of a transaction.
+  trigger_conditions:
+  - SPI slave mode
+  - Software relies on BSY to detect the end of a transfer
+  workaround:
+    status: available
+    summary: Detect the end of a transfer with the NSS flag (hardware NSS from the master), with RXNE
+      when receiving, or with BSY plus a timeout in transmit-only mode.
+    steps:
+    - With hardware NSS driven by the master, detect the end of the transfer with the NSS flag.
+    - When receiving, use the RXNE flag.
+    - In transmit-only mode, use BSY together with a timeout that starts at the TXE event of the last
+      frame and lasts longer than that frame; the transfer ends at whichever comes first.
+    - 'Or, with a fast CPU and slow SPI clock: write the last data, poll TXE until high, clear SPE before
+      the frame ends, then poll BSY until low.'
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.16.2
+  tags:
+  - bsy
+  - slave-mode
+- id: st-stm32l5-552-562-fdcan-edge-filter-desync
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN can desynchronise with edge filtering enabled
+  description_summary: With EFBI set in FDCAN_CCCR, if the integration phase ends exactly on a falling
+    edge, the first bit of a frame can be received wrongly; the CRC rejects the frame and an error frame
+    is sent. Standard frames are not affected.
+  trigger_conditions:
+  - EFBI set in FDCAN_CCCR
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable edge filtering, or rely on the retransmission.
+    steps:
+    - Disable edge filtering, or let the frame be retransmitted.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.17.1
+  tags:
+  - fdcan
+  - edge-filtering
+- id: st-stm32l5-552-562-fdcan-tx-fifo-order-inverted
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN Tx FIFO messages sent out of order
+  description_summary: When dedicated Tx buffers and the Tx FIFO are both used (TFQM = 0) and buffer messages
+    have higher CAN priority than FIFO messages, two consecutive FIFO messages can be sent in the wrong
+    order.
+  trigger_conditions:
+  - TFQM = 0 in FDCAN_TXBC
+  - Dedicated Tx buffers with higher priority than queued FIFO messages
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep one FIFO element pending at a time, send everything through the FIFO, or alternate two
+      dedicated Tx buffers instead of the FIFO.
+    steps:
+    - 'Either request only one Tx FIFO element at a time: fill elements freely, but request the next one
+      only after the previous one is sent and the FIFO is empty (TFE set in FDCAN_IR).'
+    - Or send every message, including the higher-priority one, from the Tx FIFO, accepting that it waits
+      for the messages before it.
+    - 'Or use two dedicated Tx buffers (for example 4 and 5) in turn instead of the FIFO: request one
+      with its ARx bit in FDCAN_TXBAR, write the next message to the other, wait for the first to complete
+      (TOx in FDCAN_TXBTO), then request the other.'
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.17.2
+  tags:
+  - fdcan
+  - tx-fifo
+- id: st-stm32l5-552-562-usb-susp-early-after-resume
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB SUSP fires early after the device signals resume
+  description_summary: After the device signals resume it waits only two full milliseconds instead of
+    three for the host's first SOF, so an SOF in the third millisecond triggers a false SUSP interrupt.
+  trigger_conditions:
+  - Remote wakeup (device-initiated resume) used
+  workaround:
+    status: available
+    summary: Mask SUSP with SUSPM for 3 ms after starting resume, then clear SUSPM.
+    steps:
+    - When the device starts a remote wake-up resume, set SUSPM to mask the SUSP interrupt.
+    - Clear SUSPM 3 ms later.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.18.1
+  tags:
+  - remote-wakeup
+  - suspend
+- id: st-stm32l5-552-562-rx-buffer-crc16-wrong
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB writes a wrong CRC16 into the packet memory buffer
+  description_summary: The CRC16 stored after a received packet in the packet memory has its low byte
+    written in both byte positions; the hardware CRC check itself is correct.
+  trigger_conditions:
+  - Software reads the CRC16 bytes from the receive buffer
+  workaround:
+    status: none
+    summary: Ignore the CRC16 bytes in the buffer.
+  detectability: documentation_only
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.18.2
+  tags:
+  - usb
+  - crc
+- id: st-stm32l5-552-562-usb-ctr-before-sram-update
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - B
+  - Z
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB CTR interrupt fires before the OUT buffer in USB SRAM is fully written
+  description_summary: For OUT transfers, CTR triggers slightly before the last USB SRAM writes complete,
+    so software reacting quickly can read incomplete buffer contents.
+  trigger_conditions:
+  - USB device OUT transfers
+  - Buffer read immediately on the CTR interrupt
+  workaround:
+    status: available
+    summary: Wait 800 ns (full speed) or 6.4 µs (low speed) before reading the buffer.
+    steps:
+    - After a CTR interrupt for an OUT transfer, wait 800 ns in full-speed mode or 6.4 µs in low-speed
+      mode before reading the buffer in USB SRAM.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.18.3
+  tags:
+  - usb
+- id: st-stm32l5-552-562-usb-not-reliable-range-1
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: usbd
+  title: USB may not work correctly in voltage Range 1
+  description_summary: With voltage scaling set to Range 1, timing violations can make the USB device
+    peripheral malfunction.
+  trigger_conditions:
+  - USB device in use
+  - Voltage scaling Range 1
+  workaround:
+    status: available
+    summary: Use voltage scaling Range 0 while the USB device peripheral runs.
+    steps:
+    - Set voltage scaling to Range 0 whenever the USB device peripheral is used.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.18.4
+- id: st-stm32l5-552-562-ucpd-bmc-tx-eye-diagram-fail
+  vendor: st
+  family: stm32l5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: ucpd
+  title: UCPD BMC transmit eye diagram tests fail
+  description_summary: The UCPD transmitter duty cycle is outside the specification, so BMC Tx eye diagram
+    tests fail.
+  trigger_conditions:
+  - UCPD BMC transmission checked against the eye diagram tests
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0448
+    document_revision: '9'
+    date: '2023-09-12'
+    title: STM32L552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.19.1
