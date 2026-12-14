@@ -1678,3 +1678,32 @@ needs its columns added to `COLUMNS`.
   both lines, markings 1 and A, REV_ID 0x1000 for both, so the value alone is
   refused as ambiguous. Its part numbers (xF, xG) do not overlap the other
   STM32F1 maps.
+
+## Status for STM32MP23xx/25xx (ES0598) and STM32MP21xA/C/D/F (ES0628)
+
+- New family directory `data/st/stm32mp2` (microprocessors: Cortex-A35 with
+  Cortex-M33), in scope on the maintainer's request. Part numbers are the
+  Table 1 reference patterns (`STM32MP231x` ... `STM32MP257x`,
+  `STM32MP211x` ... `STM32MP215x`).
+- `data/st/stm32mp2/errata-es0598.yaml` holds the 99 limitations of ES0598
+  Rev 6 (27 May 2026) and `errata-es0628.yaml` the 58 limitations of ES0628
+  Rev 1 (22 August 2025), read on 2026-12-14 from the PDFs themselves
+  (SHA-256 in `sources/st.yaml`). Table 4 documentation errata have no record
+  (ES0598: 2.3.10, 2.3.32, 2.3.35 to 2.3.37, 2.5.8, 2.5.13, 2.23.5; ES0628:
+  2.6.7).
+- ES0598 Table 3 columns are revisions B, Y and X. Table 2 gives revision B
+  to STM32MP25xx only, so `revisions-stm32mp25.yaml` has B, Y, X and
+  `revisions-stm32mp23.yaml` has Y, X; the five rows marked for B alone
+  (2.3.7, 2.3.8, 2.3.11, 2.3.12, 2.10.2) name the STM32MP25 parts only. ST
+  prints the 6-bit REV_ID (BSEC_FVR102 fuse word) in binary (B 0b000000,
+  Y 0b010001, X 0b010010); the maps give the same values in hex because the
+  schema takes no binary literal. ES0628 Table 3 columns are A and Z;
+  `revisions-stm32mp21.yaml` gives REV_ID 0x1000 and 0x1001 (DBGMCU_IDCODE).
+- The six Cortex-A35 sections (2.1.x of both sheets) carry the Arm erratum
+  number as `vendor_ref`. ES0598 has 52 new summaries; the rest are reused
+  after a text comparison, 2.6.1 from the STM32H7R/S XSPI text with OCTOSPI
+  names. ES0628 has 5 new summaries (2.3.2, 2.3.12, 2.3.13, 2.3.14, 2.4.1);
+  the rest reuse ES0598 or earlier sheets, 2.6.12 from the STM32N6 XSPI text
+  with OCTOSPI names.
+- `st_table.py` now accepts a hyphen in the Table 3 function column
+  ("Arm Cortex-M33"), which these sheets print on the same line as a row.
