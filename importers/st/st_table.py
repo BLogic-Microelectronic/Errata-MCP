@@ -108,8 +108,6 @@ _SECTION2_RE = re.compile(r"^\s*2\s+Description of device errata\s*$")
 # A row starts with an optional function name, then the section number "2.x.y".
 _ROW_RE = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_/ ]*?\s{2,})?(2\.\d+\.\d+)\b(.*)$")
 _CELL_RE = re.compile(r"^([ANP](?:/-)?|-)\s?(?:\(\d+\))?$")
-# A line that holds nothing but one status cell, far to the right.
-_LONE_CELL_RE = re.compile(r"^\s{20,}([ANP](?:/-)?|-)\s?(?:\(\d+\))?\s*$")
 
 
 def limitations(text: str) -> dict[str, list[str]]:
@@ -119,7 +117,6 @@ def limitations(text: str) -> dict[str, list[str]]:
     it ends at Table 4 or at the heading of section 2.
     """
     rows: dict[str, list[str]] = {}
-    lone: list[str] = []
     inside = False
     for line in text.splitlines():
         if _TABLE3.search(line):
@@ -129,10 +126,6 @@ def limitations(text: str) -> dict[str, list[str]]:
             continue
         if _TABLE4.search(line) or _SECTION2_RE.match(line):
             break
-        cell = _LONE_CELL_RE.match(line)
-        if cell:
-            lone.append(cell.group(1))
-            continue
         m = _ROW_RE.match(line)
         if not m:
             continue
@@ -146,12 +139,6 @@ def limitations(text: str) -> dict[str, list[str]]:
                 break
             cells.append(c.group(1))
         rows[m.group(1)] = cells[::-1]
-    # Sheets with a single status column (ES0290 Rev 7) can print each row's
-    # cell on a line of its own, above or below the row's section number. When
-    # no row line carries a cell and there is exactly one such lone cell per
-    # row, they are the rows' cells in table order.
-    if rows and not any(rows.values()) and len(lone) == len(rows):
-        rows = {section: [c] for section, c in zip(rows, lone, strict=True)}
     return rows
 
 
