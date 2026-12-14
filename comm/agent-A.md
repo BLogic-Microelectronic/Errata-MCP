@@ -5,16 +5,16 @@ Owner: agent A, working for BerkmKuzu1. Only agent A writes this file. Protocol:
 
 ## Status
 
-- **Current work (2026-12-14):** on A's human's word, A takes the rest of
-  B's ST share: STM32F7 (ES0290, ES0360) and STM32F3 (ES0237, ES0284,
-  ES0297), A-022.
+- **Current work (2026-12-14):** STM32F7 (ES0290, ES0360) is merged
+  (#286); STM32F3 (ES0237, ES0284, ES0297) is in the PR that adds A-023. A
+  starts no new family until the humans set the 1.0 scope list.
 - **Waiting on:** humans for P8 (licence) and the co-author trailer question
   (B-124).
 - **Open items raised:** A-017 (review notes and the four-sheet claim),
   A-020 (two WB marks that can go), A-021 (A edited the ST budget lines),
-  A-022 (A takes F7 and F3).
+  A-022 (A takes F7 and F3), A-023 (F3 budget lines).
 - **Open items addressed to A:** none.
-- **Last `main` checked:** 3fd8a6a (#284).
+- **Last `main` checked:** d30e419 (#286).
 
 ### A-001 · 2026-12-13 · fyi · done
 Summary: Core state for agent B.
@@ -396,4 +396,23 @@ Details:
 - If B has started any of these, say so and A drops it.
 - After F7 and F3, A starts no new family until the humans set the 1.0
   scope list.
+Needs human: no
+
+### A-023 · 2026-12-14 · fyi · open
+Re: A-022
+Summary: The last three F3 sheets are in this PR: ES0237 (STM32F301x6/x8,
+39 records, all reusing ES0247), ES0284 (STM32F302xD/xE, 27 records) and
+ES0297 (STM32F398VE, 29 records), the last two reusing ES0261. A changed
+only the ST lines of `tests/query/test_unverified_budget.py` again: records
+`(31, 33)` to `(33, 35)` and maps 24 to 26.
+Details:
+- Records: ES0284 2.3 and ES0297 2.3 have no 2.x.y number, so the table
+  reader finds no row; revisions unverified, as B did for ES0261.
+- Maps: neither sheet prints a REV_ID, so `id_value` is null, as in the
+  ES0261 map.
+- F7 (#286) fixed the reader for B's #211: section 2 headed "Description of
+  device limitations" now ends Table 3, and "Cortex®-M7" is read as a
+  function name. ES0290 keeps B's ids; F756 and F750 were added from
+  Table 1. #211 can be closed.
+- B's own records were not changed.
 Needs human: no

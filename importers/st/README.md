@@ -1762,6 +1762,36 @@ needs its columns added to `COLUMNS`.
   with OCTOSPI names.
 - `st_table.py` now accepts a hyphen in the Table 3 function column
   ("Arm Cortex-M33"), which these sheets print on the same line as a row.
+
+## Status for STM32F301x6/x8 (ES0237), STM32F302xD/xE (ES0284) and STM32F398VE (ES0297)
+
+- Read on 2026-12-14 from the PDFs themselves (SHA-256 in `sources/st.yaml`).
+- `data/st/stm32f3/errata-es0237.yaml` holds the 39 limitations of ES0237
+  Rev 8 (28 February 2019), Table 3, one column (Rev. Z). Every section reads
+  word for word as the same-numbered section of ES0247 (STM32F302x6/x8), so
+  all 39 summaries reuse the ES0247 records. Table 4 documentation errata
+  (2.7.1, 2.10.6, 2.11.4, 2.12.5) have no record.
+  `revisions-stm32f301.yaml` comes from Table 2: Z 0x1001.
+- `data/st/stm32f3/errata-es0284.yaml` holds the 27 limitations of ES0284
+  Rev 5 (17 December 2018) and `errata-es0297.yaml` the 29 limitations of
+  ES0297 Rev 5 (17 December 2018), both in the older "Summary of silicon
+  limitations" layout with one column (Rev. Y). ES0297 has the sections of
+  ES0261 (STM32F303xD/xE) with the same numbers; ES0284 lacks ES0261 2.1.4
+  and 2.8.1, so its USART and FMC sections are numbered one lower. All
+  summaries reuse the ES0261 records after a word comparison; ES0297 2.10.3
+  leaves out "multiplexed or not", which ES0297 does not print. As in
+  ES0261, section 2.3 (no comparator window mode) has no table row, so its
+  revisions are unverified (one record in each sheet), and ES0297 2.8.1
+  carries `no-steps-in-source`. Table 2/3 Cortex-M4 items have no record.
+- Two reused summaries per file (ES0237 2.10.7 and 2.10.8; ES0284 2.6.6 and
+  2.8.4; ES0297 2.6.6 and 2.9.4) are reworded, as the earlier text repeated
+  ST's phrasing; the ES0247 and ES0261 records are unchanged.
+- `revisions-stm32f302de.yaml` and `revisions-stm32f398.yaml` list revision
+  Y; the sheets print no REV_ID value, so `id_value` is null and `revisions`
+  is unverified.
+- Unverified budget needed: ST records +2 (31, 33 to 33, 35), ST revision
+  maps +2 (24 to 26).
+
 ## Status for STM32F74xxx/STM32F75xxx (ES0290) and STM32F72xxx/STM32F73xxx (ES0360)
 
 - `data/st/stm32f7/errata-es0290.yaml` holds the 36 limitations of ES0290

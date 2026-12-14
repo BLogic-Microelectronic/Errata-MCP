@@ -1,0 +1,1171 @@
+# STM32F301x6/x8 errata from ST ES0237 Rev 8 (2019-02-28).
+# Summaries are our own words; read the cited section before relying on them.
+# Table 3 has one column, Rev. Z (revisions-stm32f301.yaml), so no record has
+# a fixed-in revision.
+# Every section of ES0237 reads word for word as the section with the same
+# number in ES0247 (STM32F302x6/x8), so the summaries reuse those records;
+# each record cites ES0237. The documentation errata in Table 4 (2.7.1,
+# 2.10.6, 2.11.4, 2.12.5) have no record. The summaries of 2.10.7 and 2.10.8
+# are reworded from the ES0247 ones, which repeat ST's own phrasing.
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32f3-301x68-interrupted-load-to-sp
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M4 load into SP interrupted mid-transfer can misbehave
+  description_summary: An interrupt taken during the data phase of a single-word LDR into SP makes the
+    load run again on return; forms with base writeback (post-index or pre-index with !) update the base
+    each time, so SP can be loaded from a wrong address.
+  trigger_conditions:
+  - Hand-written assembly loading SP with LDR
+  - An interrupt during the load
+  workaround:
+    status: available
+    summary: Load the value into a general-purpose register, then move it to SP; compilers do not emit
+      LDR SP.
+    steps:
+    - Replace LDR SP, [...] with LDR Rx, [...] followed by MOV SP, Rx.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+- id: st-stm32f3-301x68-vdiv-vsqrt-short-isr
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: core
+  title: FPU VDIV or VSQRT may not complete when a very short ISR interrupts it
+  description_summary: VDIV and VSQRT take 14 cycles. With the FPU on and lazy context save enabled, if
+    an interrupt whose ISR has no floating-point instruction returns within 14 cycles, the result may
+    not reach s0 to s15 or FPSCR. A stack in external memory hides the issue.
+  trigger_conditions:
+  - FPU enabled with lazy context save (LSPEN = 1)
+  - VDIV or VSQRT with destination s0 to s15
+  - Exception return within 14 cycles from an ISR without FP instructions
+  workaround:
+    status: available
+    summary: Disable lazy context save, or make every ISR longer than two instructions plus the return.
+    steps:
+    - Clear LSPEN (bit 30 of FPCCR at 0xE000EF34), or
+    - Make sure each ISR has more than two instructions in addition to the exception return.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.1.2
+- id: st-stm32f3-301x68-store-before-exception-return
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: core
+  title: Buffered store before exception return can vector the wrong interrupt
+  description_summary: A store with immediate offset to bufferable memory just before the exception-return
+    BX of a handler, accepted by the bus two or more cycles after the BX, can let a newly asserted interrupt
+    be acknowledged while another pending interrupt's handler runs twice, the first time at the wrong
+    priority.
+  trigger_conditions:
+  - An interrupt handler ends with STR/STRH/STRB (immediate offset) to a bufferable address followed by
+    the exception-return BX
+  - The store completes at least two cycles after the BX
+  - A lower-priority interrupt is pending and a third one is asserted before the store completes
+  workaround:
+    status: available
+    summary: Disable default write buffering, or put a DSB between the final store and the exception return.
+    steps:
+    - If the MPU is not used, set DISDEFWBUF in the Auxiliary Control Register, or
+    - 'Insert a DSB before the end of each interrupt handler (GCC: __asm volatile ("dsb 0xf":::"memory");).'
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.1.3
+- id: st-stm32f3-301x68-standby-wakeup-multiple-sources
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: power
+  title: Standby wake-up can be missed when several wake-up sources are used
+  description_summary: Wake-up sources are ORed before the edge detector that sets WUF. If a source stays
+    high while CWUF is set before Standby entry, later wake-up events can be masked and the MCU may not
+    wake from Standby.
+  trigger_conditions:
+  - More than one wake-up source enabled
+  - A wake-up source still active while WUF is cleared
+  workaround:
+    status: available
+    summary: Disable the wake-up sources, clear their flags, re-enable them, then enter Standby.
+    steps:
+    - Disable all used wake-up sources.
+    - Clear all related wake-up flags.
+    - Re-enable the wake-up sources and enter Standby; a source still high makes the MCU wake at once
+      with a power reset.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32f3-301x68-jtag-without-njtrst
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: debug
+  title: Full JTAG connection is lost when NJTRST (PB4) is used as a GPIO
+  description_summary: In 4-wire JTAG debug mode the debugger connection is lost if PB4, the NJTRST pin,
+    is used as a GPIO. Other debug configurations are not affected.
+  trigger_conditions:
+  - Full 4-wire JTAG debugging
+  - PB4 configured as a GPIO
+  workaround:
+    status: available
+    summary: Debug through SWD instead of full JTAG.
+    steps:
+    - Use the SWD port for debugging when PB4 is needed as a GPIO.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+- id: st-stm32f3-301x68-lock-otyper-upper-bits
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: gpio
+  title: GPIO lock of OTYPER bits 8 to 15 follows the lower lock bits
+  description_summary: Locking GPIOx_OTYPER[i] for i = 8 to 15 depends on GPIOx_LCKR[i-8], which locks
+    both OTYPER[i] and OTYPER[i-8], so an upper output-type bit cannot be locked on its own.
+  trigger_conditions:
+  - GPIO configuration lock used on pins 8 to 15
+  workaround:
+    status: available
+    summary: Lock OTYPER bit i-8 as well when bit i (8 to 15) must be locked.
+    steps:
+    - To lock OTYPER[i] for i = 8 to 15, also lock OTYPER[i-8].
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+- id: st-stm32f3-301x68-injected-queue-jqm0
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC injected context queue works as one stage only when JQM = 0
+  description_summary: With JQM = 0 the injected context queue does not work and holds a single entry;
+    a new context written before the previous one is used overflows the queue and is ignored. The ADC
+    must be stopped before JSQR is programmed.
+  trigger_conditions:
+  - JQM = 0
+  - JSQR written again before the previous context was consumed
+  workaround:
+    status: none
+    summary: None; stop the ADC before programming JSQR.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+- id: st-stm32f3-301x68-jauto-autodelay-sampling-shortened
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC sampling time is one cycle short in JAUTO auto-delayed mode
+  description_summary: With JAUTO, single conversion (CONT = 0) and AUTDLY = 1, if the last regular data
+    is read and a new regular trigger arrives before JEOS is cleared, the first regular conversion samples
+    one cycle short. SMP = 000 and triggers spaced beyond the injected sequence period are not affected.
+  trigger_conditions:
+  - JAUTO = 1, CONT = 0, AUTDLY = 1
+  - Regular trigger before JEOS is cleared
+  workaround:
+    status: available
+    summary: Add one ADC clock cycle to the sampling time where this can happen.
+    steps:
+    - Increase the programmed sampling time by one ADC clock cycle.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.4.2
+- id: st-stm32f3-301x68-no-load-store-multiple
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC registers do not support LDM, STM, LDRD or STRD accesses
+  description_summary: The ADC interface does not support LDM, STM, LDRD or STRD instructions that read
+    or write several words at successive addresses.
+  trigger_conditions:
+  - Compiler or hand-written code using multiple-load or multiple-store instructions on ADC registers
+  workaround:
+    status: available
+    summary: Keep the compiler from generating these instructions for ADC accesses.
+    steps:
+    - Access ADC registers with single loads and stores; prevent the compiler from emitting LDM, STM,
+      LDRD and STRD there.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.4.3
+- id: st-stm32f3-301x68-aden-after-calibration
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADEN set within four ADC clocks after calibration is cleared again
+  description_summary: ADEN is reset internally four ADC clock cycles after hardware clears ADCAL, so
+    setting ADEN within those cycles is undone and the ADC stays disabled.
+  trigger_conditions:
+  - ADEN set right after ADCAL is cleared by hardware
+  workaround:
+    status: available
+    summary: Retry ADEN until ADRDY is set, or wait four ADC clock cycles after calibration.
+    steps:
+    - Keep setting ADEN until ADRDY = 1, or
+    - Wait at least four ADC clock cycles after ADCAL is cleared before setting ADEN.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.4.4
+- id: st-stm32f3-301x68-ovr-not-set-on-same-cycle-read
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC overrun flag may stay clear when DR is read as new data arrives
+  description_summary: If ADC_DR is read in the same APB cycle in which new conversion data is written,
+    the previous or the new data is lost but OVR may not be set.
+  trigger_conditions:
+  - ADC_DR read in the same APB cycle as a new conversion result is written
+  workaround:
+    status: available
+    summary: Read each result before the next one becomes available.
+    steps:
+    - Read ADC_DR before the next conversion completes, for example with DMA.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.4.5
+- id: st-stm32f3-301x68-differential-common-mode-range
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC differential mode accepts a narrow common-mode input range
+  description_summary: In differential mode the common-mode input range is limited to (VSSA + VREF+) /
+    2 plus or minus 10 percent.
+  trigger_conditions:
+  - ADC channel used in differential mode
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.4.6
+- id: st-stm32f3-301x68-imprecise-vrefint-calibration
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: VREFINT calibration value may be imprecise on early date codes
+  description_summary: Devices with a date code earlier than 648 may carry inaccurate VREFINT calibration
+    values.
+  trigger_conditions:
+  - Use of the factory VREFINT calibration value
+  - Device date code earlier than 648
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.4.7
+- id: st-stm32f3-301x68-vrefint-scaler-startup
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: comparator
+  title: VREFINT scaler start-up for the comparator can take up to 1 s
+  description_summary: On its first activation after power-on, the VREFINT scaler that feeds the comparator
+    with VREFINT or its fractions (1/2, 1/4, 3/4) can take much longer than specified to start, up to
+    1 s at worst, depending on voltage and temperature, when VDDA is 2 V or more.
+  trigger_conditions:
+  - Comparator input from VREFINT or a fraction of it
+  - First activation after power-on with VDDA of 2 V or more
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+- id: st-stm32f3-301x68-timer-mux-pga-follower
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: opamp
+  title: OPAMP timer-controlled multiplexer does not work in PGA or follower mode
+  description_summary: The OPAMP timer-controlled multiplexer mode cannot be used while the OPAMP is in
+    PGA or follower mode; it works only with the OPAMP in standalone mode.
+  trigger_conditions:
+  - OPAMP in PGA or follower mode
+  - Timer-controlled input multiplexer enabled
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+- id: st-stm32f3-301x68-pwm-reenabled-after-break
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer PWM is re-enabled in automatic output enable mode despite a system break
+  description_summary: With AOE set in TIMx_BDTR, the outputs disabled by a break re-arm on the next counter
+    period. A system break, such as one from the clock security system, should stop the PWM for good,
+    but the system break input is not latched, so the outputs come back too.
+  trigger_conditions:
+  - AOE = 1 in TIMx_BDTR
+  - System break event (for example from the clock security system)
+  workaround:
+    status: partial
+    summary: Use the output clear function for cycle-by-cycle control and keep the break for fault protection
+      with AOE cleared.
+    steps:
+    - Implement control loops with OCxCE in TIMx_CCMR1/TIMx_CCMR2.
+    - Use the break circuitry only for fault protection, with AOE = 0.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+- id: st-stm32f3-301x68-opm-trigger-missed-reset-trigger
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-pulse trigger is missed in combined reset + trigger mode at the period value
+  description_summary: With cascaded timers in one-pulse mode and the master in combined reset + trigger
+    mode with MSM set (OPM = 1, SMS[3:0] = 1000, MSM = 1), a trigger arriving while the counter equals
+    TIMx_ARR makes the master's one-pulse mode fail and no pulse is output.
+  trigger_conditions:
+  - OPM = 1 in TIMx_CR1, SMS[3:0] = 1000 and MSM = 1 in TIMx_SMCR
+  - Trigger when the counter equals TIMx_ARR
+  workaround:
+    status: partial
+    summary: Keep MSM cleared where cycle-level synchronisation is not needed.
+    steps:
+    - If exact synchronisation is not mandatory, leave MSM = 0; this also cuts the latency to external
+      triggers.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+- id: st-stm32f3-301x68-spurious-tamper-on-disable
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Disabling an RTC tamper channel can raise a false tamper event
+  description_summary: With falling-edge tamper detection (TAMPFLT = 00, TAMPxTRG = 1), disabling tamper
+    detection while the tamper pin is high causes a false tamper event.
+  trigger_conditions:
+  - Tamper falling-edge detection (TAMPFLT = 00, TAMPxTRG = 1)
+  - Tamper detection disabled while the pin is high
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+- id: st-stm32f3-301x68-calendar-shadow-not-locked
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC calendar shadow registers are not always locked on read
+  description_summary: With BYPSHAD = 0, RTC_TR and RTC_DR may not be locked after RTC_SSR is read if
+    the read starts one APB clock before the shadow update, so the three values can be inconsistent; RTC_DR
+    can also change after RTC_TR is read.
+  trigger_conditions:
+  - BYPSHAD = 0
+  - Calendar read close to a shadow register update
+  workaround:
+    status: available
+    summary: Use BYPSHAD = 1, or read SSR again and re-read the calendar if it changed.
+    steps:
+    - Set BYPSHAD = 1, or
+    - With BYPSHAD = 0, read SSR again after SSR/TR/DR and read the values again if SSR changed.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+- id: st-stm32f3-301x68-interrupt-masked-by-other
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: An RTC interrupt can be masked by another RTC interrupt on the same EXTI line
+  description_summary: Alarm A and Alarm B flags share one EXTI line. If ALRAF is set after software checked
+    it but before the EXTI flag is cleared, the Alarm A event is lost and no interrupt follows.
+  trigger_conditions:
+  - Alarm A and Alarm B both used
+  - Alarm A event between the flag check and the EXTI flag clear
+  workaround:
+    status: available
+    summary: Check the alarm flags again after clearing the EXTI flag.
+    steps:
+    - In the alarm ISR, clear the EXTI flag first.
+    - Check and handle ALRAF, then ALRBF.
+    - Check ALRAF once more and handle it if set.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.9.3
+- id: st-stm32f3-301x68-calendar-init-consecutive
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC calendar initialisation can fail on consecutive INIT entry
+  description_summary: If INIT is set one to two RTCCLK cycles after being cleared, INITF can be set at
+    once, drop for one RTCCLK period and rise again; calendar writes while INITF is low are ignored, which
+    can corrupt the calendar.
+  trigger_conditions:
+  - INIT set again within two RTCCLK cycles after it was cleared
+  workaround:
+    status: available
+    summary: Wait for RSF before entering initialisation mode again, and write everything in one session.
+    steps:
+    - After leaving initialisation mode, clear BYPSHAD if set and wait for RSF.
+    - Then enter initialisation mode again.
+    - Write all calendar registers in a single initialisation session.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.9.4
+- id: st-stm32f3-301x68-alarm-flag-repeated-in-debug
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm flag can be set repeatedly while the core is halted in debug
+  description_summary: With the core halted in debug, the subsecond alarm downcounter keeps running even
+    if the RTC is set to stop in debug. With MASKSS[3:0] non-zero and the alarm condition met just before
+    a breakpoint or printf, ALRAF/ALRBF are set again and again, so clearing them has no effect.
+  trigger_conditions:
+  - Core halted in debug
+  - MASKSS[3:0] non-zero in RTC_ALRMASSR or RTC_ALRMBSSR
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.9.5
+- id: st-stm32f3-301x68-10bit-slave-wrong-dir
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C 10-bit slave reads DIR as write after a read header for some addresses
+  description_summary: With a 10-bit own address where OA1[7:3] = 11110, OA1[2] = OA1[9], OA1[1] = OA1[8]
+    and OA1[0] = 1, DIR in I2C_ISR stays low when the 10-bit read header is received after a repeated
+    START; slave transmission itself works through TXIS.
+  trigger_conditions:
+  - 10-bit own address OA1 of the form described
+  - 10-bit read header received after a repeated START
+  workaround:
+    status: available
+    summary: Avoid the four affected addresses, or do not use DIR.
+    steps:
+    - Do not use OA1[9:0] = 0011110001, 0111110011, 1011110101 or 1111110111.
+    - If one of these addresses is needed, do not rely on the DIR bit in firmware.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+- id: st-stm32f3-301x68-10bit-7bit-wrong-addcode
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C ADDCODE can report a 7-bit match when the 10-bit OA1 is addressed
+  description_summary: With a 10-bit OA1 and a 7-bit OA2 (or general call, SMBus alert, device or host
+    address) enabled whose unmasked bits match OA1[7:1], addressing the 10-bit OA1 makes ADDCODE show
+    OA1[7:1] instead of the 10-bit header.
+  trigger_conditions:
+  - 10-bit OA1 and a 7-bit address enabled together
+  - The 7-bit address matches the unmasked bits of OA1[7:1]
+  workaround:
+    status: none
+    summary: None; choose a 7-bit address that differs from OA1[7:1].
+    steps:
+    - When mixing 10-bit and 7-bit addresses, keep OA1[7:1] different from every enabled 7-bit address.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+- id: st-stm32f3-301x68-wakeup-frame-missed-after-enable
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C may miss the wake-up frame when Stop follows I2C enabling
+  description_summary: With PE = 1 and WUPEN = 1, entering Stop during a transfer on the bus while SCL
+    is low keeps the I2C from detecting the next START, so the MCU does not wake or acknowledge when addressed.
+  trigger_conditions:
+  - PE = 1 and WUPEN = 1
+  - Stop mode entered while a bus transfer is in progress
+  workaround:
+    status: available
+    summary: Wait for the ongoing bus transfer to end before entering Stop.
+    steps:
+    - After setting PE, do not enter Stop mode until any I2C transaction in progress has ended.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+- id: st-stm32f3-301x68-wakeup-frame-hdsta-near-clock-startup
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C wake-up from Stop can fail when START hold time is close to the kernel clock start-up
+  description_summary: If the START hold time is very close to the start-up time of the oscillator used
+    as I2C kernel clock, the address match is missed and the MCU is not woken from Stop, after a timeout,
+    a lost arbitration, or another slave being addressed around Stop entry (the last three only in multi-slave
+    networks).
+  trigger_conditions:
+  - Wake-up from Stop on I2C address match
+  - START hold time close to the kernel clock oscillator start-up time
+  workaround:
+    status: partial
+    summary: None at MCU level; the master can lengthen the START hold time and resend.
+    steps:
+    - When the MCU does not acknowledge a wake-up frame, have the master extend the START hold time beyond
+      one period of the MCU internal oscillator and resend the frame.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.10.4
+- id: st-stm32f3-301x68-10bit-master-header-nack
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C 10-bit master cannot start a new transfer after the address header is not acknowledged
+  description_summary: 'When the first byte of a 10-bit address is not acknowledged, the master generates
+    a STOP but cannot start a new transfer: NACKF and START are both set, though START should be cleared.'
+  trigger_conditions:
+  - 10-bit master mode
+  - First address byte not acknowledged
+  workaround:
+    status: available
+    summary: Reset the peripheral after STOPF when NACKF and START are both set.
+    steps:
+    - Wait for STOPF = 1.
+    - Clear PE.
+    - Wait at least three APB cycles.
+    - Set PE again.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.10.5
+- id: st-stm32f3-301x68-sampling-tsudat-below-i2cclk
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C samples SDA wrongly when data set-up time is below one kernel clock period
+  description_summary: When the data set-up time tSU;DAT lasts less than one I2CCLK period, the I2C
+    reads the old SDA level, which can corrupt the received address, a data byte or an acknowledge bit.
+  trigger_conditions:
+  - Transmitter data set-up time shorter than one I2CCLK period
+  workaround:
+    status: partial
+    summary: Raise the I2C kernel clock or the transmitter set-up time.
+    steps:
+    - Use an I2CCLK of at least 4 MHz (Standard mode), 10 MHz (Fast mode) or 20 MHz (Fast-mode Plus) for
+      transmitters at the bus minimum set-up times, or
+    - Increase the transmitter's minimum data set-up time.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.10.7
+- id: st-stm32f3-301x68-spurious-berr-master
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master can flag a spurious bus error
+  description_summary: An I2C master can report a bus error that did not happen, setting BERR and raising
+    the bus error interrupt if enabled; the transfer itself continues normally.
+  trigger_conditions:
+  - I2C master mode
+  workaround:
+    status: available
+    summary: Clear BERR and carry on.
+    steps:
+    - On a bus error interrupt in master mode, clear BERR; no other action is needed.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.10.8
+- id: st-stm32f3-301x68-reload-last-byte-lost
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can lose the last received byte in reload mode
+  description_summary: In master receive, or slave receive with SBC = 1, with stretching on, RELOAD set
+    and NBYTES = N > 1, byte N can be held until byte N-1 is read and NBYTES reloaded; on instances with
+    an independent clock, byte N is lost if byte N-1 is read within four APB cycles before byte N's last
+    bit.
+  trigger_conditions:
+  - Master receiver, or slave receiver with SBC = 1
+  - NOSTRETCH = 0, RELOAD = 1 and NBYTES greater than 1
+  - Byte N-1 not yet read when byte N completes
+  workaround:
+    status: partial
+    summary: Use NBYTES = 1 in reload mode, split long transfers, or read byte N-1 early.
+    steps:
+    - Use reload mode with NBYTES = 1, or
+    - In master receiver mode, split transfers over 255 bytes with repeated STARTs instead of reload,
+      or
+    - Read byte N-1 before TCR is raised (for example with DMA), earlier than four APB cycles before byte
+      N's last bit on independent-clock instances.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.10.9
+- id: st-stm32f3-301x68-spurious-master-on-own-address
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can start a spurious master transfer after its own slave address matches
+  description_summary: In a multi-master system, if the device sets START while another master addresses
+    it and does not write I2C_CR2, or writes it less than three kernel clocks before clearing ADDR, a
+    master transfer starts once the bus is free, or the peripheral can end in an unpredictable state.
+  trigger_conditions:
+  - Device used as master and slave
+  - START set before ADDR while another master addresses the device
+  workaround:
+    status: partial
+    summary: Rewrite I2C_CR2 with START low around clearing ADDRCF, as the sheet describes.
+    steps:
+    - With SBC = 0, set ADDRCF, then write I2C_CR2 with START low before a STOP occurs.
+    - With SBC = 1, write I2C_CR2 with START low, wait more than three kernel clocks, set ADDRCF, then
+      rewrite I2C_CR2 before a STOP occurs.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.10.10
+- id: st-stm32f3-301x68-smartcard-nack-sampling
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART smartcard mode samples NACK too early
+  description_summary: In Smartcard mode the USART samples the NACK signal between 10.3 and 10.7 ETU after
+    the START bit falling edge instead of 10.8 to 11.2 ETU as ISO/IEC 7816-3 requires; this is unlikely
+    to matter with compliant cards but may affect certification.
+  trigger_conditions:
+  - USART in Smartcard mode
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+- id: st-stm32f3-301x68-break-blocks-tc
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART break request can keep TC from being set
+  description_summary: With CTS hardware flow control enabled, a break request during the transmission
+    of data keeps TC from being set at the end of that transmission, so code waiting for TC never sees
+    the end of the transfer.
+  trigger_conditions:
+  - CTS hardware flow control enabled
+  - Break request while data is being sent
+  workaround:
+    status: available
+    summary: Request a break only after TC is set.
+    steps:
+    - Wait for TC = 1 before issuing a break request.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+- id: st-stm32f3-301x68-nrts-active-when-disabled
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART nRTS goes active while the USART or receiver is disabled
+  description_summary: nRTS is driven low as soon as RTSE is set, even when the USART (UE = 0) or the
+    receiver (RE = 0) is disabled and not ready to receive.
+  trigger_conditions:
+  - RTSE = 1 with UE = 0 or RE = 0
+  workaround:
+    status: available
+    summary: Switch the nRTS pin to its alternate function only when UE and RE are set.
+    steps:
+    - Configure the nRTS I/O as alternate function when setting UE and RE.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+- id: st-stm32f3-301x68-usart1-pclk-uses-pclk1
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART1 runs from PCLK1 instead of PCLK2 when PCLK is selected
+  description_summary: USART1 sits on APB2, but when USART1SW[1:0] in RCC_CFGR3 selects PCLK, the USART
+    is clocked from PCLK1 instead of PCLK2.
+  trigger_conditions:
+  - USART1SW[1:0] in RCC_CFGR3 selects PCLK
+  workaround:
+    status: available
+    summary: Select SYSCLK as the USART1 clock source instead of PCLK.
+    steps:
+    - Select SYSCLK as the USART1 clock source when a high baud rate such as 9 Mbaud is needed.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.11.5
+- id: st-stm32f3-301x68-bsy-high-when-disabled
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag may stay set when the SPI is disabled
+  description_summary: BSY can stay high after the SPI is disabled in master transmit with TXE low, in
+    master receive-only mode with no SCK edge since RXNE rose, or in slave mode when NSS is removed during
+    a transfer.
+  trigger_conditions:
+  - SPI disabled during one of the listed situations
+  workaround:
+    status: available
+    summary: Disable the SPI only when idle, ignore BSY in receive-only master mode, and keep NSS during
+      transfers.
+    steps:
+    - In master transmit, disable the SPI when TXE = 1 and BSY = 0.
+    - In master receive-only mode, ignore BSY.
+    - In slave mode, do not remove NSS during a transfer.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+- id: st-stm32f3-301x68-bsy-stays-high-slave
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag may stay set after a transfer in slave mode
+  description_summary: BSY can sporadically stay high at the end of a slave transfer when the internal
+    CPU clock and the master's SCK coincide, so BSY alone cannot show the end of a transaction.
+  trigger_conditions:
+  - SPI slave mode
+  - Software relying only on BSY to detect the end of a transfer
+  workaround:
+    status: available
+    summary: Use NSS, RXNE or BSY with a timeout to detect the end of a transfer.
+    steps:
+    - With hardware NSS driven by the master, watch the NSS flag.
+    - When receiving, use RXNE.
+    - When only transmitting, use BSY with a timeout longer than the last frame, started at the TXE event
+      of its second bit.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.12.2
+- id: st-stm32f3-301x68-crcnext-cleared-by-other-dma
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI CRC can be corrupted when another peripheral finishes a DMA transfer on the same channel
+  description_summary: With CRC enabled, a software-driven SPI transfer in progress and CRCNEXT set, a
+    DMA transfer completed by another peripheral on the SPI's DMA channel clears CRCNEXT, which can corrupt
+    the CRC and set the CRC error flag.
+  trigger_conditions:
+  - SPI CRC enabled with software-driven transfer
+  - Another peripheral uses the same DMA channel
+  workaround:
+    status: partial
+    summary: Do not share the SPI's DMA channel with another peripheral during SPI transfers.
+    steps:
+    - Make sure no other peripheral uses the SPI's DMA channel concurrently.
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.12.3
+- id: st-stm32f3-301x68-i2s-slave-enable-ws-active
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F301x6
+  - STM32F301x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S slave enabled while WS is active stays out of sync
+  description_summary: In I2S slave mode, enabling the I2S while WS is active (low for I2S, high for LSB-
+    or MSB-justified) and the master already clocks makes the slave start mid-frame and stay desynchronised.
+  trigger_conditions:
+  - I2S slave mode
+  - I2S enabled while WS is active and the master is clocking
+  workaround:
+    status: available
+    summary: Enable the I2S only while WS is inactive.
+    steps:
+    - Enable the I2S when WS is high (I2S protocol) or low (LSB- or MSB-justified).
+  detectability: static
+  source:
+    document_id: ES0237
+    document_revision: '8'
+    date: '2019-02-28'
+    title: STM32F301x6/x8 device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+    section: 2.12.4
