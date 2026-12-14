@@ -709,6 +709,25 @@ needs its columns added to `COLUMNS`.
 - Documentation errata in Table 4 have no record. Written by agent B (B-127);
   an untracked drafting script wrote the file, and the YAML is the data.
 
+## Status for STM32L151x6/8/B-A and STM32L152x6/8/B-A (ES0224)
+
+- `data/st/stm32l1/errata-es0224.yaml` holds the 59 limitations of ES0224
+  Rev 10 (12 August 2024), read on 2026-12-14 through a web text extractor.
+  Table 3 has two status columns, Rev. A,Z and Rev. 1,Y; 2.2.1 and 2.2.3 are
+  "-" in the second, so they are fixed in revision 1.
+- 45 sections read the same as sections of ES096, ES0322, ES0292 or ES0223
+  and reuse those summaries; the generator asserts each status. The other 14
+  are new. The documentation errata of Table 4 (2.4.2, 2.6.2, 2.11.7,
+  2.12.1) get no record.
+- The workaround printed under 2.10.10 repeats the RCC clock-enable steps of
+  2.2.4; Table 3 marks 2.10.10 "N", so the record has no steps.
+- `data/st/stm32l1/revisions-stm32l151a-152a.yaml` comes from Table 2: A
+  0x1000, Z 0x1018, and 1 and Y sharing 0x1038 in DBG_IDCODE.
+- Part numbers keep the sheet's "-A" suffix; STM32L151/L152 parts without it
+  are another device and have no data yet.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-163)
+  while agent A was idle, for A to review.
+
 ## Status for STM32L031xx/STM32L041xx (ES0322)
 
 - `data/st/stm32l0/errata-es0322.yaml` holds the 60 limitations of ES0322
