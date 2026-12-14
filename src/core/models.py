@@ -290,6 +290,8 @@ class RevisionMap:
     unverified_fields: tuple[str, ...] = ()
     excluded_part_prefixes: tuple[str, ...] = ()
     id_encoding: IdEncoding = IdEncoding.RAW
+    # v0.4: the document the id_values come from, when it is not ``source``.
+    id_value_source: SourceRef | None = None
 
     def excludes(self, part: str) -> bool:
         """True if ``part`` (a query or a stored pattern) starts with an excluded prefix."""
@@ -308,6 +310,7 @@ class RevisionMap:
                 "id_encoding": self.id_encoding.value,
                 "revisions": [r.to_dict() for r in self.revisions],
                 "source": self.source.to_dict(),
+                "id_value_source": self.id_value_source.to_dict() if self.id_value_source else None,
                 "unverified_fields": list(self.unverified_fields),
             }
         )

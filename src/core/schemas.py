@@ -61,6 +61,8 @@ class ChipView(TypedDict):
     id_encoding: NotRequired[IdEncoding]
     excluded_part_prefixes: NotRequired[list[str]]
     device_id: NotRequired[str]
+    id_value_source: NotRequired[str]
+    id_value_source_url: NotRequired[str]
     unverified_fields: NotRequired[list[str]]
 
 

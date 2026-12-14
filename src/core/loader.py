@@ -435,6 +435,10 @@ def _load(data_dir: str | Path | None, *, check_schema: bool) -> ErrataDataset:
             m = _revision_map_from_doc(doc)
             problems.extend(_check_location(file, "", m.vendor, m.family, vendor_dir, family_dir))
             problems.extend(_check_date_version(file, "/source/date", m.source, doc))
+            if m.id_value_source is not None:
+                if str(doc["schema_version"]) != "0.4":
+                    problems.append(ValidationProblem(file, "/id_value_source", "needs schema_version '0.4' in this file"))
+                problems.extend(_check_date_version(file, "/id_value_source/date", m.id_value_source, doc))
             problems.extend(_check_revision_map(file, m))
             maps.append(m)
         else:
@@ -738,4 +742,5 @@ def _revision_map_from_doc(d: dict[str, Any]) -> RevisionMap:
         unverified_fields=tuple(d.get("unverified_fields", ())),
         excluded_part_prefixes=tuple(d.get("excluded_part_prefixes", ())),
         id_encoding=IdEncoding(d.get("id_encoding", "raw")),
+        id_value_source=_source_from_doc(d["id_value_source"]) if d.get("id_value_source") else None,
     )

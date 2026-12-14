@@ -90,15 +90,17 @@ def cited_documents(data_dir: Path = DATA_DIR) -> dict[tuple[str, str], set[Cite
         doc = _load(file)
         records = doc.get("records", []) if doc.get("kind") == "errata" else [doc]
         for r in records:
-            s = r["source"]
-            c = Cited(
-                vendor=r["vendor"],
-                document_id=str(s["document_id"]),
-                document_revision=str(s["document_revision"]),
-                date=str(s["date"]),
-                url=document_url(r["vendor"], str(s["url"])),
-            )
-            out.setdefault((c.vendor, c.document_id), set()).add(c)
+            for s in (r["source"], r.get("id_value_source")):
+                if not s:
+                    continue
+                c = Cited(
+                    vendor=r["vendor"],
+                    document_id=str(s["document_id"]),
+                    document_revision=str(s["document_revision"]),
+                    date=str(s["date"]),
+                    url=document_url(r["vendor"], str(s["url"])),
+                )
+                out.setdefault((c.vendor, c.document_id), set()).add(c)
     return out
 
 

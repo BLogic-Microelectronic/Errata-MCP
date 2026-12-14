@@ -60,7 +60,7 @@ def test_section_2_3_is_the_only_unverified_record(real, doc):
         ("STM32F301R8", ("STM32F301x6", "STM32F301x8"), [("Z", "0x1001")]),
         ("STM32F302RD", ("STM32F302xD", "STM32F302xE"), [("Y", None)]),
         ("STM32F302ZE", ("STM32F302xD", "STM32F302xE"), [("Y", None)]),
-        ("STM32F398VE", ("STM32F398VE",), [("Y", None)]),
+        ("STM32F398VE", ("STM32F398VE",), [("Y", "0x1003")]),
     ],
 )
 def test_revision_maps(real, chip_name, group, revs):

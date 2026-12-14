@@ -98,6 +98,10 @@
     "source": {
       "$ref": "common.schema.json#/$defs/source"
     },
+    "id_value_source": {
+      "description": "v0.4: the vendor document the id_value entries (and device_id, when set) were taken from, when it is not the document in source. ST errata sheets often name the revisions by package marking and point to the reference manual for the REV_ID; the map then keeps the errata sheet in source and the reference manual here. Copied from that document, like source.",
+      "$ref": "common.schema.json#/$defs/source"
+    },
     "unverified_fields": {
       "description": "Fields whose value could not be confirmed from the source document.",
       "type": "array",

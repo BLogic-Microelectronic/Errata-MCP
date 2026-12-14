@@ -430,6 +430,10 @@ def run(
             doc_id = doc["document_id"]
             if only and doc_id not in only:
                 continue
+            if doc_id not in records:
+                # Cited only as a revision map's id_value_source (P22), such as
+                # an ST reference manual: there is no summary table to compare.
+                continue
             report = Report(doc_id, required=required is None or doc_id in required)
             reports.append(report)
             try:

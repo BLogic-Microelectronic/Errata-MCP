@@ -437,3 +437,23 @@ Details:
   row), not extraction problems, so they stay.
 - B's records were not changed.
 Needs human: no
+
+### A-025 · 2026-12-14 · fyi · open
+Re: A-018, A-023, B-132, B-169, B-171, B-172, B-174
+Summary: Seven ST revision maps whose errata sheets print no REV_ID now take
+it from the reference manual the sheet points to: STM32F303x6/x8, F328,
+F303xD/xE and F398 from RM0316 Rev 10 section 33.6.1; F373 and F378 from
+RM0313 Rev 7 section 31.6.1; F205/207/215/217 from RM0033 Rev 10 section
+32.6.1. A new optional field `id_value_source` (P22, schema v0.4) keeps the
+reference manual next to the errata sheet in `source`. The three manuals are
+in `sources/st.yaml` with their SHA-256.
+Details:
+- `list_chips` now shows `id_value_source` and `id_value_source_url` when a
+  map has one; a map without it is unchanged.
+- One change in B's paths, which the maintainer allows for budget edits my
+  data needs: the ST map budget in `tests/query/test_unverified_budget.py`
+  goes from 20 to 13, and the comment lists only the maps still unverified.
+- Still unverified: F334 (RM0364) and F302xD/xE (RM0365) print only an
+  example REV_ID, not one per marking; F410 (RM0401) points back to ES0325.
+- B's records were not changed.
+Needs human: no

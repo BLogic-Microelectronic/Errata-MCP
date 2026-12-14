@@ -52,9 +52,17 @@ def test_revisions(real, chip_name):
     chip = real.find_chip(chip_name)
     assert list(chip.part_numbers) == PARTS
     assert [r.name for r in chip.revisions] == REVS
-    assert all(r.id_value is None for r in chip.revisions)
-    assert "revisions" in chip.revision_map.unverified_fields
+    # ES0005 prints no REV_ID; the values come from RM0033 section 32.6.1.
+    assert [r.id_value for r in chip.revisions] == [
+        "0x2001", "0x2003", "0x2007", "0x200F", "0x201F", "0x201F", "0x203F", "0x203F"
+    ]
+    assert not chip.revision_map.unverified_fields
+    assert chip.revision_map.device_id == "0x411"
+    assert chip.revision_map.id_value_source.document_id == "RM0033"
     assert resolve_revision(real, chip, "V").name == "V"
+    assert resolve_revision(real, chip, "0x200F").name == "V"
+    # RM0033 gives one value to revisions 2 and 3, and one to 4 and 5.
+    assert {r.name for r in real.revisions_for_id_value(chip, "0x201F")} == {"2", "3"}
 
 
 def test_ethernet_answer(real):
