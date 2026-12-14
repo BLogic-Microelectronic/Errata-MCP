@@ -1762,3 +1762,27 @@ needs its columns added to `COLUMNS`.
   with OCTOSPI names.
 - `st_table.py` now accepts a hyphen in the Table 3 function column
   ("Arm Cortex-M33"), which these sheets print on the same line as a row.
+## Status for STM32F74xxx/STM32F75xxx (ES0290) and STM32F72xxx/STM32F73xxx (ES0360)
+
+- `data/st/stm32f7/errata-es0290.yaml` holds the 36 limitations of ES0290
+  Rev 7 (18 July 2019) and `errata-es0360.yaml` the 26 limitations of ES0360
+  Rev 5 (5 February 2020), read on 2026-12-14 from the PDFs themselves
+  (SHA-256 in `sources/st.yaml`). Neither sheet has a table of documentation
+  errata; the Arm Cortex-M7 errata listed in their Table 4 have no sections
+  and no record.
+- The ES0290 records start from agent B's draft (PR #211), checked against
+  the PDF: part numbers now include STM32F756xx and STM32F750x8 (Table 1;
+  Table 2 gives both references the same row), the summaries of 2.2.1,
+  2.3.3 and 2.4.1 and a trigger of 2.14.2 were corrected, and 2.4.4, 2.9.1
+  and 2.13.1 were reworded away from the ST text. Thirteen summaries are
+  reused from earlier sheets after a text comparison. ES0360 reuses the
+  ES0290 summary for every section whose text is word for word the same
+  (all but 2.2.4, PCROP, which is new).
+- Table 3 of both sheets has one status column for two marking codes:
+  Z and 1 (REV_ID 0x1001) in `revisions-stm32f74x-75x.yaml`, A and 1
+  (REV_ID 0x1000) in `revisions-stm32f72x-73x.yaml`.
+- `st_table.py`: these sheets head section 2 "Description of device
+  limitations" and have no Table 4 of documentation errata, so the table
+  reader now also stops at that heading (before, the body headings
+  overwrote every row with no cells); the function column may hold "®"
+  ("Cortex®-M7" on the 2.1.1 row).

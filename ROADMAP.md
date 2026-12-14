@@ -90,6 +90,9 @@ STM32MP151x/153x/157x (ES0438 Rev 13, 2025-10-28, 119 records) and STM32MP131x/1
 The STM32MP2 microprocessors (Cortex-A35 with Cortex-M33) are in scope on the maintainer's request:
 STM32MP23xx/25xx (ES0598 Rev 6, 2026-05-27, 99 records) and STM32MP21xA/C/D/F (ES0628 Rev 1,
 2025-08-22, 58 records) are added in data/st/stm32mp2.
+The rest of the STM32F7 line is added in data/st/stm32f7: STM32F745/F746/F756 with STM32F750x8
+(ES0290 Rev 7, 2019-07-18, 36 records) and STM32F722/F723/F732/F733 with STM32F730x8 (ES0360 Rev 5,
+2020-02-05, 26 records).
 
 ### ESP32
 
