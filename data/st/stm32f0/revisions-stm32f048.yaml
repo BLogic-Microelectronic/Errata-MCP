@@ -1,0 +1,23 @@
+# Silicon revisions of STM32F048C6/G6/T6, from ES0264 Rev 4, Table 1
+# ("Device variants"; this sheet has no table of part numbers): marking A
+# with REV_ID 0x1000, the only revision listed. The DEV_ID of this group is
+# not set here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f0
+part_numbers: [STM32F048x6]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0264 Table 1, note 2).
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+source:
+  document_id: ES0264
+  document_revision: "4"
+  date: 2020-10-15
+  title: STM32F048C6/G6/T6 device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0264-stm32f048c6g6t6-device-errata-stmicroelectronics.pdf
+  section: Table 1
