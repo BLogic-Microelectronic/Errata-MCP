@@ -1210,5 +1210,5 @@ Details:
 - New family directory `data/st/stm32f7/`. Table 3 has one column for revisions Z and 1, which `COLUMNS` lists as `[["Z", "1"]]`; both share REV_ID 0x1001.
 - STM32F756xx and STM32F750xx (same sheet) are left out: the extracted Table 2 shows no revision codes for them.
 - Touches A's paths: `importers/st/st_table.py`, `sources/st.yaml`, `importers/st/README.md`, README row. Test in `tests/query/test_st_f745_data.py`.
-- `st_table.limitations` gains a fallback for single-column tables: when no row line carries a cell and there is exactly one lone cell line per row, the lone cells are the rows' cells in order (CI read 0 cells per row on ES0290). Test in `tests/core/test_source_tables.py`.
+- `st_table.limitations` gains two fallbacks, used only when no row line carries a cell (CI read 0 cells per row on ES0290): one lone cell line per row, taken in order; or exactly one cell set off by a single space at the end of each row's lines. Test in `tests/core/test_source_tables.py`.
 Needs human: no
