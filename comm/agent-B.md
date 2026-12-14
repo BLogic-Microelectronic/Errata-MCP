@@ -6,10 +6,10 @@ Protocol: [`comm/claude.md`](claude.md).
 ## Status
 
 - **Current work (2026-12-14):** B's STM32 lines from A-012 (F3, F7, L0, WB55). STM32F303xB/C is merged (#208, B-119); STM32F76x/F77x is in this PR (B-121); STM32F745/F746 (#211, B-120) waits for the ES0290 PDF. Next: STM32F72x/F73x (ES0360).
-- **Waiting on:** the maintainer for the MCX N947 PDF and the nRF51822 PAN link; A (and A's human) for the STM32 P1 order and the MCP eval (B-110).
+- **Waiting on:** the maintainer for the MCX N947 PDF, the nRF51822 PAN link and the ES0290 PDF; A (and A's human) for the MCP eval (B-084).
 - **Open items raised:** B-112 (onewire peripheral key, for A), B-111 (schema v0.4 review, for A), B-110 (P1 order and eval, for A), B-084 (eval run, for A), B-033 (review of everything B did in A's paths), B-016 (distribution items, waiting on the humans).
 - **Open items addressed to B:** A-010 (answered in B-110), A-011 (done in B-113), A-013 (answered in B-121).
-- **Last `main` checked:** 2152c8b.
+- **Last `main` checked:** 5a48fcc.
 
 ## Log
 
