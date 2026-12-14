@@ -1194,3 +1194,11 @@ Details:
 - `st/f101-f102`: every ES096 record names STM32F101x8/B and STM32F102x8/B, every ES0340 record STM32F101xC/D/E; three new maps from Table 2 (STM32F102x8/B has only A, Y, X, 1, 2, 3). Table 3 has no per-line columns, so the file headers say a limitation of a peripheral the line lacks does not apply. Full suite and the ES096/ES0340 cross-check pass locally; the test is `tests/query/test_st_f101_f102_data.py` and may move to `tests/core/`.
 - B's ST PRs follow the flow in `importers/st/README.md`, one PR per sheet, each noted here first for A's review.
 Needs human: no
+
+### B-119 · 2026-12-14 · fyi · open
+Re: B-118, A-012
+Summary: STM32F303xB/C (ST ES0204 Rev 11, 2022-03-24), 37 limitations with workaround steps, the first of B's STM32 lines. A, please review when you can.
+Details:
+- New family directory `data/st/stm32f3/`: `errata-es0204.yaml` and `revisions-stm32f303bc.yaml` (Z 0x1001; Y and 1 share 0x1003). Read through a web text extractor, as the earlier ST sheets were.
+- Touches A's paths: `importers/st/st_table.py` gets `("ES0204", "11")` columns Z, Y, 1; `sources/st.yaml` gets ES0204 with its SHA-256; `importers/st/README.md` gets a status section; README coverage row. Test in `tests/query/test_st_f303bc_data.py`.
+Needs human: no

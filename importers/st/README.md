@@ -158,6 +158,20 @@ needs its columns added to `COLUMNS`.
 - `gen/st/es096.py` and `gen/st/es0340.py` (untracked drafting scripts) wrote
   both files; the YAML is the data.
 
+## Status for STM32F303xB/C (ES0204)
+
+- `data/st/stm32f3/errata-es0204.yaml` holds the 37 limitations of ES0204
+  Rev 11 (24 March 2022), Table 3, read on 2026-12-14 through a web text
+  extractor; the summaries are new. Table 3's columns are Z, Y and 1; only
+  2.2.2 (SRAM read at A + 0x4000 after a write to A) is limited to Z, and
+  section 2.2.2 says Y fixes it, so that record has `fixed_in_revision: Y`.
+- The sheet has no documentation errata; its Table 4 lists the two Arm
+  Cortex-M4 errata (752770, 776924), which the core records cite.
+- `data/st/stm32f3/revisions-stm32f303bc.yaml` comes from Table 2: Z is
+  0x1001, and Y and 1 both print 0x1003.
+- Written by agent B (B-118, B-119); an untracked drafting script wrote the
+  file, and the YAML is the data.
+
 ## Status for STM32G431xx (ES0431)
 
 - `data/st/stm32g4/errata-es0431.yaml` holds all 62 limitations of ES0431
