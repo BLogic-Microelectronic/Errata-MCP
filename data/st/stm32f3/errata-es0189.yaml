@@ -1,0 +1,868 @@
+# STM32F373xx errata from ST ES0189 Rev 6 (2016-12-07).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 4 ("Summary of silicon limitations") has one status column (Rev. B),
+# so no record has a fixed-in revision. Sections that read the same as in
+# ES0258, ES0204, ES0247 (STM32F3) or ES0334 (bxCAN) reuse those summaries;
+# each record cites ES0189. The Cortex-M4 core limitations of Table 3 (Arm
+# 752770 and 776924) are not in Table 4 and have no record here.
+# Workaround status follows the summary table (A = available, P = partial,
+# N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32f3-373-standby-wakeup-multiple-sources
+  vendor: st
+  family: stm32f3
+  part_numbers: &id001
+  - STM32F373x8
+  - STM32F373xB
+  - STM32F373xC
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  title: Standby wake-up can be missed when several wake-up sources are used
+  description_summary: Wake-up sources are ORed before the edge detector that sets WUF. If a source stays
+    high while CWUF is set before Standby entry, later wake-up events can be masked and the MCU may not
+    wake from Standby.
+  trigger_conditions:
+  - More than one wake-up source enabled
+  - A wake-up source still active while WUF is cleared
+  workaround:
+    status: available
+    summary: Disable the wake-up sources, clear their flags, re-enable them, then enter Standby.
+    steps:
+    - Disable all used wake-up sources.
+    - Clear all related wake-up flags.
+    - Re-enable the wake-up sources and enter Standby; a source still high makes the MCU wake at once
+      with a power reset.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.1.1
+- id: st-stm32f3-373-rcc-clock-enable-delay
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  title: Peripheral registers need a short delay after the peripheral clock is enabled in RCC
+  description_summary: After a peripheral clock is enabled in RCC, its registers can be read or written
+    only after 2 AHB clock cycles for an AHB peripheral, or 2 APB clock cycles for an APB peripheral.
+  trigger_conditions:
+  - Peripheral register accessed right after its RCC clock enable
+  workaround:
+    status: available
+    summary: Enable the clock early, or add dummy reads of the peripheral before the first real access.
+    steps:
+    - Enable the peripheral clock some time before its registers are first used, or
+    - For an AHB peripheral, do two dummy reads of one of its registers after the enable, or
+    - For an APB peripheral, do one dummy read of one of its registers after the enable.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.1.2
+- id: st-stm32f3-373-jtag-without-njtrst
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: debug
+  title: Full JTAG connection is lost when NJTRST (PB4) is used as a GPIO
+  description_summary: In 4-wire JTAG debug mode the debugger connection is lost if PB4, the NJTRST pin,
+    is used as a GPIO. Other debug configurations are not affected.
+  trigger_conditions:
+  - Full 4-wire JTAG debugging
+  - PB4 configured as a GPIO
+  workaround:
+    status: available
+    summary: Debug through SWD instead of full JTAG.
+    steps:
+    - Use the SWD port for debugging when PB4 is needed as a GPIO.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.1.3
+- id: st-stm32f3-373-smartcard-reprogram-after-atr
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: Smartcard parameters cannot be changed after ATR while SCLK clocks the card
+  description_summary: If the card needs other parameters after Answer To Reset and does not support clock
+    stop, SCLK cannot keep clocking it, because the USART and its clock output must be disabled to reprogram
+    some parameters.
+  trigger_conditions:
+  - Smartcard mode with SCLK clocking the card
+  - Parameters changed after ATR on a card without clock stop
+  workaround:
+    status: available
+    summary: Clock the card from another source such as a timer output.
+    steps:
+    - Drive the card clock from a timer output at the required frequency.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32f3-373-last-byte-lost-te-cleared
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART last byte may not be sent if TE is cleared right after writing TDR
+  description_summary: With a slow kernel clock such as LSE, clearing TE just after the last write to
+    TDR will probably prevent that byte from being transmitted.
+  trigger_conditions:
+  - TE cleared right after the last TDR write
+  - Slow USART clock such as LSE
+  workaround:
+    status: available
+    summary: Wait for TXE or TC before clearing TE.
+    steps:
+    - Wait until TXE (or TC) is set before clearing TE.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.2.2
+- id: st-stm32f3-373-smartcard-nack-start-bit
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: Smartcard NACK can be taken for a START bit
+  description_summary: The USART does not sample the ISO 7816 NACK at 11 etu as specified; a NACK falling
+    edge at 10.68 etu or later may be read as a START bit.
+  trigger_conditions:
+  - Smartcard mode
+  - Card NACK falling edge at 10.68 etu or later
+  workaround:
+    status: none
+    summary: None.
+  detectability: documentation_only
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.2.3
+- id: st-stm32f3-373-break-blocks-tc
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART break request can keep TC from being set
+  description_summary: With CTS flow control enabled, a break request made while data is being sent, with
+    nCTS de-asserted before the data ends, keeps TC from being set at the end of that data.
+  trigger_conditions:
+  - CTS hardware flow control enabled
+  - Break request while data is being sent
+  workaround:
+    status: available
+    summary: Request a break only after TC is set.
+    steps:
+    - Wait for TC = 1 before issuing a break request.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.2.4
+- id: st-stm32f3-373-nrts-active-when-disabled
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART nRTS goes active while the USART or receiver is disabled
+  description_summary: nRTS is driven low as soon as RTSE is set, even when the USART (UE = 0) or the
+    receiver (RE = 0) is disabled.
+  trigger_conditions:
+  - RTSE = 1 with UE = 0 or RE = 0
+  workaround:
+    status: available
+    summary: Switch the nRTS pin to its alternate function only after UE and RE are set.
+    steps:
+    - Configure the nRTS I/O as alternate function after setting UE and RE.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.2.5
+- id: st-stm32f3-373-rto-two-stop-bits
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART receiver timeout starts one bit late with two stop bits
+  description_summary: With two stop bits, the receiver timeout counter starts at the end of the second
+    stop bit of the last character instead of the first.
+  trigger_conditions:
+  - Two stop bits
+  - Receiver timeout used
+  workaround:
+    status: available
+    summary: Program RTO one bit duration shorter.
+    steps:
+    - Reduce the RTO value in USARTx_RTOR by one bit duration.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.2.6
+- id: st-stm32f3-373-sdadc-gain-16x-32x-zero-reference
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  title: SDADC gives wrong results at gain 16x and 32x in single-ended zero-reference mode
+  description_summary: In single-ended zero-reference mode with gain 16x or 32x (analog gain 8x, digital
+    x2 or x4), the analog offset is subtracted wrongly during the digital multiplication, so the conversion
+    results are wrong.
+  trigger_conditions:
+  - SDADC in single-ended zero-reference mode
+  - Gain 16x or 32x
+  workaround:
+    status: available
+    summary: Use single-ended offset mode for gains 16x and 32x.
+    steps:
+    - For gain 16x or 32x, configure the SDADC in single-ended offset mode instead of single-ended zero-reference
+      mode.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.3.1
+- id: st-stm32f3-373-sdadc-crosstalk-between-sdadcs
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  title: Changing one SDADC's state, mode or gain changes the gain of the other SDADCs
+  description_summary: Enabling or disabling one SDADC, switching it to or from single-ended zero-reference
+    mode, or changing its gain alters the gain of another SDADC that is converting; the worst case at
+    full-scale input is about 5 LSB, and about 30 LSB when SDADC3 is enabled or disabled.
+  trigger_conditions:
+  - One SDADC converting while another SDADC is switched on or off, or changes mode or gain
+  workaround:
+    status: available
+    summary: Keep the other SDADCs' state and mode constant while one SDADC converts.
+    steps:
+    - While one SDADC converts, keep the others in a constant on or off state.
+    - While one SDADC converts, keep the others' gain and differential or single-ended mode constant;
+      switching between differential and single-ended offset mode is allowed.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.3.2
+- id: st-stm32f3-373-packing-mode-rx
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI packing mode at reception can give a false RXNE and misaligned data
+  description_summary: With short frames and packing on reception, a false RXNE can occur and the receive
+    FIFO pointers become misaligned, so software reads inconsistent data; fast short frames can also overrun.
+  trigger_conditions:
+  - Data packing in reception with short data frames
+  - Slave with a continuous external master, or full-duplex or receive-only master
+  workaround:
+    status: none
+    summary: None; avoid packing in reception or slow the SPI clock so DMA or software keeps up.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.4.1
+- id: st-stm32f3-373-crc-corrupted-shared-dma-channel
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI CRC can be corrupted when another peripheral uses the same DMA channel
+  description_summary: With CRC enabled and the SPI handled by software (interrupt or polling), a DMA
+    transfer by another peripheral on the SPI's DMA channel can freeze the CRC calculation, so the CRC
+    is checked before CRCNEXT is written and a CRC error is flagged wrongly.
+  trigger_conditions:
+  - SPI CRC enabled
+  - SPI served by interrupt or polling
+  - Another peripheral on the same DMA channel doing DMA transfers
+  workaround:
+    status: none
+    summary: None known; use DMA for the SPI transfers where the application allows it.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.4.2
+- id: st-stm32f3-373-slave-ws-level-at-enable
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S slave enabled at the wrong WS level stays out of sync
+  description_summary: If an I2S slave is enabled while the master clocks and WS is at the active level
+    for the protocol, the slave starts at once and master and slave stay desynchronised.
+  trigger_conditions:
+  - I2S slave mode
+  - Slave enabled while the master is already clocking
+  workaround:
+    status: available
+    summary: Enable the slave only while WS is at its idle level for the protocol.
+    steps:
+    - Enable the I2S when WS is high for the I2S protocol, or low for LSB- or MSB-justified modes.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.4.3
+- id: st-stm32f3-373-bsy-stays-high-slave
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag may stay set after a transfer in slave mode
+  description_summary: Poor synchronisation between the CPU clock and the master's SCK can leave BSY set
+    at the end of a frame, so BSY cannot be trusted before entering a low-power mode or changing the SPI
+    configuration.
+  trigger_conditions:
+  - SPI slave mode
+  - Software relying on BSY to detect the end of a transfer
+  workaround:
+    status: available
+    summary: Use RXNE, or disable the SPI after TXE and then poll BSY.
+    steps:
+    - When receiving, use RXNE to detect the end of the transfer.
+    - Otherwise write the last data, wait for TXE, clear SPE while the last frame is still going, then
+      poll BSY until it is low.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.4.4
+- id: st-stm32f3-373-last-bit-or-crc-corrupted-master
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI master can latch a wrong last bit or CRC when SCK feedback is slow
+  description_summary: In master receive mode, if the internal feedback of the SCK output is delayed too
+    much, the last bit is not captured correctly, so the last data bit and/or the CRC can be corrupted.
+  trigger_conditions:
+  - SPI master receive
+  - Slow SCK feedback (low VDD, high temperature, high SCK load or low pad speed)
+  workaround:
+    status: available
+    summary: Lower the APB clock or make the SCK pad faster.
+    steps:
+    - Decrease the APB clock speed, and/or
+    - Configure the SCK pin's I/O for a higher speed.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.4.5
+- id: st-stm32f3-373-wrong-crc-sent-delayed-sck
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI master can transmit a wrong CRC when SCK feedback is delayed
+  description_summary: In master transmit mode with CRC enabled, the CRC sent can be wrong if the internal
+    feedback of the SCK output is delayed by more than two APB clock periods, because bits are shifted
+    with the internal clock but the CRC is computed with the feedback clock; low VDD, high temperature,
+    high SCK load and low pad speed make it worse, the SPI speed does not.
+  trigger_conditions:
+  - SPI master transmit with CRC enabled
+  - SCK feedback delayed by more than two APB clock periods
+  workaround:
+    status: available
+    summary: Lower the APB clock or make the SCK pad faster.
+    steps:
+    - Decrease the APB clock speed, and/or
+    - Configure the SCK pin's I/O for a higher speed.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.4.6
+- id: st-stm32f3-373-10bit-slave-wrong-dir
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C 10-bit slave reads DIR as write after a read header for some addresses
+  description_summary: With a 10-bit own address where OA1[7:3] = 11110, OA1[2] = OA1[9], OA1[1] = OA1[8]
+    and OA1[0] = 1, DIR in I2C_ISR stays low when the 10-bit read header is received after a repeated
+    START; slave transmission itself works through TXIS.
+  trigger_conditions:
+  - 10-bit own address OA1 of the form described
+  - 10-bit read header received after a repeated START
+  workaround:
+    status: available
+    summary: Avoid the four affected addresses, or do not use DIR.
+    steps:
+    - Do not use OA1[9:0] = 0011110001, 0111110011, 1011110101 or 1111110111.
+    - If one of these addresses is needed, do not rely on the DIR bit in firmware.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.5.1
+- id: st-stm32f3-373-10bit-7bit-wrong-addcode
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C ADDCODE can report a 7-bit match when the 10-bit OA1 is addressed
+  description_summary: With a 10-bit OA1 and a 7-bit OA2 (or general call, SMBus alert, device or host
+    address) enabled whose unmasked bits match OA1[7:1], addressing the 10-bit OA1 makes ADDCODE show
+    OA1[7:1] instead of the 10-bit header.
+  trigger_conditions:
+  - 10-bit OA1 and a 7-bit address enabled together
+  - The 7-bit address matches the unmasked bits of OA1[7:1]
+  workaround:
+    status: none
+    summary: None; choose a 7-bit address that differs from OA1[7:1].
+    steps:
+    - When mixing 10-bit and 7-bit addresses, keep OA1[7:1] different from every enabled 7-bit address.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.5.2
+- id: st-stm32f3-373-wakeup-frame-missed-after-enable
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C may miss the wake-up frame when Stop follows I2C enabling
+  description_summary: With PE = 1 and WUPEN = 1, entering Stop during a transfer on the bus while SCL
+    is low keeps the I2C from detecting the next START, so the MCU does not wake or acknowledge when addressed.
+  trigger_conditions:
+  - PE = 1 and WUPEN = 1
+  - Stop mode entered while a bus transfer is in progress
+  workaround:
+    status: available
+    summary: Wait for the ongoing frame to end before entering Stop.
+    steps:
+    - After setting PE, wait long enough for any ongoing frame to finish before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.5.3
+- id: st-stm32f3-373-stop-without-wupen
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can stay busy or hold SCL low when Stop is entered with WUPEN = 0
+  description_summary: With WUPEN = 0, entering Stop during the address phase of an I2C transaction can
+    leave BUSY set after Stop, blocking master START in multi-master systems, or, with clock stretching
+    enabled, hold SCL low during Stop and stall the bus.
+  trigger_conditions:
+  - WUPEN = 0
+  - Stop mode entered during an I2C transaction (slave, or multi-master)
+  workaround:
+    status: available
+    summary: Disable the I2C before Stop and enable it again in Run mode.
+    steps:
+    - Clear PE before entering Stop mode.
+    - Set PE again after returning to Run mode.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.5.4
+- id: st-stm32f3-373-wakeup-frame-hdsta-near-hsi-startup
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C wake-up from Stop can fail when START hold time is close to HSI start-up
+  description_summary: If tHD(STA) is very close to the HSI start-up time, the I2C may miss its address
+    and not wake the MCU from Stop, when the previous frame ended by timeout, slave arbitration was lost,
+    Stop was entered while another slave was addressed, or another slave is addressed first; the last
+    three cases need several slaves on the bus.
+  trigger_conditions:
+  - Wake-up from Stop on I2C address match
+  - START hold time close to the HSI start-up time
+  workaround:
+    status: none
+    summary: None in the MCU; a master that can change its START hold time can resend the wake-up frame
+      with a hold time changed by more than one HSI period.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.5.5
+- id: st-stm32f3-373-sampling-tsudat-below-i2cclk
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C samples SDA wrongly when data set-up time is below one I2CCLK period
+  description_summary: When tSU;DAT is shorter than one I2CCLK period, SDA is sampled at its previous
+    value, which can corrupt the address, a data byte or the acknowledge bit.
+  trigger_conditions:
+  - Transmitter data set-up time shorter than one I2CCLK period
+  workaround:
+    status: available
+    summary: Raise I2CCLK so its period is shorter than the transmitter's minimum set-up time.
+    steps:
+    - Increase the I2CCLK frequency above 1/tSU;DAT(min) of the transmitter, or
+    - Increase the transmitter's minimum data set-up time where possible.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.5.6
+- id: st-stm32f3-373-spurious-berr-master
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master can flag a spurious bus error
+  description_summary: In master mode a bus error can be detected spuriously, setting BERR and raising
+    the bus error interrupt if enabled; the transfer itself continues normally.
+  trigger_conditions:
+  - I2C master mode
+  workaround:
+    status: available
+    summary: Clear BERR and carry on.
+    steps:
+    - On a bus error interrupt in master mode, clear BERR; no other action is needed.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.5.7
+- id: st-stm32f3-373-10bit-master-header-nack
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C 10-bit master cannot start a new transfer after the address header is not acknowledged
+  description_summary: 'When the first byte of a 10-bit address is not acknowledged, the master generates
+    a STOP but cannot start a new transfer: NACKF and START are both set, though START should be cleared.'
+  trigger_conditions:
+  - 10-bit master mode
+  - First address byte not acknowledged
+  workaround:
+    status: available
+    summary: Reset the peripheral after STOPF when NACKF and START are both set.
+    steps:
+    - Wait for STOPF = 1.
+    - Clear PE.
+    - Wait at least three APB cycles.
+    - Set PE again.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.5.8
+- id: st-stm32f3-373-lock-otyper-upper-bits
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: gpio
+  title: GPIO lock of OTYPER bits 8 to 15 follows the lower lock bits
+  description_summary: Locking GPIOx_OTYPER[i] for i = 8 to 15 depends on GPIOx_LCKR[i-8], which locks
+    both OTYPER[i] and OTYPER[i-8], so an upper output-type bit cannot be locked on its own.
+  trigger_conditions:
+  - GPIO configuration lock used on pins 8 to 15
+  workaround:
+    status: available
+    summary: Lock OTYPER bit i-8 as well when bit i (8 to 15) must be locked.
+    steps:
+    - To lock OTYPER[i] for i = 8 to 15, also lock OTYPER[i-8].
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.6.1
+- id: st-stm32f3-373-tsc-short-transfer-inhibited
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: touch
+  title: Touch sensing acquisition is inhibited with a charge transfer shorter than three clock cycles
+  description_summary: The acquisition check runs on the last touch sensing clock cycle of the charge
+    transfer phase after two samples of the masked GPIO input, so a charge transfer phase shorter than
+    three clock cycles inhibits the acquisition.
+  trigger_conditions:
+  - TSC charge transfer phase shorter than three clock cycles
+  workaround:
+    status: available
+    summary: Avoid the TSC_CR settings that give such a short transfer phase.
+    steps:
+    - Do not use PGPSC[2:0] = 000 with CTPL[3:0] = 0000 or 0001 in TSC_CR.
+    - Do not use PGPSC[2:0] = 001 with CTPL[3:0] = 0000 in TSC_CR.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.7.1
+- id: st-stm32f3-373-calendar-shadow-not-locked
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC calendar shadow registers are not always locked on read
+  description_summary: With BYPSHAD = 0, RTC_TR and RTC_DR may not be locked after RTC_SSR is read if
+    the read starts one APB clock before the shadow update, so the three values can be inconsistent; RTC_DR
+    can also change after RTC_TR is read.
+  trigger_conditions:
+  - BYPSHAD = 0
+  - Calendar read close to a shadow register update
+  workaround:
+    status: available
+    summary: Use BYPSHAD = 1, or read SSR again and re-read the calendar if it changed.
+    steps:
+    - Set BYPSHAD = 1, or
+    - With BYPSHAD = 0, read SSR again after SSR/TR/DR and read the values again if SSR changed.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.8.1
+- id: st-stm32f3-373-time-triggered-mode-unsupported
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: can
+  title: bxCAN time-triggered communication mode is not supported
+  description_summary: The time-triggered communication mode described in the reference manual is not
+    supported and timestamps are not available; TTCM in CAN_MCR must stay cleared.
+  trigger_conditions:
+  - TTCM set in CAN_MCR
+  workaround:
+    status: none
+    summary: None; keep TTCM cleared.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.9.1
+- id: st-stm32f3-373-vrefint-scaler-startup
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: comparator
+  title: VREFINT scaler start-up for the comparator can take up to 1 s
+  description_summary: On its first activation after power-on, the VREFINT scaler that feeds the comparator
+    with VREFINT or its fractions can take much longer than specified to start, up to 1 s at worst.
+  trigger_conditions:
+  - Comparator input from VREFINT or a fraction of it
+  - First activation after power-on
+  workaround:
+    status: none
+    summary: None; see the datasheet.
+  detectability: documentation_only
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.10.1
+- id: st-stm32f3-373-imprecise-vrefint-calibration
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  title: VREFINT calibration value may be imprecise on early STM32F373Cx date codes
+  description_summary: STM32F373Cx devices with a date code below 621 may hold imprecise VREFINT calibration
+    values; parts marked "K" are not affected.
+  trigger_conditions:
+  - STM32F373Cx with date code below 621
+  - Application relies on the VREFINT calibration value
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0189
+    document_revision: '6'
+    date: '2016-12-07'
+    title: STM32F373xx device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0189-stm32f373xx-device-limitations-stmicroelectronics.pdf
+    section: 2.11.1
