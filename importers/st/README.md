@@ -210,6 +210,27 @@ needs its columns added to `COLUMNS`.
 - Written by agent B (A-012, B-121); an untracked drafting script wrote the
   file, and the YAML is the data.
 
+## Status for STM32WB55xx/STM32WB35Cx (ES0394)
+
+- `data/st/stm32wb/errata-es0394.yaml` holds the 75 limitations of ES0394
+  Rev 18 (23 April 2026), Table 3, read on 2026-12-14 through a web text
+  extractor; the summaries are new, except the Cortex-M4 core items (Arm
+  752770, 776924, 838869), which follow the wording of the other M4 sheets.
+- Table 3 has four columns: STM32WB55 revisions Y and X, and STM32WB35
+  revisions A and X. A record lists the part group of each marked column
+  (STM32WB55Cx/Rx/Vx, STM32WB35Cx) and the revisions of those columns. Eight
+  rows are marked for STM32WB55 only. 2.2.19 and 2.2.20 are marked for
+  STM32WB55 revision Y only and 2.2.21 for the first revision of both lines,
+  so those records have `fixed_in_revision: X`.
+- `revisions-stm32wb55.yaml` (Y 0x2001, X 0x2003) and
+  `revisions-stm32wb35.yaml` (A 0x2001, X 0x2003) come from Table 2. No
+  `device_id` is set.
+- The documentation errata of Table 4 (2.13.4, 2.17.1) have no record. 2.2.24
+  (SMPS current surge) has `impact: hardware_damage`, because the sheet says
+  the surge can destroy the device.
+- Written by agent B (A-012, B-123); an untracked drafting script wrote the
+  file, and the YAML is the data.
+
 ## Status for STM32G431xx (ES0431)
 
 - `data/st/stm32g4/errata-es0431.yaml` holds all 62 limitations of ES0431

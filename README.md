@@ -143,6 +143,8 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32F303xB, STM32F303xC | ST ES0204 | Rev 11 (2022-03-24) | 37 |
 | STM32F302xB, STM32F302xC | ST ES0231 | Rev 6 (2022-03-24) | 36 |
 | STM32F765xx, STM32F767xx, STM32F768Ax, STM32F769xx, STM32F777xx, STM32F778Ax, STM32F779xx | ST ES0334 | Rev 9 (2022-12-14) | 65 |
+| STM32WB55Cx, STM32WB55Rx, STM32WB55Vx | ST ES0394 | Rev 18 (2026-04-23) | 75 |
+| STM32WB35Cx | ST ES0394 | Rev 18 (2026-04-23) | 67 |
 | ESP32 | Espressif esp-chip-errata | v3.1 (2026-10-21) | 33 |
 | ESP32-S3 | Espressif esp-chip-errata | v1.4 (2026-12-11) | 9 |
 | ESP32-C3 | Espressif esp-chip-errata | v1.4 (2026-12-11) | 4 |

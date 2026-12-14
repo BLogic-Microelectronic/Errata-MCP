@@ -1,0 +1,29 @@
+# Silicon revisions of STM32WB55xx, from ES0394 Rev 18, Table 2
+# ("Device variants"). Revisions are listed in the order of Table 3's columns.
+#
+# Table 2 prints REV_ID 0x2001 for revision Y and 0x2003 for revision X.
+# Revision X is a name shared by the STM32WB55 and STM32WB35 lines; the part
+# number tells which line a chip belongs to. The DEV_ID of this group is not
+# set here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32wb
+part_numbers: [STM32WB55Cx, STM32WB55Rx, STM32WB55Vx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0394 Table 2).
+revisions:
+  - name: "Y"
+    id_value: "0x2001"
+  - name: "X"
+    id_value: "0x2003"
+source:
+  document_id: ES0394
+  document_revision: "18"
+  date: 2026-04-23
+  title: STM32WB55xx/STM32WB35Cx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+  section: Table 2
