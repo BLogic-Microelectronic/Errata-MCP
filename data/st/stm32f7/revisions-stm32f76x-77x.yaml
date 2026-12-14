@@ -14,7 +14,9 @@ id_source:
   location: DBGMCU_IDCODE
   field: REV_ID
   notes: >-
-    REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0334 Table 2, note 2).
+    ES0334 Rev 9 Table 2, note 2, gives REV_ID as bits 15:0 but names no
+    register for it, unlike ES0204, ES0231 and ES0394, which name
+    DBGMCU_IDCODE.
 revisions:
   - name: "A"
     id_value: "0x1000"
@@ -31,3 +33,4 @@ source:
   title: STM32F76xxx and STM32F77xxx device errata
   url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
   section: Table 2
+unverified_fields: [id_source]
