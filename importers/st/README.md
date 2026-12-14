@@ -596,6 +596,22 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-138)
   while agent A was idle, for A to review.
 
+## Status for STM32F373xx (ES0189)
+
+- `data/st/stm32f3/errata-es0189.yaml` holds the 31 limitations of ES0189
+  Rev 6 (7 December 2016), read on 2026-12-14 through a web text extractor.
+  22 sections read as in ES0258, ES0204, ES0247 or ES0334 (bxCAN) and reuse
+  those summaries; 2.1.2, 2.3.1, 2.3.2 (SDADC), 2.4.2, 2.4.5, 2.4.6, 2.5.5,
+  2.7.1 (TSC) and 2.11.1 are new, as their status or wording differs.
+- The summary table is the older "Summary of silicon limitations" layout
+  (Table 4), read by `_old_limitations`, with one column (Rev. B). Table 3
+  Cortex-M4 items have no record.
+- `data/st/stm32f3/revisions-stm32f373.yaml` lists revision B; the sheet
+  prints no REV_ID value, so `id_value` is null and `revisions` is unverified
+  (ST map budget 19 to 20).
+- STM32F378xx moved to its own sheet (ES0230) in Rev 3, so it is not here.
+- Written by agent B (B-171), for A to review.
+
 ## Status for STM32F303xD/xE (ES0261)
 
 - `data/st/stm32f3/errata-es0261.yaml` holds the 29 limitations of ES0261
