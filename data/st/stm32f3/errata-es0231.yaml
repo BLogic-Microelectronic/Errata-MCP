@@ -1,0 +1,966 @@
+# STM32F302xB/STM32F302xC errata from ST ES0231 Rev 6 (2022-03-24).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Affected revisions come from Table 3 (columns Z, Y, 1). Every limitation
+# applies to all three revisions except 2.2.2 (SRAM A + 0x4000), which Table 3
+# lists for Z only and section 2.2.2 says is fixed on revision Y. The sheet
+# lists the same limitations as ES0204 (STM32F303xB/C) except the CCM RAM
+# one (ES0204 2.2.5), and the summaries were checked against ES0231's text.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32f3-302bc-interrupted-load-to-sp
+  vendor_ref: Arm 752770
+  vendor: st
+  family: stm32f3
+  part_numbers: &id001
+  - STM32F302xB
+  - STM32F302xC
+  affected_silicon_revisions: &id002
+  - Z
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M4 load into SP interrupted mid-transfer can misbehave
+  description_summary: An interrupt taken during the data phase of a single-word LDR into SP can corrupt
+    behaviour; forms with base writeback update the base on each attempt, so SP is loaded from a wrong
+    address.
+  trigger_conditions:
+  - Hand-written assembly with LDR SP using any addressing mode
+  - An interrupt during the load
+  workaround:
+    status: none
+    summary: Load the value into a general register, then move it to SP; compilers do not emit LDR SP.
+    steps:
+    - Replace LDR SP, [Rn] with LDR Rx, [Rn] followed by MOV SP, Rx.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.1.1
+- id: st-stm32f3-302bc-vdiv-vsqrt-short-isr
+  vendor_ref: Arm 776924
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: core
+  title: FPU VDIV or VSQRT may not complete when a very short ISR interrupts it
+  description_summary: A VDIV or VSQRT writing s0 to s15 that is interrupted by an ISR with no FPU instruction,
+    returning 14 cycles after the instruction, leaves the result and FPSCR stale if the ISR has only one
+    or two instructions.
+  trigger_conditions:
+  - VDIV or VSQRT targeting s0 to s15
+  - Interrupt whose ISR has no FPU instruction and returns within 14 cycles
+  workaround:
+    status: available
+    summary: Disable lazy FP context save, or make every ISR longer than two instructions plus the return.
+    steps:
+    - Clear LSPEN (bit 30) of FPCCR at 0xE000EF34, or
+    - Make each ISR more than two instructions long before its exception return.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.1.2
+- id: st-stm32f3-302bc-cfgr2-comp-opamp-reset-by-apb2
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: system
+  title: SYSCFG_CFGR2, COMP and OPAMP control registers can be reset by the APB2 reset
+  description_summary: SYSCFG_CFGR2, COMPx_CSR and OPAMPx_CSR should reset only on a system reset, but
+    SYSCFGRST also resets them, so a spurious access can clear their lock bits and configuration (the
+    SRAM_PEF flag excepted).
+  trigger_conditions:
+  - Safety-relevant COMP, OPAMP or SYSCFG_CFGR2 lock settings
+  - A spurious write that sets SYSCFGRST
+  workaround:
+    status: available
+    summary: Protect the RCC registers with an MPU region so spurious accesses fault.
+    steps:
+    - Map the RCC address range to an MPU region that faults on unexpected writes.
+    - For more safety, give the DMA controller an MPU region that blocks spurious DMA accesses.
+  detectability: documentation_only
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32f3-302bc-sram-read-after-write-16k-offset
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: Y
+  peripheral: ram
+  title: Reading SRAM at A + 0x4000 right after writing A returns the data at A
+  description_summary: When the CPU writes SRAM address A and reads A + 0x4000 on the next cycle, the
+    read returns the content of A instead.
+  trigger_conditions:
+  - CPU write to SRAM address A followed at once by a read of A + 0x4000
+  workaround:
+    status: available
+    summary: On revision Z, separate such accesses or limit the SRAM used; revision Y fixes it.
+    steps:
+    - In assembly, put a NOP between the write to A and the read of A + 0x4000.
+    - In C, use only 16 KB of SRAM, plus the 8 KB CCM RAM if needed.
+  detectability: revision_check
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.2.2
+- id: st-stm32f3-302bc-standby-wakeup-multiple-sources
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: power
+  title: Standby wake-up can be missed when several wake-up sources are used
+  description_summary: All wake-up sources are ORed before the edge detector that sets WUF; if one source
+    stays high when CWUF clears the flag, later wake-up events are masked and the MCU may not leave Standby.
+  trigger_conditions:
+  - More than one wake-up source enabled
+  - A source still high when WUF is cleared before Standby
+  workaround:
+    status: available
+    summary: Disable the used wake-up sources, clear their flags, re-enable them, then enter Standby.
+    steps:
+    - Disable all used wake-up sources.
+    - Clear the related wake-up flags.
+    - Re-enable the sources and enter Standby; a source still high wakes the MCU at once with a power
+      reset.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.2.3
+- id: st-stm32f3-302bc-jtag-without-njtrst
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: debug
+  title: Full JTAG connection is lost when NJTRST (PB4) is used as a GPIO
+  description_summary: In 4-wire JTAG debug mode the debugger connection is lost if PB4, the NJTRST pin,
+    is used as a GPIO.
+  trigger_conditions:
+  - Full 4-wire JTAG debugging
+  - PB4 configured as a GPIO
+  workaround:
+    status: available
+    summary: Debug through SWD instead of full JTAG.
+    steps:
+    - Use the SWD port for debugging when PB4 is needed as a GPIO.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.2.4
+- id: st-stm32f3-302bc-dual-interleaved-single-dma-overrun
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC dual interleaved mode with one shared DMA channel can overrun
+  description_summary: With two ADCs in dual interleaved mode sharing one DMA channel (MDMA[1:0] = 0b10
+    or 0b11), a DMA overrun can occur in single, continuous and discontinuous modes.
+  trigger_conditions:
+  - Dual interleaved mode
+  - MDMA[1:0] set to 0b10 or 0b11
+  workaround:
+    status: available
+    summary: Keep MDMA[1:0] cleared and give each ADC its own DMA channel.
+    steps:
+    - Clear MDMA[1:0].
+    - Enable one DMA channel per ADC (dual DMA configuration).
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.3.1
+- id: st-stm32f3-302bc-jauto-autodelay-sampling-shortened
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC sampling time is one cycle short in JAUTO auto-delayed mode
+  description_summary: In JAUTO single mode with AUTDLY=1, a regular trigger arriving after the last regular
+    data is read but before JEOS is cleared shortens the first regular sampling time by one ADC clock
+    cycle.
+  trigger_conditions:
+  - JAUTO=1, CONT=0, AUTDLY=1
+  - Regular trigger before JEOS is cleared
+  - SMP not 000
+  workaround:
+    status: available
+    summary: Lengthen the sampling time by one ADC clock cycle.
+    steps:
+    - Program one more ADC clock cycle of sampling time for the affected channel.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.3.2
+- id: st-stm32f3-302bc-injected-queue-jqm0
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC injected context queue works as one stage only when JQM = 0
+  description_summary: With JQM=0 the injected context queue does not work and holds a single entry; a
+    new context written before the previous one is used overflows the queue and is ignored.
+  trigger_conditions:
+  - JQM=0
+  - JSQR written again before the previous context was consumed
+  workaround:
+    status: none
+    summary: None; stop the ADC before programming JSQR.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.3.3
+- id: st-stm32f3-302bc-no-load-store-multiple
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC registers do not support LDM, STM, LDRD or STRD accesses
+  description_summary: The ADC interface does not accept load or store multiple instructions (LDM, STM,
+    LDRD, STRD) for successive accesses to neighbouring registers.
+  trigger_conditions:
+  - Code accessing consecutive ADC registers in low-to-high order
+  - Compiler merging the accesses into LDM, STM, LDRD or STRD
+  workaround:
+    status: available
+    summary: Keep the compiler from merging accesses, for example by accessing the higher address first.
+    steps:
+    - Avoid consecutive low-to-high accesses to neighbouring ADC registers.
+    - Where unavoidable, access the higher address first.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.3.4
+- id: st-stm32f3-302bc-aden-after-calibration
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADEN set within four ADC clocks after calibration is cleared again
+  description_summary: ADEN is reset internally one ADC clock after hardware clears ADCAL; if software
+    sets ADEN within the next four ADC clocks, the calibration logic clears it and the ADC stays disabled.
+  trigger_conditions:
+  - ADEN set right after ADCAL is cleared by hardware
+  workaround:
+    status: available
+    summary: Repeat the ADEN write until ADRDY is set, or wait four ADC clocks after calibration.
+    steps:
+    - Set ADEN repeatedly until ADRDY reads 1, or
+    - Wait at least four ADC clock cycles after ADCAL clears before setting ADEN.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.3.5
+- id: st-stm32f3-302bc-ovr-not-set-on-same-cycle-read
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC overrun flag may stay clear when DR is read as new data arrives
+  description_summary: If ADC_DR is read in the same APB cycle in which a new conversion result is written,
+    one result is lost but OVR may not be set.
+  trigger_conditions:
+  - ADC_DR read in the same APB cycle as a new result is written
+  workaround:
+    status: available
+    summary: Read each result before the next one is ready so no overrun can happen.
+    steps:
+    - Make sure ADC_DR is read before the next conversion completes.
+  detectability: documentation_only
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.3.6
+- id: st-stm32f3-302bc-differential-common-mode-range
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC differential mode accepts a narrow common-mode input range
+  description_summary: In differential mode the common-mode input range is limited to (VSSA + VREF+)/2
+    plus or minus 10%.
+  trigger_conditions:
+  - ADC differential input with a common-mode voltage outside (VSSA + VREF+)/2 +/- 10%
+  workaround:
+    status: none
+    summary: None; keep the input common mode inside the stated range.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.3.7
+- id: st-stm32f3-302bc-imprecise-vrefint-calibration
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: adc
+  title: VREFINT calibration value may be imprecise on early date codes
+  description_summary: Devices with a date code below 628 may carry imprecise VREFINT calibration values.
+  trigger_conditions:
+  - Use of the factory VREFINT calibration value
+  - Device date code below 628
+  workaround:
+    status: none
+    summary: None.
+  detectability: documentation_only
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.3.8
+- id: st-stm32f3-302bc-packing-mode-rx
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI packing mode at reception can give a false RXNE and misaligned data
+  description_summary: With short frames and packing on reception, a false RXNE can occur and the receive
+    FIFO pointers become misaligned, so software reads inconsistent data; fast short frames can also overrun.
+  trigger_conditions:
+  - Data packing in reception with short data frames
+  - Slave with a continuous external master, or full-duplex or receive-only master
+  workaround:
+    status: none
+    summary: None; avoid packing in reception or slow the SPI clock so DMA or software keeps up.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.4.1
+- id: st-stm32f3-302bc-crc-corrupted-shared-dma-channel
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI CRC can be corrupted when another peripheral uses the same DMA channel
+  description_summary: With CRC enabled and the SPI transfer handled by software, a DMA transfer by another
+    peripheral mapped to the same DMA channel can freeze the CRC before CRCNEXT is written, causing a
+    CRC error.
+  trigger_conditions:
+  - SPI CRC enabled
+  - SPI data handled by interrupts or polling
+  - Another peripheral doing DMA on the same DMA channel
+  workaround:
+    status: available
+    summary: Handle the SPI transfer with DMA.
+    steps:
+    - Use DMA for the SPI transfers when the application allows.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.4.2
+- id: st-stm32f3-302bc-bsy-stays-high-slave
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag may stay set after a transfer in slave mode
+  description_summary: Poor synchronisation between the CPU clock and the master SCK sometimes leaves
+    BSY set after a frame, so BSY cannot be trusted before low-power entry or a configuration change.
+  trigger_conditions:
+  - SPI slave mode
+  - Software waits on BSY before low-power entry or reconfiguration
+  workaround:
+    status: available
+    summary: Detect the end of transfer from RXNE, or from TXE and SPE as the sheet describes.
+    steps:
+    - In receive mode, take RXNE after the last bit as the end of transfer.
+    - Otherwise write the last data, wait for TXE, clear SPE during the last transfer, then wait for BSY
+      to clear.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.4.3
+- id: st-stm32f3-302bc-last-bit-or-crc-corrupted-master
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI/I2S master can latch a wrong last bit or CRC when SCK feedback is slow
+  description_summary: If the SCK feedback delay is close to the APB clock period, the last received bit
+    is latched too late and holds the last bit of the previous transfer; low VDD, temperature extremes,
+    high load and slow pad speed worsen it.
+  trigger_conditions:
+  - SPI or I2S master mode
+  - SCK feedback delay close to one APB clock period
+  workaround:
+    status: available
+    summary: Lower the APB clock, raise the SCK pad speed, or ignore the last bit.
+    steps:
+    - Reduce the APB clock frequency, or
+    - Configure a faster output speed on the SCK pin, or
+    - Ignore the value of the last transferred bit.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.4.4
+- id: st-stm32f3-302bc-10bit-slave-wrong-dir
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C 10-bit slave reads DIR as write after a read header for some addresses
+  description_summary: After a repeated start with a 10-bit read header, DIR in I2C_ISR reads 0 instead
+    of 1 for OA1 values with OA1[7:3]=11110, OA1[2]=OA1[9], OA1[1]=OA1[8] and OA1[0]=1; transmission still
+    works through TXIS.
+  trigger_conditions:
+  - OA1MODE=1 (10-bit own address)
+  - OA1 equal to 0011110001, 0111110011, 1011110101 or 1111110111
+  workaround:
+    status: available
+    summary: Avoid those four own addresses, or do not rely on DIR with them.
+    steps:
+    - Do not use 10-bit OA1 values 0011110001, 0111110011, 1011110101 or 1111110111.
+    - If one is used, ignore DIR and rely on TXIS.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.5.1
+- id: st-stm32f3-302bc-10bit-7bit-wrong-addcode
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C ADDCODE can report a 7-bit match when the 10-bit OA1 is addressed
+  description_summary: With a 10-bit OA1 and enabled 7-bit addresses (OA2, general call, SMBus alert,
+    device or host), ADDCODE may report OA1[7:1] instead of the 10-bit header when OA1[7:1] matches an
+    enabled 7-bit address.
+  trigger_conditions:
+  - OA1EN=1 and OA1MODE=1
+  - An enabled 7-bit address equal to OA1[7:1]
+  workaround:
+    status: none
+    summary: None; make OA1[7:1] differ from every enabled 7-bit address.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.5.2
+- id: st-stm32f3-302bc-wakeup-frame-missed-after-enable
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C may miss the wake-up frame when Stop follows I2C enabling
+  description_summary: With PE=1 and WUPEN=1, entering Stop during a bus transfer while SCL is low stops
+    the I2C from seeing the next START, so the MCU does not wake and the address is not acknowledged.
+  trigger_conditions:
+  - PE=1 and WUPEN=1
+  - Stop entered right after enabling the I2C while a frame is on the bus
+  workaround:
+    status: available
+    summary: Wait a short time after setting PE before entering Stop.
+    steps:
+    - After setting PE, delay before entering Stop so any frame on the bus can finish.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.5.3
+- id: st-stm32f3-302bc-stop-without-wupen
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can stay busy or hold SCL low when Stop is entered with WUPEN = 0
+  description_summary: With wake-up disabled, entering Stop during a transaction can leave BUSY wrongly
+    set on exit, or with clock stretching hold SCL low for as long as the MCU stays in Stop.
+  trigger_conditions:
+  - WUPEN=0
+  - Stop entered during an I2C transaction
+  workaround:
+    status: available
+    summary: Clear PE before entering Stop and set it again in Run mode.
+    steps:
+    - Clear PE before entering Stop.
+    - Set PE again after returning to Run mode.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.5.4
+- id: st-stm32f3-302bc-wakeup-frame-hdsta-near-hsi-startup
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C wake-up from Stop can fail when START hold time is close to HSI start-up
+  description_summary: In Fast-mode and Fast-mode Plus, if the START hold time is close to the HSI start-up
+    time (1 to 2 us), the address match may be missed and no wake-up is generated, mainly after a timeout,
+    lost arbitration or another slave's transfer.
+  trigger_conditions:
+  - Wake-up from Stop on address match in Fast-mode or Fast-mode Plus
+  - START hold time between about 1 and 2 us
+  workaround:
+    status: partial
+    summary: Have the master use a START hold time outside 1 to 2 us, or resend with another timing.
+    steps:
+    - Set the master START hold time below 1 us or above 2 us.
+    - If the wake-up frame is not acknowledged, resend with a hold time changed by more than one HSI period,
+      or in Standard mode.
+  detectability: documentation_only
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.5.5
+- id: st-stm32f3-302bc-sampling-tsudat-below-i2cclk
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C samples SDA wrongly when data set-up time is below one I2CCLK period
+  description_summary: When tSU;DAT is shorter than one I2CCLK period, SDA is sampled at its previous
+    value, which can corrupt the address, a data byte or the acknowledge bit.
+  trigger_conditions:
+  - Transmitter data set-up time shorter than one I2CCLK period
+  workaround:
+    status: available
+    summary: Raise I2CCLK so its period is shorter than the transmitter's minimum set-up time.
+    steps:
+    - Increase the I2CCLK frequency above 1/tSU;DAT(min) of the transmitter, or
+    - Increase the transmitter's minimum data set-up time where possible.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.5.6
+- id: st-stm32f3-302bc-spurious-berr-master
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master can flag a spurious bus error
+  description_summary: In master mode BERR can be set by mistake, raising a bus error interrupt if enabled,
+    while the transfer itself continues normally.
+  trigger_conditions:
+  - I2C master mode
+  - Bus error interrupt enabled
+  workaround:
+    status: available
+    summary: Clear BERR when it is set in master mode; nothing else is needed.
+    steps:
+    - On a bus error in master mode, clear BERR and continue.
+  detectability: documentation_only
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.5.7
+- id: st-stm32f3-302bc-smartcard-reprogram-after-atr
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: Smartcard parameters cannot be changed after ATR while SCLK clocks the card
+  description_summary: If the card needs other parameters after Answer To Reset and does not support clock
+    stop, SCLK cannot keep clocking it, because the USART and its clock output must be disabled to reprogram
+    some parameters.
+  trigger_conditions:
+  - Smartcard mode with SCLK clocking the card
+  - Parameters changed after ATR on a card without clock stop
+  workaround:
+    status: available
+    summary: Clock the card from another source such as a timer output.
+    steps:
+    - Drive the card clock from a timer output at the required frequency.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.6.1
+- id: st-stm32f3-302bc-last-byte-lost-te-cleared
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART last byte may not be sent if TE is cleared right after writing TDR
+  description_summary: With a slow kernel clock such as LSE, clearing TE just after the last write to
+    TDR will probably prevent that byte from being transmitted.
+  trigger_conditions:
+  - TE cleared right after the last TDR write
+  - Slow USART clock such as LSE
+  workaround:
+    status: available
+    summary: Wait for TXE or TC before clearing TE.
+    steps:
+    - Wait until TXE (or TC) is set before clearing TE.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.6.2
+- id: st-stm32f3-302bc-smartcard-nack-start-bit
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: Smartcard NACK can be taken for a START bit
+  description_summary: The USART does not sample the ISO 7816 NACK at 11 etu as specified; a NACK falling
+    edge at 10.68 etu or later may be read as a START bit.
+  trigger_conditions:
+  - Smartcard mode
+  - Card NACK falling edge at 10.68 etu or later
+  workaround:
+    status: none
+    summary: None.
+  detectability: documentation_only
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.6.3
+- id: st-stm32f3-302bc-break-blocks-tc
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART break request can keep TC from being set
+  description_summary: With CTS flow control, a break requested during a transmission, with nCTS deasserted
+    before that frame ends, prevents TC from being set.
+  trigger_conditions:
+  - CTSE=1
+  - Break requested before the current frame ends
+  - nCTS deasserted during that frame
+  workaround:
+    status: available
+    summary: Request a break only after TC is set.
+    steps:
+    - Check that TC is set before requesting a break.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.6.4
+- id: st-stm32f3-302bc-nrts-active-when-disabled
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART nRTS goes active while the USART or receiver is disabled
+  description_summary: Setting RTSE drives nRTS low at once, even while UE=0 or RE=0.
+  trigger_conditions:
+  - RTSE set while UE=0 or RE=0
+  workaround:
+    status: available
+    summary: Switch the nRTS pin to its alternate function only after setting UE and RE.
+    steps:
+    - Set UE and RE first.
+    - Then configure the nRTS pin as alternate function.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.6.5
+- id: st-stm32f3-302bc-noisy-rx-stop-bit-corruption
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART data can be corrupted by a short glitch in the stop bit
+  description_summary: In UART mode, a low glitch shorter than half a bit in the second half of the stop
+    bit can corrupt received data, with 8x or 16x oversampling and one or two stop bits.
+  trigger_conditions:
+  - UART reception on a noisy line
+  - Glitch in the second half of the stop bit
+  workaround:
+    status: none
+    summary: None.
+  detectability: documentation_only
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.6.6
+- id: st-stm32f3-302bc-rto-two-stop-bits
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART receiver timeout starts one bit late with two stop bits
+  description_summary: With two stop bits, the receiver timeout counter starts after the second stop bit
+    of the last character instead of the first.
+  trigger_conditions:
+  - Receiver timeout used
+  - Two stop bits configured
+  workaround:
+    status: available
+    summary: Subtract one bit duration from the RTO value.
+    steps:
+    - Program USARTx_RTOR with the wanted timeout minus one bit time.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.6.7
+- id: st-stm32f3-302bc-slave-ws-level-at-enable
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S slave enabled at the wrong WS level stays out of sync
+  description_summary: If an I2S slave is enabled while the master clocks and WS is at the active level
+    for the protocol, the slave starts at once and master and slave stay desynchronised.
+  trigger_conditions:
+  - I2S slave mode
+  - Slave enabled while the master is already clocking
+  workaround:
+    status: available
+    summary: Enable the slave only while WS is at its idle level for the protocol.
+    steps:
+    - Enable the I2S when WS is high for the I2S protocol, or low for LSB- or MSB-justified modes.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.7.1
+- id: st-stm32f3-302bc-brk2-spurious-break-init
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: TIM1/TIM8 BRK2 set-up can raise a spurious break
+  description_summary: Writing BK2P and BK2E in the same TIMx_BDTR write can set B2IF wrongly and cause
+    a parasitic break.
+  trigger_conditions:
+  - TIM1 or TIM8
+  - BK2P and BK2E written in one access to TIMx_BDTR
+  workaround:
+    status: available
+    summary: Write the polarity and the enable separately, or clear B2IF before setting MOE when LOCK
+      is used.
+    steps:
+    - Without LOCK, write BK2P first and BK2E in a second write.
+    - With LOCK and BK2P=1, set BK2P, BK2E and LOCK with MOE clear, wait 4 timer clocks, clear B2IF if
+      set, then set MOE.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.8.1
+- id: st-stm32f3-302bc-lock-otyper-upper-bits
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: GPIO lock of OTYPER bits 8 to 15 follows the lower lock bits
+  description_summary: Locking GPIOx_OTYPER[i] for i = 8 to 15 depends on GPIOx_LCKR[i-8], so the upper
+    output-type bits cannot be locked separately from bit i-8.
+  trigger_conditions:
+  - GPIO configuration lock used on pins 8 to 15
+  workaround:
+    status: available
+    summary: Lock OTYPER bit i-8 as well when bit i (8 to 15) must be locked.
+    steps:
+    - To lock pin i (8 to 15), also lock pin i-8.
+  detectability: static
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.9.1
+- id: st-stm32f3-302bc-vrefint-scaler-startup
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: comparator
+  title: VREFINT scaler start-up for the comparator can take up to 1 s
+  description_summary: On its first activation after power-on, the VREFINT scaler that feeds the comparator
+    with VREFINT or its fractions can take much longer than specified to start, up to 1 s at worst.
+  trigger_conditions:
+  - Comparator input from VREFINT or a fraction of it
+  - First activation after power-on
+  workaround:
+    status: none
+    summary: None; see the datasheet.
+  detectability: documentation_only
+  source:
+    document_id: ES0231
+    document_revision: '6'
+    date: '2022-03-24'
+    title: STM32F302xB/C device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+    section: 2.10.1
