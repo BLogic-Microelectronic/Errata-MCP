@@ -1,0 +1,698 @@
+# STM32C551xx/552xx/562xx errata from ST ES0661 Rev 1 (2026-02-05).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 3 has one status column, Rev. Y, so every record lists revision Y and
+# none has a fixed-in revision. Section 2.6.2 (RTC calendar read through the
+# shadow registers) is in the body but not in Table 3 and has no record.
+# Where ES0661 prints the same section as another ST sheet already in this
+# repository (ES0587, ES0553, ES0561, ES0683, ES0602, ES0569 or ES0546), that
+# sheet's summary was reused after reading both; each record cites ES0661.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32c5-551-562-mpu-permission-fault-before-unaligned
+  vendor: st
+  family: stm32c5
+  part_numbers: &id001
+  - STM32C551xC
+  - STM32C551xE
+  - STM32C552xC
+  - STM32C552xE
+  - STM32C562xE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: core
+  title: MPU permission fault is raised instead of an unaligned-access UsageFault on device memory
+  description_summary: With the MPU enabled, an unaligned load or store to a device-memory region whose
+    MPU access permissions forbid it raises a MemManage fault instead of the UNALIGNED UsageFault.
+  trigger_conditions:
+  - MPU enabled
+  - Unaligned access to device memory denied by the region's AP setting
+  workaround:
+    status: none
+    summary: None; Armv7-M allowed this, so software is not expected to depend on it.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+- id: st-stm32c5-551-562-sram2-ecc-address-missing-bits
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: ram
+  title: SRAM2 ECC error address registers drop address bits 13:12
+  description_summary: ESEA in RAMCFG_M2SEAR and EDEA in RAMCFG_M2DEAR hold only bits 11:0 of the failing
+    address instead of 13:0, so bits 13:12 always read 0 and the reported SRAM2 ECC error address is incomplete.
+  trigger_conditions:
+  - Single or double ECC error in SRAM2
+  - Software uses the reported error address
+  workaround:
+    status: available
+    summary: Read the four addresses that differ only in bits 13:12 and see which one gives the ECC error.
+    steps:
+    - Read SRAM2 at the reported address with bits 13:12 set to 0b00, 0b01, 0b10 and 0b11 in turn, checking
+      the ECC status after each read.
+    - The address whose read shows the ECC error is the failing one.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32c5-551-562-lse-disturbed-by-pc13
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSE crystal frequency can be wrong while PC13 toggles on LQFP packages
+  description_summary: On LQFP packages, toggling PC13 as input or output (RTC_OUT1, for example) can
+    disturb the LSE crystal oscillator. LSE bypass and the WLCSP and UFBGA packages are not affected.
+  trigger_conditions:
+  - LQFP package
+  - LSE crystal oscillator in use (not bypass)
+  - PC13 toggling, for example as RTC_OUT1
+  workaround:
+    status: none
+    summary: None. ST advises not toggling PC13 while LSE is used on LQFP packages.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+  tags:
+  - lse
+  - rtc
+  - package
+- id: st-stm32c5-551-562-edata-ecc-flag-wrong-after-prefetch
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: flash
+  title: Flash ECC can blame the EDATA area for an error in normal flash
+  description_summary: With prefetch on, an EDATA fetch or read right after a non-EDATA access that had
+    an ECC error wrongly sets EDATA_ECC in FLASH_ECCCORR or the ECC detection register, so the affected
+    area is unclear; ADDR_ECC[15:0] is still right.
+  trigger_conditions:
+  - Flash prefetch enabled
+  - EDATA access directly after a non-EDATA access with an ECC error
+  workaround:
+    status: available
+    summary: In the ECC handler, disable prefetch and access both locations again to see which one fails.
+    steps:
+    - In the ECC interrupt handler, disable prefetch.
+    - Access the non-EDATA and the EDATA location again and see which one gives the ECC error.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+- id: st-stm32c5-551-562-lse-low-drive-not-functional
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSE low drive mode (LSEDRV = 00) must not be used
+  description_summary: In low drive mode the LSE oscillator may fail to start or may stop, so ST forbids
+    LSEDRV = 00.
+  trigger_conditions:
+  - LSEDRV = 00 in RCC_BDCR
+  workaround:
+    status: none
+    summary: None. Use a higher LSE drive setting.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+  tags:
+  - lse
+- id: st-stm32c5-551-562-lse-analog-bypass-unreliable
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSE analog bypass mode may not work
+  description_summary: With LSEBYP = 1 and LSEEXT = 0 (analog bypass), the LSE clock might misbehave.
+  trigger_conditions:
+  - LSEBYP = 1 and LSEEXT = 0 in RCC_BDCR
+  workaround:
+    status: available
+    summary: Use digital bypass (LSEBYP = 1, LSEEXT = 1).
+    steps:
+    - Do not use the analog LSE bypass (LSEBYP = 1, LSEEXT = 0).
+    - Use the digital LSE bypass instead by setting LSEBYP = 1 and LSEEXT = 1 in RCC_BDCR.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+  tags:
+  - lse
+  - bypass
+- id: st-stm32c5-551-562-dual-injected-trigger-latency
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: Fixed injected trigger latency not kept in dual regular simultaneous or interleaved mode
+  description_summary: In dual mode with DUAL[4:0] = 0x06 or 0x07 in ADCC_CCR, an injected trigger interrupts
+    regular conversions on both ADCs, so with a fixed injected trigger latency the latency of two conversions
+    can differ by one clock cycle.
+  trigger_conditions:
+  - Dual ADC mode with DUAL[4:0] = 0x06 or 0x07
+  - Fixed injected trigger latency relied on
+  workaround:
+    status: available
+    summary: Use DUAL[4:0] = 0x01 or 0x03, or stop regular conversions with ADSTP so no injected trigger
+      meets them.
+    steps:
+    - Set DUAL[4:0] to 0x01 or 0x03, or
+    - set ADSTP in ADC_CR so that no injected trigger occurs while regular conversions are being stopped.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+- id: st-stm32c5-551-562-jadstp-shifts-regular-timing
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: Stopping injected conversions can shift master and slave regular timing by one clock
+  description_summary: In simultaneous regular mode (DUAL[4:0] = 0x06), if JADSTP coincides with an injected
+    trigger while regular conversions run, the timing of ADC1 and ADC2 can move apart by one clock cycle.
+  trigger_conditions:
+  - Dual ADC simultaneous regular mode (DUAL[4:0] = 0x06)
+  - JADSTP at the same time as an injected trigger
+  workaround:
+    status: available
+    summary: Keep injected trigger, injected stop and regular start apart, or stop regular conversions
+      or the trigger first.
+    steps:
+    - Make sure injected triggering, injected stopping and the start of regular conversions in DUAL[4:0]
+      = 0x06 do not happen at the same time, or
+    - stop regular conversions before stopping injected ones, or
+    - stop the injected trigger source before stopping injected conversions, or
+    - use DUAL[4:0] = 0x01 or 0x02.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.2
+- id: st-stm32c5-551-562-smptrig-blocks-injected
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: Injected conversions stop working after SMPTRIG is used with regular conversions
+  description_summary: If SMPTRIG in ADC_CFGR2 is set, regular conversions are started and stopped, and
+    SMPTRIG is then cleared, injected conversions no longer work.
+  trigger_conditions:
+  - SMPTRIG set in ADC_CFGR2
+  - Regular conversions started and stopped, then SMPTRIG cleared
+  workaround:
+    status: available
+    summary: Disable the ADC, clear SMPTRIG and enable the ADC again before injected conversions.
+    steps:
+    - If SMPTRIG is set, disable the ADC.
+    - Clear SMPTRIG.
+    - Enable the ADC again before starting injected conversions.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.3
+- id: st-stm32c5-551-562-rng-continuous-seed-errors
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: rng
+  title: RNG can produce continuous seed errors under some voltage and temperature conditions
+  description_summary: For some combinations of supply voltage, temperature and process, one RNG analog
+    noise source can give too little entropy, so the RNG raises seed errors continuously. The standard
+    error management procedure detects and recovers from this.
+  trigger_conditions:
+  - RNG in use without the seed error management procedure of the reference manual
+  workaround:
+    status: none
+    summary: 'None needed: the standard RNG error management procedure from the reference manual handles
+      it.'
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - rng
+  - seed-error
+  - entropy
+- id: st-stm32c5-551-562-lptim-irq-stuck-on-disable
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: Clearing LPTIM ENABLE near an interrupt can block Stop mode entry
+  description_summary: Clearing ENABLE in LPTIM_CR in a short window around an LPTIM interrupt can freeze
+    the interrupt line active, so the device cannot enter any Stop mode and loops in the LPTIM handler.
+    Rare, and on every LPTIM instance.
+  trigger_conditions:
+  - LPTIM disabled by clearing ENABLE
+  - LPTIM interrupt at about the same time
+  - Stop mode entry afterwards
+  workaround:
+    status: available
+    summary: Disable an LPTIM by pulsing its LPTIMxRST bit in RCC instead of clearing ENABLE.
+    steps:
+    - Do not disable an LPTIM by clearing ENABLE in its LPTIM_CR register.
+    - Instead, reset the LPTIMx peripheral by setting and then clearing its LPTIMxRST bit in the RCC.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32c5-551-562-lptim-arrm-cmpm-missed-slow-apb
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM one-shot can miss ARRM and CMPM with a slow APB clock and odd repetition
+  description_summary: In one-shot mode with the APB clock slower than the kernel clock and an odd REP
+    value, ARRM and CMPM may not be set at the end of the repetition cycle.
+  trigger_conditions:
+  - LPTIM one-shot mode
+  - APB clock lower than kernel clock
+  - Odd value in LPTIM_RCR
+  workaround:
+    status: available
+    summary: Keep ARR and CMP at or above KER_CLK / (2 x APB_CLK).
+    steps:
+    - In one-shot mode with the APB clock slower than the kernel clock, program ARR and CMP to values
+      of at least KER_CLK / (2 x APB_CLK).
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.2
+  tags:
+  - lptim
+- id: st-stm32c5-551-562-lptim-dier-write-clears-flag
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: Changing an LPTIM_DIER bit clears the matching LPTIM_ISR flag
+  description_summary: Any change to an interrupt enable bit in LPTIM_DIER also clears the corresponding
+    status flag in LPTIM_ISR.
+  trigger_conditions:
+  - LPTIM_DIER modified while a flag may be pending
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.3
+  tags:
+  - lptim
+  - interrupt
+- id: st-stm32c5-551-562-083-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm flag keeps setting while the core is halted in debug
+  description_summary: With the core halted in debug, the subsecond alarm downcounter keeps being clocked
+    even when the RTC is set to stop in debug; with MASKSS not zero and the alarm met just before the
+    halt, ALRAF or ALRBF is set again and again, so clearing it has no effect.
+  trigger_conditions:
+  - Core halted in debug
+  - MASKSS[3:0] not zero in RTC_ALRMASSR or RTC_ALRMBSSR
+  - Alarm condition met just before the halt
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+- id: st-stm32c5-551-562-sda-setup-shorter-than-kernel-clock
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA sampled wrongly when data setup time is shorter than one I2C kernel clock
+  description_summary: If tSU;DAT on the bus is shorter than one I2CCLK period, the previous SDA value
+    is sampled, which can corrupt a received address, data byte or acknowledge.
+  trigger_conditions:
+  - Transmitter data setup time below one I2C kernel clock period
+  workaround:
+    status: partial
+    summary: Raise the I2C kernel clock or the transmitter's setup time.
+    steps:
+    - With the standard minimum setup times, use I2CCLK of at least 4 MHz in Standard mode, 10 MHz in
+      Fast mode and 20 MHz in Fast-mode Plus, or
+    - increase the transmitter's minimum data setup time.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - timing
+  - kernel-clock
+- id: st-stm32c5-551-562-spurious-berr-controller
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious bus error flag in controller mode
+  description_summary: In controller mode BERR in I2C_SR can be set and a bus error interrupt raised spuriously;
+    the transfer itself is not affected.
+  trigger_conditions:
+  - I2C in controller mode
+  workaround:
+    status: available
+    summary: Clear BERR in software and continue the transfer.
+    steps:
+    - On a bus error interrupt in controller mode, clear BERR; no other action is needed.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.2
+  tags:
+  - bus-error
+  - controller
+- id: st-stm32c5-551-562-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during a reception can lose or corrupt data
+  description_summary: Disabling auto baud rate (clearing ABREN in USART_CR2) after a detection, while
+    data is being received, can make the receiver miss or corrupt data.
+  trigger_conditions:
+  - Auto baud rate detection used
+  - ABREN cleared while a reception is ongoing
+  workaround:
+    status: available
+    summary: Do not clear ABREN.
+    steps:
+    - Leave ABREN set once auto baud rate has been used.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - auto-baud
+- id: st-stm32c5-551-562-ne-set-with-onebit
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: Noise error flag set although ONEBIT is set
+  description_summary: With ONEBIT set in USART_CR3 (one-sample method), NE should stay clear, but it
+    is set when noise is detected on the start bit.
+  trigger_conditions:
+  - ONEBIT = 1 in USART_CR3
+  - Noise on the start bit
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - noise
+  - onebit
+- id: st-stm32c5-551-562-lpuart-jitter-low-brr
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART transmit jitter with a non-integer kernel clock to baud ratio of 3 to 4
+  description_summary: The LPUART transmitter does not reset its bit-length sequence between bytes; when
+    kernel clock divided by baud rate is non-integer and between three and four (32.768 kHz at 9600 baud
+    gives 3.41), the jitter can desynchronize the receiver and corrupt data.
+  trigger_conditions:
+  - LPUART kernel clock to baud rate ratio between 3 and 4 and not an integer
+  workaround:
+    status: partial
+    summary: Raise the kernel clock or lower the baud rate on the transmitter, or oversample on the receiver.
+    steps:
+    - On the transmitter, increase the LPUART kernel clock or decrease the baud rate so the ratio leaves
+      the 3 to 4 range, or
+    - on the receiver, use a higher sampling clock with oversampling.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - lpuart
+  - baud-rate
+- id: st-stm32c5-551-562-spi-rdy-late-high-sck
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave RDY output can be too late at high serial clock rates
+  description_summary: With RDY enabled (RDIOM), the slave may not signal Not ready in time when SCK exceeds
+    2x, 6x or 14x the APB clock for 8-15, 16-23 or 24-32 bit data, causing overrun or underrun.
+  trigger_conditions:
+  - SPI slave with RDIOM set
+  - SCK above the listed multiples of the APB clock
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - rdy
+  - slave
+- id: st-stm32c5-551-562-fdcan-edge-filter-desync
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN with edge filtering can misread the first bit of a frame
+  description_summary: With EFBI set, if the end of the integration phase coincides with a falling edge
+    on FDCAN_Rx, the first bit is received wrong, the CRC fails and an error frame is sent. Standard frames
+    are not affected.
+  trigger_conditions:
+  - EFBI = 1 in FDCAN_CCCR
+  - Falling edge at the end of the integration phase
+  workaround:
+    status: available
+    summary: Disable edge filtering or rely on retransmission.
+    steps:
+    - Disable edge filtering (clear EFBI in FDCAN_CCCR), or
+    - Let the faulty frame be recovered by its retransmission.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - fdcan
+- id: st-stm32c5-551-562-fdcan-tx-fifo-order-inverted
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN can swap two Tx FIFO messages when a dedicated Tx buffer holds higher priority
+  description_summary: When a dedicated Tx buffer and a Tx FIFO are both used (TFQM = 0) and the buffer's
+    messages have higher CAN priority, two consecutive Tx FIFO messages may go out in reverse order.
+  trigger_conditions:
+  - Dedicated Tx buffer and Tx FIFO used together (TFQM = 0)
+  - Tx buffer messages with higher priority than the FIFO ones
+  workaround:
+    status: available
+    summary: Keep one FIFO element pending at a time, use only the Tx FIFO, or replace the FIFO by two
+      alternating dedicated Tx buffers.
+    steps:
+    - 'Keep at most one Tx FIFO element pending: request the next Tx FIFO element only after the previous
+      one is sent and TFE in FDCAN_IR is set, or'
+    - Send all messages, including the higher-priority one, from the Tx FIFO only, or
+    - 'Replace the Tx FIFO with two dedicated Tx buffers (for example 4 and 5) used alternately: write
+      the next message to one buffer while the other is requested via its ARn bit in FDCAN_TXBAR.'
+    - With alternating buffers, wait for each transmission to complete (IR bit in FDCAN_IR, TOn bit in
+      FDCAN_TXBTO) before requesting the other buffer.
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - fdcan
+- id: st-stm32c5-551-562-usb-ctr-before-sram-update
+  vendor: st
+  family: stm32c5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB CTR interrupt fires before the OUT buffer in USB SRAM is complete
+  description_summary: During OUT transfers the correct-transfer interrupt (CTR) is raised slightly before
+    the last USB SRAM writes finish, so software that reads the buffer at once may get incomplete data.
+  trigger_conditions:
+  - USB device OUT transfers
+  - Buffer read immediately in the CTR interrupt handler
+  workaround:
+    status: available
+    summary: 'Wait before reading the packet from USB SRAM: 800 ns in full speed, 6.4 us in low speed.'
+    steps:
+    - 'After a CTR interrupt for an OUT transfer, wait before reading the buffer from USB SRAM: 800 ns
+      in Full Speed mode, 6.4 µs in Low Speed mode.'
+  detectability: static
+  source:
+    document_id: ES0661
+    document_revision: '1'
+    date: '2026-02-05'
+    title: STM32C551xx/552xx/562xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+  tags:
+  - usb-device
+  - interrupt
+  - timing

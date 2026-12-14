@@ -1,0 +1,25 @@
+# Silicon revisions of STM32C551xx/STM32C552xx/STM32C562xx, from ES0661 Rev 1,
+# Table 2 ("Device variants"): one revision, Y, with DIE_ID 0x44E. Table 2
+# prints no REV_ID value, so the revision has no id_value and is marked
+# unverified. The DIE_ID is not set as device_id here: the sheet calls it
+# DIE_ID and does not name the register it is read from.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32c5
+part_numbers: [STM32C551xC, STM32C551xE, STM32C552xC, STM32C552xE, STM32C562xE]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: ES0661 Table 2 gives no REV_ID value for revision Y.
+revisions:
+  - name: "Y"
+    id_value: null
+unverified_fields: [revisions]
+source:
+  document_id: ES0661
+  document_revision: "1"
+  date: 2026-02-05
+  title: STM32C551xx/552xx/562xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0661-stm32c551xx552xx562xx-device-errata-stmicroelectronics.pdf
+  section: Table 2

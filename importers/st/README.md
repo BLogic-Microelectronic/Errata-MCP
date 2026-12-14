@@ -246,6 +246,20 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-137)
   while agent A was idle, for A to review.
 
+## Status for STM32C551/C552/C562 (ES0661)
+
+- `data/st/stm32c5/errata-es0661.yaml` holds the 23 limitations of ES0661
+  Rev 1 (5 February 2026), Table 3, read on 2026-12-14 through a web text
+  extractor. Where ES0661 prints the same section as a sheet already here,
+  that summary was reused after reading both; 2.1.1 (written without a core
+  name), 2.2.1, 2.2.3 and the ADC items 2.3.1 to 2.3.3 are new. Section 2.6.2
+  is in the body only and has no record.
+- `data/st/stm32c5/revisions-stm32c551-562.yaml`: Table 2 lists revision Y
+  with DIE_ID 0x44E and no REV_ID, so Y has no id_value and `revisions` is
+  unverified (ST map budget 10 to 11).
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-138)
+  while agent A was idle, for A to review.
+
 ## Status for STM32F303x6/x8 (ES0246)
 
 - `data/st/stm32f3/errata-es0246.yaml` holds the 30 limitations of ES0246
