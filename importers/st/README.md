@@ -709,9 +709,29 @@ needs its columns added to `COLUMNS`.
 - Documentation errata in Table 4 have no record. Written by agent B (B-127);
   an untracked drafting script wrote the file, and the YAML is the data.
 
+## Status for STM32L151x6/8/B and STM32L152x6/8/B (ES0125)
+
+- `data/st/stm32l1/errata-es0125.yaml` holds the 71 limitations of ES0125
+  Rev 16 (12 August 2024), read on 2026-12-14 through a web text extractor.
+  Table 3 has four status columns: Rev. A,Y, Rev. X, Rev. W and Rev. 1,V. A
+  "-" after the last affected column gives the next revision as fixed-in;
+  2.2.11 (HSEBYP reset value) is "-" for A,Y and X and present from W on.
+- 57 sections read the same as ES0224 (the "-A" parts), ES096 (2.12.12) or
+  ES0322 (2.10.5) and reuse those summaries, with section cross-references
+  renumbered; the generator asserts each status. The other 14 are new. The
+  documentation errata of Table 4 (2.2.5, 2.2.7, 2.4.2, 2.7.2, 2.12.7,
+  2.13.1) get no record; the Rev 16 history says 2.2.7 was deleted although
+  Table 4 still lists it.
+- As in ES0224, the workaround printed under 2.11.10 repeats the RCC steps
+  (2.2.12 here); Table 3 marks it "N".
+- `data/st/stm32l1/revisions-stm32l151-152.yaml` comes from Table 2: A 0x1000,
+  Y 0x1008, X 0x1018, W 0x1038, and 1 and V sharing 0x1078 in DBG_IDCODE.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-164)
+  while agent A was idle, for A to review.
+
 ## Status for STM32L151x6/8/B-A and STM32L152x6/8/B-A (ES0224)
 
-- `data/st/stm32l1/errata-es0224.yaml` holds the 59 limitations of ES0224
+- `data/st/stm32l1a/errata-es0224.yaml` holds the 59 limitations of ES0224
   Rev 10 (12 August 2024), read on 2026-12-14 through a web text extractor.
   Table 3 has two status columns, Rev. A,Z and Rev. 1,Y; 2.2.1 and 2.2.3 are
   "-" in the second, so they are fixed in revision 1.
@@ -721,10 +741,12 @@ needs its columns added to `COLUMNS`.
   2.12.1) get no record.
 - The workaround printed under 2.10.10 repeats the RCC clock-enable steps of
   2.2.4; Table 3 marks 2.10.10 "N", so the record has no steps.
-- `data/st/stm32l1/revisions-stm32l151a-152a.yaml` comes from Table 2: A
+- `data/st/stm32l1a/revisions-stm32l151a-152a.yaml` comes from Table 2: A
   0x1000, Z 0x1018, and 1 and Y sharing 0x1038 in DBG_IDCODE.
-- Part numbers keep the sheet's "-A" suffix; STM32L151/L152 parts without it
-  are another device and have no data yet.
+- Part numbers keep the sheet's "-A" suffix. The STM32L151/L152 parts without
+  it are another device (ES0125, family `stm32l1`); these files use the family
+  `stm32l1a` so the two revision maps, whose patterns differ only in the
+  suffix, do not claim each other's records (B-164).
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-163)
   while agent A was idle, for A to review.
 
