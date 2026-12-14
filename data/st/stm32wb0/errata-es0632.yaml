@@ -1,0 +1,263 @@
+# STM32WB06xC/WB07xC errata from ST ES0632 Rev 3 (2026-08-12).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 3 has one status column, silicon revision code 9.
+# Table 4 documentation erratum 2.4.2 (I/Os are not 5 V tolerant) has no record.
+# 2.2.3, 2.4.1, 2.6.2 and 2.6.3 reuse the ES0633 (STM32WB05xN) summaries of the
+# same sections after reading both; each record cites ES0632.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32wb0-07-host-wakeup-timer-no-deepstop-exit
+  vendor: st
+  family: stm32wb0
+  part_numbers: &id001
+  - STM32WB06KC
+  - STM32WB06CC
+  - STM32WB07KC
+  - STM32WB07CC
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: power
+  title: Host wakeup timer does not wake the device from Deepstop
+  description_summary: The Host wakeup timer of the radio wakeup block, meant as an extra slow-clock timer
+    to leave Deepstop without a Bluetooth sequence, sends no wakeup request to the power controller, so
+    it cannot wake the device.
+  trigger_conditions:
+  - Host wakeup timer used to leave Deepstop
+  workaround:
+    status: available
+    summary: Wake the system with the RTC; the STM32WB0 software package has a software workaround.
+    steps:
+    - Use the RTC as the Deepstop wakeup source instead of the Host wakeup timer.
+    - Use the workaround provided in the STM32WB0 software package.
+  detectability: static
+  source:
+    document_id: ES0632
+    document_revision: '3'
+    date: '2026-08-12'
+    title: STM32WB07xC and STM32WB06xC devices errata
+    url: https://www.st.com/resource/en/errata_sheet/es0632-stm32wb07xc-and-stm32wb06xc-devices-errata-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32wb0-07-hse-phase-noise-gmc
+  vendor: st
+  family: stm32wb0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: clock
+  title: HSE has phase noise with a high current control setting
+  description_summary: HSE phase noise appears when the HSE current control in GMC[2:0] of RCC_RFSWHSECR
+    is set above 4.
+  trigger_conditions:
+  - GMC[2:0] in RCC_RFSWHSECR set above 4
+  workaround:
+    status: partial
+    summary: Keep GMC[2:0] at 4 or below.
+    steps:
+    - Set GMC[2:0] in RCC_RFSWHSECR to 4 or lower.
+  detectability: static
+  source:
+    document_id: ES0632
+    document_revision: '3'
+    date: '2026-08-12'
+    title: STM32WB07xC and STM32WB06xC devices errata
+    url: https://www.st.com/resource/en/errata_sheet/es0632-stm32wb07xc-and-stm32wb06xc-devices-errata-stmicroelectronics.pdf
+    section: 2.2.2
+- id: st-stm32wb0-07-smps-bom1-4mhz
+  vendor: st
+  family: stm32wb0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: power
+  title: SMPS with BOM1 does not regulate correctly at 4 MHz
+  description_summary: With the BOM1 SMPS components (1.5 uH inductor, 2.2 uF capacitor) and a 4 MHz switching
+    frequency, the SMPS does not deliver the right output voltage.
+  trigger_conditions:
+  - SMPS used with BOM1 components
+  - SMPS switching frequency 4 MHz
+  workaround:
+    status: available
+    summary: Run the SMPS at 8 MHz with BOM1, or use BOM3.
+    steps:
+    - If low-profile BOM1 parts are needed, set the SMPS switching frequency to 8 MHz.
+    - Otherwise use BOM3 (10 uH inductor, 4.7 uF capacitor).
+  detectability: static
+  source:
+    document_id: ES0632
+    document_revision: '3'
+    date: '2026-08-12'
+    title: STM32WB07xC and STM32WB06xC devices errata
+    url: https://www.st.com/resource/en/errata_sheet/es0632-stm32wb07xc-and-stm32wb06xc-devices-errata-stmicroelectronics.pdf
+    section: 2.2.3
+- id: st-stm32wb0-07-unsupported-sysclk-bleclk-combos
+  vendor: st
+  family: stm32wb0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: radio
+  title: Some system clock and Bluetooth LE clock combinations are not supported
+  description_summary: System clock 32 MHz with Bluetooth LE clock 32 MHz, and system clock 16 MHz with
+    Bluetooth LE clock 16 MHz, are not supported.
+  trigger_conditions:
+  - System clock and Bluetooth LE clock both 32 MHz, or both 16 MHz
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0632
+    document_revision: '3'
+    date: '2026-08-12'
+    title: STM32WB07xC and STM32WB06xC devices errata
+    url: https://www.st.com/resource/en/errata_sheet/es0632-stm32wb07xc-and-stm32wb06xc-devices-errata-stmicroelectronics.pdf
+    section: 2.3.1
+- id: st-stm32wb0-07-gpio-activity-degrades-rf
+  vendor: st
+  family: stm32wb0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: radio
+  title: Toggling some GPIOs during RF activity raises the packet error rate
+  description_summary: On VFQFPN32, toggling PB14 or PB15 during RF communication degrades RF performance;
+    on VFQFPN32 and WLCSP49, so do toggling GPIO traces routed near OSCIN and OSCOUT.
+  trigger_conditions:
+  - RF communication in progress
+  - PB14 or PB15 toggling (VFQFPN32), or toggling traces near OSCIN/OSCOUT
+  workaround:
+    status: partial
+    summary: Keep PB14 and PB15 quiet during RF activity and route toggling traces away from OSCIN/OSCOUT.
+    steps:
+    - On VFQFPN32, do not toggle PB14 or PB15 as input or output during RF communication.
+    - On VFQFPN32 and WLCSP49, do not route toggling GPIO traces close to the OSCIN and OSCOUT traces.
+  detectability: static
+  source:
+    document_id: ES0632
+    document_revision: '3'
+    date: '2026-08-12'
+    title: STM32WB07xC and STM32WB06xC devices errata
+    url: https://www.st.com/resource/en/errata_sheet/es0632-stm32wb07xc-and-stm32wb06xc-devices-errata-stmicroelectronics.pdf
+    section: 2.4.1
+- id: st-stm32wb0-07-adc-occasional-mode-broken
+  vendor: st
+  family: stm32wb0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC occasional mode gives a wrong first temperature sensor sample
+  description_summary: Occasional mode, meant to take one Vbat or temperature sensor sample inside a continuous
+    sequence on another channel, fails because the temperature sensor setup time is too long, so the first
+    sample is wrong.
+  trigger_conditions:
+  - ADC occasional mode used to sample the temperature sensor
+  workaround:
+    status: partial
+    summary: Use continuous regular sequence mode and program the temperature sensor twice (ratio 1),
+      or once with a ratio of 4 to 128.
+    steps:
+    - With a downsampling ratio of 1, program the continuous channel 14 times and the temperature sensor
+      twice in a row, read DS_DATAOUT_REG and discard the first temperature result, or
+    - with a downsampling ratio of 4 to 128, program the continuous channel 15 times and the temperature
+      sensor once, then read DS_DATAOUT_REG.
+  detectability: static
+  source:
+    document_id: ES0632
+    document_revision: '3'
+    date: '2026-08-12'
+    title: STM32WB07xC and STM32WB06xC devices errata
+    url: https://www.st.com/resource/en/errata_sheet/es0632-stm32wb07xc-and-stm32wb06xc-devices-errata-stmicroelectronics.pdf
+    section: 2.5.1
+- id: st-stm32wb0-07-rtc-wpr-key-lost-deepstop
+  vendor: st
+  family: stm32wb0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC write protection keys are lost in Deepstop
+  description_summary: Entering Deepstop resets the keys that unlock the RTC calendar registers, so calendar
+    updates after a Deepstop wakeup are blocked.
+  trigger_conditions:
+  - Deepstop entry
+  - RTC calendar written after wakeup
+  workaround:
+    status: available
+    summary: Write the keys to RTC_WPR again after each Deepstop.
+    steps:
+    - After each Deepstop wakeup, write the unlock keys to the RTC write protection register (WPR) again.
+  detectability: static
+  source:
+    document_id: ES0632
+    document_revision: '3'
+    date: '2026-08-12'
+    title: STM32WB07xC and STM32WB06xC devices errata
+    url: https://www.st.com/resource/en/errata_sheet/es0632-stm32wb07xc-and-stm32wb06xc-devices-errata-stmicroelectronics.pdf
+    section: 2.6.1
+- id: st-stm32wb0-07-rtc-alarm-no-deepstop-wakeup
+  vendor: st
+  family: stm32wb0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm cannot wake the device from Deepstop internally
+  description_summary: The RTC keeps running in Deepstop, but its alarm does not produce an internal wakeup
+    event from Deepstop.
+  trigger_conditions:
+  - RTC alarm used to leave Deepstop mode
+  workaround:
+    status: available
+    summary: Route the RTC alarm to PA8 and use PA8 as the Deepstop wakeup pin.
+    steps:
+    - Output the RTC alarm on PA8.
+    - Configure PA8 as the external wakeup source for Deepstop.
+  detectability: static
+  source:
+    document_id: ES0632
+    document_revision: '3'
+    date: '2026-08-12'
+    title: STM32WB07xC and STM32WB06xC devices errata
+    url: https://www.st.com/resource/en/errata_sheet/es0632-stm32wb07xc-and-stm32wb06xc-devices-errata-stmicroelectronics.pdf
+    section: 2.6.2
+- id: st-stm32wb0-07-rtc-interrupt-lost-run-mode
+  vendor: st
+  family: stm32wb0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC interrupts can be lost in Run mode with an LSI or LSE clock
+  description_summary: In Run mode, RTC interrupts can be missed when the RTC runs from LSI or LSE (not
+    with CLK_16MHz/512); wakeup from Deepstop is not affected.
+  trigger_conditions:
+  - Run mode
+  - RTC clocked by LSI or LSE
+  - RTC interrupts used
+  workaround:
+    status: partial
+    summary: Poll RTC_ISR in Run mode, or route the RTC alarm or wakeup to PA8 or PA9 as an I/O interrupt.
+    steps:
+    - In Run mode, poll RTC_ISR instead of relying on RTC interrupts, or
+    - output the RTC alarm or wakeup signal on PA8 or PA9 and use that pin as an I/O interrupt.
+  detectability: static
+  source:
+    document_id: ES0632
+    document_revision: '3'
+    date: '2026-08-12'
+    title: STM32WB07xC and STM32WB06xC devices errata
+    url: https://www.st.com/resource/en/errata_sheet/es0632-stm32wb07xc-and-stm32wb06xc-devices-errata-stmicroelectronics.pdf
+    section: 2.6.3

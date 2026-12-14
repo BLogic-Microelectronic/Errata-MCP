@@ -1,0 +1,22 @@
+# Silicon revisions of STM32WB06xC/WB07xC, from ES0632 Rev 3, Table 2 ("Device
+# variants"): one silicon revision code, 9, with DIE_ID 0x120. Note 1 of the
+# table places DIE_ID in the SYSCFG DIE_ID register.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32wb0
+part_numbers: [STM32WB06KC, STM32WB06CC, STM32WB07KC, STM32WB07CC]
+id_source:
+  location: SYSCFG_DIE_ID
+  field: DIE_ID
+  notes: ES0632 Table 2, note 1, gives the DIE_ID register of the system controller (SYSCFG).
+revisions:
+  - name: "9"
+    id_value: "0x120"
+source:
+  document_id: ES0632
+  document_revision: "3"
+  date: 2026-08-12
+  title: STM32WB07xC and STM32WB06xC devices errata
+  url: https://www.st.com/resource/en/errata_sheet/es0632-stm32wb07xc-and-stm32wb06xc-devices-errata-stmicroelectronics.pdf
+  section: Table 2
