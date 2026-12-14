@@ -141,7 +141,9 @@ def check_links(ds: ErrataDataset) -> list[LinkProblem]:
         if len(editions) > 1:
             listed = ", ".join(
                 f"rev {rev} ({date}): {n}"
-                for (rev, date), n in sorted(editions.items())
+                for (rev, date), n in sorted(
+                    editions.items(), key=lambda e: (e[0][0], str(e[0][1] or ""))
+                )
             )
             problems.append(
                 LinkProblem(

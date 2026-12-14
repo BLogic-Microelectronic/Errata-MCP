@@ -199,3 +199,22 @@ def test_check_online_keeps_refusals_apart(monkeypatch):
 
     # Without a list to collect them, refusals are problems as before.
     assert len(check_online(statuses)) == 3
+
+
+def test_editions_with_and_without_a_date_are_listed(dataset):
+    """A document cited once with a date and once without (schema 0.4) is
+    reported, not a crash while sorting the editions."""
+    from collections import Counter
+    from dataclasses import replace
+
+    from errata_guard.core.loader import ErrataDataset
+
+    counts = Counter(r.source.document_id for r in dataset.records)
+    doc = next(d for d, n in counts.items() if n > 1)
+    records = list(dataset.records)
+    i = next(k for k, r in enumerate(records) if r.source.document_id == doc)
+    records[i] = replace(records[i], source=replace(records[i].source, date=None))
+    problems = check_links(ErrataDataset(records, dataset.revision_maps))
+    assert len(problems) == 1
+    assert "more than one edition" in problems[0].message
+    assert "(None): 1" in problems[0].message
