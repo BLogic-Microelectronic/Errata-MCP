@@ -1,0 +1,28 @@
+# Silicon revision of STM32F303xD/xE, from ES0261 Rev 5, Table 1 ("Device
+# identification"): one revision, marked Y on the device. The table says the
+# REV_ID bits of DBGMCU_IDCODE show the revision code, but the sheet gives no
+# value, so id_value is null here and `revisions` is listed as unverified.
+# The DEV_ID of this group is not set here either: no ST document read for
+# this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f3
+part_numbers: [STM32F303xD, STM32F303xE]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    ES0261 Table 1: the REV_ID bits of DBGMCU_IDCODE show the revision code;
+    the sheet prints no REV_ID value.
+revisions:
+  - name: "Y"
+    id_value: null
+source:
+  document_id: ES0261
+  document_revision: "5"
+  date: 2018-12-18
+  title: STM32F303xD STM32F303xE Rev Y device limitations
+  url: https://www.st.com/resource/en/errata_sheet/es0261-stm32f303xd-stm32f303xe-rev-y-device-limitations-stmicroelectronics.pdf
+  section: Table 1
+unverified_fields: [revisions]
