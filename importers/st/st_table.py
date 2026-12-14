@@ -152,6 +152,8 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0263", "4"): [["B", "1", "2"]],
     ("ES0262", "4"): [["Y", "1"]],
     ("ES0283", "4"): [["A"]],
+    ("ES0438", "13"): [["B"], ["Z"], ["Y"]],
+    ("ES0539", "6"): [["Z"], ["Y"]],
 }
 
 # Some older sheets (ES0219, ES0291) give Table 3 one column per part group
@@ -176,7 +178,9 @@ _TABLE3 = re.compile(r"Table \d+\. Summary of device limitations")
 _TABLE4 = re.compile(r"Table \d+\. Summary of device documentation errata")
 _SECTION2_RE = re.compile(r"^\s*2\s+Description of device errata\s*$")
 # A row starts with an optional function name, then the section number "2.x.y".
-_ROW_RE = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_/ ]*?\s{2,})?(2\.\d+\.\d+)\b(.*)$")
+# The name may hold a hyphen: ES0438 Rev 13 prints "Arm Cortex-M4" on the row
+# of 2.2.2.
+_ROW_RE = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_/ -]*?\s{2,})?(2\.\d+\.\d+)\b(.*)$")
 _CELL_RE = re.compile(r"^([ANP](?:/-)?|-)\s?(?:\(\d+\))?$")
 
 _TABLE3_OLD = re.compile(r"Table \d+\. Summary of silicon limitations")
