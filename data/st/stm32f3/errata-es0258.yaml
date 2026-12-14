@@ -1,0 +1,831 @@
+# STM32F334x4/x6/x8 errata from ST ES0258 Rev 8 (2021-08-26).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 4 ("Summary of silicon limitations") has one status column (Rev. Z),
+# so no record has a fixed-in revision. The Cortex-M4 core limitations of
+# section 1 (Arm 752419/752770 and 776924) are not in that table and have no
+# record here.
+# Workaround status follows the summary table (A = available, P = partial,
+# N = none); 2.1.3 and 2.8.1 are marked A though their text gives no
+# workaround in the device itself.
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32f3-334-standby-wakeup-multiple-sources
+  vendor: st
+  family: stm32f3
+  part_numbers: &id001
+  - STM32F334x4
+  - STM32F334x6
+  - STM32F334x8
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: power
+  title: Standby wake-up can be missed when several wake-up sources are used
+  description_summary: Wake-up sources are ORed before the edge detector that sets WUF. If a source stays
+    high while CWUF is set before Standby entry, later wake-up events can be masked and the MCU may not
+    wake from Standby.
+  trigger_conditions:
+  - More than one wake-up source enabled
+  - A wake-up source still active while WUF is cleared
+  workaround:
+    status: available
+    summary: Disable the wake-up sources, clear their flags, re-enable them, then enter Standby.
+    steps:
+    - Disable all used wake-up sources.
+    - Clear all related wake-up flags.
+    - Re-enable the wake-up sources and enter Standby; a source still high makes the MCU wake at once
+      with a power reset.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.1.1
+- id: st-stm32f3-334-jtag-without-njtrst
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: debug
+  title: Full JTAG connection is lost when NJTRST (PB4) is used as a GPIO
+  description_summary: In 4-wire JTAG debug mode the debugger connection is lost if PB4, the NJTRST pin,
+    is used as a GPIO. Other debug configurations are not affected.
+  trigger_conditions:
+  - Full 4-wire JTAG debugging
+  - PB4 configured as a GPIO
+  workaround:
+    status: available
+    summary: Debug through SWD instead of full JTAG.
+    steps:
+    - Use the SWD port for debugging when PB4 is needed as a GPIO.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.1.2
+- id: st-stm32f3-334-ccm-rcr-not-reset-by-system-reset
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: ram
+  title: CCM RAM write protection register SYSCFG_RCR is not reset by a system reset
+  description_summary: SYSCFG_RCR, which write-protects CCM RAM pages, is reset only by a power-on reset,
+    not by a system reset, so protection set before a system reset stays in force.
+  trigger_conditions:
+  - CCM RAM write protection set in SYSCFG_RCR
+  - System reset without power-on reset
+  workaround:
+    status: available
+    summary: Protect CCM RAM with the MPU, or detect corruption with the CCM RAM parity check.
+    steps:
+    - Use the MPU to protect CCM RAM from unwanted writes, or
+    - Use the parity check to detect CCM RAM corruption.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.1.3
+- id: st-stm32f3-334-flash-read-corrupt-cpu-dma
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: flash
+  title: Flash data read can be corrupted by concurrent CPU and DMA accesses
+  description_summary: Simultaneous CPU and DMA accesses to the flash memory can corrupt the data read,
+    causing wrong instruction fetches or wrong data; the DMA must not read data stored in flash.
+  trigger_conditions:
+  - DMA reading data from flash while the CPU accesses flash
+  workaround:
+    status: available
+    summary: Keep DMA-handled constant data in SRAM instead of flash.
+    steps:
+    - Copy the non-volatile data that the DMA reads from flash to SRAM, so the CPU and DMA never access
+      flash at the same time.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.1.4
+- id: st-stm32f3-334-dual-interleaved-single-dma-overrun
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC dual interleaved mode with one shared DMA channel can overrun
+  description_summary: With two ADCs in dual interleaved mode sharing one DMA channel (MDMA[1:0] = 0b10
+    or 0b11), overruns can occur in single, continuous and discontinuous modes.
+  trigger_conditions:
+  - Dual interleaved mode
+  - MDMA[1:0] = 0b10 or 0b11
+  workaround:
+    status: available
+    summary: Give each ADC its own DMA channel.
+    steps:
+    - Keep MDMA[1:0] cleared and enable one DMA channel per ADC.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32f3-334-jauto-autodelay-sampling-shortened
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC sampling time is one cycle short in JAUTO auto-delayed mode
+  description_summary: With JAUTO, single conversion (CONT = 0) and AUTDLY = 1, if the last regular data
+    is read and a new regular trigger arrives before JEOS is cleared, the first regular conversion samples
+    one cycle short. SMP = 000 and triggers spaced beyond the injected sequence period are not affected.
+  trigger_conditions:
+  - JAUTO = 1, CONT = 0, AUTDLY = 1
+  - Regular trigger before JEOS is cleared
+  workaround:
+    status: available
+    summary: Add one ADC clock cycle to the sampling time where this can happen.
+    steps:
+    - Increase the programmed sampling time by one ADC clock cycle.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.2.2
+- id: st-stm32f3-334-injected-queue-jqm0
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC injected context queue works as one stage only when JQM = 0
+  description_summary: With JQM = 0 the injected context queue does not work and holds a single entry;
+    a new context written before the previous one is used overflows the queue and is ignored. The ADC
+    must be stopped before JSQR is programmed.
+  trigger_conditions:
+  - JQM = 0
+  - JSQR written again before the previous context was consumed
+  workaround:
+    status: none
+    summary: None; stop the ADC before programming JSQR.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.2.3
+- id: st-stm32f3-334-no-load-store-multiple
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC registers do not support LDM, STM, LDRD or STRD accesses
+  description_summary: The ADC interface does not support LDM, STM, LDRD or STRD instructions that read
+    or write several words at successive addresses.
+  trigger_conditions:
+  - Code using multiple-load or multiple-store instructions on ADC registers
+  workaround:
+    status: available
+    summary: Keep the compiler from generating these instructions and avoid ascending accesses to neighbouring
+      ADC registers.
+    steps:
+    - Prevent the compiler from emitting LDM, STM, LDRD and STRD for ADC accesses.
+    - Avoid consecutive accesses to neighbouring addresses in ascending order; if unavoidable, access
+      the higher address first.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.2.4
+- id: st-stm32f3-334-injected-rank1-switch-voltage-drop
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC switching from a regular to an injected rank 1 channel can disturb another channel's pin
+  description_summary: When an ADC switches from a regular channel to injected rank 1, its analog multiplexer
+    briefly selects an unconfigured channel, which can pull down a signal on that pin if it is a DAC output,
+    comparator input or OPAMP pin (for example ADC2 with DAC1 channel 1 on PA4).
+  trigger_conditions:
+  - ADC switching from a regular channel to an injected rank 1 channel
+  - Another ADC channel's pin carries a DAC output, comparator input or OPAMP signal
+  workaround:
+    status: available
+    summary: Enable the DAC1 channel 1 output buffer, or change the ADC channel ranking.
+    steps:
+    - For DAC1 channel 1, enable its output buffer.
+    - For DAC1 channel 2, DAC2 channel 1, COMP and OPAMP, change the ADC channel ranking.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.2.5
+- id: st-stm32f3-334-ovr-not-set-on-same-cycle-read
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC overrun flag may stay clear when DR is read as new data arrives
+  description_summary: If ADC_DR is read in the same APB cycle in which new conversion data is written,
+    the previous or the new data is lost but OVR may not be set.
+  trigger_conditions:
+  - ADC_DR read in the same APB cycle as a new conversion result is written
+  workaround:
+    status: available
+    summary: Read each result before the next one becomes available.
+    steps:
+    - Read ADC_DR before the next conversion completes, for example with DMA.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.2.6
+- id: st-stm32f3-334-differential-common-mode-range
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC differential mode accepts a narrow common-mode input range
+  description_summary: In differential mode the common-mode input range is limited to (VSSA + VREF+) /
+    2 plus or minus 10 percent.
+  trigger_conditions:
+  - ADC channel used in differential mode
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.2.7
+- id: st-stm32f3-334-imprecise-vrefint-calibration
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: VREFINT calibration value may be imprecise on early date codes
+  description_summary: Devices with a date code below 619 may carry imprecise VREFINT calibration values.
+  trigger_conditions:
+  - Use of the factory VREFINT calibration value
+  - Device date code below 619
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.2.8
+- id: st-stm32f3-334-pa5-not-gpio-with-dac1-ch2
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: dac
+  title: PA5 cannot be a GPIO output while DAC1 channel 2 is used internally
+  description_summary: With DAC1 channel 2 enabled and used only internally, PA5 should be free, but it
+    can be used only as a digital input or an alternate function input.
+  trigger_conditions:
+  - DAC1 channel 2 enabled and used internally
+  - PA5 needed as a GPIO output or other function
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.3.1
+- id: st-stm32f3-334-crc-corrupted-shared-dma-channel
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI CRC can be corrupted when another peripheral uses the same DMA channel
+  description_summary: With CRC enabled and the SPI driven by software, a DMA transfer of another peripheral
+    on the SPI's DMA channel near the end of the transfer can freeze the CRC before CRCNEXT is written,
+    giving a CRC error.
+  trigger_conditions:
+  - SPI CRC enabled with software-driven transfer
+  - Another peripheral uses the same DMA channel near the end of the SPI transfer
+  workaround:
+    status: partial
+    summary: Use DMA for the SPI transfers where possible.
+    steps:
+    - Drive the SPI transfer with DMA instead of interrupts or polling.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.4.1
+- id: st-stm32f3-334-bsy-stays-high-slave
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag may stay set after a transfer in slave mode
+  description_summary: Poor synchronisation between the CPU clock and the master's SCK can leave BSY set
+    at the end of a frame, so BSY cannot be trusted before entering a low-power mode or changing the SPI
+    configuration.
+  trigger_conditions:
+  - SPI slave mode
+  - Software relying on BSY to detect the end of a transfer
+  workaround:
+    status: available
+    summary: Use RXNE, or disable the SPI after TXE and then poll BSY.
+    steps:
+    - When receiving, use RXNE to detect the end of the transfer.
+    - Otherwise write the last data, wait for TXE, clear SPE while the last frame is still going, then
+      poll BSY until it is low.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.4.2
+- id: st-stm32f3-334-10bit-slave-wrong-dir
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C 10-bit slave reads DIR as write after a read header for some addresses
+  description_summary: With a 10-bit own address where OA1[7:3] = 11110, OA1[2] = OA1[9], OA1[1] = OA1[8]
+    and OA1[0] = 1, DIR in I2C_ISR stays low when the 10-bit read header is received after a repeated
+    START; slave transmission itself works through TXIS.
+  trigger_conditions:
+  - 10-bit own address OA1 of the form described
+  - 10-bit read header received after a repeated START
+  workaround:
+    status: available
+    summary: Avoid the four affected addresses, or do not use DIR.
+    steps:
+    - Do not use OA1[9:0] = 0011110001, 0111110011, 1011110101 or 1111110111.
+    - If one of these addresses is needed, do not rely on the DIR bit in firmware.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.5.1
+- id: st-stm32f3-334-10bit-7bit-wrong-addcode
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C ADDCODE can report a 7-bit match when the 10-bit OA1 is addressed
+  description_summary: With a 10-bit OA1 and a 7-bit OA2 (or general call, SMBus alert, device or host
+    address) enabled whose unmasked bits match OA1[7:1], addressing the 10-bit OA1 makes ADDCODE show
+    OA1[7:1] instead of the 10-bit header.
+  trigger_conditions:
+  - 10-bit OA1 and a 7-bit address enabled together
+  - The 7-bit address matches the unmasked bits of OA1[7:1]
+  workaround:
+    status: none
+    summary: None; choose a 7-bit address that differs from OA1[7:1].
+    steps:
+    - When mixing 10-bit and 7-bit addresses, keep OA1[7:1] different from every enabled 7-bit address.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.5.2
+- id: st-stm32f3-334-wakeup-frame-missed-after-enable
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C may miss the wake-up frame when Stop follows I2C enabling
+  description_summary: With PE = 1 and WUPEN = 1, entering Stop during a transfer on the bus while SCL
+    is low keeps the I2C from detecting the next START, so the MCU does not wake or acknowledge when addressed.
+  trigger_conditions:
+  - PE = 1 and WUPEN = 1
+  - Stop mode entered while a bus transfer is in progress
+  workaround:
+    status: available
+    summary: Wait for the ongoing frame to end before entering Stop.
+    steps:
+    - After setting PE, wait long enough for any ongoing frame to finish before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.5.3
+- id: st-stm32f3-334-stop-without-wupen
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can stay busy or hold SCL low when Stop is entered with WUPEN = 0
+  description_summary: With WUPEN = 0, entering Stop during the address phase of an I2C transaction can
+    leave BUSY set after Stop, blocking master START in multi-master systems, or, with clock stretching
+    enabled, hold SCL low during Stop and stall the bus.
+  trigger_conditions:
+  - WUPEN = 0
+  - Stop mode entered during an I2C transaction (slave, or multi-master)
+  workaround:
+    status: available
+    summary: Disable the I2C before Stop and enable it again in Run mode.
+    steps:
+    - Clear PE before entering Stop mode.
+    - Set PE again after returning to Run mode.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.5.4
+- id: st-stm32f3-334-wakeup-frame-hdsta-near-hsi-startup
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C wake-up from Stop can fail when START hold time is close to HSI start-up
+  description_summary: In Fast-mode and Fast-mode Plus, if the START hold time is close to the HSI start-up
+    time (1 to 2 us), the address match may be missed and no wake-up is generated, after a timeout, a
+    lost arbitration, or another slave being addressed around Stop entry.
+  trigger_conditions:
+  - Wake-up from Stop on address match in Fast-mode or Fast-mode Plus
+  - START hold time between about 1 and 2 us
+  workaround:
+    status: partial
+    summary: Have the master use a START hold time outside 1 to 2 us, or resend with another timing.
+    steps:
+    - Set the master START hold time below 1 us or above 2 us.
+    - If the wake-up frame is not acknowledged, resend with a hold time changed by more than one HSI period,
+      or in Standard mode.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.5.5
+- id: st-stm32f3-334-sampling-tsudat-below-i2cclk
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C samples SDA wrongly when data set-up time is below one I2CCLK period
+  description_summary: If tSU;DAT is shorter than one I2CCLK period, the previous SDA value is sampled,
+    which can corrupt the received address, a data byte or an acknowledge bit.
+  trigger_conditions:
+  - Transmitter data set-up time shorter than one I2CCLK period
+  workaround:
+    status: partial
+    summary: Raise the I2CCLK frequency or the transmitter set-up time.
+    steps:
+    - Use an I2CCLK whose period is shorter than the transmitter's minimum data set-up time, or
+    - Increase the transmitter's minimum data set-up time.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.5.6
+- id: st-stm32f3-334-spurious-berr-master
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master can flag a spurious bus error
+  description_summary: In master mode a bus error can be detected spuriously, setting BERR and raising
+    the bus error interrupt if enabled; the transfer itself continues normally.
+  trigger_conditions:
+  - I2C master mode
+  workaround:
+    status: available
+    summary: Clear BERR and carry on.
+    steps:
+    - On a bus error interrupt in master mode, clear BERR; no other action is needed.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.5.7
+- id: st-stm32f3-334-usart1-pclk-uses-pclk1
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART1 runs from PCLK1 instead of PCLK2 when PCLK is selected
+  description_summary: USART1 sits on APB2, but when USART1SW[1:0] in RCC_CFGR3 selects PCLK (the default),
+    the USART is clocked from PCLK1 instead of PCLK2.
+  trigger_conditions:
+  - USART1SW[1:0] in RCC_CFGR3 selects PCLK
+  workaround:
+    status: available
+    summary: Select SYSCLK as the USART1 clock source instead of PCLK.
+    steps:
+    - Select SYSCLK as the USART1 clock source when a high baud rate such as 9 Mbaud is needed.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.6.1
+- id: st-stm32f3-334-smartcard-nack-start-bit
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: Smartcard NACK can be taken for a START bit
+  description_summary: In smartcard mode the USART does not sample the NACK at 11 plus or minus 0.2 etu;
+    if the card's NACK falling edge comes at 10.68 etu or later, the USART may read it as a START bit
+    even when the NACK is detected.
+  trigger_conditions:
+  - USART in smartcard mode
+  - Card sends NACK late within its window
+  workaround:
+    status: available
+    summary: The summary table marks a workaround, but the section itself prints "None." as its workaround.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - no-steps-in-source
+- id: st-stm32f3-334-break-blocks-tc
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART break request can keep TC from being set
+  description_summary: With CTS flow control enabled, a break request made while data is being sent, with
+    nCTS de-asserted before the data ends, keeps TC from being set at the end of that data.
+  trigger_conditions:
+  - CTS hardware flow control enabled
+  - Break request while data is being sent
+  workaround:
+    status: available
+    summary: Request a break only after TC is set.
+    steps:
+    - Wait for TC = 1 before issuing a break request.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.6.3
+- id: st-stm32f3-334-nrts-active-when-disabled
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART nRTS goes active while the USART or receiver is disabled
+  description_summary: nRTS is driven low as soon as RTSE is set, even when the USART (UE = 0) or the
+    receiver (RE = 0) is disabled.
+  trigger_conditions:
+  - RTSE = 1 with UE = 0 or RE = 0
+  workaround:
+    status: available
+    summary: Switch the nRTS pin to its alternate function only after UE and RE are set.
+    steps:
+    - Configure the nRTS I/O as alternate function after setting UE and RE.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.6.4
+- id: st-stm32f3-334-rto-two-stop-bits
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART receiver timeout starts one bit late with two stop bits
+  description_summary: With two stop bits, the receiver timeout counter starts at the end of the second
+    stop bit of the last character instead of the first.
+  trigger_conditions:
+  - Two stop bits
+  - Receiver timeout used
+  workaround:
+    status: available
+    summary: Program RTO one bit duration shorter.
+    steps:
+    - Reduce the RTO value in USARTx_RTOR by one bit duration.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.6.5
+- id: st-stm32f3-334-noisy-rx-stop-bit-corruption
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART data can be corrupted by a short glitch in the stop bit
+  description_summary: In UART mode with 8x or 16x oversampling and one or two stop bits, a zero glitch
+    shorter than half a bit in the second half of the stop bit can corrupt the received data.
+  trigger_conditions:
+  - UART reception on a noisy line
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.6.6
+- id: st-stm32f3-334-lock-otyper-upper-bits
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: gpio
+  title: GPIO lock of OTYPER bits 8 to 15 follows the lower lock bits
+  description_summary: Locking GPIOx_OTYPER[i] for i = 8 to 15 depends on GPIOx_LCKR[i-8], which locks
+    both OTYPER[i] and OTYPER[i-8], so an upper output-type bit cannot be locked on its own.
+  trigger_conditions:
+  - GPIO configuration lock used on pins 8 to 15
+  workaround:
+    status: available
+    summary: Lock OTYPER bit i-8 as well when bit i (8 to 15) must be locked.
+    steps:
+    - To lock OTYPER[i] for i = 8 to 15, also lock OTYPER[i-8].
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.7.1
+- id: st-stm32f3-334-hrtim-no-open-drain
+  vendor: st
+  family: stm32f3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: HRTIM outputs cannot be open drain
+  description_summary: I/Os used as HRTIM alternate function outputs cannot work in open-drain mode; configured
+    as open drain, they behave as push-pull.
+  trigger_conditions:
+  - HRTIM output pin configured as open drain
+  workaround:
+    status: available
+    summary: None; use push-pull or external circuitry.
+    steps:
+    - Do not rely on open-drain mode for HRTIM output pins.
+  detectability: static
+  source:
+    document_id: ES0258
+    document_revision: '8'
+    date: '2021-08-26'
+    title: STM32F334x4/x6/x8 Rev Z device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0258-stm32f334x4x6x8-rev-z-device-limitations-stmicroelectronics.pdf
+    section: 2.8.1

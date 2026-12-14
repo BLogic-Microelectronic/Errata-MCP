@@ -179,6 +179,22 @@ needs its columns added to `COLUMNS`.
 - Written by agent B (B-118, B-119); an untracked drafting script wrote the
   file, and the YAML is the data.
 
+## Status for STM32F334x4/x6/x8 (ES0258)
+
+- `data/st/stm32f3/errata-es0258.yaml` holds the 30 limitations of ES0258
+  Rev 8 (26 August 2021), read on 2026-12-14 through a web text extractor.
+  Each summary was written from ES0258's own text.
+- This older sheet calls its summary table "Table 4. Summary of silicon
+  limitations", with one column (Rev. Z) and rows such as "Section 2.1.1:
+  <title>". `st_table.limitations` reads that layout with
+  `_old_limitations` (B-131). The Cortex-M4 core limitations of section 1 are
+  not in that table and have no record.
+- `data/st/stm32f3/revisions-stm32f334.yaml` lists revision Z from Table 1;
+  the sheet prints no REV_ID value, so `id_value` is null and `revisions` is
+  unverified (ST map budget 8 to 9).
+- Written by agent B (B-131); an untracked drafting script wrote the file, and
+  the YAML is the data.
+
 ## Status for STM32F302x6/STM32F302x8 (ES0247)
 
 - `data/st/stm32f3/errata-es0247.yaml` holds the 39 limitations of ES0247

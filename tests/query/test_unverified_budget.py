@@ -45,8 +45,9 @@ REVISION_MAP_BUDGET = {
     # so the three maps mark id_source unverified. STM32H7P4/H7P5 (ES0678):
     # Table 2 names no register for REV_ID. STM32F410 (ES0325): Table 3 has a
     # column Z that Table 2 does not list (A-013). STM32F76x/F77x (ES0334):
-    # Table 2 names no register for REV_ID (A-015).
-    "st": 8,
+    # Table 2 names no register for REV_ID (A-015). STM32F334 (ES0258): the
+    # sheet prints no REV_ID value, so id_value is null (B-131).
+    "st": 9,
     # RM48x: the sheets show the package revision code in example markings
     # without saying which code is which revision (B-116).
     "ti": 8,

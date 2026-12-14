@@ -166,6 +166,44 @@ def test_st_cells_fixed_within_a_revision():
     assert [st_table.status_letter(c) for c in rows["2.2.35"] if c != "-"] == ["P"] * 3
 
 
+def test_st_older_silicon_limitations_table():
+    text = "\n".join(
+        [
+            "Table 3. Cortex-M4 core limitations and impact on microcontroller behavior",
+            "Table 4. Summary of silicon limitations",
+            "                Links to silicon limitations                       Revision Z",
+            " Section 2.1: System limitations",
+            "          Section 2.1.1: Wakeup sequence from Standby mode when using     A",
+            "          more than one wakeup source",
+            "          Section 2.1.2: Full JTAG configuration without NJTRST pin",
+            "                                                                          A",
+            "          cannot be used",
+            "                                                                          N",
+            "          Section 2.2.3: Injected queue of context not available",
+            "          Section 2.2.4: Load multiple not supported                      P",
+            " Section 2.4: SPI peripheral 2.4.1: SPI CRC may be corrupted        P",
+            " limitations see Section 2.4.1 on page 9",
+            " Section 2.5: I2C   2.5.4: Wrong behaviors related with MCU Stop      A",
+            " peripheral         mode when wakeup from Stop mode by I2C",
+            " limitations        2.5.5: Wakeup frame may not wake up from Stop",
+            "                    if tHD(STA) is close to tsu(HSI)                  P",
+            "2         STM32F334x4/x6/x8 silicon limitations",
+            "2.1       System limitations",
+            "2.1.1     Wakeup sequence from Standby mode when using more than one",
+            "2.9.9     A heading that is not in the table                              A",
+        ]
+    )
+    assert st_table.limitations(text) == {
+        "2.1.1": ["A"],
+        "2.1.2": ["A"],
+        "2.2.3": ["N"],
+        "2.2.4": ["P"],
+        "2.4.1": ["P"],
+        "2.5.4": ["A"],
+        "2.5.5": ["P"],
+    }
+
+
 def test_every_cited_st_document_revision_has_columns(manifest):
     for doc_id, doc in manifest.items():
         if doc_id.startswith("ES"):
