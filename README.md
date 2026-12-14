@@ -177,6 +177,7 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430G2553 | TI SLAZ440 | Rev K (2021-05-17) | 20 |
 | TM4C123x | TI SPMZ849 | Rev F (2016-04-30) | 73 |
 | TM4C129x | TI SPMZ850 | Rev G (2017-03) | 83 |
+| RM48x | TI SPNZ196 (silicon C) and SPNZ223 (silicon D) | Rev G and Rev B (2016-05) | 97 |
 | TMS320F28379D, TMS320F28379D-Q1, TMS320F28378D, TMS320F28377D, TMS320F28377D-Q1, TMS320F28376D, TMS320F28375D, TMS320F28374D | TI SPRZ412 | Rev N (2024-05-15) | 59 |
 | TMS320F280049, TMS320F280049-Q1, TMS320F280049C, TMS320F280049C-Q1, TMS320F280048-Q1, TMS320F280048C-Q1, TMS320F280045, TMS320F280041, TMS320F280041-Q1, TMS320F280041C, TMS320F280041C-Q1, TMS320F280040-Q1, TMS320F280040C-Q1 | TI SPRZ439 | Rev I (2026-08-31) | 44 |
 | CC1352R | TI SWRZ077 | Rev C (2020-12-02) | 20 |
@@ -258,6 +259,12 @@ Fields we could not confirm from the source are listed in the record's
 - TM4C129x: the revision is read from DID0 MAJOR and MINOR (SPMZ850G Table 1);
   give it as `0.0`, `0.1` or `0.2` (revisions 1, 2 and 3). The sheet prints
   only "Revised March 2017", so its date is stored as `2017-03` (schema 0.4).
+- RM48x: TI publishes one sheet per silicon revision, SPNZ196G for C and
+  SPNZ223B for D; each advisory gets a record per sheet that lists it, so
+  silicon D shows the 46 errata still open and the five fixed in D (SPNZ223B
+  Table 1) are recorded for C only. The revision is the device revision code
+  on the package marking, which the sheets show only in example pictures, so
+  give `C` or `D` by name. Both sheets print "Revised May 2016" (`2016-05`).
 - TMS320F2837xD: the revision is the REVID register at 0x5D00C (SPRZ412N
   Table 2-1). Revisions 0 and A both read `0x0000`, so that value is refused
   as ambiguous; give the revision name from the package marking instead.

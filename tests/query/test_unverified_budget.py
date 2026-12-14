@@ -42,7 +42,9 @@ REVISION_MAP_BUDGET = {
     # STM32F030 (ES0219): note 2 on the REV_ID source does not fit the part,
     # so the three maps mark id_source unverified.
     "st": 5,
-    "ti": 7,
+    # RM48x: the sheets show the package revision code in example markings
+    # without saying which code is which revision (B-116).
+    "ti": 8,
 }
 
 

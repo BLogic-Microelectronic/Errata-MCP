@@ -296,6 +296,39 @@ below), in our own words.
   `workaround.handled_by`. EPI#01 and HIB#16 need the application to call new
   TivaWare APIs, so they are not.
 
+## RM48x (SPNZ196, SPNZ223)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SPNZ196, RM48x Microcontroller Silicon Revision C Silicon Errata | G (2016-05) | 51 |
+| SPNZ223, RM48x Microcontroller Silicon Revision D Silicon Errata | B (2016-05) | 46 |
+
+- Written from text copies the maintainer supplied; `source.url` is TI's
+  literature link. Section is the advisory id as printed (`CORTEX-R4#26`,
+  `DEVICE#B053`); the ARM erratum number of a CORTEX-R4 advisory is a tag
+  (`arm-577077`).
+- Each Hercules sheet covers one silicon revision, named on its cover, and
+  has no revision matrix. `ti_table.py` reads the "Known Design Exceptions to
+  Functional Specifications" table of such a sheet and gives every row the
+  cover's revision, so the cross-check compares each record with that list.
+- An advisory listed on both sheets has the same text on both and one record
+  per sheet (ids `ti-rm48-revc-...` and `ti-rm48-revd-...`). SPNZ223B Table 1
+  says DEVICE#B064, DEVICE#B071, PBIST#4, SSWF021#44 and STC#31 are fixed in
+  D, so their revision C records give `fixed_in_revision: D`.
+- Both sheets print "Revised May 2016" and no day: dates are `2016-05`
+  (schema 0.4).
+- The revision map lists C and D with no id value: section 2 shows the device
+  revision code only in example markings and never says which code is which
+  revision, so `revisions` and `id_source` are unverified.
+- Peripherals: CORTEX-R4 core advisories use `core`, or `debug` when only a
+  debugger or the ETM is affected; ETM_R4, DMM, the RTP (DEVICE#B065) and the
+  debug access port use `debug`; EMIF `fsmc`; FMC (the flash wrapper) `flash`;
+  DCC, GCM, SYS#046 and the SSWF021 PLL advisories `clock`; MibSPI `spi`;
+  N2HET `timer`; PBIST `ram`; STC `core`; MCRC `crc`; USB `usbd`. VIM#27 uses
+  `interrupt`, added to the vocabulary in this change (synonyms `vim`, `nvic`).
+- PBIST#4 and STC#31 name `errata_PBIST_4()` from HALCoGen 3.08.00, recorded
+  in `workaround.handled_by`.
+
 ## TMS320F2837xD (SPRZ412)
 
 | Document | Revision (date) | Records |
