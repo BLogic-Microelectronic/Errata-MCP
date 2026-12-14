@@ -166,20 +166,6 @@ def test_st_single_column_cells_on_their_own_lines():
     assert short == {"2.1.1": [], "2.3.1": [], "2.3.2": []}
 
 
-def test_st_single_column_cells_after_one_space():
-    # Or each cell follows the title after one space, maybe on a wrapped line.
-    lines = [
-        "Table 3. Summary of device limitations",
-        "    Core     2.1.1    Data corruption with write-through cache A",
-        "    FMC      2.3.1    Dummy read cycles inserted",
-        "                      when reading N",
-        "             2.3.2    Wrong data read P",
-        "Table 4. Summary of device documentation errata",
-    ]
-    rows = st_table.limitations("\n".join(lines))
-    assert rows == {"2.1.1": ["A"], "2.3.1": ["N"], "2.3.2": ["P"]}
-
-
 def test_st_cells_fixed_within_a_revision():
     text = "\n".join(
         [

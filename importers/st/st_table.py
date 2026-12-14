@@ -110,8 +110,6 @@ _ROW_RE = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_/ ]*?\s{2,})?(2\.\d+\.\d+)\b(.*
 _CELL_RE = re.compile(r"^([ANP](?:/-)?|-)\s?(?:\(\d+\))?$")
 # A line that holds nothing but one status cell, far to the right.
 _LONE_CELL_RE = re.compile(r"^\s{20,}([ANP](?:/-)?|-)\s?(?:\(\d+\))?\s*$")
-# A status cell at the end of a line, set off by at least one space.
-_TAIL_CELL_RE = re.compile(r"\s([ANP](?:/-)?|-)\s?(?:\(\d+\))?\s*$")
 
 
 def limitations(text: str) -> dict[str, list[str]]:
@@ -122,8 +120,6 @@ def limitations(text: str) -> dict[str, list[str]]:
     """
     rows: dict[str, list[str]] = {}
     lone: list[str] = []
-    tails: dict[str, list[str]] = {}
-    current: str | None = None
     inside = False
     for line in text.splitlines():
         if _TABLE3.search(line):
@@ -139,13 +135,7 @@ def limitations(text: str) -> dict[str, list[str]]:
             continue
         m = _ROW_RE.match(line)
         if not m:
-            tail = _TAIL_CELL_RE.search(line)
-            if current is not None and tail:
-                tails[current].append(tail.group(1))
             continue
-        current = m.group(1)
-        tail = _TAIL_CELL_RE.search(m.group(2))
-        tails[current] = [tail.group(1)] if tail else []
         # Status cells are the trailing tokens, each set off by two or more
         # spaces; a one-letter last word of the title ("... in mode A") is
         # set off by one space and so is not read as a cell.
@@ -162,11 +152,6 @@ def limitations(text: str) -> dict[str, list[str]]:
     # row, they are the rows' cells in table order.
     if rows and not any(rows.values()) and len(lone) == len(rows):
         rows = {section: [c] for section, c in zip(rows, lone, strict=True)}
-    # Or the cell follows the title after a single space, on the row's line or
-    # on a wrapped line of the same row. Taken only when every row has exactly
-    # one such cell.
-    elif rows and not any(rows.values()) and all(len(tails[s]) == 1 for s in rows):
-        rows = {section: list(tails[section]) for section in rows}
     return rows
 
 
