@@ -1,0 +1,1038 @@
+# NXP i.MX RT1060 errata, reference only (schema v0.4).
+# Sources: NXP "Chip Errata for i.MX RT1060_A" (IMXRT1060CE_A) Rev. 1.3 and
+# "Chip Errata for i.MX RT1060_B" (IMXRT1060CE_B) Rev. 1.1. Neither sheet
+# prints a release date (only a copyright year, 2021), so source.date is null
+# (undated, schema 0.4; no date is filled in). Every erratum of each sheet's
+# Table 1 is covered: 22 for silicon A, 20 for silicon B. Each sheet was read
+# twice on nxp.com on 2026-12-13.
+#
+# NXP's terms allow the documents to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, the silicon revision, our own
+# peripheral class, the erratum id as the locator and its page. No title,
+# description or workaround is stored; read the entry (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Each sheet covers one silicon revision (A or B, from its title), so an
+#   erratum on both sheets has one record per sheet. Neither sheet names a
+#   fix. ERR006032 and ERR050101 are on the A sheet only; the B sheet does not
+#   say they are fixed, so fixed_in_revision is null throughout.
+# - Part numbers: the sheets name only "i.MX RT1060_A" and "_B".
+#   MIMXRT1061 and MIMXRT1062 are our own choice (the RT1060 parts, as on
+#   Teensy 4.x), listed as unverified. RT1064 is not included.
+# - page is the printed footer of the page where the entry starts.
+# - Peripheral classes are ours: BEE is crypto, CCM clock, Core and Cortex-M7
+#   core, ERR006223 (resume from WAIT/STOP with power gating, no module prefix)
+#   power, FlexCAN can, FlexSPI qspi, LPSPI spi, PIT and QTMR timer, SAI sai,
+#   SEMC fsmc, SOC system, USB usb_otg. The module name is kept as a tag.
+# License: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: '0.4'
+kind: errata
+records:
+- id: nxp-imxrt-crypto-rt1060a-err050164
+  vendor_ref: ERR050164
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: crypto
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR050164
+    page: 2
+  tags:
+  - bee
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-clock-rt1060a-err050235
+  vendor_ref: ERR050235
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR050235
+    page: 2
+  tags:
+  - ccm
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-clock-rt1060a-err050143
+  vendor_ref: ERR050143
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR050143
+    page: 3
+  tags:
+  - ccm
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-core-rt1060a-err011573
+  vendor_ref: ERR011573
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR011573
+    page: 3
+  tags:
+  - core
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-core-rt1060a-err011572
+  vendor_ref: ERR011572
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR011572
+    page: 4
+  tags:
+  - cortex-m7
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-power-rt1060a-err006223
+  vendor_ref: ERR006223
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR006223
+    page: 5
+  tags:
+  - power
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-can-rt1060a-err006032
+  vendor_ref: ERR006032
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR006032
+    page: 5
+  tags:
+  - flexcan
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-can-rt1060a-err009595
+  vendor_ref: ERR009595
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR009595
+    page: 7
+  tags:
+  - flexcan
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-can-rt1060a-err005829
+  vendor_ref: ERR005829
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR005829
+    page: 8
+  tags:
+  - flexcan
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-can-rt1060a-err050246
+  vendor_ref: ERR050246
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR050246
+    page: 9
+  tags:
+  - flexcan
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-can-rt1060a-err009527
+  vendor_ref: ERR009527
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR009527
+    page: 10
+  tags:
+  - flexcan
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-qspi-rt1060a-err011377
+  vendor_ref: ERR011377
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: qspi
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR011377
+    page: 10
+  tags:
+  - flexspi
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-spi-rt1060a-err050606
+  vendor_ref: ERR050606
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR050606
+    page: 10
+  tags:
+  - lpspi
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-spi-rt1060a-err050607
+  vendor_ref: ERR050607
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR050607
+    page: 11
+  tags:
+  - lpspi
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-timer-rt1060a-err050130
+  vendor_ref: ERR050130
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR050130
+    page: 11
+  tags:
+  - pit
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-timer-rt1060a-err050194
+  vendor_ref: ERR050194
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR050194
+    page: 11
+  tags:
+  - qtmr
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-sai-rt1060a-err050144
+  vendor_ref: ERR050144
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: sai
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR050144
+    page: 12
+  tags:
+  - sai
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-fsmc-rt1060a-err050469
+  vendor_ref: ERR050469
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: fsmc
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR050469
+    page: 12
+  tags:
+  - semc
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-fsmc-rt1060a-err011225
+  vendor_ref: ERR011225
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: fsmc
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR011225
+    page: 12
+  tags:
+  - semc
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-system-rt1060a-err050538
+  vendor_ref: ERR050538
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: system
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR050538
+    page: 12
+  tags:
+  - soc
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-usbotg-rt1060a-err050101
+  vendor_ref: ERR050101
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR050101
+    page: 13
+  tags:
+  - usb
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-usbotg-rt1060a-err010661
+  vendor_ref: ERR010661
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: IMXRT1060CE_A
+    document_revision: '1.3'
+    date: null
+    title: Chip Errata for i.MX RT1060_A
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_A.pdf
+    section: ERR010661
+    page: 13
+  tags:
+  - usb
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-crypto-rt1060b-err050164
+  vendor_ref: ERR050164
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: crypto
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR050164
+    page: 2
+  tags:
+  - bee
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-clock-rt1060b-err050235
+  vendor_ref: ERR050235
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR050235
+    page: 2
+  tags:
+  - ccm
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-clock-rt1060b-err050143
+  vendor_ref: ERR050143
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR050143
+    page: 3
+  tags:
+  - ccm
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-core-rt1060b-err011573
+  vendor_ref: ERR011573
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR011573
+    page: 3
+  tags:
+  - core
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-core-rt1060b-err011572
+  vendor_ref: ERR011572
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR011572
+    page: 4
+  tags:
+  - cortex-m7
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-power-rt1060b-err006223
+  vendor_ref: ERR006223
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR006223
+    page: 5
+  tags:
+  - power
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-can-rt1060b-err009595
+  vendor_ref: ERR009595
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR009595
+    page: 5
+  tags:
+  - flexcan
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-can-rt1060b-err005829
+  vendor_ref: ERR005829
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR005829
+    page: 6
+  tags:
+  - flexcan
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-can-rt1060b-err050246
+  vendor_ref: ERR050246
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR050246
+    page: 7
+  tags:
+  - flexcan
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-can-rt1060b-err009527
+  vendor_ref: ERR009527
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR009527
+    page: 8
+  tags:
+  - flexcan
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-qspi-rt1060b-err011377
+  vendor_ref: ERR011377
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: qspi
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR011377
+    page: 9
+  tags:
+  - flexspi
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-spi-rt1060b-err050606
+  vendor_ref: ERR050606
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR050606
+    page: 9
+  tags:
+  - lpspi
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-spi-rt1060b-err050607
+  vendor_ref: ERR050607
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR050607
+    page: 9
+  tags:
+  - lpspi
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-timer-rt1060b-err050130
+  vendor_ref: ERR050130
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR050130
+    page: 10
+  tags:
+  - pit
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-timer-rt1060b-err050194
+  vendor_ref: ERR050194
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR050194
+    page: 10
+  tags:
+  - qtmr
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-sai-rt1060b-err050144
+  vendor_ref: ERR050144
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: sai
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR050144
+    page: 10
+  tags:
+  - sai
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-fsmc-rt1060b-err050469
+  vendor_ref: ERR050469
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: fsmc
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR050469
+    page: 10
+  tags:
+  - semc
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-fsmc-rt1060b-err011225
+  vendor_ref: ERR011225
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: fsmc
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR011225
+    page: 11
+  tags:
+  - semc
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-system-rt1060b-err050538
+  vendor_ref: ERR050538
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: system
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR050538
+    page: 11
+  tags:
+  - soc
+  unverified_fields:
+  - part_numbers
+- id: nxp-imxrt-usbotg-rt1060b-err010661
+  vendor_ref: ERR010661
+  reference_only: true
+  vendor: nxp
+  family: imxrt
+  part_numbers:
+  - MIMXRT1061
+  - MIMXRT1062
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: IMXRT1060CE_B
+    document_revision: '1.1'
+    date: null
+    title: Chip Errata for i.MX RT1060_B
+    url: https://www.nxp.com/docs/en/errata/IMXRT1060CE_B.pdf
+    section: ERR010661
+    page: 11
+  tags:
+  - usb
+  unverified_fields:
+  - part_numbers

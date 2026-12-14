@@ -161,6 +161,7 @@ section), a count per peripheral and the source document once. Ask again with
 | MSPM0L112x, MSPM0L211x | TI SLAZ766 | Rev A (2026-08-18) | 43 |
 | LPC55S6x | NXP ES_LPC55S6x (reference only) | Rev 2.8 (2023-12-19) | 35 |
 | MIMXRT117x | NXP IMXRT1170ACE (reference only) | Rev 1.6 (2024-10-24) | 31 |
+| MIMXRT1061, MIMXRT1062 | NXP IMXRT1060CE_A and IMXRT1060CE_B (reference only) | Rev 1.3 (silicon A) and Rev 1.1 (silicon B), undated | 42 |
 | LPC1769, LPC1768, LPC1767, LPC1766, LPC1765, LPC1764, LPC1763 | NXP ES_LPC176X (reference only) | Rev 10.6 (2022-01-11) | 18 |
 | LPC1788, LPC1787, LPC1786, LPC1785, LPC1778, LPC1777, LPC1776, LPC1774 | NXP ES_LPC177X_8X (reference only) | Rev 4.2 (2022-01-11) | 16 |
 | LPC4370, LPC4350, LPC4330, LPC4320, LPC4310 | NXP ES_LPC43X0 (reference only) | Rev 7.2 (2023-02-07) | 28 |
@@ -283,7 +284,7 @@ Fields we could not confirm from the source are listed in the record's
   MSP430F534x, SYS14 on MSP430F53xx); the records say so but cannot check it.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
-- LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, LPC84x, LPC804, MCX A and i.MX RT1170 (NXP): reference-only records (schema v0.3). NXP's
+- LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, LPC84x, LPC804, MCX A, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
   terms allow its documents to be reproduced only unmodified, so these records
   keep the erratum id, revisions, our peripheral class and the section, with
   no summary or workaround; the tools say to read the cited section. The
@@ -294,9 +295,11 @@ Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
   revisions are `-`, `A`, `E` and `F` (`F` on LPC1774FBD144 only); the LPC43x0
   and LPC18x0 revisions are `A`, `C`, `D` and `F`. Two entries in each list
   `C` only for some parts (ISP.2 with boot ROM 11.2, SRAM.1 with date code 1315 or
-  earlier); the records keep `C` as affected. i.MX RT1060, RT1050, RT1010,
-  RT1015, RT1020, RT1024 and RT1160 are not in the data: their errata sheets
-  print no full date, only a month and year or a copyright year. KL25Z is not
+  earlier); the records keep `C` as affected. i.MX RT1060 silicon A and B
+  are in the data: their sheets print only a copyright year, so they are
+  cited as undated (schema 0.4); the sheets name no part numbers, so
+  MIMXRT1061 and MIMXRT1062 are our own, unverified. i.MX RT1050, RT1010,
+  RT1015, RT1020, RT1024 and RT1160 are not in the data yet. KL25Z is not
   in the data either: its mask set errata name only "KINETIS_L", not the part.
   Kinetis K64F, K63F and K24F parts (mask 1N83J) are in the data; the sheet
   prints "SEP 2017" with no day, so its date is `2017-09` (schema 0.4), and the

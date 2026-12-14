@@ -89,7 +89,11 @@ def test_lpc55s6x_ids_and_revisions(dataset):
 
 
 def test_rt1170_ids(dataset):
-    recs = nxp(dataset, "imxrt")
+    recs = {
+        ref: r
+        for ref, r in nxp(dataset, "imxrt").items()
+        if r.source.document_id == "IMXRT1170ACE"
+    }
     assert set(recs) == RT1170
     for r in recs.values():
         assert r.affected_silicon_revisions == ("A",)
@@ -101,9 +105,9 @@ def test_rt1170_ids(dataset):
 
 def test_every_nxp_record_is_reference_only(dataset):
     recs = [r for r in dataset.records if r.vendor == "nxp"]
-    assert len(recs) == 215  # LPC55S6x 35, i.MX RT1170 31, LPC176x 18, LPC177x/8x 16,
+    assert len(recs) == 257  # LPC55S6x 35, i.MX RT1170 31, LPC176x 18, LPC177x/8x 16,
     # LPC43x0 28, LPC18x0 28, LPC84x 1, LPC804 2, MCX A17x 9, MCX A15x/A14x 13,
-    # Kinetis K 1N83J 34
+    # Kinetis K 1N83J 34, i.MX RT1060 A 22 and B 20
     assert all(r.reference_only for r in recs)
 
 
