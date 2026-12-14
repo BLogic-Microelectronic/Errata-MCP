@@ -1,6 +1,8 @@
-# Silicon revisions of STM32F103x8/STM32F103xB, from ES096 Rev 15, Table 2
-# ("Device variants"). Revisions are listed in the table's order; the sheet
-# does not say in which order Y, X, 1, 2 and 3 were released.
+# Silicon revisions of STM32F101x8/B and STM32F103x8/B, from ES096 Rev 15,
+# Table 2 ("Device variants"), which lists the same revisions for both lines
+# (STM32F102x8/B has fewer: revisions-stm32f102md.yaml). Revisions are listed
+# in the table's order; the sheet does not say in which order Y, X, 1, 2 and 3
+# were released.
 #
 # Table 2 prints one REV_ID, 0x2003, for revisions Y, X, 1, 2 and 3. A REV_ID
 # read from the chip cannot tell them apart; the device marking can (Table 2,
@@ -11,7 +13,7 @@ schema_version: "0.2"
 kind: revision_map
 vendor: st
 family: stm32f1
-part_numbers: [STM32F103x8, STM32F103xB]
+part_numbers: [STM32F101x8, STM32F101xB, STM32F103x8, STM32F103xB]
 id_source:
   location: DBGMCU_IDCODE
   field: REV_ID

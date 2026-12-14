@@ -48,7 +48,14 @@ def test_es0340_is_complete(real):
 
 def test_rev_ids_and_names(real):
     chip = real.find_chip("STM32F103ZE")
-    assert list(chip.part_numbers) == ["STM32F103xC", "STM32F103xD", "STM32F103xE"]
+    assert list(chip.part_numbers) == [
+        "STM32F101xC",
+        "STM32F101xD",
+        "STM32F101xE",
+        "STM32F103xC",
+        "STM32F103xD",
+        "STM32F103xE",
+    ]
     assert [r.name for r in chip.revisions] == ALL
     assert resolve_revision(real, chip, "0x1001").name == "Z"
     with pytest.raises(SharedRevisionValueError):
