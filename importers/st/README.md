@@ -210,6 +210,23 @@ needs its columns added to `COLUMNS`.
 - Written by agent B (A-012, B-121); an untracked drafting script wrote the
   file, and the YAML is the data.
 
+## Status for STM32L07xxx/STM32L08xxx (ES0292)
+
+- `data/st/stm32l0/errata-es0292.yaml` holds the 69 limitations of ES0292
+  Rev 8 (12 August 2024), Table 3, read on 2026-12-14 through a web text
+  extractor. Where a section reads the same as in an STM32F0, STM32G0, STM32F7
+  or STM32WB sheet already in the repository, the record follows that wording
+  after a check against ES0292's own section; the rest are new.
+- Table 3 has three columns: Rev. A, Rev. B and Rev. "1, P, Q, Z". Seven rows
+  are fixed in B and three (2.1.4, 2.1.6, 2.1.8) in the third column, whose
+  first marking, 1, is the `fixed_in_revision`.
+- `data/st/stm32l0/revisions-stm32l07x-08x.yaml` comes from Table 2: A 0x1000,
+  B 0x2000, and 1, P, Q and Z all 0x2008. No `device_id` is set.
+- 2.2.2 (pins blocked by the LCD) names PD4 in its text but not in its title;
+  the record follows the text. Documentation errata in Table 4 have no record.
+- Written by agent B (A-012, B-125); an untracked drafting script wrote the
+  file, and the YAML is the data.
+
 ## Status for STM32WB55xx/STM32WB35Cx (ES0394)
 
 - `data/st/stm32wb/errata-es0394.yaml` holds the 75 limitations of ES0394
