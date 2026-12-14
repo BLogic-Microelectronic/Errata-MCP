@@ -1,0 +1,1748 @@
+# STM32F078CB/RB/VB errata from ST ES0262 Rev 4 (2020-10-12).
+# Summaries are our own words; read the cited section before relying on them.
+# In this sheet Table 1 lists the device variants and Table 2 the limitations.
+# Table 2 has one column, revisions Y/1 (revisions-stm32f078.yaml), so no
+# record has a fixed revision. Where an ST section reads the same as in a
+# sheet already in this repository (mostly ES0223, STM32F072), its summary is
+# reused (records cite ES0262). The documentation errata in Table 3 (2.4.2,
+# 2.8.1, 2.9.2, 2.12.6, 2.14.5, 2.15.1) have no record.
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32f0-078-rdp1-first-debug-flash-read
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: flash
+  title: With RDP Level 1, a debugger can read one Flash word right after power-up
+  description_summary: A race between the debug port and the Flash read protection lets the first debugger
+    access to Flash after a power-on reset go through, so one word of protected Flash can be read.
+  trigger_conditions:
+  - Read protection set to Level 1
+  - Debugger attached across a power-on reset or power-up
+  workaround:
+    status: partial
+    summary: Use read protection Level 2 where firmware confidentiality matters.
+    steps:
+    - Set read protection to Level 2 if the Flash content must stay confidential.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - rdp
+  - security
+  - debug
+- id: st-stm32f0-078-lckr-otyper-high-pins
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: gpio
+  title: GPIO lock of OTYPER bits 15:8 is tied to the wrong LCKR bit
+  description_summary: The lock of output-type bits for pins 8 to 15 follows LCKR bit i-8 instead of bit
+    i, so locking the output type of pin i (8..15) also locks pin i-8, and one cannot be locked without
+    the other.
+  trigger_conditions:
+  - GPIOx_LCKR used to lock GPIOx_OTYPER of pins 8 to 15
+  workaround:
+    status: partial
+    summary: Accept that locking OTYPER of pin i (8..15) also locks pin i-8.
+    steps:
+    - To lock OTYPER of pin i (8 to 15), also lock pin i-8 through LCKR bit i-8.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - lckr
+  - lock
+- id: st-stm32f0-078-disable-fails-error-gif-clear
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMA channel not disabled when a transfer error coincides with a global flag clear
+  description_summary: If a transfer error happens in the same cycle as software sets CGIFx in DMA_IFCR,
+    the channel is not disabled and TEIFx is not raised.
+  trigger_conditions:
+  - Software clears the global interrupt flag (CGIFx) while the channel is active
+  - Transfer error in the same cycle
+  workaround:
+    status: available
+    summary: Do not clear GIFx while the channel is active; clear HTIFx, TCIFx and TEIFx individually
+      instead.
+    steps:
+    - While a channel is active, do not clear its GIFx flag; clear HTIFx, TCIFx and TEIFx through their
+      own clear bits instead.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - error-flag
+- id: st-stm32f0-078-adcal-stuck-repeated-calibration
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADCAL can stay set forever after back-to-back ADC calibrations
+  description_summary: When two or more calibrations run one after another and the system clock is much
+    faster than the ADC clock, ADCAL is set again after the first calibration phase; the ADC clock then
+    stops and the bit never clears.
+  trigger_conditions:
+  - Two or more ADC calibrations started in a row
+  - System clock much faster than the ADC clock
+  workaround:
+    status: available
+    summary: Do not run calibrations back to back.
+    steps:
+    - Run the ADC calibration once instead of several times in a row.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - calibration
+  - adcal
+- id: st-stm32f0-078-ovr-missed-eoc-clear
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC overrun flag may stay low if EOC is cleared as a new conversion ends
+  description_summary: If EOC is cleared, by reading ADC_DR or by software, in the same APB cycle as a
+    new result is written to ADC_DR, data is lost to the overrun but OVR may not be set.
+  trigger_conditions:
+  - EOC cleared in the same APB cycle as the end of a new conversion
+  workaround:
+    status: partial
+    summary: Clear EOC within one conversion period of the last conversion end, away from the next one.
+    steps:
+    - Read ADC_DR or clear EOC less than one ADC conversion cycle after the previous conversion ended.
+  detectability: documentation_only
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.5.2
+  tags:
+  - overrun
+  - eoc
+- id: st-stm32f0-078-aden-cleared-after-calibration
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADEN written just after calibration ends is cleared again
+  description_summary: The calibration logic resets ADEN four ADC clock cycles after ADCAL clears. If
+    software sets ADEN within that window, the bit is cleared and the ADC stays disabled.
+  trigger_conditions:
+  - ADEN set within four ADC clock cycles after ADCAL is cleared
+  workaround:
+    status: available
+    summary: Make sure ADEN really takes effect after calibration.
+    steps:
+    - After ADCAL reads 0, keep setting ADEN until ADRDY is 1.
+    - Or wait at least four ADC clock cycles after ADCAL clears before setting ADEN.
+    - Or calibrate with the ADC clock at APB clock / 2.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.5.3
+  tags:
+  - calibration
+  - aden
+- id: st-stm32f0-078-dac-dma-request-not-cleared
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: dac
+  title: Clearing DMAEN does not clear a pending DAC DMA request
+  description_summary: When a DAC DMA transfer is stopped, a pending DMA request survives clearing the
+    channel DMAEN bit and disabling the DAC clock, and can be served unexpectedly once the DAC is enabled
+    again.
+  trigger_conditions:
+  - DAC channel used with DMA
+  - DAC operation stopped while a DMA request is pending
+  workaround:
+    status: available
+    summary: Check for an underrun, then fully stop and reconfigure the DAC, DMA and triggers before restarting.
+    steps:
+    - Check the DMAUDR flag.
+    - Clear the channel DMAEN bit.
+    - Disable the DAC clock.
+    - Reconfigure DAC, DMA and triggers.
+    - Restart.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - dma
+- id: st-stm32f0-078-dac-dma-underrun-flag-missed
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC DMA underrun flag can miss an underrun
+  description_summary: If an internal trigger arrives in the same clock cycle as a DMA request acknowledge,
+    DMAUDR is not set and the application is not told about the underrun.
+  trigger_conditions:
+  - DAC channel in DMA mode (DMAEN set)
+  - Software and hardware triggers used at the same time
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - dma
+  - underrun
+- id: st-stm32f0-078-vrefint-scaler-slow-first-start
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: comparator
+  title: VREFINT scaler can take up to about 1 s to start the first time after power-on
+  description_summary: The first activation of the VREFINT scaler (comparator reference) after power-on
+    can exceed the 0.2 ms datasheet maximum and reach about 1 s, depending on voltage and temperature.
+    The sheet also states that the scaler needs the comparator analog supply VDDA at 2 V or more to work
+    correctly.
+  trigger_conditions:
+  - First use of the VREFINT scaler after power-on
+  - VDDA below 2 V while the VREFINT scaler is used
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - vrefint
+  - startup
+  - vdda
+- id: st-stm32f0-078-pwm-rearmed-after-system-break
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: timer
+  title: PWM restarts after a system break in automatic output enable mode
+  description_summary: With AOE set, a break only stops PWM until the next counter period. Because the
+    timer's system break input is not latched, a system break (for example from the clock security system)
+    also lets the PWM restart on the next period instead of stopping it for good.
+  trigger_conditions:
+  - Advanced-control timer with automatic output enable (AOE) set
+  - System break source such as the clock security system relied on to stop PWM
+  workaround:
+    status: partial
+    summary: Do cycle-by-cycle control with the output-clear function (OCxCE in TIMx_CCMRx) and keep the
+      break input for fault protection only, with AOE cleared.
+    steps:
+    - Implement control loops with the output compare clear function (OCxCE in TIMx_CCMRx).
+    - Use the break input only for fault protection, with AOE cleared.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - pwm
+  - break
+- id: st-stm32f0-078-timer-consecutive-compare-missed
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer misses a compare event when CCR matches on two consecutive counts
+  description_summary: 'If the counter matches the compare value on two consecutive counter clocks because
+    CCR was changed in between, the second compare event is lost: toggle outputs toggle once instead of
+    twice, and in center-aligned mode no compare interrupt is raised.'
+  trigger_conditions:
+  - CCR changed so that CNT matches it on two consecutive counter clocks
+  - Edge-aligned ARR to 0, or center-aligned at the crest or valley with TIMx_RCR = 0
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.9.3
+  tags:
+  - compare
+- id: st-stm32f0-078-timer-ocref-clear-with-counter-reset
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: timer
+  title: Output compare clear fails when the counter is reset externally
+  description_summary: In slave reset, combined reset + trigger, or combined gated + reset modes, if ocref_clr
+    clears the output and a counter reset follows before the compare event, the PWM output stays inactive
+    for one extra period.
+  trigger_conditions:
+  - Timer slave mode with counter reset (reset, reset + trigger, or gated + reset)
+  - Output cleared by ocref_clr, then counter reset before the compare event
+  workaround:
+    status: partial
+    summary: Clear the output through the break input with AOE set, or mask the counter reset during the
+      PWM on-time.
+    steps:
+    - Either clear the output through BKIN (or BKIN2) with automatic output enable (AOE = 1).
+    - Or mask the timer reset during the PWM on-time so it cannot come before the compare event, for example
+      by pulling the reset line low with a spare compare channel's open-drain output.
+  detectability: documentation_only
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.9.4
+  tags:
+  - pwm
+  - ocref
+- id: st-stm32f0-078-watchdog-rvu-stuck-in-stop
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG RVU flag never clears if Stop mode is entered while it is set
+  description_summary: If Stop mode is entered while the reload-value update flag is still set, hardware
+    never clears it and IWDG_RLR cannot be written again.
+  trigger_conditions:
+  - IWDG_RLR written (RVU set)
+  - Stop mode entered before RVU clears
+  workaround:
+    status: available
+    summary: Wait for RVU to clear before entering Stop mode.
+    steps:
+    - Wait until RVU is cleared before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - iwdg
+  - stop-mode
+- id: st-stm32f0-078-watchdog-pvu-stuck-in-stop
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG PVU flag never clears if Stop mode is entered while it is set
+  description_summary: If Stop mode is entered while the prescaler update flag is still set, hardware
+    never clears it and IWDG_PR cannot be written again.
+  trigger_conditions:
+  - IWDG_PR written (PVU set)
+  - Stop mode entered before PVU clears
+  workaround:
+    status: available
+    summary: Wait for PVU to clear before entering Stop mode.
+    steps:
+    - Wait until PVU is cleared before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - iwdg
+  - stop-mode
+- id: st-stm32f0-078-wvu-stuck-in-stop
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG WVU flag never clears if Stop mode is entered while it is set
+  description_summary: If Stop mode is entered while the window-value update flag is still set, hardware
+    never clears it and IWDG_WINR cannot be written again.
+  trigger_conditions:
+  - IWDG_WINR written (WVU set)
+  - Stop mode entered before WVU clears
+  workaround:
+    status: available
+    summary: Wait for WVU to clear before entering Stop mode.
+    steps:
+    - Wait until WVU is cleared before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+  tags:
+  - iwdg
+  - stop-mode
+- id: st-stm32f0-078-watchdog-rvu-stuck-low-apb
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG RVU flag never clears with a slow APB clock
+  description_summary: When the APB clock is less than twice the IWDG clock, the reload-value update flag
+    never clears after a write, blocking further IWDG_RLR writes.
+  trigger_conditions:
+  - IWDG_RLR written
+  - APB clock lower than twice the IWDG clock
+  workaround:
+    status: available
+    summary: Run the APB clock at more than twice the IWDG clock.
+    steps:
+    - Run the APB clock at more than twice the IWDG clock.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.10.4
+  tags:
+  - iwdg
+  - clock
+- id: st-stm32f0-078-watchdog-pvu-stuck-low-apb
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG PVU flag never clears with a slow APB clock
+  description_summary: When the APB clock is less than twice the IWDG clock, the prescaler update flag
+    never clears after a write, blocking further IWDG_PR writes.
+  trigger_conditions:
+  - IWDG_PR written
+  - APB clock lower than twice the IWDG clock
+  workaround:
+    status: available
+    summary: Run the APB clock at more than twice the IWDG clock.
+    steps:
+    - Run the APB clock at more than twice the IWDG clock.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.10.5
+  tags:
+  - iwdg
+  - clock
+- id: st-stm32f0-078-wvu-stuck-low-apb
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG WVU flag never clears with a slow APB clock
+  description_summary: When the APB clock is less than twice the IWDG clock, the window-value update flag
+    never clears after a write, blocking further IWDG_WINR writes.
+  trigger_conditions:
+  - IWDG_WINR written
+  - APB clock lower than twice the IWDG clock
+  workaround:
+    status: available
+    summary: Run the APB clock at more than twice the IWDG clock.
+    steps:
+    - Run the APB clock at more than twice the IWDG clock.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.10.6
+  tags:
+  - iwdg
+  - clock
+- id: st-stm32f0-078-spurious-tamper-on-disable
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Disabling a tamper channel can raise a false tamper event
+  description_summary: With TAMPFLT = 00 and TAMPxTRG = 1, disabling tamper detection while the pin is
+    high raises a false tamper event that can erase the backup registers.
+  trigger_conditions:
+  - TAMPFLT = 00 and TAMPxTRG = 1
+  - Tamper channel disabled while its pin is high
+  workaround:
+    status: partial
+    summary: Set TAMPxNOERASE before clearing TAMPxE, in two separate RTC_TAMPCR writes, so the false
+      event erases nothing.
+    steps:
+    - To keep the backup registers, set TAMPxNOERASE first and clear TAMPxE afterwards, in two separate
+      RTC_TAMPCR writes; the false tamper event itself cannot be avoided.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - tamper
+  - backup-registers
+- id: st-stm32f0-078-rtc-calendar-read-not-locked
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC time, date and subsecond reads can be inconsistent
+  description_summary: With shadow registers in use, a read that starts just before a shadow update, or
+    an RTC_DR update after RTC_TR was read, can return time, date and subseconds that do not belong together.
+  trigger_conditions:
+  - Calendar read with BYPSHAD = 0
+  workaround:
+    status: available
+    summary: Bypass the shadow registers, or read RTC_SSR again after reading SSR/TR/DR and repeat the
+      read if it changed.
+    steps:
+    - Either set BYPSHAD = 1 to bypass the shadow registers.
+    - Or, with BYPSHAD = 0, read RTC_SSR again after reading SSR, TR and DR; if it changed, read all three
+      again.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - calendar
+- id: st-stm32f0-078-rtc-interrupt-masked-by-other
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: One RTC interrupt can hide another that shares its EXTI line
+  description_summary: When two RTC events share an EXTI line (Alarm A and B, or tamper and timestamp),
+    an event that arrives between the flag check and the EXTI flag clear is never signalled.
+  trigger_conditions:
+  - Two RTC interrupt sources on the same EXTI line
+  - Second event occurs while the handler is processing the first
+  workaround:
+    status: available
+    summary: In the handler, check and clear the flags in the order source 1, source 2, source 1 again.
+    steps:
+    - In the alarm handler, clear the EXTI flag, then check and handle ALRAF, then ALRBF, then ALRAF once
+      more, clearing each flag before processing its event.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+  tags:
+  - alarm
+  - exti
+- id: st-stm32f0-078-rtc-init-mode-reentry-fails
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC calendar initialisation can fail when INIT mode is re-entered quickly
+  description_summary: Setting INIT again one or two RTCCLK cycles after clearing it makes INITF behave
+    wrongly, and calendar writes made while INITF is briefly low are ignored, corrupting the calendar.
+  trigger_conditions:
+  - INIT in RTC_ISR set again within one or two RTCCLK cycles after being cleared
+  workaround:
+    status: available
+    summary: After leaving init mode, clear BYPSHAD if set and wait for RSF before re-entering init mode;
+      write all registers in one init session.
+    steps:
+    - After leaving initialisation mode, clear BYPSHAD if it is set and wait for RSF before entering initialisation
+      mode again.
+    - Write all calendar registers in one initialisation session.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.11.4
+  tags:
+  - calendar
+  - init
+- id: st-stm32f0-078-rtc-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC subsecond alarm flag keeps setting while the core is halted
+  description_summary: With a subsecond alarm configured, the alarm flag can be set again and again while
+    the core is stopped by the debugger, so clearing it has no effect.
+  trigger_conditions:
+  - Core halted in debug (breakpoint or semihosting printf)
+  - Subsecond alarm used (MASKSS non-zero in RTC_ALRMASSR or RTC_ALRMBSSR)
+  - Alarm condition met just before the halt
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.11.5
+  tags:
+  - alarm
+  - debug
+- id: st-stm32f0-078-tamper-before-enable-missed
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC tamper already active when detection is enabled may be missed
+  description_summary: In edge detection mode (TAMPFLT = 00), a tamper input that is already at its active
+    level when tamper detection is enabled may not be detected on rising-edge configuration (more likely
+    at low APB frequency) and is not detected on falling-edge configuration.
+  trigger_conditions:
+  - Tamper detection in edge mode (TAMPFLT = 00)
+  - Tamper input already at its active level when detection is enabled
+  workaround:
+    status: available
+    summary: Check the pin level by software after enabling detection.
+    steps:
+    - After enabling tamper detection, read the tamper pin level in the GPIO registers to see whether
+      an active edge already happened.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.11.6
+  tags:
+  - tamper
+- id: st-stm32f0-078-dir-low-10bit-read-header
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C DIR bit can stay low on a 10-bit Read header for some slave addresses
+  description_summary: With a 10-bit own address whose low bits equal the 10-bit Read header pattern,
+    DIR may remain 0 after a repeated START with a Read header, although slave transmission itself works
+    through TXIS.
+  trigger_conditions:
+  - I2C slave with 10-bit own address (OA1MODE = 1)
+  - OA1 is one of 0x0F1, 0x1F3, 0x2F5 or 0x3F7
+  - 10-bit Read header received after a repeated START
+  workaround:
+    status: available
+    summary: Avoid the four affected addresses, or do not rely on DIR.
+    steps:
+    - Do not use 10-bit own addresses 0x0F1, 0x1F3, 0x2F5 or 0x3F7.
+    - If one of them must be used, do not read DIR in firmware.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+  tags:
+  - 10-bit-address
+  - slave
+- id: st-stm32f0-078-addcode-wrong-10bit-and-7bit
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C ADDCODE reports the 7-bit address when a mixed 10-bit/7-bit slave is hit on its 10-bit address
+  description_summary: When a 10-bit OA1 and a 7-bit address (OA2, general call, SMBus alert/device/host)
+    are both enabled and OA1[7:1] matches that 7-bit address (after the OA2 mask), ADDCODE shows OA1[7:1]
+    instead of the 10-bit header code when the 10-bit address is received.
+  trigger_conditions:
+  - 10-bit OA1 and a 7-bit address both enabled
+  - OA1[7:1] matches the enabled 7-bit address under its mask
+  - Master addresses the device with its 10-bit address
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.12.2
+  tags:
+  - 10-bit-address
+  - slave
+  - addcode
+- id: st-stm32f0-078-wakeup-missed-stop-during-transfer
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C wakeup from Stop can fail if Stop is entered during a bus transfer right after enabling I2C
+  description_summary: If I2C is enabled with WUPEN = 1 while a transfer is running on the bus, and Stop
+    mode is entered during that same transfer while SCL is low, the next START is not detected; the device
+    neither wakes nor acknowledges its address.
+  trigger_conditions:
+  - I2C enabled (PE = 1) with WUPEN = 1 while the bus is busy
+  - Stop mode entered during that transfer with SCL low
+  workaround:
+    status: available
+    summary: Wait for the ongoing bus transfer to end before entering Stop.
+    steps:
+    - After setting PE, do not enter Stop mode until any I2C bus transfer in progress has finished.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.12.3
+  tags:
+  - stop-mode
+  - wakeup
+- id: st-stm32f0-078-wakeup-missed-short-thd-sta
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C address-match wakeup from Stop can fail when tHD;STA is near the oscillator startup time
+  description_summary: In Stop mode the I2C kernel oscillator starts on START. After a timeout, a lost
+    arbitration or traffic to another slave, if the first SCL falling edge comes within the first kernel
+    clock cycle, the address is read wrongly and no wakeup happens.
+  trigger_conditions:
+  - Device in Stop mode waiting for an I2C address match
+  - Previous frame ended by timeout, lost arbitration, or addressed another slave
+  - START hold time close to the I2C kernel oscillator startup time
+  workaround:
+    status: partial
+    summary: Nothing can be done on the device itself; a bus master with a programmable START hold time
+      can lengthen it and resend the frame.
+    steps:
+    - On the bus master, if the wakeup frame is not acknowledged, lengthen the START hold time beyond
+      one oscillator period and resend it.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.12.4
+  tags:
+  - stop-mode
+  - wakeup
+  - multi-slave
+- id: st-stm32f0-078-10bit-master-stuck-after-header-nack
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master cannot start a new transfer after its 10-bit header is not acknowledged
+  description_summary: When the first byte of a 10-bit address is not acknowledged, the master sends STOP
+    but then stays with NACKF and START both set and cannot launch another transfer.
+  trigger_conditions:
+  - I2C master sending a 10-bit address
+  - First address byte not acknowledged
+  workaround:
+    status: available
+    summary: Reset the peripheral once STOP is detected.
+    steps:
+    - When NACKF and START are both set in 10-bit master mode, wait for STOPF = 1.
+    - Clear PE to disable the I2C peripheral.
+    - Wait at least three APB clock cycles.
+    - Set PE again.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.12.5
+  tags:
+  - 10-bit-address
+  - master
+- id: st-stm32f0-078-short-setup-time-wrong-sampling
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Wrong sampling when data setup time is shorter than one kernel clock
+  description_summary: If tSU;DAT is shorter than one I2CCLK period, the I2C samples the previous SDA
+    level, which can corrupt an address, a data byte or an ACK bit.
+  trigger_conditions:
+  - Data setup time on the line shorter than one I2CCLK period
+  workaround:
+    status: partial
+    summary: Raise I2CCLK so its period fits in the setup time (for example 4 MHz or more for 250 ns in
+      Standard mode), or lengthen the transmitter setup time.
+    steps:
+    - 'Raise the I2C kernel clock so its period is shorter than the transmitter''s minimum data setup
+      time: at least 4 MHz for 250 ns (Standard mode), 10 MHz for 100 ns (Fast mode), 20 MHz for 50 ns
+      (Fast-mode Plus).'
+    - Or lengthen the transmitter's minimum data setup time.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.12.7
+  tags:
+  - timing
+- id: st-stm32f0-078-berr-spurious-master
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master can flag a bus error that did not happen
+  description_summary: In master mode BERR can be set, and its interrupt raised, without a real bus error.
+    The transfer itself carries on normally.
+  trigger_conditions:
+  - I2C in master mode
+  workaround:
+    status: available
+    summary: Clear BERR and continue the transfer.
+    steps:
+    - On a bus error interrupt in master mode, clear BERR by software; no other action is needed.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.12.8
+  tags:
+  - berr
+  - master
+- id: st-stm32f0-078-reload-last-byte-lost
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Last received byte lost or unreadable in I2C reload mode
+  description_summary: In reload mode with NBYTES above 1 and stretching on, byte N is held in the shift
+    register until byte N-1 is read and NBYTES reloaded; on instances with an independent clock, reading
+    N-1 within four APB cycles before TCR loses byte N.
+  trigger_conditions:
+  - Controller receiver, or target receiver with SBC = 1
+  - NOSTRETCH = 0, RELOAD = 1, NBYTES > 1
+  - Byte N-1 not read when TCR rises
+  workaround:
+    status: partial
+    summary: Use reload with NBYTES = 1, split long controller receptions with repeated START instead
+      of reload, or make sure byte N-1 is read well before TCR, for example by DMA.
+    steps:
+    - In controller mode, or target mode with SBC = 1, use reload mode with NBYTES = 1.
+    - 'As a controller receiver, do not use reload for more than 255 bytes: split the transfer into parts
+      of 255 bytes or fewer separated by repeated START conditions.'
+    - Make sure byte N-1 is always read before TCR is set (for I2C with an independent clock, at least
+      four APB cycles before the last bit of byte N), for example with DMA; check this timing for each
+      application.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.12.9
+  tags:
+  - reload
+  - nbytes
+- id: st-stm32f0-078-spurious-master-after-addr
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can start an unwanted master transfer after being addressed as slave
+  description_summary: In a multi-master bus, if START is requested before the own-address match (ADDR)
+    and I2C_CR2 is not rewritten, or rewritten less than three kernel clocks before ADDR is cleared, the
+    device still runs a master transfer when the bus frees; a late write can also leave the peripheral
+    in an unknown state.
+  trigger_conditions:
+  - Device acts as both master and slave on a multi-master bus
+  - START requested while another master is sending the device's address
+  - I2C_CR2 not rewritten, or rewritten too close to clearing ADDR
+  workaround:
+    status: partial
+    summary: Rewrite I2C_CR2 with START low around clearing ADDR, in the order the sheet gives.
+    steps:
+    - 'Normal mode (SBC = 0): set ADDRCF, then write I2C_CR2 with START = 0 before the STOP condition.'
+    - 'Slave byte control mode (SBC = 1): write I2C_CR2 with the slave settings and START = 0, wait more
+      than three kernel clocks, set ADDRCF, then write I2C_CR2 again with its current value before STOP.'
+    - Do not rely on polling BUSY before requesting a master transfer.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.12.10
+  tags:
+  - multi-master
+  - slave
+- id: st-stm32f0-078-ovr-not-set-underrun
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: OVR not set on underrun in target transmission with NOSTRETCH = 1
+  description_summary: In target transmit mode with NOSTRETCH = 1, writing I2C_TXDR around the start of
+    the next byte does not set OVR, and 0xFF is still sent.
+  trigger_conditions:
+  - Target transmitter
+  - NOSTRETCH = 1
+  - I2C_TXDR written late
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.12.11
+  tags:
+  - nostretch
+  - underrun
+- id: st-stm32f0-078-stall-after-first-byte
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Transmission can stall after the first byte
+  description_summary: If the first byte is written less than two kernel clocks after TXIS or the DMA
+    request, with an APB-to-kernel clock ratio between 1.5 and 3, the second byte is missed and the I2C
+    stalls until PE is cleared or the block is reset.
+  trigger_conditions:
+  - APB-to-kernel clock ratio between 1.5 and 3
+  - First byte written within two kernel clocks of TXIS
+  workaround:
+    status: available
+    summary: Write the first byte before the transfer starts, or keep the clock ratio below 1.5 or above
+      3.
+    steps:
+    - Either write the first byte to I2C_TXDR before the transmission starts.
+    - Or choose clocks so the APB to I2C kernel clock ratio is below 1.5 or above 3.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.12.12
+  tags:
+  - clock-ratio
+- id: st-stm32f0-078-usart4-pc11-no-output
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART4_RX on PC11 cannot drive the line, so single-wire mode fails there
+  description_summary: USART4_RX mapped on PC11 does not work as an output, so single-wire half-duplex
+    mode cannot use PC11.
+  trigger_conditions:
+  - USART4 in single-wire half-duplex mode on PC11
+  workaround:
+    status: none
+    summary: Map USART4_RX on PA0.
+    steps:
+    - Use PA0 instead of PC11 for USART4_RX.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+  tags:
+  - usart4
+  - half-duplex
+  - pin-mapping
+- id: st-stm32f0-078-last-byte-lost-te-cleared
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART last byte may not be sent if TE is cleared right after writing TDR
+  description_summary: With a slow USART clock such as LSE, clearing TE immediately after the last TDR
+    write can drop that byte.
+  trigger_conditions:
+  - Slow USART kernel clock (for example LSE)
+  - TE cleared right after the last write to TDR
+  workaround:
+    status: available
+    summary: Wait for TXE or TC before clearing TE.
+    steps:
+    - Wait until TXE (or TC) is set before clearing TE.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.13.2
+  tags:
+  - transmit
+- id: st-stm32f0-078-smartcard-nack-sampling
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: usart
+  title: Smartcard NACK sampled earlier than ISO 7816-3 specifies
+  description_summary: In smartcard mode the USART samples the line for the parity-error NACK at 10.3-10.7
+    ETU instead of 10.8-11.2 ETU; this rarely matters with compliant cards but can affect certification.
+  trigger_conditions:
+  - Smartcard mode
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.13.3
+  tags:
+  - smartcard
+  - iso7816
+- id: st-stm32f0-078-break-blocks-tc
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: usart
+  title: Break request can keep TC from being set
+  description_summary: With CTS flow control on, a break requested before the last data ends and CTS released
+    before it ends, TC is not set and the end of transfer is not signalled.
+  trigger_conditions:
+  - CTS hardware flow control
+  - Break requested before the last frame completes
+  workaround:
+    status: available
+    summary: Request a break only once TC is set.
+    steps:
+    - Request a break only after TC is set.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.13.4
+  tags:
+  - break
+  - cts
+- id: st-stm32f0-078-rts-active-while-disabled
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: usart
+  title: RTS is driven active while the USART or its receiver is disabled
+  description_summary: Once RTSE is set, the RTS line goes low even when UE = 0 or RE = 0, so the remote
+    side may send data that the USART is not ready to receive.
+  trigger_conditions:
+  - RTS hardware flow control enabled (RTSE = 1)
+  - USART disabled (UE = 0) or receiver disabled (RE = 0)
+  workaround:
+    status: available
+    summary: Switch the RTS pin to its alternate function only after UE and RE are set.
+    steps:
+    - Configure the RTS pin as its alternate function only when UE and RE are set.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.13.5
+  tags:
+  - rts
+  - flow-control
+- id: st-stm32f0-078-rto-two-stop-bits-late-start
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: usart
+  title: Receiver timeout starts one bit late with two stop bits
+  description_summary: With two stop bits, the receiver timeout counter starts after the second stop bit
+    of the last character instead of after the first, so the timeout is one bit longer.
+  trigger_conditions:
+  - Two-stop-bit configuration
+  - Receiver timeout (RTO) used
+  workaround:
+    status: available
+    summary: Program RTO in USARTx_RTOR one bit duration lower than the wanted timeout.
+    steps:
+    - Program RTO in USARTx_RTOR one bit duration lower than the wanted timeout.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.13.6
+  tags:
+  - receiver-timeout
+  - stop-bits
+- id: st-stm32f0-078-early-tc-spi-slave
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART TC set before the last bit in SPI slave mode
+  description_summary: At a low baud rate relative to kernel and APB clocks, TC can rise before the last
+    bit is shifted out; disabling the USART on TC then corrupts the data.
+  trigger_conditions:
+  - USART in SPI slave mode
+  - Baud rate low compared with kernel and APB clocks
+  workaround:
+    status: available
+    summary: After TC, wait until the clock line has been idle for over half a clock cycle before treating
+      transmission as done.
+    steps:
+    - After TC is set, wait until the clock line has been idle for more than half a clock period before
+      treating the transmission as finished.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.13.7
+  tags:
+  - spi-slave
+  - tc
+- id: st-stm32f0-078-noisy-rx-uart-data-corruption
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART received data can be corrupted by a short glitch in the stop bit
+  description_summary: In UART mode (oversampling by 8 or 16, one or two stop bits), a glitch to zero
+    shorter than half a bit during the second half of the stop bit can corrupt the received data.
+  trigger_conditions:
+  - USART in UART mode
+  - Short low glitch on RX in the second half of the stop bit
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.13.8
+  tags:
+  - noise
+  - receive
+- id: st-stm32f0-078-spi-bsy-stays-high-when-disabled
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag can stay set after the SPI is disabled
+  description_summary: The BSY flag can remain set after SPI is disabled, which can hang code that waits
+    for BSY to clear.
+  trigger_conditions:
+  - Master transmit mode disabled while TXE is low, or
+  - master receive-only mode disabled before an SCK edge followed RXNE, or
+  - slave mode with NSS removed during a transfer
+  workaround:
+    status: available
+    summary: Disable the SPI only in a safe state, and do not rely on BSY in receive-only master mode.
+    steps:
+    - 'Master transmit: disable SPI only when TXE = 1 and BSY = 0.'
+    - 'Master receive-only: ignore BSY.'
+    - 'Slave: keep NSS asserted for the whole transfer.'
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.14.1
+  tags:
+  - bsy
+- id: st-stm32f0-078-bsy-unreliable-slave-end
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: spi
+  title: BSY can stay set at the end of a slave transfer
+  description_summary: In slave mode BSY can sporadically stay high after a transfer when the CPU clock
+    and the master's SCK coincide, so BSY cannot be trusted to detect the end of a transaction.
+  trigger_conditions:
+  - SPI slave mode
+  - Software relies on BSY to detect the end of a transfer
+  workaround:
+    status: available
+    summary: Detect the end of a transfer with the NSS flag (hardware NSS from the master), with RXNE
+      when receiving, or with BSY plus a timeout in transmit-only mode.
+    steps:
+    - With hardware NSS driven by the master, detect the end of the transfer with the NSS flag.
+    - When receiving, use the RXNE flag.
+    - In transmit-only mode, use BSY together with a timeout that starts at the TXE event of the last
+      frame and lasts longer than that frame; the transfer ends at whichever comes first.
+    - 'Or, with a fast CPU and slow SPI clock: write the last data, poll TXE until high, clear SPE before
+      the frame ends, then poll BSY until low.'
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.14.2
+  tags:
+  - bsy
+  - slave-mode
+- id: st-stm32f0-078-crc-corrupted-by-shared-dma
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI CRC can be corrupted when another peripheral completes DMA on the same channel
+  description_summary: With CRC enabled and a software-driven transfer in progress with CRCNEXT set, a
+    DMA completion by another peripheral on the SPI's DMA channel clears CRCNEXT and can corrupt the CRC
+    and set the CRC error flag.
+  trigger_conditions:
+  - SPI CRC enabled
+  - Transfer managed by software with CRCNEXT set
+  - Another peripheral completes a DMA transfer on the channel mapped to the SPI
+  workaround:
+    status: partial
+    summary: Do not let another peripheral use the SPI's DMA channel at the same time.
+    steps:
+    - Make sure no other peripheral uses the SPI's DMA channel at the same time.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.14.3
+  tags:
+  - crc
+  - dma
+- id: st-stm32f0-078-i2s-slave-enable-ws-active
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S slave enabled while WS is active stays out of step with the master
+  description_summary: If the I2S slave is enabled while WS is at its active level and the master clock
+    is already running, the slave starts mid-frame and stays desynchronized for the whole transfer.
+  trigger_conditions:
+  - I2S in slave mode
+  - Peripheral enabled while WS is active and the bus clock runs
+  workaround:
+    status: available
+    summary: Enable the slave only while WS is inactive.
+    steps:
+    - For the I2S protocol, enable the peripheral while WS is high.
+    - For LSB- or MSB-justified mode, enable it while WS is low.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.14.4
+  tags:
+  - slave
+  - synchronization
+- id: st-stm32f0-078-esof-after-resume
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB SUSP fires early after the device signals resume
+  description_summary: After the device signals resume it waits only two full milliseconds instead of
+    three for the host's first SOF, so an SOF in the third millisecond triggers a false SUSP interrupt.
+  trigger_conditions:
+  - Remote wakeup (device-initiated resume) used
+  workaround:
+    status: available
+    summary: Mask SUSP with SUSPM for 3 ms after starting resume, then clear SUSPM.
+    steps:
+    - When the device starts a remote wake-up resume, set SUSPM to mask the SUSP interrupt.
+    - Clear SUSPM 3 ms later.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.15.2
+  tags:
+  - remote-wakeup
+  - suspend
+- id: st-stm32f0-078-rx-buffer-crc16-wrong
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB writes a wrong CRC16 into the packet memory buffer
+  description_summary: The CRC16 stored after a received packet in the packet memory has its low byte
+    written in both byte positions; the hardware CRC check itself is correct.
+  trigger_conditions:
+  - Software reads the CRC16 bytes from the receive buffer
+  workaround:
+    status: none
+    summary: Ignore the CRC16 bytes in the buffer.
+  detectability: documentation_only
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.15.3
+  tags:
+  - usb
+  - crc
+- id: st-stm32f0-078-bcd-wrong-port-below-minus20
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB battery charger detection can report the wrong port type below -20 °C
+  description_summary: Below -20 °C, primary and secondary detection may return a wrong port type on a
+    small number of parts.
+  trigger_conditions:
+  - USB battery charging detection used
+  - Temperature below -20 °C
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.15.4
+  tags:
+  - bcd
+  - temperature
+- id: st-stm32f0-078-dcd-not-bc12-compliant
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB data contact detect does not meet the Battery Charging 1.2 compliance plan
+  description_summary: The DCD function does not comply with the BC 1.2 compliance plan.
+  trigger_conditions:
+  - USB battery charging detection using DCD
+  workaround:
+    status: partial
+    summary: Do not use DCD; wait TDCD_TIMEOUT before primary detection.
+    steps:
+    - Do not use the DCD function.
+    - After attach, wait at least TDCD_TIMEOUT before starting primary detection.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.15.5
+  tags:
+  - bcd
+  - dcd
+- id: st-stm32f0-078-cec-tx-blocked-corrupted-start-bit
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: cec
+  title: HDMI-CEC transmission blocks when another device corrupts the start bit
+  description_summary: If another device on the line corrupts the transmitted start bit, the transmission
+    is aborted and never retried; no error flag is set and TXSOM stays set, so the transmitter stalls.
+  trigger_conditions:
+  - HDMI-CEC transmission
+  - Start bit corrupted by another device on the line
+  workaround:
+    status: partial
+    summary: Run a software timeout from setting TXSOM (restarted on arbitration loss or reception, stopped
+      on TXBR, TXEND or a TX error); when it expires, restart the CEC peripheral and send again.
+    steps:
+    - Start a software timeout when setting TXSOM.
+    - Restart it on ARBLST or any receive event, and stop it on TXBR, TXEND or any transmit error.
+    - If it expires, restart the CEC peripheral and send the message again.
+  detectability: documentation_only
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.16.1
+  tags:
+  - hdmi-cec
+- id: st-stm32f0-078-cec-missed-messages-normal-rx
+  vendor: st
+  family: stm32f0
+  part_numbers:
+  - STM32F078xB
+  affected_silicon_revisions:
+  - Y
+  - '1'
+  fixed_in_revision: null
+  peripheral: cec
+  title: HDMI-CEC misses its own messages in normal receive mode
+  description_summary: In normal receive mode on a multi-node network, messages for other nodes are written
+    into the receive buffer, later messages to this device's address are not acknowledged and RXOVR is
+    set. Listen mode is not affected.
+  trigger_conditions:
+  - HDMI-CEC normal receive mode
+  - Several nodes on the line, with traffic to other addresses
+  workaround:
+    status: available
+    summary: Use listen mode (LSTEN) and drop messages addressed to other single listeners.
+    steps:
+    - Use listen mode (set LSTEN) instead of normal receive mode.
+    - Discard single-listener messages whose destination is not the CEC's own address.
+  detectability: static
+  source:
+    document_id: ES0262
+    document_revision: '4'
+    date: '2020-10-12'
+    title: STM32F078CB/RB/VB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0262-stm32f078cbrbvb-device-errata-stmicroelectronics.pdf
+    section: 2.16.2
+  tags:
+  - hdmi-cec

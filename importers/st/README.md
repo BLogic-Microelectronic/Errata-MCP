@@ -919,3 +919,50 @@ needs its columns added to `COLUMNS`.
 - Limitations that read the same as in an existing sheet reuse its summary
   after a text comparison; the others share the summaries written for the
   STM32F0 sheets.
+
+## Status for STM32F038 (ES0265), STM32F048 (ES0264) and STM32F058 (ES0263)
+
+- `data/st/stm32f0/errata-es0265.yaml` holds all 50 limitations of ES0265
+  Rev 5 (2020-10-07), `errata-es0264.yaml` all 45 of ES0264 Rev 4
+  (2020-10-15) and `errata-es0263.yaml` all 54 of ES0263 Rev 4 (2020-10-15), read from the PDFs themselves (SHA-256 in
+  `sources/st.yaml`). The cross-check confirms every summary-table row.
+- ES0265 numbers its tables like the newer sheets (Table 1 parts, Table 2
+  variants, Table 3 limitations). ES0264 and ES0263 have no table of part
+  numbers: Table 1 is the variants, Table 2 the limitations and Table 3 the
+  documentation errata; their records name the parts in the sheet titles
+  (STM32F048C6/G6/T6, STM32F058C8/R8). Each summary table has one column (A/1,
+  A, B/1/2), so no record has a fixed revision.
+- Revision maps: `revisions-stm32f038.yaml` (A/1 = 0x1000),
+  `revisions-stm32f048.yaml` (A = 0x1000) and `revisions-stm32f058.yaml`
+  (B/1/2 = 0x2000). No `device_id` is set.
+- These are the 1.8 V parts of STM32F031, STM32F042 and STM32F051, and most
+  sections read the same as in ES0236, ES0243 or ES0202, so their summaries
+  are reused after a text comparison. ES0265 2.3.1 (PB0 and PB1 on 20-, 25-
+  and 28-pin packages) is new.
+- ES0265 2.2.2 (WLCSP25 date code) is a Table 3 row and is described in
+  section 2, although the Rev 5 history also lists it as removed; it keeps
+  its record.
+- ES0263 section 2.2.1 (Standby wake-up with several wake-up sources) is
+  described in section 2 but is in neither Table 2 nor Table 3, so it has no
+  record, as with ES0223 2.8.2.
+- Documentation errata have no record.
+
+## Status for STM32F078 (ES0262) and STM32F098 (ES0283)
+
+- `data/st/stm32f0/errata-es0262.yaml` holds all 53 limitations of ES0262
+  Rev 4 (2020-10-12) and `data/st/stm32f0/errata-es0283.yaml` all 43 of
+  ES0283 Rev 4 (2020-10-09), read from the PDFs themselves (SHA-256 in
+  `sources/st.yaml`). In these sheets Table 1 lists the device variants,
+  Table 2 the limitations and Table 3 the documentation errata. Table 2 has
+  one column (Y/1 in ES0262, A in ES0283), so no record has a fixed
+  revision; the cross-check confirms every row.
+- Revision maps come from Table 1: Y and 1 (both 0x2001) in
+  `revisions-stm32f078.yaml` and A (0x1000) in `revisions-stm32f098.yaml`.
+  The part numbers are the ones Table 1 names (CB/RB/VB, CC/RC/VC).
+- Documentation errata in Table 3 have no record.
+- These are the 1.8 V siblings of STM32F072 (ES0223) and STM32F091 (ES0282).
+  Sections that read the same as the sibling reuse its summary after a text
+  comparison. ES0262 2.7.1 (VREFINT scaler startup) also states that VDDA
+  must be at least 2 V, so it has its own summary; ES0262 2.14.3 has no SPI2
+  remap alternative, so it reuses the ES0243 summary. ES0283 2.4.1 adds the
+  HAL sentence that ES0223 also has, so it reuses the ES0223 summary.
