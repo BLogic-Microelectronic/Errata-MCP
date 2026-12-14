@@ -144,6 +144,28 @@ def test_st_rows_cells_footnotes_and_table4_ignored():
     ]
 
 
+def test_st_single_column_cells_on_their_own_lines():
+    # A sheet with one status column can print each cell on a line of its own.
+    pad = " " * 70
+    lines = [
+        "Table 3. Summary of device limitations",
+        "                                                   Rev. Z and 1",
+        pad + "A",
+        "    Core     2.1.1    Data corruption with write-through cache",
+        pad + "N",
+        "    FMC      2.3.1    Dummy read cycles",
+        "                      inserted when reading",
+        pad + "P",
+        "             2.3.2    Wrong data read",
+        "Table 4. Summary of device documentation errata",
+    ]
+    rows = st_table.limitations("\n".join(lines))
+    assert rows == {"2.1.1": ["A"], "2.3.1": ["N"], "2.3.2": ["P"]}
+    # One lone cell too few: the cells cannot be matched to rows.
+    short = st_table.limitations("\n".join(x for x in lines if x != pad + "P"))
+    assert short == {"2.1.1": [], "2.3.1": [], "2.3.2": []}
+
+
 def test_st_cells_fixed_within_a_revision():
     text = "\n".join(
         [
