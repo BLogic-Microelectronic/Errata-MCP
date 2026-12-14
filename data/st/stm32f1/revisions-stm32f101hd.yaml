@@ -1,0 +1,48 @@
+# Silicon revisions of STM32F101xC/D/E, from ES0340 Rev 17, Table 2
+# ("Device variants"). Revisions are listed in the table's order.
+#
+# Table 2 prints REV_ID 0x1001 for revision Z and 0x1003 for revisions 1, Y,
+# 2, 3 and X. A REV_ID of 0x1003 cannot tell those five apart; the device
+# marking can (Table 2, note 1). ES0340 section 2.2.2 says DBGMCU_IDCODE reads
+# as zero from user software, so only a debugger can read the REV_ID. The
+# DEV_ID of this group is not set here: no ST document read for this file
+# states it.
+#
+# Table 2 gives one row for STM32F101xC/D/E and STM32F103xC/D/E together;
+# this map was checked against the PDF of ES0340 Rev 17 on 2026-12-14.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f1
+part_numbers: [STM32F101xC, STM32F101xD, STM32F101xE]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0340 Table 2, note 2). The register
+    is readable only in debug mode; user software reads 0 (ES0340 section 2.2.2).
+revisions:
+  - name: "Z"
+    id_value: "0x1001"
+  - name: "1"
+    id_value: "0x1003"
+    notes: Revisions 1, Y, 2, 3 and X share this REV_ID (ES0340 Table 2); the device marking tells them apart.
+  - name: "Y"
+    id_value: "0x1003"
+    notes: Revisions 1, Y, 2, 3 and X share this REV_ID (ES0340 Table 2); the device marking tells them apart.
+  - name: "2"
+    id_value: "0x1003"
+    notes: Revisions 1, Y, 2, 3 and X share this REV_ID (ES0340 Table 2); the device marking tells them apart.
+  - name: "3"
+    id_value: "0x1003"
+    notes: Revisions 1, Y, 2, 3 and X share this REV_ID (ES0340 Table 2); the device marking tells them apart.
+  - name: "X"
+    id_value: "0x1003"
+    notes: Revisions 1, Y, 2, 3 and X share this REV_ID (ES0340 Table 2); the device marking tells them apart.
+source:
+  document_id: ES0340
+  document_revision: "17"
+  date: 2022-06-28
+  title: STM32F101xC/D/E, STM32F103xC/D/E device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0340-stm32f101xcde-stm32f103xcde-device-errata-stmicroelectronics.pdf
+  section: Table 2

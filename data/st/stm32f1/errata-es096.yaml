@@ -1,9 +1,14 @@
-# STM32F103x8/STM32F103xB errata from ST ES096 Rev 15 (2022-03-30).
-# Summaries are our own words; read the cited section before relying on them.
-# The document's text was read through a web text extractor, not the PDF itself.
-# ES096 also covers STM32F101x8/B and STM32F102x8/B; those lines are not
-# recorded here yet (they lack some peripherals and STM32F102 has fewer
-# revisions), so part_numbers name STM32F103 only.
+# STM32F101x8/B, STM32F102x8/B and STM32F103x8/B errata from ST ES096 Rev 15
+# (2022-03-30). Summaries are our own words; read the cited section before
+# relying on them. The document's text was first read through a web text
+# extractor; the STM32F101 and STM32F102 lines were added after reading the
+# PDF itself (Tables 1 to 3).
+# ES096 applies to all three lines, and Table 3 has one column per silicon
+# revision, not per line, so every record names all three. The sheet does not
+# say which limitations concern a peripheral that a line lacks: a limitation
+# of a peripheral that the line's datasheet does not list does not apply to
+# that line. STM32F102 has only revisions A, Y, X, 1, 2 and 3 (Table 2), so
+# revisions B and Z in a record concern STM32F101 and STM32F103 only.
 # Affected revisions come from Table 3, whose columns cover all revisions
 # A, B, Z, 1, Y, 2, 3 and X. Section 2.3.10 is described in section 2 but is
 # missing from Table 3, so its revisions are marked unverified. The DMA and
@@ -17,6 +22,10 @@ records:
   vendor: st
   family: stm32f1
   part_numbers: &id001
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
   - STM32F103x8
   - STM32F103xB
   affected_silicon_revisions: &id002

@@ -1,9 +1,13 @@
-# STM32F103xC/D/E errata from ST ES0340 Rev 17 (2022-06-28).
-# Summaries are our own words; read the cited section before relying on them.
-# The document's text was read through a web text extractor, not the PDF itself.
-# ES0340 also covers STM32F101xC/D/E, which lacks some peripherals named here
-# (USB, CAN, SDIO, I2S); that line is not recorded yet, so part_numbers name
-# STM32F103 only.
+# STM32F101xC/D/E and STM32F103xC/D/E errata from ST ES0340 Rev 17
+# (2022-06-28). Summaries are our own words; read the cited section before
+# relying on them. The document's text was first read through a web text
+# extractor; the STM32F101 line was added after reading the PDF itself
+# (Tables 1 to 3).
+# ES0340 applies to both lines with the same revisions (Table 2), and Table 3
+# has one column per silicon revision, not per line, so every record names
+# both. The sheet does not say which limitations concern a peripheral that a
+# line lacks: a limitation of a peripheral that the line's datasheet does not
+# list does not apply to that line.
 # Affected revisions come from Table 3 (columns Z, 1, Y, 2, 3, X). The TIM
 # and DMA documentation errata (2.4.2, 2.7.2, Table 4) have no record, and
 # sections 2.7.8 to 2.7.11, 2.8.4 and 2.8.5 repeat earlier sections word for
@@ -19,6 +23,9 @@ records:
   vendor: st
   family: stm32f1
   part_numbers: &id001
+  - STM32F101xC
+  - STM32F101xD
+  - STM32F101xE
   - STM32F103xC
   - STM32F103xD
   - STM32F103xE

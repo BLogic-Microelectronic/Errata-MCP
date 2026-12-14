@@ -1,0 +1,47 @@
+# Silicon revisions of STM32F102x8/STM32F102xB, from ES096 Rev 15, Table 2
+# ("Device variants"), checked against the PDF on 2026-12-14. Revisions are
+# listed in the table's order; the sheet does not say in which order Y, X, 1,
+# 2 and 3 were released.
+#
+# STM32F102x8/B has fewer revisions than STM32F101 and STM32F103: Table 2
+# lists A (REV_ID 0x0000) and Y, X, 1, 2 and 3 (all 0x2003), with no B or Z.
+# A REV_ID of 0x2003 cannot tell those five apart; the device marking can
+# (Table 2, note 1). ES096 section 2.2.2 says DBGMCU_IDCODE reads as zero from
+# user software, so only a debugger can read the REV_ID. The DEV_ID of this
+# group is not set here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f1
+part_numbers: [STM32F102x8, STM32F102xB]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    REV_ID is bits 15:0 of DBGMCU_IDCODE (ES096 Table 2, note 2). The register
+    is readable only in debug mode; user software reads 0 (ES096 section 2.2.2).
+revisions:
+  - name: A
+    id_value: "0x0000"
+  - name: "Y"
+    id_value: "0x2003"
+    notes: Revisions Y, X, 1, 2 and 3 share this REV_ID (ES096 Table 2); the device marking tells them apart.
+  - name: "X"
+    id_value: "0x2003"
+    notes: Revisions Y, X, 1, 2 and 3 share this REV_ID (ES096 Table 2); the device marking tells them apart.
+  - name: "1"
+    id_value: "0x2003"
+    notes: Revisions Y, X, 1, 2 and 3 share this REV_ID (ES096 Table 2); the device marking tells them apart.
+  - name: "2"
+    id_value: "0x2003"
+    notes: Revisions Y, X, 1, 2 and 3 share this REV_ID (ES096 Table 2); the device marking tells them apart.
+  - name: "3"
+    id_value: "0x2003"
+    notes: Revisions Y, X, 1, 2 and 3 share this REV_ID (ES096 Table 2); the device marking tells them apart.
+source:
+  document_id: ES096
+  document_revision: "15"
+  date: 2022-03-30
+  title: STM32F101x8/B, STM32F102x8/B and STM32F103x8/B medium-density device errata
+  url: https://www.st.com/resource/en/errata_sheet/es096-stm32f101x8b-stm32f102x8b-and-stm32f103x8b-mediumdensity-device-limitations-stmicroelectronics.pdf
+  section: Table 2

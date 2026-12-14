@@ -133,10 +133,15 @@ needs its columns added to `COLUMNS`.
   0x0000, B 0x2000, Z 0x2001, and Y, X, 1, 2 and 3 all print 0x2003, so that
   value alone is refused as ambiguous. Section 2.2.2 says DBGMCU_IDCODE reads
   as zero from user software on these parts, which the map's notes repeat.
-- The sheet also covers STM32F101x8/B and STM32F102x8/B. They are left out
-  for now: Table 3 does not say which limitations apply to which line, those
-  lines lack some peripherals (USB, CAN) that the records name, and
-  STM32F102 has only revisions A, Y, X, 1, 2 and 3.
+- The sheet also covers STM32F101x8/B and STM32F102x8/B, and since
+  2026-12-14 every record names them too (B-118), after Tables 1 to 3 were
+  read from the PDF of Rev 15. Table 3 has one column per silicon revision,
+  not per line, so the records cannot say which limitations concern a
+  peripheral a line lacks; the file's header says a limitation of a
+  peripheral the line's datasheet does not list does not apply.
+  `revisions-stm32f101md.yaml` repeats the STM32F103 rows of Table 2;
+  `revisions-stm32f102md.yaml` has only A, Y, X, 1, 2 and 3, as Table 2
+  prints for STM32F102.
 - Section 2.2.9 (newer compilers) is listed for A, B and Z in Table 3 while
   its text names only B and Z; the record follows the table and marks the
   revisions unverified.
@@ -154,7 +159,8 @@ needs its columns added to `COLUMNS`.
 - `data/st/stm32f1/revisions-stm32f103hd.yaml` comes from Table 2: Z is
   0x1001, and 1, Y, 2, 3 and X all print 0x1003. As on ES096, DBGMCU_IDCODE
   reads as zero from user software (section 2.2.2).
-- STM32F101xC/D/E is left out for the same reason as on ES096.
+- STM32F101xC/D/E is named by every record too (B-118); Table 2 gives it
+  one row with STM32F103xC/D/E, which `revisions-stm32f101hd.yaml` repeats.
 - `gen/st/es096.py` and `gen/st/es0340.py` (untracked drafting scripts) wrote
   both files; the YAML is the data.
 
