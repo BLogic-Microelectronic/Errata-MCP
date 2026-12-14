@@ -1,0 +1,22 @@
+# Silicon revision of STM32WL3RK8/RKB, from ES0660 Rev 4, Table 1 ("Device
+# variants"): one silicon revision code, C, with DIE_ID 0x0123. Note 1 of the
+# table places DIE_ID in the system controller (SYSCFG).
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32wl3
+part_numbers: [STM32WL3RK8, STM32WL3RKB]
+id_source:
+  location: SYSCFG_DIE_ID
+  field: DIE_ID
+  notes: ES0660 Table 1, note 1, gives DIE_ID as a register of the system controller (SYSCFG).
+revisions:
+  - name: "C"
+    id_value: "0x0123"
+source:
+  document_id: ES0660
+  document_revision: "4"
+  date: 2026-11-12
+  title: STM32WL3RK8 and STM32WL3RKB device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0660-stm32wl3rk8-and-stm32wl3rkb-device-errata-stmicroelectronics.pdf
+  section: Table 1
