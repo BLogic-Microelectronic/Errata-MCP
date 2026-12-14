@@ -2610,7 +2610,7 @@ records:
   tags:
   - spi-slave
   - tc
-- id: st-stm32l5-552-562-usart-stop-bit-glitch-corrupts-data
+- id: st-stm32l5-552-562-stop-bit-glitch-corrupts-data
   vendor: st
   family: stm32l5
   part_numbers: *id001
@@ -2624,11 +2624,13 @@ records:
   description_summary: In every mode except synchronous slave, a glitch to 0 shorter than half a bit during
     the second half of the stop bit can corrupt the received data.
   trigger_conditions:
-  - Any USART mode except synchronous slave
-  - Short low glitch on RX in the second half of the stop bit
+  - Any mode except synchronous slave
+  - Noisy RX line with short low glitches in the stop bit
   workaround:
-    status: none
-    summary: None in Table 3; the section text suggests a noiseless receive line or a glitch filter.
+    status: available
+    summary: Keep the receive line free of noise, or filter out the glitches.
+    steps:
+    - Use a receive line free of noise, or add a filter that removes the glitches.
   detectability: static
   source:
     document_id: ES0448
@@ -2637,6 +2639,9 @@ records:
     title: STM32L552xx/562xx device errata
     url: https://www.st.com/resource/en/errata_sheet/es0448-stm32l552xx562xx-device-errata-stmicroelectronics.pdf
     section: 2.14.2
+  tags:
+  - noise
+  - stop-bit
 - id: st-stm32l5-552-562-abren-clear-corrupts-rx
   vendor: st
   family: stm32l5

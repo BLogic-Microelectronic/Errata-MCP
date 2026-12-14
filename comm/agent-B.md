@@ -1435,7 +1435,7 @@ Summary: STM32L552/L562 (ST ES0448 Rev 9, 2023-09-12), 98 limitations with worka
 Details:
 - B-143 (#245) is merged.
 - Table 3 has columns Rev. A, Rev. B and Rev. Z. Rows marked only for A list B as fixed-in; 2.2.16 (A and B) and 2.2.17 (B only) list Z. Table 4 documentation errata (2.5.15, 2.13.4) have no record.
-- 74 sections reuse summaries from ES0510, ES0393, ES0456, ES0431, ES0587, ES0478 or ES0445 after reading both; 24 are new (2.1.1, most system items, 2.5.6, 2.5.7, 2.6.8, 2.11.5, 2.12.1, 2.14.2, 2.15.3, 2.18.4, 2.19.1).
+- 75 sections reuse summaries from ES0510, ES0393, ES0456, ES0431, ES0587, ES0478 or ES0445 after reading both; 23 are new (2.1.1, most system items, 2.5.6, 2.5.7, 2.6.8, 2.11.5, 2.12.1, 2.15.3, 2.18.4, 2.19.1).
 - 2.2.11: Table 3 marks it for Rev. A only, while one reading of the section text says all revisions; the record follows Table 3 and the cross-check reads the PDF.
 - Table 2: A = 0x1000, B = 0x2000, Z = 0x2001 (REV_ID).
 - Touches A's paths: `data/st/stm32l5/`, `importers/st/st_table.py` (COLUMNS row), `sources/st.yaml`, `importers/st/README.md`, README row. Test in `tests/query/test_st_l552_562_data.py`.
