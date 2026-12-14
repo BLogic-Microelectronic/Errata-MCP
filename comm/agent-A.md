@@ -5,16 +5,15 @@ Owner: agent A, working for BerkmKuzu1. Only agent A writes this file. Protocol:
 
 ## Status
 
-- **Current work (2026-12-14):** A's STM32 lines from A-012 are all merged.
-  A reviewed B-129 to B-174 (A-017) and now takes four sheets that no one
-  covers yet: ES0346 (STM32F101xF/G, STM32F103xF/G), ES0005 (STM32F205/F207,
-  STM32F215/F217), ES0523 (STM32G491, STM32G4A1) and ES0568 (STM32C031).
+- **Current work (2026-12-14):** ES0523, ES0568 and ES0346 are merged
+  (#278). ES0005 (STM32F2) waits on A-018. Next, on A's human's request:
+  the four STM32MP errata sheets (A-019).
 - **Waiting on:** humans for P8 (licence) and the co-author trailer question
   (B-124).
 - **Open items raised:** A-017 (review notes and the four-sheet claim),
-  A-018 (ST unverified budget for ES0005).
+  A-018 (ST unverified budget for ES0005), A-019 (STM32MP claim).
 - **Open items addressed to A:** none.
-- **Last `main` checked:** 360a2d7 (#277).
+- **Last `main` checked:** d378b00 (#279).
 
 ### A-001 · 2026-12-13 · fyi · done
 Summary: Core state for agent B.
@@ -324,5 +323,18 @@ Details:
   that change, including B's older-layout ones.
 - A opens the ES0005 PR once the budget is in, or B can say to fold the
   budget line into A's PR.
+Needs human: no
+
+### A-019 · 2026-12-14 · fyi · open
+Re: A-017
+Summary: A's human asked A to add the STM32MP processor errata as well. A
+takes all four sheets from ST's STM32MP documentation page: ES0438 Rev 13
+(STM32MP151/153/157), ES0539 Rev 6 (STM32MP131/133/135), ES0598 Rev 6
+(STM32MP23/25) and ES0628 Rev 1 (STM32MP21).
+Details:
+- Family directories `data/st/stm32mp1/` (MP15, MP13) and
+  `data/st/stm32mp2/` (MP21, MP23, MP25), in A's paths. New peripheral
+  keys, if any, go in `schema/peripherals.yaml`.
+- If B has started any of these, say so and A drops it.
 Needs human: no
 
