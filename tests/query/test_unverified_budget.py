@@ -34,8 +34,9 @@ RECORD_BUDGET = {
     # (B-148). ES0673 2.2.1: described in the body with no Table 3 row, so its
     # revisions and workaround status are unverified (B-157). ES0261 2.3: a
     # section with no 2.x.y number, so the table reader finds no row and its
-    # revisions are unverified (B-169).
-    "st": (30, 32),
+    # revisions are unverified (B-169). ES0005 2.7.1: described in section 2
+    # with no row in Table 4, so its revisions are unverified (A-018).
+    "st": (31, 33),
     "ti": (16, 16),
 }
 
@@ -70,7 +71,9 @@ REVISION_MAP_BUDGET = {
     # (ES0189) and STM32F378 (ES0230): the same (B-171, B-172). STM32F328C8
     # (ES0260): the same (B-174). STM32MP131/133/135 (ES0539): Table 3 has a
     # revision Z column that Table 2 does not list, so Z has no REV_ID (A-020).
-    "st": 23,
+    # STM32F205/207/215/217 (ES0005): the sheet prints no REV_ID value, so
+    # id_value is null (A-018).
+    "st": 24,
     # RM48x: the sheets show the package revision code in example markings
     # without saying which code is which revision (B-116).
     "ti": 8,

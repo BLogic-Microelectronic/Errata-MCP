@@ -82,7 +82,8 @@ STM32F102x8/B and STM32F101xC/D/E lines, which their records name. The shortlist
 the repository keeps the newer revisions.
 STM32G491xx/STM32G4A1xx (ES0523 Rev 7, 2026-11-02, 57 records), STM32C031x4/x6 (ES0568 Rev 4,
 2023-06-22, 31 records) and STM32F101xF/G with STM32F103xF/G XL-density (ES0346 Rev 7, 2022-07-22,
-67 records) are added as well.
+67 records) are added as well, and STM32F205/F207 with STM32F215/F217 (ES0005 Rev 12,
+2026-07-22, 68 records) in the new family directory `data/st/stm32f2`.
 The STM32MP1 microprocessors (Cortex-A7 with Cortex-M4) are added on the maintainer's request:
 STM32MP151x/153x/157x (ES0438 Rev 13, 2025-10-28, 119 records) and STM32MP131x/133x/135x
 (ES0539 Rev 6, 2025-07-04, 74 records).
