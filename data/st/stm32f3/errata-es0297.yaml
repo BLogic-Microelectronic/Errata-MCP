@@ -1,0 +1,835 @@
+# STM32F398VE errata from ST ES0297 Rev 5 (2018-12-17).
+# Summaries are our own words; read the cited section before relying on them.
+# Table 3 ("Summary of silicon limitations") has one status column (Rev. Y),
+# so no record has a fixed-in revision (revisions-stm32f398.yaml).
+# ES0297 lists the same limitations as ES0261 (STM32F303xD/xE) with the same
+# section numbers, and every section reads the same apart from device names,
+# so the summaries reuse the ES0261 records; each record cites ES0297. In
+# 2.10.3 ES0297 does not say "multiplexed or not", so those words are left
+# out of its summary. The Cortex-M4 core limitations of Table 2 (Arm 752770
+# and 776924) are not in Table 3 and have no record.
+# Section 2.3 (comparators have no window mode) is a section with no 2.x.y
+# number, so the table reader finds no row for it and its revisions are
+# marked unverified. 2.8.1 is marked A in Table 3 but its text says there is
+# no workaround, so it carries the tag no-steps-in-source. The summaries of
+# 2.6.6 and 2.9.4 are reworded from the ES0261 ones, which repeat ST's own
+# phrasing.
+# Workaround status follows the summary table (A = available, P = partial,
+# N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32f3-398-standby-wakeup-multiple-sources
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: power
+  title: Standby wake-up can be missed when several wake-up sources are used
+  description_summary: Wake-up sources are ORed before the edge detector that sets WUF. If a source stays
+    high while CWUF is set before Standby entry, later wake-up events can be masked and the MCU may not
+    wake from Standby.
+  trigger_conditions:
+  - More than one wake-up source enabled
+  - A wake-up source still active while WUF is cleared
+  workaround:
+    status: available
+    summary: Disable the wake-up sources, clear their flags, re-enable them, then enter Standby.
+    steps:
+    - Disable all used wake-up sources.
+    - Clear all related wake-up flags.
+    - Re-enable the wake-up sources and enter Standby; a source still high makes the MCU wake at once
+      with a power reset.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.1.1
+- id: st-stm32f3-398-min-cpu-frequency-prefetch-on
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: flash
+  title: CPU clock must stay at or above 100 kHz with the prefetch buffer kept on
+  description_summary: The lowest supported CPU clock is 100 kHz, and the flash prefetch buffer must be
+    kept enabled whatever the CPU clock.
+  trigger_conditions:
+  - CPU clock below 100 kHz, or prefetch buffer disabled
+  workaround:
+    status: none
+    summary: None; keep the CPU clock at 100 kHz or more and leave the prefetch buffer on.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.1.2
+- id: st-stm32f3-398-jtag-without-njtrst
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: debug
+  title: Full JTAG connection is lost when NJTRST (PB4) is used as a GPIO
+  description_summary: In 4-wire JTAG debug mode the debugger connection is lost if PB4, the NJTRST pin,
+    is used as a GPIO. Other debug configurations are not affected.
+  trigger_conditions:
+  - Full 4-wire JTAG debugging
+  - PB4 configured as a GPIO
+  workaround:
+    status: available
+    summary: Debug through SWD instead of full JTAG.
+    steps:
+    - Use the SWD port for debugging when PB4 is needed as a GPIO.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.1.3
+- id: st-stm32f3-398-ccm-rcr-not-reset-by-system-reset
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: ram
+  title: CCM RAM write protection register SYSCFG_RCR is not reset by a system reset
+  description_summary: SYSCFG_RCR, which write-protects CCM RAM pages, is cleared only by a power-on reset,
+    so its protection settings survive a system reset.
+  trigger_conditions:
+  - Code that expects SYSCFG_RCR to be clear after a system reset
+  workaround:
+    status: none
+    summary: None; protect CCM RAM with the MPU or detect corruption with the parity check instead.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.1.4
+- id: st-stm32f3-398-dual-interleaved-single-dma-overrun
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC dual interleaved mode with one shared DMA channel can overrun
+  description_summary: With two ADCs in dual interleaved mode sharing one DMA channel (MDMA[1:0] = 0b10
+    or 0b11), overruns can occur in single, continuous and discontinuous modes.
+  trigger_conditions:
+  - Dual interleaved mode
+  - MDMA[1:0] = 0b10 or 0b11
+  workaround:
+    status: available
+    summary: Give each ADC its own DMA channel.
+    steps:
+    - Keep MDMA[1:0] cleared and enable one DMA channel per ADC.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32f3-398-jauto-autodelay-sampling-shortened
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC sampling time is one cycle short in JAUTO auto-delayed mode
+  description_summary: With JAUTO, single conversion (CONT = 0) and AUTDLY = 1, if the last regular data
+    is read and a new regular trigger arrives before JEOS is cleared, the first regular conversion samples
+    one cycle short. SMP = 000 and triggers spaced beyond the injected sequence period are not affected.
+  trigger_conditions:
+  - JAUTO = 1, CONT = 0, AUTDLY = 1
+  - Regular trigger before JEOS is cleared
+  workaround:
+    status: available
+    summary: Add one ADC clock cycle to the sampling time where this can happen.
+    steps:
+    - Increase the programmed sampling time by one ADC clock cycle.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.2.3
+- id: st-stm32f3-398-injected-queue-jqm0
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC injected context queue works as one stage only when JQM = 0
+  description_summary: With JQM = 0 the injected context queue does not work and holds a single entry;
+    a new context written before the previous one is used overflows the queue and is ignored. The ADC
+    must be stopped before JSQR is programmed.
+  trigger_conditions:
+  - JQM = 0
+  - JSQR written again before the previous context was consumed
+  workaround:
+    status: none
+    summary: None; stop the ADC before programming JSQR.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.2.4
+- id: st-stm32f3-398-no-load-store-multiple
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC registers do not support LDM, STM, LDRD or STRD accesses
+  description_summary: The ADC interface does not support LDM, STM, LDRD or STRD instructions that read
+    or write several words at successive addresses.
+  trigger_conditions:
+  - Code using multiple-load or multiple-store instructions on ADC registers
+  workaround:
+    status: available
+    summary: Keep the compiler from generating these instructions and avoid ascending accesses to neighbouring
+      ADC registers.
+    steps:
+    - Prevent the compiler from emitting LDM, STM, LDRD and STRD for ADC accesses.
+    - Avoid consecutive accesses to neighbouring addresses in ascending order; if unavoidable, access
+      the higher address first.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.2.5
+- id: st-stm32f3-398-differential-common-mode-range
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC differential mode accepts a narrow common-mode input range
+  description_summary: In differential mode the common-mode input range is limited to (VSSA + VREF+) /
+    2 plus or minus 10 percent.
+  trigger_conditions:
+  - ADC channel used in differential mode
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.2.6
+- id: st-stm32f3-398-ovr-not-set-on-same-cycle-read
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC overrun flag may stay clear when DR is read as new data arrives
+  description_summary: If ADC_DR is read in the same APB cycle in which new conversion data is written,
+    the previous or the new data is lost but OVR may not be set.
+  trigger_conditions:
+  - ADC_DR read in the same APB cycle as a new conversion result is written
+  workaround:
+    status: available
+    summary: Read each result before the next one becomes available.
+    steps:
+    - Read ADC_DR before the next conversion completes, for example with DMA.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.2.2
+- id: st-stm32f3-398-comparator-no-window-mode
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: comparator
+  title: Comparators do not support window mode
+  description_summary: The comparators of this device have no window mode.
+  trigger_conditions:
+  - Application needs a comparator window mode
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: '2.3'
+  unverified_fields:
+  - affected_silicon_revisions
+- id: st-stm32f3-398-opamp-timer-mux-pga-follower
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: opamp
+  title: OPAMP timer-controlled multiplexer does not work in PGA or follower mode
+  description_summary: The timer-controlled input multiplexer of the OPAMP cannot be used while the OPAMP
+    is in PGA or follower mode.
+  trigger_conditions:
+  - OPAMP in PGA or follower mode
+  - Timer-controlled multiplexer mode enabled
+  workaround:
+    status: none
+    summary: None; use the timer-controlled multiplexer only with the OPAMP in standalone mode.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.4.1
+- id: st-stm32f3-398-crc-corrupted-shared-dma-channel
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI CRC can be corrupted when another peripheral uses the same DMA channel
+  description_summary: With CRC enabled and the SPI driven by software, a DMA transfer of another peripheral
+    on the SPI's DMA channel near the end of the transfer can freeze the CRC before CRCNEXT is written,
+    giving a CRC error.
+  trigger_conditions:
+  - SPI CRC enabled with software-driven transfer
+  - Another peripheral uses the same DMA channel near the end of the SPI transfer
+  workaround:
+    status: partial
+    summary: Use DMA for the SPI transfers where possible.
+    steps:
+    - Drive the SPI transfer with DMA instead of interrupts or polling.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.5.1
+- id: st-stm32f3-398-bsy-stays-high-slave
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag may stay set after a transfer in slave mode
+  description_summary: Poor synchronisation between the CPU clock and the master's SCK can leave BSY set
+    at the end of a frame, so BSY cannot be trusted before entering a low-power mode or changing the SPI
+    configuration.
+  trigger_conditions:
+  - SPI slave mode
+  - Software relying on BSY to detect the end of a transfer
+  workaround:
+    status: available
+    summary: Use RXNE, or disable the SPI after TXE and then poll BSY.
+    steps:
+    - When receiving, use RXNE to detect the end of the transfer.
+    - Otherwise write the last data, wait for TXE, clear SPE while the last frame is still going, then
+      poll BSY until it is low.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.5.2
+- id: st-stm32f3-398-10bit-slave-wrong-dir
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C 10-bit slave reads DIR as write after a read header for some addresses
+  description_summary: With a 10-bit own address where OA1[7:3] = 11110, OA1[2] = OA1[9], OA1[1] = OA1[8]
+    and OA1[0] = 1, DIR in I2C_ISR stays low when the 10-bit read header is received after a repeated
+    START; slave transmission itself works through TXIS.
+  trigger_conditions:
+  - 10-bit own address OA1 of the form described
+  - 10-bit read header received after a repeated START
+  workaround:
+    status: available
+    summary: Avoid the four affected addresses, or do not use DIR.
+    steps:
+    - Do not use OA1[9:0] = 0011110001, 0111110011, 1011110101 or 1111110111.
+    - If one of these addresses is needed, do not rely on the DIR bit in firmware.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.6.1
+- id: st-stm32f3-398-10bit-7bit-wrong-addcode
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C ADDCODE can report a 7-bit match when the 10-bit OA1 is addressed
+  description_summary: With a 10-bit OA1 and a 7-bit OA2 (or general call, SMBus alert, device or host
+    address) enabled whose unmasked bits match OA1[7:1], addressing the 10-bit OA1 makes ADDCODE show
+    OA1[7:1] instead of the 10-bit header.
+  trigger_conditions:
+  - 10-bit OA1 and a 7-bit address enabled together
+  - The 7-bit address matches the unmasked bits of OA1[7:1]
+  workaround:
+    status: none
+    summary: None; choose a 7-bit address that differs from OA1[7:1].
+    steps:
+    - When mixing 10-bit and 7-bit addresses, keep OA1[7:1] different from every enabled 7-bit address.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.6.2
+- id: st-stm32f3-398-wakeup-frame-missed-after-enable
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C may miss the wake-up frame when Stop follows I2C enabling
+  description_summary: With PE = 1 and WUPEN = 1, entering Stop during a transfer on the bus while SCL
+    is low keeps the I2C from detecting the next START, so the MCU does not wake or acknowledge when addressed.
+  trigger_conditions:
+  - PE = 1 and WUPEN = 1
+  - Stop mode entered while a bus transfer is in progress
+  workaround:
+    status: available
+    summary: Wait for the ongoing frame to end before entering Stop.
+    steps:
+    - After setting PE, wait long enough for any ongoing frame to finish before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.6.3
+- id: st-stm32f3-398-stop-without-wupen
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can stay busy or hold SCL low when Stop is entered with WUPEN = 0
+  description_summary: With WUPEN = 0, entering Stop during the address phase of an I2C transaction can
+    leave BUSY set after Stop, blocking master START in multi-master systems, or, with clock stretching
+    enabled, hold SCL low during Stop and stall the bus.
+  trigger_conditions:
+  - WUPEN = 0
+  - Stop mode entered during an I2C transaction (slave, or multi-master)
+  workaround:
+    status: available
+    summary: Disable the I2C before Stop and enable it again in Run mode.
+    steps:
+    - Clear PE before entering Stop mode.
+    - Set PE again after returning to Run mode.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.6.4
+- id: st-stm32f3-398-wakeup-frame-hdsta-near-hsi-startup
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C wake-up from Stop can fail when START hold time is close to HSI start-up
+  description_summary: In Fast-mode and Fast-mode Plus, if the START hold time is close to the HSI start-up
+    time (1 to 2 us), the address match may be missed and no wake-up is generated, after a timeout, a
+    lost arbitration, or another slave being addressed around Stop entry.
+  trigger_conditions:
+  - Wake-up from Stop on address match in Fast-mode or Fast-mode Plus
+  - START hold time between about 1 and 2 us
+  workaround:
+    status: partial
+    summary: Have the master use a START hold time outside 1 to 2 us, or resend with another timing.
+    steps:
+    - Set the master START hold time below 1 us or above 2 us.
+    - If the wake-up frame is not acknowledged, resend with a hold time changed by more than one HSI period,
+      or in Standard mode.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.6.5
+- id: st-stm32f3-398-spurious-berr-master
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master can flag a spurious bus error
+  description_summary: An I2C master can report a bus error that did not happen, setting BERR and raising
+    the bus error interrupt if enabled; the transfer itself continues normally.
+  trigger_conditions:
+  - I2C master mode
+  workaround:
+    status: available
+    summary: Clear BERR and carry on.
+    steps:
+    - On a bus error interrupt in master mode, clear BERR; no other action is needed.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.6.6
+- id: st-stm32f3-398-slave-ws-level-at-enable
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S slave enabled at the wrong WS level stays out of sync
+  description_summary: If an I2S slave is enabled while the master clocks and WS is at the active level
+    for the protocol, the slave starts at once and master and slave stay desynchronised.
+  trigger_conditions:
+  - I2S slave mode
+  - Slave enabled while the master is already clocking
+  workaround:
+    status: available
+    summary: Enable the slave only while WS is at its idle level for the protocol.
+    steps:
+    - Enable the I2S when WS is high for the I2S protocol, or low for LSB- or MSB-justified modes.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.7.1
+- id: st-stm32f3-398-tim20-brk2-follows-compx-out
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: TIM20 BRK2 reacts to COMPx_OUT routed to the TIM1 and TIM8 BRK2 inputs only
+  description_summary: With TIM20 BRK2 enabled and COMPx_OUT (x = 1 to 7) routed internally to the TIM1
+    and TIM8 BRK2 inputs (COMPxOUTSEL = 0101 in COMPx_CSR), TIM20 BRK2 still reacts to COMPx_OUT, so COMPxOUTSEL
+    = 0101 behaves like 1110.
+  trigger_conditions:
+  - TIM20 BRK2 enabled
+  - COMPxOUTSEL = 0101 in COMPx_CSR
+  workaround:
+    status: available
+    summary: The summary table marks a workaround, but the section prints none; do not rely on COMPxOUTSEL
+      = 0101 to keep COMPx_OUT away from TIM20 BRK2.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - no-steps-in-source
+- id: st-stm32f3-398-smartcard-nack-start-bit
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: Smartcard NACK can be taken for a START bit
+  description_summary: The USART does not sample the ISO 7816 NACK at 11 etu as specified; a NACK falling
+    edge at 10.68 etu or later may be read as a START bit.
+  trigger_conditions:
+  - Smartcard mode
+  - Card NACK falling edge at 10.68 etu or later
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.9.1
+- id: st-stm32f3-398-break-blocks-tc
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART break request can keep TC from being set
+  description_summary: With CTS flow control enabled, a break request made while data is being sent, with
+    nCTS de-asserted before the data ends, keeps TC from being set at the end of that data.
+  trigger_conditions:
+  - CTS hardware flow control enabled
+  - Break request while data is being sent
+  workaround:
+    status: available
+    summary: Request a break only after TC is set.
+    steps:
+    - Wait for TC = 1 before issuing a break request.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.9.2
+- id: st-stm32f3-398-nrts-active-when-disabled
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART nRTS goes active while the USART or receiver is disabled
+  description_summary: nRTS is driven low as soon as RTSE is set, even when the USART (UE = 0) or the
+    receiver (RE = 0) is disabled.
+  trigger_conditions:
+  - RTSE = 1 with UE = 0 or RE = 0
+  workaround:
+    status: available
+    summary: Switch the nRTS pin to its alternate function only after UE and RE are set.
+    steps:
+    - Configure the nRTS I/O as alternate function after setting UE and RE.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.9.3
+- id: st-stm32f3-398-rto-two-stop-bits
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART receiver timeout starts one bit late with two stop bits
+  description_summary: With two stop bits, the receiver timeout counter starts only after the last
+    character's second stop bit, not after its first.
+  trigger_conditions:
+  - Two stop bits
+  - Receiver timeout used
+  workaround:
+    status: available
+    summary: Program RTO one bit duration shorter.
+    steps:
+    - Reduce the RTO value in USARTx_RTOR by one bit duration.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.9.4
+- id: st-stm32f3-398-sync-read-dummy-cycles
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC adds two dummy reads at the end of each synchronous burst read
+  description_summary: Every burst read from a synchronous memory ends with two extra dummy read cycles,
+    whatever the AHB burst type; the FMC discards their data, so there is no functional failure.
+  trigger_conditions:
+  - Synchronous memory read through the FMC
+  workaround:
+    status: none
+    summary: None; the dummy reads have no functional effect.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.10.1
+- id: st-stm32f3-398-sync-burst-read-corrupt-waiten-mix
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC synchronous burst read can be corrupted when another bank has WAITEN cleared
+  description_summary: A burst read from a synchronous memory with the wait feature can return corrupted
+    data if the memory asserts NWAIT during the burst and the next access goes to a bank whose WAITEN
+    bit in FMC_BCRx is cleared.
+  trigger_conditions:
+  - One bank synchronous with WAITEN set, another bank with WAITEN cleared
+  - Memory asserts NWAIT during the burst read
+  - Next access is to the bank with WAITEN cleared
+  workaround:
+    status: available
+    summary: Set WAITEN with the same wait polarity on every static bank and pull PD6 up.
+    steps:
+    - Set the WAITEN bit in FMC_BCRx for all static banks, including unused ones.
+    - Program the same wait polarity on all static banks.
+    - Enable the internal pull-up on PD6 so FMC_NWAIT reads as ready while the synchronous memory is not
+      selected.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.10.2
+- id: st-stm32f3-398-bank-switch-async-write-hang
+  vendor: st
+  family: stm32f3
+  part_numbers:
+  - STM32F398VE
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC can hang on a write to an asynchronous bank after a read from a bank with BUSTURN > 0
+  description_summary: The FMC can hang when a read from a bank with BUSTURN greater than 0 is followed
+    by a write to another bank in asynchronous mode with BUSTURN = 0.
+  trigger_conditions:
+  - One bank with BUSTURN > 0
+  - Another bank asynchronous with BUSTURN = 0
+  - Read from the first bank followed by a write to the second
+  workaround:
+    status: available
+    summary: 'Give all used banks the same kind of BUSTURN setting: all zero or all non-zero.'
+    steps:
+    - Program BUSTURN as zero on all used banks, or as non-zero on all used banks.
+  detectability: static
+  source:
+    document_id: ES0297
+    document_revision: '5'
+    date: '2018-12-17'
+    title: STM32F398VE Rev Y device limitations
+    url: https://www.st.com/resource/en/errata_sheet/es0297-stm32f398ve-rev-y-device-limitations-stmicroelectronics.pdf
+    section: 2.10.3
