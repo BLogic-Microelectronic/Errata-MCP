@@ -178,6 +178,7 @@ section), a count per peripheral and the source document once. Ask again with
 | TM4C123x | TI SPMZ849 | Rev F (2016-04-30) | 73 |
 | TM4C129x | TI SPMZ850 | Rev G (2017-03) | 83 |
 | RM48x | TI SPNZ196 (silicon C) and SPNZ223 (silicon D) | Rev G and Rev B (2016-05) | 97 |
+| TMS570LS12x, TMS570LS11x | TI SPNZ199 (silicon B) and SPNZ218 (silicon C) | Rev F and Rev C (2016-05) | 93 |
 | TMS320F28379D, TMS320F28379D-Q1, TMS320F28378D, TMS320F28377D, TMS320F28377D-Q1, TMS320F28376D, TMS320F28375D, TMS320F28374D | TI SPRZ412 | Rev N (2024-05-15) | 59 |
 | TMS320F280049, TMS320F280049-Q1, TMS320F280049C, TMS320F280049C-Q1, TMS320F280048-Q1, TMS320F280048C-Q1, TMS320F280045, TMS320F280041, TMS320F280041-Q1, TMS320F280041C, TMS320F280041C-Q1, TMS320F280040-Q1, TMS320F280040C-Q1 | TI SPRZ439 | Rev I (2026-08-31) | 44 |
 | CC1352R | TI SWRZ077 | Rev C (2020-12-02) | 20 |
@@ -265,6 +266,11 @@ Fields we could not confirm from the source are listed in the record's
   Table 1) are recorded for C only. The revision is the device revision code
   on the package marking, which the sheets show only in example pictures, so
   give `C` or `D` by name. Both sheets print "Revised May 2016" (`2016-05`).
+- TMS570LS12x/11x: as for RM48x, one sheet per silicon revision (SPNZ199F
+  for B, SPNZ218C for C; 44 errata still open on C). The revision is the
+  letter after the device number in the marked part number (TMS570LS1227B is
+  silicon B), so give `B` or `C`. FlexRay (ERAY) and FlexRay Transfer Unit
+  (FTU) errata use the `flexray` peripheral.
 - TMS320F2837xD: the revision is the REVID register at 0x5D00C (SPRZ412N
   Table 2-1). Revisions 0 and A both read `0x0000`, so that value is refused
   as ambiguous; give the revision name from the package marking instead.

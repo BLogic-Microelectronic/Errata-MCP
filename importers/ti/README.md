@@ -329,6 +329,26 @@ below), in our own words.
 - PBIST#4 and STC#31 name `errata_PBIST_4()` from HALCoGen 3.08.00, recorded
   in `workaround.handled_by`.
 
+## TMS570LS12x/11x (SPNZ199, SPNZ218)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SPNZ199, TMS570LS12x/11x Microcontroller Silicon Revision B Silicon Errata | F (2016-05) | 49 |
+| SPNZ218, TMS570LS12x/11x Microcontroller Silicon Revision C Silicon Errata | C (2016-05) | 44 |
+
+- Read the same way as RM48x above: one sheet per revision, one record per
+  sheet for each advisory (ids `ti-tms570ls12-revb-...`, `...-revc-...`), and
+  the five errata SPNZ218C Table 1 lists as fixed in C carry
+  `fixed_in_revision: C` on their B records. Dates are `2016-05`.
+- Part patterns `TMS570LS12x` and `TMS570LS11x`. Section 2 says the silicon
+  revision is the letter after the device number in the marked part number
+  (TMS570LS1227x), so the map's id values are `B` and `C`.
+- Advisories shared with RM48x have the same text on both device's sheets
+  and the same summaries here. The device has no USB, and adds seven FlexRay
+  (ERAY) and two FlexRay Transfer Unit (FTU) advisories; they use `flexray`,
+  added to the vocabulary in this change (synonym `eray`). The FlexRay
+  advisories also carry their FLEXRAY number as a tag (`flexray-52`).
+
 ## TMS320F2837xD (SPRZ412)
 
 | Document | Revision (date) | Records |

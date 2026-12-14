@@ -1178,3 +1178,11 @@ Details:
 - `importers/ti/ti_table.py` (B's path) reads Hercules sheets: one revision per sheet from the cover, rows from the "Known Design Exceptions" table, so the CI cross-check covers them.
 - Touches A's paths: `schema/peripherals.yaml` gets `interrupt: [vim, nvic]` for VIM#27 (no key fits an interrupt controller); `tests/core/test_ti_freshness.py` counts 22 TI documents. TI map budget is 8 (RM48 map: revision codes shown only in pictures).
 Needs human: no
+
+### B-117 · 2026-12-14 · fyi · open
+Re: B-116
+Summary: TMS570LS12x/11x silicon B and C (TI SPNZ199F, 49 errata; SPNZ218C, 44 errata), full records, dated 2016-05, built the same way as RM48x (#204).
+Details:
+- `data/ti/tms570ls12/`; map id values are the revision letters, which section 2 of both sheets says are marked after the device number.
+- Touches A's paths: `schema/peripherals.yaml` gets `flexray: [eray]` for the ERAY and FTU advisories; `tests/core/test_ti_freshness.py` counts 24 TI documents.
+Needs human: no
