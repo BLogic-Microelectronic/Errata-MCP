@@ -1,0 +1,2060 @@
+# STM32F410x8/STM32F410xB errata from ST ES0325 Rev 7 (2025-02-14).
+# Summaries are our own words; read the cited section before relying on them.
+# Table 3 has three columns, revisions A, 1 and Z, and every row marks all
+# three; Table 2 lists only A and 1 (revisions-stm32f410.yaml). Where an ST
+# section reads the same as in a sheet already in this repository, its
+# summary is reused (records cite ES0325). The documentation errata in
+# Table 4 (2.5.2, 2.9.6, 2.9.10) have no record.
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32f4-410-core-interrupted-load-to-sp
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M4 load into SP interrupted mid-transfer can misbehave
+  description_summary: If an interrupt arrives during the data phase of a single-word load whose destination
+    is SP, the load is executed again after the interrupt returns. With base-register writeback forms
+    the base register is updated twice, so SP can end up loaded from the wrong address.
+  trigger_conditions:
+  - A single-word LDR with SP (R13) as destination, typically in hand-written assembly
+  - An interrupt is taken during the data phase of that load
+  workaround:
+    status: available
+    summary: Load the value into a general-purpose register first, then move it into SP.
+    steps:
+    - Replace LDR SP, [...] with LDR Rx, [...] followed by MOV SP, Rx.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+  tags:
+  - cortex-m4
+  - assembly
+- id: st-stm32f4-410-core-vdiv-vsqrt-short-isr
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: core
+  title: FPU VDIV/VSQRT result lost when a very short ISR interrupts it
+  description_summary: With lazy FPU context saving, a VDIV or VSQRT interrupted by an interrupt whose
+    handler returns within a few cycles may never write its result, leaving stale values in the FPU register
+    and FPSCR.
+  trigger_conditions:
+  - FPU enabled and lazy context save (FPCCR.LSPEN) left enabled
+  - VDIV or VSQRT writing a register in s0-s15
+  - An interrupt is taken and its handler has no floating-point instruction
+  - The exception return happens within 14 cycles of the VDIV/VSQRT
+  - Stack not in external memory with wait states
+  workaround:
+    status: available
+    summary: Disable lazy FPU context saving, or make every ISR longer than two instructions plus the
+      return.
+    steps:
+    - Clear FPCCR.LSPEN (bit 30, address 0xE000EF34), or
+    - ensure each ISR executes more than two instructions besides the exception return.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.1.2
+  tags:
+  - fpu
+  - cortex-m4
+  - interrupt
+- id: st-stm32f4-410-core-store-before-exception-return
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: core
+  title: Buffered store before exception return can vector the wrong interrupt
+  description_summary: A store with immediate offset to bufferable memory just before the exception return
+    of a handler can let the interrupt controller acknowledge one interrupt while fetching another's vector,
+    so one handler runs twice and another interrupt's pending state is lost.
+  trigger_conditions:
+  - An interrupt handler ends with a store (immediate offset) to a bufferable address followed by the
+    exception-return BX
+  - The store completes at least two cycles after the BX
+  - Another interrupt of suitable priority is pending and a third one is asserted before the store completes
+  workaround:
+    status: available
+    summary: Disable default write buffering, or put a DSB between the final store and the exception return.
+    steps:
+    - If the MPU is not used, set DISDEFWBUF in the Auxiliary Control Register, or
+    - 'insert a DSB at the end of each interrupt handler (GCC: __asm volatile ("dsb 0xf":::"memory");).'
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.1.3
+  tags:
+  - cortex-m4
+  - interrupt
+  - nvic
+- id: st-stm32f4-410-debug-stop-debug-systick-wakeup
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: debug
+  title: SysTick interrupt wakes the chip from Stop mode while Stop debug is on
+  description_summary: With Stop-mode debug enabled, an enabled SysTick interrupt brings the device out
+    of Stop mode, so Stop mode cannot be observed under the debugger.
+  trigger_conditions:
+  - DBG_STOP set in DBGMCU_CR
+  - SysTick interrupt enabled
+  - Device enters Stop mode
+  workaround:
+    status: available
+    summary: Disable the SysTick interrupt while debugging Stop mode.
+    steps:
+    - Disable the SysTick interrupt while debugging Stop mode.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - stop-mode
+  - systick
+- id: st-stm32f4-410-debug-stop-debug-wfe-missed-instructions
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: debug
+  title: Instructions after WFE can be skipped on wake-up from Stop in debug
+  description_summary: When Stop-mode debug is enabled and Stop is entered with WFE, some instructions
+    that directly follow the WFE may not be executed after wake-up.
+  trigger_conditions:
+  - DBG_STOP set in DBGMCU_CR
+  - Stop mode entered with WFE
+  workaround:
+    status: available
+    summary: Call WFE from a small dedicated function with a NOP between WFE and the return.
+    steps:
+    - Use a function containing WFE, NOP, BX LR.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+  tags:
+  - stop-mode
+  - wfe
+- id: st-stm32f4-410-debug-sleep-stop-debug-unreachable-instructions
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: debug
+  title: Unreachable instructions can run after WFI/WFE wake-up in debug with prefetch off
+  description_summary: With Sleep or Stop debug enabled, prefetch disabled and flash wait states, a WFI/WFE
+    placed at a particular aligned address can let instructions that should not run execute after wake-up.
+  trigger_conditions:
+  - DBG_SLEEP or DBG_STOP set in DBGMCU_CR
+  - Flash prefetch queue disabled
+  - Flash wait states above zero
+  - WFI/WFE placed at an address ending in 4 within a 16-byte line (0x080xxxx4)
+  workaround:
+    status: available
+    summary: Pad the wait instruction, keep an AHB master clocked, or run it from SRAM.
+    steps:
+    - Add three NOPs after WFI/WFE, or
+    - keep a DMA1 or DMA2 clock enable bit set during Sleep, or
+    - execute WFI/WFE from SRAM.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+  tags:
+  - sleep-mode
+  - stop-mode
+  - wfi
+  - wfe
+- id: st-stm32f4-410-power-standby-multiple-wakeup-sources
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: power
+  title: Standby wake-up can be lost when several wake-up sources are used
+  description_summary: Wake-up sources are combined before a single edge detector. If one source is still
+    high when the wake-up flag is cleared, later wake-up events can be masked and the chip may not leave
+    Standby.
+  trigger_conditions:
+  - More than one Standby wake-up source enabled
+  - A wake-up source is still active when WUF is cleared
+  workaround:
+    status: available
+    summary: Re-arm all wake-up sources in a fixed order before entering Standby.
+    steps:
+    - Disable all used wake-up sources.
+    - Clear all related wake-up flags.
+    - Enable the wake-up sources again.
+    - Enter Standby mode.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+  tags:
+  - standby
+  - wakeup
+- id: st-stm32f4-410-debug-jtag-without-njtrst
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: debug
+  title: Debugger connection lost when NJTRST is used as GPIO with 4-wire JTAG
+  description_summary: Using PB4 (NJTRST) as a general-purpose I/O while debugging over the 4-wire JTAG
+    port breaks the debugger connection.
+  trigger_conditions:
+  - Debugging with the 4-wire JTAG port
+  - PB4 (NJTRST) configured as GPIO
+  workaround:
+    status: available
+    summary: Debug over SWD instead of full JTAG.
+    steps:
+    - Connect the debugger through SWD instead of the 4-wire JTAG port.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+  tags:
+  - jtag
+  - swd
+  - pb4
+- id: st-stm32f4-410-system-mpu-nonbufferable-rtc-iwdg
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: system
+  title: MPU non-bufferable attribute ignored for RTC and IWDG registers
+  description_summary: When the AHB/APB prescaler is 1, CPU writes to RTC or IWDG registers may be treated
+    as bufferable even if the MPU marks that region non-bufferable.
+  trigger_conditions:
+  - MPU used with the non-bufferable attribute on the RTC or IWDG region
+  - APB prescaler equal to 1
+  workaround:
+    status: available
+    summary: Read the register back after each write when the write must have completed.
+    steps:
+    - Where a write to these registers must have completed, read the register back right after writing
+      it.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+  tags:
+  - mpu
+  - rtc
+  - iwdg
+- id: st-stm32f4-410-clock-delay-after-clock-enable
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: clock
+  title: Peripheral registers not usable right after enabling its RCC clock
+  description_summary: After a peripheral clock is enabled in RCC, the peripheral becomes active only
+    a few bus cycles later, so an immediate register access may be lost.
+  trigger_conditions:
+  - A peripheral clock is enabled in RCC
+  - The peripheral's registers are accessed immediately afterwards
+  workaround:
+    status: available
+    summary: Wait for the clock to take effect before touching the peripheral.
+    steps:
+    - Execute a DSB after the RCC enable write, or
+    - 'insert NOPs: 2 for an AHB peripheral, 1 + AHB/APB prescaler for an APB peripheral, or'
+    - do a dummy read of a register of that peripheral right after enabling the clock.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+  tags:
+  - rcc
+- id: st-stm32f4-410-adc-internal-noise-accuracy
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Internal supply noise reduces ADC accuracy
+  description_summary: Noise generated on the internal supplies is always present in Run and Sleep modes
+    and can lower ADC conversion accuracy.
+  trigger_conditions:
+  - ADC conversions in Run or Sleep mode
+  workaround:
+    status: available
+    summary: Run flash with prefetch off and caches on, and average or filter ADC results; ST application
+      note AN4073 gives details.
+    steps:
+    - 'Configure the flash ART: prefetch off, instruction and data caches on.'
+    - Average or filter the ADC output codes.
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+  tags:
+  - noise
+  - accuracy
+- id: st-stm32f4-410-power-dbp-protection-delay
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: power
+  title: Backup domain write protection changes take effect late after setting DBP
+  description_summary: After the DBP bit is written, backup-domain protection is disabled or enabled only
+    after a delay that grows with the APB1 prescaler, so immediate accesses can be lost.
+  trigger_conditions:
+  - DBP bit in PWR_CR written
+  - Backup domain registers accessed right after
+  workaround:
+    status: available
+    summary: Read PWR_CR back right after writing DBP, or poll the target registers until the access has
+      taken effect.
+    steps:
+    - Read PWR_CR once right after setting DBP.
+    - Or poll the target backup-domain registers until the reset or write has taken effect.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.2.9
+  tags:
+  - backup-domain
+  - pwr
+- id: st-stm32f4-410-pc13-disturbs-lse
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Toggling PC13 can disturb the LSE oscillator
+  description_summary: Transitions on PC13, as input or output, can make the LSE crystal oscillator run
+    at a wrong frequency; LSE bypass with an external clock is not affected. The sheet names LQFP and
+    UFQFPN packages as affected, while its advice to avoid toggling PC13 names WLCSP and UFBGA; read the
+    section for your package.
+  trigger_conditions:
+  - LSE crystal oscillator in use (not bypass)
+  - PC13 toggling, for example used as RTC_AF1
+  workaround:
+    status: none
+    summary: Avoid toggling PC13 while the LSE crystal is used.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.2.10
+  tags:
+  - lse
+  - pc13
+  - clock
+- id: st-stm32f4-410-dma-dma2-concurrent-ahb-apb2-corruption
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMA2 can repeat AHB transfers when AHB and APB2 requests run together
+  description_summary: When DMA2 serves AHB and APB2 peripherals at the same time, transfers on the AHB
+    peripheral port can be performed more than once. FIFO-based targets such as QUADSPI, FSMC FIFO devices
+    and DMA writes to GPIO registers can then get corrupted data; SRAM targets may see repeats without
+    corruption.
+  trigger_conditions:
+  - DMA2 handles concurrent requests from AHB and APB2 peripherals
+  - A DMA2 stream accesses QUADSPI, an FSMC FIFO device or GPIO registers through the AHB peripheral port
+  workaround:
+    status: available
+    summary: Route those DMA2 transfers through the DMA2 AHB memory port instead of the peripheral port.
+    steps:
+    - For QUADSPI and FSMC transfers, use the DMA2 memory port.
+    - For DMA writes to GPIO registers, use the DMA2 memory port.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+  tags:
+  - dma2
+  - fsmc
+  - gpio
+- id: st-stm32f4-410-power-backup-domain-missed-por
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: power
+  title: Backup domain can keep corrupted content after a supply drop
+  description_summary: If the backup domain supply falls only into a narrow window around 100 to 700 mV
+    during power-off, its reset can be missed at the next power-on and backup registers come up with unpredictable
+    values.
+  trigger_conditions:
+  - Backup domain supply drops into a window of a few mV between about 100 mV and 700 mV
+  - Device powered on again from that state
+  workaround:
+    status: available
+    summary: Let VDD and VBAT fall below 100 mV for more than 200 ms before power-on, or erase the backup
+      domain in software after a power-on reset.
+    steps:
+    - Let VDD and VBAT drop below 100 mV for more than 200 ms before powering on again.
+    - Where that is not possible, erase the backup domain in software after a power-on reset.
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.2.12
+  tags:
+  - backup-domain
+  - por
+  - vbat
+- id: st-stm32f4-410-adc-sequence-change-during-conversion
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Changing the ADC sequence during a software-started conversion stops the ADC
+  description_summary: Writing ADC_SQRx or ADC_JSQRx while a conversion runs aborts that conversion and
+    the new sequence is not started automatically when conversions are started by software. Hardware-triggered
+    conversions pick the new sequence up at the next trigger.
+  trigger_conditions:
+  - Conversions started by software
+  - ADC_SQRx or ADC_JSQRx written while a conversion is running
+  workaround:
+    status: available
+    summary: After changing the sequence, start the conversion again by software.
+    steps:
+    - Set SWSTART in ADC_CR2 (spelled SWSART in the document) to restart the new sequence.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - sequencer
+- id: st-stm32f4-410-dac-dma-request-not-cleared
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: dac
+  title: Clearing DMAEN does not clear a pending DAC DMA request
+  description_summary: When a DAC DMA transfer is stopped, a pending DMA request survives clearing the
+    channel DMAEN bit and disabling the DAC clock, and can be served unexpectedly once the DAC is enabled
+    again.
+  trigger_conditions:
+  - DAC channel used with DMA
+  - DAC operation stopped while a DMA request is pending
+  workaround:
+    status: available
+    summary: Check for an underrun, then fully stop and reconfigure the DAC, DMA and triggers before restarting.
+    steps:
+    - Check the DMAUDR flag.
+    - Clear the channel DMAEN bit.
+    - Disable the DAC clock.
+    - Reconfigure DAC, DMA and triggers.
+    - Restart.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - dma
+- id: st-stm32f4-410-dac-dma-underrun-flag-missed
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC DMA underrun flag can miss an underrun
+  description_summary: If an internal trigger arrives in the same clock cycle as a DMA request acknowledge,
+    DMAUDR is not set and the application is not told about the underrun.
+  trigger_conditions:
+  - DAC channel in DMA mode (DMAEN set)
+  - Software and hardware triggers used at the same time
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.4.2
+  tags:
+  - dma
+  - underrun
+- id: st-stm32f4-410-timer-aoe-pwm-rearmed-after-break
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: PWM outputs come back after a system break in automatic output enable mode
+  description_summary: With automatic output enable (AOE) set, a system break disables the PWM outputs,
+    but they are re-enabled at the next counter period because the system break input is not latched.
+  trigger_conditions:
+  - AOE set in TIMx_BDTR
+  - System break occurs, for example from the clock security system
+  workaround:
+    status: partial
+    summary: Use the output compare clear function for control loops, and use the break input only for
+      fault protection with AOE cleared.
+    steps:
+    - Implement control loops with the output compare clear function (OCxCE in TIMx_CCMRx).
+    - Use the break input only for fault protection, with AOE cleared.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - pwm
+  - break
+- id: st-stm32f4-410-timer-consecutive-compare-missed
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer misses a compare event when CCR matches on two consecutive counts
+  description_summary: 'If the counter matches the compare value on two consecutive counter clocks because
+    CCR was changed in between, the second compare event is lost: toggle outputs toggle once instead of
+    twice, and in center-aligned mode no compare interrupt is raised.'
+  trigger_conditions:
+  - CCR changed so that CNT matches it on two consecutive counter clocks
+  - Edge-aligned ARR to 0, or center-aligned at the crest or valley with TIMx_RCR = 0
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.5.3
+  tags:
+  - compare
+- id: st-stm32f4-410-timer-ocref-clear-with-counter-reset
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Output compare clear fails when the counter is reset externally
+  description_summary: In slave reset, combined reset + trigger, or combined gated + reset modes, if ocref_clr
+    clears the output and a counter reset follows before the compare event, the PWM output stays inactive
+    for one extra period.
+  trigger_conditions:
+  - Timer slave mode with counter reset (reset, reset + trigger, or gated + reset)
+  - Output cleared by ocref_clr, then counter reset before the compare event
+  workaround:
+    status: partial
+    summary: Clear the output through the break input with AOE set, or mask the counter reset during the
+      PWM on-time.
+    steps:
+    - Either clear the output through BKIN (or BKIN2) with automatic output enable (AOE = 1).
+    - Or mask the timer reset during the PWM on-time so it cannot come before the compare event, for example
+      by pulling the reset line low with a spare compare channel's open-drain output.
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.5.4
+  tags:
+  - pwm
+  - ocref
+- id: st-stm32f4-410-watchdog-rvu-stuck-in-stop
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG RVU flag never clears if Stop mode is entered while it is set
+  description_summary: If Stop mode is entered while the reload-value update flag is still set, hardware
+    never clears it and IWDG_RLR cannot be written again.
+  trigger_conditions:
+  - IWDG_RLR written (RVU set)
+  - Stop mode entered before RVU clears
+  workaround:
+    status: available
+    summary: Wait for RVU to clear before entering Stop mode.
+    steps:
+    - Wait until RVU is cleared before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - iwdg
+  - stop-mode
+- id: st-stm32f4-410-watchdog-pvu-stuck-in-stop
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG PVU flag never clears if Stop mode is entered while it is set
+  description_summary: If Stop mode is entered while the prescaler update flag is still set, hardware
+    never clears it and IWDG_PR cannot be written again.
+  trigger_conditions:
+  - IWDG_PR written (PVU set)
+  - Stop mode entered before PVU clears
+  workaround:
+    status: available
+    summary: Wait for PVU to clear before entering Stop mode.
+    steps:
+    - Wait until PVU is cleared before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - iwdg
+  - stop-mode
+- id: st-stm32f4-410-watchdog-rvu-stuck-low-apb
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG RVU flag never clears with a slow APB clock
+  description_summary: When the APB clock is less than twice the IWDG clock, the reload-value update flag
+    never clears after a write, blocking further IWDG_RLR writes.
+  trigger_conditions:
+  - IWDG_RLR written
+  - APB clock lower than twice the IWDG clock
+  workaround:
+    status: available
+    summary: Run the APB clock at more than twice the IWDG clock.
+    steps:
+    - Run the APB clock at more than twice the IWDG clock.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+  tags:
+  - iwdg
+  - clock
+- id: st-stm32f4-410-watchdog-pvu-stuck-low-apb
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG PVU flag never clears with a slow APB clock
+  description_summary: When the APB clock is less than twice the IWDG clock, the prescaler update flag
+    never clears after a write, blocking further IWDG_PR writes.
+  trigger_conditions:
+  - IWDG_PR written
+  - APB clock lower than twice the IWDG clock
+  workaround:
+    status: available
+    summary: Run the APB clock at more than twice the IWDG clock.
+    steps:
+    - Run the APB clock at more than twice the IWDG clock.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.6.4
+  tags:
+  - iwdg
+  - clock
+- id: st-stm32f4-410-rtc-spurious-tamper-on-disable
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Disabling a falling-edge tamper channel can trigger a false tamper event
+  description_summary: With falling-edge tamper detection, disabling the tamper channel while the pin
+    is high produces a spurious tamper detection.
+  trigger_conditions:
+  - Tamper in edge mode with falling edge (TAMPFLT = 00, TAMPxTRG = 1)
+  - Tamper detection disabled while the tamper pin is high
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - tamper
+- id: st-stm32f4-410-rtc-calendar-read-not-locked
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC time, date and subsecond reads can be inconsistent
+  description_summary: With shadow registers in use, a read that starts just before a shadow update, or
+    an RTC_DR update after RTC_TR was read, can return time, date and subseconds that do not belong together.
+  trigger_conditions:
+  - Calendar read with BYPSHAD = 0
+  workaround:
+    status: available
+    summary: Bypass the shadow registers, or read RTC_SSR again after reading SSR/TR/DR and repeat the
+      read if it changed.
+    steps:
+    - Either set BYPSHAD = 1 to bypass the shadow registers.
+    - Or, with BYPSHAD = 0, read RTC_SSR again after reading SSR, TR and DR; if it changed, read all three
+      again.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.7.2
+  tags:
+  - calendar
+- id: st-stm32f4-410-rtc-interrupt-masked-by-other
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: One RTC interrupt can hide another that shares its EXTI line
+  description_summary: When two RTC events share an EXTI line (Alarm A and B, or tamper and timestamp),
+    an event that arrives between the flag check and the EXTI flag clear is never signalled.
+  trigger_conditions:
+  - Two RTC interrupt sources on the same EXTI line
+  - Second event occurs while the handler is processing the first
+  workaround:
+    status: available
+    summary: In the handler, check and clear the flags in the order source 1, source 2, source 1 again.
+    steps:
+    - In the alarm handler, clear the EXTI flag, then check and handle ALRAF, then ALRBF, then ALRAF once
+      more, clearing each flag before processing its event.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.7.3
+  tags:
+  - alarm
+  - exti
+- id: st-stm32f4-410-rtc-init-mode-reentry-fails
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC calendar initialisation can fail when INIT mode is re-entered quickly
+  description_summary: Setting INIT again one or two RTCCLK cycles after clearing it makes INITF behave
+    wrongly, and calendar writes made while INITF is briefly low are ignored, corrupting the calendar.
+  trigger_conditions:
+  - INIT in RTC_ISR set again within one or two RTCCLK cycles after being cleared
+  workaround:
+    status: available
+    summary: After leaving init mode, clear BYPSHAD if set and wait for RSF before re-entering init mode;
+      write all registers in one init session.
+    steps:
+    - After leaving initialisation mode, clear BYPSHAD if it is set and wait for RSF before entering initialisation
+      mode again.
+    - Write all calendar registers in one initialisation session.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.7.4
+  tags:
+  - calendar
+  - init
+- id: st-stm32f4-410-rtc-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC subsecond alarm flag keeps setting while the core is halted
+  description_summary: With a subsecond alarm configured, the alarm flag can be set again and again while
+    the core is stopped by the debugger, so clearing it has no effect.
+  trigger_conditions:
+  - Core halted in debug (breakpoint or semihosting printf)
+  - Subsecond alarm used (MASKSS non-zero in RTC_ALRMASSR or RTC_ALRMBSSR)
+  - Alarm condition met just before the halt
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.7.5
+  tags:
+  - alarm
+  - debug
+- id: st-stm32f4-410-i2c-spurious-bus-error-controller
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious I2C bus error in controller mode
+  description_summary: In controller mode the I2C can flag a bus error (BERR, with its interrupt if enabled)
+    that did not happen. The transfer itself is not disturbed.
+  trigger_conditions:
+  - I2C in controller (master) mode
+  workaround:
+    status: available
+    summary: On a bus error interrupt in controller mode, just clear BERR and carry on with the transfer.
+    steps:
+    - When a bus error interrupt comes in controller mode, clear BERR in software and carry on with the
+      transfer as normal.
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - berr
+- id: st-stm32f4-410-i2c-smbus-not-fully-supported
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C is not fully SMBus 2.0 compliant
+  description_summary: The I2C peripheral cannot NACK an invalid byte or command, so it does not fully
+    meet SMBus 2.0.
+  trigger_conditions:
+  - I2C used as an SMBus device
+  workaround:
+    status: available
+    summary: Confirm writes with a higher-level mechanism such as SMBALERT, the alert response address
+      protocol, or host notify.
+    steps:
+    - 'Confirm writes at the target with a higher-level mechanism: SMBALERT, the alert response address
+      protocol or host notify.'
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - smbus
+- id: st-stm32f4-410-i2c-no-start-after-misplaced-stop
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C cannot generate Start after another controller's misplaced Stop
+  description_summary: If another controller puts a Stop on the bus in the middle of a byte while this
+    I2C sets START to become controller, the Start condition is not generated correctly. Such a Stop is
+    outside the I2C standard.
+  trigger_conditions:
+  - Multi-controller bus
+  - Another controller issues a Stop in the middle of a byte while START is being set
+  workaround:
+    status: available
+    summary: Recover with a software reset of the I2C peripheral.
+    steps:
+    - Set SWRST in I2C_CR1, then reconfigure the peripheral.
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.8.3
+  tags:
+  - multi-master
+- id: st-stm32f4-410-i2c-repeated-start-setup-time
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C repeated-Start setup time slightly violated in Standard mode
+  description_summary: In controller mode at 88 to 100 kHz Standard mode, the setup time for a repeated
+    Start can be slightly short when SCL rises slowly or the target stretches the clock.
+  trigger_conditions:
+  - Controller mode with repeated Start
+  - Standard mode between 88 and 100 kHz
+  - SCL rise time above 300 ns or target clock stretching
+  workaround:
+    status: available
+    summary: Use 88 kHz or below, or Fast mode if the target supports it.
+    steps:
+    - Run the bus at 88 kHz or below.
+    - Or use Fast mode if the target supports it.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.8.4
+  tags:
+  - timing
+- id: st-stm32f4-410-i2c-data-valid-time-no-ovr
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C target can violate data valid time without setting OVR
+  description_summary: In target transmit mode with clock stretching disabled, a late write of the data
+    register can violate data valid and hold times without OVR being set, so the error is not visible.
+  trigger_conditions:
+  - Target transmit mode
+  - NOSTRETCH = 1
+  - DR written late but before OVR would be set
+  workaround:
+    status: available
+    summary: Enable clock stretching if the controller allows it, or write DR immediately after TXE/ADDR
+      using a high-priority interrupt.
+    steps:
+    - If the controller allows it, enable clock stretching by clearing NOSTRETCH in I2C_CR1.
+    - Otherwise, write DR immediately after TXE or ADDR, for example from a TXE/ADDR interrupt at the
+      highest priority.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.8.5
+  tags:
+  - timing
+  - nostretch
+- id: st-stm32f4-410-i2c-rise-time-high-bus-voltage
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C rise times violated with a bus voltage above (VDD+0.3)/0.7
+  description_summary: When the I2C bus is pulled up to a voltage well above VDD, such as 5 V, the 5 V
+    tolerant input circuit adds capacitance and the pull-ups cannot meet the maximum SDA/SCL rise times.
+  trigger_conditions:
+  - I2C bus pull-up voltage higher than (VDD + 0.3) / 0.7
+  workaround:
+    status: available
+    summary: Keep the bus voltage at or below (VDD + 0.3) / 0.7, for example 5.14 V at VDD = 3.3 V.
+    steps:
+    - Keep the I2C bus voltage at or below (VDD + 0.3) / 0.7 V, which is 5.14 V at VDD = 3.3 V.
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.8.6
+  tags:
+  - timing
+  - 5v-tolerant
+- id: st-stm32f4-410-fmpi2c-10bit-header-nack-blocks
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: FMPI2C cannot start a new transfer after a NACK of the 10-bit address header
+  description_summary: In controller mode with 10-bit addressing, if the target does not acknowledge the
+    first address byte, STOP is sent but NACKF and START stay set and no new transfer can be started.
+  trigger_conditions:
+  - FMPI2C controller mode
+  - 10-bit addressing
+  - First address byte not acknowledged
+  workaround:
+    status: available
+    summary: When NACKF and START are both set, wait for STOPF, clear PE, wait at least three APB cycles
+      and set PE again.
+    steps:
+    - In 10-bit controller mode, when NACKF and START are both set, wait for STOPF in FMPI2C_ISR.
+    - Disable the FMPI2C peripheral.
+    - Wait at least three APB clock cycles.
+    - Enable the FMPI2C peripheral again.
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - fmpi2c
+  - 10-bit-address
+- id: st-stm32f4-410-fmpi2c-short-setup-time-sampling
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: FMPI2C samples wrong data when the data setup time is below one kernel clock
+  description_summary: If the transmitter's data setup time is shorter than one FMPI2C kernel clock period,
+    the device samples the previous SDA level and can receive a wrong address, data byte or acknowledge.
+  trigger_conditions:
+  - FMPI2C kernel clock period longer than the transmitter's data setup time
+  workaround:
+    status: partial
+    summary: Clock the FMPI2C kernel fast enough for the bus mode (the sheet gives at least 4, 10 and
+      20 MHz for Standard, Fast and Fast-mode Plus), or lengthen the transmitter's setup time.
+    steps:
+    - 'Raise the FMPI2C kernel clock so its period fits within the transmitter''s minimum data setup time:
+      at least 4 MHz in Standard mode, 10 MHz in Fast mode and 20 MHz in Fast-mode Plus for the standard
+      minimum setup times.'
+    - Or lengthen the transmitter's data setup time.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - fmpi2c
+  - timing
+- id: st-stm32f4-410-fmpi2c-spurious-bus-error-controller
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: FMPI2C can flag a spurious bus error in controller mode
+  description_summary: In controller mode the BERR flag can be set, with its interrupt if enabled, although
+    no bus error happened; the transfer itself goes on normally.
+  trigger_conditions:
+  - FMPI2C controller mode
+  workaround:
+    status: available
+    summary: On a bus error interrupt, clear BERR and carry on.
+    steps:
+    - When a bus error interrupt comes in controller mode, clear BERR in software and carry on with the
+      transfer as normal.
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.9.3
+  tags:
+  - fmpi2c
+- id: st-stm32f4-410-last-byte-lost-reload
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Last received byte can be lost in reload mode
+  description_summary: With NOSTRETCH = 0, RELOAD set and NBYTES > 1, if byte N-1 is still unread when
+    byte N sets TCR, byte N stays in the shift register and cannot be read before NBYTES is written again.
+  trigger_conditions:
+  - Reload mode with NBYTES > 1
+  - Byte N-1 unread when TCR is set
+  workaround:
+    status: partial
+    summary: Use reload with NBYTES = 1, split transfers over 255 bytes with repeated STARTs, and make
+      sure byte N-1 is read before TCR.
+    steps:
+    - In controller mode, or target mode with SBC = 1, use reload mode with NBYTES = 1.
+    - 'As a controller receiver, do not use reload for more than 255 bytes: split the transfer into parts
+      of 255 bytes or fewer separated by repeated START conditions.'
+    - Make sure byte N-1 is always read before TCR is set, for example with DMA; check this timing for
+      each application.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.9.4
+  tags:
+  - reload
+- id: st-stm32f4-410-fmpi2c-spurious-transfer-on-address-match
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: FMPI2C can start an unintended controller transfer after its own address matches
+  description_summary: On a multi-controller bus, if START was set before another controller addressed
+    this device, and FMPI2C_CR2 is not rewritten in time around clearing ADDR, the peripheral still starts
+    a controller transfer once the bus is free, using whatever FMPI2C_CR2 then holds; a late write can
+    leave it in an unpredictable state.
+  trigger_conditions:
+  - Multi-controller bus
+  - START set before ADDR is set by an own-address match
+  - FMPI2C_CR2 not written, or written less than three kernel clocks before ADDRCF
+  workaround:
+    status: partial
+    summary: With SBC = 0, set ADDRCF and then write FMPI2C_CR2 with START = 0 before the STOP. With SBC
+      = 1, write FMPI2C_CR2 with START = 0, wait more than three kernel clocks, set ADDRCF, then write
+      the same value again before the STOP.
+    steps:
+    - 'With SBC = 0: on the address match, set ADDRCF, then write FMPI2C_CR2 with START = 0 before the
+      STOP condition.'
+    - 'With SBC = 1: write FMPI2C_CR2 with the target configuration and START = 0, wait more than three
+      kernel clock cycles, set ADDRCF, then write FMPI2C_CR2 again with its current value before the STOP
+      condition.'
+    - Do not rely on polling BUSY before requesting a controller transfer.
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.9.5
+  tags:
+  - fmpi2c
+  - multi-controller
+- id: st-stm32f4-410-fmpi2c-ovr-not-set-on-underrun
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: FMPI2C OVR flag not set on a target transmit underrun
+  description_summary: In target transmission without clock stretching, if FMPI2C_TXDR is written in a
+    narrow window around the start of the next byte, 0xFF is sent as on an underrun but OVR is not set.
+  trigger_conditions:
+  - FMPI2C target transmitter
+  - NOSTRETCH = 1 in FMPI2C_CR1
+  - FMPI2C_TXDR written just as the next byte starts
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.9.7
+  tags:
+  - fmpi2c
+  - underrun
+- id: st-stm32f4-410-fmpi2c-stall-after-first-byte
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: FMPI2C transmission can stall after the first byte
+  description_summary: When the first byte is not preloaded, the first FMPI2C_TXDR write comes less than
+    two kernel clocks after the request, the APB to kernel clock ratio is between 1.5 and 3 and clock
+    stretching is on, the second byte is missed and the peripheral stalls until PE is cleared or it is
+    reset.
+  trigger_conditions:
+  - First data byte not preloaded in FMPI2C_TXDR
+  - APB clock to kernel clock ratio between 1.5 and 3
+  - NOSTRETCH = 0
+  workaround:
+    status: available
+    summary: Write the first byte to FMPI2C_TXDR before the transfer starts, or choose clocks with a ratio
+      below 1.5 or above 3.
+    steps:
+    - Write the first byte to FMPI2C_TXDR before the transmission starts.
+    - Or choose an APB to kernel clock ratio below 1.5 or above 3.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.9.8
+  tags:
+  - fmpi2c
+  - clock-ratio
+- id: st-stm32f4-410-fmpi2c-sda-held-low-smbus-timeout
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: FMPI2C target keeps SDA low after an SMBus timeout
+  description_summary: If the SMBus timeout expires while the device, as target, is driving SDA low to
+    acknowledge, TIMEOUT is set but SDA is not released, so the bus stays stuck.
+  trigger_conditions:
+  - FMPI2C target mode with SMBus timeout detection
+  - Timeout expires while the device acknowledges
+  workaround:
+    status: available
+    summary: On TIMEOUT, wait until the frame should have ended; if STOPF is still clear, clear PE, wait
+      at least three APB cycles and enable the peripheral again.
+    steps:
+    - When TIMEOUT is set in target mode, wait until the frame should have ended.
+    - If STOPF is still clear, clear PE in FMPI2C_CR1 to reset the kernel.
+    - Wait at least three APB clock cycles before enabling the peripheral again.
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.9.9
+  tags:
+  - fmpi2c
+  - smbus
+- id: st-stm32f4-410-usart-idle-not-detected-fast-transmitter
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART misses an idle frame when the transmitter clock is faster
+  description_summary: An idle frame followed by a character is not detected (IDLE stays clear) when the
+    remote transmitter runs slightly faster than the USART receiver clock.
+  trigger_conditions:
+  - USART receives an idle frame followed by a character
+  - Transmitter clock is faster than the receiver clock
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - idle
+- id: st-stm32f4-410-usart-pe-cleared-by-data-write
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART parity error flag can be cleared by a transmit write in full duplex
+  description_summary: In full-duplex mode, reading USART_SR for TXE or TC and then writing the data register
+    can clear a pending PE flag from the last reception, so software never sees the parity error.
+  trigger_conditions:
+  - USART in full-duplex mode with parity enabled
+  - Software reads USART_SR and writes the data register while a reception parity error is pending
+  workaround:
+    status: available
+    summary: Check PE after each reception completes and before starting the next transmission.
+    steps:
+    - Check PE after each reception ends and before starting a transmission.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - parity
+- id: st-stm32f4-410-usart-pe-not-set-mute-address
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART parity error not flagged when leaving Mute mode on an address mark
+  description_summary: In Mute mode with address mark wake-up, a valid address received with a parity
+    error wakes the receiver without setting PE.
+  trigger_conditions:
+  - Receiver in Mute mode
+  - Wake-up by address mark detection
+  - Address character with a parity error
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+  tags:
+  - mute
+  - parity
+- id: st-stm32f4-410-usart-break-ignores-cts
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART sends a break regardless of CTS
+  description_summary: With CTS flow control enabled, a requested break frame is sent at the end of the
+    current character even if CTS says the receiver is not ready, so the break can be lost.
+  trigger_conditions:
+  - CTSE = 1
+  - SBK set
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.10.4
+  tags:
+  - cts
+  - break
+- id: st-stm32f4-410-usart-rts-low-after-protocol-violation
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART drives RTS low after the sender ignores it
+  description_summary: With RTS flow control, if the remote sender keeps transmitting after RTS went high
+    and the data was not read, RTS goes low again after the new character, wrongly signalling ready while
+    an overrun has occurred.
+  trigger_conditions:
+  - RTS flow control enabled
+  - Remote device sends data while RTS is high and the previous data is unread
+  workaround:
+    status: available
+    summary: Drive RTS as a GPIO until ready, or make sure each received character is read before the
+      next completes, for example with DMA.
+    steps:
+    - After a reception, drive RTS as a GPIO held high until the device is ready, then release it.
+    - Or make sure each received character is read before the next reception ends, for example with DMA.
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.10.5
+  tags:
+  - rts
+  - overrun
+- id: st-stm32f4-410-usart-smartcard-nack-window
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: Smartcard NACK sampled in the receiver window instead of the transmitter window
+  description_summary: In smartcard mode the USART checks for NACK at 10.5 ETU instead of the 11 ETU transmitter
+    window in ISO/IEC 7816-3. The document notes this is unlikely to matter in practice but may affect
+    certification.
+  trigger_conditions:
+  - Smartcard mode
+  - Character parity error leads to a NACK
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.10.6
+  tags:
+  - smartcard
+  - iso7816
+- id: st-stm32f4-410-usart-break-blocks-tc
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: Break request can stop the USART TC flag from being set
+  description_summary: With CTS flow control, a break requested while a character is still being sent,
+    with CTS de-asserted before it finishes, prevents TC from being set for that character.
+  trigger_conditions:
+  - CTS flow control enabled
+  - Break requested during a character transmission
+  - CTS de-asserted before the character completes
+  workaround:
+    status: available
+    summary: Wait for TC before requesting the break when the end of transmission must be detected.
+    steps:
+    - When the end of transmission must be detected, wait for TC before requesting the break.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.10.7
+  tags:
+  - cts
+  - break
+  - tc
+- id: st-stm32f4-410-usart-smartcard-guard-time-txe
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: Smartcard guard time not respected when sending on TXE
+  description_summary: In smartcard mode, data written on a TXE event goes out without waiting for the
+    programmed guard time after the previous character.
+  trigger_conditions:
+  - Smartcard mode
+  - Data written to the data register on TXE
+  workaround:
+    status: available
+    summary: Wait for TC, which is set at the end of the guard time, before writing the next character.
+    steps:
+    - In Smartcard mode, wait for TC (set at the end of the guard time) before writing the next character.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.10.8
+  tags:
+  - smartcard
+  - guard-time
+- id: st-stm32f4-410-usart-rts-active-while-disabled
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART RTS is asserted while the USART or receiver is disabled
+  description_summary: With RTSE set, RTS is driven active even when UE or RE is 0, telling the remote
+    device it may send while nothing can receive.
+  trigger_conditions:
+  - RTSE set
+  - UE = 0 or RE = 0
+  workaround:
+    status: available
+    summary: Configure the RTS pin as alternate function only after setting UE and RE.
+    steps:
+    - Set UE and RE first, then configure the RTS pin as alternate function.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.10.9
+  tags:
+  - rts
+- id: st-stm32f4-410-spi-bsy-stays-high-when-disabled
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag can stay set after the SPI is disabled
+  description_summary: The BSY flag can remain set after SPI is disabled, which can hang code that waits
+    for BSY to clear.
+  trigger_conditions:
+  - Master transmit mode disabled while TXE is low, or
+  - master receive-only mode disabled before an SCK edge followed RXNE, or
+  - slave mode with NSS removed during a transfer
+  workaround:
+    status: available
+    summary: Disable the SPI only in a safe state, and do not rely on BSY in receive-only master mode.
+    steps:
+    - 'Master transmit: disable SPI only when TXE = 1 and BSY = 0.'
+    - 'Master receive-only: ignore BSY.'
+    - 'Slave: keep NSS asserted for the whole transfer.'
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - bsy
+- id: st-stm32f4-410-spi-slave-to-master-early-clock
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI starts clocking when switched from slave receiver to master
+  description_summary: Switching from receive-only slave (or half-duplex receive slave) to master starts
+    the SPI clock as soon as MSTR is set, even with the SPI disabled.
+  trigger_conditions:
+  - SPI in receive-only slave mode (RXONLY = 1) or half-duplex receive slave mode
+  - Software switches it to master
+  workaround:
+    status: available
+    summary: Reset the SPI through RCC before the switch, or set MSTR and SPE together with the data register
+      preloaded for transmit.
+    steps:
+    - Reset the SPI through the reset controller before switching to master mode.
+    - Or set MSTR and SPE together, with the data register already loaded when transmitting.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - master
+  - slave
+- id: st-stm32f4-410-spi-crc-even-polynomial
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI hardware CRC is wrong with an even polynomial
+  description_summary: The SPI CRC unit computes a wrong CRC when the configured polynomial is even.
+  trigger_conditions:
+  - SPI CRC enabled
+  - Even CRC polynomial configured
+  workaround:
+    status: available
+    summary: Use an odd CRC polynomial.
+    steps:
+    - Use an odd CRC polynomial.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+  tags:
+  - crc
+- id: st-stm32f4-410-spi-last-bit-delayed-sck
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI/I2S master can corrupt the last received bit with delayed SCK feedback
+  description_summary: In SPI or I2S master receive, if the internal SCK feedback delay is too long (low
+    VDD, high temperature, heavy SCK load, slow pin speed), the last bit is not captured, so the last
+    data bit or the CRC can be wrong.
+  trigger_conditions:
+  - SPI or I2S master receive
+  - Long SCK feedback delay from low VDD, high temperature, high SCK load or low SCK pin speed
+  - High APB clock relative to the SCK pin speed setting
+  workaround:
+    status: available
+    summary: Lower the APB clock or raise the SCK pin speed in GPIOx_OSPEEDR; the document gives APB limits
+      per speed setting at 30 pF.
+    steps:
+    - Lower the APB clock.
+    - Or set a faster output speed for the SCK pin in GPIOx_OSPEEDR.
+    - At 30 pF the document allows up to 84 MHz APB for SPI and 42 MHz for I2S at high or very high speed,
+      75 and 35 MHz at medium, and 25 and 16 MHz at low.
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.11.4
+  tags:
+  - i2s
+  - crc
+  - gpio-speed
+- id: st-stm32f4-410-spi-slave-bsy-stays-high
+  vendor: st
+  family: stm32f4
+  part_numbers:
+  - STM32F410x8
+  - STM32F410xB
+  affected_silicon_revisions:
+  - A
+  - '1'
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave BSY flag can stay set at the end of a transfer
+  description_summary: In slave mode, accidental synchronisation between the CPU clock and the master
+    SCK can leave BSY set, so BSY cannot be trusted to detect the end of a transfer.
+  trigger_conditions:
+  - SPI in slave mode
+  - Software waits for BSY to clear at the end of a transfer
+  workaround:
+    status: available
+    summary: Detect the end of transfer through NSS, RXNE or a timeout after TXE, or disable SPE right
+      after the last TXE and then poll BSY.
+    steps:
+    - With hardware NSS from the master, detect the end of the transfer from NSS.
+    - In receive mode, use the RXNE of the last frame as the end of the transfer.
+    - In transmit mode, check BSY with a timeout measured from the TXE of the last frame.
+    - 'Otherwise: write the last data, poll TXE until set, clear SPE while that frame is still being sent,
+      then poll BSY until it clears.'
+  detectability: static
+  source:
+    document_id: ES0325
+    document_revision: '7'
+    date: '2025-02-14'
+    title: STM32F410x8 and STM32F410xB device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0325-stm32f410x8-stm32f410xb-device-errata-stmicroelectronics.pdf
+    section: 2.11.5
+  tags:
+  - bsy
+  - slave

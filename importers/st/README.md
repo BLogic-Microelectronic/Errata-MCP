@@ -691,6 +691,47 @@ needs its columns added to `COLUMNS`.
   2.1.1, 2.2.1, 2.6.1, 2.6.2, 2.6.3, 2.6.14, 2.10.1, and 2.14.2 and 2.14.3
   (the STM32F0 wording of those I2C entries).
 
+## Status for STM32H7R3/H7R7/H7S3/H7S7 (ES0596)
+
+- `data/st/stm32h7/errata-es0596.yaml` holds 98 records for the 98
+  limitations of ES0596 Rev 10 (2026-05-21), read from the PDF itself
+  (SHA-256 in `sources/st.yaml`). Documentation errata in Table 4 (2.3.4,
+  2.4.12) have no record.
+- Table 3 has two columns, Y and B. Sections 2.2.5, 2.2.7, 2.2.8, 2.2.9,
+  2.10.1 and 2.16.2 are marked for Y only (fixed in B); 2.16.1 (noisy
+  receive line) is marked for B only. Sections 2.2.10 to 2.2.14 print
+  "A/-", "P/-" or "N/-" for B: their records list B in
+  `partially_affected_revisions`, since ST says only parts with system flash
+  security package (SFSP) earlier than 2.1.0 are affected.
+- Table 3 numbers the OTG_HS row "False OTG_GINTSTS.CIDSCHG interrupt after
+  reset" 2.20.3, which is the number of the OTG_FS section of the same title;
+  the OTG_HS section is 2.21.2. The 2.21.2 record takes that row's revisions
+  and marks `affected_silicon_revisions` unverified, so the cross-check
+  reports it as a note. This adds one record and one field to the ST budget in
+  `tests/query/test_unverified_budget.py`.
+- `data/st/stm32h7/revisions-stm32h7rs.yaml` comes from Table 2: Y is 0x1003
+  and B is 0x2000. No `device_id` is set.
+- 77 summaries are reused from ES0392, ES0499, ES0553, ES0561, ES0621, ES0639
+  and other sheets whose text matches; OCTOSPI and HSPI names in reused XSPI
+  summaries become XSPI, and 2.2.4 adds the LSCO-on-PA2 example. 21 are new:
+  2.2.1 to 2.2.3, 2.2.5, 2.2.7 to 2.2.19, 2.4.7, 2.4.11, 2.5.1 and 2.10.1.
+
+## Status for STM32H7P4/H7P5 (ES0678)
+
+- `data/st/stm32h7/errata-es0678.yaml` holds all 35 limitations of ES0678
+  Rev 1 (2026-10-23), read from the PDF itself (SHA-256 in
+  `sources/st.yaml`). The documentation erratum in Table 4 (2.3.5) has no
+  record. Table 3 has one column, Z, so every record lists Z and none has a
+  fixed revision.
+- `data/st/stm32h7/revisions-stm32h7p.yaml` comes from Table 2: Z is 0x1001.
+  Table 2 names no register for REV_ID, so the map marks `id_source`
+  unverified. This adds one map to the ST revision-map budget in
+  `tests/query/test_unverified_budget.py`. No `device_id` is set.
+- 26 summaries are reused from ES0392, ES0499, ES0250 and other sheets whose
+  text matches. 9 are new: 2.2.1 (NJTRST low resets SWD), 2.4.1 to 2.4.3
+  (XSPI), 2.6.1 and 2.6.2 (dual-mode ADC timing), 2.7.2 to 2.7.4 (HRTIM
+  deadtime).
+
 ## Status for STM32F412 (ES0305) and STM32F413/F423 (ES0372)
 
 - `errata-es0305.yaml` holds all 72 limitations of ES0305 Rev 15
@@ -709,3 +750,24 @@ needs its columns added to `COLUMNS`.
 - Most summaries are reused from sheets whose text matches. New ones: ES0305
   2.2.13 and ES0372 2.14.6 (SPI CRC frozen in DMA full-duplex mode). The
   FSMC records name the controller as each sheet does.
+
+## Status for STM32F469/F479 (ES0321) and STM32F410 (ES0325)
+
+- `errata-es0321.yaml` holds all 90 limitations of ES0321 Rev 14
+  (2026-07-17), Table 3 columns A, 1, and `errata-es0325.yaml` all 58 of
+  ES0325 Rev 7 (2025-02-14), columns A, 1, Z. Both are read from the PDF
+  itself (SHA-256 in `sources/st.yaml`); the cross-check confirms every
+  Table 3 row. Documentation errata in Table 4 have no record.
+- Revision maps from Table 2: `revisions-stm32f469-479.yaml` and
+  `revisions-stm32f410.yaml` (A and 1 both 0x1000, merged cells in Table 2;
+  the package marking tells them apart). ES0325 Table 3 has a column Z that
+  Table 2 does not list; the F410 map keeps Z with no REV_ID and marks
+  `revisions` unverified, which adds one map to the ST revision-map budget in
+  `tests/query/test_unverified_budget.py`. No `device_id` is set.
+- Most summaries are reused from sheets whose text matches. New ones: ES0321
+  2.14.7 (SPI CRC frozen in DMA full-duplex mode), 2.2.13 (WUPF stuck after
+  an RTC wakeup from Standby) and 2.2.14 (FMC_SDNWEN not on PA7). The FMC
+  records name the controller as the sheet does, and ES0321 2.2.10 adds that
+  sheet's package list.
+- `tests/query/test_real_data.py` used STM32F469NI as an STM32F4 part with no
+  data; it now uses STM32F439ZI.

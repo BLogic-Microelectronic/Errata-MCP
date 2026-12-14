@@ -88,6 +88,8 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32F427xx, STM32F429xx | ST ES0206 | Rev 24 (2026-07-16) | 95 |
 | STM32F412xE, STM32F412xG | ST ES0305 | Rev 15 (2025-02-14) | 72 |
 | STM32F413xG, STM32F413xH, STM32F423xH | ST ES0372 | Rev 8 (2026-04-08) | 71 |
+| STM32F469xx, STM32F479xx | ST ES0321 | Rev 14 (2026-07-17) | 90 |
+| STM32F410x8, STM32F410xB | ST ES0325 | Rev 7 (2025-02-14) | 58 |
 | STM32G071xx | ST ES0418 | Rev 6 (2026-09-29) | 54 |
 | STM32G070xx | ST ES0468 | Rev 6 (2026-09-29) | 41 |
 | STM32G031xx | ST ES0487 | Rev 7 (2026-09-29) | 46 |
@@ -131,6 +133,8 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32H745xI, STM32H745xG, STM32H755xI, STM32H747xI, STM32H747xG, STM32H757xI | ST ES0445 | Rev 7 (2026-10-30) | 116 |
 | STM32H723xx, STM32H733xx, STM32H725xx, STM32H735xx, STM32H730xx | ST ES0491 | Rev 9 (2024-06-17) | 98 |
 | STM32H7A3xI, STM32H7A3xG, STM32H7B0xB, STM32H7B3xI | ST ES0478 | Rev 12 (2025-07-03) | 63 |
+| STM32H7R3xx, STM32H7R7xx, STM32H7S3xx, STM32H7S7xx | ST ES0596 | Rev 10 (2026-05-21) | 98 |
+| STM32H7P4xx, STM32H7P5xx | ST ES0678 | Rev 1 (2026-10-23) | 35 |
 | STM32F103x8, STM32F103xB | ST ES096 | Rev 15 (2022-03-30) | 59 |
 | STM32F103xC, STM32F103xD, STM32F103xE | ST ES0340 | Rev 17 (2022-06-28) | 76 |
 | STM32F303xB, STM32F303xC | ST ES0204 | Rev 11 (2022-03-24) | 37 |
@@ -206,6 +210,10 @@ Fields we could not confirm from the source are listed in the record's
   and 4 read 0x100F, 5 and 6 read 0x101F. The data lists the same errata for
   each pair, so a lookup by one of these REV_IDs answers for both and says so;
   the package marking tells the revisions apart.
+- STM32F412, STM32F413/F423, STM32F469/F479 and STM32F410 also have revisions
+  that share a REV_ID (merged cells in Table 2). ES0325 Table 3 has a column
+  for revision Z of STM32F410 that its Table 2 does not list, so that map has
+  no REV_ID for Z and marks `revisions` unverified.
 - STM32F415xx/STM32F417xx (the crypto variants) share the ES0182 records and
   revision map with STM32F405xx/STM32F407xx; as on F405, Ethernet errata are
   left out for STM32F415xx, which has no Ethernet MAC (datasheet DS8597).

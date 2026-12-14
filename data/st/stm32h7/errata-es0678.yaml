@@ -1,0 +1,1171 @@
+# STM32H7P4xx/H7P5xx errata from ST ES0678 Rev 1 (2026-10-23).
+# Summaries are our own words; read the cited section before relying on them.
+# Table 3 has one column, revision Z (revisions-stm32h7p.yaml), so every
+# record lists Z and none has a fixed revision.
+# Where an ST section reads the same as in a sheet already in this
+# repository, its summary is reused (records cite ES0678). The documentation
+# erratum in Table 4 (2.3.5) has no record.
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32h7-7p4-pld-linefill-to-faulting-address
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: core
+  title: PLD can trigger a cache line-fill from an address that would MemManage-fault
+  description_summary: With the MPU and data cache on, a PLD (preload hint) to an unmapped or no-access
+    cacheable address can still cause a line-fill. Software cannot read the data, but the access itself
+    can hit side-effect registers or memory that never answers.
+  trigger_conditions:
+  - Data cache and MPU enabled, default memory map not used
+  - PLD, possibly speculative, to an unmapped or access-restricted cacheable address
+  workaround:
+    status: available
+    summary: Cover all unmapped memory with MPU region 0 set inaccessible, execute-never and strongly-ordered;
+      make mapped regions that the current privilege must not access non-cacheable.
+    steps:
+    - Program MPU region 0 to cover the whole 4 GB address space (ENABLE = 1, SIZE = 0b11111, all sub-regions
+      enabled) as execute-never (XN = 1), no access at any privilege (AP = 0b000) and strongly-ordered
+      (TEX = 0b000, C = 0, B = 0), so unmapped memory is never accessed.
+    - Make mapped regions that the current privilege level must not access strongly-ordered (TEX = 0b000,
+      C = 0, B = 0), so they are not cached.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+  tags:
+  - cortex-m7
+  - mpu
+  - pld
+  - dcache
+- id: st-stm32h7-7p4-mbist-icache-error-not-reported
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: core
+  title: Online MBIST does not report software lookups to the ICACHE under test
+  description_summary: In the software-assisted online MBIST use case, a software lookup in the ICACHE
+    while it is locked for testing does not raise MBISTERR[0], so the core can stall for a long time with
+    no clear cause. Fault detection in the memory itself is not affected.
+  trigger_conditions:
+  - Software-assisted online MBIST of the ICACHE
+  - ICACHE not disabled by software before the test starts
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.1.2
+  tags:
+  - cortex-m7
+  - mbist
+  - icache
+- id: st-stm32h7-7p4-ecc-error-locked-debr-stale-dcache
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: core
+  title: ECC error on a store leaves stale data cached when both DEBR registers are locked
+  description_summary: If DEBR0 and DEBR1 are both locked and a cacheable store finds an ECC error in
+    its set, the store goes to the bus but not into the data cache, which then holds stale data.
+  trigger_conditions:
+  - Both data cache error bank registers (DEBR0, DEBR1) locked
+  - Cacheable store to an allocated line whose set has an ECC error
+  workaround:
+    status: available
+    summary: Do not lock both error bank registers.
+    steps:
+    - Do not lock both error bank registers.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.1.3
+  tags:
+  - cortex-m7
+  - dcache
+  - ecc
+  - debr
+- id: st-stm32h7-7p4-store-after-invalidate-no-barrier
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: core
+  title: Store right after a cache invalidate without a barrier can leave stale cache data
+  description_summary: A write-through store that follows a data cache invalidate (DCCIMVAC, DCCISW, DCIMVAC,
+    DCISW) on the same line with no DSB or DMB in between can miss the following line-fill, leaving stale
+    data in the cache.
+  trigger_conditions:
+  - Data cache invalidate or clean-and-invalidate on a line
+  - Write-through store to that line with no DMB/DSB in between
+  - Line-fill to the same line
+  workaround:
+    status: available
+    summary: Put a DMB between the cache maintenance operation and the store.
+    steps:
+    - Insert a DMB between the cache maintenance operation and the store.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.1.4
+  tags:
+  - cortex-m7
+  - dcache
+  - cache-maintenance
+  - barrier
+- id: st-stm32h7-7p4-njtrst-low-drops-swd
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: debug
+  title: Driving NJTRST (PB4) low also resets the SWD port
+  description_summary: A low level on the NJTRST input (PB4) resets the serial wire debug unit too, so
+    a debugger connected through SWD can lose its connection.
+  trigger_conditions:
+  - Debug through SWD
+  - PB4 (NJTRST) driven low, also while PB4 is reconnected to NJTRST by a system reset
+  workaround:
+    status: available
+    summary: Make PB4 a GPIO at boot, and hold PB4 high across a system reset until software reconfigures
+      it.
+    steps:
+    - Configure PB4 as a GPIO early in boot; this disconnects NJTRST from the pin.
+    - A system reset reconnects PB4 to NJTRST, so keep PB4 at a high level during reset until software
+      has made it a GPIO again.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - swd
+  - njtrst
+  - pb4
+- id: st-stm32h7-7p4-sync-burst-dummy-reads
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC inserts two dummy reads at the end of synchronous bursts
+  description_summary: Synchronous memory burst reads end with two extra read cycles. The extra data is
+    discarded and the document reports no functional failure.
+  trigger_conditions:
+  - Burst read from a synchronous memory through the FMC
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - burst
+- id: st-stm32h7-7p4-fsmc-nand-busy-wrong-data
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Wrong data read from a NAND that is still busy
+  description_summary: If R/B (on NWAIT) goes active as chip select is released after a read command,
+    the NAND controller can miss it and sample wrong data when MEMSET is 0x00 or ATTHOLD is 0x00 or 0x01.
+  trigger_conditions:
+  - NAND flash with R/B connected to NWAIT
+  - MEMSET = 0x00, or ATTHOLD = 0x00 or 0x01
+  workaround:
+    status: available
+    summary: Set MEMSET above 0x00 or ATTHOLD above 0x01.
+    steps:
+    - Set MEMSET above 0x00, or ATTHOLD above 0x01.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.3.2
+  tags:
+  - nand
+- id: st-stm32h7-7p4-unaligned-read-unsupported
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC does not support unaligned reads
+  description_summary: A read at an unaligned address, such as a half-word read at an odd address, is
+    not supported in the FMC region.
+  trigger_conditions:
+  - Unaligned read in the FMC address region
+  workaround:
+    status: partial
+    summary: Build code that touches the FMC region with an option that keeps accesses aligned (for example
+      --no_unaligned_access).
+    steps:
+    - Compile code that accesses the FMC region with a compiler option that keeps data accesses aligned,
+      such as --no_unaligned_access.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.3.3
+  tags:
+  - fmc
+  - unaligned
+- id: st-stm32h7-7p4-psram-clock-duty-cycle-div3
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC continuous clock duty cycle changes after a PSRAM transfer at divide-by-3
+  description_summary: With CLKDIV = 0x02 the clock duty cycle flips from 2/3 high to 1/3 high on the
+    first clock after a transfer, giving a narrow pulse.
+  trigger_conditions:
+  - FMC continuous clock mode with PSRAM
+  - CLKDIV = 0x02
+  workaround:
+    status: available
+    summary: Usually harmless; if the PSRAM needs a continuous clock and tCLKmin is violated, use CLKDIV
+      = 0x03.
+    steps:
+    - Usually nothing is needed, as the clock is not used after the transfer.
+    - If the PSRAM needs a continuous clock and tCLKmin is not met, set CLKDIV = 0x03 (division by 4).
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.3.4
+  tags:
+  - fmc
+  - psram
+  - continuous-clock
+- id: st-stm32h7-7p4-xspi-deadlock-request-during-disable
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: XSPI can deadlock if a request arrives while it is being disabled
+  description_summary: 'A new transaction request arriving after ENABLE is cleared but while BUSY is still
+    set can deadlock: the CPU waits for an error response that never comes, and the controller waits for
+    an acknowledge that cannot arrive while it is being disabled.'
+  trigger_conditions:
+  - XSPI disabled (ENABLE cleared) while BUSY is still set
+  - New transaction request during that window
+  workaround:
+    status: available
+    summary: Make sure every transaction has completed, using barriers, before clearing ENABLE.
+    steps:
+    - Use synchronization barriers to complete all pending XSPI transactions before clearing ENABLE.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - xspi
+  - deadlock
+- id: st-stm32h7-7p4-xspi-last-address-read-corrupted
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: XSPI read of the last memory address can be corrupted by a following request
+  description_summary: The read of the very last memory address is taken straight from the I/O pins. If
+    a new request arrives before that pin fetch, the read is treated as finished (NCS high), the pin data
+    are flushed and the last data read are wrong.
+  trigger_conditions:
+  - Read of the last memory address (last 8-bit aligned address in octal mode, last 16-bit aligned in
+    16-bit mode)
+  - New request arriving before the data are taken from the pins
+  workaround:
+    status: available
+    summary: Do not access the last memory address.
+    steps:
+    - Keep data away from the last 8-bit aligned address (octal mode) or last 16-bit aligned address (16-bit
+      mode) of the memory.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.4.2
+  tags:
+  - xspi
+  - read
+- id: st-stm32h7-7p4-xspi-read-mismatch-after-disable
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Disabling the XSPI during a read can leave stale data after re-enabling
+  description_summary: If ENABLE is cleared after a read request but before its data arrive (BUSY still
+    set), the FIFO read pointer can be left out of date and data read after the controller is enabled
+    again do not match.
+  trigger_conditions:
+  - XSPI disabled between a read request and its data (BUSY set)
+  - Controller enabled again afterwards
+  workaround:
+    status: available
+    summary: Make sure every transaction has completed, using barriers, before clearing ENABLE.
+    steps:
+    - Use synchronization barriers to complete all pending XSPI transactions before clearing ENABLE.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.4.3
+  tags:
+  - xspi
+  - fifo
+- id: st-stm32h7-7p4-end-bit-not-checked
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDMMC does not check command response and receive data end bits
+  description_summary: A reception whose only fault is a wrong end bit is not detected. ST notes the data
+    itself is correct, so communication does not fail.
+  trigger_conditions:
+  - SDMMC command response or data reception
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - sdmmc
+  - end-bit
+- id: st-stm32h7-7p4-dual-mode-injected-fixed-latency-off-by-one
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Fixed injected trigger latency can vary by one clock in dual regular simultaneous or interleaved
+    mode
+  description_summary: In dual regular simultaneous or interleaved mode (DUAL = 0x06 or 0x07 in ADCC_CCR),
+    an injected trigger interrupts the regular conversions of both ADCs, and with a fixed trigger latency
+    configured, the latency can differ by one clock cycle from one conversion to the next.
+  trigger_conditions:
+  - Dual mode DUAL[4:0] = 0x06 or 0x07
+  - Injected conversions with fixed trigger latency on both ADCs
+  workaround:
+    status: available
+    summary: Use dual mode 0x01 or 0x03, or keep injected triggers from occurring when regular conversions
+      are stopped.
+    steps:
+    - Select another dual mode, DUAL[4:0] = 0x01 or 0x03.
+    - Or make sure no injected trigger occurs when regular conversions are stopped (ADSTP set in ADC_CR).
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - dual-mode
+  - injected
+  - latency
+- id: st-stm32h7-7p4-simultaneous-regular-jadstp-timing-shift
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Stopping injected conversions in dual simultaneous regular mode can shift ADC1/ADC2 timing by
+    one clock
+  description_summary: In simultaneous regular mode (DUAL = 0x06 in ADCC_CCR), if JADSTP coincides with
+    an injected trigger while regular conversions run, ADC1 and ADC2 can end up one clock cycle apart.
+  trigger_conditions:
+  - Dual mode DUAL[4:0] = 0x06 with regular conversions ongoing
+  - Injected conversion stop (JADSTP) at the same time as an injected trigger
+  workaround:
+    status: available
+    summary: Keep these events apart, stop regular conversions or the injected trigger first, or use dual
+      mode 0x01 or 0x02.
+    steps:
+    - Do not let an injected trigger, an injected stop and a regular start in simultaneous mode happen
+      at the same time.
+    - Or stop regular conversions before stopping injected conversions.
+    - Or stop the injected trigger source before stopping injected conversions.
+    - Or set DUAL[4:0] to 0x01 or 0x02.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - dual-mode
+  - injected
+  - jadstp
+- id: st-stm32h7-7p4-hrtim-delayed-idle-deadtime
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: HRTIM delayed idle protection can apply the wrong output state during deadtime
+  description_summary: 'With deadtime enabled and one IDLESx bit set, entering delayed or balanced idle
+    during the deadtime can skip the IDLESx state: both outputs inactive with positive deadtime, or both
+    active (cross-conduction) with negative deadtime.'
+  trigger_conditions:
+  - HRTIM deadtime enabled
+  - Exactly one of IDLES1 and IDLES2 set
+  - Delayed protection entered during deadtime
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - hrtim
+  - deadtime
+  - cross-conduction
+- id: st-stm32h7-7p4-hrtim-deadtime-insertion-mode-not-functional
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: HRTIM deadtime insertion modes can violate the deadtime
+  description_summary: With deadtime insertion mode on (DTM = 01 or 10 in HRTIM_DTxR), deadtimes are not
+    always respected, which can create deadtime violations. DTM must stay 00; the legacy deadtime mode
+    (DTM = 00, DTEN = 1) is not affected.
+  trigger_conditions:
+  - HRTIM deadtime insertion mode, DTM[1:0] = 01 or 10
+  workaround:
+    status: none
+    summary: None; keep DTM = 00. To stop complementary switching temporarily, update the preloadable
+      DTEN bit instead.
+    steps:
+    - Keep DTM[1:0] = 00 and use the legacy deadtime mode.
+    - To disable an output temporarily (for example a buck low side in discontinuous mode), change DTEN
+      dynamically.
+    - For cycle-by-cycle protection without deadtime insertion, see AN4539 (HRTIM cookbook).
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.7.2
+  tags:
+  - hrtim
+  - deadtime
+- id: st-stm32h7-7p4-hrtim-push-pull-negative-deadtime-null
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: HRTIM negative deadtime gives zero deadtime in push-pull mode
+  description_summary: In push-pull mode, a negative deadtime setting (STRx and/or SDTFx = 1 in HRTIM_TIMxCR)
+    results in a null deadtime.
+  trigger_conditions:
+  - HRTIM push-pull mode
+  - Negative deadtime configured (STRx or SDTFx = 1)
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.7.3
+  tags:
+  - hrtim
+  - deadtime
+  - push-pull
+- id: st-stm32h7-7p4-hrtim-push-pull-deadtime-shortened
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: HRTIM falling deadtime can be up to one kernel clock short in push-pull mode
+  description_summary: In push-pull mode with positive deadtime, the effective falling deadtime can be
+    shorter than DTFx[8:0] by strictly less than one hrtim_ker_ck period (at most 31/32 of it).
+  trigger_conditions:
+  - HRTIM push-pull mode with positive deadtime
+  workaround:
+    status: none
+    summary: Add one hrtim_ker_ck to the falling deadtime, or create the deadtime with a compare event.
+    steps:
+    - Program the falling deadtime one hrtim_ker_ck longer; output 2's inactive-to-active edge may still
+      jitter by up to one clock.
+    - Or, since push-pull outputs never overlap, set the output with a compare event delayed by the deadtime
+      at the start of each push or pull phase.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.7.4
+  tags:
+  - hrtim
+  - deadtime
+  - push-pull
+- id: st-stm32h7-7p4-lptim-stuck-irq-disable
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM interrupt can stay stuck when the LPTIM is disabled
+  description_summary: Clearing ENABLE in LPTIM_CR in a short window around an LPTIM interrupt can leave
+    the wake-up interrupt line active, so the device cannot enter any Stop mode.
+  trigger_conditions:
+  - LPTIM disabled near an LPTIM interrupt
+  workaround:
+    status: available
+    summary: Reset the LPTIM through its RCC reset bit instead of clearing ENABLE.
+    steps:
+    - To stop an LPTIM, do not clear ENABLE in LPTIM_CR; set and then clear its LPTIMxRST bit in the RCC
+      instead.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32h7-7p4-lptim-arrm-cmpm-missed-slow-apb
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM one-shot can miss ARRM and CMPM with a slow APB clock and odd repetition
+  description_summary: In one-shot mode with the APB clock slower than the kernel clock and an odd REP
+    value, ARRM and CMPM may not be set at the end of the repetition cycle.
+  trigger_conditions:
+  - LPTIM one-shot mode
+  - APB clock lower than kernel clock
+  - Odd value in LPTIM_RCR
+  workaround:
+    status: available
+    summary: Keep ARR and CMP at or above KER_CLK / (2 x APB_CLK).
+    steps:
+    - In one-shot mode with the APB clock slower than the kernel clock, program ARR and CMP to values
+      of at least KER_CLK / (2 x APB_CLK).
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - lptim
+- id: st-stm32h7-7p4-lptim-dier-write-clears-flag
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Changing an LPTIM_DIER bit clears the matching LPTIM_ISR flag
+  description_summary: Any change to an interrupt enable bit in LPTIM_DIER also clears the corresponding
+    status flag in LPTIM_ISR.
+  trigger_conditions:
+  - LPTIM_DIER modified while a flag may be pending
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.8.3
+  tags:
+  - lptim
+  - interrupt
+- id: st-stm32h7-7p4-rtc-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC subsecond alarm flag keeps setting while the core is halted
+  description_summary: With a subsecond alarm configured, the alarm flag can be set again and again while
+    the core is stopped by the debugger, so clearing it has no effect.
+  trigger_conditions:
+  - Core halted in debug (breakpoint or semihosting printf)
+  - Subsecond alarm used (MASKSS non-zero in RTC_ALRMASSR or RTC_ALRMBSSR)
+  - Alarm condition met just before the halt
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - alarm
+  - debug
+- id: st-stm32h7-7p4-rtc-calendar-shadow-transient
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Calendar read through shadow registers can rarely return a wrong value
+  description_summary: With BYPSHAD = 0, RTC_SSR, RTC_TR and RTC_DR may very rarely be copied to the shadow
+    registers mid-transition, giving a value that is wrong for one RTC kernel clock cycle.
+  trigger_conditions:
+  - BYPSHAD = 0
+  - Reading RTC_SSR, RTC_TR or RTC_DR
+  workaround:
+    status: available
+    summary: Set BYPSHAD, read the calendar twice and repeat until two reads match.
+    steps:
+    - Set BYPSHAD in RTC_CR to bypass the shadow registers.
+    - Read the calendar registers twice and compare the results.
+    - If the two reads differ, repeat the read-and-compare until two consecutive reads match.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - calendar
+  - shadow-registers
+- id: st-stm32h7-7p4-rtc-tamp-write-protected-stuck
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Writing RTC_SCR, TAMP_SCR or BKERASE with backup write protection on hangs the system
+  description_summary: Writing 1 to any bit of RTC_SCR or TAMP_SCR, or to BKERASE in TAMP_CR2, while write
+    protection is enabled in the PWR controller leaves the system stuck until a reset. The reference manual
+    sequence avoids it.
+  trigger_conditions:
+  - Write to RTC_SCR, TAMP_SCR or TAMP_CR2 BKERASE
+  - Backup domain write protection enabled in PWR
+  workaround:
+    status: none
+    summary: None. Only a system reset recovers; follow the reference manual sequence so the write protection
+      is disabled first.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.9.3
+  tags:
+  - tamp
+  - write-protection
+  - hang
+- id: st-stm32h7-7p4-short-setup-time-wrong-sampling
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Wrong sampling when data setup time is shorter than one kernel clock
+  description_summary: If tSU;DAT is shorter than one I2CCLK period, the I2C samples the previous SDA
+    level, which can corrupt an address, a data byte or an ACK bit.
+  trigger_conditions:
+  - Data setup time on the line shorter than one I2CCLK period
+  workaround:
+    status: partial
+    summary: Raise I2CCLK so its period fits in the setup time (for example 4 MHz or more for 250 ns in
+      Standard mode), or lengthen the transmitter setup time.
+    steps:
+    - 'Raise the I2C kernel clock so its period is shorter than the transmitter''s minimum data setup
+      time: at least 4 MHz for 250 ns (Standard mode), 10 MHz for 100 ns (Fast mode), 20 MHz for 50 ns
+      (Fast-mode Plus).'
+    - Or lengthen the transmitter's minimum data setup time.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - timing
+- id: st-stm32h7-7p4-i2c-spurious-bus-error-controller
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious I2C bus error in controller mode
+  description_summary: In controller mode the I2C can flag a bus error (BERR, with its interrupt if enabled)
+    that did not happen. The transfer itself is not disturbed.
+  trigger_conditions:
+  - I2C in controller (master) mode
+  workaround:
+    status: available
+    summary: On a bus error interrupt in controller mode, just clear BERR and carry on with the transfer.
+    steps:
+    - When a bus error interrupt comes in controller mode, clear BERR in software and carry on with the
+      transfer as normal.
+  detectability: documentation_only
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - berr
+- id: st-stm32h7-7p4-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during reception can lose or corrupt data
+  description_summary: If software clears ABREN in USART_CR2 after an auto baud rate detection while a
+    reception is in progress, the receiver may miss or corrupt data.
+  trigger_conditions:
+  - Auto baud rate detection used
+  - ABREN cleared while a reception is ongoing
+  workaround:
+    status: available
+    summary: Leave ABREN set.
+    steps:
+    - Do not clear ABREN.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - auto-baud-rate
+- id: st-stm32h7-7p4-ne-set-with-onebit
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: Noise error flag is set on the START bit with one-bit sampling
+  description_summary: With ONEBIT set in USART_CR3, NE should stay cleared, but noise on the START bit
+    still sets it.
+  trigger_conditions:
+  - ONEBIT = 1 (one sample bit method)
+  - Noise on the START bit
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - noise-error
+  - onebit
+- id: st-stm32h7-7p4-lpuart-low-brr-jitter
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART transmit jitter at a non-integer clock-to-baud ratio between 3 and 4
+  description_summary: The LPUART bit-length sequence is not reset between bytes. If the kernel clock
+    to baud rate ratio is not an integer and lies between 3 and 4 (for example 32.768 kHz at 9600 baud),
+    the jitter can make the receiver lose sync and corrupt data.
+  trigger_conditions:
+  - LPUART transmitter
+  - Kernel clock / baud rate is a non-integer between 3 and 4
+  workaround:
+    status: partial
+    summary: Raise the LPUART kernel clock or lower the baud rate; on the receiver side, oversample from
+      a faster clock where possible.
+    steps:
+    - 'On the transmitter, raise the ratio of LPUART kernel clock to baud rate: increase the kernel clock
+      or lower the baud rate.'
+    - On the receiver, generate the baud rate from a higher frequency with oversampling where the receiver
+      supports it.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+  tags:
+  - lpuart
+  - baud-rate
+  - lse
+- id: st-stm32h7-7p4-spi-rdy-late-high-sck
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave RDY output can be too late at high serial clock rates
+  description_summary: With RDY enabled (RDIOM), the slave may not signal Not ready in time when SCK exceeds
+    2x, 6x or 14x the APB clock for 8-15, 16-23 or 24-32 bit data, causing overrun or underrun.
+  trigger_conditions:
+  - SPI slave with RDIOM set
+  - SCK above the listed multiples of the APB clock
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+  tags:
+  - rdy
+  - slave
+- id: st-stm32h7-7p4-edge-filter-desync
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN can desynchronize with edge filtering enabled
+  description_summary: With EFBI set, if the end of the integration phase meets a falling edge on FDCAN_Rx,
+    the first bit can be received wrong; CRC catches it and an error frame is sent. Standard frames are
+    not affected.
+  trigger_conditions:
+  - EFBI set in FDCAN_CCCR
+  - Falling edge on Rx at the end of the integration phase
+  workaround:
+    status: available
+    summary: Disable edge filtering or rely on retransmission.
+    steps:
+    - Disable edge filtering, or let the frame be retransmitted.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.14.1
+  tags:
+  - fdcan
+  - edge-filtering
+- id: st-stm32h7-7p4-tx-fifo-order-inverted
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN can send two Tx FIFO messages in the wrong order
+  description_summary: When a dedicated Tx buffer and the Tx FIFO are both used (TFQM = 0) and the buffer
+    holds higher-priority messages, two consecutive FIFO messages can be swapped.
+  trigger_conditions:
+  - TFQM = 0, dedicated Tx buffer and Tx FIFO both used
+  - Tx buffer messages have higher priority than FIFO messages
+  workaround:
+    status: available
+    summary: Keep only one FIFO element pending, use only the Tx FIFO, or use two dedicated Tx buffers
+      in turn.
+    steps:
+    - 'Either request only one Tx FIFO element at a time: fill elements freely, but request the next one
+      only after the previous one is sent and the FIFO is empty (TFE set in FDCAN_IR).'
+    - Or send every message, including the higher-priority one, from the Tx FIFO, accepting that it waits
+      for the messages before it.
+    - 'Or use two dedicated Tx buffers (for example 4 and 5) in turn instead of the FIFO: request one
+      with its ARx bit in FDCAN_TXBAR, write the next message to the other, wait for the first to complete
+      (TOx in FDCAN_TXBTO), then request the other.'
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.14.2
+  tags:
+  - fdcan
+  - tx-fifo
+  - priority
+- id: st-stm32h7-7p4-otg-fs-zlp-replaced-by-data
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS device can send a data packet instead of a zero-length packet
+  description_summary: If an IN endpoint is enabled together with or just after CNAK, two AHB cycles before
+    the host token ends, a wrong data packet may be sent in place of a ZLP. ST has not seen it in a real
+    application.
+  trigger_conditions:
+  - Device mode IN transfer with XFRSIZ = 0 and PKTCNT = 1
+  - EPENA set together with or right after CNAK
+  workaround:
+    status: available
+    summary: Set SNAK, wait 20 AHB cycles, set EPENA, wait 15 AHB cycles, then set CNAK.
+    steps:
+    - Write DIEPCTLx with SNAK = 1 and CNAK = 0.
+    - Wait 20 AHB clock cycles.
+    - Set EPENA.
+    - Wait 15 AHB clock cycles.
+    - Write CNAK = 1 and SNAK = 0.
+  detectability: static
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.15.1
+  tags:
+  - device
+  - zlp
+- id: st-stm32h7-7p4-ordered-set-kcode-errors-invalid
+  vendor: st
+  family: stm32h7
+  part_numbers:
+  - STM32H7P4xx
+  - STM32H7P5xx
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: ucpd
+  title: UCPD reports an ordered set with several errors in one K-code as invalid
+  description_summary: RXERR is raised for any multiple errors, even when they are all in one K-code,
+    where the reference manual says RXSOP3OF4 should flag it; the device still meets the Power Delivery
+    standard.
+  trigger_conditions:
+  - Ordered set received with several errors inside one K-code
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0678
+    document_revision: '1'
+    date: '2026-10-23'
+    title: STM32H7Pxxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0678-stm32h7pxxx-device-errata-stmicroelectronics.pdf
+    section: 2.16.1
+  tags:
+  - usb-pd
