@@ -1,0 +1,30 @@
+# Silicon revisions of STM32F101x4/6, STM32F102x4/6 and STM32F103x4/6, from
+# ES0348 Rev 10, Table 2 ("Device variants"): markings A and 1 for all three
+# lines, both with REV_ID 0x1000, so the REV_ID cannot tell them apart; the
+# device marking can. Revisions are listed in the table's order. The DEV_ID of
+# this group is not set here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f1
+part_numbers: [STM32F101x4, STM32F101x6, STM32F102x4, STM32F102x6, STM32F103x4, STM32F103x6]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0348 Table 2, note 2). The register
+    is readable only in debug mode; user software reads 0 (ES0348 section 2.2.2).
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+    notes: Revisions A and 1 share this REV_ID (ES0348 Table 2); the device marking tells them apart.
+  - name: "1"
+    id_value: "0x1000"
+    notes: Revisions A and 1 share this REV_ID (ES0348 Table 2); the device marking tells them apart.
+source:
+  document_id: ES0348
+  document_revision: "10"
+  date: 2022-06-20
+  title: STM32F101x4/6, STM32F102x4/6 and STM32F103x4/6 device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0348-stm32f101x46-stm32f102x46-stm32f103x46-device-errata-stmicroelectronics.pdf
+  section: Table 2
