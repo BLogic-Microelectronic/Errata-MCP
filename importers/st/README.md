@@ -404,6 +404,20 @@ needs its columns added to `COLUMNS`.
 - `data/st/stm32wb0/revisions-stm32wb05.yaml` comes from Table 1: revision
   code 9 with DIE_ID 0x121, read from the SYSCFG DIE_ID register.
 
+## Status for STM32WL33xx (ES0612)
+
+- `data/st/stm32wl3/errata-es0612.yaml` holds the 34 limitations of ES0612
+  Rev 9 (4 November 2026), Table 3, read on 2026-12-14 through a web text
+  extractor. Table 3 has one column, Rev. Z, so every record lists Z only;
+  the sheet gives no limitation status for Rev. B. The documentation errata
+  2.5.3 and 2.9.1 have no record.
+- All 34 sections print the same text and status as ES0660 and reuse those
+  summaries after reading both. 2.2.1 is written from ES0612, which adds PA7.
+- `revisions-stm32wl33cx.yaml` and `revisions-stm32wl33kx.yaml` come from
+  Table 2: B with DIE_ID 0x120 (Cx) and 0x121 (Kx), Z with 0x124, from
+  SYSCFG_DIE_ID. The extracted cells are flattened, so the package pairing of
+  the B values follows row order and both maps list `revisions` as unverified.
+
 ## Status for STM32WL3RK8/RKB (ES0660)
 
 - `data/st/stm32wl3/errata-es0660.yaml` holds the 34 limitations of ES0660

@@ -1,0 +1,29 @@
+# Silicon revisions of STM32WL33Kx, from ES0612 Rev 9, Table 2 ("Device
+# variants"): revision B and revision Z (DIE_ID 0x124), read from the
+# SYSCFG_DIE_ID register (note 2). The extracted table lists STM32WL33Cx and
+# STM32WL33Kx, then B with 0x120 and 0x121, then Z with 0x124. Taking the
+# values in row order gives B = 0x121 for STM32WL33Kx, but the cells are
+# flattened, so `revisions` is listed as unverified. Table 3 gives limitation
+# status for Rev. Z only.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32wl3
+part_numbers: [STM32WL33K8, STM32WL33KB, STM32WL33KC]
+id_source:
+  location: SYSCFG_DIE_ID
+  field: DIE_ID
+  notes: ES0612 Table 2, note 2, names the SYSCFG_DIE_ID register.
+revisions:
+  - name: "B"
+    id_value: "0x121"
+  - name: "Z"
+    id_value: "0x124"
+source:
+  document_id: ES0612
+  document_revision: "9"
+  date: 2026-11-04
+  title: STM32WL33xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+  section: Table 2
+unverified_fields: [revisions]

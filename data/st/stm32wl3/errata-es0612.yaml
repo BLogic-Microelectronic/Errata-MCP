@@ -1,0 +1,1054 @@
+# STM32WL33xx errata from ST ES0612 Rev 9 (2026-11-04).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 3 has one status column, Rev. Z; the sheet gives no limitation status
+# for Rev. B, so every record lists Z only.
+# Documentation errata 2.5.3 and 2.9.1 have no record.
+# All 34 sections print the same text and status as ES0660 (STM32WL3RK8/RKB)
+# and reuse those summaries after reading both; each record cites ES0612.
+# 2.2.1 is written from ES0612, whose pin list adds PA7.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32wl3-33-nonbonded-gpio-pullup-current
+  vendor: st
+  family: stm32wl3
+  part_numbers: &id001
+  - STM32WL33C8
+  - STM32WL33CB
+  - STM32WL33CC
+  - STM32WL33K8
+  - STM32WL33KB
+  - STM32WL33KC
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Nonbonded GPIOs draw extra current in their reset configuration
+  description_summary: After reset, some nonbonded GPIOs are push-pull outputs at level 0 with the pull-up
+    on, which adds about 1.2 mA in Run mode. The pins are PA4 to PA7, PA12 to PA15, PB3 to PB5 and PB8
+    to PB11.
+  trigger_conditions:
+  - Reset configuration of the nonbonded GPIOs kept
+  workaround:
+    status: available
+    summary: At startup, enable the pull-down instead of the pull-up on the nonbonded GPIOs.
+    steps:
+    - At startup, reconfigure PA4 to PA7, PA12 to PA15, PB3 to PB5 and PB8 to PB11 with the pull-down
+      enabled instead of the pull-up.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32wl3-33-subg-tx-abort-ahb-violation
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: radio
+  title: 'MR_SUBG: aborting a TX command can cause unpredictable behavior'
+  description_summary: Sending SABORT while a TX command is still in its DBM prefetch phase can cause
+    an AHB protocol violation and unpredictable behavior.
+  trigger_conditions:
+  - SABORT sent during a TX command
+  - Radio still in the DBM prefetch phase
+  workaround:
+    status: available
+    summary: Send SABORT only once the radio FSM has reached the TX state.
+    steps:
+    - Check that the radio FSM state is TX before sending the SABORT command.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+- id: st-stm32wl3-33-subg-dbm-threshold-flags-wrong
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: radio
+  title: 'MR_SUBG: DBM threshold status flags can be reported wrongly'
+  description_summary: If DATABUFFER_THR is changed between two commands, TX_ALMOST_EMPTY_x_F and RX_ALMOST_FULL_x_F
+    can be raised wrongly.
+  trigger_conditions:
+  - DATABUFFER_THR changed between commands
+  workaround:
+    status: available
+    summary: Clear the almost-empty and almost-full flags before each new command.
+    steps:
+    - Clear TX_ALMOST_EMPTY_x_F and RX_ALMOST_FULL_x_F before starting each new command.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.2
+- id: st-stm32wl3-33-subg-postamble-not-4gfsk
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: radio
+  title: 'MR_SUBG: POSTAMBLE does not adapt to 4-(G)FSK'
+  description_summary: The hardware POSTAMBLE uses fixed 0101 or 1010 patterns that do not adapt to 4-(G)FSK
+    modulation, so it is sent with a constant frequency deviation.
+  trigger_conditions:
+  - 4-(G)FSK modulation
+  - Hardware POSTAMBLE used
+  workaround:
+    status: available
+    summary: Build the frame in software instead of using the hardware postamble.
+    steps:
+    - Set FIX_VAR_LEN = 0 and disable the hardware CRC.
+    - Set PCKLEN to the length of the whole frame and add any LENGTH field and postamble in software.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.3
+- id: st-stm32wl3-33-subg-whitening-before-fec-broken
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: radio
+  title: 'MR_SUBG: whitening before FEC does not work'
+  description_summary: Setting WHIT_BF_FEC (PCKT_CTRL bit 10) produces malformed frames.
+  trigger_conditions:
+  - WHIT_BF_FEC in PCKT_CTRL set
+  workaround:
+    status: available
+    summary: Keep WHIT_BF_FEC at 0 and do whitening in software.
+    steps:
+    - Keep WHIT_BF_FEC in PCKT_CTRL at 0.
+    - Whiten and dewhiten in software; hardware FEC can still be used.
+    - Handle CRC and LENGTH in software (CRC_MODE = 000, FIX_VAR_LEN = 0).
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.4
+- id: st-stm32wl3-33-subg-cw-not-stopped-pa-ramp
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: radio
+  title: 'MR_SUBG: a continuous wave transmission cannot be stopped with PA ramping on'
+  description_summary: With PA_RAMP_ENABLE (PA_CONFIG bit 14) set and PA_RAMP_STEP_WIDTH[1:0] not zero,
+    SABORT does not stop a continuous wave (CW) transmission.
+  trigger_conditions:
+  - Continuous wave transmission
+  - PA_RAMP_ENABLE set
+  - PA_RAMP_STEP_WIDTH[1:0] not zero
+  workaround:
+    status: available
+    summary: Change the ramp step size through the data rate setting, which does not affect the CW output.
+    steps:
+    - To get smaller or larger PA ramp steps on a CW transmission, change the data rate instead of PA_RAMP_STEP_WIDTH.
+    - Configure PA_CONFIG before starting the CW transmission.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.5
+- id: st-stm32wl3-33-subg-selectivity-xo-harmonics
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: radio
+  title: 'MR_SUBG: selectivity is degraded on some channels'
+  description_summary: With the SMPS on, channels whose carrier is a multiple of fXO/12 or fXO/6 (fXO
+    nominally 48 MHz) lose selectivity.
+  trigger_conditions:
+  - SMPS on
+  - Carrier at a multiple of fXO/12 or fXO/6
+  workaround:
+    status: available
+    summary: Change the crystal frequency, use bypass-on-the-fly, or move the SMPS clock with the KRM
+      feature.
+    steps:
+    - Use an HSE crystal between 47 MHz and 50 MHz, or
+    - use the SMPS bypass-on-the-fly feature, or
+    - change the SMPS internal clock frequency with the KRM feature.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.6
+- id: st-stm32wl3-33-subg-cs-f-ignored-by-sequencer
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: radio
+  title: 'MR_SUBG: the sequencer acts on CS_F instead of FAST_RX_TERM_F'
+  description_summary: When FAST_RX_TERM_F and CS_F rise together, the sequencer reacts to CS_F and not
+    to FAST_RX_TERM_F.
+  trigger_conditions:
+  - Sequencer used
+  - FAST_RX_TERM_F and CS_F set at the same time
+  workaround:
+    status: available
+    summary: Add FAST_RX_TERM_F as a match event in SeqAction1 to reach SeqAction2.
+    steps:
+    - In the sequencer, add FAST_RX_TERM_F as a match event in SeqAction1 that leads to SeqAction2.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.7
+- id: st-stm32wl3-33-subg-cmos-divider-stuck-pll
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: radio
+  title: 'MR_SUBG: a stuck CMOS divider gives a wrong reference at PLL startup'
+  description_summary: At PLL startup the CMOS divider can get stuck and corrupt the reference frequency,
+    so RX and TX fail.
+  trigger_conditions:
+  - PLL startup for an RX or TX command
+  workaround:
+    status: available
+    summary: On every RX or TX command, hold the CMOS divider in reset from ACTIVE2 until three NOPs after
+      the command starts.
+    steps:
+    - Set BACK2ACTIVE in the COMMAND register so the radio is in ACTIVE2.
+    - Hold the CMOS divider in reset.
+    - Start the RX or TX command.
+    - Wait three NOP instructions, then release the CMOS divider reset.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.8
+- id: st-stm32wl3-33-global-flag-clear-blocks-error-disable
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: dma
+  title: Clearing a DMA global flag can block the transfer-error disable and flag
+  description_summary: If software sets CGIFx in DMA_IFCR in the same cycle as a transfer error on channel
+    x, the channel is not disabled automatically and TEIFx is not set.
+  trigger_conditions:
+  - Global flag GIFx cleared while the channel is active
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not clear GIFx while a channel is active; clear HTIFx, TCIFx and TEIFx with their own
+      bits.
+    steps:
+    - While a channel is active, do not clear its GIFx flag; clear HTIFx, TCIFx and TEIFx through their
+      own clear bits instead.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - error-flag
+- id: st-stm32wl3-33-dmamux-of-missed-last-request
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX OFx missed for a trigger during the last generated request
+  description_summary: A trigger in the last clock cycle of a request generator overrun, while the last
+    generated request is served, does not set OFx, and the next trigger then issues only one DMA request
+    whatever GNBREQ says.
+  trigger_conditions:
+  - DMAMUX request generator with GNBREQ above 1
+  - Trigger period shorter than the time to serve the programmed requests
+  impact: functional
+  workaround:
+    status: none
+    summary: Make the trigger period longer than the time needed to serve all programmed DMA requests.
+  detectability: documentation_only
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - dmamux
+  - overrun
+- id: st-stm32wl3-33-dmamux-wrong-request-on-cxcr-write
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX can route the previous request when CxCR is written
+  description_summary: If a DMAMUX_CxCR write sets SE, changes DMAREQ_ID and SYNC_ID and keeps a non-zero
+    SPOL, and a synchronisation event arrives on the old input two AHB cycles earlier, the request selected
+    by the old DMAREQ_ID is routed.
+  trigger_conditions:
+  - DMAMUX_CxCR write that sets SE and changes DMAREQ_ID and SYNC_ID
+  - SPOL already non-zero while SE was 0
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep SPOL at 00 while SE is 0, and set the wanted SPOL in the same write that sets SE.
+    steps:
+    - Keep SPOL[1:0] at 00 whenever SE is 0.
+    - When setting SE, write a non-zero SPOL[1:0] in the same DMAMUX_CxCR write.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.2
+  tags:
+  - dmamux
+  - synchronization
+- id: st-stm32wl3-33-opm-trigger-missed-master-slave
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-pulse trigger missed in master-slave reset + trigger mode
+  description_summary: With OPM = 1, SMS = 1000 and MSM = 1, a trigger that arrives while the counter
+    equals ARR is missed and no pulse is produced.
+  trigger_conditions:
+  - One-pulse mode
+  - Combined reset + trigger mode (SMS = 1000)
+  - MSM = 1 in TIMx_SMCR
+  impact: functional
+  workaround:
+    status: partial
+    summary: Keep MSM cleared unless cycle-exact synchronisation of the slaves is required.
+    steps:
+    - Unless cycle-exact synchronisation is required, leave MSM cleared; the issue then does not occur
+      and trigger latency is lower.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - one-pulse
+  - master-slave
+- id: st-stm32wl3-33-consecutive-compare-missed
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Compare event missed when CCR matches on two consecutive cycles
+  description_summary: If CNT matches CCR on two consecutive counter cycles because CCR was changed in
+    between (at ARR to 0, or at the crest or valley in center-aligned mode with RCR = 0), the second compare
+    event is lost; toggle outputs toggle once per period and the center-aligned compare flag does not
+    rise.
+  trigger_conditions:
+  - CCR changed so that it matches on two consecutive counter cycles
+  - Toggle mode or center-aligned compare interrupt
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - compare
+  - toggle
+- id: st-stm32wl3-33-ocref-clear-with-counter-reset
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Output compare clear fails with an external counter reset
+  description_summary: In reset, reset + trigger and gated + reset slave modes, ocref_clr is not generated
+    correctly, so an output cleared by it stays inactive for one extra PWM period when the reset comes
+    before the compare.
+  trigger_conditions:
+  - Slave mode with counter reset
+  - Output cleared by ocref_clr
+  impact: functional
+  workaround:
+    status: partial
+    summary: Clear the output through BKIN or BKIN2 with AOE = 1, or mask the reset during the PWM on-time
+      with a spare compare channel.
+    steps:
+    - Either clear the output through BKIN (or BKIN2) with automatic output enable (AOE = 1).
+    - Or mask the timer reset during the PWM on-time so it cannot come before the compare event, for example
+      by pulling the reset line low with a spare compare channel's open-drain output.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+  tags:
+  - ocref-clear
+  - pwm
+- id: st-stm32wl3-33-bidirectional-break-short-pulse
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Bidirectional break mode fails with short pulses
+  description_summary: With BKBID or BK2BID set, a break pulse shorter than two tim_ker_clk periods, or
+    a software break, is not reflected by driving the break pin low.
+  trigger_conditions:
+  - BKBID or BK2BID set in TIMx_BDTR
+  - Break pulse shorter than two kernel clock periods, or software break
+  impact: functional
+  workaround:
+    status: none
+    summary: If latency is acceptable, use the break interrupt to check the input and drive it low in
+      software.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.4
+  tags:
+  - break
+- id: st-stm32wl3-33-ocref-clr-combined-pwm
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: ocref_clr can re-enable or disable the output in combined or asymmetric PWM modes
+  description_summary: In combined PWM mode 1 or asymmetric PWM mode 1 or 2, depending on when ocref_clr
+    goes active and inactive, tim_ocxrefc can be re-enabled or disabled unexpectedly.
+  trigger_conditions:
+  - Combined PWM mode 1, or asymmetric PWM mode 1 or 2
+  - ocref_clr used
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.5
+  tags:
+  - ocref-clr
+  - pwm
+- id: st-stm32wl3-33-irq-masked-shared-exti
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: One RTC interrupt can mask another on the same EXTI line
+  description_summary: RTC sources that share an EXTI line (Alarm A and B, or tamper and timestamp) can
+    lose an interrupt when the second flag sets after the handler checked it but before the EXTI flag
+    is cleared in hardware.
+  trigger_conditions:
+  - Two RTC interrupt sources on one EXTI line
+  impact: functional
+  workaround:
+    status: available
+    summary: In the handler check source one, source two, then source one again.
+    steps:
+    - In the alarm handler, clear the EXTI flag, then check and handle ALRAF, then ALRBF, then ALRAF once
+      more, clearing each flag before processing its event.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - exti
+  - alarm
+  - interrupt
+- id: st-stm32wl3-33-init-mode-reentry-fails
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Calendar initialisation can fail on quick INIT re-entry
+  description_summary: Setting INIT one or two RTCCLK cycles after clearing it sets INITF too early; INITF
+    can drop for a cycle and calendar writes in that time are ignored or corrupt registers.
+  trigger_conditions:
+  - INIT in RTC_ICSR set again one or two RTCCLK cycles after being cleared
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: After leaving init mode, clear BYPSHAD and wait for RSF before entering again, and write
+      all registers in one session.
+    steps:
+    - After leaving initialisation mode, clear BYPSHAD if it is set and wait for RSF before entering initialisation
+      mode again.
+    - Write all calendar registers in one initialisation session.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.2
+  tags:
+  - calendar
+- id: st-stm32wl3-33-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Alarm flag can be set repeatedly while the core is halted in debug
+  description_summary: With MASKSS non-zero, the subsecond alarm counter keeps running while the core
+    is halted, so ALRAF or ALRBF can be set again and again and clearing them has no effect.
+  trigger_conditions:
+  - Core halted in debug
+  - MASKSS non-zero in RTC_ALRMASSR or RTC_ALRMBSSR
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.3
+  tags:
+  - alarm
+  - debug
+- id: st-stm32wl3-33-tamper-ignored-after-tsf-clear
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Tamper event ignored for a few cycles after clearing TSF
+  description_summary: With TAMPTS set, a tamper event within four APB cycles of setting CTSF does not
+    set TSOVF, and one within two ck_apre cycles after TSF clears is not timestamped.
+  trigger_conditions:
+  - TAMPTS set in RTC_CR
+  - Tamper event right after CTSF is written
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.4
+  tags:
+  - tamper
+  - timestamp
+- id: st-stm32wl3-33-short-setup-time-sampling
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C samples wrong data when the data setup time is below one kernel clock
+  description_summary: If the transmitter's data setup time is shorter than one I2C kernel clock period,
+    the previous SDA level is sampled and an address, data byte or acknowledge can be wrong.
+  trigger_conditions:
+  - I2C kernel clock period longer than the transmitter's data setup time
+  impact: data_corruption
+  workaround:
+    status: partial
+    summary: Clock I2C fast enough for the bus mode (at least 4, 10 and 20 MHz for Standard, Fast and
+      Fast-mode Plus), or lengthen the transmitter's setup time.
+    steps:
+    - 'Raise the I2C kernel clock so its period is shorter than the transmitter''s minimum data setup
+      time: at least 4 MHz for 250 ns (Standard mode), 10 MHz for 100 ns (Fast mode), 20 MHz for 50 ns
+      (Fast-mode Plus).'
+    - Or lengthen the transmitter's minimum data setup time.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - timing
+- id: st-stm32wl3-33-spurious-bus-error-controller
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can flag a spurious bus error in controller mode
+  description_summary: In controller mode, BERR can be set, with its interrupt if enabled, without a real
+    bus error; the transfer continues normally.
+  trigger_conditions:
+  - I2C controller mode
+  workaround:
+    status: available
+    summary: On a bus error interrupt, clear BERR and carry on.
+    steps:
+    - When a bus error interrupt comes in controller mode, clear BERR in software and carry on with the
+      transfer as normal.
+  detectability: documentation_only
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags: []
+- id: st-stm32wl3-33-spurious-transfer-on-address-match
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can start an unintended controller transfer after its own address matches
+  description_summary: On a multi-controller bus, if START was set before another controller addressed
+    this device and I2C_CR2 is not rewritten in time around clearing ADDR, a controller transfer still
+    starts once the bus is free; a late write can leave the peripheral in an unpredictable state.
+  trigger_conditions:
+  - Multi-controller bus
+  - START set before ADDR is set by an own-address match
+  impact: functional
+  workaround:
+    status: partial
+    summary: With SBC = 0, set ADDRCF then write I2C_CR2 with START = 0 before the STOP; with SBC = 1,
+      write I2C_CR2 with START = 0, wait more than three kernel clocks, set ADDRCF and write I2C_CR2 again.
+    steps:
+    - 'With SBC = 0: on ADDR, set ADDRCF, then write I2C_CR2 with START low before the STOP condition.'
+    - 'With SBC = 1: on ADDR, write I2C_CR2 with the target configuration and START low, wait more than
+      three I2C kernel clock cycles, set ADDRCF, then write I2C_CR2 again with its current value before
+      the STOP condition.'
+    - Do not rely on polling BUSY before starting a controller transfer.
+  detectability: documentation_only
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.3
+  tags:
+  - multi-controller
+- id: st-stm32wl3-33-ovr-not-set-on-underrun
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C OVR flag not set on a target transmit underrun
+  description_summary: In target transmission with NOSTRETCH = 1, writing I2C_TXDR in a narrow window
+    around the start of the next byte sends 0xFF as on an underrun but leaves OVR clear.
+  trigger_conditions:
+  - I2C target transmitter
+  - NOSTRETCH = 1 in I2C_CR1
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.4
+  tags:
+  - underrun
+- id: st-stm32wl3-33-stall-after-first-byte
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C transmission can stall after the first byte
+  description_summary: When the first byte is not preloaded, is written less than two kernel clocks after
+    the request, the APB to kernel clock ratio is between 1.5 and 3 and clock stretching is on, the second
+    byte is missed and the peripheral stalls until PE is cleared or it is reset.
+  trigger_conditions:
+  - First byte not preloaded in I2C_TXDR
+  - APB to I2C kernel clock ratio between 1.5 and 3
+  - NOSTRETCH = 0
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Write the first byte before the transfer starts, or use a clock ratio below 1.5 or above
+      3.
+    steps:
+    - Either write the first byte to I2C_TXDR before the transmission starts.
+    - Or choose clocks so the APB to I2C kernel clock ratio is below 1.5 or above 3.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.5
+  tags:
+  - clock-ratio
+- id: st-stm32wl3-33-sda-held-low-smbus-timeout
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C target keeps SDA low after an SMBus timeout
+  description_summary: If the SMBus timeout expires while the target drives SDA low to acknowledge, TIMEOUT
+    is set but SDA stays low and the bus is stuck.
+  trigger_conditions:
+  - I2C target mode with SMBus timeout detection
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: On TIMEOUT, wait for the frame's end; if STOPF is still clear, clear PE, wait three APB cycles
+      and enable the peripheral again.
+    steps:
+    - When TIMEOUT is set in target mode, wait until the frame should have ended.
+    - Read STOPF in I2C_ISR; if it is low, clear PE in I2C_CR1 to reset the I2C kernel.
+    - Wait at least three APB clock cycles, then set PE again.
+  detectability: documentation_only
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.6
+  tags:
+  - smbus
+- id: st-stm32wl3-33-spi-slave-early-tc
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART TC set too early in SPI slave mode
+  description_summary: In SPI slave mode at a low baud rate compared with the kernel and APB clocks, TC
+    can be set before the last bit has left the line, and disabling the USART on TC corrupts it.
+  trigger_conditions:
+  - USART in SPI slave mode
+  - Low baud rate relative to kernel and APB clocks
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: After TC, wait until the clock line has been idle for more than half a clock period before
+      treating the transfer as done.
+    steps:
+    - After TC is set, wait until the clock line has been idle for more than half a clock period before
+      treating the transmission as finished.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - spi-slave
+  - tc
+- id: st-stm32wl3-33-dma-stream-lock
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: DMA stream can lock while serving a USART
+  description_summary: If another transfer happens while the USART is requesting DMA, the request can
+    go unserved and the DMA stream stays locked.
+  trigger_conditions:
+  - USART served by a DMA stream
+  - Concurrent DMA transfer
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Set reserved bit 20 of DMA_SxCR on the streams that serve USARTs only.
+    steps:
+    - Set reserved bit 20 of DMA_SxCR, only on the DMA streams that serve USART transfers.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.3
+  tags:
+  - dma
+- id: st-stm32wl3-33-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during reception can corrupt received data
+  description_summary: Clearing ABREN in USART_CR2 after an auto baud-rate detection while data is being
+    received can make the receiver miss or corrupt data.
+  trigger_conditions:
+  - Auto baud-rate detection used
+  - ABREN cleared during a reception
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Do not clear ABREN.
+    steps:
+    - Do not clear ABREN.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.4
+  tags:
+  - auto-baud
+- id: st-stm32wl3-33-ne-set-with-onebit
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART noise flag set although ONEBIT is set
+  description_summary: With ONEBIT set in USART_CR3, NE is still set when noise is detected on the start
+    bit.
+  trigger_conditions:
+  - ONEBIT set in USART_CR3
+  - Noise on the start bit
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.5
+  tags:
+  - noise-flag
+- id: st-stm32wl3-33-lpuart-low-brr-jitter
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART transmitter jitter with low BRR values
+  description_summary: The LPUART transmitter does not restart its bit-length pattern per byte; with a
+    non-integer kernel clock to baud rate ratio between 3 and 4 (for example 32.768 kHz at 9600 baud)
+    transmitter and receiver can lose sync and corrupt data.
+  trigger_conditions:
+  - LPUART kernel clock to baud rate ratio between 3 and 4, not an integer
+  impact: data_corruption
+  workaround:
+    status: partial
+    summary: Raise the LPUART kernel clock or lower the baud rate; on the receiving side use a higher
+      clock with oversampling.
+    steps:
+    - 'On the transmitter, raise the ratio of LPUART kernel clock to baud rate: increase the kernel clock
+      or lower the baud rate.'
+    - On the receiver, generate the baud rate from a higher frequency with oversampling where the receiver
+      supports it.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - lpuart
+  - baud-rate
+- id: st-stm32wl3-33-bsy-stays-high-when-disabled
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY can stay high after the SPI is disabled
+  description_summary: BSY can stay set after disabling the SPI in master transmit mode with TXE low,
+    in master receive-only mode, or in slave mode when NSS is released mid-transfer.
+  trigger_conditions:
+  - SPI disabled while a transfer is not cleanly finished
+  impact: functional
+  workaround:
+    status: available
+    summary: In master transmit, disable only when TXE = 1 and BSY = 0; in receive-only master, ignore
+      BSY; in slave, keep NSS asserted for the whole transfer.
+    steps:
+    - In master transmit mode, disable the SPI only when TXE = 1 and BSY = 0.
+    - In master receive-only mode, ignore BSY.
+    - In slave mode, keep NSS active for the whole transfer.
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - bsy
+- id: st-stm32wl3-33-slave-bsy-stays-high
+  vendor: st
+  family: stm32wl3
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY can stay high at the end of a slave transfer
+  description_summary: In slave mode, BSY occasionally stays set after the transfer when the internal
+    clock coincides with the master's SCK, so it cannot be trusted as end of transfer.
+  trigger_conditions:
+  - SPI slave mode
+  - BSY used to detect the end of a transfer
+  impact: functional
+  workaround:
+    status: available
+    summary: Detect the end through NSS, RXNE, or BSY with a timeout longer than the last frame started
+      on TXE.
+    steps:
+    - With hardware NSS driven by the master, detect the end of the transfer with the NSS flag.
+    - When receiving, use the RXNE flag.
+    - In transmit-only mode, use BSY together with a timeout that starts at the TXE event of the last
+      frame and lasts longer than that frame; the transfer ends at whichever comes first.
+    - 'Or, with a fast CPU and slow SPI clock: write the last data, poll TXE until high, clear SPE before
+      the frame ends, then poll BSY until low.'
+  detectability: static
+  source:
+    document_id: ES0612
+    document_revision: '9'
+    date: '2026-11-04'
+    title: STM32WL33xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - bsy
