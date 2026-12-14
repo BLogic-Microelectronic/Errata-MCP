@@ -1,0 +1,25 @@
+# Silicon revisions of STM32C5A3xG/STM32C593xx/STM32C591xx, from ES0677 Rev 2,
+# Table 2 ("Device variants"): one revision, Z, with DIE_ID 0x45A. Table 2
+# prints no REV_ID value, so the revision has no id_value and is marked
+# unverified. The DIE_ID is not set as device_id here: the sheet calls it
+# DIE_ID and does not name the register it is read from.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32c5
+part_numbers: [STM32C5A3xG, STM32C593xE, STM32C593xG, STM32C591xE, STM32C591xG]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: ES0677 Table 2 gives no REV_ID value for revision Z.
+revisions:
+  - name: "Z"
+    id_value: null
+unverified_fields: [revisions]
+source:
+  document_id: ES0677
+  document_revision: "2"
+  date: 2026-12-08
+  title: STM32C5A3xG, STM32C593xx and STM32C591xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0677-stm32c5a3xg-stm32c593xx-and-stm32c591xx-device-errata-stmicroelectronics.pdf
+  section: Table 2

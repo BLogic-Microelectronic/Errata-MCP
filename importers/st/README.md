@@ -527,6 +527,20 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-139)
   while agent A was idle, for A to review.
 
+## Status for STM32C5A3/C593/C591 (ES0677)
+
+- `data/st/stm32c5/errata-es0677.yaml` holds the 28 limitations of ES0677
+  Rev 2 (8 December 2026), read on 2026-12-14 through a web text extractor.
+  Table 3 has one column, Rev. Z. The documentation erratum 2.6.1 (SAES) has
+  no record.
+- 21 sections print the same text and status as ES0661 (STM32C551/C552/C562)
+  and 2.8.2 the same as ES0656 2.12.2; those summaries are reused and the
+  generator asserts each status. 2.2.4 and 2.2.5 (ETH at 144 MHz), 2.2.6
+  (VREFINT_CAL taken at 3.0 V) and the XSPI items 2.3.1 to 2.3.3 are new.
+- `data/st/stm32c5/revisions-stm32c5a3-591-593.yaml` comes from Table 2:
+  revision Z with DIE_ID 0x45A. Table 2 prints no REV_ID, so the revision has
+  no id_value and is marked unverified.
+
 ## Status for STM32C551/C552/C562 (ES0661)
 
 - `data/st/stm32c5/errata-es0661.yaml` holds the 23 limitations of ES0661
