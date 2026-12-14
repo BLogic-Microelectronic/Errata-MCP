@@ -1,0 +1,1692 @@
+# RM48x errata from TI SPNZ223B ("March 2015, Revised May 2016"; the sheet prints
+# no day, so the date is 2016-05, schema 0.4). The sheet covers silicon revision
+# D only and has no revision matrix: every advisory in its Table "Known
+# Design Exceptions to Functional Specifications" affects revision D.
+# Its Table 1 lists DEVICE#B064, DEVICE#B071, PBIST#4, SSWF021#44 and STC#31 as
+# fixed going from silicon revision C to D; the records of the
+# revision C sheet give fixed_in_revision D for those five.
+# The advisories that also appear on the other revision's sheet have the same
+# text there and get a record of their own in that sheet's file.
+# Summaries are our own words; read the cited advisory before relying on them.
+# The document's text was read from a copy supplied by the maintainer.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.4'
+kind: errata
+records:
+- id: ti-rm48-revd-adc-adc1
+  vendor_ref: ADC#1
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  title: Current injected into a shared ADC input offsets conversions on other channels
+  description_summary: Some inputs are shared between ADC1 and ADC2. When a shared input sits at VCCAD - 0.3 V or
+    higher, current leaks through its open switch and adds an offset to the channel the other ADC is converting
+    at that moment.
+  trigger_conditions:
+  - An input shared by ADC1 and ADC2 is at VCCAD - 0.3 V or higher while one ADC samples it
+  - The other ADC samples another channel during an overlapping sampling window
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Keep the two ADCs from sampling at the same time, or keep shared inputs below VCCAD - 0.3 V.
+    steps:
+    - 'Option 1: schedule ADC1 and ADC2 conversions so that their sampling windows never overlap.'
+    - 'Option 2: limit the voltage on every shared input to below VCCAD - 0.3 V; the leakage falls off exponentially
+      below that level.'
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: ADC#1
+  tags:
+  - shared-channel
+  - offset
+- id: ti-rm48-revd-debug-ahbaccesport3
+  vendor_ref: AHB_ACCES_PORT#3
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: debug
+  title: A debugger access in system view can return bad data if a system reset happens
+  description_summary: If nRST goes low on a particular cycle while the debugger is accessing memory through the
+    system view, the access can be reported as successful instead of as a slave error. A read then returns unpredictable
+    data and a write can be lost. A CPU-only reset or a power-on reset (nPORRST) is not affected (ARM erratum 529470).
+  trigger_conditions:
+  - A debugger (for example the CCS memory browser) accesses the system through the system view
+  - A system reset (nRST low) occurs during that access
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not let the debugger read or write while the device may be reset.
+    steps:
+    - In tools and debug sessions, avoid debug reads and writes during a possible system reset, for example by pausing
+      memory-window refresh while a reset is expected.
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: AHB_ACCES_PORT#3
+  tags:
+  - arm-529470
+  - debugger
+  - system-reset
+- id: ti-rm48-revd-core-cortexr426
+  vendor_ref: CORTEX-R4#26
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: core
+  title: Thumb STREXD with the same register for both data words executes as a NOP
+  description_summary: 'The architecture allows a Thumb STREXD with Rt equal to Rt2, but the Cortex-R4 treats that
+    encoding as UNPREDICTABLE and executes a NOP: no store happens and the status register Rd is not updated, so
+    an exclusive read-modify-write loop may complete without writing or loop forever (ARM erratum 577077).'
+  trigger_conditions:
+  - The processor is in Thumb state
+  - A STREXD is executed with Rt = Rt2
+  impact: functional
+  workaround:
+    status: available
+    summary: Give STREXD two different data registers.
+    steps:
+    - Copy the data into a second register and use different registers for Rt and Rt2 in STREXD.
+    - TI's code generation tools do not emit exclusive load or store instructions, and the sheet notes there is
+      no reason to use them on these devices.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: CORTEX-R4#26
+  tags:
+  - arm-577077
+  - strexd
+  - thumb
+  - exclusive-access
+- id: ti-rm48-revd-debug-cortexr427
+  vendor_ref: CORTEX-R4#27
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: debug
+  title: A debug reset in standby with gated clocks does not reset DBGDSCR
+  description_summary: When the processor is in Standby mode with its clocks gated off, asserting and releasing
+    PRESETDBGn leaves the Debug Status and Control Register (DBGDSCR) with its old values. A debugger that assumes
+    reset values, such as the DCC access mode, can then drive the processor wrongly (ARM erratum 412027). This concerns
+    debug tool vendors.
+  trigger_conditions:
+  - DBGDSCR holds values other than its reset values
+  - The processor is in Standby mode with clocks gated (STANDBYWFI asserted)
+  - PRESETDBGn is pulsed while the clocks stay gated
+  impact: functional
+  workaround:
+    status: available
+    summary: After every debug reset, write zero to DBGDSCR.
+    steps:
+    - In the debug control software, follow each debug reset with a write of 0 to DBGDSCR so that all of its fields
+      take their reset values.
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: CORTEX-R4#27
+  tags:
+  - arm-412027
+  - dbgdscr
+  - debug-reset
+- id: ti-rm48-revd-debug-cortexr433
+  vendor_ref: CORTEX-R4#33
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: debug
+  title: Clearing the debug mode enables with a breakpoint or watchpoint active can deadlock
+  description_summary: If halt and monitor debugging are disabled in DBGDSCR, or DBGEN is released, after an instruction
+    or data access has matched an active breakpoint or watchpoint but before the instruction completes, the processor
+    can deadlock (breakpoint) or lose data (watchpoint). Interrupts that are not masked are still taken (ARM erratum
+    452032). This concerns debug tool vendors.
+  trigger_conditions:
+  - DBGEN is asserted and at least one breakpoint or watchpoint is active
+  - Halt-mode or monitor-mode debugging is enabled
+  - Debugging is disabled through DBGDSCR or DBGEN between the match and the end of the instruction
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Make all breakpoints and watchpoints inactive before releasing DBGEN or changing the debug mode enables.
+    steps:
+    - Disable every breakpoint and watchpoint first.
+    - Only then de-assert DBGEN or clear the halt and monitor mode bits in DBGDSCR.
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: CORTEX-R4#33
+  tags:
+  - arm-452032
+  - breakpoint
+  - watchpoint
+  - deadlock
+- id: ti-rm48-revd-core-cortexr446
+  vendor_ref: CORTEX-R4#46
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: core
+  title: Reading the CP15 Auxiliary ID Register or prefetch-by-MVA raises an UNDEFINED exception
+  description_summary: ARMv7-R requires the Auxiliary ID Register (AIDR) and a NOP prefetch-instruction-by-MVA operation
+    in CP15, but on the Cortex-R4 both accesses generate an UNDEFINED exception (ARM erratum 599517). Portable code
+    is the most likely to hit this.
+  trigger_conditions:
+  - Privileged code executes MRC p15,1,<Rt>,c0,c0,7 (read AIDR) or MCR p15,0,<Rt>,c7,c13,1 (prefetch by MVA)
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not access these two CP15 operations; they are not implemented on the Cortex-R4.
+    steps:
+    - Remove or guard any MRC p15,1,<Rt>,c0,c0,7 and MCR p15,0,<Rt>,c7,c13,1 in code that runs on this device.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: CORTEX-R4#46
+  tags:
+  - arm-599517
+  - cp15
+  - aidr
+  - undefined-instruction
+- id: ti-rm48-revd-debug-cortexr454
+  vendor_ref: CORTEX-R4#54
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: debug
+  title: In monitor mode the ETM traces the instruction that hit a data watchpoint as executed
+  description_summary: With monitor-mode debugging, when a data watchpoint matches and causes a debug exception,
+    the ETM traces the instruction that caused the match even though it did not execute. ETM address comparators
+    set for an exact match on that instruction can fire wrongly (ARM erratum 639819). Code Composer Studio uses
+    halt mode, so most users are not affected.
+  trigger_conditions:
+  - A hardware watchpoint matches
+  - DBGEN is asserted
+  - The debugging mode is monitor mode
+  - The ETM is tracing
+  impact: functional
+  workaround:
+    status: available
+    summary: In trace analysis, discard the instruction traced just before a data-abort entry caused by a data watchpoint.
+    steps:
+    - When the trace shows a data abort taken because of a data watchpoint, treat the instruction traced immediately
+      before the handler entry as not executed and drop it.
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: CORTEX-R4#54
+  tags:
+  - arm-639819
+  - etm
+  - trace
+  - monitor-mode
+  - watchpoint
+- id: ti-rm48-revd-core-cortexr455
+  vendor_ref: CORTEX-R4#55
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: core
+  title: CPACR.ASEDIS and CPACR.D32DIS read 0 on the Cortex-R4F with an FPU
+  description_summary: The Cortex-R4F has no Advanced SIMD (NEON) unit and no D16-D31 registers, so CPACR[31:30]
+    should read 11, but these bits read 00 when the floating-point unit is present. Software cannot use CPACR to
+    detect those features (ARM erratum 722412).
+  trigger_conditions:
+  - Software reads CPACR[31:30] to detect Advanced SIMD or registers D16-D31
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not probe CPACR for NEON or D16-D31; these devices have neither.
+    steps:
+    - Treat Advanced SIMD and registers D16-D31 as absent on these devices instead of reading CPACR[31:30].
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: CORTEX-R4#55
+  tags:
+  - arm-722412
+  - cpacr
+  - fpu
+  - neon
+- id: ti-rm48-revd-debug-cortexr456
+  vendor_ref: CORTEX-R4#56
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: debug
+  title: The ETM does not trace the last completed instruction before a debug halt
+  description_summary: When the processor enters debug halt state through EDBGRQ or a DRCR write, the ETM marks
+    the instruction executed just before the halt as cancelled even when it completed. Trace tools then treat it
+    as not executed, and an ETM address comparator set for an exact match on it does not fire (ARM erratum 736960).
+  trigger_conditions:
+  - ETM tracing is enabled
+  - The processor enters debug halt state because EDBGRQ is asserted or DRCR is written
+  - The processor was not part-way through a load or store multiple when it stopped
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: CORTEX-R4#56
+  tags:
+  - arm-736960
+  - etm
+  - trace
+  - debug-halt
+- id: ti-rm48-revd-core-cortexr457
+  vendor_ref: CORTEX-R4#57
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: core
+  title: A conditional VMRS APSR_nzcv, FPSCR can test the wrong flags
+  description_summary: In ARM state, a conditional VMRS APSR_nzcv, FPSCR that follows a flag-setting integer multiply
+    (such as MULS) can evaluate its condition with the wrong flags when a single-precision FP multiply-accumulate
+    (such as VMLA) reaches its accumulate stage in the same cycle. The VMRS then executes or skips wrongly and can
+    corrupt the N, Z, C and V flags, changing program flow (ARM erratum 737195).
+  trigger_conditions:
+  - ARM state code has a conditional VMRS APSR_nzcv, FPSCR right after a flag-setting multiply such as MULS
+  - A single-precision FP multiply-accumulate such as VMLA is about three pipeline stages ahead
+  - Out-of-order completion of single-precision FP multiply-accumulate is enabled
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Disable out-of-order completion of single-precision FP multiply-accumulates (DOOFMACS).
+    steps:
+    - Set DOOFMACS, bit 16 of the Secondary Auxiliary Control Register, during start-up.
+    - Expect slower single-precision multiply-accumulate code; how much depends on how often it is used.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: CORTEX-R4#57
+  tags:
+  - arm-737195
+  - vmrs
+  - fpu
+  - condition-flags
+- id: ti-rm48-revd-debug-cortexr458
+  vendor_ref: CORTEX-R4#58
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: debug
+  title: DBGDSCR.ADAdiscard is also set while DBGDSCR.DBGack is set, giving false abort flags
+  description_summary: The Cortex-R4 sets DBGDSCR.ADAdiscard whenever DBGDSCR.DBGack is set, so an asynchronous
+    data abort outside debug state can set the ADAbort sticky flag. The flag is not cleared on entry to debug halt
+    state, so the debugger may report a false error on leaving debug state. The abort itself is still taken normally
+    (ARM erratum 726554). Code Composer Studio handles this case.
+  trigger_conditions:
+  - The processor is not in debug halt state
+  - DBGDSCR.DBGack is set
+  - An asynchronous data abort is recognized, for example a SLVERR on a store to Normal memory
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: CORTEX-R4#58
+  tags:
+  - arm-726554
+  - dbgdscr
+  - async-abort
+- id: ti-rm48-revd-debug-cortexr459
+  vendor_ref: CORTEX-R4#59
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: debug
+  title: The ETM can miss the reset exception when tracing through a soft reset
+  description_summary: 'A reset exception may not be traced in two cases: the first instruction at the reset vector
+    is a load or store multiple, or the processor enters debug halt state before executing the reset vector instruction
+    because halting debug is enabled, DBGENm is asserted and a halt request (DBGDRCR or EDBGRQm) is pending. Trace
+    tools may then infer wrong instructions, and comparators on the reset vector do not match (ARM erratum 748619).'
+  trigger_conditions:
+  - ETM tracing runs through a soft reset
+  - The first instruction at the reset vector is a load or store multiple, or a debug halt request is pending with
+    halting debug and DBGENm enabled when the core leaves reset
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: CORTEX-R4#59
+  tags:
+  - arm-748619
+  - etm
+  - trace
+  - reset
+- id: ti-rm48-revd-debug-cortexr461
+  vendor_ref: CORTEX-R4#61
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: debug
+  title: Latched DTR-full flags update only on DBGDSCRext reads
+  description_summary: In non-blocking DTR mode the latched RXfull_l and TXfull_l flags should also update when
+    the debugger writes DBGDTRRXext or reads DBGDTRTXext, but they update only when it reads DBGDSCRext. A debugger
+    that transfers data without reading DBGDSCRext first, as the architecture requires, can lose data (ARM erratum
+    720270). TI states Code Composer Studio is not affected.
+  trigger_conditions:
+  - The DTR is in non-blocking mode (DBGDSCR.ExtDCCmode = 00)
+  - The debugger does a second DTR transfer without reading DBGDSCRext in between
+  impact: data_corruption
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: CORTEX-R4#61
+  tags:
+  - arm-720270
+  - dtr
+  - dcc
+- id: ti-rm48-revd-core-cortexr466
+  vendor_ref: CORTEX-R4#66
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: core
+  title: A load multiple at the start of an exception handler can corrupt a register
+  description_summary: A general-purpose register can be corrupted when an SDIV or UDIV completes out of order while
+    a load multiple that is the first instruction of an exception handler is issued, and that load multiple is itself
+    interrupted. The corrupted register need not be one the load multiple uses (ARM erratum 754269). Handlers normally
+    save registers first, so TI does not expect practical systems to be affected.
+  trigger_conditions:
+  - UDIV or SDIV runs with out-of-order divide completion enabled
+  - A multi-cycle instruction (LDM/STM of several registers, TBB/TBH) is interrupted by IRQ, FIQ or an imprecise
+    abort
+  - The exception handler starts with a load multiple, and that load multiple is interrupted in turn
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Disable out-of-order completion of divide instructions.
+    steps:
+    - Set bit 7 of the Auxiliary Control Register during start-up.
+    - Expect some slowdown in code that divides often.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: CORTEX-R4#66
+  tags:
+  - arm-754269
+  - ldm
+  - divide
+  - exception-handler
+- id: ti-rm48-revd-debug-cortexr467
+  vendor_ref: CORTEX-R4#67
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: debug
+  title: A watchpoint on a load or store multiple to Device or Strongly-ordered memory can be missed
+  description_summary: For a load or store multiple of at least 5 registers to Strongly-ordered or Device memory,
+    a watchpoint that matches an access other than the first two or last two registers produces no debug event (ARM
+    erratum 758269). The sheet gives no workaround but notes that ARM recommends watching the whole region with
+    address range masking, which avoids the issue.
+  trigger_conditions:
+  - A load or store multiple of 5 or more registers accesses Strongly-ordered or Device memory
+  - A watchpoint matches an access other than the first two or last two registers
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: CORTEX-R4#67
+  tags:
+  - arm-758269
+  - watchpoint
+  - ldm-stm
+- id: ti-rm48-revd-clock-dcc24
+  vendor_ref: DCC#24
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: clock
+  title: Dual-clock comparator single-shot counts can be wrong
+  description_summary: In single-shot mode the two DCC counters start and stop with a fixed offset caused by VCLK
+    synchronization, and the remaining count of the counter that did not reach zero can be latched while its bits
+    change, giving a wrong value.
+  trigger_conditions:
+  - The DCC runs in single-shot mode
+  - The captured count is not from VCLK
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Remove the fixed offset by taking two measurements and subtracting, and remove sporadic errors by taking
+      several measurements and discarding outliers.
+    steps:
+    - Make two measurements and subtract them to cancel the static offset.
+    - Repeat the measurement several times and discard outliers (for example take the median of an odd number of
+      results) to remove the sporadic error.
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: DCC#24
+  tags:
+  - dcc
+  - clock-monitor
+  - single-shot
+- id: ti-rm48-revd-crc-device142
+  vendor_ref: DEVICE#142
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: crc
+  title: A write to unimplemented MCRC space may not abort while debugging
+  description_summary: A write to the unimplemented MCRC region 0xFE00_0200 to 0xFEFF_FFFF should cause a CPU abort,
+    but no abort is generated when the write is single-stepped or a breakpoint sits on the next instruction.
+  trigger_conditions:
+  - Code writes to 0xFE00_0200 to 0xFEFF_FFFF
+  - The debugger single-steps that write or has a breakpoint on the instruction after it
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: DEVICE#142
+  tags:
+  - abort
+  - debugger
+- id: ti-rm48-revd-power-deviceb053
+  vendor_ref: DEVICE#B053
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: power
+  title: A warm reset can halt the CPU if core power domain 2 was switched off by software
+  description_summary: If software has disabled core power domain 2 through the PMM before a warm reset, the CPU
+    may not start executing from the reset vector and the system hangs. TI says an external monitor is needed to
+    keep the system safe if this happens.
+  trigger_conditions:
+  - Software disables core power domain 2 through the PMM registers
+  - A warm reset follows
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Never disable core power domain 2 from software, even when its modules are unused.
+    steps:
+    - Leave core power domain 2 enabled; do not switch it off through the PMM registers.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: DEVICE#B053
+  tags:
+  - pmm
+  - power-domain
+  - warm-reset
+- id: ti-rm48-revd-power-deviceb063
+  vendor_ref: DEVICE#B063
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: power
+  title: Disabling a logic power domain raises a false PSCON compare error
+  description_summary: When a logic power domain is turned off by factory OTP at reset or by software through the
+    PMM, ESM group 1 channels 38 and 39 can report Power-State Controller (PSCON) compare errors that are not real.
+  trigger_conditions:
+  - A logic power domain is disabled at reset by an OTP setting, or software disables it through the PMM
+  impact: functional
+  workaround:
+    status: available
+    summary: During start-up, power down the unwanted domains, clear the PSCON compare flags and ESM group 1 flags
+      38 and 39, and only then enable their ESM interrupt or error pin action.
+    steps:
+    - Do this in system initialization, before enabling ESM group 1 channels 38 and 39 in ESMIESR4 or ESMIEPSR4.
+    - 'If domains are to be turned off: write 1 to their bits in PDCLKDISSET, write 0xA to their fields in LOGICPDPWRCTRL0,
+      and poll LOGICPDPWRSTATx until bits 1:0 read 00.'
+    - Clear the PSCON compare error flags by writing 0x000F0000 to LPDDCSTAT1 (0xFFFF00B0); a real error sets them
+      again at once.
+    - Clear ESM group 1 flags 38 and 39 by writing 0x000000C0 to ESMSR4 (0xFFFFF558).
+    - Enable the interrupt or nERROR action for channels 38 and 39 if wanted.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: DEVICE#B063
+  tags:
+  - pscon
+  - esm
+  - power-domain
+  - false-error
+- id: ti-rm48-revd-debug-deviceb065
+  vendor_ref: DEVICE#B065
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: debug
+  title: The RTP does not restart trace output after a FIFO overflow
+  description_summary: When the RAM Trace Port FIFO overflows at a high data rate, the RTP may not restart transmission
+    once the FIFO drains; only a software reset of the module through the RESET field of RTPGLBCTRL resumes it.
+  trigger_conditions:
+  - RTP tracing produces more data than the FIFO can hold
+  impact: functional
+  workaround:
+    status: partial
+    summary: Enable halt on overflow; this limits RTP use and affects system operation.
+    steps:
+    - Enable the RTP halt-on-overflow option.
+    - If tracing has stopped, reset the RTP through the RESET field of RTPGLBCTRL to resume it.
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: DEVICE#B065
+  tags:
+  - rtp
+  - trace
+  - overflow
+- id: ti-rm48-revd-power-deviceb066
+  vendor_ref: DEVICE#B066
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: power
+  title: Disabling HCLK while executing from flash can freeze the CPU before WFI
+  description_summary: Setting CDDIS bit 1 asks for the memory clock HCLK to stop, and the flash bank should wait
+    for its active grace period first. It does not wait, so the CPU can freeze before it reaches WFI and then does
+    not resume on a wake-up interrupt.
+  trigger_conditions:
+  - Code running from flash sets bit 1 of the Clock Domain Disable register (CDDIS)
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Put the WFI instruction immediately after the instruction that sets CDDIS bit 1.
+    steps:
+    - Write CDDIS bit 1 and execute WFI as the very next instruction.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: DEVICE#B066
+  tags:
+  - hclk
+  - cddis
+  - wfi
+  - low-power
+- id: ti-rm48-revd-gpio-deviceb074
+  vendor_ref: DEVICE#B074
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Making ECLK an output turns off the internal pull on MibSPI3_nCS[1]
+  description_summary: When ECLK is configured as a GPIO output or as its functional output, the internal pull resistor
+    on the MibSPI3_nCS[1] terminal is disabled. If that terminal is used as an input it may float.
+  trigger_conditions:
+  - ECLK is configured as an output
+  - MibSPI3_nCS[1] is used as an input that relies on its internal pull
+  impact: functional
+  workaround:
+    status: available
+    summary: Fit an external pull-up or pull-down on MibSPI3_nCS[1].
+    steps:
+    - Add an external pull-up or pull-down resistor on the MibSPI3_nCS[1] terminal.
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: DEVICE#B074
+  tags:
+  - eclk
+  - pull-resistor
+  - mibspi3
+- id: ti-rm48-revd-dma-dma27
+  vendor_ref: DMA#27
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: dma
+  title: Frame-triggered DMA requests are lost while a debugger suspends the device
+  description_summary: With DEBUGMODE = 01 in GCTRL (finish the current block during suspend) and frame triggering,
+    the DMA stops after two more frames instead of completing the block, and later requests from the peripheral
+    for that block can be lost after the device resumes.
+  trigger_conditions:
+  - A debugger suspends the device
+  - A peripheral keeps sending DMA requests during the suspend
+  - GCTRL DEBUGMODE is 01
+  - The channel's trigger type TTYPE is frame trigger
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use block triggering with DEBUGMODE 01, or set DEBUGMODE to 00 (ignore suspend) with frame triggering.
+    steps:
+    - 'Option 1: keep DEBUGMODE = 01 and set TTYPE to block transfer.'
+    - 'Option 2: keep frame triggering and set DEBUGMODE = 00 so that suspend is ignored.'
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: DMA#27
+  tags:
+  - suspend
+  - debug-mode
+  - frame-trigger
+- id: ti-rm48-revd-debug-dmm16
+  vendor_ref: DMM#16
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: debug
+  title: The DMM BUSY flag is not set while a packet is still being received
+  description_summary: DMMGLBCTRL.BUSY is set only after a packet has been received, deserialized and written to
+    the internal buffers. If the DMM is switched off during a reception while its buffers are empty, BUSY reads
+    0 even though the module will still finish the packet and write it to memory.
+  trigger_conditions:
+  - Software switches the DMM off (ON/OFF = 0101) and then checks BUSY
+  - A packet is still arriving on the DMM interface
+  impact: functional
+  workaround:
+    status: available
+    summary: After switching the DMM off, wait longer than the longest receive and deserialize time before checking
+      BUSY.
+    steps:
+    - Program ON/OFF to off.
+    - Wait more DMMCLK cycles than receiving and deserializing the largest packet takes for the port width in use
+      (the sheet suggests for example 95 DMMCLK cycles; a 88-bit trace packet takes 91 cycles at port width 1).
+    - Then check the BUSY flag.
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: DMM#16
+  tags:
+  - dmm
+  - busy-flag
+  - trace
+- id: ti-rm48-revd-fsmc-emif3
+  vendor_ref: EMIF#3
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: After an EMIF time-out, reading EMIF registers causes data aborts
+  description_summary: When an asynchronous memory in Extended Wait mode fails to respond (for example EMIF_nWAIT
+    stays asserted) and times out, every following read of an EMIF register aborts until a successful EMIF memory
+    read clears the time-out status.
+  trigger_conditions:
+  - The EMIF accesses asynchronous memory in Extended Wait mode
+  - An access times out
+  - Software then reads an EMIF register
+  impact: functional
+  workaround:
+    status: available
+    summary: After a time-out, do one dummy EMIF memory read that succeeds before touching EMIF registers.
+    steps:
+    - 'When a time-out occurs, perform a read that cannot time out: a synchronous read, a read from an asynchronous
+      chip select not in Extended Wait mode, or a read from the same chip select after turning off its Extended
+      Wait mode.'
+    - Then read the EMIF registers.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: EMIF#3
+  tags:
+  - emif
+  - timeout
+  - extended-wait
+  - abort
+- id: ti-rm48-revd-fsmc-emif4
+  vendor_ref: EMIF#4
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Writes to asynchronous memory mapped as normal produce an extra WE pulse
+  description_summary: When the MPU marks external asynchronous memory as normal, each write gives one extra EMIF_nWE
+    pulse with the byte enables (EMIF_nDQM) not asserted, for example three pulses for a 32-bit write over a 16-bit
+    bus. A memory or FPGA that ignores the byte enables then performs an extra write.
+  trigger_conditions:
+  - The MPU configures external asynchronous memory as normal type
+  - The CPU writes to that memory
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Configure external asynchronous memory as device or strongly-ordered in the MPU.
+    steps:
+    - Set the MPU region that covers the external asynchronous memory to device or strongly-ordered type.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: EMIF#4
+  tags:
+  - emif
+  - mpu
+  - write-enable
+- id: ti-rm48-revd-debug-etmr416
+  vendor_ref: ETM_R4#16
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: debug
+  title: The ETM-R4 does not trace a Value Not Traced packet for the store half of SWP
+  description_summary: When ViewData is set to trace only the load part of SWP or SWPB, the ETM traces the load
+    but sends no packet at all for the store, not even a Value Not Traced packet. Trace tools cannot tell which
+    half was traced; the trace stream itself is not corrupted.
+  trigger_conditions:
+  - The ETM is tracing
+  - A SWP or SWPB instruction executes
+  - ViewData is configured to trace only the load part of SWP or SWPB
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not configure ViewData to trace only the load of SWP and SWPB, or have the trace analyser treat
+      a single traced transfer as the load.
+    steps:
+    - 'Option 1: configure ViewData so that it does not trace only the load transfer of SWP or SWPB instructions.'
+    - 'Option 2: in the trace analyser, when only one transfer of a SWP or SWPB is traced, take it as the load.'
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: ETM_R4#16
+  tags:
+  - etm
+  - trace
+  - swp
+- id: ti-rm48-revd-flash-fmc67
+  vendor_ref: FMC#67
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: flash
+  title: B2_COR_ERR is set by mistake during correctable-error profiling
+  description_summary: In correctable-error profiling mode with EOFEN or EZFEN also set, a bus 2 correctable error
+    that brings the count to the threshold after an earlier bus 1 (CPU) error sets B2_COR_ERR together with ERR_PRF_FLG.
+    The status then points at bus 2 while the error address and position registers hold the bus 1 location.
+  trigger_conditions:
+  - Correctable-error profiling is on (EPEN)
+  - EOFEN or EZFEN is also set
+  - A bus 1 correctable error was found, then a bus 2 access error reaches the profiling threshold
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not set EOFEN or EZFEN while doing correctable-error profiling.
+    steps:
+    - When enabling profiling with EPEN, leave EOFEN and EZFEN cleared.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: FMC#67
+  tags:
+  - flash-ecc
+  - error-profiling
+  - flash-wrapper-67
+- id: ti-rm48-revd-flash-fmc79
+  vendor_ref: FMC#79
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: flash
+  title: Unaligned accesses in the last 15 bytes of an ATCM flash bank can abort
+  description_summary: 'With the flash in single-cycle mode above 20 MHz, an unaligned access in the range 0xnnnnFFF1
+    to 0xnnnnFFFF of a bank in ATCM space can raise an abort: an unaligned LDR or LDRH, or a 32-bit Thumb-2 instruction
+    not aligned to 4 bytes.'
+  trigger_conditions:
+  - Flash in ATCM runs in single-cycle mode (RWAIT = 0) above 20 MHz
+  - Code makes an unaligned data access or fetches an unaligned 32-bit Thumb-2 instruction in the last 15 bytes
+    of a bank
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Stop the compiler from making unaligned accesses, avoid single-cycle mode above 20 MHz, or reserve
+      the last 15 bytes of each ATCM bank.
+    steps:
+    - 'Option 1: build with unaligned accesses turned off (TI compiler: --unaligned_access=off) and check hand-written
+      assembly for unaligned accesses to these addresses.'
+    - 'Option 2: do not run flash in single-cycle mode (RWAIT = 0) above 20 MHz.'
+    - 'Option 3: reserve the last fifteen bytes of each ATCM flash bank with a structure that is never accessed
+      or never accessed unaligned.'
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: FMC#79
+  tags:
+  - atcm
+  - unaligned-access
+  - abort
+  - rwait
+- id: ti-rm48-revd-flash-fmc80
+  vendor_ref: FMC#80
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: flash
+  title: Accesses that switch between two flash banks can abort in single-cycle mode
+  description_summary: Above 20 MHz in single-cycle mode, on devices with at least two main flash banks where a
+    bank size is not a power of two, an instruction fetch or data read that moves from one ATCM bank to another
+    can abort, for example two 1.5 MB banks or a 1.5 MB plus 0.5 MB pair.
+  trigger_conditions:
+  - Flash runs in single-cycle mode above 20 MHz
+  - The device has two or more main flash banks and one is not a power-of-two size
+  - Consecutive accesses cross from one bank to the other
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Do not use single-cycle flash mode above 20 MHz.
+    steps:
+    - Add flash wait states (RWAIT above 0) when HCLK is above 20 MHz.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: FMC#80
+  tags:
+  - atcm
+  - bank-boundary
+  - abort
+  - rwait
+- id: ti-rm48-revd-clock-gcm59
+  vendor_ref: GCM#59
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: clock
+  title: The oscillator can be switched off while only the PLL uses it
+  description_summary: 'If no clock domain uses the oscillator or any PLL directly, software can disable the oscillator
+    even though the PLL runs from it. The PLL then slips: the RF SLIP flag is set, clock source 1 switches away
+    from the PLL, an ESM error is raised if enabled, and a reset follows if Reset-On-Slip is set in PLLCTRL1. Restarting
+    takes milliseconds and the slip flags must be cleared.'
+  trigger_conditions:
+  - The PLL is enabled but no clock domain uses it or the oscillator
+  - Software disables the oscillator
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Do not disable the oscillator while the PLL is enabled.
+    steps:
+    - Keep the oscillator enabled whenever a PLL is enabled, even if no clock domain uses either of them yet.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: GCM#59
+  tags:
+  - gcm
+  - oscillator
+  - pll-slip
+- id: ti-rm48-revd-crc-mcrc18
+  vendor_ref: MCRC#18
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: crc
+  title: A write to valid CRC space aborts after a write to unimplemented CRC space
+  description_summary: A normal-mode write to unimplemented CRC addresses 0xFE00_0200 to 0xFE00_FFFF aborts as expected,
+    but the next write to the valid range 0xFE00_0000 to 0xFE00_01FF raises a second, unexpected data abort.
+  trigger_conditions:
+  - A normal-mode write to 0xFE00_0200 to 0xFE00_FFFF is followed by a write to 0xFE00_0000 to 0xFE00_01FF
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: MCRC#18
+  tags:
+  - abort
+- id: ti-rm48-revd-spi-mibspi110
+  vendor_ref: MIBSPI#110
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: spi
+  title: A multibuffered slave MibSPI can send wrong data at slow SPICLK with clock phase 1
+  description_summary: In multi-buffered slave mode with 3 pins or 4 pins with nENA, clock phase 1 and SPICLK at
+    VCLK/12 or slower, the MibSPI can transmit incorrect data.
+  trigger_conditions:
+  - MibSPI is in multi-buffered mode as a slave
+  - 3-pin mode or 4-pin mode with nENA is used
+  - SPICLK clock phase is 1
+  - SPICLK is VCLK/12 or slower
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Set the CSHOLD bit in the TX RAM control field.
+    steps:
+    - Set CSHOLD in the control field of each TX RAM buffer used; nCS is not used here, so this has no other effect.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: MIBSPI#110
+  tags:
+  - mibspi
+  - slave-mode
+  - cshold
+- id: ti-rm48-revd-spi-mibspi111
+  vendor_ref: MIBSPI#111
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: spi
+  title: An intentional DLEN error in I/O loopback slave mode repeats forever
+  description_summary: When a data length error is forced with CTRL_DLENERR (IOLPBKTSTCR bit 16) on a slave in analog
+    I/O loopback test mode using nSCS pins, the SPI keeps retransmitting the erroneous data instead of aborting
+    the transfer.
+  trigger_conditions:
+  - The SPI is a slave in I/O loopback test mode (analog loopback)
+  - A DLEN error is forced with CTRL_DLENERR
+  impact: functional
+  workaround:
+    status: available
+    summary: After the DLEN_ERR interrupt, clear and then set SPIEN in SPIGCR1.
+    steps:
+    - On the DLEN_ERR interrupt in loopback mode, clear SPIEN (SPIGCR1 bit 24) to stop transfers.
+    - Set SPIEN again to re-enable transfers.
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: MIBSPI#111
+  tags:
+  - mibspi
+  - loopback
+  - dlen
+  - self-test
+- id: ti-rm48-revd-spi-mibspi137
+  vendor_ref: MIBSPI#137
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: spi
+  title: A slave MibSPI raises a spurious RX DMA request when SPIEN is cleared
+  description_summary: In standard (not multi-buffered) slave mode with DMA requests enabled and nSCS active but
+    no transfer running, clearing SPIEN produces a false receive DMA request before any data has arrived.
+  trigger_conditions:
+  - MibSPI is a slave in standard SPI mode
+  - DMA_REQ_EN (SPIINT0 bit 16) is set
+  - nSCS is active with no transfer in progress
+  - Software clears SPIEN (SPIGCR1 bit 24)
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Clear DMA_REQ_EN before clearing SPIEN.
+    steps:
+    - Whenever the SPI is to be disabled, first clear DMA_REQ_EN in SPIINT0.
+    - Then clear SPIEN in SPIGCR1.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: MIBSPI#137
+  tags:
+  - mibspi
+  - dma
+  - spurious-request
+- id: ti-rm48-revd-spi-mibspi139
+  vendor_ref: MIBSPI#139
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: spi
+  title: The MibSPI RXEMPTY flag may not clear after the buffer is read
+  description_summary: If a higher-priority transfer group interrupts a group whose last transmit buffer had TXFULL
+    = 0 while the CPU or DMA reads valid data from receive RAM, the RXEMPTY flag is not cleared by the read. The
+    next transfer is then suspended (BUFMODE 6 or 7) or reports a false receive overrun (other BUFMODEs).
+  trigger_conditions:
+  - The last TX buffer read for the active transfer group has TXFULL = 0
+  - A higher-priority transfer group interrupts it
+  - At the same moment the CPU or DMA reads a receive RAM location holding valid data
+  impact: functional
+  workaround:
+    status: partial
+    summary: Avoid transfer groups interrupting each other, and give dummy buffers in lower-priority groups a SKIP
+      or DISABLED buffer mode instead of SUSPEND.
+    steps:
+    - Arrange transfer groups so that one does not interrupt another wherever possible.
+    - For dummy buffers in lower-priority groups, choose a BUFMODE such as SKIP or DISABLED unless SUSPEND is really
+      needed.
+  detectability: documentation_only
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: MIBSPI#139
+  tags:
+  - mibspi
+  - rxempty
+  - transfer-group
+- id: ti-rm48-revd-timer-nhet54
+  vendor_ref: NHET#54
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: timer
+  title: N2HET PCNT is wrong for low pulses shorter than one loop resolution
+  description_summary: A PCNT measuring falling to rising edge can capture wrong low-resolution and high-resolution
+    values when the low pulse is shorter than one loop resolution period.
+  trigger_conditions:
+  - A PCNT measures from falling edge to rising edge
+  - The low pulse is shorter than one low-resolution clock period
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Measure the two edges with two WCAP instructions on two pins joined by high-resolution sharing and
+      compute the difference in software.
+    steps:
+    - Route the input to two N2HET channels with the high-resolution share feature.
+    - Capture the falling edge with one WCAP and the rising edge with another.
+    - Compute the pulse width on the CPU; the input period must be at least two loop resolutions.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: NHET#54
+  tags:
+  - n2het
+  - pcnt
+  - pulse-measurement
+- id: ti-rm48-revd-timer-nhet55
+  vendor_ref: NHET#55
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: timer
+  title: Two PCNT instructions on one pin give measurement errors when one is high resolution
+  description_summary: When two PCNT instructions on the same pin run in the same loop and one uses hr_lr=HIGH,
+    the high-resolution result can be off by up to one loop resolution period and the loop-resolution result gets
+    non-zero bits 6:0. The N2HET assembler defaults PCNT to hr_lr=HIGH unless hr_lr=LOW is written.
+  trigger_conditions:
+  - More than one PCNT on the same pin executes in one loop resolution period
+  - One of them uses hr_lr=HIGH, explicitly or by the assembler default
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use HR share so both measurements are high resolution on two pins, or make both PCNTs loop resolution.
+    steps:
+    - 'Option 1: set the matching HRSHARE bit in HETHRSH (for pin 2 that is bit 1, HRSHARE3/2) and move one PCNT
+      to the partner pin (pin 3), both with hr_lr=HIGH; the partner pin is then usable only as GPIO.'
+    - 'Option 2: write hr_lr=LOW on both PCNT instructions, accepting loop-resolution accuracy.'
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: NHET#55
+  tags:
+  - n2het
+  - pcnt
+  - hr-share
+- id: ti-rm48-revd-clock-sswf02135
+  vendor_ref: SSWF021#35
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: clock
+  title: Changing the PLL output divider from divide-by-1 can glitch the clock
+  description_summary: Switching the PLL output clock divider from divide-by-1 to any other ratio can produce a
+    clock glitch that upsets logic in clock domains running from that PLL.
+  trigger_conditions:
+  - The PLL output divider is changed from divide-by-1 to another ratio
+  - The PLL is the clock source of a clock domain
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Move all clock domains to another source before changing the divider from divide-by-1, then move them
+      back.
+    steps:
+    - Switch every clock domain that uses the PLL to another source, such as the oscillator.
+    - Change the PLL output divider.
+    - Switch the clock domains back to the PLL.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: SSWF021#35
+  tags:
+  - pll
+  - clock-glitch
+  - divider
+- id: ti-rm48-revd-clock-sswf02145
+  vendor_ref: SSWF021#45
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: clock
+  title: The PLL can fail to start after power-on
+  description_summary: 'On rare occasions after a power-on the PLL does not start properly: CSVSTAT is set but the
+    PLL slip ESM flag is set too, CSVSTAT is not set and the slip flag is set, or CSVSTAT is set with no slip flag
+    but the DCC sees no PLL clock. Using such a PLL as the main clock can stop the CPU. Once locked, the PLL stays
+    locked.'
+  trigger_conditions:
+  - The PLL is started for the first time after a power-on
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: While running from the oscillator, check the slip flag and measure the PLL with the DCC before using
+      it, and retry the lock at least five times on failure.
+    steps:
+    - Keep the main clock on the oscillator while the PLL locks.
+    - In the loop that waits for CSVSTAT, also check the ESM PLL slip flag.
+    - After CSVSTAT is set, measure the PLL frequency with the DCC.
+    - If the slip flag is set or the frequency is wrong, disable the PLL and repeat the lock; allow at least five
+      attempts.
+    - TI's application note 'Hercules PLL Advisory SSWF021#45 Workaround' gives code.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: SSWF021#45
+  tags:
+  - pll
+  - startup
+  - dcc
+  - esm
+- id: ti-rm48-revd-core-stc26
+  vendor_ref: STC#26
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: core
+  title: STCTPR returns to its reset value after every CPU self-test run
+  description_summary: A timeout value written to the STC Self-Test Run Timeout Counter Preload Register (STCTPR)
+    is reset to 0xFFFFFFFF at the end of each CPU self-test, so later runs use the maximum timeout unless it is
+    written again.
+  trigger_conditions:
+  - A CPU self-test runs with STCTPR set to a value other than 0xFFFFFFFF
+  impact: functional
+  workaround:
+    status: available
+    summary: Write the wanted timeout into STCTPR before every self-test run.
+    steps:
+    - Program STCTPR with the required timeout each time before starting a CPU self-test.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: STC#26
+  tags:
+  - stc
+  - lbist
+  - self-test
+  - timeout
+- id: ti-rm48-revd-core-stc29
+  vendor_ref: STC#29
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: core
+  title: A reset during a CPU self-test can leave a spurious PMU interrupt request
+  description_summary: If an internal or external system reset occurs while a CPU self-test is running, the PMU
+    interrupt request (PMUIRQ) can be set, and after reset the CPU can get an unexpected interrupt through VIM channel
+    22.
+  trigger_conditions:
+  - A system reset is asserted while a CPU self-test (STC) is running
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear VIM interrupt request 22 before enabling that interrupt.
+    steps:
+    - Write 0x00400000 to 0xFFFFFE20 to clear VIM request 22 before enabling the interrupt.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: STC#29
+  tags:
+  - stc
+  - pmu
+  - vim
+  - self-test
+- id: ti-rm48-revd-clock-sys046
+  vendor_ref: SYS#046
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: clock
+  title: A clock domain can switch to a clock source that is not valid yet
+  description_summary: Writing GHVSRC switches the clock domain to the new source even if that source is not on
+    or not valid yet, which can cause unexpected behaviour.
+  trigger_conditions:
+  - Software selects a clock source in GHVSRC that CSVSTAT does not yet show as valid
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Check that the source is enabled (CSDIS) and valid (CSVSTAT) before writing GHVSRC.
+    steps:
+    - Check CSDIS to confirm the clock source is on.
+    - Wait until CSVSTAT shows the source as valid.
+    - Then write GHVSRC to switch.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: SYS#046
+  tags:
+  - ghvsrc
+  - csvstat
+  - clock-switch
+- id: ti-rm48-revd-system-sys102
+  vendor_ref: SYS#102
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: system
+  title: SYSTASR.EFUSE_Abort[4:0] is cleared by reading, not by writing
+  description_summary: The TRM documents EFUSE_Abort[4:0] in SYSTASR as write-clear, but the bits clear on read,
+    so a second read returns zero.
+  trigger_conditions:
+  - Error handling reads SYSTASR more than once
+  impact: functional
+  workaround:
+    status: available
+    summary: Read SYSTASR only once and keep the value.
+    steps:
+    - Read SYSTASR once in the error handler and work from that saved value.
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: SYS#102
+  tags:
+  - efuse
+  - systasr
+  - read-clear
+- id: ti-rm48-revd-usbd-usb01
+  vendor_ref: USB#01
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: usbd
+  title: Back-to-back writes to USB device registers can hang the CPU
+  description_summary: With the USB registers mapped as device memory, two or more CPU writes to them without an
+    intervening read from device memory can hang the CPU while another bus master accesses the EMIF, EMAC or USB.
+    The CPU stops and does not respond to interrupts.
+  trigger_conditions:
+  - The USB register region is device type in the MPU
+  - The CPU writes USB device registers back to back
+  - Another bus master is accessing the EMIF, EMAC or USB
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Map the USB registers as strongly-ordered, or read back after every write.
+    steps:
+    - 'Option 1: configure the USB register region as strongly-ordered in the MPU.'
+    - 'Option 2: keep it as device memory and do a read after every write to it.'
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: USB#01
+  tags:
+  - usb
+  - mpu
+  - cpu-hang
+- id: ti-rm48-revd-interrupt-vim27
+  vendor_ref: VIM#27
+  vendor: ti
+  family: rm48
+  part_numbers:
+  - RM48x
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: interrupt
+  title: The VIM can return the phantom interrupt vector instead of the real one
+  description_summary: In software or hardware vectored mode, if a new request arrives while the VIM finishes acknowledging
+    an earlier one, the VIM can return the phantom vector. This needs GCLK:VCLK of 3:1 or more (hardware vectored)
+    or 5:1 or more (software vectored). Legacy mode is not affected.
+  trigger_conditions:
+  - Software or hardware vectored interrupt mode is used
+  - GCLK:VCLK is 3:1 or higher (hardware vectored) or 5:1 or higher (software vectored)
+  - A new interrupt request arrives as the previous one is being acknowledged
+  impact: functional
+  workaround:
+    status: available
+    summary: Run GCLK:VCLK at 1:1 or 2:1, or make the phantom handler simply return; the VIM then interrupts again
+      with the right vector.
+    steps:
+    - 'Option 1: configure GCLK:VCLK as 1:1 or 2:1.'
+    - 'Option 2: give the phantom interrupt a handler that just exits normally.'
+  detectability: static
+  source:
+    document_id: SPNZ223
+    document_revision: B
+    date: 2016-05
+    title: RM48x Microcontroller Silicon Revision D Silicon Errata
+    url: https://www.ti.com/lit/pdf/SPNZ223
+    section: VIM#27
+  tags:
+  - vim
+  - phantom-interrupt
+  - vectored-mode

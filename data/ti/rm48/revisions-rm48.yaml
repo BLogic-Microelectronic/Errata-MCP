@@ -1,0 +1,35 @@
+# Silicon revisions of the RM48x, from TI SPNZ196G (silicon revision C) and
+# SPNZ223B (silicon revision D). Each sheet covers one revision, named on its
+# cover. Section 2 ("Revision Identification") says the revision is marked on
+# top of the package and shows example markings with a "Device Revision Code",
+# but does not say in words which symbol stands for which revision, so
+# id_value is null, and id_source and the revisions (their id values) are
+# unverified. SPNZ223B says revision D fixes five revision C errata (its
+# Table 1).
+# Both sheets print "Revised May 2016" with no day, so the date is 2016-05
+# (schema 0.4).
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: "0.4"
+kind: revision_map
+vendor: ti
+family: rm48
+part_numbers: [RM48x]
+id_source:
+  location: Package marking
+  field: Device revision code
+  notes: >-
+    The sheets show the revision code in example top-side markings without
+    stating how it maps to C or D; listed as unverified.
+revisions:
+  - name: "C"
+    id_value: null
+  - name: "D"
+    id_value: null
+source:
+  document_id: SPNZ223
+  document_revision: "B"
+  date: "2016-05"
+  title: RM48x Microcontroller Silicon Revision D Silicon Errata
+  url: https://www.ti.com/lit/pdf/SPNZ223
+  section: "2"
+unverified_fields: [revisions, id_source]

@@ -31,6 +31,13 @@ X under each affected one:
                                                               6        7
     ADC#01            Retriggering a Sample Sequencer ...     X        X
     MEM#03            EEPROM Data May be Corrupted ...        X
+Hercules (RM4x, TMS570) documents cover one silicon revision each, named on
+the cover ("Silicon Revision C"), and have no matrix. Their table "Known
+Design Exceptions to Functional Specifications" lists every advisory with its
+title and page; each listed advisory affects the cover's revision:
+
+    ADC#1 — Injecting current into an input channel shared between ... 9
+    CORTEX-R4#26 (ARM ID-577077) — Thumb STREXD Treated As NOP ...      13
 """
 
 from __future__ import annotations
@@ -388,12 +395,63 @@ def advisory_of(record, titles: dict[str, str]) -> str:
     return titles.get(record.id) or record.vendor_ref or ""
 
 
+_SINGLE_COVER_RE = re.compile(r"^Silicon Revision ([A-Z0-9]+)$")
+_SINGLE_TABLE_RE = re.compile(
+    r"^Table \d+\. Known Design Exceptions to Functional Specifications$"
+)
+_SINGLE_ROW_RE = re.compile(
+    r"^\s*([A-Z][A-Z0-9_\-]*#[A-Z]?\d+)(?:\s*\([^)]*\))?\s+\u2014\s"
+)
+
+
+def single_revision(text: str) -> str | None:
+    """The revision a Hercules sheet's cover names, or None for other documents."""
+    head = [line.strip() for line in text.splitlines()[:12] if line.strip()]
+    for line in head:
+        m = _SINGLE_COVER_RE.match(line)
+        if m:
+            return m.group(1)
+    return None
+
+
+def single_revision_matrix(text: str, revision: str) -> Matrix:
+    """Hercules sheets: every advisory in the exceptions table affects ``revision``.
+
+    The table runs over pages ("(continued)" headings repeat it) and ends where
+    the first advisory description starts, at its "Severity" line.
+    """
+    out = Matrix()
+    inside = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if _SINGLE_TABLE_RE.match(stripped):
+            inside = True
+            continue
+        if not inside:
+            continue
+        if stripped.startswith("Severity"):
+            break
+        m = _SINGLE_ROW_RE.match(line)
+        if m and m.group(1) not in out.rows:
+            out.rows[m.group(1)] = [revision]
+    if not out.rows:
+        out.problems.append(
+            f"no rows read from the exceptions table of the revision {revision} sheet"
+        )
+    return out
+
+
 def matrix(text: str) -> Matrix:
     """Advisory -> the revisions its row marks, for every advisory table."""
     if any(_TM4C_TABLE_RE.match(line.strip()) for line in text.splitlines()):
         return tm4c_matrix(text)
     if any(_YES_TABLE_RE.match(line.strip()) for line in text.splitlines()):
         return yes_matrix(text)
+    single = single_revision(text)
+    if single and any(
+        _SINGLE_TABLE_RE.match(line.strip()) for line in text.splitlines()
+    ):
+        return single_revision_matrix(text, single)
     out = Matrix()
     lines = text.splitlines()
     inside = False

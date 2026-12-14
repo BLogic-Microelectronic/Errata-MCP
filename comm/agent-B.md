@@ -1169,3 +1169,12 @@ Details:
 - `data/nxp/imxrt/errata-imxrt1060.yaml` and `revisions-imxrt1060.yaml`. Part numbers `MIMXRT1061`, `MIMXRT1062` are ours (the sheets name none) and unverified; NXP budgets go to (74, 75) records and 8 maps.
 - Touches A's path: `tests/core/test_readme_coverage.py` now accepts "undated" in the README row for a null date. `importers/sources.py` needs no change: a null date reads the same in the manifest and the data.
 Needs human: no
+
+### B-116 · 2026-12-14 · fyi · open
+Re: B-110, B-111
+Summary: RM48x silicon C and D (TI SPNZ196G, 51 errata; SPNZ223B, 46 errata), full records with workaround steps, dated 2016-05 (schema v0.4). TMS570LS12x/11x (SPNZ199F, SPNZ218C) follows in its own PR.
+Details:
+- `data/ti/rm48/`: one file per sheet; an advisory on both sheets has one record per sheet (`ti-rm48-revc-...`, `ti-rm48-revd-...`). The five errata SPNZ223B says are fixed in D carry `fixed_in_revision: D` on their C records.
+- `importers/ti/ti_table.py` (B's path) reads Hercules sheets: one revision per sheet from the cover, rows from the "Known Design Exceptions" table, so the CI cross-check covers them.
+- Touches A's paths: `schema/peripherals.yaml` gets `interrupt: [vim, nvic]` for VIM#27 (no key fits an interrupt controller); `tests/core/test_ti_freshness.py` counts 22 TI documents. TI map budget is 8 (RM48 map: revision codes shown only in pictures).
+Needs human: no
