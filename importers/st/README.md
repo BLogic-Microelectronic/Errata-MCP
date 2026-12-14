@@ -809,3 +809,20 @@ needs its columns added to `COLUMNS`.
   sheet's package list.
 - `tests/query/test_real_data.py` used STM32F469NI as an STM32F4 part with no
   data; it now uses STM32F439ZI.
+
+## Status for STM32F071 (ES0234) and STM32F072 (ES0223)
+
+- `data/st/stm32f0/errata-es0234.yaml` holds all 53 limitations of ES0234
+  Rev 5 (2020-11-27) and `data/st/stm32f0/errata-es0223.yaml` all 59 of
+  ES0223 Rev 6 (2020-10-12), read from the PDFs themselves (SHA-256 in
+  `sources/st.yaml`). Affected revisions and workaround status follow
+  Table 3; the cross-check confirms every row.
+- Revision maps come from Table 2: Z (0x1001), B (0x2000), Y/1/2 (0x2001) in
+  `revisions-stm32f071.yaml` and Z, B, Y/1 in `revisions-stm32f072.yaml`.
+- Documentation errata in Table 4 have no record. ES0223 section 2.8.2
+  (TRGO and TRGO2 trigger output failure) is in neither Table 3 nor Table 4;
+  ES0234 lists the same text as a documentation erratum, so it has no record
+  either.
+- Limitations that read the same as in an existing sheet reuse its summary
+  after a text comparison; the others share the summaries written for the
+  STM32F0 sheets.
