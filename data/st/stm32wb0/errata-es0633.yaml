@@ -1,0 +1,153 @@
+# STM32WB05xN errata from ST ES0633 Rev 3 (2026-08-10).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 2 has one status column, silicon revision code 9.
+# Table 3 documentation erratum 2.4.2 (I/Os are not 5 V tolerant) has no record.
+# Workaround status follows Table 2 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32wb0-05-smps-bom1-4mhz
+  vendor: st
+  family: stm32wb0
+  part_numbers: &id001
+  - STM32WB05KN
+  - STM32WB05TN
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: power
+  title: SMPS with BOM1 does not regulate correctly at 4 MHz
+  description_summary: With the BOM1 SMPS components (1.5 uH inductor, 2.2 uF capacitor) and a 4 MHz switching
+    frequency, the SMPS does not deliver the right output voltage.
+  trigger_conditions:
+  - SMPS used with BOM1 components
+  - SMPS switching frequency 4 MHz
+  workaround:
+    status: available
+    summary: Run the SMPS at 8 MHz with BOM1, or use BOM3.
+    steps:
+    - If low-profile BOM1 parts are needed, set the SMPS switching frequency to 8 MHz.
+    - Otherwise use BOM3 (10 uH inductor, 4.7 uF capacitor).
+  detectability: static
+  source:
+    document_id: ES0633
+    document_revision: '3'
+    date: '2026-08-10'
+    title: STM32WB05xN device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0633-stm32wb05xn-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32wb0-05-radio-rx-lock-aoa-aod-cte
+  vendor: st
+  family: stm32wb0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: radio
+  title: Radio can stay stuck in receive on a connectionless AoA/AoD packet
+  description_summary: A malformed advertising packet with a CTE that the radio reads as having a 1- or
+    2-byte payload can lock its deframing, so the radio stays in receive and never signals the end of
+    reception (LE 1M and LE 2M PHYs).
+  trigger_conditions:
+  - Connectionless AoA/AoD reception (CTEAndSamplingEnable = 1, Advertise = 1)
+  - Malformed or corrupted packet
+  workaround:
+    status: partial
+    summary: Guard the receive with a software timer and abort it if no radio interrupt arrives.
+    steps:
+    - Do not rely on the radio to end such a receive by itself.
+    - Start a timer for the longest expected payload plus CTE duration with the receive.
+    - If the timer expires with no radio interrupt, abort the receive.
+  detectability: static
+  source:
+    document_id: ES0633
+    document_revision: '3'
+    date: '2026-08-10'
+    title: STM32WB05xN device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0633-stm32wb05xn-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+- id: st-stm32wb0-05-gpio-activity-degrades-rf
+  vendor: st
+  family: stm32wb0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: radio
+  title: Toggling some GPIOs during RF activity raises the packet error rate
+  description_summary: On VFQFPN32, toggling PB14 or PB15 during RF communication degrades RF performance;
+    on VFQFPN32 and WLCSP49, so do toggling GPIO traces routed near OSCIN and OSCOUT.
+  trigger_conditions:
+  - RF communication in progress
+  - PB14 or PB15 toggling (VFQFPN32), or toggling traces near OSCIN/OSCOUT
+  workaround:
+    status: partial
+    summary: Keep PB14 and PB15 quiet during RF activity and route toggling traces away from OSCIN/OSCOUT.
+    steps:
+    - On VFQFPN32, do not toggle PB14 or PB15 as input or output during RF communication.
+    - On VFQFPN32 and WLCSP49, do not route toggling GPIO traces close to the OSCIN and OSCOUT traces.
+  detectability: static
+  source:
+    document_id: ES0633
+    document_revision: '3'
+    date: '2026-08-10'
+    title: STM32WB05xN device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0633-stm32wb05xn-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+- id: st-stm32wb0-05-rtc-alarm-no-deepstop-wakeup
+  vendor: st
+  family: stm32wb0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm cannot wake the device from Deepstop internally
+  description_summary: The RTC keeps running in Deepstop, but its alarm does not produce an internal wakeup
+    event from Deepstop.
+  trigger_conditions:
+  - RTC alarm used to leave Deepstop mode
+  workaround:
+    status: available
+    summary: Route the RTC alarm to PA8 and use PA8 as the Deepstop wakeup pin.
+    steps:
+    - Output the RTC alarm on PA8.
+    - Configure PA8 as the external wakeup source for Deepstop.
+  detectability: static
+  source:
+    document_id: ES0633
+    document_revision: '3'
+    date: '2026-08-10'
+    title: STM32WB05xN device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0633-stm32wb05xn-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+- id: st-stm32wb0-05-rtc-interrupt-lost-run-mode
+  vendor: st
+  family: stm32wb0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - '9'
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC interrupts can be lost in Run mode with an LSI or LSE clock
+  description_summary: In Run mode, RTC interrupts can be missed when the RTC runs from LSI or LSE (not
+    with CLK_16MHz/512); wakeup from Deepstop is not affected.
+  trigger_conditions:
+  - Run mode
+  - RTC clocked by LSI or LSE
+  - RTC interrupts used
+  workaround:
+    status: partial
+    summary: Poll RTC_ISR in Run mode, or route the RTC alarm or wakeup to PA8 or PA9 as an I/O interrupt.
+    steps:
+    - In Run mode, poll RTC_ISR instead of relying on RTC interrupts, or
+    - output the RTC alarm or wakeup signal on PA8 or PA9 and use that pin as an I/O interrupt.
+  detectability: static
+  source:
+    document_id: ES0633
+    document_revision: '3'
+    date: '2026-08-10'
+    title: STM32WB05xN device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0633-stm32wb05xn-device-errata-stmicroelectronics.pdf
+    section: 2.5.2

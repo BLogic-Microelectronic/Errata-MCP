@@ -171,6 +171,7 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32WB35Cx | ST ES0394 | Rev 18 (2026-04-23) | 67 |
 | STM32WB15CC | ST ES0557 | Rev 10 (2026-05-04) | 58 |
 | STM32WB10CC | ST ES0556 | Rev 7 (2025-11-05) | 54 |
+| STM32WB05KN, STM32WB05TN | ST ES0633 | Rev 3 (2026-08-10) | 5 |
 | STM32L071xx, STM32L072xx, STM32L073xx, STM32L081xx, STM32L082xx, STM32L083xx | ST ES0292 | Rev 8 (2024-08-12) | 69 |
 | STM32L031xx, STM32L041xx | ST ES0322 | Rev 5 (2024-08-01) | 60 |
 | STM32L011xx | ST ES0332 | Rev 6 (2024-08-01) | 46 |
