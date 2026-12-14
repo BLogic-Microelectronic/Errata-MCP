@@ -28,7 +28,9 @@ RECORD_BUDGET = {
     # ES0596 2.21.2: Table 3 prints that row as 2.20.3, so its revisions are
     # unverified (A-013). ES0644 2.2.9: the extracted workaround drops the
     # name of the RTC clock to use, so the workaround is unverified (B-141).
-    "st": (25, 26),
+    # ES0506 2.8.2: printed in the body with no Table 3 row, so its revisions
+    # are unverified (B-146).
+    "st": (26, 27),
     "ti": (16, 16),
 }
 
