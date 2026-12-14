@@ -1,0 +1,23 @@
+# Silicon revisions of STM32L496xx and STM32L4A6xx, from ES0335 Rev 19,
+# Table 2 ("Device variants"): marking B with REV_ID 0x2000 is the only
+# revision listed. The DEV_ID of this group is not set here: no ST document
+# read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32l4
+part_numbers: [STM32L496xx, STM32L4A6xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0335 Table 2, note 2).
+revisions:
+  - name: "B"
+    id_value: "0x2000"
+source:
+  document_id: ES0335
+  document_revision: "19"
+  date: 2024-12-09
+  title: STM32L496xx/4A6xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0335-stm32l496xx4a6xx-device-errata-stmicroelectronics.pdf
+  section: Table 2

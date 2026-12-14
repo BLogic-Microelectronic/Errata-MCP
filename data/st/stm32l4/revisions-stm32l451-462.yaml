@@ -1,0 +1,23 @@
+# Silicon revisions of STM32L451xx, STM32L452xx and STM32L462xx, from ES0387
+# Rev 11, Table 2 ("Device variants"): marking Y with REV_ID 0x2001 is the
+# only revision listed. The DEV_ID of this group is not set here: no ST
+# document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32l4
+part_numbers: [STM32L451xx, STM32L452xx, STM32L462xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0387 Table 2, note 2).
+revisions:
+  - name: "Y"
+    id_value: "0x2001"
+source:
+  document_id: ES0387
+  document_revision: "11"
+  date: 2024-12-06
+  title: STM32L451xx/452xx/462xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0387-stm32l451xx452xx462xx-device-errata-stmicroelectronics.pdf
+  section: Table 2
