@@ -179,6 +179,19 @@ needs its columns added to `COLUMNS`.
 - Written by agent B (B-118, B-119); an untracked drafting script wrote the
   file, and the YAML is the data.
 
+## Status for STM32F302xB/C (ES0231)
+
+- `data/st/stm32f3/errata-es0231.yaml` holds the 36 limitations of ES0231
+  Rev 6 (24 March 2022), Table 3, read on 2026-12-14 through a web text
+  extractor. The sheet lists the limitations of ES0204 (STM32F303xB/C) except
+  the CCM RAM one (ES0204 2.2.5), with the same section numbers and statuses,
+  so the summaries reuse the ES0204 text after a check against ES0231's own
+  sections. 2.2.2 (SRAM read at A + 0x4000) is limited to Z and fixed in Y.
+- `data/st/stm32f3/revisions-stm32f302bc.yaml` comes from Table 2: Z is
+  0x1001, and Y and 1 both print 0x1003.
+- Written by agent B (B-122); an untracked drafting script wrote the file, and
+  the YAML is the data.
+
 ## Status for STM32F76xxx/STM32F77xxx (ES0334)
 
 - `data/st/stm32f7/errata-es0334.yaml` holds the 65 limitations of ES0334
