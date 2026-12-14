@@ -41,7 +41,12 @@ def test_es096_is_complete(real):
 
 def test_rev_ids(real):
     chip = real.find_chip("STM32F103C8")
-    assert list(chip.part_numbers) == ["STM32F103x8", "STM32F103xB"]
+    assert list(chip.part_numbers) == [
+        "STM32F101x8",
+        "STM32F101xB",
+        "STM32F103x8",
+        "STM32F103xB",
+    ]
     assert [r.name for r in chip.revisions] == ALL
     assert resolve_revision(real, chip, "0x2000").name == "B"
     assert resolve_revision(real, chip, "0x2001").name == "Z"
