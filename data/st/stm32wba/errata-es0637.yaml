@@ -1,0 +1,739 @@
+# STM32WBA50xx errata from ST ES0637 Rev 3 (2025-06-23).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 3 has one status column, silicon revision B.
+# Table 4 documentation errata 2.3.3 (HSE overconsumption for radio) and 2.4.1
+# (TSC inhibited acquisition) have no record.
+# Each section prints the same text as a section of ES0592 (STM32WBA52/54/55)
+# and reuses that summary after reading both; each record cites ES0637. The
+# 2.2.7 workaround is written from ES0637, which names LSE as the RTC clock.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32wba-50-mpu-permission-fault-before-unaligned
+  vendor: st
+  family: stm32wba
+  part_numbers: &id001
+  - STM32WBA50KG
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: core
+  title: MPU permission fault is raised instead of an unaligned-access UsageFault on device memory
+  description_summary: With the MPU enabled, an unaligned load or store to a device-memory region whose
+    MPU access permissions forbid it raises a MemManage fault instead of the UNALIGNED UsageFault.
+  trigger_conditions:
+  - MPU enabled
+  - Unaligned access to device memory denied by the region's AP setting
+  workaround:
+    status: none
+    summary: None; Armv7-M allowed this, so software is not expected to depend on it.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+- id: st-stm32wba-50-auth-id-zero-at-rdp0
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: debug
+  title: Device authentication ID reads 0 at RDP Level 0
+  description_summary: At RDP Level 0, the AUTH_ID field of DBGMCU_DBG_AUTH_DEVICE always reads 0, so
+    it cannot tell devices apart.
+  trigger_conditions:
+  - RDP Level 0
+  - Read of AUTH_ID in DBGMCU_DBG_AUTH_DEVICE
+  workaround:
+    status: available
+    summary: Read AUTH_ID at RDP Level 1, then go back to Level 0.
+    steps:
+    - Raise RDP to Level 1.
+    - Read AUTH_ID.
+    - Go back to RDP Level 0.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32wba-50-hsepre-change-glitch
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  title: Changing HSEPRE while HSE is the system or PLL clock can glitch
+  description_summary: Changing HSEPRE while HSE is the system clock or the PLL source can make the clock
+    divider glitch.
+  trigger_conditions:
+  - HSE is the system clock or the PLL source
+  - HSEPRE changed
+  workaround:
+    status: available
+    summary: Switch the system clock to HSI before changing HSEPRE.
+    steps:
+    - Switch the system clock to HSI for the change.
+    - Change HSEPRE.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+- id: st-stm32wba-50-lpwrrstf-readable-any-privilege
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  title: LPWRRSTF in RCC_CSR can be read whatever the RCC privilege setting
+  description_summary: The LPWRRSTF bit of RCC_CSR can be read regardless of the privilege level set in
+    RCC_PRIVCFGR.
+  trigger_conditions:
+  - Unprivileged read of RCC_CSR with RCC privilege protection set
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+- id: st-stm32wba-50-pa2-pa7-glitch-standby-retention
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: gpio
+  title: PA2 and PA7 can glitch when entering or leaving Standby with retention
+  description_summary: Entering or leaving Standby with I/O retention can cause glitches on PA2 and PA7,
+    whatever function they carry (ADC, USART, I2C, GPIO, TAMP and others).
+  trigger_conditions:
+  - Standby with I/O retention
+  - PA2 or PA7 in use
+  workaround:
+    status: available
+    summary: Do not use I/O retention, and force a pull-down on PA2 and PA7.
+    steps:
+    - Do not use the I/O retention feature.
+    - Force a pull-down on PA2 and PA7.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+- id: st-stm32wba-50-icache-clock-needs-ahb1enr-bit
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: cache
+  title: ICACHE clock stops if RCC_AHB1ENR is all zero, so a reboot from the remapped SRAM2 hangs
+  description_summary: With code and data in SRAM2, ICACHE remapping 0x0A00/0x0E00 to 0x2000/0x3000 and
+    every RCC_AHB1ENR bit clear, a CPU reboot from 0x0A00/0x0E00 finds the ICACHE clock off, deadlocks
+    and does not boot.
+  trigger_conditions:
+  - Code and data in SRAM2 with ICACHE remap
+  - All RCC_AHB1ENR bits clear
+  - CPU reboot from the remapped address
+  workaround:
+    status: available
+    summary: Keep at least one bit of RCC_AHB1ENR set.
+    steps:
+    - Set at least one bit of RCC_AHB1ENR.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+- id: st-stm32wba-50-reset-stuck-in-standby
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  title: A reset just after a Standby entry request can leave the device stuck
+  description_summary: If NRESET is asserted a few nanoseconds after an internal Standby entry request,
+    the device may not leave Standby, and only a power-on reset recovers it.
+  trigger_conditions:
+  - NRESET asserted right after a Standby entry request
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+- id: st-stm32wba-50-lsi-rtc-stops-after-nrst
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC and TAMP clocked by LSI stop after a reset from the NRST pin
+  description_summary: A reset from the NRST pad clears LSI1ON, LSI1PREDIV and RADIOSTSEL in RCC_BDCR1,
+    so an RTC and TAMP clocked by LSI stop working.
+  trigger_conditions:
+  - RTC clocked by LSI
+  - Reset from the NRST pad
+  workaround:
+    status: available
+    summary: Clock the RTC from LSE instead of LSI.
+    steps:
+    - Use LSE as the RTC clock.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+- id: st-stm32wba-50-fmp-not-set-by-syscfg-cfgr1
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Fast-mode Plus cannot be enabled through SYSCFG_CFGR1
+  description_summary: Setting the SYSCFG_CFGR1 bits that should enable Fast-mode Plus drive on PB3, PA15,
+    PA7 or PA6 has no effect.
+  trigger_conditions:
+  - Fast-mode Plus wanted on PB3, PA15, PA7 or PA6
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+- id: st-stm32wba-50-hse32-slow-restart-2-5ms
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  title: HSE32 can need up to 1 ms more to stabilize after a stop of 2 to 5 ms
+  description_summary: When HSE32 restarts after being off for 2 to 5 ms, it can still be unstable after
+    HSERDY is set (tSTAB up to 1 ms longer, about 360 us typical), which can cause a HardFault, wrong
+    timer counts or other HSE32-clocked faults; the radio may also miss packets.
+  trigger_conditions:
+  - HSE32 stopped for more than 2 ms and less than 5 ms
+  - HSE32 used again right after HSERDY
+  workaround:
+    status: available
+    summary: Deselect HSE32 everywhere before stopping it, wait 200 us after HSERDY before using it, and
+      keep HSE CSS off.
+    steps:
+    - Before stopping HSE32, deselect it as SYSCLK (SW in RCC_CFGR1), PLL1 source (PLL1SRC in RCC_PLL1CFGR),
+      RTC/TAMP clock (RTCSEL in RCC_BDCR1), ADC4 clock (ADCSEL in RCC_CCIPR3) and radio sleep clock (RADIOSTSEL
+      in RCC_BDCR1), and disable the radio baseband clock (BBCLKEN in RCC_RADIOENR).
+    - After restarting HSE32, wait for HSERDY and then 200 us more before using it for any of these clocks.
+    - Keep the HSE clock security system off (HSECSSON in RCC_CR cleared).
+    - To lower the risk of missed radio packets, wake the radio 600 us earlier.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.9
+- id: st-stm32wba-50-icache-invalid-after-stop
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: cache
+  title: ICACHE can return stale data after Stop mode when its content is not retained
+  description_summary: If the ICACHE content is not retained in Stop mode, the cache can hold invalid
+    data after wakeup and give wrong cache hits.
+  trigger_conditions:
+  - ICACHE enabled
+  - Stop mode without ICACHE retention
+  workaround:
+    status: available
+    summary: Retain the ICACHE content in Stop, or invalidate the cache after Stop exit.
+    steps:
+    - Keep the ICACHE content retained through Stop mode, or
+    - invalidate the ICACHE when leaving Stop mode.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.10
+- id: st-stm32wba-50-no-lpmode-with-hpre-divided
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  title: Device cannot enter low-power mode while HPRE divides the AHB4 clock
+  description_summary: 'With HPRE in RCC_CFGR2 not 0, the AHB4 clock differs from SYSCLK and the device
+    cannot enter low-power mode: it stays in Run with its clocks stopped as in low-power mode.'
+  trigger_conditions:
+  - HPRE in RCC_CFGR2 not 0
+  - Low-power mode entry requested
+  workaround:
+    status: available
+    summary: Clear HPRE before requesting low-power mode.
+    steps:
+    - Clear HPRE in RCC_CFGR2 before requesting low-power mode entry.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+- id: st-stm32wba-50-ble-channels-15-31-deviation
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: radio
+  title: Bluetooth LE channels 15 and 31 are slightly off frequency
+  description_summary: Channels 15 and 31 are slightly outside the specified frequency, which can cause
+    communication failures; retries and channel hopping limit the effect, and the product still passes
+    Bluetooth LE certification.
+  trigger_conditions:
+  - Bluetooth LE use of channels 15 and 31
+  workaround:
+    status: partial
+    summary: In critical applications, exclude channels 15 and 31 from the channel map.
+    steps:
+    - Send HCI_LE_SET_HOST_CHANNEL_CLASSIFICATION to remove channels 15 and 31 from the channel map.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+- id: st-stm32wba-50-ble-rssi-nonlinear
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: radio
+  title: Bluetooth LE RSSI is reported nonlinearly outside -70 to -32 dBm
+  description_summary: RSSI reporting is linear only between -70 dBm and -32 dBm; outside that range it
+    is nonlinear.
+  trigger_conditions:
+  - RSSI used outside -70 to -32 dBm
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.2
+- id: st-stm32wba-50-ocref-clr-combined-pwm
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: ocref_clr can re-enable or disable the output in combined or asymmetric PWM modes
+  description_summary: In combined PWM mode 1 or asymmetric PWM mode 1 or 2, depending on when ocref_clr
+    goes active and inactive, tim_ocxrefc can be re-enabled or disabled unexpectedly.
+  trigger_conditions:
+  - Combined PWM mode 1, or asymmetric PWM mode 1 or 2
+  - ocref_clr used
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - ocref-clr
+  - pwm
+- id: st-stm32wba-50-lptim-irq-stuck-on-disable
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: Clearing LPTIM ENABLE near an interrupt can block Stop mode entry
+  description_summary: Clearing ENABLE in LPTIM_CR in a short window around an LPTIM interrupt can freeze
+    the interrupt line active, so the device cannot enter any Stop mode and loops in the LPTIM handler.
+    Rare, and on every LPTIM instance.
+  trigger_conditions:
+  - LPTIM disabled by clearing ENABLE
+  - LPTIM interrupt at about the same time
+  - Stop mode entry afterwards
+  workaround:
+    status: available
+    summary: Disable an LPTIM by pulsing its LPTIMxRST bit in RCC instead of clearing ENABLE.
+    steps:
+    - Do not disable an LPTIM by clearing ENABLE in its LPTIM_CR register.
+    - Instead, reset the LPTIMx peripheral by setting and then clearing its LPTIMxRST bit in the RCC.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32wba-50-lptim-arrm-cmpm-missed-slow-apb
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM one-shot can miss ARRM and CMPM with a slow APB clock and odd repetition
+  description_summary: In one-shot mode with the APB clock slower than the kernel clock and an odd REP
+    value, ARRM and CMPM may not be set at the end of the repetition cycle.
+  trigger_conditions:
+  - LPTIM one-shot mode
+  - APB clock lower than kernel clock
+  - Odd value in LPTIM_RCR
+  workaround:
+    status: available
+    summary: Keep ARR and CMP at or above KER_CLK / (2 x APB_CLK).
+    steps:
+    - In one-shot mode with the APB clock slower than the kernel clock, program ARR and CMP to values
+      of at least KER_CLK / (2 x APB_CLK).
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - lptim
+- id: st-stm32wba-50-lptim-dier-write-clears-flag
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: Changing an LPTIM_DIER bit clears the matching LPTIM_ISR flag
+  description_summary: Any change to an interrupt enable bit in LPTIM_DIER also clears the corresponding
+    status flag in LPTIM_ISR.
+  trigger_conditions:
+  - LPTIM_DIER modified while a flag may be pending
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+  tags:
+  - lptim
+  - interrupt
+- id: st-stm32wba-50-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm flag keeps setting while the core is halted in debug
+  description_summary: With the core halted in debug, the subsecond alarm downcounter keeps being clocked
+    even when the RTC is set to stop in debug; with MASKSS not zero and the alarm met just before the
+    halt, ALRAF or ALRBF is set again and again, so clearing it has no effect.
+  trigger_conditions:
+  - Core halted in debug
+  - MASKSS[3:0] not zero in RTC_ALRMASSR or RTC_ALRMBSSR
+  - Alarm condition met just before the halt
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+- id: st-stm32wba-50-sda-setup-shorter-than-kernel-clock
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA sampled wrongly when data setup time is shorter than one I2C kernel clock
+  description_summary: If tSU;DAT on the bus is shorter than one I2CCLK period, the previous SDA value
+    is sampled, which can corrupt a received address, data byte or acknowledge.
+  trigger_conditions:
+  - Transmitter data setup time below one I2C kernel clock period
+  workaround:
+    status: partial
+    summary: Raise the I2C kernel clock or the transmitter's setup time.
+    steps:
+    - With the standard minimum setup times, use I2CCLK of at least 4 MHz in Standard mode, 10 MHz in
+      Fast mode and 20 MHz in Fast-mode Plus, or
+    - increase the transmitter's minimum data setup time.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - timing
+  - kernel-clock
+- id: st-stm32wba-50-spurious-berr-controller
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious bus error flag in controller mode
+  description_summary: In controller mode BERR in I2C_SR can be set and a bus error interrupt raised spuriously;
+    the transfer itself is not affected.
+  trigger_conditions:
+  - I2C in controller mode
+  workaround:
+    status: available
+    summary: Clear BERR in software and continue the transfer.
+    steps:
+    - On a bus error interrupt in controller mode, clear BERR; no other action is needed.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - bus-error
+  - controller
+- id: st-stm32wba-50-usart-spi-autonomous-cpol1-slave-rx
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: SPI slave receives wrong data from a USART SPI master in autonomous mode with CPOL = 1
+  description_summary: When the USART is an SPI master transmitter in autonomous mode with CPOL set in
+    USART_CR2, the SPI slave receiver gets wrong data.
+  trigger_conditions:
+  - USART as SPI master transmitter
+  - Autonomous mode
+  - CPOL = 1 in USART_CR2
+  workaround:
+    status: available
+    summary: Keep CPOL cleared when autonomous mode is used.
+    steps:
+    - Leave CPOL in USART_CR2 cleared when the USART runs in autonomous mode.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+- id: st-stm32wba-50-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during a reception can lose or corrupt data
+  description_summary: Disabling auto baud rate (clearing ABREN in USART_CR2) after a detection, while
+    data is being received, can make the receiver miss or corrupt data.
+  trigger_conditions:
+  - Auto baud rate detection used
+  - ABREN cleared while a reception is ongoing
+  workaround:
+    status: available
+    summary: Do not clear ABREN.
+    steps:
+    - Leave ABREN set once auto baud rate has been used.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - auto-baud
+- id: st-stm32wba-50-ne-set-with-onebit
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: Noise error flag set although ONEBIT is set
+  description_summary: With ONEBIT set in USART_CR3 (one-sample method), NE should stay clear, but it
+    is set when noise is detected on the start bit.
+  trigger_conditions:
+  - ONEBIT = 1 in USART_CR3
+  - Noise on the start bit
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.3
+  tags:
+  - noise
+  - onebit
+- id: st-stm32wba-50-lpuart-jitter-low-brr
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART transmit jitter with a non-integer kernel clock to baud ratio of 3 to 4
+  description_summary: The LPUART transmitter does not reset its bit-length sequence between bytes; when
+    kernel clock divided by baud rate is non-integer and between three and four (32.768 kHz at 9600 baud
+    gives 3.41), the jitter can desynchronize the receiver and corrupt data.
+  trigger_conditions:
+  - LPUART kernel clock to baud rate ratio between 3 and 4 and not an integer
+  workaround:
+    status: partial
+    summary: Raise the kernel clock or lower the baud rate on the transmitter, or oversample on the receiver.
+    steps:
+    - On the transmitter, increase the LPUART kernel clock or decrease the baud rate so the ratio leaves
+      the 3 to 4 range, or
+    - on the receiver, use a higher sampling clock with oversampling.
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - lpuart
+  - baud-rate
+- id: st-stm32wba-50-spi-rdy-late-high-sck
+  vendor: st
+  family: stm32wba
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave RDY output can be too late at high serial clock rates
+  description_summary: With RDY enabled (RDIOM), the slave may not signal Not ready in time when SCK exceeds
+    2x, 6x or 14x the APB clock for 8-15, 16-23 or 24-32 bit data, causing overrun or underrun.
+  trigger_conditions:
+  - SPI slave with RDIOM set
+  - SCK above the listed multiples of the APB clock
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0637
+    document_revision: '3'
+    date: '2025-06-23'
+    title: STM32WBA50xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0637-stm32wba50xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - rdy
+  - slave

@@ -404,6 +404,18 @@ needs its columns added to `COLUMNS`.
 - `data/st/stm32wb0/revisions-stm32wb05.yaml` comes from Table 1: revision
   code 9 with DIE_ID 0x121, read from the SYSCFG DIE_ID register.
 
+## Status for STM32WBA50xx (ES0637)
+
+- `data/st/stm32wba/errata-es0637.yaml` holds the 26 limitations of ES0637
+  Rev 3 (23 June 2025), Table 3, read on 2026-12-14 through a web text
+  extractor. Table 3 has one column, silicon revision B. The Table 4
+  documentation errata 2.3.3 and 2.4.1 have no record.
+- Every section prints the same text and Rev B status as an ES0592 section
+  and reuses that summary after reading both. The 2.2.7 workaround is written
+  from ES0637, which names LSE as the RTC clock.
+- `data/st/stm32wba/revisions-stm32wba50.yaml` comes from Table 2: revision B
+  with REV_ID 0x2000 in DBGMCU_IDCODE.
+
 ## Status for STM32WBA52/54/55 (ES0592)
 
 - `data/st/stm32wba/errata-es0592.yaml` holds the 57 limitations of ES0592
