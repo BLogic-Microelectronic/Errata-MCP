@@ -719,7 +719,8 @@ needs its columns added to `COLUMNS`.
   and STM32L100RC, and `data/st/stm32l100a/errata-es0578.yaml` 54 records for
   the "-A" parts: each of the 68 sections gives one record per family for the
   columns Table 3 marks. A record names only the parts of its marked columns,
-  so 2.2.7 (RDP mass erase) names STM32L100RC alone and 2.9.6 (20 bytes of
+  so 2.2.7 (RDP mass erase) and 2.2.8 (data EEPROM
+  cycling) name STM32L100RC alone and 2.9.6 (20 bytes of
   backup registers) exists for the "-A" parts only. No revision is fixed-in.
 - The "-A" part numbers start with the others, so they use family
   `stm32l100a`, as ES0224 does.
