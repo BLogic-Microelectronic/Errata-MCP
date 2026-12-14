@@ -292,7 +292,7 @@ def test_stm32f405_407_names(st, query):
     assert resolve_chip(st, query).family == "stm32f4"
 
 
-@pytest.mark.parametrize("query", ["STM32F4", "STM32F437IG", "STM32F469NI"])
+@pytest.mark.parametrize("query", ["STM32F4", "STM32F437IG", "STM32F439ZI"])
 def test_other_stm32f4_parts_are_not_answered(st, query):
     with pytest.raises(ToolError, match="unknown chip"):
         make_query_tools(st)["check_before_coding"](chip=query, peripheral="adc")

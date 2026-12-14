@@ -87,6 +87,10 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0478", "12"): [["Z"], ["X"]],
     ("ES0305", "15"): [["Z"], ["B"], ["1"], ["C"]],
     ("ES0372", "8"): [["A"], ["1"]],
+    ("ES0596", "10"): [["Y"], ["B"]],
+    ("ES0678", "1"): [["Z"]],
+    ("ES0321", "14"): [["A"], ["1"]],
+    ("ES0325", "7"): [["A"], ["1"], ["Z"]],
 }
 
 # Some older sheets (ES0219, ES0291) give Table 3 one column per part group
