@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
-from errata_guard.core import UnconfirmedRevisionError, load_dataset, resolve_revision
+from errata_guard.core import load_dataset, resolve_revision
 from errata_guard.query import make_query_tools
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
@@ -36,15 +36,15 @@ def test_es0298_is_complete(real):
     assert per["2.4.1"] == "qspi" and per["2.12.1"] == "i2c" and per["2.18.1"] == "cec"
 
 
-def test_revision_names_without_rev_ids(real):
+def test_revisions_share_one_rev_id(real):
     chip = real.find_chip("STM32F446RE")
     assert list(chip.part_numbers) == ["STM32F446xC", "STM32F446xE"]
-    assert [r.name for r in chip.revisions] == ["A", "1"]
-    assert all(r.id_value is None for r in chip.revisions)
-    assert "revisions" in chip.revision_map.unverified_fields
+    # ES0298 Table 2: A and 1 share one merged REV_ID cell.
+    assert [(r.name, r.id_value) for r in chip.revisions] == [("A", "0x1000"), ("1", "0x1000")]
+    assert not chip.revision_map.unverified_fields
     assert resolve_revision(real, chip, "1").name == "1"
-    with pytest.raises(UnconfirmedRevisionError):
-        resolve_revision(real, chip, "0x1000")
+    assert real.resolve_revision(chip, "0x1000") is None
+    assert {r.name for r in real.revisions_for_id_value(chip, "0x1000")} == {"A", "1"}
 
 
 def test_f446_queries(real):

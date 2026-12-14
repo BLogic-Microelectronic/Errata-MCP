@@ -1,10 +1,10 @@
 # Silicon revisions of STM32WL33Cx, from ES0612 Rev 9, Table 2 ("Device
-# variants"): revision B and revision Z (DIE_ID 0x124), read from the
-# SYSCFG_DIE_ID register (note 2). The extracted table lists STM32WL33Cx and
-# STM32WL33Kx, then B with 0x120 and 0x121, then Z with 0x124. Taking the
-# values in row order gives B = 0x120 for STM32WL33Cx, but the cells are
-# flattened, so `revisions` is listed as unverified. Table 3 gives limitation
-# status for Rev. Z only.
+# variants"), read from the rendered page. One reference cell covers both
+# STM32WL33Cx and STM32WL33Kx. Marking B has two DIE_ID values in the same
+# cell, 0x120 and 0x121, and the table does not tie either value to one
+# package group, so both are kept for B in this map and in the STM32WL33Kx
+# map. Marking Z has DIE_ID 0x124. The DIE_ID is read from the SYSCFG_DIE_ID
+# register (note 2). Table 3 gives limitation status for Rev. Z only.
 schema_version: "0.2"
 kind: revision_map
 vendor: st
@@ -17,6 +17,8 @@ id_source:
 revisions:
   - name: "B"
     id_value: "0x120"
+    other_id_values: ["0x121"]
+    notes: ES0612 Table 2 gives B both values for STM32WL33Cx and STM32WL33Kx together, without tying a value to one group.
   - name: "Z"
     id_value: "0x124"
 source:
@@ -26,4 +28,3 @@ source:
   title: STM32WL33xx device errata
   url: https://www.st.com/resource/en/errata_sheet/es0612-stm32wl33xx-device-errata-stmicroelectronics.pdf
   section: Table 2
-unverified_fields: [revisions]
