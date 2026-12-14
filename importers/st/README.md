@@ -233,6 +233,17 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-136)
   while agent A was idle, for A to review.
 
+## Status for STM32C071x8/xB (ES0618)
+
+- `data/st/stm32c0/errata-es0618.yaml` holds the 25 limitations of ES0618
+  Rev 1 (12 August 2024), read on 2026-12-14 through a web text extractor.
+  Table 3 has one column, Rev. Z.
+- Sections 2.2.1 to 2.10.2 print the same text and status as ES0624
+  (STM32C051) and 2.11.1 (USB CTR) the same as ES0661 2.12.1; those
+  summaries are reused and the generator asserts each status.
+- `data/st/stm32c0/revisions-stm32c071.yaml` comes from Table 2: revision Z
+  with REV_ID 0x1001 in DBGMCU_IDCODE.
+
 ## Status for STM32C051x6/x8 (ES0624)
 
 - `data/st/stm32c0/errata-es0624.yaml` holds the 24 limitations of ES0624
