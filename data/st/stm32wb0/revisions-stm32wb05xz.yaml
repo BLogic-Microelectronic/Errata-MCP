@@ -1,0 +1,22 @@
+# Silicon revisions of STM32WB05xZ, from ES0631 Rev 3, Table 1 ("Device
+# variants"): one silicon revision code, 9, with DIE_ID 0x121. Note 1 of the
+# table places DIE_ID in the SYSCFG DIE_ID register.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32wb0
+part_numbers: [STM32WB05KZ, STM32WB05TZ]
+id_source:
+  location: SYSCFG_DIE_ID
+  field: DIE_ID
+  notes: ES0631 Table 1, note 1, gives the DIE_ID register of the system controller (SYSCFG).
+revisions:
+  - name: "9"
+    id_value: "0x121"
+source:
+  document_id: ES0631
+  document_revision: "3"
+  date: 2026-08-12
+  title: STM32WB05xZ device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0631-stm32wb05xz-device-errata-stmicroelectronics.pdf
+  section: Table 1
