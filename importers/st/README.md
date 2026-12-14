@@ -549,3 +549,95 @@ needs its columns added to `COLUMNS`.
   ready interrupt), 2.13.4 (TIM16 HSE/32 capture needs the RTC on HSE),
   2.15.8 (VBAT tamper on pins with an analog function), 2.15.9 (RTC_OUT on
   PB2 keeps PC13) and 2.19.3 (extra SPI clock at fPCLK/4 with a fast SYSCLK).
+
+## Status for STM32L412xx/L422xB (ES0456)
+
+- `data/st/stm32l4/errata-es0456.yaml` holds all 71 limitations of ES0456
+  Rev 6 (2024-11-22), read from the PDF itself (SHA-256 in
+  `sources/st.yaml`). Table 3 has one column, revision A, so every record
+  lists A and none has a fixed revision. Documentation errata in Table 4 have
+  no record. Rev 6 added the STM32L422xB part numbers to ES0456; the separate
+  STM32L422xB sheet ES0457 (Rev 5, 2023-10-23) is older and is not used.
+- `data/st/stm32l4/revisions-stm32l412-422.yaml` comes from Table 2: A is
+  0x1000 for both lines. No `device_id` is set.
+- Most summaries are reused from ES0318 and other sheets whose text matches;
+  the I2C sections reuse the ES0318 records although ES0456 still says
+  master/slave instead of controller/target. New ones: 2.2.5 (LSESYSDIS just
+  before Stop 2), 2.2.6 (unbonded PB8/PB11 on 48-pin SMPS packages), 2.2.10
+  (SRAM write error, 32-Kbyte instances), 2.6.9 (ADC_JSQR written during an
+  injected conversion with JQDIS = 1), 2.6.12 (ADC inputs clamped to VDD, no
+  VREFBUF), 2.12.1 (RTC_MISR/TAMP_MISR readable unprivileged), 2.12.2 (RTC
+  writes lost when Stop/Standby is re-entered too soon), 2.12.3 (LPCAL
+  calibration formula), 2.12.7 (wakeup timer also fires EXTI line 18) and
+  2.16.3 (extra SPI clock, with the L412 SYSCLK limits).
+
+## Status for STM32L451xx/L452xx/L462xx (ES0387)
+
+- `data/st/stm32l4/errata-es0387.yaml` holds all 81 limitations of ES0387
+  Rev 11 (2024-12-06), read from the PDF itself (SHA-256 in
+  `sources/st.yaml`). Table 3 has one column, revision Y, so every record
+  lists Y and none has a fixed revision. Documentation errata in Table 4 have
+  no record.
+- `data/st/stm32l4/revisions-stm32l451-462.yaml` comes from Table 2: Y is
+  0x2001 for all three lines. No `device_id` is set.
+- 77 summaries are reused from ES0318, whose text matches. New ones: 2.2.10
+  (SRAM write error, 32-Kbyte instances in SRAM1 and SRAM2), 2.2.13 (BX from
+  SRAM2 back to Flash can misexecute), 2.2.14 (OPTVERR set on first-lot
+  parts; the sheet says date code 721 and later are fixed, which no revision
+  field can express) and 2.19.3 (extra SPI clock; only SPI2 has a SYSCLK
+  limit on these parts).
+
+## Status for STM32L496xx/L4A6xx (ES0335)
+
+- `data/st/stm32l4/errata-es0335.yaml` holds all 86 limitations of ES0335
+  Rev 19 (2024-12-09), read from the PDF itself (SHA-256 in
+  `sources/st.yaml`). Table 3 has one column, revision B, so every record
+  lists B and none has a fixed revision. Documentation errata in Table 4 have
+  no record.
+- `data/st/stm32l4/revisions-stm32l496-4a6.yaml` comes from Table 2: B is
+  0x2000. No `device_id` is set.
+- Most summaries are reused from ES0318, ES0250 and other sheets whose text
+  matches (FMC and OTG_FS from STM32F4 sheets). New ones: 2.2.8 (dual-bank
+  boot with the BOOT0 pin), 2.2.9 (dual-bank boot and a stack pointer in the
+  SRAM2 alias), 2.2.13 (SRAM write error with the L496 addresses), 2.10.2
+  (COMP2 positive input above VDD), 2.11.1 (OPAMP1/2 inverting input above
+  VDD/VDDA), 2.12.2 (TSC groups 2 and 8) and 2.22.3 (extra SPI clock, with
+  the L496 SYSCLK limits).
+
+## Status for STM32L4R5/R7/R9 and STM32L4S5/S7/S9 (ES0393)
+
+- `data/st/stm32l4/errata-es0393.yaml` holds all 97 limitations of ES0393
+  Rev 10 (2022-03-11), read from the PDF itself (SHA-256 in
+  `sources/st.yaml`). The same file is also served at the older dm00371862
+  link. Table 3 has three columns, Y, W and V: 90 rows mark all three, five
+  are fixed in W, one in V, and one (2.7.4, PSRAM burst byte writes) is
+  present in V only. Documentation errata in Table 4 have no record.
+- `data/st/stm32l4/revisions-stm32l4r-l4s.yaml` comes from Table 2: Y is
+  0x1003, W is 0x100F and V is 0x101F. The part numbers are the Table 1
+  references STM32L4Rxxx and STM32L4Sxxx. No `device_id` is set.
+- Summaries are reused where the ST text matches ES0318, ES0456, ES0335 and
+  STM32H7/G4/U5/F0 sheets (DMAMUX, DSI, FMC, two OCTOSPI rows, I2C/SPI
+  rows). The USART and LPUART noisy-line rows (2.20.5, 2.21.1) share the
+  STM32F0 summary (no workaround); the LPUART record gets its own id. 36 summaries are new: Flash/system 2.2.3, 2.2.4,
+  2.2.6, 2.2.8 to 2.2.11, 2.2.13, PC13 with RTC_OUT on PB2 (2.3.1), firewall
+  (2.4.1, 2.4.2), PSRAM (2.7.4), 21 OCTOSPI/OCTOSPIM rows (2.8.1 to 2.8.16,
+  2.8.19 to 2.8.21, 2.8.23, 2.9.1), ADC channel 5 differential (2.10.8) and
+  DSI (2.13.4, 2.13.5).
+- 2.2.10 and 2.2.13 apply only to 1-Mbyte parts with early date codes; the
+  records keep all part numbers and say so in the summary, as the table does.
+
+## Status for STM32L4P5xx/L4Q5xx (ES0510)
+
+- `data/st/stm32l4/errata-es0510.yaml` holds all 71 limitations of ES0510
+  Rev 4 (2023-05-09), read from the PDF itself (SHA-256 in
+  `sources/st.yaml`). Table 3 has one column, revision Z, so every record
+  lists Z and none has a fixed revision. Documentation errata in Table 4 have
+  no record.
+- `data/st/stm32l4/revisions-stm32l4p5-q5.yaml` comes from Table 2: Z is
+  0x1001. No `device_id` is set.
+- Most summaries are reused from ES0393, ES0318 and the other L4 sheets
+  above, and from STM32U5/H5/G0/G4 sheets whose text matches. The USART
+  noisy-line row (2.17.2) has no workaround in the table. New ones: 2.2.9
+  (PA4/PA5 stay analog while the DAC feeds OPAMP1/2), 2.6.1 (AND-match
+  polling with every bit masked), 2.6.2 (odd address and length limits) and
+  2.6.10 (partial read across a CSBOUND boundary).

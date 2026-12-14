@@ -1,0 +1,27 @@
+# Silicon revisions of STM32L4Rxxx and STM32L4Sxxx (L4R5/R7/R9, L4S5/S7/S9),
+# from ES0393 Rev 10, Table 2 ("Device variants"): marking Y with REV_ID
+# 0x1003, W with 0x100F and V with 0x101F. The DEV_ID of this group is not set
+# here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32l4
+part_numbers: [STM32L4Rxxx, STM32L4Sxxx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0393 Table 2, note 2).
+revisions:
+  - name: "Y"
+    id_value: "0x1003"
+  - name: "W"
+    id_value: "0x100F"
+  - name: "V"
+    id_value: "0x101F"
+source:
+  document_id: ES0393
+  document_revision: "10"
+  date: 2022-03-11
+  title: STM32L4Rxxx and STM32L4Sxxx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0393-stm32l4rxxx-and-stm32l4sxxx-device-errata-stmicroelectronics.pdf
+  section: Table 2

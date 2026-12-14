@@ -1,0 +1,23 @@
+# Silicon revisions of STM32L412xx and STM32L422xB, from ES0456 Rev 6,
+# Table 2 ("Device variants"): both lines have only marking A, REV_ID 0x1000.
+# The DEV_ID of this group is not set here: no ST document read for this file
+# states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32l4
+part_numbers: [STM32L412xx, STM32L422xB]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0456 Table 2, note 2).
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+source:
+  document_id: ES0456
+  document_revision: "6"
+  date: 2024-11-22
+  title: STM32L412xx/422xB device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0456-stm32l412xx422xb-device-errata-stmicroelectronics.pdf
+  section: Table 2
