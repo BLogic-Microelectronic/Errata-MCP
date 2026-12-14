@@ -210,6 +210,25 @@ needs its columns added to `COLUMNS`.
 - Written by agent B (A-012, B-121); an untracked drafting script wrote the
   file, and the YAML is the data.
 
+## Status for STM32L05xxx/STM32L06xxx (ES0251)
+
+- `data/st/stm32l0/errata-es0251.yaml` holds the 72 limitations of ES0251
+  Rev 6 (12 August 2024), Table 3, read on 2026-12-14 through a web text
+  extractor. 62 sections read the same as in ES0292 and reuse those
+  summaries, 2.11.7 (tamper edge before enabling) reuses the ES0322 summary,
+  and 2.1.1 (reset in Stop with HSI16 wake-up clock), 2.1.2 (read protection
+  level 1), 2.1.3 (LSE bypass in Standby), 2.2.1 (byte writes to OTYPER),
+  2.2.2 (PA4/PA5 on COMP2 minus), 2.2.3 (PB13/PB14 output speed), 2.2.4
+  (PB6/PB7 AF1 with LCD), 2.4.5 (ADC curve at VREF+/2) and 2.4.6 (first ADC
+  conversion after a long gap) are new.
+- Table 3 has four columns, Rev. A, Rev. Z, Rev. Y and Rev. "1, P, Q, X"; a
+  row fixed in the last column is recorded as fixed in 1.
+- `data/st/stm32l0/revisions-stm32l05x-06x.yaml` comes from Table 2, one
+  reference cell for all five lines: A 0x1000, Z 0x1008, Y 0x1018, and 1, P,
+  Q and X all 0x1038.
+- Documentation errata in Table 4 have no record. Written by agent B (B-128);
+  an untracked drafting script wrote the file, and the YAML is the data.
+
 ## Status for STM32L011xx/STM32L021xx (ES0332)
 
 - `data/st/stm32l0/errata-es0332.yaml` holds the 46 limitations of ES0332
