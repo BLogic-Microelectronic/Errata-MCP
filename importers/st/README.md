@@ -360,6 +360,21 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-142)
   while agent A was idle, for A to review.
 
+## Status for STM32WBA52/54/55 (ES0592)
+
+- `data/st/stm32wba/errata-es0592.yaml` holds the 57 limitations of ES0592
+  Rev 7 (11 February 2026), Table 3, read on 2026-12-14 through a web text
+  extractor. Table 3 has two columns, Rev. A and Rev. B; rows marked only for
+  A list B as fixed-in, and 2.2.18 and 2.2.24 apply to B only. The Table 4
+  documentation errata (2.3.4, 2.6.1, 2.7.1) have no record.
+- Where ES0592 prints the same section as ES0644, ES0499, ES0595 or ES0500,
+  that summary was reused after reading both (35 records). 22 are new: the
+  revision A clock, power and cache items of 2.2, 2.1.2, 2.2.22 (ES0592 names
+  only Standby, where ES0644 also names Stop 2), 2.2.27, 2.3.2, 2.4.1, 2.5.1,
+  2.10.3 and 2.12.2.
+- `data/st/stm32wba/revisions-stm32wba52-55.yaml` comes from Table 2: A with
+  REV_ID 0x1000 and B with 0x2000.
+
 ## Status for STM32WBA62/63/64/65 (ES0644)
 
 - `data/st/stm32wba/errata-es0644.yaml` holds the 37 limitations of ES0644
