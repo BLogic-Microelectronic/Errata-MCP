@@ -1,0 +1,30 @@
+# Silicon revisions of STM32F469xx and STM32F479xx, from ES0321 Rev 14,
+# Table 2 ("Device variants"). Revisions are listed in the table's order.
+#
+# Table 2 gives one REV_ID to both markings (merged cell): A and 1 both read
+# 0x1000. A REV_ID read from the chip cannot tell these two apart; the package
+# marking can (Table 2, note 1). The DEV_ID of this group is not set here: no
+# ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f4
+part_numbers: [STM32F469xx, STM32F479xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0321 Table 2, note 2).
+revisions:
+  - name: A
+    id_value: "0x1000"
+    notes: Same REV_ID as revision 1 (ES0321 Table 2); the package marking tells them apart.
+  - name: "1"
+    id_value: "0x1000"
+    notes: Same REV_ID as revision A (ES0321 Table 2); the package marking tells them apart.
+source:
+  document_id: ES0321
+  document_revision: "14"
+  date: 2026-07-17
+  title: STM32F469xx and STM32F479xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0321-stm32f469xx-and-stm32f479xx-device-errata-stmicroelectronics.pdf
+  section: Table 2

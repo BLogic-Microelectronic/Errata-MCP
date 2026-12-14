@@ -1,9 +1,11 @@
 # STM32F103x8/STM32F103xB errata from ST ES096 Rev 15 (2022-03-30).
 # Summaries are our own words; read the cited section before relying on them.
 # The document's text was read through a web text extractor, not the PDF itself.
-# ES096 also covers STM32F101x8/B and STM32F102x8/B; those lines are not
-# recorded here yet (they lack some peripherals and STM32F102 has fewer
-# revisions), so part_numbers name STM32F103 only.
+# ES096 covers STM32F101x8/B, STM32F102x8/B and STM32F103x8/B and does not
+# limit any section to one line. STM32F101 has the same revisions as STM32F103
+# (Table 2); STM32F102 has only A, Y, X, 1, 2 and 3, so a record names
+# STM32F102 only when one of those is affected. Sections about a peripheral
+# matter only for parts that have it.
 # Affected revisions come from Table 3, whose columns cover all revisions
 # A, B, Z, 1, Y, 2, 3 and X. Section 2.3.10 is described in section 2 but is
 # missing from Table 3, so its revisions are marked unverified. The DMA and
@@ -16,7 +18,11 @@ records:
   vendor_ref: Arm 602117
   vendor: st
   family: stm32f1
-  part_numbers: &id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
   - STM32F103x8
   - STM32F103xB
   affected_silicon_revisions: &id002
@@ -60,7 +66,13 @@ records:
   vendor_ref: Arm 563915
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: core
@@ -92,7 +104,13 @@ records:
   vendor_ref: Arm 752419
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: core
@@ -123,7 +141,13 @@ records:
   vendor_ref: Arm 740455
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: core
@@ -154,7 +178,13 @@ records:
   vendor_ref: Arm 463763
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: core
@@ -184,7 +214,13 @@ records:
   vendor_ref: Arm 463764
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: core
@@ -216,7 +252,13 @@ records:
 - id: st-stm32f1-103md-flash-read-after-short-wfi
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: flash
@@ -247,7 +289,13 @@ records:
 - id: st-stm32f1-103md-dbgmcu-not-readable-by-software
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: debug
@@ -271,7 +319,13 @@ records:
 - id: st-stm32f1-103md-debug-stop-systick-wakeup
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: debug
@@ -299,7 +353,13 @@ records:
 - id: st-stm32f1-103md-debug-stop-wfe-skips-instructions
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: debug
@@ -328,7 +388,13 @@ records:
 - id: st-stm32f1-103md-standby-multiple-wakeup-sources
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: power
@@ -362,7 +428,13 @@ records:
 - id: st-stm32f1-103md-lse-startup-harsh-environment
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: clock
@@ -395,7 +467,13 @@ records:
 - id: st-stm32f1-103md-rdp-pc-nvic-accessible
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: flash
@@ -422,7 +500,13 @@ records:
 - id: st-stm32f1-103md-pvd-usb-wakeup-not-events
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: exti
@@ -453,7 +537,13 @@ records:
 - id: st-stm32f1-103md-newer-compiler-sequences-unsupported
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions:
   - A
   - B
@@ -489,7 +579,13 @@ records:
 - id: st-stm32f1-103md-tap-capture-ir-pattern
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: debug
@@ -519,7 +615,13 @@ records:
 - id: st-stm32f1-103md-flash-bsy-one-cycle-late
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: flash
@@ -546,7 +648,13 @@ records:
 - id: st-stm32f1-103md-lsi-not-stable-at-lsirdy
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: clock
@@ -573,7 +681,13 @@ records:
 - id: st-stm32f1-103md-usart1-rts-blocked-by-can-tx
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: gpio
@@ -605,7 +719,13 @@ records:
 - id: st-stm32f1-103md-spi1-slave-blocks-usart2-ck
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: gpio
@@ -634,7 +754,13 @@ records:
 - id: st-stm32f1-103md-spi1-master-blocks-usart2-ck
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: gpio
@@ -666,7 +792,13 @@ records:
 - id: st-stm32f1-103md-spi2-slave-blocks-usart3-ck
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: gpio
@@ -695,7 +827,13 @@ records:
 - id: st-stm32f1-103md-spi2-master-blocks-usart3-ck
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: gpio
@@ -727,7 +865,13 @@ records:
 - id: st-stm32f1-103md-i2c2-smba-conflicts-pb12
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: gpio
@@ -764,7 +908,13 @@ records:
 - id: st-stm32f1-103md-i2c1-smba-conflicts-spi1-mosi-remap
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: gpio
@@ -798,7 +948,13 @@ records:
 - id: st-stm32f1-103md-i2c1-smba-conflicts-tim3-ch2-remap
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: gpio
@@ -829,7 +985,13 @@ records:
 - id: st-stm32f1-103md-usart-tx-blocks-shared-pin
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: gpio
@@ -864,7 +1026,13 @@ records:
 - id: st-stm32f1-103md-usart1-tx-corrupted-by-tim1-ch2
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: gpio
@@ -900,7 +1068,13 @@ records:
 - id: st-stm32f1-103md-dma-gif-clear-hides-transfer-error
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: dma
@@ -932,7 +1106,13 @@ records:
 - id: st-stm32f1-103md-adc-in0-glitch-on-injection
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: adc
@@ -958,7 +1138,13 @@ records:
 - id: st-stm32f1-103md-pwm-rearmed-after-system-break
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: timer
@@ -991,7 +1177,13 @@ records:
 - id: st-stm32f1-103md-consecutive-compare-missed
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: timer
@@ -1019,7 +1211,13 @@ records:
 - id: st-stm32f1-103md-ocref-clr-with-external-reset
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: timer
@@ -1053,7 +1251,13 @@ records:
 - id: st-stm32f1-103md-capture-flag-missing
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: timer
@@ -1084,7 +1288,13 @@ records:
 - id: st-stm32f1-103md-overcapture-detected-early
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: timer
@@ -1110,7 +1320,13 @@ records:
 - id: st-stm32f1-103md-ocref-clr-100-percent-pwm
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: timer
@@ -1137,7 +1353,13 @@ records:
 - id: st-stm32f1-103md-iwdg-rvu-not-cleared-low-apb
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: watchdog
@@ -1166,7 +1388,13 @@ records:
 - id: st-stm32f1-103md-iwdg-pvu-not-cleared-low-apb
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: watchdog
@@ -1195,7 +1423,13 @@ records:
 - id: st-stm32f1-103md-iwdg-flags-stuck-in-stop
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: watchdog
@@ -1226,7 +1460,13 @@ records:
 - id: st-stm32f1-103md-events-before-current-byte
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: i2c
@@ -1260,7 +1500,13 @@ records:
 - id: st-stm32f1-103md-wrong-data-read-at-stop
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: i2c
@@ -1294,7 +1540,13 @@ records:
 - id: st-stm32f1-103md-smbus-not-fully-supported
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: i2c
@@ -1323,7 +1575,13 @@ records:
 - id: st-stm32f1-103md-master-misplaced-stop
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: i2c
@@ -1357,7 +1615,13 @@ records:
 - id: st-stm32f1-103md-repeated-start-setup-time
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: i2c
@@ -1388,7 +1652,13 @@ records:
 - id: st-stm32f1-103md-slave-nostretch-data-valid-time
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: i2c
@@ -1423,7 +1693,13 @@ records:
 - id: st-stm32f1-103md-analog-filter-locks-busy
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: i2c
@@ -1459,7 +1735,13 @@ records:
 - id: st-stm32f1-103md-pe-set-again-after-clear
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usart
@@ -1489,7 +1771,13 @@ records:
 - id: st-stm32f1-103md-idle-not-detected-fast-transmitter
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usart
@@ -1515,7 +1803,13 @@ records:
 - id: st-stm32f1-103md-pe-cleared-by-dr-write-full-duplex
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usart
@@ -1544,7 +1838,13 @@ records:
 - id: st-stm32f1-103md-pe-not-set-mute-address-mark
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usart
@@ -1571,7 +1871,13 @@ records:
 - id: st-stm32f1-103md-break-ignores-ncts
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usart
@@ -1598,7 +1904,13 @@ records:
 - id: st-stm32f1-103md-nrts-low-after-protocol-violation
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usart
@@ -1631,7 +1943,13 @@ records:
 - id: st-stm32f1-103md-crc-runs-with-nss-high
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: spi
@@ -1662,7 +1980,13 @@ records:
 - id: st-stm32f1-103md-crc-corrupted-shared-dma-channel
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: spi
@@ -1694,7 +2018,13 @@ records:
 - id: st-stm32f1-103md-ttcm-not-supported
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: can
@@ -1719,7 +2049,13 @@ records:
 - id: st-stm32f1-103md-false-wakeup-before-suspend
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usbd
@@ -1748,7 +2084,13 @@ records:
 - id: st-stm32f1-103md-esof-after-resume
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usbd
@@ -1778,7 +2120,13 @@ records:
 - id: st-stm32f1-103md-crc16-wrong-in-buffer
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usbd
@@ -1803,7 +2151,13 @@ records:
 - id: st-stm32f1-103md-count-rx-short-low-apb1
   vendor: st
   family: stm32f1
-  part_numbers: *id001
+  part_numbers:
+  - STM32F101x8
+  - STM32F101xB
+  - STM32F102x8
+  - STM32F102xB
+  - STM32F103x8
+  - STM32F103xB
   affected_silicon_revisions: *id002
   fixed_in_revision: null
   peripheral: usbd

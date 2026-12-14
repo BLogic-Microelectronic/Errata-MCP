@@ -42,6 +42,16 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0222", "9"): [["A"], ["1"], ["Z"]],
     ("ES0204", "11"): [["Z"], ["Y"], ["1"]],
     ("ES0290", "7"): [["Z", "1"]],
+    ("ES0334", "9"): [["A"], ["Z"], ["1"]],
+    ("ES0231", "6"): [["Z"], ["Y"], ["1"]],
+    ("ES0394", "18"): [["Y"], ["X"], ["A"], ["X"]],
+    ("ES0292", "8"): [["A"], ["B"], ["1", "P", "Q", "Z"]],
+    ("ES0322", "5"): [["A"], ["B"], ["Y", "1", "X"]],
+    ("ES0332", "6"): [["A"], ["1", "Z"]],
+    ("ES0251", "6"): [["A"], ["Z"], ["Y"], ["1", "P", "Q", "X"]],
+    ("ES0247", "8"): [["Z"]],
+    ("ES0258", "8"): [["Z"]],
+    ("ES0246", "8"): [["Z"]],
     ("ES0250", "13"): [["3"], ["4"]],
     ("ES0287", "6"): [["A"], ["1"], ["2"]],
     ("ES0298", "8"): [["A"], ["1"]],
@@ -88,6 +98,17 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0478", "12"): [["Z"], ["X"]],
     ("ES0305", "15"): [["Z"], ["B"], ["1"], ["C"]],
     ("ES0372", "8"): [["A"], ["1"]],
+    ("ES0596", "10"): [["Y"], ["B"]],
+    ("ES0678", "1"): [["Z"]],
+    ("ES0321", "14"): [["A"], ["1"]],
+    ("ES0325", "7"): [["A"], ["1"], ["Z"]],
+    ("ES0234", "5"): [["Z"], ["B"], ["Y", "1", "2"]],
+    ("ES0223", "6"): [["Z"], ["B"], ["Y", "1"]],
+    ("ES0265", "5"): [["A", "1"]],
+    ("ES0264", "4"): [["A"]],
+    ("ES0263", "4"): [["B", "1", "2"]],
+    ("ES0262", "4"): [["Y", "1"]],
+    ("ES0283", "4"): [["A"]],
 }
 
 # Some older sheets (ES0219, ES0291) give Table 3 one column per part group
@@ -98,6 +119,7 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
 PART_COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0219", "6"): [["STM32F030x4"], ["STM32F030x6"], ["STM32F030x8"], ["STM32F030xC"]],
     ("ES0291", "4"): [["STM32F070x6"], ["STM32F070xB"]],
+    ("ES0332", "6"): [["STM32L011xx"], ["STM32L021xx"]],
 }
 
 # Most sheets number these tables 3 and 4; sheets with no separate table of
@@ -109,16 +131,82 @@ _SECTION2_RE = re.compile(r"^\s*2\s+Description of device errata\s*$")
 _ROW_RE = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_/ ]*?\s{2,})?(2\.\d+\.\d+)\b(.*)$")
 _CELL_RE = re.compile(r"^([ANP](?:/-)?|-)\s?(?:\(\d+\))?$")
 
+_TABLE3_OLD = re.compile(r"Table \d+\. Summary of silicon limitations")
+# Older sheets (ES0258 Rev 8) print Table 3 as "Summary of silicon
+# limitations". A left column names each group ("Section 2.1: System
+# limitations") in a merged cell, so its words can sit in front of any row of
+# the group; rows read "2.1.2: <title>" (or "Section 2.1.2: <title>"), and a
+# status cell can sit on a wrapped line of the title. No Table 4 follows: the
+# body starts with the heading "2.1  <group title>".
+_OLD_ROW_RE = re.compile(r"^(?:\s*\S.{0,60}?\s+)?\s*(?:Section\s+)?(2\.\d+\.\d+)(?::|(?=\s{2,})|$)(.*)$")
+_OLD_END_RE = re.compile(r"^\s*2\.1\s{2,}\S")
+
+
+def _trailing_cells(text: str) -> list[str]:
+    cells: list[str] = []
+    for chunk in reversed(re.split(r"\s{2,}", text.strip())):
+        c = _CELL_RE.match(chunk)
+        if not c:
+            break
+        cells.append(c.group(1))
+    return cells[::-1]
+
+
+def _old_limitations(lines: list[str]) -> dict[str, list[str]]:
+    """Rows of an older "Summary of silicon limitations" table.
+
+    A row's cells are its trailing status tokens; when the row's own line has
+    none, they are taken from the first following line (before the next row)
+    that ends in status tokens, or from a line of status tokens alone just
+    above it. The first reading of a section wins, so the body's headings do
+    not overwrite the table.
+    """
+    rows: dict[str, list[str]] = {}
+    pending: str | None = None
+    above: list[str] = []
+    for line in lines:
+        if rows and _OLD_END_RE.match(line):
+            break
+        m = _OLD_ROW_RE.match(line)
+        if m:
+            section = m.group(1)
+            cells = _trailing_cells(m.group(2))
+            pending = None
+            if section in rows:
+                above = []
+                continue
+            if not cells and above:
+                cells = above
+            above = []
+            rows[section] = cells
+            if not cells:
+                pending = section
+            continue
+        cells = _trailing_cells(line)
+        if not cells:
+            continue
+        if pending is not None:
+            rows[pending] = cells
+            pending = None
+        elif all(_CELL_RE.match(c) for c in re.split(r"\s{2,}", line.strip())):
+            above = cells
+    return rows
+
 
 def limitations(text: str) -> dict[str, list[str]]:
     """Section -> status cells (left to right) of every row of Table 3.
 
     Empty when the text has no Table 3. The table may run over several pages;
-    it ends at Table 4 or at the heading of section 2.
+    it ends at Table 4 or at the heading of section 2. Older sheets whose table
+    is captioned "Summary of silicon limitations" are read by
+    :func:`_old_limitations`.
     """
     rows: dict[str, list[str]] = {}
     inside = False
-    for line in text.splitlines():
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if not inside and not _TABLE3.search(line) and _TABLE3_OLD.search(line):
+            return _old_limitations(lines[i + 1 :])
         if _TABLE3.search(line):
             inside = True
             continue

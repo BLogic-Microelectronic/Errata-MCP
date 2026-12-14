@@ -88,6 +88,8 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32F427xx, STM32F429xx | ST ES0206 | Rev 24 (2026-07-16) | 95 |
 | STM32F412xE, STM32F412xG | ST ES0305 | Rev 15 (2025-02-14) | 72 |
 | STM32F413xG, STM32F413xH, STM32F423xH | ST ES0372 | Rev 8 (2026-04-08) | 71 |
+| STM32F469xx, STM32F479xx | ST ES0321 | Rev 14 (2026-07-17) | 90 |
+| STM32F410x8, STM32F410xB | ST ES0325 | Rev 7 (2025-02-14) | 58 |
 | STM32G071xx | ST ES0418 | Rev 6 (2026-09-29) | 54 |
 | STM32G070xx | ST ES0468 | Rev 6 (2026-09-29) | 41 |
 | STM32G031xx | ST ES0487 | Rev 7 (2026-09-29) | 46 |
@@ -109,6 +111,13 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32F051x4, STM32F051x6, STM32F051x8 | ST ES0202 | Rev 6 (2020-11-27) | 55 |
 | STM32F042x4, STM32F042x6 | ST ES0243 | Rev 4 (2020-12-01) | 47 |
 | STM32F091xB, STM32F091xC | ST ES0282 | Rev 4 (2020-12-02) | 44 |
+| STM32F071x8, STM32F071xB | ST ES0234 | Rev 5 (2020-11-27) | 53 |
+| STM32F072x8, STM32F072xB | ST ES0223 | Rev 6 (2020-10-12) | 59 |
+| STM32F038x6 | ST ES0265 | Rev 5 (2020-10-07) | 50 |
+| STM32F048x6 | ST ES0264 | Rev 4 (2020-10-15) | 45 |
+| STM32F058x8 | ST ES0263 | Rev 4 (2020-10-15) | 54 |
+| STM32F078xB | ST ES0262 | Rev 4 (2020-10-12) | 53 |
+| STM32F098xC | ST ES0283 | Rev 4 (2020-10-09) | 43 |
 | STM32H503xB | ST ES0561 | Rev 6 (2026-04-03) | 57 |
 | STM32H562xx, STM32H563xx, STM32H573xx | ST ES0565 | Rev 9 (2026-11-02) | 110 |
 | STM32H523xx, STM32H533xx | ST ES0621 | Rev 3 (2026-01-05) | 84 |
@@ -131,10 +140,25 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32H745xI, STM32H745xG, STM32H755xI, STM32H747xI, STM32H747xG, STM32H757xI | ST ES0445 | Rev 7 (2026-10-30) | 116 |
 | STM32H723xx, STM32H733xx, STM32H725xx, STM32H735xx, STM32H730xx | ST ES0491 | Rev 9 (2024-06-17) | 98 |
 | STM32H7A3xI, STM32H7A3xG, STM32H7B0xB, STM32H7B3xI | ST ES0478 | Rev 12 (2025-07-03) | 63 |
-| STM32F103x8, STM32F103xB | ST ES096 | Rev 15 (2022-03-30) | 59 |
-| STM32F103xC, STM32F103xD, STM32F103xE | ST ES0340 | Rev 17 (2022-06-28) | 76 |
+| STM32H7R3xx, STM32H7R7xx, STM32H7S3xx, STM32H7S7xx | ST ES0596 | Rev 10 (2026-05-21) | 98 |
+| STM32H7P4xx, STM32H7P5xx | ST ES0678 | Rev 1 (2026-10-23) | 35 |
+| STM32F101x8, STM32F101xB, STM32F103x8, STM32F103xB | ST ES096 | Rev 15 (2022-03-30) | 59 |
+| STM32F102x8, STM32F102xB | ST ES096 | Rev 15 (2022-03-30) | 59 |
+| STM32F101xC, STM32F101xD, STM32F101xE, STM32F103xC, STM32F103xD, STM32F103xE | ST ES0340 | Rev 17 (2022-06-28) | 76 |
 | STM32F303xB, STM32F303xC | ST ES0204 | Rev 11 (2022-03-24) | 37 |
 | STM32F745xx, STM32F746xx | ST ES0290 | Rev 7 (2019-07-18) | 36 |
+| STM32F302xB, STM32F302xC | ST ES0231 | Rev 6 (2022-03-24) | 36 |
+| STM32F302x6, STM32F302x8 | ST ES0247 | Rev 8 (2019-02-28) | 39 |
+| STM32F334x4, STM32F334x6, STM32F334x8 | ST ES0258 | Rev 8 (2021-08-26) | 30 |
+| STM32F303x6, STM32F303x8 | ST ES0246 | Rev 8 (2021-08-26) | 30 |
+| STM32F765xx, STM32F767xx, STM32F768Ax, STM32F769xx, STM32F777xx, STM32F778Ax, STM32F779xx | ST ES0334 | Rev 9 (2022-12-14) | 65 |
+| STM32WB55Cx, STM32WB55Rx, STM32WB55Vx | ST ES0394 | Rev 18 (2026-04-23) | 75 |
+| STM32WB35Cx | ST ES0394 | Rev 18 (2026-04-23) | 67 |
+| STM32L071xx, STM32L072xx, STM32L073xx, STM32L081xx, STM32L082xx, STM32L083xx | ST ES0292 | Rev 8 (2024-08-12) | 69 |
+| STM32L031xx, STM32L041xx | ST ES0322 | Rev 5 (2024-08-01) | 60 |
+| STM32L011xx | ST ES0332 | Rev 6 (2024-08-01) | 46 |
+| STM32L021xx | ST ES0332 | Rev 6 (2024-08-01) | 43 |
+| STM32L051xx, STM32L052xx, STM32L053xx, STM32L062xx, STM32L063xx | ST ES0251 | Rev 6 (2024-08-12) | 72 |
 | ESP32 | Espressif esp-chip-errata | v3.1 (2026-10-21) | 33 |
 | ESP32-S3 | Espressif esp-chip-errata | v1.4 (2026-12-11) | 9 |
 | ESP32-C3 | Espressif esp-chip-errata | v1.4 (2026-12-11) | 4 |
@@ -207,6 +231,10 @@ Fields we could not confirm from the source are listed in the record's
   and 4 read 0x100F, 5 and 6 read 0x101F. The data lists the same errata for
   each pair, so a lookup by one of these REV_IDs answers for both and says so;
   the package marking tells the revisions apart.
+- STM32F412, STM32F413/F423, STM32F469/F479 and STM32F410 also have revisions
+  that share a REV_ID (merged cells in Table 2). ES0325 Table 3 has a column
+  for revision Z of STM32F410 that its Table 2 does not list, so that map has
+  no REV_ID for Z and marks `revisions` unverified.
 - STM32F415xx/STM32F417xx (the crypto variants) share the ES0182 records and
   revision map with STM32F405xx/STM32F407xx; as on F405, Ethernet errata are
   left out for STM32F415xx, which has no Ethernet MAC (datasheet DS8597).

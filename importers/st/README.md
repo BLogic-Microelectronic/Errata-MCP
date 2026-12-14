@@ -133,10 +133,14 @@ needs its columns added to `COLUMNS`.
   0x0000, B 0x2000, Z 0x2001, and Y, X, 1, 2 and 3 all print 0x2003, so that
   value alone is refused as ambiguous. Section 2.2.2 says DBGMCU_IDCODE reads
   as zero from user software on these parts, which the map's notes repeat.
-- The sheet also covers STM32F101x8/B and STM32F102x8/B. They are left out
-  for now: Table 3 does not say which limitations apply to which line, those
-  lines lack some peripherals (USB, CAN) that the records name, and
-  STM32F102 has only revisions A, Y, X, 1, 2 and 3.
+- The sheet also covers STM32F101x8/B and STM32F102x8/B, and Table 3 does
+  not limit any row to one line, so the records name them too (2026-12-14).
+  STM32F101x8/B has the same revisions as STM32F103x8/B and joins its map.
+  STM32F102x8/B has only A, Y, X, 1, 2 and 3 (Table 2) and gets its own map,
+  `revisions-stm32f102md.yaml`; every record affects at least one of those
+  revisions, so every record names it. Records about a peripheral (USB, CAN,
+  and so on) matter only for parts that have it; the sheet does not say
+  which parts lack which peripheral.
 - Section 2.2.9 (newer compilers) is listed for A, B and Z in Table 3 while
   its text names only B and Z; the record follows the table and marks the
   revisions unverified.
@@ -154,7 +158,10 @@ needs its columns added to `COLUMNS`.
 - `data/st/stm32f1/revisions-stm32f103hd.yaml` comes from Table 2: Z is
   0x1001, and 1, Y, 2, 3 and X all print 0x1003. As on ES096, DBGMCU_IDCODE
   reads as zero from user software (section 2.2.2).
-- STM32F101xC/D/E is left out for the same reason as on ES096.
+- Table 2 gives STM32F101xC/D/E and STM32F103xC/D/E one row, and Table 3
+  does not limit any row to one line, so since 2026-12-14 the map and every
+  record name both lines. As on ES096, records about a peripheral matter
+  only for parts that have it.
 - `gen/st/es096.py` and `gen/st/es0340.py` (untracked drafting scripts) wrote
   both files; the YAML is the data.
 
@@ -185,6 +192,174 @@ needs its columns added to `COLUMNS`.
 - Table 4 lists eleven Arm Cortex-M7 errata (minor impact) without sections;
   they have no record. Section 2.1.1 cites Arm 1259864.
 - Written by agent B (B-120).
+
+## Status for STM32F303x6/x8 (ES0246)
+
+- `data/st/stm32f3/errata-es0246.yaml` holds the 30 limitations of ES0246
+  Rev 8 (26 August 2021), read on 2026-12-14 through a web text extractor.
+  Sections 2.1 to 2.7 read as in ES0258; 2.8.1 is the comparator's VREFINT
+  scaler start-up time. 2.6.2 and 2.8.1 are marked A in the summary table but
+  print "None." as workaround, so they carry `no-steps-in-source`.
+- The summary table is the older "Summary of silicon limitations" layout,
+  read by `_old_limitations`. Section 1 Cortex-M4 items have no record.
+- `data/st/stm32f3/revisions-stm32f303x68.yaml` lists revision Z; the sheet
+  prints no REV_ID value, so `id_value` is null and `revisions` is unverified
+  (ST map budget 9 to 10).
+- Written by agent B (B-132); an untracked drafting script wrote the file, and
+  the YAML is the data.
+
+## Status for STM32F334x4/x6/x8 (ES0258)
+
+- `data/st/stm32f3/errata-es0258.yaml` holds the 30 limitations of ES0258
+  Rev 8 (26 August 2021), read on 2026-12-14 through a web text extractor.
+  Each summary was written from ES0258's own text.
+- This older sheet calls its summary table "Table 4. Summary of silicon
+  limitations", with one column (Rev. Z) and rows such as "Section 2.1.1:
+  <title>". `st_table.limitations` reads that layout with
+  `_old_limitations` (B-131). The Cortex-M4 core limitations of section 1 are
+  not in that table and have no record.
+- `data/st/stm32f3/revisions-stm32f334.yaml` lists revision Z from Table 1;
+  the sheet prints no REV_ID value, so `id_value` is null and `revisions` is
+  unverified (ST map budget 8 to 9).
+- Written by agent B (B-131); an untracked drafting script wrote the file, and
+  the YAML is the data.
+
+## Status for STM32F302x6/STM32F302x8 (ES0247)
+
+- `data/st/stm32f3/errata-es0247.yaml` holds the 39 limitations of ES0247
+  Rev 8 (28 February 2019), Table 3, read on 2026-12-14 through a web text
+  extractor. Every summary was written from ES0247's own text: several titles
+  match ES0231 or ES0292 but differ in status or detail (2.1.1 has a
+  workaround here, the VREFINT date code is 648, 2.9.1 has none).
+- Table 3 has one column, Rev. Z, so no record has a fixed-in revision.
+- `data/st/stm32f3/revisions-stm32f302x68.yaml` comes from Table 2: Z 0x1001.
+- Documentation errata in Table 4 have no record. Written by agent B (B-129);
+  an untracked drafting script wrote the file, and the YAML is the data.
+
+## Status for STM32F302xB/C (ES0231)
+
+- `data/st/stm32f3/errata-es0231.yaml` holds the 36 limitations of ES0231
+  Rev 6 (24 March 2022), Table 3, read on 2026-12-14 through a web text
+  extractor. The sheet lists the limitations of ES0204 (STM32F303xB/C) except
+  the CCM RAM one (ES0204 2.2.5), with the same section numbers and statuses,
+  so the summaries reuse the ES0204 text after a check against ES0231's own
+  sections. 2.2.2 (SRAM read at A + 0x4000) is limited to Z and fixed in Y.
+- `data/st/stm32f3/revisions-stm32f302bc.yaml` comes from Table 2: Z is
+  0x1001, and Y and 1 both print 0x1003.
+- Written by agent B (B-122); an untracked drafting script wrote the file, and
+  the YAML is the data.
+
+## Status for STM32F76xxx/STM32F77xxx (ES0334)
+
+- `data/st/stm32f7/errata-es0334.yaml` holds the 65 limitations of ES0334
+  Rev 9 (14 December 2022), Table 3, read on 2026-12-14 through a web text
+  extractor; the summaries are new. Table 3's columns are A, Z and 1. Three
+  rows (2.2.3 LSE drive on TFBGA216, 2.2.4 DTCM in Sleep, 2.21.6 RMII RXD0)
+  are marked for A only, with Z and 1 not applicable, so their records have
+  `fixed_in_revision: Z`.
+- The eight documentation errata of Table 4 (2.3.2, 2.9.1, 2.9.2, 2.10.4,
+  2.12.5, 2.13.2, 2.15.4, 2.16.1) have no record. The core record cites Arm
+  1259864.
+- `data/st/stm32f7/revisions-stm32f76x-77x.yaml` comes from Table 2: A is
+  0x1000, and Z and 1 both print 0x1001.
+- Part patterns follow Table 1: STM32F768A and STM32F778A exist only as the
+  AI part, so their patterns are `STM32F768Ax` and `STM32F778Ax`.
+- Written by agent B (A-012, B-121); an untracked drafting script wrote the
+  file, and the YAML is the data.
+
+## Status for STM32L05xxx/STM32L06xxx (ES0251)
+
+- `data/st/stm32l0/errata-es0251.yaml` holds the 72 limitations of ES0251
+  Rev 6 (12 August 2024), Table 3, read on 2026-12-14 through a web text
+  extractor. 62 sections read the same as in ES0292 and reuse those
+  summaries, 2.11.7 (tamper edge before enabling) reuses the ES0322 summary,
+  and 2.1.1 (reset in Stop with HSI16 wake-up clock), 2.1.2 (read protection
+  level 1), 2.1.3 (LSE bypass in Standby), 2.2.1 (byte writes to OTYPER),
+  2.2.2 (PA4/PA5 on COMP2 minus), 2.2.3 (PB13/PB14 output speed), 2.2.4
+  (PB6/PB7 AF1 with LCD), 2.4.5 (ADC curve at VREF+/2) and 2.4.6 (first ADC
+  conversion after a long gap) are new.
+- Table 3 has four columns, Rev. A, Rev. Z, Rev. Y and Rev. "1, P, Q, X"; a
+  row fixed in the last column is recorded as fixed in 1.
+- `data/st/stm32l0/revisions-stm32l05x-06x.yaml` comes from Table 2, one
+  reference cell for all five lines: A 0x1000, Z 0x1008, Y 0x1018, and 1, P,
+  Q and X all 0x1038.
+- Documentation errata in Table 4 have no record. Written by agent B (B-128);
+  an untracked drafting script wrote the file, and the YAML is the data.
+
+## Status for STM32L011xx/STM32L021xx (ES0332)
+
+- `data/st/stm32l0/errata-es0332.yaml` holds the 46 limitations of ES0332
+  Rev 6 (1 August 2024), Table 3, read on 2026-12-14 through a web text
+  extractor. 41 sections read the same as in ES0292 and reuse those summaries;
+  2.1.5 (bootloader on SPI1, TSSOP14), 2.8.1 (IWDG reset), 2.11.6 (USART2 RX
+  on DMA channel 3), 2.12.1 (LPUART1 RX on DMA channel 5) and 2.13.3 (SPI
+  last bit, no I2S on these parts) are new.
+- Table 3 has two columns, Rev. A and Rev. "1, Z". 2.11.6 sits among the
+  RTC rows of Table 3 but under USART in the body; the record follows the body.
+- Table 2 gives revision A (0x1000) to STM32L011x3/4 and revisions 1 and Z
+  (both 0x1008) to STM32L021x4, each reference cell covering its own row
+  (A-016). So there are two maps, `revisions-stm32l011.yaml` and
+  `revisions-stm32l021.yaml`, and Table 3's two columns are part groups
+  (`PART_COLUMNS` in `st_table.py`): 2.1.2, 2.1.3 and 2.8.1, marked only
+  under Rev. A, are listed for STM32L011xx alone with no fixed-in revision.
+  Nothing is unverified (B-130).
+- Documentation errata in Table 4 have no record. Written by agent B (B-127);
+  an untracked drafting script wrote the file, and the YAML is the data.
+
+## Status for STM32L031xx/STM32L041xx (ES0322)
+
+- `data/st/stm32l0/errata-es0322.yaml` holds the 60 limitations of ES0322
+  Rev 5 (1 August 2024), Table 3, read on 2026-12-14 through a web text
+  extractor. 55 sections read the same as in ES0292 (STM32L07x/L08x) and reuse
+  those summaries; 2.1.7 (SRAM limited to 4 Kbytes), 2.1.9 (EEPROM on in
+  Standby), 2.2.1 (no hysteresis on PH0/PH1, LQFP48), 2.2.2 (TIM2/TIM21
+  functions missing on PA8, PB6, PA11) and 2.9.7 (tamper edge before enabling)
+  are new.
+- Table 3 has three columns: Rev. A, Rev. B and Rev. "Y, 1, X". Eight rows are
+  fixed in B and two (2.1.4, 2.1.6) in the third column, recorded as fixed in
+  Y, its first marking.
+- `data/st/stm32l0/revisions-stm32l031-041.yaml` comes from Table 2: A 0x1000,
+  B 0x2000, Y 0x2008, and 1 and X both 0x2018. No `device_id` is set.
+- Documentation errata in Table 4 have no record. Written by agent B (B-126);
+  an untracked drafting script wrote the file, and the YAML is the data.
+
+## Status for STM32L07xxx/STM32L08xxx (ES0292)
+
+- `data/st/stm32l0/errata-es0292.yaml` holds the 69 limitations of ES0292
+  Rev 8 (12 August 2024), Table 3, read on 2026-12-14 through a web text
+  extractor. Where a section reads the same as in an STM32F0, STM32G0, STM32F7
+  or STM32WB sheet already in the repository, the record follows that wording
+  after a check against ES0292's own section; the rest are new.
+- Table 3 has three columns: Rev. A, Rev. B and Rev. "1, P, Q, Z". Seven rows
+  are fixed in B and three (2.1.4, 2.1.6, 2.1.8) in the third column, whose
+  first marking, 1, is the `fixed_in_revision`.
+- `data/st/stm32l0/revisions-stm32l07x-08x.yaml` comes from Table 2: A 0x1000,
+  B 0x2000, and 1, P, Q and Z all 0x2008. No `device_id` is set.
+- 2.2.2 (pins blocked by the LCD) names PD4 in its text but not in its title;
+  the record follows the text. Documentation errata in Table 4 have no record.
+- Written by agent B (A-012, B-125); an untracked drafting script wrote the
+  file, and the YAML is the data.
+
+## Status for STM32WB55xx/STM32WB35Cx (ES0394)
+
+- `data/st/stm32wb/errata-es0394.yaml` holds the 75 limitations of ES0394
+  Rev 18 (23 April 2026), Table 3, read on 2026-12-14 through a web text
+  extractor; the summaries are new, except the Cortex-M4 core items (Arm
+  752770, 776924, 838869), which follow the wording of the other M4 sheets.
+- Table 3 has four columns: STM32WB55 revisions Y and X, and STM32WB35
+  revisions A and X. A record lists the part group of each marked column
+  (STM32WB55Cx/Rx/Vx, STM32WB35Cx) and the revisions of those columns. Eight
+  rows are marked for STM32WB55 only. 2.2.19 and 2.2.20 are marked for
+  STM32WB55 revision Y only and 2.2.21 for the first revision of both lines,
+  so those records have `fixed_in_revision: X`.
+- `revisions-stm32wb55.yaml` (Y 0x2001, X 0x2003) and
+  `revisions-stm32wb35.yaml` (A 0x2001, X 0x2003) come from Table 2. No
+  `device_id` is set.
+- The documentation errata of Table 4 (2.13.4, 2.17.1) have no record. 2.2.24
+  (SMPS current surge) has `impact: hardware_damage`, because the sheet says
+  the surge can destroy the device.
+- Written by agent B (A-012, B-123); an untracked drafting script wrote the
+  file, and the YAML is the data.
 
 ## Status for STM32G431xx (ES0431)
 
@@ -705,6 +880,47 @@ needs its columns added to `COLUMNS`.
   2.1.1, 2.2.1, 2.6.1, 2.6.2, 2.6.3, 2.6.14, 2.10.1, and 2.14.2 and 2.14.3
   (the STM32F0 wording of those I2C entries).
 
+## Status for STM32H7R3/H7R7/H7S3/H7S7 (ES0596)
+
+- `data/st/stm32h7/errata-es0596.yaml` holds 98 records for the 98
+  limitations of ES0596 Rev 10 (2026-05-21), read from the PDF itself
+  (SHA-256 in `sources/st.yaml`). Documentation errata in Table 4 (2.3.4,
+  2.4.12) have no record.
+- Table 3 has two columns, Y and B. Sections 2.2.5, 2.2.7, 2.2.8, 2.2.9,
+  2.10.1 and 2.16.2 are marked for Y only (fixed in B); 2.16.1 (noisy
+  receive line) is marked for B only. Sections 2.2.10 to 2.2.14 print
+  "A/-", "P/-" or "N/-" for B: their records list B in
+  `partially_affected_revisions`, since ST says only parts with system flash
+  security package (SFSP) earlier than 2.1.0 are affected.
+- Table 3 numbers the OTG_HS row "False OTG_GINTSTS.CIDSCHG interrupt after
+  reset" 2.20.3, which is the number of the OTG_FS section of the same title;
+  the OTG_HS section is 2.21.2. The 2.21.2 record takes that row's revisions
+  and marks `affected_silicon_revisions` unverified, so the cross-check
+  reports it as a note. This adds one record and one field to the ST budget in
+  `tests/query/test_unverified_budget.py`.
+- `data/st/stm32h7/revisions-stm32h7rs.yaml` comes from Table 2: Y is 0x1003
+  and B is 0x2000. No `device_id` is set.
+- 77 summaries are reused from ES0392, ES0499, ES0553, ES0561, ES0621, ES0639
+  and other sheets whose text matches; OCTOSPI and HSPI names in reused XSPI
+  summaries become XSPI, and 2.2.4 adds the LSCO-on-PA2 example. 21 are new:
+  2.2.1 to 2.2.3, 2.2.5, 2.2.7 to 2.2.19, 2.4.7, 2.4.11, 2.5.1 and 2.10.1.
+
+## Status for STM32H7P4/H7P5 (ES0678)
+
+- `data/st/stm32h7/errata-es0678.yaml` holds all 35 limitations of ES0678
+  Rev 1 (2026-10-23), read from the PDF itself (SHA-256 in
+  `sources/st.yaml`). The documentation erratum in Table 4 (2.3.5) has no
+  record. Table 3 has one column, Z, so every record lists Z and none has a
+  fixed revision.
+- `data/st/stm32h7/revisions-stm32h7p.yaml` comes from Table 2: Z is 0x1001.
+  Table 2 names no register for REV_ID, so the map marks `id_source`
+  unverified. This adds one map to the ST revision-map budget in
+  `tests/query/test_unverified_budget.py`. No `device_id` is set.
+- 26 summaries are reused from ES0392, ES0499, ES0250 and other sheets whose
+  text matches. 9 are new: 2.2.1 (NJTRST low resets SWD), 2.4.1 to 2.4.3
+  (XSPI), 2.6.1 and 2.6.2 (dual-mode ADC timing), 2.7.2 to 2.7.4 (HRTIM
+  deadtime).
+
 ## Status for STM32F412 (ES0305) and STM32F413/F423 (ES0372)
 
 - `errata-es0305.yaml` holds all 72 limitations of ES0305 Rev 15
@@ -723,3 +939,88 @@ needs its columns added to `COLUMNS`.
 - Most summaries are reused from sheets whose text matches. New ones: ES0305
   2.2.13 and ES0372 2.14.6 (SPI CRC frozen in DMA full-duplex mode). The
   FSMC records name the controller as each sheet does.
+
+## Status for STM32F469/F479 (ES0321) and STM32F410 (ES0325)
+
+- `errata-es0321.yaml` holds all 90 limitations of ES0321 Rev 14
+  (2026-07-17), Table 3 columns A, 1, and `errata-es0325.yaml` all 58 of
+  ES0325 Rev 7 (2025-02-14), columns A, 1, Z. Both are read from the PDF
+  itself (SHA-256 in `sources/st.yaml`); the cross-check confirms every
+  Table 3 row. Documentation errata in Table 4 have no record.
+- Revision maps from Table 2: `revisions-stm32f469-479.yaml` and
+  `revisions-stm32f410.yaml` (A and 1 both 0x1000, merged cells in Table 2;
+  the package marking tells them apart). ES0325 Table 3 has a column Z that
+  Table 2 does not list; the F410 map keeps Z with no REV_ID and marks
+  `revisions` unverified, which adds one map to the ST revision-map budget in
+  `tests/query/test_unverified_budget.py`. No `device_id` is set.
+- Most summaries are reused from sheets whose text matches. New ones: ES0321
+  2.14.7 (SPI CRC frozen in DMA full-duplex mode), 2.2.13 (WUPF stuck after
+  an RTC wakeup from Standby) and 2.2.14 (FMC_SDNWEN not on PA7). The FMC
+  records name the controller as the sheet does, and ES0321 2.2.10 adds that
+  sheet's package list.
+- `tests/query/test_real_data.py` used STM32F469NI as an STM32F4 part with no
+  data; it now uses STM32F439ZI.
+
+## Status for STM32F071 (ES0234) and STM32F072 (ES0223)
+
+- `data/st/stm32f0/errata-es0234.yaml` holds all 53 limitations of ES0234
+  Rev 5 (2020-11-27) and `data/st/stm32f0/errata-es0223.yaml` all 59 of
+  ES0223 Rev 6 (2020-10-12), read from the PDFs themselves (SHA-256 in
+  `sources/st.yaml`). Affected revisions and workaround status follow
+  Table 3; the cross-check confirms every row.
+- Revision maps come from Table 2: Z (0x1001), B (0x2000), Y/1/2 (0x2001) in
+  `revisions-stm32f071.yaml` and Z, B, Y/1 in `revisions-stm32f072.yaml`.
+- Documentation errata in Table 4 have no record. ES0223 section 2.8.2
+  (TRGO and TRGO2 trigger output failure) is in neither Table 3 nor Table 4;
+  ES0234 lists the same text as a documentation erratum, so it has no record
+  either.
+- Limitations that read the same as in an existing sheet reuse its summary
+  after a text comparison; the others share the summaries written for the
+  STM32F0 sheets.
+
+## Status for STM32F038 (ES0265), STM32F048 (ES0264) and STM32F058 (ES0263)
+
+- `data/st/stm32f0/errata-es0265.yaml` holds all 50 limitations of ES0265
+  Rev 5 (2020-10-07), `errata-es0264.yaml` all 45 of ES0264 Rev 4
+  (2020-10-15) and `errata-es0263.yaml` all 54 of ES0263 Rev 4 (2020-10-15), read from the PDFs themselves (SHA-256 in
+  `sources/st.yaml`). The cross-check confirms every summary-table row.
+- ES0265 numbers its tables like the newer sheets (Table 1 parts, Table 2
+  variants, Table 3 limitations). ES0264 and ES0263 have no table of part
+  numbers: Table 1 is the variants, Table 2 the limitations and Table 3 the
+  documentation errata; their records name the parts in the sheet titles
+  (STM32F048C6/G6/T6, STM32F058C8/R8). Each summary table has one column (A/1,
+  A, B/1/2), so no record has a fixed revision.
+- Revision maps: `revisions-stm32f038.yaml` (A/1 = 0x1000),
+  `revisions-stm32f048.yaml` (A = 0x1000) and `revisions-stm32f058.yaml`
+  (B/1/2 = 0x2000). No `device_id` is set.
+- These are the 1.8 V parts of STM32F031, STM32F042 and STM32F051, and most
+  sections read the same as in ES0236, ES0243 or ES0202, so their summaries
+  are reused after a text comparison. ES0265 2.3.1 (PB0 and PB1 on 20-, 25-
+  and 28-pin packages) is new.
+- ES0265 2.2.2 (WLCSP25 date code) is a Table 3 row and is described in
+  section 2, although the Rev 5 history also lists it as removed; it keeps
+  its record.
+- ES0263 section 2.2.1 (Standby wake-up with several wake-up sources) is
+  described in section 2 but is in neither Table 2 nor Table 3, so it has no
+  record, as with ES0223 2.8.2.
+- Documentation errata have no record.
+
+## Status for STM32F078 (ES0262) and STM32F098 (ES0283)
+
+- `data/st/stm32f0/errata-es0262.yaml` holds all 53 limitations of ES0262
+  Rev 4 (2020-10-12) and `data/st/stm32f0/errata-es0283.yaml` all 43 of
+  ES0283 Rev 4 (2020-10-09), read from the PDFs themselves (SHA-256 in
+  `sources/st.yaml`). In these sheets Table 1 lists the device variants,
+  Table 2 the limitations and Table 3 the documentation errata. Table 2 has
+  one column (Y/1 in ES0262, A in ES0283), so no record has a fixed
+  revision; the cross-check confirms every row.
+- Revision maps come from Table 1: Y and 1 (both 0x2001) in
+  `revisions-stm32f078.yaml` and A (0x1000) in `revisions-stm32f098.yaml`.
+  The part numbers are the ones Table 1 names (CB/RB/VB, CC/RC/VC).
+- Documentation errata in Table 3 have no record.
+- These are the 1.8 V siblings of STM32F072 (ES0223) and STM32F091 (ES0282).
+  Sections that read the same as the sibling reuse its summary after a text
+  comparison. ES0262 2.7.1 (VREFINT scaler startup) also states that VDDA
+  must be at least 2 V, so it has its own summary; ES0262 2.14.3 has no SPI2
+  remap alternative, so it reuses the ES0243 summary. ES0283 2.4.1 adds the
+  HAL sentence that ES0223 also has, so it reuses the ES0223 summary.

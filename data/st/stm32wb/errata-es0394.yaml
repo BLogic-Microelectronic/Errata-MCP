@@ -1,0 +1,2496 @@
+# STM32WB55xx/STM32WB35Cx errata from ST ES0394 Rev 18 (2026-04-23).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 3 has four status columns: STM32WB55 revisions Y and X, STM32WB35
+# revisions A and X. Each record names the part groups whose columns mark the
+# limitation and the revisions of those columns; revision X is shared by both
+# lines, and revisions-stm32wb55.yaml and revisions-stm32wb35.yaml give each
+# line's REV_ID. Rows marked for the first revision only (2.2.19, 2.2.20,
+# 2.2.21) have fixed_in_revision X. The documentation errata of Table 4
+# (2.13.4, 2.17.1) have no record.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32wb-55-interrupted-load-to-sp
+  vendor_ref: Arm 752770
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M4 load into SP interrupted mid-transfer can misbehave
+  description_summary: An interrupt during a single-word load into SP repeats the load on return, and
+    base-update forms of LDR SP can load SP from a wrong address; compilers do not emit these forms.
+  trigger_conditions:
+  - Hand-written assembly loading SP from memory
+  - Interrupt during the load
+  workaround:
+    status: available
+    summary: Load the value into a general register, then move it to SP.
+    steps:
+    - Load the value into a general-purpose register.
+    - Move that register to SP.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+- id: st-stm32wb-55-vdiv-vsqrt-short-isr
+  vendor_ref: Arm 776924
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: core
+  title: FPU VDIV or VSQRT may not complete when a very short ISR interrupts it
+  description_summary: With lazy FP context save on, a VDIV or VSQRT writing s0 to s15 can be lost if
+    an ISR with no FP instruction returns within 14 cycles, leaving stale register and FPSCR values.
+  trigger_conditions:
+  - FPU enabled with lazy context save
+  - ISR of two instructions or fewer
+  workaround:
+    status: available
+    summary: Disable lazy FP context save, or make every ISR longer than two instructions plus the return.
+    steps:
+    - Clear LSPEN (bit 30) of FPCCR at 0xE000EF34, or
+    - Make each ISR more than two instructions long before its exception return.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.1.2
+- id: st-stm32wb-55-store-overlapping-exception-return
+  vendor_ref: Arm 838869
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: core
+  title: Store just before an exception return can make the core vector to the wrong interrupt
+  description_summary: A bufferable store with immediate offset still waiting on the bus when a BX returns
+    from an exception can clear the pending state of a newly raised interrupt, so the current handler
+    runs twice.
+  trigger_conditions:
+  - Bufferable STR, STRH or STRB with immediate offset
+  - Followed by an exception-return BX
+  workaround:
+    status: available
+    summary: Disable the default write buffer, or put a DSB between the store and the return.
+    steps:
+    - Without the MPU, set DISDEFWBUF in the Auxiliary Control Register, or
+    - Insert a DSB between the store and the BX at the end of the handler.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.1.3
+- id: st-stm32wb-55-lsi2-not-rf-low-power-clock
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSI2 cannot be used as the radio low-power clock
+  description_summary: Calibration and jitter peaks take LSI2 beyond the 500 ppm deviation allowed for
+    the Bluetooth LE low-speed clock.
+  trigger_conditions:
+  - LSI2 selected as RF low-power clock
+  workaround:
+    status: available
+    summary: Clock the radio from the LSE instead.
+    steps:
+    - Use the LSE as the Bluetooth low-speed clock.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32wb-55-lsi1-unstable-rtc-css
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSI1 can become unstable when it clocks the RTC or the LSE CSS
+  description_summary: When LSI1 clocks the RTC or the LSE clock security system, a VDD-domain reset without
+    a backup-domain reset can leave LSI1 with a wrong duty cycle and a frequency well above 32 kHz.
+  trigger_conditions:
+  - LSI1 clocking the RTC, or LSECSSON set
+  - VDD-domain reset without backup-domain reset (for example Shutdown exit)
+  workaround:
+    status: partial
+    summary: Clock the RTC from LSE or HSE/32 without the LSE CSS, or reset the backup domain at each
+      VDD power-up.
+    steps:
+    - Clock the RTC from LSE or HSE/32 and do not use the LSE CSS, or
+    - Reset the backup domain on each VDD power-up (BORRSTF set) and restore the RTC, backup registers
+      and tamper set-up.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+- id: st-stm32wb-55-vref-corrupted-stop-temp-sensor
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  title: Internal voltage reference can be corrupted on Stop entry with temperature sensing on
+  description_summary: Entering Stop 1 or Stop 2 with the temperature sensor channel and its ADC enabled
+    can corrupt the internal reference, causing VCORE overvoltage, oscillator frequency errors or a spurious
+    brown-out reset.
+  trigger_conditions:
+  - Stop 1 or Stop 2 entry
+  - Temperature sensor channel and its ADC enabled
+  workaround:
+    status: available
+    summary: Disable the ADC using the temperature sensor, or clear CH17SEL, before Stop.
+    steps:
+    - Disable the ADC that uses the temperature sensor, and/or
+    - Clear CH17SEL in ADCx_CCR.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+- id: st-stm32wb-55-jtag-without-njtrst
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: debug
+  title: Full JTAG connection is lost when NJTRST (PB4) is used for something else
+  description_summary: In 4-wire JTAG debug mode the debugger connection is lost if PB4 is used as a GPIO
+    or for an alternate function other than NJTRST.
+  trigger_conditions:
+  - Full 4-wire JTAG debugging
+  - PB4 not used as NJTRST
+  workaround:
+    status: available
+    summary: Debug through SWD instead of full JTAG.
+    steps:
+    - Use the SWD port for debugging when PB4 is needed for another function.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+- id: st-stm32wb-55-debug-autoincrement-1kb
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: debug
+  title: Debug port address auto-increment cannot span more than 1 Kbyte
+  description_summary: Auto-increment of the AP2/AHB debug access port covers at most 1 Kbyte of contiguous
+    data.
+  trigger_conditions:
+  - Debugger transfers larger than 1 Kbyte
+  workaround:
+    status: available
+    summary: Split large contiguous transfers into blocks of 1 Kbyte or less.
+    steps:
+    - Split contiguous writes over 1 Kbyte into blocks of 1 Kbyte or less.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+- id: st-stm32wb-55-pc13-toggling-disturbs-lse
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  affected_silicon_revisions:
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: clock
+  title: Transitions on PC13 disturb the LSE oscillator
+  description_summary: Toggling PC13 disturbs the LSE clock, so the LSE may not be usable while PC13 switches.
+  trigger_conditions:
+  - LSE running
+  - PC13 toggling
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+- id: st-stm32wb-55-dmamux-inputs-from-exti
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX synchronisation and trigger inputs come from EXTI outputs, not SYSCFG
+  description_summary: The DMAMUX synchronisation and trigger inputs are wired to EXTI interrupt outputs,
+    so falling-edge options fire when EXTI pending bits are cleared rather than on GPIO edges.
+  trigger_conditions:
+  - DMAMUX synchronisation or trigger from a GPIO
+  - Falling-edge polarity selected
+  workaround:
+    status: available
+    summary: Select the GPIO edges in EXTI, use rising polarity in DMAMUX, and clear the EXTI pending
+      flags.
+    steps:
+    - Set the active GPIO edges in EXTI_RTSRx and EXTI_FTSRx.
+    - Set SPOL in DMAMUX_CxCR and GPOL in DMAMUX_RGxCR to rising.
+    - Clear the EXTI pending flags of the GPIOs in the interrupt routine.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+- id: st-stm32wb-55-stop2-incomplete-after-debug-wakeup
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  title: Stop 2 entry can be incomplete after a debug wake-up on EXTI line 48
+  description_summary: With a JTAG debugger on the GPIOs, a debug wake-up through EXTI line 48 can leave
+    the system out of its low-power state on the next Stop 2 entry, raising consumption.
+  trigger_conditions:
+  - JTAG debugger connected
+  - Wake-up from debug on EXTI line 48
+  workaround:
+    status: available
+    summary: Mask EXTI line 48 for both CPUs before Stop 2.
+    steps:
+    - Mask EXTI line 48 in EXTI_IMR2 and EXTI_C2IMR2 before entering Stop 2.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+- id: st-stm32wb-55-optverr-set-after-reset
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: flash
+  title: Flash OPTVERR is always set after a system reset
+  description_summary: After a system reset OPTVERR is set although all option bytes loaded correctly.
+  trigger_conditions:
+  - System reset
+  workaround:
+    status: available
+    summary: Clear OPTVERR after reset.
+    steps:
+    - After reset, clear OPTVERR in FLASH_SR.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.9
+- id: st-stm32wb-55-overwrite-ones-with-zeros-fails
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: flash
+  title: Programming all zeros over a flash double word of all ones fails
+  description_summary: Programming 0x0000000000000000 over a location already programmed with all ones
+    fails and sets PROGERR; erased locations are not affected.
+  trigger_conditions:
+  - Flash double word programmed with all ones
+  - Then programmed with all zeros
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.10
+- id: st-stm32wb-55-wlcsp100-ble-overconsumption
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  affected_silicon_revisions:
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: radio
+  title: BLE current is higher on the WLCSP100 package
+  description_summary: On WLCSP100, BLE operation needs specific software handling that raises RX and
+    TX current compared with the datasheet figures.
+  trigger_conditions:
+  - WLCSP100 package
+  - BLE operation
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+- id: st-stm32wb-55-wlcsp100-ldo-noise-coupling
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  affected_silicon_revisions:
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: radio
+  title: WLCSP100 in LDO configuration can couple supply noise into the radio
+  description_summary: On WLCSP100 in LDO configuration, supply noise can degrade BLE and 802.15.4 interoperability
+    at die temperatures of -20 C or less with VDD of 3.3 V or more.
+  trigger_conditions:
+  - WLCSP100 package
+  - LDO configuration
+  - Die temperature -20 C or below and VDD 3.3 V or above
+  workaround:
+    status: partial
+    summary: Use the SMPS configuration when those conditions cannot be avoided.
+    steps:
+    - Use the SMPS configuration if low temperature with high VDD cannot be avoided.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.12
+- id: st-stm32wb-55-eccr-corrupted-reset-during-program
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: flash
+  title: FLASH_ECCR can be corrupted by a reset or power-down during programming or erase
+  description_summary: A reset or power-down during a flash program or erase, followed by a read of the
+    same location, can corrupt FLASH_ECCR.
+  trigger_conditions:
+  - Reset or power-down during flash program or erase
+  workaround:
+    status: available
+    summary: Erase the pages holding the interrupted location.
+    steps:
+    - Erase the page or pages containing the affected location.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.13
+- id: st-stm32wb-55-shutdown-reset-nrst-shdw
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  title: Entering Shutdown causes a reset with nRST_SHDW set and nRST_STDBY cleared
+  description_summary: With option bits nRST_SHDW set and nRST_STDBY cleared, entering Shutdown mode produces
+    a system reset.
+  trigger_conditions:
+  - nRST_SHDW=1 and nRST_STDBY=0
+  - Shutdown mode entry
+  workaround:
+    status: available
+    summary: Set both nRST_SHDW and nRST_STDBY.
+    steps:
+    - Program both nRST_SHDW and nRST_STDBY to 1.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.14
+- id: st-stm32wb-55-ph3-toggling-disturbs-lse
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: Transitions on PH3 disturb the LSE oscillator
+  description_summary: Toggling PH3 disturbs the LSE clock, so PH3 may not be usable while the LSE runs.
+  trigger_conditions:
+  - LSE running
+  - PH3 toggling
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.15
+- id: st-stm32wb-55-wlcsp100-pa2-toggling-disturbs-lse
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  affected_silicon_revisions:
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: clock
+  title: On WLCSP100, transitions on PA2 disturb the LSE oscillator
+  description_summary: On the WLCSP100 package, toggling PA2 disturbs the LSE clock, so PA2 may not be
+    usable while the LSE runs.
+  trigger_conditions:
+  - WLCSP100 package
+  - LSE running
+  - PA2 toggling
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.16
+- id: st-stm32wb-55-stop-exit-dbg-stop-hardfault
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  title: Stop mode exit with DBG_STOP set can cause a hard fault
+  description_summary: With DBG_STOP set, SysTick keeps running and can wake the CPU from Stop 0, 1 or
+    2 while the system stays in low power, so the CPU fetches from inactive flash and faults.
+  trigger_conditions:
+  - DBG_STOP set in DBGMCU
+  - SysTick running during Stop
+  workaround:
+    status: available
+    summary: Disable SysTick before entering Stop when DBG_STOP is set.
+    steps:
+    - Stop SysTick before Stop mode entry when DBG_STOP is set.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.17
+- id: st-stm32wb-55-hse-on-at-stop2-exit
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  title: HSE switches on at once on Stop 2 exit, raising consumption
+  description_summary: An undefined internal value on the RCC HSE input can restart the HSE as soon as
+    Stop 2 ends, so the device draws more current than expected.
+  trigger_conditions:
+  - Stop 2 exit
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.18
+- id: st-stm32wb-55-ldo-hse-glitch-hardfault
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: X
+  peripheral: power
+  title: HSE glitch at radio start in LDO configuration can hard fault the CPUs
+  description_summary: With VDD above 2.5 V in LDO configuration, switching on the RF LDOs at the start
+    of RF activity adds an HSE clock pulse, so the CPUs process wrong data and fault, or the radio misbehaves.
+  trigger_conditions:
+  - LDO configuration
+  - VDD above 2.5 V
+  - RF activity starting
+  workaround:
+    status: available
+    summary: Add the series inductor and resistor between VLXSMPS and VFBSMPS described in AN5290.
+    steps:
+    - Fit a 1.8 nH inductor and a 2.2 ohm resistor in series between VLXSMPS and VFBSMPS, as AN5290 describes.
+  detectability: revision_check
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.19
+- id: st-stm32wb-55-wlcsp100-bypass-hse-glitch-hardfault
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  affected_silicon_revisions:
+  - Y
+  fixed_in_revision: X
+  peripheral: power
+  title: On WLCSP100 with SMPS bypassed, an HSE glitch at radio start can hard fault the CPUs
+  description_summary: On WLCSP100 with the SMPS in bypass mode, RF LDO switching at the start of RF activity
+    adds an HSE pulse that corrupts CPU data and can cause a hard fault.
+  trigger_conditions:
+  - WLCSP100 package
+  - SMPS bypass mode
+  - RF activity starting
+  workaround:
+    status: none
+    summary: None.
+  detectability: revision_check
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.20
+- id: st-stm32wb-55-smps-only-stop0-run
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - A
+  fixed_in_revision: X
+  peripheral: power
+  title: SMPS works reliably only in Stop 0 and Run modes
+  description_summary: Switching between SMPS and SMPS bypass while in Stop 1 or Stop 2 can make the SMPS
+    unstable and stop the whole system.
+  trigger_conditions:
+  - SMPS used
+  - Stop 1 or Stop 2 with SMPS mode switching
+  workaround:
+    status: available
+    summary: Use the SMPS only in Stop 0 and Run without mode switching, or use the LDO configuration.
+    steps:
+    - Use the SMPS only in Stop 0 and Run, without switching between bypass and on, or
+    - Use the LDO configuration.
+  detectability: revision_check
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.21
+- id: st-stm32wb-55-sram2-parity-not-initialised
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: ram
+  title: System reset does not initialise SRAM2 parity when SRAM2_RST is set
+  description_summary: With SRAM2_RST and SRAM2_PE set, a system reset does not initialise SRAM2 parity,
+    so reading a location not yet written raises a parity NMI.
+  trigger_conditions:
+  - SRAM2_RST and SRAM2_PE set
+  - Reading SRAM2 before writing it
+  workaround:
+    status: available
+    summary: Initialise the unsecure SRAM2 from CPU1 before reading it, and let CPU2 initialise the secure
+      part.
+    steps:
+    - Set SRAM2_PE.
+    - Initialise unsecure SRAM2a and SRAM2b with CPU1 before reading them.
+    - Start CPU2, which initialises the secure SRAM2 areas.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.22
+- id: st-stm32wb-55-sram2-lost-standby-wakeup
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: ram
+  title: SRAM2 content is lost on wake-up from Standby when SRAM2_RST is set
+  description_summary: With option bit SRAM2_RST set, retained SRAM2 content is lost on wake-up from Standby;
+    it is kept when SRAM2_RST is cleared.
+  trigger_conditions:
+  - SRAM2_RST set
+  - SRAM2 retention in Standby
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.23
+- id: st-stm32wb-55-smps-current-surge-mode-change
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  title: SMPS mode change can cause a current surge that may destroy the device
+  description_summary: Switching between SMPS bypass and SMPS on can cause a negative current surge of
+    up to -800 mA when the inductance between VDDSMPS and its decoupling capacitor is too high.
+  trigger_conditions:
+  - Switching between SMPS bypass and on
+  - Excessive PCB inductance on VDDSMPS decoupling
+  workaround:
+    status: available
+    summary: Place the VDDSMPS decoupling capacitor close enough to keep the PCB inductance within the
+      sheet's limit.
+    steps:
+    - Keep the inductance between VDDSMPS and its decoupling capacitor at or below 2 to 3 nH, depending
+      on the package.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.24
+  impact: hardware_damage
+- id: st-stm32wb-55-hsegmc-above-3
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: HSE accuracy may miss RF requirements with HSEGMC above 3
+  description_summary: HSEGMC[2:0] values above 3 can make the HSE unstable and outside the RF accuracy
+    requirement.
+  trigger_conditions:
+  - HSEGMC[2:0] greater than 3
+  workaround:
+    status: available
+    summary: Keep HSEGMC below 4.
+    steps:
+    - Keep bit 2 of HSEGMC[2:0] cleared.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.25
+- id: st-stm32wb-55-backup-domain-missed-por
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  title: Backup domain can keep corrupted content after a missed power-on reset
+  description_summary: If the backup supply drops only into a window between 100 mV and 700 mV at power-off,
+    the backup domain reset can be missed at the next power-on and backup registers hold unpredictable
+    values.
+  trigger_conditions:
+  - Backup domain supply dropping to between 100 mV and 700 mV
+  workaround:
+    status: available
+    summary: Let the supplies fall below 100 mV for 200 ms, or detect a power-on at boot and reset the
+      backup domain in software.
+    steps:
+    - Keep VDD and VBAT below 100 mV for more than 200 ms before power-on, or
+    - At boot after a power-on reset (BORRSTF), reset the backup domain through RCC_BDCR as the sheet
+      describes, then set RMVF.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.26
+- id: st-stm32wb-55-shutdown-overconsumption-pls
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  title: Shutdown consumption is too high when PLS is not at its reset value
+  description_summary: If PLS[2:0] in PWR_CR2 differs from its reset value, the device draws several hundred
+    nA after entering Shutdown.
+  trigger_conditions:
+  - PLS[2:0] not at reset value
+  - Shutdown mode entry
+  workaround:
+    status: available
+    summary: Restore PLS to its reset value and wait the sheet's minimum time before Shutdown.
+    steps:
+    - Set PLS[2:0] to its reset value.
+    - Wait the minimum time listed in the sheet (15 to 45 us) before entering Shutdown.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.27
+- id: st-stm32wb-55-vdda-vdd-mismatch-current
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  title: Excessive current flows when VDD and VDDA differ
+  description_summary: When VDDA and VDD are at different levels, excessive current flows on VDDA or VDD.
+  trigger_conditions:
+  - VDDA different from VDD
+  workaround:
+    status: available
+    summary: Keep VDDA equal to VDD.
+    steps:
+    - Supply VDDA at the VDD level, connecting it to VDD when analog peripherals are unused.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.28
+- id: st-stm32wb-55-cpu2-hardfault-c2hpre-change
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: CPU2 can hard fault when CPU1 changes C2HPRE
+  description_summary: If CPU1 changes the C2HPRE divider in RCC_EXTCFGR while CPU2 runs, CPU2 can fetch
+    a wrong instruction and fault.
+  trigger_conditions:
+  - CPU2 running
+  - C2HPRE changed by CPU1
+  workaround:
+    status: available
+    summary: Leave C2HPRE alone once CPU2 runs and let CPU2 switch the clock through the system command.
+    steps:
+    - Do not update C2HPRE from CPU1 after CPU2 starts.
+    - Use the SHCI_C2_SetSystemClock command so CPU2 handles the clock switch.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.29
+- id: st-stm32wb-55-cpu1-cpu2-isolation
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: system
+  title: Isolation between CPU1 and CPU2 may be compromised
+  description_summary: The isolation between CPU1 and CPU2 may be compromised; ST describes the issue
+    in security advisory SA0024.
+  trigger_conditions:
+  - Application relying on CPU1/CPU2 isolation
+  workaround:
+    status: partial
+    summary: Follow ST security advisory SA0024.
+    steps:
+    - Apply the measures of ST security advisory SA0024.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.30
+- id: st-stm32wb-55-debug-halt-hardfault-low-power
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: debug
+  title: Debug HALT while the CPU is in low-power mode causes a HardFault
+  description_summary: With debug emulation active and the CPU in low-power mode, a HALT and RUN sequence
+    wakes the CPU, which fetches random data from the unavailable flash and faults.
+  trigger_conditions:
+  - Debug emulation active
+  - CPU in low-power mode
+  - HALT/RUN from the debugger
+  workaround:
+    status: available
+    summary: Detach and re-attach before HALT/RUN, enable the debug wake-up on EXTI, and set breakpoints
+      only in Run or Sleep.
+    steps:
+    - Detach and attach the debugger before any HALT/RUN command.
+    - Enable the CDBGPWRUPREQ wake-up on EXTI before deep sleep.
+    - Set breakpoints only in Run or Sleep mode.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.31
+- id: st-stm32wb-55-lsco-ph3-stopped-by-pc3-af
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSCO on PH3/BOOT0 stops when PC3 uses an alternate function
+  description_summary: The LSCO output on PH3/BOOT0 is interrupted when an alternate function is selected
+    on PC3; the low-speed clock itself keeps running.
+  trigger_conditions:
+  - LSCO on PH3/BOOT0
+  - PC3 in alternate function mode
+  workaround:
+    status: available
+    summary: Output LSCO on PA2 or PC12.
+    steps:
+    - Use PA2 or PC12 for the LSCO output.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.32
+- id: st-stm32wb-55-lsco-on-ph3-instead-of-eventout
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSCO appears on PH3 instead of EVENT_OUT
+  description_summary: If PH3 is set to EVENT_OUT and LSCO is enabled on any pin, LSCO is also output
+    on PH3 in place of EVENT_OUT.
+  trigger_conditions:
+  - PH3 configured as EVENT_OUT
+  - LSCO enabled
+  workaround:
+    status: available
+    summary: Use PH3/BOOT0 for LSCO and another pin for EVENT_OUT.
+    steps:
+    - Output LSCO on PH3/BOOT0 and EVENT_OUT on another pin.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.33
+- id: st-stm32wb-55-shutdown-smps-overconsumption
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  title: Entering Shutdown with the SMPS enabled can leave the device drawing too much current
+  description_summary: On a Run to Shutdown transition with the SMPS on, the SMPS clock stops before the
+    transition ends and the device can stay stuck above the specified Shutdown current.
+  trigger_conditions:
+  - SMPS enabled
+  - Run to Shutdown transition
+  workaround:
+    status: available
+    summary: Switch the SMPS to bypass before requesting Shutdown.
+    steps:
+    - Switch from SMPS mode to SMPS bypass before entering Shutdown.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.2.34
+- id: st-stm32wb-55-rf-wakeup-clock-hse1024-locked
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: radio
+  title: RF wake-up clock cannot be changed once HSE/1024 is selected
+  description_summary: After RFWKPSEL[1:0] in RCC_CSR is set to 11 (HSE/1024), writing another value or
+    a system reset does not let the RF system wake with another clock.
+  trigger_conditions:
+  - RFWKPSEL set to HSE/1024
+  workaround:
+    status: available
+    summary: Apply a power-on reset to change the RF wake-up clock.
+    steps:
+    - Use a power-on reset to select another RF wake-up clock.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+- id: st-stm32wb-55-disable-failure-on-gif-clear
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMA channel is not disabled and TEIF is lost when a transfer error meets a global flag clear
+  description_summary: If a transfer error occurs on a channel in the same cycle that software sets CGIFx
+    in DMA_IFCR, the automatic channel disable fails and TEIFx is not raised.
+  trigger_conditions:
+  - Transfer error on an active channel
+  - CGIFx written in the same cycle
+  workaround:
+    status: available
+    summary: Do not clear GIFx while the channel is active; use the individual flags.
+    steps:
+    - Do not clear GIFx while the channel is active.
+    - Use HTIFx, TCIFx and TEIFx with their own clear bits.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+- id: st-stm32wb-55-sof-not-set-on-cfr-write
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX SOFx is not set when DMAMUX_CFR is written during another overrun
+  description_summary: SOFx in DMAMUX_CSR is not set if another channel overruns while software writes
+    DMAMUX_CFR; this needs several channels in synchronisation mode able to overrun.
+  trigger_conditions:
+  - Several DMAMUX channels in synchronisation mode
+  - Overrun while DMAMUX_CFR is written
+  workaround:
+    status: none
+    summary: None; avoid synchronisation mode on concurrent channels where two or more may overrun.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+- id: st-stm32wb-55-of-not-set-last-request
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX OFx is not set for a trigger on the last request
+  description_summary: A trigger in the critical cycle at the end of an overrun, during the last DMAMUX
+    request, does not set OFx, and the next trigger issues one request whatever GNBREQ says.
+  trigger_conditions:
+  - Request generator with GNBREQ above 1
+  - Trigger at the last request
+  workaround:
+    status: none
+    summary: None; make the trigger period longer than the time to serve the programmed requests.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.5.2
+- id: st-stm32wb-55-of-not-set-on-rgcfr-write
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX OFx is not set when DMAMUX_RGCFR is written during another overrun
+  description_summary: OFx in DMAMUX_RGSR is not set if another request generator channel overruns while
+    software writes DMAMUX_RGCFR.
+  trigger_conditions:
+  - Several request generator channels able to overrun
+  - DMAMUX_RGCFR written
+  workaround:
+    status: none
+    summary: None; avoid request generator mode on concurrent channels where two or more may overrun.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.5.3
+- id: st-stm32wb-55-wrong-request-on-cxcr-write
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX can route the previous request on a DMAMUX_CxCR write at a synchronisation event
+  description_summary: A DMAMUX_CxCR write that sets SE and changes DMAREQ_ID and SYNC_ID with an unchanged
+    non-zero SPOL, coinciding with a synchronisation event, routes the previously selected request.
+  trigger_conditions:
+  - DMAMUX_CxCR write setting SE
+  - SPOL non-zero and unchanged
+  - Synchronisation event at the same time
+  workaround:
+    status: available
+    summary: Keep SPOL at 00 while SE is 0 and write SPOL in the same write that sets SE.
+    steps:
+    - Keep SPOL[1:0] at 00 whenever SE is 0.
+    - Write the non-zero SPOL in the same DMAMUX_CxCR write that sets SE.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.5.4
+- id: st-stm32wb-55-first-nibble-lost-after-dummy
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QUADSPI loses the first data nibble after dummy cycles in indirect write
+  description_summary: In indirect write mode with at least one dummy cycle, the first nibble written
+    to the external flash is lost.
+  trigger_conditions:
+  - Indirect write mode
+  - One or more dummy cycles
+  workaround:
+    status: available
+    summary: Replace the dummy cycles with alternate bytes when their count is a multiple of eight bits.
+    steps:
+    - Program alternate bytes of the same bit length instead of dummy cycles.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+- id: st-stm32wb-55-mmap-read-after-indirect
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QUADSPI first memory-mapped read after indirect mode can return wrong data
+  description_summary: The first memory-mapped read after an indirect operation can return wrong data
+    if memory-mapped mode is entered while ADDRESS[1:0] in QUADSPI_AR are both set.
+  trigger_conditions:
+  - Switch from indirect to memory-mapped mode
+  - QUADSPI_AR bits 1:0 both set
+  workaround:
+    status: available
+    summary: Clear QUADSPI_AR (and abort after an indirect read) before entering memory-mapped mode.
+    steps:
+    - After an indirect read, clear QUADSPI_AR and abort to clear BUSY.
+    - After an indirect write, clear QUADSPI_AR.
+    - Do not write QUADSPI_DR after clearing QUADSPI_AR.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+- id: st-stm32wb-55-mmap-timeout-counter-fail
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QUADSPI memory-mapped reads can fail with the timeout counter enabled
+  description_summary: With TCEN set, QUADSPI can hang in memory-mapped mode if TOF is set on the same
+    clock edge as a new memory-mapped read request.
+  trigger_conditions:
+  - Memory-mapped mode
+  - TCEN=1 in QUADSPI_CR
+  workaround:
+    status: partial
+    summary: Disable the timeout counter and abort after memory-mapped reads to release chip select.
+    steps:
+    - Clear TCEN.
+    - Issue an abort at the end of each memory-mapped read sequence to raise chip select.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+- id: st-stm32wb-55-indirect-clears-ar
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QUADSPI memory-mapped access during indirect mode clears QUADSPI_AR
+  description_summary: A memory-mapped access made while the QUADSPI is in indirect mode clears QUADSPI_AR
+    to 0.
+  trigger_conditions:
+  - Indirect mode in progress
+  - Memory-mapped access to the QUADSPI region
+  workaround:
+    status: partial
+    summary: Avoid memory-mapped accesses in indirect mode, or rewrite QUADSPI_AR after each one.
+    steps:
+    - Do not access the memory-mapped region while in indirect mode, or
+    - Write QUADSPI_AR again after each such access.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.6.4
+- id: st-stm32wb-55-late-conversion-wrong-result
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC result can be wrong when a conversion starts long after the previous one
+  description_summary: A conversion made more than 1 ms after the previous conversion or after calibration
+    may give a wrong result.
+  trigger_conditions:
+  - More than 1 ms since the last conversion or calibration
+  workaround:
+    status: available
+    summary: Convert twice and discard the first result.
+    steps:
+    - Run two consecutive conversions.
+    - Discard the first result and keep the second.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+- id: st-stm32wb-55-inputs-clamped-to-vdd
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC inputs are clamped to VDD when all analog peripherals are off
+  description_summary: With every analog peripheral except VREFBUF disabled, GPIOs selected as ADC inputs
+    clamp to VDD instead of VDDA, limiting the input to VDD + 0.3 V.
+  trigger_conditions:
+  - All analog peripherals except VREFBUF disabled
+  - GPIOs selected as ADC inputs
+  - VDDA above VDD + 0.3 V
+  workaround:
+    status: available
+    summary: Keep VDDA below VDD + 0.3 V, keep one analog peripheral on, or deselect the ADC inputs.
+    steps:
+    - Use VDDA below VDD + 0.3 V, or
+    - Keep another analog peripheral enabled while GPIOs are ADC inputs, or
+    - Clear the SQy and JSQy selections when no other analog peripheral is enabled.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.7.2
+- id: st-stm32wb-55-output-values-off-spec
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  affected_silicon_revisions:
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: vrefbuf
+  title: VREFBUF output voltages differ from the datasheet
+  description_summary: 'The VREFBUF_OUT levels do not match the datasheet: about 2.048 V for VRS = 0 and
+    about 2.5 V for VRS = 1, and at least VDDA - 150 mV in degraded mode.'
+  trigger_conditions:
+  - VREFBUF used as reference
+  workaround:
+    status: available
+    summary: Trim the reference level in application software.
+    steps:
+    - Calibrate for the actual VREFBUF_OUT level in software.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+- id: st-stm32wb-55-group2-snr-degradation
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  affected_silicon_revisions:
+  - Y
+  - X
+  fixed_in_revision: null
+  peripheral: touch
+  title: TSC signal-to-noise ratio on group 2 can degrade
+  description_summary: With VDD at or above VDDA, the signal-to-noise ratio on TSC analog I/O group 2
+    may degrade, more so with small sampling and electrode capacitances.
+  trigger_conditions:
+  - VDD at or above VDDA
+  - TSC group 2 used for sensing
+  workaround:
+    status: available
+    summary: Maximise the sampling capacitor, or use group 2 as an active shield.
+    steps:
+    - Use the largest practical sampling capacitor, or
+    - Use analog I/O group 2 as an active shield.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+- id: st-stm32wb-55-opm-trigger-missed-master-slave
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer one-pulse trigger is missed in master-slave reset plus trigger mode
+  description_summary: With cascaded timers in one-pulse mode and the master in combined reset plus trigger
+    mode (SMS = 1000, MSM = 1), a trigger arriving when the counter equals TIMx_ARR produces no pulse.
+  trigger_conditions:
+  - One-pulse mode (OPM=1)
+  - SMS=1000 and MSM=1
+  - Trigger when CNT equals ARR
+  workaround:
+    status: partial
+    summary: No workaround; keep MSM cleared unless cycle-accurate synchronisation is needed.
+    steps:
+    - Keep MSM cleared where exact synchronisation is not needed.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+- id: st-stm32wb-55-consecutive-compare-missed
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer misses a compare event in two consecutive counter cycles
+  description_summary: If CCR is changed so that CNT = CCR matches in two consecutive counter cycles,
+    the second compare event is missed, in edge-aligned mode and at the crest or valley in centre-aligned
+    modes.
+  trigger_conditions:
+  - Output compare with CCR changed between consecutive matches
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+- id: st-stm32wb-55-ocref-clr-with-counter-reset
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer output compare clear does not work with an external counter reset
+  description_summary: ocref_clr is not generated in reset, combined reset plus trigger, or combined gated
+    plus reset mode, so a reset before the compare event keeps the PWM output inactive for one extra period.
+  trigger_conditions:
+  - Output cleared by ocref_clr
+  - Slave reset mode or combined reset modes
+  workaround:
+    status: partial
+    summary: Clear the output through BKIN or BKIN2 with AOE = 1, or mask the reset during the PWM on
+      time.
+    steps:
+    - Use BKIN or BKIN2 with automatic output enable to clear the output, or
+    - Mask the timer reset during the PWM on time, for example with a spare compare channel.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+- id: st-stm32wb-55-lptim-stuck-in-interrupt-stop
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: MCU can stay in the LPTIM interrupt and not enter Stop when ENABLE is cleared
+  description_summary: Clearing ENABLE in LPTIM_CR close to an LPTIM interrupt can freeze the wake-up
+    interrupt active, blocking Stop entry so the firmware stays in the LPTIM handler; this is very rare.
+  trigger_conditions:
+  - LPTIM interrupt used
+  - ENABLE cleared in LPTIM_CR
+  - Stop mode entry
+  workaround:
+    status: available
+    summary: Reset the LPTIM through RCC instead of clearing ENABLE.
+    steps:
+    - Do not clear ENABLE in LPTIM_CR.
+    - Set then clear the LPTIMxRST bit in the RCC reset register.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+- id: st-stm32wb-55-lptim-stuck-clearing-flag
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: MCU can stay in the LPTIM interrupt when an event flag is cleared
+  description_summary: Clearing a flag through LPTIM_ICR as a new event for a disabled interrupt is detected
+    can leave the interrupt signal stuck high, trapping the firmware in the handler and blocking Stop
+    entry.
+  trigger_conditions:
+  - LPTIM flags cleared through LPTIM_ICR
+  - Events for disabled interrupts
+  workaround:
+    status: available
+    summary: Clear only flags of enabled interrupts, inside the interrupt routine.
+    steps:
+    - Clear a flag only when its interrupt is enabled.
+    - Clear flags of disabled interrupts first, inside the routine.
+    - Never clear flags outside the interrupt routine.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+- id: st-stm32wb-55-lptim-events-delayed
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM events and PWM output are one kernel clock late
+  description_summary: CMPM and ARRM events, the PWM output and the interrupts are updated one kernel
+    clock cycle late, so 0% and 100% duty cycles cannot be produced.
+  trigger_conditions:
+  - LPTIM compare or PWM use
+  workaround:
+    status: available
+    summary: Program the compare value one lower than wanted.
+    steps:
+    - Set the compare value to the desired value minus 1.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+- id: st-stm32wb-55-lptim-lsi2-needs-lsi1
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM clocked from LSI2 does not run unless LSI1 is on
+  description_summary: With LSI selected as LPTIM clock, LSI2 as the LSI source and LSI1 idle, the LPTIM
+    does not operate, because LSI1 gates an internal signal it needs.
+  trigger_conditions:
+  - LPTIMxSEL selects LSI
+  - LSI2 as LSI source
+  - LSI1 off
+  workaround:
+    status: available
+    summary: Enable LSI1 whenever the LPTIM is clocked from LSI.
+    steps:
+    - Turn LSI1 on whenever LPTIMxSEL[1:0] selects LSI.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.11.4
+- id: st-stm32wb-55-interrupt-masked-by-other
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: rtc
+  title: An RTC interrupt can be masked by another RTC interrupt on the same EXTI line
+  description_summary: Alarm A and B, or tamper and timestamp, share one EXTI line; an event arriving
+    after software checks its flag but before the EXTI flag is cleared is lost.
+  trigger_conditions:
+  - Two RTC events sharing one EXTI line
+  workaround:
+    status: available
+    summary: Clear the EXTI flag first and re-check the alarm flags in the handler.
+    steps:
+    - Clear the RTC alarm EXTI flag first.
+    - Check and handle ALRAF, then ALRBF.
+    - Check ALRAF once more and handle it if set.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+- id: st-stm32wb-55-calendar-init-consecutive
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC calendar initialisation can fail on consecutive INIT entry
+  description_summary: If INIT is set again one to two RTCCLK cycles after being cleared, INITF rises
+    too early and writes in that window are ignored, which can corrupt the calendar.
+  trigger_conditions:
+  - INIT mode entered again right after leaving it
+  workaround:
+    status: available
+    summary: Wait for RSF before entering initialisation mode again.
+    steps:
+    - After leaving initialisation mode, clear BYPSHAD if set.
+    - Wait for RSF.
+    - Then enter initialisation mode again.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.12.2
+- id: st-stm32wb-55-alarm-flag-repeated-in-debug
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm flag can be set repeatedly while the core is halted in debug
+  description_summary: With the core halted, the subsecond alarm downcounter is still clocked; with MASKSS
+    non-zero and the alarm met just before a breakpoint, ALRAF or ALRBF is set again and again.
+  trigger_conditions:
+  - Core halted in debug
+  - MASKSS non-zero in RTC_ALRMxSSR
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.12.3
+- id: st-stm32wb-55-sampling-tsudat-below-i2cclk
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C samples SDA wrongly when data set-up time is below one kernel clock period
+  description_summary: When tSU;DAT is shorter than one I2C kernel clock period, SDA is sampled at its
+    previous value, which can corrupt the address, a data byte or the acknowledge bit.
+  trigger_conditions:
+  - Transmitter data set-up time shorter than one I2C kernel clock period
+  workaround:
+    status: partial
+    summary: Run the I2C kernel clock fast enough (4, 10 or 20 MHz for Sm, Fm, Fm+), or lengthen the set-up
+      time.
+    steps:
+    - Use an I2C kernel clock of at least 4 MHz (Standard), 10 MHz (Fast) or 20 MHz (Fast-mode Plus),
+      or
+    - Increase the transmitter's data set-up time.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+- id: st-stm32wb-55-spurious-berr-controller
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C controller can flag a spurious bus error
+  description_summary: In controller mode BERR can be set by mistake, raising a bus error interrupt if
+    enabled, while the transfer itself continues normally.
+  trigger_conditions:
+  - I2C controller mode
+  - Bus error interrupt enabled
+  workaround:
+    status: available
+    summary: Clear BERR when it is set in controller mode; nothing else is needed.
+    steps:
+    - On a bus error in controller mode, clear BERR and continue.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.13.2
+- id: st-stm32wb-55-spurious-controller-on-own-address
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can start a spurious controller transfer on its own target address match
+  description_summary: In a multi-controller system, if START is set while another controller addresses
+    this device and I2C_CR2 is not written in time before ADDR is cleared, a spurious controller transfer
+    starts when the bus frees.
+  trigger_conditions:
+  - Multi-controller bus
+  - START set while being addressed as target
+  workaround:
+    status: partial
+    summary: Write I2C_CR2 with START low around clearing ADDR, as the sheet orders for SBC = 0 and SBC
+      = 1.
+    steps:
+    - With SBC = 0, set ADDRCF, then write I2C_CR2 with START low before STOP.
+    - With SBC = 1, write I2C_CR2 with START low, wait over three kernel clocks, set ADDRCF, then rewrite
+      I2C_CR2 before STOP.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.13.3
+- id: st-stm32wb-55-ovr-not-set-underrun
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C OVR flag is not set on underrun in some timing windows
+  description_summary: In target transmission with NOSTRETCH = 1, writing I2C_TXDR in a short window around
+    the next transmission start sends 0xFF without setting OVR.
+  trigger_conditions:
+  - Target transmitter
+  - NOSTRETCH=1
+  - I2C_TXDR written right at the start of the next byte
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.13.5
+- id: st-stm32wb-55-transmission-stalled-first-byte
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C transmission can stall after the first byte
+  description_summary: With the first byte not prepared, writing it less than two kernel clocks after
+    the request with an APB to kernel clock ratio between 1.5 and 3 hides the second request and stalls
+    the I2C.
+  trigger_conditions:
+  - First byte not written before the transfer
+  - APB to I2C kernel clock ratio between 1.5 and 3
+  workaround:
+    status: available
+    summary: Write the first byte before the transfer starts, or change the clock ratio.
+    steps:
+    - Write the first data to I2C_TXDR before starting, or
+    - Keep the APB to kernel clock ratio below 1.5 or above 3.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.13.6
+- id: st-stm32wb-55-spi-slave-early-tc
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART in SPI slave mode can set TC before the last bit is sent
+  description_summary: In SPI slave mode at a low baud rate relative to the kernel and APB clocks, TC
+    can be set before the last bit is shifted out; disabling the USART on TC then loses that bit.
+  trigger_conditions:
+  - USART in SPI slave mode
+  - Low baud rate compared with kernel and APB clocks
+  workaround:
+    status: available
+    summary: After TC, wait until the clock line has been idle for over half a clock period.
+    steps:
+    - When TC rises, wait until the clock line stays idle for more than half a communication clock cycle.
+    - Only then treat the transmission as complete.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.14.1
+- id: st-stm32wb-55-noisy-rx-line-corruption
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART data can be corrupted by a glitch in the stop bit
+  description_summary: In all modes except synchronous slave, a low glitch shorter than half a bit in
+    the second half of the stop bit can corrupt received data.
+  trigger_conditions:
+  - Noise on the receive line during the stop bit
+  workaround:
+    status: available
+    summary: Use a noiseless receive line or filter the glitches.
+    steps:
+    - Keep the receive line free of noise, or
+    - Add a filter that removes such glitches.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.14.2
+- id: st-stm32wb-55-lpuart-low-brr-jitter
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART transmitter jitter with a low BRR can desynchronise the receiver
+  description_summary: The LPUART transmitter does not reset its bit-length sequence between bytes; with
+    a non-integer kernel clock to BRR ratio between 3 and 4, the receiver can lose sync and get corrupted
+    data.
+  trigger_conditions:
+  - LPUART kernel clock to BRR ratio between 3 and 4, not an integer
+  workaround:
+    status: partial
+    summary: Raise the LPUART kernel clock or lower the baud rate; on the receiver side, oversample from
+      a faster clock.
+    steps:
+    - On the transmitter, increase the kernel clock or decrease the baud rate.
+    - On the receiver, derive the baud rate from a higher clock and oversample if possible.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.15.1
+- id: st-stm32wb-55-bsy-high-when-disabled
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag may stay set when the SPI is disabled
+  description_summary: BSY can stay high after disabling the SPI in master transmit with TXE low, master
+    receive-only, or slave mode with NSS removed mid-transfer.
+  trigger_conditions:
+  - SPI disabled during or right after a transfer
+  workaround:
+    status: available
+    summary: Disable the SPI only at the right moment, ignore BSY in receive-only, keep NSS during slave
+      transfers.
+    steps:
+    - In master transmit, disable SPI only with TXE = 1 and BSY = 0.
+    - In master receive-only, ignore BSY.
+    - In slave mode, do not remove NSS during a transfer.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.16.1
+- id: st-stm32wb-55-bsy-stays-high-slave
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag may stay set after a transfer in slave mode
+  description_summary: BSY can sporadically stay high after a slave transfer when the CPU clock coincides
+    with the master SCK, so BSY cannot be used to detect the end of a transaction.
+  trigger_conditions:
+  - SPI slave mode
+  - Software waits on BSY for the end of transfer
+  workaround:
+    status: available
+    summary: Use NSS or RXNE, or BSY with a timeout, to detect the end of transfer.
+    steps:
+    - With hardware NSS from the master, use the NSS flag.
+    - In receive mode, use RXNE.
+    - In transmit-only mode, use BSY with a timeout started at the last TXE.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.16.2
+- id: st-stm32wb-55-wrong-crc-dma-imbalanced
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI CRC can be wrong in full-duplex DMA with unequal counters
+  description_summary: With CRC on in full-duplex DMA mode, a receive counter longer than the transmit
+    counter by the CRC length leaves a pending internal signal that can freeze the CRC in a later transfer.
+  trigger_conditions:
+  - Full-duplex DMA with CRC
+  - Receive DMA counter larger than transmit counter
+  workaround:
+    status: available
+    summary: Use equal DMA counters and read the CRC by software, or reset the SPI before each transfer.
+    steps:
+    - Set equal transmit and receive DMA counters and read the CRC from the RxFIFO afterwards, or
+    - Reset the SPI through RCC before each transaction.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.16.3
+- id: st-stm32wb-55-esof-desync-after-resume
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB device raises SUSP too early after it signals resume
+  description_summary: After the device signals resume, the host should have 3 ms to send the first SOF,
+    but the device allows only two full milliseconds and raises SUSP if the SOF arrives in the third.
+  trigger_conditions:
+  - Device-initiated resume (remote wake-up)
+  workaround:
+    status: available
+    summary: Mask SUSP for 3 ms after signalling resume.
+    steps:
+    - Set SUSPM to mask the SUSP interrupt for 3 ms after remote wake-up.
+    - Then clear SUSPM.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.17.2
+- id: st-stm32wb-55-crc16-in-buffer-wrong
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB writes a wrong CRC16 into the packet memory
+  description_summary: When a received packet is stored with its CRC16, the low CRC byte is written to
+    both CRC byte locations; the peripheral's own CRC check still works.
+  trigger_conditions:
+  - Received packet stored with its CRC16
+  workaround:
+    status: none
+    summary: None; ignore the CRC16 bytes in the packet memory.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.17.3
+- id: st-stm32wb-55-no-response-endpoint-0xf
+  vendor: st
+  family: stm32wb
+  part_numbers:
+  - STM32WB55Cx
+  - STM32WB55Rx
+  - STM32WB55Vx
+  - STM32WB35Cx
+  affected_silicon_revisions:
+  - Y
+  - X
+  - A
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB device does not answer endpoint 0xF at some device addresses
+  description_summary: The device does not respond to messages for endpoint 0xF when its address ADD[6:0]
+    in USB_DADDR is between 0x60 and 0x6F.
+  trigger_conditions:
+  - Endpoint 0xF used
+  - Device address 0x60 to 0x6F
+  workaround:
+    status: none
+    summary: None; do not combine endpoint 0xF with those addresses.
+  detectability: static
+  source:
+    document_id: ES0394
+    document_revision: '18'
+    date: '2026-04-23'
+    title: STM32WB55xx/STM32WB35Cx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0394-stm32wb55xxstm32wb35cx-device-errata-stmicroelectronics.pdf
+    section: 2.17.4
