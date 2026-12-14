@@ -181,6 +181,10 @@ def test_st_older_silicon_limitations_table():
             "                                                                          N",
             "          Section 2.2.3: Injected queue of context not available",
             "          Section 2.2.4: Load multiple not supported                      P",
+            " Section 2.5: I2C   2.5.4: Wrong behaviors related with MCU Stop      A",
+            " peripheral         mode when wakeup from Stop mode by I2C",
+            " limitations        2.5.5: Wakeup frame may not wake up from Stop",
+            "                    if tHD(STA) is close to tsu(HSI)                  P",
             "2         STM32F334x4/x6/x8 silicon limitations",
             "2.1       System limitations",
             "2.1.1     Wakeup sequence from Standby mode when using more than one",
@@ -192,6 +196,8 @@ def test_st_older_silicon_limitations_table():
         "2.1.2": ["A"],
         "2.2.3": ["N"],
         "2.2.4": ["P"],
+        "2.5.4": ["A"],
+        "2.5.5": ["P"],
     }
 
 

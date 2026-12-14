@@ -131,12 +131,13 @@ _CELL_RE = re.compile(r"^([ANP](?:/-)?|-)\s?(?:\(\d+\))?$")
 
 _TABLE3_OLD = re.compile(r"Table \d+\. Summary of silicon limitations")
 # Older sheets (ES0258 Rev 8) print Table 3 as "Summary of silicon
-# limitations", with rows such as "Section 2.1.1: <title>" whose status cell
-# can sit on a wrapped line of the title, and no Table 4 after it: the body
-# then starts with the heading "2.1  <group title>".
-_OLD_ROW_RE = re.compile(r"^\s*(?:Section\s+)?(2\.\d+\.\d+)\b:?(.*)$")
+# limitations". A left column names each group ("Section 2.1: System
+# limitations") in a merged cell, so its words can sit in front of any row of
+# the group; rows read "2.1.2: <title>" (or "Section 2.1.2: <title>"), and a
+# status cell can sit on a wrapped line of the title. No Table 4 follows: the
+# body starts with the heading "2.1  <group title>".
+_OLD_ROW_RE = re.compile(r"^(?:\s*\S.{0,60}?\s{2,})?\s*(?:Section\s+)?(2\.\d+\.\d+)\b:?(.*)$")
 _OLD_END_RE = re.compile(r"^\s*2\.1\s{2,}\S")
-_OLD_ANY_RE = re.compile(r"^\s*(?:Section\s+)?2\.\d+(?:\.\d+)?\b")
 
 
 def _trailing_cells(text: str) -> list[str]:
@@ -178,10 +179,6 @@ def _old_limitations(lines: list[str]) -> dict[str, list[str]]:
             rows[section] = cells
             if not cells:
                 pending = section
-            continue
-        if _OLD_ANY_RE.match(line):
-            pending = None
-            above = []
             continue
         cells = _trailing_cells(line)
         if not cells:
