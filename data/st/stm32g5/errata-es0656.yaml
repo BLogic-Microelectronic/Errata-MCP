@@ -1,0 +1,1544 @@
+# STM32G564xx/G554xx/G563xx/G553xx errata from ST ES0656 Rev 1 (2026-10-28).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 3 has two status columns, Rev. A and Rev. Z. A limitation marked "-" for
+# Rev. Z lists revision A only, with Z as the fixed-in revision. Table 2 names
+# revisions A and Z for STM32G564/G554/G553 only and does not list STM32G563,
+# which Table 1 and Table 3 cover; its map names A and Z from Table 3 and is
+# marked unverified.
+# Section 2.4 (OCTOSPI) has no limitations, and there is no documentation errata.
+# Where ES0656 prints the same section as another ST sheet already in this
+# repository (ES0661, ES0569, ES0678 or ES0548), that sheet's summary was reused
+# after reading both; each record cites ES0656.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32g5-553-564-mpu-permission-fault-before-unaligned
+  vendor: st
+  family: stm32g5
+  part_numbers: &id001
+  - STM32G553xB
+  - STM32G553xC
+  - STM32G553xE
+  - STM32G554xC
+  - STM32G554xE
+  - STM32G563xE
+  - STM32G564xB
+  - STM32G564xC
+  - STM32G564xE
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: core
+  title: MPU permission fault is raised instead of an unaligned-access UsageFault on device memory
+  description_summary: With the MPU enabled, an unaligned load or store to a device-memory region whose
+    MPU access permissions forbid it raises a MemManage fault instead of the UNALIGNED UsageFault.
+  trigger_conditions:
+  - MPU enabled
+  - Unaligned access to device memory denied by the region's AP setting
+  workaround:
+    status: none
+    summary: None; Armv7-M allowed this, so software is not expected to depend on it.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+- id: st-stm32g5-553-564-flash-last-byte-hardfault
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: flash
+  title: Byte read of the last flash address raises a HardFault on 128- and 256-Kbyte devices
+  description_summary: On devices with less than 512 Kbytes of flash, a byte access to the last flash
+    byte (0x0801 FFFF with 128 Kbytes, 0x0803 FFFF with 256 Kbytes) generates a HardFault.
+  trigger_conditions:
+  - Device with 128 or 256 Kbytes of flash
+  - Byte access to the last flash address
+  workaround:
+    status: available
+    summary: Read the end of flash with a half-word or word access instead of a byte access.
+    steps:
+    - With 128 Kbytes of flash, read the last bytes with a half-word access at 0x0801 FFFE or a word access
+      at 0x0801 FFFC.
+    - With 256 Kbytes of flash, read them with a half-word access at 0x0803 FFFE or a word access at 0x0803
+      FFFC.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32g5-553-564-first-flash-erase-program-freezes-cpu
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: flash
+  title: First flash erase or program after power-on or Standby wakeup freezes CPU fetches for about 60
+    us
+  description_summary: During the first flash erase or program operation after power-on or wakeup from
+    Standby, the flash cannot be accessed for about 60 us, also for read-while-write on the other bank;
+    any CPU fetch or read of flash in that time stalls the CPU until the flash is back. Later operations
+    are not affected.
+  trigger_conditions:
+  - First flash erase or program after power-on or wakeup from Standby
+  - CPU fetches or reads flash during that operation
+  workaround:
+    status: available
+    summary: Run the first erase or program from SRAM, with the vector table and critical handlers also
+      in SRAM.
+    steps:
+    - Move the interrupt vector table and the time-critical interrupt handlers to SRAM.
+    - Run the code doing the first flash erase or program from SRAM, without touching flash until it completes;
+      then execution can return to flash.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+- id: st-stm32g5-553-564-exti-line58-configurable-event
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: exti
+  title: EXTI line 58 (LSECSSD) behaves as a configurable event line
+  description_summary: EXTI line 58, the LSE clock security system detection, should be a direct event
+    line but behaves as a configurable event line.
+  trigger_conditions:
+  - Use of EXTI line 58 (LSECSSD)
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+- id: st-stm32g5-553-564-temperature-monitor-thresholds-shifted
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: power
+  title: Temperature monitoring thresholds differ from the datasheet
+  description_summary: 'The high and low temperature monitoring thresholds are shifted: the high threshold
+    is about 120 to 132 C (typical 126 C) and the low threshold about -41 to -29 C (typical -35 C), per
+    ES0656 Table 4.'
+  trigger_conditions:
+  - Use of the high or low temperature monitoring
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+- id: st-stm32g5-553-564-tpiu-register-access-lockup
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: debug
+  title: Accessing some TPIU registers locks up the Cortex-M33
+  description_summary: An access to TPIU_SSPSR, TPIU_CSPSR, TPIU_ACPR, TPIU_SPPR, TPIU_FFSR, TPIU_FFCR
+    or TPIU_PSCR, which are in the trace port clock domain, can lock up the core and halt the whole system.
+  trigger_conditions:
+  - Software or debugger access to one of the listed TPIU registers
+  workaround:
+    status: available
+    summary: Set TRCENA in DEMCR first and keep noninvasive debug enabled.
+    steps:
+    - Set the TRCENA bit in the core's DEMCR register before accessing the TPIU registers.
+    - Keep noninvasive debug enabled, because the debug authentication setting masks the TRCENA output.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+- id: st-stm32g5-553-564-eeprom-ecc-error-after-flash-read
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: flash
+  title: ECC error on an EEPROM data read right after reading the end of flash
+  description_summary: With flash prefetch enabled, reading the start of the EEPROM data area just after
+    reading the last flash area before it can report an ECC error in FLASH_ECCDR or FLASH_ECCDETR.
+  trigger_conditions:
+  - Flash prefetch enabled
+  - Read of the first EEPROM data word just after a read of the last flash word
+  workaround:
+    status: available
+    summary: Keep the last flash word and the EEPROM read driver away from the end of flash.
+    steps:
+    - Make the linker leave the last flash word, next to the EEPROM data area, unused.
+    - Do not place the EEPROM data read driver at the very end of flash.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+- id: st-stm32g5-553-564-ucpd-cc-security-from-pb13-pb14
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: ucpd
+  title: UCPD CC1/CC2 security uses the PB13/PB14 settings instead of PA8/PA9
+  description_summary: The UCPD CC1 and CC2 signals are on PA8 and PA9, but their TrustZone security is
+    taken from the security setting of PB13 and PB14.
+  trigger_conditions:
+  - TrustZone security configuration of the UCPD CC1/CC2 pins
+  workaround:
+    status: available
+    summary: Set the CC1/CC2 security through bits 13 and 14 of GPIOB_SECCFGR.
+    steps:
+    - Configure the security of CC1 and CC2 with bits 13 and 14 of GPIOB_SECCFGR, not with the PA8/PA9
+      bits.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+- id: st-stm32g5-553-564-standby-exit-fails-nrst-during-entry
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: power
+  title: Device may not leave Standby if NRST is asserted during Standby entry
+  description_summary: If an NRST reset falls in a particular time window while the device is entering
+    Standby, the device may fail to exit Standby.
+  trigger_conditions:
+  - NRST reset during the Standby entry sequence
+  workaround:
+    status: available
+    summary: Keep PA15 at a stable level with an external pull-up or pull-down.
+    steps:
+    - Fit an external pull-up or pull-down resistor on PA15 so its level stays stable during wakeup from
+      Standby through NRST.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+- id: st-stm32g5-553-564-sramx-rst-option-erases-immediately
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: ram
+  title: Clearing an SRAMx_RST option bit erases that SRAM at once
+  description_summary: The SRAMx erase should happen only once, at a system reset with SRAMx_RST set,
+    but clearing the SRAMx_RST option bit erases SRAMx immediately, which can cause a fault or unpredictable
+    behavior if the application uses that SRAM.
+  trigger_conditions:
+  - SRAMx_RST option bit cleared while the application uses SRAMx
+  workaround:
+    status: available
+    summary: Reset the device right after clearing SRAMx_RST.
+    steps:
+    - Trigger a system reset immediately after clearing the SRAMx_RST option bit.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.9
+- id: st-stm32g5-553-564-wwdg-hw-breaks-debug-auth-stirot
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: Hardware WWDG (WWDG_SW cleared) can make debug authentication or STiRoT fail
+  description_summary: With WWDG_SW cleared, the window watchdog is always on after reset; the ST-DA debug
+    authentication can then fail, blocking secure debug reopening or regression, and STiRoT can fail at
+    boot.
+  trigger_conditions:
+  - WWDG_SW option bit cleared (hardware WWDG)
+  workaround:
+    status: available
+    summary: Use the software-controlled WWDG.
+    steps:
+    - Do not use the hardware WWDG configuration.
+    - Keep the WWDG_SW option bit set so the WWDG is controlled by software.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.10
+- id: st-stm32g5-553-564-jtagioreten-applies-old-pulls
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: power
+  title: Setting JTAGIORETEN applies the previously latched pulls to the JTAG pins at once
+  description_summary: When JTAGIORETEN in PWR_IORETR is set, the pull-up/pull-down configuration latched
+    at the previous Standby entry is applied to the JTAG pins immediately.
+  trigger_conditions:
+  - JTAGIORETEN set in PWR_IORETR
+  workaround:
+    status: partial
+    summary: Set JTAGIORETEN just before entering Standby.
+    steps:
+    - Set JTAGIORETEN immediately before entering Standby, so the old latched configuration applies for
+      as short a time as possible.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+- id: st-stm32g5-553-564-pd8-pd9-pulls-follow-pc8-pc9
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: gpio
+  title: PD8/PD9 pull-down in Standby with retention follows the PC8/PC9 setting
+  description_summary: In Standby with I/O retention, the PD8 and PD9 pull-downs are controlled by the
+    PC8 and PC9 configuration, so pull-up and pull-down can be on at the same time.
+  trigger_conditions:
+  - Standby with I/O retention on PD8 or PD9
+  workaround:
+    status: available
+    summary: Do not use retention on PD8/PD9, or make them high-impedance inputs before Standby.
+    steps:
+    - Do not use I/O retention on PD8 and PD9 in Standby, or
+    - configure PD8 and PD9 as high-impedance inputs before entering Standby.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+- id: st-stm32g5-553-564-pc13-asymmetric-output-timing
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: gpio
+  title: PC13 output delays rising and falling edges differently
+  description_summary: The PC13 level shifter delays rising and falling edges by different amounts, so
+    high-speed alternate functions on PC13, such as the POSENC interface, can fail.
+  trigger_conditions:
+  - High-speed or timing-critical signal on PC13
+  workaround:
+    status: available
+    summary: Use another GPIO for high-speed signals that need a constant bit width.
+    steps:
+    - Route high-speed or timing-critical signals that need a constant bit width to a GPIO other than
+      PC13.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.2
+- id: st-stm32g5-553-564-pd7-pg2-retention-unreliable
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: gpio
+  title: I/O retention may not hold the PD7 and PG2 pull-down in Standby
+  description_summary: In Standby with retention enabled, the pull-down configuration of PD7 and PG2 may
+    not latch correctly.
+  trigger_conditions:
+  - Standby with I/O retention on PD7 or PG2
+  workaround:
+    status: available
+    summary: Make PD7 and PG2 high-impedance inputs before Standby instead of using retention.
+    steps:
+    - Configure PD7 and PG2 as high-impedance inputs before entering Standby instead of relying on retention.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.3
+- id: st-stm32g5-553-564-xspi-octaram-8mbyte-limit
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: XSPI reaches only 8 Mbytes of a Macronix OctaRAM memory
+  description_summary: In Macronix OctaRAM mode (MTYP[2:0] = 011 in XSPI_DCR1) only 13 row-address bits
+    are sent, so only 8 Mbytes of the memory can be accessed. PSRAM and HyperRAM memories are not limited.
+  trigger_conditions:
+  - XSPI in Macronix OctaRAM mode (MTYP = 011)
+  - OctaRAM larger than 8 Mbytes
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+- id: st-stm32g5-553-564-xspi-octaram-write-refresh-latency
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: XSPI misses extra write latency on an OctaRAM refresh collision
+  description_summary: In OctaRAM mode (MTYP = 011), DQS is not sampled during the instruction phase,
+    so if a refresh collides with a write and the memory asks for extra write latency (as some ISSI parts
+    do), the controller misses it and data is corrupted. Reads are not affected.
+  trigger_conditions:
+  - XSPI in OctaRAM mode (MTYP = 011)
+  - Memory that adds write latency on a refresh collision
+  workaround:
+    status: partial
+    summary: Use the memory's fixed latency mode for such parts.
+    steps:
+    - Check whether the OctaRAM memory asks for extra write latency on a refresh collision.
+    - If it does, set fixed latency mode in the memory's configuration register; reads work with either
+      latency mode.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.2
+- id: st-stm32g5-553-564-xspi-deadlock-request-during-disable
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: XSPI can deadlock if a request arrives while it is being disabled
+  description_summary: 'A new transaction request arriving after ENABLE is cleared but while BUSY is still
+    set can deadlock: the CPU waits for an error response that never comes, and the controller waits for
+    an acknowledge that cannot arrive while it is being disabled.'
+  trigger_conditions:
+  - XSPI disabled (ENABLE cleared) while BUSY is still set
+  - New transaction request during that window
+  workaround:
+    status: available
+    summary: Make sure every transaction has completed, using barriers, before clearing ENABLE.
+    steps:
+    - Use synchronization barriers to complete all pending XSPI transactions before clearing ENABLE.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.3
+  tags:
+  - xspi
+  - deadlock
+- id: st-stm32g5-553-564-xspi-last-address-read-mismatch
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: XSPI read of the last memory address can be corrupted by a new request
+  description_summary: The last memory address is fetched straight from the I/O pins; if a new request
+    arrives before that, the previous transaction ends (NCS high), the pin data is flushed and the last
+    data read is wrong.
+  trigger_conditions:
+  - Read of the last memory address
+  - New request before the data is taken from the I/O pins
+  workaround:
+    status: available
+    summary: Do not access the last memory address.
+    steps:
+    - Avoid the last 8-bit-aligned address in octal mode, or the last 16-bit-aligned address in 16-bit
+      mode.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.4
+- id: st-stm32g5-553-564-xspi-disable-during-read-mismatch
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Disabling XSPI during a read leaves a stale FIFO read pointer
+  description_summary: If ENABLE is cleared after a read request but before the data arrives (BUSY still
+    set), the FIFO read pointer is out of date and data read after re-enabling the controller does not
+    match.
+  trigger_conditions:
+  - ENABLE cleared while a read is in progress (BUSY set)
+  workaround:
+    status: available
+    summary: Complete all transactions, using barriers, before clearing ENABLE.
+    steps:
+    - Use synchronization barriers so every pending XSPI transaction completes before ENABLE is cleared.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.5
+- id: st-stm32g5-553-564-xspi-dtr-divided-hclk
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: qspi
+  title: XSPI DTR mode does not work with a divided HCLK kernel clock
+  description_summary: DTR mode needs a kernel clock with a 50% duty cycle, which HCLK (XSPI1SEL = 000
+    in RCC_CCIPR4) does not give when it is divided.
+  trigger_conditions:
+  - XSPI in DTR mode
+  - HCLK as kernel clock with a divided AHB clock
+  workaround:
+    status: available
+    summary: Use pll1_q_ck as kernel clock, an undivided AHB clock, or an even XSPI division factor.
+    steps:
+    - Select pll1_q_ck as kernel clock (XSPI1SEL = 001), or
+    - keep the AHB prescaler undivided (HPRE = 0xxx in RCC_CFGR2), or
+    - use an even XSPI division factor (PRESCALER = 1, 3, 5 and so on in XSPI_DCR2).
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.6
+- id: st-stm32g5-553-564-dual-injected-trigger-latency
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Fixed injected trigger latency not kept in dual regular simultaneous or interleaved mode
+  description_summary: In dual mode with DUAL[4:0] = 0x06 or 0x07 in ADCC_CCR, an injected trigger interrupts
+    regular conversions on both ADCs, so with a fixed injected trigger latency the latency of two conversions
+    can differ by one clock cycle.
+  trigger_conditions:
+  - Dual ADC mode with DUAL[4:0] = 0x06 or 0x07
+  - Fixed injected trigger latency relied on
+  workaround:
+    status: available
+    summary: Use DUAL[4:0] = 0x01 or 0x03, or stop regular conversions with ADSTP so no injected trigger
+      meets them.
+    steps:
+    - Set DUAL[4:0] to 0x01 or 0x03, or
+    - set ADSTP in ADC_CR so that no injected trigger occurs while regular conversions are being stopped.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+- id: st-stm32g5-553-564-jadstp-shifts-regular-timing
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Stopping injected conversions can shift master and slave regular timing by one clock
+  description_summary: In simultaneous regular mode (DUAL[4:0] = 0x06), if JADSTP coincides with an injected
+    trigger while regular conversions run, the timing of ADC1 and ADC2 can move apart by one clock cycle.
+  trigger_conditions:
+  - Dual ADC simultaneous regular mode (DUAL[4:0] = 0x06)
+  - JADSTP at the same time as an injected trigger
+  workaround:
+    status: available
+    summary: Keep injected trigger, injected stop and regular start apart, or stop regular conversions
+      or the trigger first.
+    steps:
+    - Make sure injected triggering, injected stopping and the start of regular conversions in DUAL[4:0]
+      = 0x06 do not happen at the same time, or
+    - stop regular conversions before stopping injected ones, or
+    - stop the injected trigger source before stopping injected conversions, or
+    - use DUAL[4:0] = 0x01 or 0x02.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+- id: st-stm32g5-553-564-smptrig-blocks-injected
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Injected conversions stop working after SMPTRIG is used with regular conversions
+  description_summary: If SMPTRIG in ADC_CFGR2 is set, regular conversions are started and stopped, and
+    SMPTRIG is then cleared, injected conversions no longer work.
+  trigger_conditions:
+  - SMPTRIG set in ADC_CFGR2
+  - Regular conversions started and stopped, then SMPTRIG cleared
+  workaround:
+    status: available
+    summary: Disable the ADC, clear SMPTRIG and enable the ADC again before injected conversions.
+    steps:
+    - If SMPTRIG is set, disable the ADC.
+    - Clear SMPTRIG.
+    - Enable the ADC again before starting injected conversions.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+- id: st-stm32g5-553-564-smps-noise-on-analog-pins
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: SMPS current peaks add noise on ADC inputs near the SMPS pins
+  description_summary: Current peaks on VDDSMPS/VSSSMPS couple into nearby analog inputs; worst-case extra
+    single-ended noise ranges from 100 LSB on PD15 down to 14 LSB on PB12 (PD15, PD14, PD13, PD10, PD9,
+    PD8, PB15, PB14, PB13, PB12), and scales with device current.
+  trigger_conditions:
+  - Internal SMPS in use
+  - ADC input on one of the listed pins
+  workaround:
+    status: partial
+    summary: Avoid these pins for analog inputs, or use differential or pseudo-differential mode.
+    steps:
+    - Do not use the listed pins as analog inputs on devices with the internal SMPS unless the extra noise
+      is acceptable.
+    - Otherwise use differential mode (about four times less noise) or pseudo-differential mode (about
+      two times less).
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.4
+- id: st-stm32g5-553-564-adc-vdda-current-when-disabled
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: adc
+  title: Each ADC draws current from VDDA even when disabled
+  description_summary: 'Each ADC consumes current from VDDA while disabled: typically 0.55 uA and up to
+    12 uA at 25 C.'
+  trigger_conditions:
+  - ADC disabled, low-power budget relevant
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.5
+- id: st-stm32g5-553-564-dac-trigger-latency-hrtim-clock
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC trigger latency is not constant with the HRTIM kernel clock
+  description_summary: With rcc_hrtim_ker_ck as DAC kernel clock (DACxSEL[2:0] = 001 in RCC_CCIPR2), trigger
+    latency is two clock pulses even with an undivided AHB clock, so it is not constant.
+  trigger_conditions:
+  - DACxSEL[2:0] = 001 (rcc_hrtim_ker_ck)
+  - DAC conversions started by trigger
+  workaround:
+    status: available
+    summary: Select the other DAC kernel clock.
+    steps:
+    - Set DACxSEL[2:0] = 000 in RCC_CCIPR2.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+- id: st-stm32g5-553-564-dac-unbuffered-extra-error-near-vref
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC1/DAC2 unbuffered output has up to 10 LSB extra error near VREF+
+  description_summary: With DAC1 or DAC2 unbuffered and driving the pin, outputs above the DAC reference
+    voltage minus 100 mV can have up to 10 LSB extra error.
+  trigger_conditions:
+  - DAC1 or DAC2 in unbuffered mode with output on the pin
+  - Output above VREF minus 100 mV
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.2
+- id: st-stm32g5-553-564-opamp-pga-gain-limits
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: Z
+  peripheral: opamp
+  title: OPAMP PGA gain accuracy limits not met for gains 16, -1 and -3
+  description_summary: For PGA gains 16, -1 and -3, with an output range of 100 mV to VDDA - 100 mV, the
+    datasheet minimum gain limit is not guaranteed; ES0656 Table 6 gives the degraded limits.
+  trigger_conditions:
+  - OPAMP in PGA mode with gain 16, -1 or -3
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+- id: st-stm32g5-553-564-rng-continuous-seed-errors
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: rng
+  title: RNG can produce continuous seed errors under some voltage and temperature conditions
+  description_summary: For some combinations of supply voltage, temperature and process, one RNG analog
+    noise source can give too little entropy, so the RNG raises seed errors continuously. The standard
+    error management procedure detects and recovers from this.
+  trigger_conditions:
+  - RNG in use without the seed error management procedure of the reference manual
+  workaround:
+    status: none
+    summary: 'None needed: the standard RNG error management procedure from the reference manual handles
+      it.'
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - rng
+  - seed-error
+  - entropy
+- id: st-stm32g5-553-564-hrtim-delayed-idle-idles-ignored
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: HRTIM delayed idle protection can ignore IDLESx during deadtime
+  description_summary: 'With deadtime enabled, if delayed or balanced idle mode is entered during the
+    deadtime while only one IDLESx bit is set, the IDLESx state may not apply: both outputs may go inactive
+    with positive deadtime, or both active (cross-conduction) with negative deadtime.'
+  trigger_conditions:
+  - HRTIM deadtime enabled
+  - Delayed or balanced idle entered during the deadtime
+  - Exactly one of IDLES1/IDLES2 set
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+- id: st-stm32g5-553-564-hrtim-deadtime-insertion-mode-not-functional
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: HRTIM deadtime insertion modes can violate the deadtime
+  description_summary: With deadtime insertion mode on (DTM = 01 or 10 in HRTIM_DTxR), deadtimes are not
+    always respected, which can create deadtime violations. DTM must stay 00; the legacy deadtime mode
+    (DTM = 00, DTEN = 1) is not affected.
+  trigger_conditions:
+  - HRTIM deadtime insertion mode, DTM[1:0] = 01 or 10
+  workaround:
+    status: none
+    summary: None; keep DTM = 00. To stop complementary switching temporarily, update the preloadable
+      DTEN bit instead.
+    steps:
+    - Keep DTM[1:0] = 00 and use the legacy deadtime mode.
+    - To disable an output temporarily (for example a buck low side in discontinuous mode), change DTEN
+      dynamically.
+    - For cycle-by-cycle protection without deadtime insertion, see AN4539 (HRTIM cookbook).
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - hrtim
+  - deadtime
+- id: st-stm32g5-553-564-hrtim-push-pull-negative-deadtime-null
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: HRTIM negative deadtime gives zero deadtime in push-pull mode
+  description_summary: In push-pull mode, a negative deadtime setting (STRx and/or SDTFx = 1 in HRTIM_TIMxCR)
+    results in a null deadtime.
+  trigger_conditions:
+  - HRTIM push-pull mode
+  - Negative deadtime configured (STRx or SDTFx = 1)
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+  tags:
+  - hrtim
+  - deadtime
+  - push-pull
+- id: st-stm32g5-553-564-hrtim-push-pull-deadtime-short
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: HRTIM falling deadtime slightly shorter than programmed in push-pull mode
+  description_summary: In push-pull mode with positive deadtime, the effective falling deadtime can be
+    shorter than DTFx[8:0] by less than one hrtim_ker_ck period (at least 31/32 of the period is kept).
+  trigger_conditions:
+  - HRTIM push-pull mode with positive deadtime
+  workaround:
+    status: none
+    summary: Add one hrtim_ker_ck period to DTFx, or make the deadtime with a compare event.
+    steps:
+    - Increase DTFx by one hrtim_ker_ck period to keep a safe minimum deadtime; output 2's inactive-to-active
+      transition may then jitter by up to one period, or
+    - since push-pull outputs never overlap, set the output with a compare event delayed by the deadtime
+      from the start of the push or pull phase.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.4
+- id: st-stm32g5-553-564-hrtim-close-set-reset-pulse-short
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: HRTIM pulse shorter than one tHRTIMER period or missing for close set/reset events
+  description_summary: When a set (or reset) event in one tHRTIMER period is followed by a reset (or set)
+    event in the next, less than one period later, the expected one-period pulse can be shorter or missing.
+  trigger_conditions:
+  - Set and reset events less than one tHRTIMER period apart in consecutive periods
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.5
+- id: st-stm32g5-553-564-lptim-irq-stuck-on-disable
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Clearing LPTIM ENABLE near an interrupt can block Stop mode entry
+  description_summary: Clearing ENABLE in LPTIM_CR in a short window around an LPTIM interrupt can freeze
+    the interrupt line active, so the device cannot enter any Stop mode and loops in the LPTIM handler.
+    Rare, and on every LPTIM instance.
+  trigger_conditions:
+  - LPTIM disabled by clearing ENABLE
+  - LPTIM interrupt at about the same time
+  - Stop mode entry afterwards
+  workaround:
+    status: available
+    summary: Disable an LPTIM by pulsing its LPTIMxRST bit in RCC instead of clearing ENABLE.
+    steps:
+    - Do not disable an LPTIM by clearing ENABLE in its LPTIM_CR register.
+    - Instead, reset the LPTIMx peripheral by setting and then clearing its LPTIMxRST bit in the RCC.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32g5-553-564-lptim-arrm-cmpm-missed-slow-apb
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM one-shot can miss ARRM and CMPM with a slow APB clock and odd repetition
+  description_summary: In one-shot mode with the APB clock slower than the kernel clock and an odd REP
+    value, ARRM and CMPM may not be set at the end of the repetition cycle.
+  trigger_conditions:
+  - LPTIM one-shot mode
+  - APB clock lower than kernel clock
+  - Odd value in LPTIM_RCR
+  workaround:
+    status: available
+    summary: Keep ARR and CMP at or above KER_CLK / (2 x APB_CLK).
+    steps:
+    - In one-shot mode with the APB clock slower than the kernel clock, program ARR and CMP to values
+      of at least KER_CLK / (2 x APB_CLK).
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - lptim
+- id: st-stm32g5-553-564-lptim-dier-write-clears-flag
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: Changing an LPTIM_DIER bit clears the matching LPTIM_ISR flag
+  description_summary: Any change to an interrupt enable bit in LPTIM_DIER also clears the corresponding
+    status flag in LPTIM_ISR.
+  trigger_conditions:
+  - LPTIM_DIER modified while a flag may be pending
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+  tags:
+  - lptim
+  - interrupt
+- id: st-stm32g5-553-564-lptim-no-hsi-in-stop
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM cannot run from HSI in Stop mode
+  description_summary: hsi_ker_ck can clock the LPTIM only in Run and Sleep modes, not in Stop mode.
+  trigger_conditions:
+  - LPTIM clocked from hsi_ker_ck
+  - Device in Stop mode
+  workaround:
+    status: available
+    summary: Clock the LPTIM from LSI or LSE in Stop mode.
+    steps:
+    - Use lsi_ck or lse_ck as LPTIM clock when the LPTIM must run in Stop mode.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.4
+- id: st-stm32g5-553-564-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm flag keeps setting while the core is halted in debug
+  description_summary: With the core halted in debug, the subsecond alarm downcounter keeps being clocked
+    even when the RTC is set to stop in debug; with MASKSS not zero and the alarm met just before the
+    halt, ALRAF or ALRBF is set again and again, so clearing it has no effect.
+  trigger_conditions:
+  - Core halted in debug
+  - MASKSS[3:0] not zero in RTC_ALRMASSR or RTC_ALRMBSSR
+  - Alarm condition met just before the halt
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+- id: st-stm32g5-553-564-rtc-calendar-shadow-read-glitch
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC calendar read through shadow registers can rarely return a wrong value
+  description_summary: With BYPSHAD = 0, reading RTC_SSR, RTC_TR or RTC_DR can very rarely return a transient
+    wrong value, because the calendar can be copied to the shadow registers during a transition; the wrong
+    value lasts one RTC kernel clock cycle.
+  trigger_conditions:
+  - BYPSHAD = 0 in RTC_CR
+  - Calendar read from RTC_SSR, RTC_TR or RTC_DR
+  workaround:
+    status: available
+    summary: Bypass the shadow registers and read the calendar twice until two reads match.
+    steps:
+    - Set BYPSHAD in RTC_CR.
+    - Read RTC_SSR, RTC_TR and RTC_DR twice.
+    - If the two readings differ, read again until two consecutive readings match.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.2
+- id: st-stm32g5-553-564-rtc-tamp-write-protected-hang
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Writing some RTC or TAMP bits while write protection is on hangs the system
+  description_summary: Writing 1 to any bit of RTC_SCR or TAMP_SCR, or to BKERASE in TAMP_CR2, while write
+    protection in the PWR controller is enabled leaves the system stuck until a system reset. Following
+    the reference manual sequence avoids it.
+  trigger_conditions:
+  - Write protection enabled in the PWR controller
+  - Write of 1 to RTC_SCR, TAMP_SCR or BKERASE in TAMP_CR2
+  workaround:
+    status: none
+    summary: None; following the reference manual's software sequence avoids it.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.3
+- id: st-stm32g5-553-564-sda-setup-shorter-than-kernel-clock
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA sampled wrongly when data setup time is shorter than one I2C kernel clock
+  description_summary: If tSU;DAT on the bus is shorter than one I2CCLK period, the previous SDA value
+    is sampled, which can corrupt a received address, data byte or acknowledge.
+  trigger_conditions:
+  - Transmitter data setup time below one I2C kernel clock period
+  workaround:
+    status: partial
+    summary: Raise the I2C kernel clock or the transmitter's setup time.
+    steps:
+    - With the standard minimum setup times, use I2CCLK of at least 4 MHz in Standard mode, 10 MHz in
+      Fast mode and 20 MHz in Fast-mode Plus, or
+    - increase the transmitter's minimum data setup time.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+  tags:
+  - timing
+  - kernel-clock
+- id: st-stm32g5-553-564-spurious-berr-controller
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious bus error flag in controller mode
+  description_summary: In controller mode BERR in I2C_SR can be set and a bus error interrupt raised spuriously;
+    the transfer itself is not affected.
+  trigger_conditions:
+  - I2C in controller mode
+  workaround:
+    status: available
+    summary: Clear BERR in software and continue the transfer.
+    steps:
+    - On a bus error interrupt in controller mode, clear BERR; no other action is needed.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.13.2
+  tags:
+  - bus-error
+  - controller
+- id: st-stm32g5-553-564-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during a reception can lose or corrupt data
+  description_summary: Disabling auto baud rate (clearing ABREN in USART_CR2) after a detection, while
+    data is being received, can make the receiver miss or corrupt data.
+  trigger_conditions:
+  - Auto baud rate detection used
+  - ABREN cleared while a reception is ongoing
+  workaround:
+    status: available
+    summary: Do not clear ABREN.
+    steps:
+    - Leave ABREN set once auto baud rate has been used.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.14.1
+  tags:
+  - auto-baud
+- id: st-stm32g5-553-564-ne-set-with-onebit
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: Noise error flag set although ONEBIT is set
+  description_summary: With ONEBIT set in USART_CR3 (one-sample method), NE should stay clear, but it
+    is set when noise is detected on the start bit.
+  trigger_conditions:
+  - ONEBIT = 1 in USART_CR3
+  - Noise on the start bit
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.14.2
+  tags:
+  - noise
+  - onebit
+- id: st-stm32g5-553-564-lpuart-jitter-low-brr
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART transmit jitter with a non-integer kernel clock to baud ratio of 3 to 4
+  description_summary: The LPUART transmitter does not reset its bit-length sequence between bytes; when
+    kernel clock divided by baud rate is non-integer and between three and four (32.768 kHz at 9600 baud
+    gives 3.41), the jitter can desynchronize the receiver and corrupt data.
+  trigger_conditions:
+  - LPUART kernel clock to baud rate ratio between 3 and 4 and not an integer
+  workaround:
+    status: partial
+    summary: Raise the kernel clock or lower the baud rate on the transmitter, or oversample on the receiver.
+    steps:
+    - On the transmitter, increase the LPUART kernel clock or decrease the baud rate so the ratio leaves
+      the 3 to 4 range, or
+    - on the receiver, use a higher sampling clock with oversampling.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.15.1
+  tags:
+  - lpuart
+  - baud-rate
+- id: st-stm32g5-553-564-spi-rdy-late-high-sck
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave RDY output can be too late at high serial clock rates
+  description_summary: With RDY enabled (RDIOM), the slave may not signal Not ready in time when SCK exceeds
+    2x, 6x or 14x the APB clock for 8-15, 16-23 or 24-32 bit data, causing overrun or underrun.
+  trigger_conditions:
+  - SPI slave with RDIOM set
+  - SCK above the listed multiples of the APB clock
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.16.1
+  tags:
+  - rdy
+  - slave
+- id: st-stm32g5-553-564-fdcan-edge-filter-desync
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN with edge filtering can misread the first bit of a frame
+  description_summary: With EFBI set, if the end of the integration phase coincides with a falling edge
+    on FDCAN_Rx, the first bit is received wrong, the CRC fails and an error frame is sent. Standard frames
+    are not affected.
+  trigger_conditions:
+  - EFBI = 1 in FDCAN_CCCR
+  - Falling edge at the end of the integration phase
+  workaround:
+    status: available
+    summary: Disable edge filtering or rely on retransmission.
+    steps:
+    - Disable edge filtering (clear EFBI in FDCAN_CCCR), or
+    - Let the faulty frame be recovered by its retransmission.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.17.1
+  tags:
+  - fdcan
+- id: st-stm32g5-553-564-fdcan-tx-fifo-order-inverted
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN can swap two Tx FIFO messages when a dedicated Tx buffer holds higher priority
+  description_summary: When a dedicated Tx buffer and a Tx FIFO are both used (TFQM = 0) and the buffer's
+    messages have higher CAN priority, two consecutive Tx FIFO messages may go out in reverse order.
+  trigger_conditions:
+  - Dedicated Tx buffer and Tx FIFO used together (TFQM = 0)
+  - Tx buffer messages with higher priority than the FIFO ones
+  workaround:
+    status: available
+    summary: Keep one FIFO element pending at a time, use only the Tx FIFO, or replace the FIFO by two
+      alternating dedicated Tx buffers.
+    steps:
+    - 'Keep at most one Tx FIFO element pending: request the next Tx FIFO element only after the previous
+      one is sent and TFE in FDCAN_IR is set, or'
+    - Send all messages, including the higher-priority one, from the Tx FIFO only, or
+    - 'Replace the Tx FIFO with two dedicated Tx buffers (for example 4 and 5) used alternately: write
+      the next message to one buffer while the other is requested via its ARn bit in FDCAN_TXBAR.'
+    - With alternating buffers, wait for each transmission to complete (IR bit in FDCAN_IR, TOn bit in
+      FDCAN_TXBTO) before requesting the other buffer.
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.17.2
+  tags:
+  - fdcan
+- id: st-stm32g5-553-564-usb-ctr-before-sram-update
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB CTR interrupt fires before the OUT buffer in USB SRAM is complete
+  description_summary: During OUT transfers the correct-transfer interrupt (CTR) is raised slightly before
+    the last USB SRAM writes finish, so software that reads the buffer at once may get incomplete data.
+  trigger_conditions:
+  - USB device OUT transfers
+  - Buffer read immediately in the CTR interrupt handler
+  workaround:
+    status: available
+    summary: 'Wait before reading the packet from USB SRAM: 800 ns in full speed, 6.4 us in low speed.'
+    steps:
+    - 'After a CTR interrupt for an OUT transfer, wait before reading the buffer from USB SRAM: 800 ns
+      in Full Speed mode, 6.4 µs in Low Speed mode.'
+  detectability: static
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.18.1
+  tags:
+  - usb-device
+  - interrupt
+  - timing
+- id: st-stm32g5-553-564-multi-error-single-kcode-invalid
+  vendor: st
+  family: stm32g5
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: null
+  peripheral: ucpd
+  title: Ordered set with several errors in one K-code reported as invalid
+  description_summary: RXSOP3OF4 is raised only for a single error, and RXERR for any multiple errors,
+    even when all errors are in one K-code; such ordered sets are rejected although Power Delivery allows
+    them. The device stays PD compliant.
+  trigger_conditions:
+  - Received ordered set with more than one error, all in a single K-code
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0656
+    document_revision: '1'
+    date: '2026-10-28'
+    title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+    section: 2.19.1
+  tags:
+  - usb-pd
