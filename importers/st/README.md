@@ -246,6 +246,22 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-137)
   while agent A was idle, for A to review.
 
+## Status for STM32WB15CC (ES0557)
+
+- `data/st/stm32wb/errata-es0557.yaml` holds the 58 limitations of ES0557
+  Rev 10 (4 May 2026), read on 2026-12-14 through a web text extractor. The
+  limitation table has two columns, Rev. B and Rev. Z; rows marked only for
+  B (2.3.7 and 2.7.5) list Z as fixed-in. The documentation erratum 2.12.4
+  has no record.
+- Where ES0557 prints the same section as ES0394, ES0500 or ES0549, that
+  summary was reused after reading both. 2.3.7 (it names Standby and Stop 1,
+  where ES0394 names Stop 1 and Stop 2), 2.3.12, 2.3.13 and 2.3.19 are new.
+- The CI table reader finds no limitation-table row for 2.1.2 (FPU VDIV or
+  VSQRT), although the extracted text lists it as A for both revisions, so
+  its revisions are marked unverified.
+- `data/st/stm32wb/revisions-stm32wb15.yaml`: B with REV_ID 0x2000 and Z
+  with 0x2001.
+
 ## Status for STM32WLE5/WLE4 (ES0506)
 
 - `data/st/stm32wl/errata-es0506.yaml` holds the 44 Table 3 limitations of
