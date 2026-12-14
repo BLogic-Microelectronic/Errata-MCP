@@ -219,6 +219,20 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-135)
   while agent A was idle, for A to review.
 
+## Status for STM32C011x4/x6 (ES0569)
+
+- `data/st/stm32c0/errata-es0569.yaml` holds the 28 limitations of ES0569
+  Rev 4 (22 June 2023), Table 3, read on 2026-12-14 through a web text
+  extractor. Where ES0569 prints the same section as ES0544 (STM32G050), the
+  ES0544 summary was reused after reading both; the System section (2.2.x),
+  the RTC items 2.7.2 and 2.7.3 and the USART stop-bit glitch 2.9.2 (no
+  workaround here, unlike ES0544) are new.
+- Table 3 has columns Rev. A and Rev. Z; the 2.2.x rows are absent in Z.
+  `data/st/stm32c0/revisions-stm32c011.yaml` comes from Table 2: A is 0x1000,
+  Z is 0x1001.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-136)
+  while agent A was idle, for A to review.
+
 ## Status for STM32F303x6/x8 (ES0246)
 
 - `data/st/stm32f3/errata-es0246.yaml` holds the 30 limitations of ES0246
