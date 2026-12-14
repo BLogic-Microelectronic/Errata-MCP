@@ -246,6 +246,22 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-137)
   while agent A was idle, for A to review.
 
+## Status for STM32U375/U385 (ES0626)
+
+- `data/st/stm32u3/errata-es0626.yaml` holds the 69 limitations of ES0626
+  Rev 3 (24 July 2026), Table 3, read on 2026-12-14 through a web text
+  extractor. Table 3 has two columns, Rev. Z and Rev. X. Rows marked only
+  for Z list X as fixed-in; 2.2.12 and 2.2.15 apply only to X. Table 4
+  documentation errata have no record.
+- Where ES0626 prints the same section as ES0659, ES0644 or ES0587, that
+  summary was reused after reading both; 2.2.3 to 2.2.4, 2.2.7 to 2.2.13,
+  2.2.15, 2.2.17, 2.2.20, 2.6.10 and 2.8.1 are new. 2.2.9, 2.2.10, 2.2.16 and
+  2.2.17 are N in Table 3 but the text gives a usage rule, kept in the summary.
+- `data/st/stm32u3/revisions-stm32u375-385.yaml` comes from Table 2: Z with
+  REV_ID 0x1001 and X with REV_ID 0x1007.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-143)
+  while agent A was idle, for A to review.
+
 ## Status for STM32U3B5/U3C5 (ES0659)
 
 - `data/st/stm32u3/errata-es0659.yaml` holds the 61 limitations of ES0659
