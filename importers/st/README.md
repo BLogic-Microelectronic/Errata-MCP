@@ -709,6 +709,27 @@ needs its columns added to `COLUMNS`.
 - Documentation errata in Table 4 have no record. Written by agent B (B-127);
   an untracked drafting script wrote the file, and the YAML is the data.
 
+## Status for STM32L15xxE, STM32L15xVD-X and STM32L162xE/VD-X (ES0242)
+
+- `data/st/stm32l1e/errata-es0242.yaml` holds the 62 limitations of ES0242
+  Rev 7 (12 August 2024), read on 2026-12-14 through a web text extractor.
+  Table 3 has two status columns: Rev. A and Rev. 1,Z.
+- 60 sections read the same as ES0240 or ES0224 (2.2.7, data EEPROM
+  endurance) and reuse those summaries, with section cross-references
+  renumbered; the generator asserts each status. 2.2.4 (interrupted STRD
+  during erase or program) and 2.6.1 (LCD_SEG2 and LCD_SEG5 injection, about
+  1 mA, without the SEG21 of ES0240) are new. The documentation errata of
+  Table 4 (2.4.2, 2.7.2, 2.12.7, 2.13.1) get no record.
+- As in ES0240, the workaround printed under 2.11.10 repeats the RCC steps
+  (2.2.6 here); Table 3 marks it "N".
+- `data/st/stm32l1e/revisions-stm32l15xxe.yaml` comes from Table 2: A 0x1000,
+  and 1 and Z sharing 0x1008 in DBG_IDCODE.
+- The parts are the 14 of Table 1. ES0240's "STM32L151VD" is a prefix of
+  "STM32L151VD-X", so these files use family `stm32l1e` and the two maps do
+  not claim each other's records.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-167)
+  while agent A was idle, for A to review.
+
 ## Status for STM32L15xxC and STM32L162xC (ES0241)
 
 - `data/st/stm32l1c/errata-es0241.yaml` holds the 66 limitations of ES0241

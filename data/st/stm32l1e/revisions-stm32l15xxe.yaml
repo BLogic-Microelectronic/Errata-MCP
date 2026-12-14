@@ -1,0 +1,36 @@
+# Silicon revisions of STM32L15xxE, STM32L15xVD-X, STM32L162xE and
+# STM32L162VD-X, from ES0242 Rev 7, Table 2 ("Device variants"): A 0x1000,
+# and markings 1 and Z with one REV_ID (0x1008), so those two share a value
+# here. Table 3 groups 1 with Z in its second status column. The DEV_ID of
+# this group is not set here: no ST document read for this file states it.
+# The family is stm32l1e because ES0240's "STM32L151VD" (family stm32l1) is a
+# prefix of "STM32L151VD-X".
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32l1e
+part_numbers: [STM32L151QE, STM32L151RE, STM32L151VE, STM32L151ZE,
+  STM32L152QE, STM32L152RE, STM32L152VE, STM32L152ZE, STM32L151VD-X, STM32L152VD-X,
+  STM32L162RE, STM32L162VE, STM32L162ZE, STM32L162VD-X]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    ES0242 Table 2: REV_ID is the REV_ID[15:0] bitfield of the DBG_IDCODE
+    register, the debug MCU IDCODE register.
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+  - name: "1"
+    id_value: "0x1008"
+    notes: Same REV_ID as marking Z (ES0242 Table 2); the package marking tells them apart.
+  - name: "Z"
+    id_value: "0x1008"
+    notes: Same REV_ID as marking 1 (ES0242 Table 2); the package marking tells them apart.
+source:
+  document_id: ES0242
+  document_revision: "7"
+  date: 2024-08-12
+  title: STM32L15xxE, STM32L15xVD-X, STM32L162xE and STM32L162xVD-X device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0242-stm32l15xxe-stm32l15xvdx-stm32l162xe-stm32l162xvdx-device-errata-stmicroelectronics.pdf
+  section: Table 2
