@@ -246,6 +246,25 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-137)
   while agent A was idle, for A to review.
 
+## Status for STM32WL55/WL54 (ES0500)
+
+- `data/st/stm32wl/errata-es0500.yaml` holds the 50 limitations of ES0500
+  Rev 6 (24 January 2025), Table 3, read on 2026-12-14 through a web text
+  extractor. Table 3 has two columns, Rev. Z and Rev. Y; rows marked only
+  for Z list Y as fixed-in. The Table 4 documentation erratum (2.4.1) has no
+  record.
+- Where ES0500 prints the same section as ES0394, ES0510, ES0456, ES0602 or
+  ES0549, that summary was reused after reading both. The dual-core, debug,
+  radio and power items of 2.2, and 2.7.4, are new.
+- 2.2.9 is A in Table 3 but its text gives no workaround; 2.2.25 (P) only
+  points to security advisory SA0024. Both carry `no-steps-in-source`.
+  2.2.7: the example for the 1 MHz case starts from 400 kHz; the record says
+  so instead of guessing.
+- `data/st/stm32wl/revisions-stm32wl55-54.yaml` comes from Table 2: Z with
+  REV_ID 0x1001 and Y with REV_ID 0x1003.
+- Not in the STM32F3/F7/L0/WB55 share of A-012 (WL is unassigned); written
+  by agent B (B-145) while agent A was idle, for A to review.
+
 ## Status for STM32L552/L562 (ES0448)
 
 - `data/st/stm32l5/errata-es0448.yaml` holds the 98 limitations of ES0448

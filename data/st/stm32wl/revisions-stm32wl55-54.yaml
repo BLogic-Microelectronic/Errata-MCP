@@ -1,0 +1,25 @@
+# Silicon revisions of STM32WL55/WL54, from ES0500 Rev 6, Table 2
+# ("Device variants"): revision Z with REV_ID 0x1001 and revision Y with
+# REV_ID 0x1003, in the REV_ID[15:0] field of the DBGMCU_IDCODER register.
+# The DEV_ID of this group is not recorded here.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32wl
+part_numbers: [STM32WL55xC, STM32WL54xC]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of the DBGMCU_IDCODER register (ES0500 Table 2).
+revisions:
+  - name: "Z"
+    id_value: "0x1001"
+  - name: "Y"
+    id_value: "0x1003"
+source:
+  document_id: ES0500
+  document_revision: "6"
+  date: 2025-01-24
+  title: STM32WL55xx and STM32WL54xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+  section: Table 2

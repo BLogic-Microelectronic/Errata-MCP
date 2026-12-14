@@ -1,0 +1,1526 @@
+# STM32WL55/WL54 errata from ST ES0500 Rev 6 (2025-01-24).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 3 has two status columns, Rev. Z and Rev. Y. Rows marked only for Z
+# list Y as fixed-in.
+# Table 4 documentation erratum 2.4.1 (DAC) has no record.
+# 2.2.9 is A in Table 3 but its text gives no workaround, and 2.2.25 (P) only
+# points to security advisory SA0024; both carry the no-steps-in-source tag.
+# Where ES0500 prints the same section as another ST sheet already in this
+# repository (ES0394, ES0510, ES0456, ES0602 or ES0549), that sheet's summary
+# was reused after reading both; each record cites ES0500.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32wl-55-interrupted-load-to-sp
+  vendor_ref: Arm 752770
+  vendor: st
+  family: stm32wl
+  part_numbers: &id001
+  - STM32WL55xC
+  - STM32WL54xC
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M4 load into SP interrupted mid-transfer can misbehave
+  description_summary: An interrupt during a single-word load into SP repeats the load on return, and
+    base-update forms of LDR SP can load SP from a wrong address; compilers do not emit these forms.
+  trigger_conditions:
+  - Hand-written assembly loading SP from memory
+  - Interrupt during the load
+  workaround:
+    status: available
+    summary: Load the value into a general register, then move it to SP.
+    steps:
+    - Load the value into a general-purpose register.
+    - Move that register to SP.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+- id: st-stm32wl-55-core-store-before-exception-return
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: core
+  title: Buffered store before exception return can vector the wrong interrupt
+  description_summary: A store with immediate offset to bufferable memory just before the exception return
+    of a handler can let the interrupt controller acknowledge one interrupt while fetching another's vector,
+    so one handler runs twice and another interrupt's pending state is lost.
+  trigger_conditions:
+  - An interrupt handler ends with a store (immediate offset) to a bufferable address followed by the
+    exception-return BX
+  - The store completes at least two cycles after the BX
+  - Another interrupt of suitable priority is pending and a third one is asserted before the store completes
+  workaround:
+    status: available
+    summary: Disable default write buffering, or put a DSB between the final store and the exception return.
+    steps:
+    - If the MPU is not used, set DISDEFWBUF in the Auxiliary Control Register, or
+    - 'insert a DSB at the end of each interrupt handler (GCC: __asm volatile ("dsb 0xf":::"memory");).'
+  detectability: documentation_only
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.2
+  tags:
+  - cortex-m4
+  - interrupt
+  - nvic
+- id: st-stm32wl-55-dmamux-inputs-from-exti
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: Y
+  peripheral: dma
+  title: DMAMUX synchronisation and trigger inputs come from EXTI outputs, not SYSCFG
+  description_summary: The DMAMUX synchronisation and trigger inputs are wired to EXTI interrupt outputs,
+    so falling-edge options fire when EXTI pending bits are cleared rather than on GPIO edges.
+  trigger_conditions:
+  - DMAMUX synchronisation or trigger from a GPIO
+  - Falling-edge polarity selected
+  workaround:
+    status: available
+    summary: Select the GPIO edges in EXTI, use rising polarity in DMAMUX, and clear the EXTI pending
+      flags.
+    steps:
+    - Set the active GPIO edges in EXTI_RTSRx and EXTI_FTSRx.
+    - Set SPOL in DMAMUX_CxCR and GPOL in DMAMUX_RGxCR to rising.
+    - Clear the EXTI pending flags of the GPIOs in the interrupt routine.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32wl-55-cpu2-reboots-after-ilac
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: Y
+  peripheral: system
+  title: CPU2 boots again on every low-power entry after an illegal access
+  description_summary: After the illegal access (ILAC) handling, while C2BOOT is still set, CPU2 boots
+    again on every low-power mode entry instead of only the first one.
+  trigger_conditions:
+  - Illegal access handled by the CPU2 ILAC procedure
+  - C2BOOT still set
+  workaround:
+    status: available
+    summary: In the CPU2 ILAC handler, set a short IWDG reload, clear C2BOOT and enter deep sleep.
+    steps:
+    - In the CPU2 ILAC handler, write 0x0000CCCC to IWDG KR and 0x01 to IWDG RLR.
+    - Clear C2BOOT in PWR_CR4.
+    - Set SLEEPDEEP in SCB_SCR and execute WFI.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+- id: st-stm32wl-55-overwrite-ones-with-zeros-fails
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: flash
+  title: Programming all zeros over a flash double word of all ones fails
+  description_summary: Programming 0x0000000000000000 over a location already programmed with all ones
+    fails and sets PROGERR; erased locations are not affected.
+  trigger_conditions:
+  - Flash double word programmed with all ones
+  - Then programmed with all zeros
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+- id: st-stm32wl-55-obl-fails-msi-above-16mhz
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: Y
+  peripheral: flash
+  title: Option byte loading fails with MSI above 16 MHz as system clock
+  description_summary: Setting OBL_LAUNCH in FLASH_CR while MSI clocks the system at more than 16 MHz
+    does not load the option bytes correctly.
+  trigger_conditions:
+  - OBL_LAUNCH set in FLASH_CR
+  - MSI is the system clock at more than 16 MHz
+  workaround:
+    status: available
+    summary: Before setting OBL_LAUNCH, switch the system clock away from MSI or set MSI below 16 MHz.
+    steps:
+    - Before setting OBL_LAUNCH, select a system clock other than MSI, or
+    - set the MSI frequency below 16 MHz.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+- id: st-stm32wl-55-shutdown-reset-nrst-shdw
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: Y
+  peripheral: power
+  title: Entering Shutdown causes a reset with nRST_SHDW set and nRST_STDBY cleared
+  description_summary: With option bits nRST_SHDW set and nRST_STDBY cleared, entering Shutdown mode produces
+    a system reset.
+  trigger_conditions:
+  - nRST_SHDW=1 and nRST_STDBY=0
+  - Shutdown mode entry
+  workaround:
+    status: available
+    summary: Set both nRST_SHDW and nRST_STDBY.
+    steps:
+    - Program both nRST_SHDW and nRST_STDBY to 1.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+- id: st-stm32wl-55-eccr-corrupted-reset-during-program
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: flash
+  title: FLASH_ECCR can be corrupted by a reset or power-down during program or erase
+  description_summary: If a reset or power-down hits a flash program or erase operation and the same location
+    is read afterwards, FLASH_ECCR can be corrupted.
+  trigger_conditions:
+  - Reset or power-down during a flash program or erase
+  - Later read of the interrupted location
+  workaround:
+    status: available
+    summary: Erase the page or pages that hold the interrupted location.
+    steps:
+    - Erase the flash page or pages that hold the location being programmed when the reset occurred.
+  detectability: documentation_only
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+  tags:
+  - ecc
+- id: st-stm32wl-55-vcore-drop-msi-48mhz-switch
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: power
+  title: 1.2 V regulated supply can drop when MSI jumps to a high frequency
+  description_summary: Changing MSI from 400 kHz to 24 MHz or more, or from 1 MHz to 48 MHz, can pull
+    the 1.2 V regulated supply down to 1.08 V and cause a CPU HardFault.
+  trigger_conditions:
+  - MSI changed from 400 kHz to 24 MHz or more, or from 1 MHz to 48 MHz
+  workaround:
+    status: available
+    summary: Go through an intermediate 12 MHz MSI step.
+    steps:
+    - Change MSI to 12 MHz first, then to the target frequency (for example 400 kHz, then 12 MHz, then
+      24 MHz or 48 MHz).
+    - The sheet's example for the 1 MHz case starts from 400 kHz; check the section before relying on
+      that case.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+- id: st-stm32wl-55-hse-sysclk-hurts-eu864-us928-sensitivity
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: Y
+  peripheral: radio
+  title: HSE as system clock lowers sensitivity on the EU864 and US928 channels
+  description_summary: Using HSE as the system clock while the high-bandwidth EU864 or US928 channels
+    are used degrades their sensitivity.
+  trigger_conditions:
+  - HSE is the system clock
+  - EU864 or US928 high-bandwidth channels used
+  workaround:
+    status: available
+    summary: Clock the system from another source, such as MSI or HSI with or without PLL.
+    steps:
+    - Use MSI, or HSI with or without the PLL, as the system clock.
+    - Where LoRa modulation is not needed, a 31.25 MHz HSE can replace the 32 MHz one.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+- id: st-stm32wl-55-lna-boost-sensitivity-loss-915mhz
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: radio
+  title: Sensitivity is lower in LNA boosted mode
+  description_summary: In some LNA boost use cases with LoRa or GFSK modulation at 915 MHz, sensitivity
+    is up to about 1.5 dB (revision Z) or 0.75 dB (revision Y) below the specification.
+  trigger_conditions:
+  - LNA boosted mode
+  - LoRa or GFSK modulation at 915 MHz
+  workaround:
+    status: available
+    summary: None given in the section text, although Table 3 marks it A.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.9
+  tags:
+  - no-steps-in-source
+- id: st-stm32wl-55-systick-deepsleep-debug-hardfault
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: debug
+  title: SysTick in debug emulation of deep sleep causes a HardFault
+  description_summary: With debug emulation active, if the CPU enters deep sleep while SysTick runs, SysTick
+    wakes the CPU, which fetches random data from the inactive flash memory and takes a HardFault.
+  trigger_conditions:
+  - CPU enters deep sleep with debug emulation active
+  - SysTick still running
+  workaround:
+    status: available
+    summary: Disable SysTick before the CPU enters deep sleep.
+    steps:
+    - Stop SysTick before entering deep sleep.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.10
+- id: st-stm32wl-55-debug-halt-deepsleep-hardfault
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: Y
+  peripheral: debug
+  title: Debug HALT in debug emulation of deep sleep causes a HardFault
+  description_summary: With the CPU in deep sleep and debug emulation active, a debug HALT/RUN sequence
+    wakes the CPU, which fetches from the unavailable flash memory and takes a HardFault, so debugging
+    in deep sleep is not possible that way.
+  trigger_conditions:
+  - CPU in deep sleep with debug emulation active
+  - Debug HALT/RUN command sequence
+  workaround:
+    status: available
+    summary: Detach and attach the debugger before HALT/RUN, enable the CDBGPWRUPREQ wakeup in EXTI, and
+      set breakpoints only in Run or Sleep.
+    steps:
+    - Use a detach/attach sequence before any HALT/RUN command.
+    - Enable the CDBGPWRUPREQ wakeup in EXTI before the CPU enters deep sleep.
+    - Set breakpoints only in Run or Sleep mode.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+- id: st-stm32wl-55-power-management-restart-after-short-run
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: Y
+  peripheral: power
+  title: Power supply management may not restart after repeated short wakeups
+  description_summary: After several wakeups from Stop 1, Stop 2 or Standby where an asynchronous wakeup
+    leaves the MCU in Run for less than 60 us, the power supply management block may not restart properly,
+    so Run mode current no longer matches the datasheet.
+  trigger_conditions:
+  - Repeated wakeups from Stop 1, Stop 2 or Standby
+  - Asynchronous wakeup with less than 60 us in Run
+  workaround:
+    status: available
+    summary: Check LDORDY before entering a low-power mode; with the LDO only, toggle SMPSEN at each wakeup.
+    steps:
+    - Check that LDORDY in PWR_SR2 is set before entering a low-power mode.
+    - If only the LDO is used (SMPS off before the wakeup), toggle SMPSEN in PWR_CR5 at each wakeup from
+      a low-power mode.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.12
+- id: st-stm32wl-55-jtag-needs-nrst-pin
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: Y
+  peripheral: debug
+  title: JTAG cannot be used without the JTAG NRST pin
+  description_summary: With CPU1 in deep sleep under debug emulation and CPU2 stopped, a debug HALT/RUN
+    sequence, or reusing PB4 (the default JTAG NRESET function) for another function, which forces the
+    internal JTAG NRESET to 0, makes CPU1 read random data from the bus and take a HardFault.
+  trigger_conditions:
+  - CPU1 in deep sleep with debug emulation, CPU2 stopped, and a HALT/RUN sequence
+  - Or PB4 configured for a function other than JTAG NRESET
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.13
+- id: st-stm32wl-55-flash-pcrop-not-working
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: Y
+  peripheral: flash
+  title: Flash PCROP does not work as expected
+  description_summary: The PCROP protection of a flash memory area does not work as expected.
+  trigger_conditions:
+  - Flash PCROP area configured
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.14
+- id: st-stm32wl-55-c2ds-cleared-second-standby-wakeup
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: Y
+  peripheral: power
+  title: C2DS is cleared from the second Standby wakeup on
+  description_summary: With CPU2 not booted (C2BOOT cleared), a wakeup request for CPU2 is redirected
+    to CPU1. The first wakeup from Standby sets C2DS as expected, but from the second wakeup on C2DS stays
+    cleared.
+  trigger_conditions:
+  - Standby entered with C2BOOT cleared
+  - Wakeup request directed to CPU2
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.15
+- id: st-stm32wl-55-cpu2-boots-on-reset-after-ilac
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: Y
+  peripheral: system
+  title: CPU2 boots on the next system reset after an illegal access
+  description_summary: When CPU2 detects an illegal access (from CPU1 or CPU2) while active with C2BOOT
+    set, and the ILAC procedure handles it, CPU2 boots at once on the next system reset without a trigger
+    from CPU1.
+  trigger_conditions:
+  - Illegal access detected by CPU2 with C2BOOT set and handled by ILAC
+  - Next system reset
+  workaround:
+    status: available
+    summary: Do a power-on reset to return to a known state, or handle the unexpected CPU2 boot in software.
+    steps:
+    - Perform a power-on reset to get back to a reliable state, or
+    - handle the unexpected CPU2 boot in software.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.16
+- id: st-stm32wl-55-debug-halt-cpu1-stop-peripherals-freeze
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  fixed_in_revision: Y
+  peripheral: debug
+  title: Peripherals freeze on debug HALT while CPU1 is in Stop and CPU2 runs
+  description_summary: With CPU1 in Stop, CPU2 in Run and debug emulation active, a debug HALT-RUN sequence
+    starts CPU1, but RCC does not clock the peripherals that belong only to CPU1, so debugging is not
+    possible in that state.
+  trigger_conditions:
+  - CPU1 in Stop, CPU2 in Run
+  - Debug emulation active and a HALT-RUN sequence
+  workaround:
+    status: available
+    summary: Detach and attach the debugger before HALT/RUN, and set the CDBGPWRUPREQ wakeup before CPU1
+      enters deep sleep.
+    steps:
+    - Use a detach/attach sequence before the HALT/RUN commands.
+    - Set the CDBGPWRUPREQ wakeup in the AIEC before CPU1 enters deep sleep.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.17
+- id: st-stm32wl-55-tx-spurs-at-hse-multiple
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: radio
+  title: Transmit spurs appear near a carrier at a multiple of the HSE frequency
+  description_summary: When the transmit carrier is close to an integer multiple of the HSE frequency
+    (for example about 480 MHz or 864 MHz with a 32 MHz HSE), unwanted spurs appear around the carrier.
+  trigger_conditions:
+  - Transmit carrier near an integer multiple of the HSE frequency
+  workaround:
+    status: available
+    summary: Keep the HSE multiples at least 1.5 MHz from the carrier, or avoid channels within 1.5 MHz
+      of them.
+    steps:
+    - Choose an HSE frequency whose integer multiples are at least 1.5 MHz from the carrier (not possible
+      with LoRa, which needs a 32 MHz HSE), or
+    - do not use transmit channels within 1.5 MHz of an integer multiple of the HSE frequency.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.18
+- id: st-stm32wl-55-lora-500khz-sensitivity-loss
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: radio
+  title: Sensitivity is lower with a 500 kHz LoRa bandwidth
+  description_summary: Reception of signals sent with a 500 kHz LoRa bandwidth has degraded sensitivity
+    unless bit 2 of radio register 0x0889 is set for the bandwidth in use.
+  trigger_conditions:
+  - LoRa reception with a 500 kHz bandwidth
+  workaround:
+    status: available
+    summary: Before each packet transmission, clear bit 2 of register 0x0889 for 500 kHz LoRa and set
+      it otherwise.
+    steps:
+    - Before any packet transmission, read radio register 0x0889.
+    - For LoRa with a 500 kHz bandwidth, clear bit 2 (AND with 0xFB) and write it back.
+    - For any other LoRa bandwidth and for (G)FSK, set bit 2 (OR with 0x04) and write it back.
+    - The sheet's code example has typos in the address; the register meant is 0x0889.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.19
+- id: st-stm32wl-55-tx-clamp-overprotective-high-power
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: radio
+  title: Transmit power is clamped too much with antenna mismatch at high power
+  description_summary: In high-power operation (+22 dBm) with a moderate mismatch at the PA output, the
+    PA clamping backs off the power, so output power is typically 5 to 6 dB lower than expected.
+  trigger_conditions:
+  - High-power PA configuration (+22 dBm)
+  - Mismatch at the PA output
+  workaround:
+    status: available
+    summary: After each power-on reset or cold-start wakeup, set bits 1 to 4 of TxClampConfig (0x08D8).
+    steps:
+    - After a power-on reset or a cold-start wakeup, read register 0x08D8 (TxClampConfig).
+    - OR it with 0x1E (bits 1 to 4 set) and write it back.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.20
+- id: st-stm32wl-55-implicit-header-timeout-not-stopped
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: radio
+  title: Receive timeout is not stopped in LoRa implicit header mode
+  description_summary: When LoRa packets are received in implicit header mode with a timeout, the timeout
+    timer is not stopped on RxDone, so an unexpected timeout can occur later in a mode that does not restart
+    the timer.
+  trigger_conditions:
+  - LoRa reception with timeout
+  - Implicit header mode
+  workaround:
+    status: available
+    summary: After each receive-with-timeout sequence, stop the timer and clear any pending timeout event.
+    steps:
+    - After any receive-with-timeout sequence, write 0x00 to radio register 0x0920 to stop the counter.
+    - Read register 0x0944, OR it with 0x02 and write it back to clear a pending timeout event.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.21
+- id: st-stm32wl-55-inverted-iq-packet-loss
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: radio
+  title: Long LoRa packets can be lost with inverted IQ
+  description_summary: When LoRa packets are exchanged with inverted IQ polarity (set through SetPacketParam),
+    some long packets are lost unless bit 2 of radio register 0x0736 matches the IQ polarity.
+  trigger_conditions:
+  - LoRa with inverted IQ polarity
+  - Long packets
+  workaround:
+    status: available
+    summary: Set bit 2 of register 0x0736 to 0 for inverted IQ and to 1 for standard IQ.
+    steps:
+    - With inverted IQ, clear bit 2 of radio register 0x0736.
+    - With standard IQ, set bit 2 of register 0x0736 (read, OR with 0x04, write back).
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.22
+- id: st-stm32wl-55-rx-duty-cycle-restart-value
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: radio
+  title: Receive duty cycle restarts with the wrong timeout after a preamble
+  description_summary: In receive duty-cycle mode (set_RxDutyCycle), when a preamble is detected and stops
+    the timeout, the timeout restarts with SleepPeriod instead of 2 x RxPeriod + SleepPeriod.
+  trigger_conditions:
+  - Receive duty-cycle mode
+  - Preamble detected
+  workaround:
+    status: available
+    summary: In the preamble-detected interrupt, load 2 x RxPeriod + SleepPeriod into the radio RTC period
+      registers and restart the radio RTC.
+    steps:
+    - In the PreambleDetected interrupt, with RxPeriod and SleepPeriod in 15.625 us steps, compute T =
+      2 x RxPeriod + SleepPeriod.
+    - Write (T >> 16) & 0xFF to SUBGHZ_RTCPRDR2, (T >> 8) & 0xFF to SUBGHZ_RTCPRDR1 and T & 0xFF to SUBGHZ_RTCPRDR0.
+    - Set bit 0 of SUBGHZ_RTCCTLR to restart the radio RTC.
+    - Clear the preamble-detect timeout flag in the driver and mask IRQ_PREAMBLE_DETECTED again.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.23
+- id: st-stm32wl-55-pc13-disturbs-lse-ufqfpn
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: Toggling PC13 can disturb the LSE crystal on UFQFPN packages
+  description_summary: On UFQFPN packages, PC13 toggling as an input or output (for example as RTC_OUT1)
+    can make the LSE crystal oscillator frequency wrong. LSE bypass mode and UFBGA packages are not affected.
+  trigger_conditions:
+  - UFQFPN package
+  - PC13 toggling while the LSE crystal runs
+  workaround:
+    status: none
+    summary: None; avoid toggling PC13 while LSE is used on UFQFPN packages.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.24
+- id: st-stm32wl-55-cpu1-cpu2-isolation
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: system
+  title: Isolation between CPU1 and CPU2 can be incomplete
+  description_summary: The isolation between CPU1 and CPU2 has a potential weakness; the sheet gives no
+    detail and refers to ST security advisory SA0024.
+  trigger_conditions:
+  - Applications relying on isolation between CPU1 and CPU2
+  workaround:
+    status: partial
+    summary: See ST security advisory SA0024.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.25
+  tags:
+  - no-steps-in-source
+- id: st-stm32wl-55-ovr-missed-eoc-clear
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC overrun flag may stay low if EOC is cleared as a new conversion ends
+  description_summary: If EOC is cleared, by reading ADC_DR or by software, in the same APB cycle as a
+    new result is written to ADC_DR, data is lost to the overrun but OVR may not be set.
+  trigger_conditions:
+  - EOC cleared in the same APB cycle as the end of a new conversion
+  workaround:
+    status: partial
+    summary: Clear EOC within one conversion period of the last conversion end, away from the next one.
+    steps:
+    - Read ADC_DR or clear EOC less than one ADC conversion cycle after the previous conversion ended.
+  detectability: documentation_only
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - overrun
+  - eoc
+- id: st-stm32wl-55-cfgr1-write-resets-res
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: Writing ADC_CFGR1 while the ADC is enabled resets RES[1:0]
+  description_summary: Any write to ADC_CFGR1 while ADEN is set resets the resolution bitfield RES[1:0]
+    to 00 (12-bit).
+  trigger_conditions:
+  - ADC_CFGR1 written while ADEN = 1
+  workaround:
+    status: available
+    summary: Disable the ADC before writing ADC_CFGR1.
+    steps:
+    - Set ADDIS and wait for ADEN to clear.
+    - Write ADC_CFGR1.
+    - Set ADEN.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.2
+  tags:
+  - resolution
+  - configuration
+- id: st-stm32wl-55-awd1-single-mode-sequence
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: AWD1 misses a threshold on a non-first channel in Single mode
+  description_summary: In Single conversion mode with a sequence of channels, AWD1 does not detect a threshold
+    crossing on a monitored channel that is not the first of the sequence.
+  trigger_conditions:
+  - ADC in Single mode converting a sequence
+  - AWD1 monitors a channel other than the first
+  workaround:
+    status: available
+    summary: Convert a single channel, or put the monitored channel first in the sequence.
+    steps:
+    - Use a one-channel sequence, or
+    - configure the AWD1 channel as the first of the sequence.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.3
+  tags:
+  - analog-watchdog
+- id: st-stm32wl-55-cfgr2-write-resets-ckmode
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: Writing ADC_CFGR2 while the ADC is enabled resets CKMODE[1:0]
+  description_summary: Any write to ADC_CFGR2 while ADEN is set resets the clock mode bitfield CKMODE[1:0]
+    to 00.
+  trigger_conditions:
+  - ADC_CFGR2 written while ADEN = 1
+  workaround:
+    status: available
+    summary: Disable the ADC before writing ADC_CFGR2.
+    steps:
+    - Set ADDIS and wait for ADEN to clear.
+    - Write ADC_CFGR2.
+    - Set ADEN.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.4
+  tags:
+  - clock
+  - configuration
+- id: st-stm32wl-55-opm-trigger-missed-master-slave
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-pulse trigger missed in master-slave reset + trigger mode
+  description_summary: With cascaded timers using OPM = 1, SMS = 1000 and MSM = 1, a trigger arriving
+    when CNT equals ARR produces no pulse.
+  trigger_conditions:
+  - One-pulse mode
+  - Combined reset + trigger slave mode with MSM = 1
+  - Trigger when CNT = ARR
+  workaround:
+    status: partial
+    summary: Leave MSM clear unless cycle-exact synchronization is needed.
+    steps:
+    - Unless cycle-exact synchronisation is required, leave MSM cleared; the issue then does not occur
+      and trigger latency is lower.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - one-pulse
+  - master-slave
+- id: st-stm32wl-55-timer-consecutive-compare-missed
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer misses a compare event when CCR matches on two consecutive counts
+  description_summary: 'If the counter matches the compare value on two consecutive counter clocks because
+    CCR was changed in between, the second compare event is lost: toggle outputs toggle once instead of
+    twice, and in center-aligned mode no compare interrupt is raised.'
+  trigger_conditions:
+  - CCR changed so that CNT matches it on two consecutive counter clocks
+  - Edge-aligned ARR to 0, or center-aligned at the crest or valley with TIMx_RCR = 0
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.2
+  tags:
+  - compare
+- id: st-stm32wl-55-timer-ocref-clear-with-counter-reset
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: Output compare clear fails when the counter is reset externally
+  description_summary: In slave reset, combined reset + trigger, or combined gated + reset modes, if ocref_clr
+    clears the output and a counter reset follows before the compare event, the PWM output stays inactive
+    for one extra period.
+  trigger_conditions:
+  - Timer slave mode with counter reset (reset, reset + trigger, or gated + reset)
+  - Output cleared by ocref_clr, then counter reset before the compare event
+  workaround:
+    status: partial
+    summary: Clear the output through the break input with AOE set, or mask the counter reset during the
+      PWM on-time.
+    steps:
+    - Either clear the output through BKIN (or BKIN2) with automatic output enable (AOE = 1).
+    - Or mask the timer reset during the PWM on-time so it cannot come before the compare event, for example
+      by pulling the reset line low with a spare compare channel's open-drain output.
+  detectability: documentation_only
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.3
+  tags:
+  - pwm
+  - ocref
+- id: st-stm32wl-55-lptim-stuck-irq-disable
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM interrupt can stay stuck when the LPTIM is disabled
+  description_summary: Clearing ENABLE in LPTIM_CR in a short window around an LPTIM interrupt can leave
+    the wake-up interrupt line active, so the device cannot enter any Stop mode.
+  trigger_conditions:
+  - LPTIM disabled near an LPTIM interrupt
+  workaround:
+    status: available
+    summary: Reset the LPTIM through its RCC reset bit instead of clearing ENABLE.
+    steps:
+    - To stop an LPTIM, do not clear ENABLE in LPTIM_CR; set and then clear its LPTIMxRST bit in the RCC
+      instead.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32wl-55-lptim-arrm-cmpm-missed-slow-apb
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM one-shot can miss ARRM and CMPM with a slow APB clock and odd repetition
+  description_summary: In one-shot mode with the APB clock slower than the kernel clock and an odd REP
+    value, ARRM and CMPM may not be set at the end of the repetition cycle.
+  trigger_conditions:
+  - LPTIM one-shot mode
+  - APB clock lower than kernel clock
+  - Odd value in LPTIM_RCR
+  workaround:
+    status: available
+    summary: Keep ARR and CMP at or above KER_CLK / (2 x APB_CLK).
+    steps:
+    - In one-shot mode with the APB clock slower than the kernel clock, program ARR and CMP to values
+      of at least KER_CLK / (2 x APB_CLK).
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+  tags:
+  - lptim
+- id: st-stm32wl-55-lptim-stuck-irq-flag-clear
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM interrupt can stay stuck when clearing a flag
+  description_summary: Clearing through LPTIM_ICR a flag whose interrupt is disabled, at the same time
+    as a new event, can leave the interrupt line high, so the device stays in the handler and cannot enter
+    Stop.
+  trigger_conditions:
+  - Flag of a disabled LPTIM interrupt cleared via LPTIM_ICR
+  - New LPTIM event at the same time
+  workaround:
+    status: available
+    summary: Clear flags only for enabled interrupts and only inside the handler, clearing disabled-interrupt
+      flags early in it.
+    steps:
+    - Clear an LPTIM flag only when its interrupt is enabled.
+    - If flags of disabled interrupts must be cleared, clear them in the handler before the flags of enabled
+      interrupts.
+    - Never clear the flags outside the interrupt handler (the STM32Cube HAL_LPTIM_IRQHandler follows
+      this order).
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32wl-55-rtc-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC subsecond alarm flag keeps setting while the core is halted
+  description_summary: With a subsecond alarm configured, the alarm flag can be set again and again while
+    the core is stopped by the debugger, so clearing it has no effect.
+  trigger_conditions:
+  - Core halted in debug (breakpoint or semihosting printf)
+  - Subsecond alarm used (MASKSS non-zero in RTC_ALRMASSR or RTC_ALRMBSSR)
+  - Alarm condition met just before the halt
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - alarm
+  - debug
+- id: st-stm32wl-55-tamper-missed-timestamp-after-tsf-clear
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Tamper event shortly after a TSF clear does not timestamp
+  description_summary: With TAMPTS set, a tamper event within four APB cycles after setting CTSF does
+    not set TSOVF, and one within two ck_apre cycles after TSF clears neither sets TSF nor saves a timestamp.
+  trigger_conditions:
+  - TAMPTS = 1
+  - Tamper event just after clearing TSF
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.2
+  tags:
+  - tamper
+  - timestamp
+- id: st-stm32wl-55-refckon-protected-by-init-key
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: REFCKON write protection follows the INIT key, not the CAL key
+  description_summary: Writing REFCKON is unlocked by the RTC_WPR key sequence under the INITPRIV and
+    INITSEC settings instead of CALPRIV and CALSEC.
+  trigger_conditions:
+  - Writing REFCKON with privilege or security settings in use
+  workaround:
+    status: available
+    summary: Unlock the INIT key before writing REFCKON.
+    steps:
+    - Unlock the INIT key before writing REFCKON.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.3
+  tags:
+  - write-protection
+- id: st-stm32wl-55-tamper3-flag-lse-failure
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: No internal tamper 3 flag on LSE failure detection
+  description_summary: An LSE failure detected by internal tamper 3 still erases or blocks the backup
+    registers, but ITAMP3F and ITAMP3MF are not set, and TSF and TSMF stay low while LSE is stopped.
+  trigger_conditions:
+  - Internal tamper 3 (LSE failure detection) enabled
+  - LSE stops
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.4
+- id: st-stm32wl-55-rtc-binary-ssclr-no-reload
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: In binary mode SSR is not reloaded when RTC_ALRxBINR changes at the match
+  description_summary: With SSCLR set in binary mode, SSR should reload to 0xFFFF FFFF after it reaches
+    RTC_ALRxBINR, but if ALRxBINR is changed while SSR equals it, SSR keeps decrementing.
+  trigger_conditions:
+  - RTC binary mode
+  - SSCLR = 1
+  - RTC_ALRxBINR modified right after its alarm
+  workaround:
+    status: available
+    summary: Wait one ck_apre cycle after the alarm before changing ALRxBINR, or reprogram it from the
+      other alarm set to 0xFFFF FFFF.
+    steps:
+    - After an alarm event, wait one ck_apre cycle before changing that alarm's RTC_ALRxBINR register,
+      or
+    - Set the other alarm with its RTC_ALRxBINR at 0xFFFF FFFF and reprogram the first alarm's RTC_ALRxBINR
+      only after the other alarm's event.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.5
+  tags:
+  - binary-mode
+  - alarm
+- id: st-stm32wl-55-short-setup-time-wrong-sampling
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Wrong sampling when data setup time is shorter than one kernel clock
+  description_summary: If tSU;DAT is shorter than one I2CCLK period, the I2C samples the previous SDA
+    level, which can corrupt an address, a data byte or an ACK bit.
+  trigger_conditions:
+  - Data setup time on the line shorter than one I2CCLK period
+  workaround:
+    status: partial
+    summary: Raise I2CCLK so its period fits in the setup time (for example 4 MHz or more for 250 ns in
+      Standard mode), or lengthen the transmitter setup time.
+    steps:
+    - 'Raise the I2C kernel clock so its period is shorter than the transmitter''s minimum data setup
+      time: at least 4 MHz for 250 ns (Standard mode), 10 MHz for 100 ns (Fast mode), 20 MHz for 50 ns
+      (Fast-mode Plus).'
+    - Or lengthen the transmitter's minimum data setup time.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - timing
+- id: st-stm32wl-55-i2c-spurious-bus-error-controller
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious I2C bus error in controller mode
+  description_summary: In controller mode the I2C can flag a bus error (BERR, with its interrupt if enabled)
+    that did not happen. The transfer itself is not disturbed.
+  trigger_conditions:
+  - I2C in controller (master) mode
+  workaround:
+    status: available
+    summary: On a bus error interrupt in controller mode, just clear BERR and carry on with the transfer.
+    steps:
+    - When a bus error interrupt comes in controller mode, clear BERR in software and carry on with the
+      transfer as normal.
+  detectability: documentation_only
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - berr
+- id: st-stm32wl-55-ovr-not-set-underrun
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: OVR not set on underrun in target transmission with NOSTRETCH = 1
+  description_summary: In target transmit mode with NOSTRETCH = 1, writing I2C_TXDR around the start of
+    the next byte does not set OVR, and 0xFF is still sent.
+  trigger_conditions:
+  - Target transmitter
+  - NOSTRETCH = 1
+  - I2C_TXDR written late
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.3
+  tags:
+  - nostretch
+  - underrun
+- id: st-stm32wl-55-stall-after-first-byte
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Transmission can stall after the first byte
+  description_summary: If the first byte is written less than two kernel clocks after TXIS or the DMA
+    request, with an APB-to-kernel clock ratio between 1.5 and 3, the second byte is missed and the I2C
+    stalls until PE is cleared or the block is reset.
+  trigger_conditions:
+  - APB-to-kernel clock ratio between 1.5 and 3
+  - First byte written within two kernel clocks of TXIS
+  workaround:
+    status: available
+    summary: Write the first byte before the transfer starts, or keep the clock ratio below 1.5 or above
+      3.
+    steps:
+    - Either write the first byte to I2C_TXDR before the transmission starts.
+    - Or choose clocks so the APB to I2C kernel clock ratio is below 1.5 or above 3.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.4
+  tags:
+  - clock-ratio
+- id: st-stm32wl-55-sda-held-smbus-timeout
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA stays low after an SMBus timeout in target mode
+  description_summary: If the timeout expires while the target is driving SDA low for an ACK, TIMEOUT
+    is set but SDA is not released, so the controller cannot send a RESTART or STOP.
+  trigger_conditions:
+  - SMBus target mode
+  - Timeout during the target's ACK
+  workaround:
+    status: available
+    summary: After TIMEOUT, wait for the frame end; if STOPF stays low, clear PE in I2C_CR1, wait three
+      APB cycles and enable it again.
+    steps:
+    - When TIMEOUT is set in target mode, wait until the frame should have ended.
+    - Read STOPF in I2C_ISR; if it is low, clear PE in I2C_CR1 to reset the I2C kernel.
+    - Wait at least three APB clock cycles, then set PE again.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.5
+  tags:
+  - smbus
+  - timeout
+- id: st-stm32wl-55-early-tc-spi-slave
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART TC set before the last bit in SPI slave mode
+  description_summary: At a low baud rate relative to kernel and APB clocks, TC can rise before the last
+    bit is shifted out; disabling the USART on TC then corrupts the data.
+  trigger_conditions:
+  - USART in SPI slave mode
+  - Baud rate low compared with kernel and APB clocks
+  workaround:
+    status: available
+    summary: After TC, wait until the clock line has been idle for over half a clock cycle before treating
+      transmission as done.
+    steps:
+    - After TC is set, wait until the clock line has been idle for more than half a clock period before
+      treating the transmission as finished.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - spi-slave
+  - tc
+- id: st-stm32wl-55-stop-bit-glitch-corrupts-data
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: A short glitch in the second half of the stop bit can corrupt received data
+  description_summary: In every mode except synchronous slave, a glitch to 0 shorter than half a bit during
+    the second half of the stop bit can corrupt the received data.
+  trigger_conditions:
+  - Any mode except synchronous slave
+  - Noisy RX line with short low glitches in the stop bit
+  workaround:
+    status: available
+    summary: Keep the receive line free of noise, or filter out the glitches.
+    steps:
+    - Use a receive line free of noise, or add a filter that removes the glitches.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - noise
+  - stop-bit
+- id: st-stm32wl-55-lpuart-low-brr-jitter
+  vendor: st
+  family: stm32wl
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART transmit jitter at a non-integer clock-to-baud ratio between 3 and 4
+  description_summary: The LPUART bit-length sequence is not reset between bytes. If the kernel clock
+    to baud rate ratio is not an integer and lies between 3 and 4 (for example 32.768 kHz at 9600 baud),
+    the jitter can make the receiver lose sync and corrupt data.
+  trigger_conditions:
+  - LPUART transmitter
+  - Kernel clock / baud rate is a non-integer between 3 and 4
+  workaround:
+    status: partial
+    summary: Raise the LPUART kernel clock or lower the baud rate; on the receiver side, oversample from
+      a faster clock where possible.
+    steps:
+    - 'On the transmitter, raise the ratio of LPUART kernel clock to baud rate: increase the kernel clock
+      or lower the baud rate.'
+    - On the receiver, generate the baud rate from a higher frequency with oversampling where the receiver
+      supports it.
+  detectability: static
+  source:
+    document_id: ES0500
+    document_revision: '6'
+    date: '2025-01-24'
+    title: STM32WL55xx and STM32WL54xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0500-stm32wl55xx-stm32wl54xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - lpuart
+  - baud-rate
+  - lse
