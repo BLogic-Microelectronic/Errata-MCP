@@ -256,6 +256,19 @@ needs its columns added to `COLUMNS`.
 - `data/st/stm32c0/revisions-stm32c051.yaml` comes from Table 2: revision A
   with REV_ID 0x1000 in DBGMCU_IDCODE.
 
+## Status for STM32U031x4/6/8 (ES0603)
+
+- `data/st/stm32u0/errata-es0603.yaml` holds the 21 limitations of ES0603
+  Rev 2 (13 February 2024), read on 2026-12-14 through a web text extractor.
+  Table 3 has one column, Rev. A. Section 2.1 lists no core erratum.
+- Every section prints the same number, text and status as ES0602
+  (STM32U073/U083); those summaries are reused and the generator asserts each
+  status. ES0602's 2.1.2 (VREFINT_CAL) and USB items are not in ES0603.
+- `data/st/stm32u0/revisions-stm32u031.yaml` comes from Table 2: revision A
+  with REV_ID 0x1000 in DBGMCU_IDCODE.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-162)
+  while agent A was idle, for A to review.
+
 ## Status for STM32U073/U083 (ES0602)
 
 - `data/st/stm32u0/errata-es0602.yaml` holds the 26 limitations of ES0602
