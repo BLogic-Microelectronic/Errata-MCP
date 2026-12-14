@@ -68,8 +68,9 @@ REVISION_MAP_BUDGET = {
     # groups carry revisions X and 1 unsure (B-165). STM32F303xD/xE (ES0261):
     # the sheet prints no REV_ID value, so id_value is null (B-169). STM32F373
     # (ES0189) and STM32F378 (ES0230): the same (B-171, B-172). STM32F328C8
-    # (ES0260): the same (B-174).
-    "st": 22,
+    # (ES0260): the same (B-174). STM32MP131/133/135 (ES0539): Table 3 has a
+    # revision Z column that Table 2 does not list, so Z has no REV_ID (A-020).
+    "st": 23,
     # RM48x: the sheets show the package revision code in example markings
     # without saying which code is which revision (B-116).
     "ti": 8,
