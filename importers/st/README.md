@@ -404,6 +404,18 @@ needs its columns added to `COLUMNS`.
 - `data/st/stm32wb0/revisions-stm32wb05.yaml` comes from Table 1: revision
   code 9 with DIE_ID 0x121, read from the SYSCFG DIE_ID register.
 
+## Status for STM32WL3RK8/RKB (ES0660)
+
+- `data/st/stm32wl3/errata-es0660.yaml` holds the 34 limitations of ES0660
+  Rev 4 (12 November 2026), read on 2026-12-14 through a web text extractor.
+  The limitation table has one column, silicon revision C. The documentation
+  errata 2.5.3 and 2.9.1 have no record.
+- 25 sections print the same text and status as a section of ES0430 or
+  ES0392 and reuse that summary after reading both. 2.2.1 (nonbonded GPIOs)
+  and the MR_SUBG radio sections 2.3.1 to 2.3.8 are new.
+- `data/st/stm32wl3/revisions-stm32wl3rk.yaml` comes from Table 1: revision
+  code C with DIE_ID 0x0123, a SYSCFG register.
+
 ## Status for STM32WBA50xx (ES0637)
 
 - `data/st/stm32wba/errata-es0637.yaml` holds the 26 limitations of ES0637
