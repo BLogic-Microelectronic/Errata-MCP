@@ -179,6 +179,19 @@ needs its columns added to `COLUMNS`.
 - Written by agent B (B-118, B-119); an untracked drafting script wrote the
   file, and the YAML is the data.
 
+## Status for STM32F105xx/STM32F107xx (ES022)
+
+- `data/st/stm32f1/errata-es022.yaml` holds the 68 limitations of ES022
+  Rev 11 (30 June 2022), Table 3, read on 2026-12-14 through a web text
+  extractor. Where ES022 prints the same section as ES0340, the ES0340
+  summary was reused after reading both; the PLL (2.2.10), USB OTG_FS (2.13)
+  and Ethernet (2.14) sections are new.
+- Table 3 has columns Rev. 2 and Rev. Z with the same status on every row.
+  `data/st/stm32f1/revisions-stm32f105-107.yaml` comes from Table 2: Z and 2
+  both print REV_ID 0x1001.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-133)
+  while agent A was idle, for A to review.
+
 ## Status for STM32F303x6/x8 (ES0246)
 
 - `data/st/stm32f3/errata-es0246.yaml` holds the 30 limitations of ES0246
