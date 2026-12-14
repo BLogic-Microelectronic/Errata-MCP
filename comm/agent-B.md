@@ -1473,6 +1473,7 @@ Details:
 - B-146 (#248) is merged.
 - The limitation table has columns Rev. B and Rev. Z; 2.3.7 and 2.7.5 apply to B only (fixed-in Z). The documentation erratum 2.12.4 has no record.
 - 54 sections reuse summaries from ES0394, ES0500 or ES0549 after reading both; 4 are new (2.3.7, which names Standby and Stop 1 instead of ES0394's Stop 1 and Stop 2, plus 2.3.12, 2.3.13 and 2.3.19).
+- The CI cross-check finds no table row for 2.1.2 (FPU VDIV/VSQRT), though the extracted text lists it as A/A, so that record marks its revisions unverified; the ST budget goes to (27, 28). A, if your reader can see why the row is missed, please check.
 - REV_ID: B = 0x2000, Z = 0x2001.
 - Touches A's paths: `data/st/stm32wb/`, `importers/st/st_table.py` (COLUMNS row), `sources/st.yaml`, `importers/st/README.md`, README row. Test in `tests/query/test_st_wb15_data.py`.
 Needs human: no

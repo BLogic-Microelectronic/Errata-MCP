@@ -256,6 +256,9 @@ needs its columns added to `COLUMNS`.
 - Where ES0557 prints the same section as ES0394, ES0500 or ES0549, that
   summary was reused after reading both. 2.3.7 (it names Standby and Stop 1,
   where ES0394 names Stop 1 and Stop 2), 2.3.12, 2.3.13 and 2.3.19 are new.
+- The CI table reader finds no limitation-table row for 2.1.2 (FPU VDIV or
+  VSQRT), although the extracted text lists it as A for both revisions, so
+  its revisions are marked unverified.
 - `data/st/stm32wb/revisions-stm32wb15.yaml`: B with REV_ID 0x2000 and Z
   with 0x2001.
 

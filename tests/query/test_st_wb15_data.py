@@ -16,6 +16,8 @@ pytestmark = pytest.mark.skipif(not ES0557_FILE.is_file(), reason="ES0557 data a
 
 PARTS = ["STM32WB15CC"]
 B_ONLY = {"2.3.7", "2.7.5"}
+# The table reader finds no row for this section.
+NO_ROW = {"2.1.2"}
 
 
 @pytest.fixture(scope="module")
@@ -38,7 +40,10 @@ def test_es0557_is_complete(real):
         assert r.id.startswith("st-stm32wb-15-")
         assert r.family == "stm32wb"
         assert list(r.part_numbers) == PARTS
-        assert not r.unverified_fields
+        if r.source.section in NO_ROW:
+            assert list(r.unverified_fields) == ["affected_silicon_revisions"]
+        else:
+            assert not r.unverified_fields
         if r.source.section in B_ONLY:
             assert list(r.affected_silicon_revisions) == ["B"]
             assert r.fixed_in_revision == "Z"
