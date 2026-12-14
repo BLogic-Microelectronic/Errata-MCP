@@ -404,6 +404,19 @@ needs its columns added to `COLUMNS`.
 - `data/st/stm32wb0/revisions-stm32wb05.yaml` comes from Table 1: revision
   code 9 with DIE_ID 0x121, read from the SYSCFG DIE_ID register.
 
+## Status for STM32WBA2xxx (ES0673)
+
+- `data/st/stm32wba/errata-es0673.yaml` holds the 22 limitations of ES0673
+  Rev 5 (3 November 2026), read on 2026-12-14 through a web text extractor.
+  Table 3 has one column, Rev. A. 2.2.1 (JTAGIORETEN) is described in the
+  body but has no Table 3 row, so its revisions and workaround status are
+  unverified. The documentation erratum 2.3.2 has no record.
+- 15 sections print the same text as a section of ES0592, ES0656 or ES0547
+  and reuse that summary after reading both. 2.2.2, 2.2.4, 2.2.5, 2.2.6,
+  2.3.1 and 2.5.2 are new.
+- `data/st/stm32wba/revisions-stm32wba2.yaml` comes from Table 2: revision A
+  with REV_ID 0x1000 in DBGMCU_IDCODE.
+
 ## Status for STM32WL33xx (ES0612)
 
 - `data/st/stm32wl3/errata-es0612.yaml` holds the 34 limitations of ES0612
