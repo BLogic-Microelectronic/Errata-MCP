@@ -1,0 +1,35 @@
+# Silicon revisions of STM32F412xE/STM32F412xG, from ES0305 Rev 15, Table 2
+# ("Device variants"). Revisions are listed in the table's order.
+#
+# Table 2 gives one REV_ID to two markings (merged cell): 1 and C both read
+# 0x3000. A REV_ID read from the chip cannot tell these two apart; the package
+# marking can (Table 2, note 1). The DEV_ID of this group is not set here: no
+# ST document read for this file states it. Table 1 also lists the part
+# number STM32F412GDIE.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f4
+part_numbers: [STM32F412xE, STM32F412xG]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0305 Table 2, note 2).
+revisions:
+  - name: Z
+    id_value: "0x1001"
+  - name: B
+    id_value: "0x2000"
+  - name: "1"
+    id_value: "0x3000"
+    notes: Same REV_ID as revision C (ES0305 Table 2); the package marking tells them apart.
+  - name: C
+    id_value: "0x3000"
+    notes: Same REV_ID as revision 1 (ES0305 Table 2); the package marking tells them apart.
+source:
+  document_id: ES0305
+  document_revision: "15"
+  date: 2025-02-14
+  title: STM32F412xE and STM32F412xG device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0305-stm32f412xe-and-stm32f412xg-device-errata-stmicroelectronics.pdf
+  section: Table 2

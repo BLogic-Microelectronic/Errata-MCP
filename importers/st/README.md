@@ -641,3 +641,57 @@ needs its columns added to `COLUMNS`.
   (PA4/PA5 stay analog while the DAC feeds OPAMP1/2), 2.6.1 (AND-match
   polling with every bit masked), 2.6.2 (odd address and length limits) and
   2.6.10 (partial read across a CSBOUND boundary).
+## Status for STM32H723/H733/H725/H735/H730 (ES0491)
+
+- `data/st/stm32h7/errata-es0491.yaml` holds all 98 limitations of ES0491
+  Rev 9 (2024-06-17), read from the PDF itself (SHA-256 in
+  `sources/st.yaml`). Documentation errata in Table 4 (2.6.5, 2.8.14) have no
+  record.
+- Table 3 has two columns, A and Z. Sections 2.10.7, 2.10.8, 2.10.9 (ADC3)
+  and 2.13.1 (OTFDEC keys and tamper) are marked for A only, so their records
+  give Z as the fixed revision; 2.2.2 (OTFDEC keys and BKPRAMEN) is marked
+  for Z only.
+- `data/st/stm32h7/revisions-stm32h723.yaml` comes from Table 2: A is 0x1000
+  and Z is 0x1001, for all five lines. No `device_id` is set.
+- 78 summaries are reused from ES0392 and other sheets whose text matches
+  (2.7.1 with FMC for FSMC, 2.18.5 with slave for target). 20 are new:
+  2.2.2, 2.2.3, 2.2.5, 2.2.6, 2.5.1, 2.6.1, 2.8.1 to 2.8.5, 2.8.8, 2.8.9,
+  2.10.7 to 2.10.11, 2.13.1 and 2.18.2 (the STM32F0 wording of the spurious
+  bus error entry).
+
+## Status for STM32H7A3/H7B3/H7B0 (ES0478)
+
+- `data/st/stm32h7/errata-es0478.yaml` holds all 63 limitations of ES0478
+  Rev 12 (2025-07-03), read from the PDF itself (SHA-256 in
+  `sources/st.yaml`). The documentation erratum in Table 4 (2.2.4) has no
+  record.
+- Table 3 has two columns, Z and X. Only 2.2.1 (system reset during a Flash
+  operation) is marked for Z alone, so its record gives X as the fixed
+  revision; every other record lists both.
+- `data/st/stm32h7/revisions-stm32h7a3.yaml` comes from Table 2: Z is 0x1001
+  and X is 0x1007, for STM32H7A3xI/G, STM32H7B0xB and STM32H7B3xI alike. No
+  `device_id` is set.
+- 54 summaries are reused from ES0491, ES0392 and other sheets whose text
+  matches; 2.6.8 adds ES0478's note on unmasked bytes with DQS output on, and
+  2.6.12 keeps only the three workaround options ES0478 gives. 9 are new:
+  2.1.1, 2.2.1, 2.6.1, 2.6.2, 2.6.3, 2.6.14, 2.10.1, and 2.14.2 and 2.14.3
+  (the STM32F0 wording of those I2C entries).
+
+## Status for STM32F412 (ES0305) and STM32F413/F423 (ES0372)
+
+- `errata-es0305.yaml` holds all 72 limitations of ES0305 Rev 15
+  (2025-02-14), Table 3 columns Z, B, 1, C, and `errata-es0372.yaml` all 71
+  of ES0372 Rev 8 (2026-04-08), columns A, 1. Both are read from the PDF
+  itself (SHA-256 in `sources/st.yaml`); the cross-check confirms every
+  Table 3 row. Documentation errata in Table 4 have no record.
+- Revision maps from Table 2: `revisions-stm32f412.yaml` (Z 0x1001, B
+  0x2000, 1 and C both 0x3000) and `revisions-stm32f413-423.yaml` (A and 1
+  both 0x1000). Revisions that share a REV_ID are merged cells in Table 2;
+  the package marking tells them apart. No `device_id` is set.
+- Only ES0305 2.2.13 (Flash sector erase on sectors 5 to 11) differs between
+  columns: revision Z only, fixed in B.
+- ES0372 describes a section 2.2.13 (overconsumption entering Shutdown with
+  the SMPS) that neither Table 3 nor Table 4 lists; it has no record.
+- Most summaries are reused from sheets whose text matches. New ones: ES0305
+  2.2.13 and ES0372 2.14.6 (SPI CRC frozen in DMA full-duplex mode). The
+  FSMC records name the controller as each sheet does.

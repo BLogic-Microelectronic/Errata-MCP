@@ -89,7 +89,8 @@ def unknown_chip_message(server, chip):
 
 
 def test_unknown_chip_lists_only_close_part_numbers(server):
-    text = unknown_chip_message(server, "STM32H723ZG")
+    # STM32H723ZG became known with ES0491; STM32H744ZI is not an ST part number.
+    text = unknown_chip_message(server, "STM32H744ZI")
     assert "STM32H743xI" in text and "list_chips" in text
     assert "ESP32" not in text and "nRF52" not in text
 

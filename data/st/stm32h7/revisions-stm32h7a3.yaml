@@ -1,0 +1,26 @@
+# Silicon revisions of STM32H7A3xI/G, STM32H7B0xB and STM32H7B3xI, from ES0478
+# Rev 12, Table 2 ("Device variants"), which gives every line the same two
+# revisions: marking Z with REV_ID 0x1001 and marking X with REV_ID 0x1007.
+# The DEV_ID of this group is not set here: no ST document read for this file
+# states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32h7
+part_numbers: [STM32H7A3xI, STM32H7A3xG, STM32H7B0xB, STM32H7B3xI]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDC (ES0478 Table 2, note 2).
+revisions:
+  - name: "Z"
+    id_value: "0x1001"
+  - name: "X"
+    id_value: "0x1007"
+source:
+  document_id: ES0478
+  document_revision: "12"
+  date: 2025-07-03
+  title: STM32H7A3xI/G, STM32H7B0xB and STM32H7B3xI device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0478-stm32h7a3xig-stm32h7b0xb-and-stm32h7b3xi-device-errata-stmicroelectronics.pdf
+  section: Table 2
