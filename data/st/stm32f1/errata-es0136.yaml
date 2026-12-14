@@ -1,0 +1,1631 @@
+# STM32F100xC/D/E errata from ST ES0136 Rev 7 (2022-08-19).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 3 has one status column, Rev. A, so every record lists revision A and
+# none has a fixed-in revision. Sections 2.4.2 and 2.7.2 and the repeated
+# IWDG sections 2.8.3 and 2.8.4 are not in Table 3 and have no record.
+# The I2C1/SPI3 conflict is numbered 2.2.10 in Table 3 and in its own heading,
+# although it sits among the GPIO sections of 2.3; the records use 2.2.10.
+# Where ES0136 prints the same section as ES0340 (STM32F103xC/D/E), the summary
+# written for ES0340 was reused after reading both; each record cites ES0136.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32f1-100hd-ldrd-base-in-list-interrupted
+  vendor_ref: Arm 602117
+  vendor: st
+  family: stm32f1
+  part_numbers: &id001
+  - STM32F100xC
+  - STM32F100xD
+  - STM32F100xE
+  affected_silicon_revisions: &id002
+  - A
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 LDRD whose base register is also loaded can leave a wrong base
+  description_summary: 'An LDRD that loads its own base register (LDRD Ra, Rb, [Ra, #imm]) and runs from
+    the system-bus region can stop after the first load if an interrupt or a bus fault hits the second
+    one, leaving the base register wrong.'
+  trigger_conditions:
+  - 'LDRD Ra, Rb, [Ra, #imm] executed from the system-bus memory region'
+  - An interrupt or a bus fault during the second load
+  workaround:
+    status: available
+    summary: Code running from internal flash is not affected; current compilers do not emit the sequence,
+      and a compiler vendor scan tool can find it in older builds.
+    steps:
+    - Code executed from the internal flash is not affected.
+    - Build with a current compiler release, which no longer generates this sequence.
+    - For code built with older compilers, use the compiler vendor's scanning tool to find the sequence.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.1.1
+  tags:
+  - cortex-m3
+  - assembly
+- id: st-stm32f1-100hd-event-register-not-set-by-interrupt
+  vendor_ref: Arm 563915
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 WFE misses an interrupt that arrives just before it
+  description_summary: If the interrupt meant to end a WFE arrives before the WFE executes, the event
+    register is not set, so the core sleeps until some other event or interrupt comes.
+  trigger_conditions:
+  - WFE used to wait for an interrupt
+  - The interrupt occurs before the WFE instruction executes
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: 'Wake the core from WFE with an event instead of an interrupt: configure the EXTI line in
+      event mode.'
+    steps:
+    - To wake the core from WFE, configure the external or internal EXTI line in event mode instead of
+      interrupt mode.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.1.2
+  tags:
+  - cortex-m3
+  - low-power
+- id: st-stm32f1-100hd-interrupted-load-to-sp
+  vendor_ref: Arm 752419
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 load into SP interrupted mid-transfer can misbehave
+  description_summary: If an interrupt arrives during the data phase of a single-word load whose destination
+    is SP, the load is executed again after the interrupt returns. With base-register writeback forms
+    the base register is updated twice, so SP can end up loaded from the wrong address.
+  trigger_conditions:
+  - A single-word LDR with SP (R13) as destination, typically in hand-written assembly
+  - An interrupt is taken during the data phase of that load
+  workaround:
+    status: available
+    summary: Load the value into a general-purpose register first, then move it into SP.
+    steps:
+    - Replace LDR SP, [...] with LDR Rx, [...] followed by MOV SP, Rx.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.1.3
+  tags:
+  - cortex-m3
+  - assembly
+- id: st-stm32f1-100hd-svc-busfault-out-of-order
+  vendor_ref: Arm 740455
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 SVC and a following fetch fault may be taken out of order
+  description_summary: When an SVC executes while the fetch of the next instruction faults, the MemManage
+    or BusFault handler can be entered for an instruction that should not have run.
+  trigger_conditions:
+  - SVC handler does not return to the stacked return address
+  - The instruction fetch right after the SVC faults
+  workaround:
+    status: available
+    summary: Only relevant when both conditions hold; then put padding such as NOPs between the SVC and
+      the faulting code.
+    steps:
+    - Only needed when the SVC handler does not return to the stacked return address and the instruction
+      fetch after the SVC faults.
+    - In that case, insert padding such as NOP instructions between the SVC and the faulting code.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.1.4
+  tags:
+  - cortex-m3
+- id: st-stm32f1-100hd-bkpt-debug-monitor-dfsr
+  vendor_ref: Arm 463763
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 BKPT in debug monitor mode can leave DFSR bit 1 clear
+  description_summary: A BKPT executed in debug monitor mode runs the monitor handler without setting
+    bit 1 of DFSR when another interrupt was being handled just before the BKPT.
+  trigger_conditions:
+  - Debug monitor mode in use
+  - An interrupt is being processed just before a BKPT executes
+  workaround:
+    status: available
+    summary: If the debug monitor is entered with no DFSR bit set, treat it as a BKPT in debug monitor
+      mode.
+    steps:
+    - When the debug monitor is entered with no DFSR bit set, treat it as a BKPT executed in debug monitor
+      mode.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.1.5
+  tags:
+  - cortex-m3
+- id: st-stm32f1-100hd-sleeponexit-single-instruction-isr
+  vendor_ref: Arm 463764
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 may freeze with SLEEPONEXIT and single-instruction ISRs
+  description_summary: With SLEEPONEXIT set, the core can freeze when a one-instruction ISR is preempted
+    by another one-instruction ISR while only one interrupt is active; a new preempting interrupt releases
+    it.
+  trigger_conditions:
+  - SLEEPONEXIT enabled
+  - ISRs that contain a single instruction, one preempting the other
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: 'Make sure no ISR is a single instruction: add a NOP before the BX or BLX that ends an empty
+      handler.'
+    steps:
+    - 'Do not use a single-instruction ISR: in an empty handler, put a NOP or another instruction before
+      the BX or BLX that exits.'
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.1.6
+  tags:
+  - cortex-m3
+  - low-power
+- id: st-stm32f1-100hd-debug-stop-systick-wakeup
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: debug
+  title: SysTick interrupt wakes Stop mode while debugging Stop
+  description_summary: With DBG_STOP set in DBGMCU_CR, an enabled SysTick interrupt brings the chip out
+    of Stop mode.
+  trigger_conditions:
+  - DBG_STOP set in DBGMCU_CR
+  - SysTick interrupt enabled when entering Stop mode
+  workaround:
+    status: available
+    summary: Disable the SysTick interrupt while debugging Stop mode.
+    steps:
+    - Disable the SysTick interrupt while debugging Stop mode.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - low-power
+- id: st-stm32f1-100hd-debug-stop-wfe-skips-instructions
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: debug
+  title: Instructions after WFE can be skipped when debugging Stop mode
+  description_summary: With DBG_STOP set and Stop mode entered through WFE, some instructions that follow
+    the WFE may not run after wakeup.
+  trigger_conditions:
+  - DBG_STOP set in DBGMCU_CR
+  - Stop mode entered with WFE
+  workaround:
+    status: available
+    summary: Put the WFE in its own function with one NOP between the WFE and the BX LR.
+    steps:
+    - To debug Stop mode entered with WFE, put the WFE in a dedicated function.
+    - Place exactly one NOP between the WFE and the BX LR that returns.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.2.2
+  tags:
+  - low-power
+- id: st-stm32f1-100hd-standby-multiple-wakeup-sources
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: power
+  title: Standby may not wake up when several wakeup sources are used
+  description_summary: Wakeup sources are OR-ed before the edge detector that sets WUF. If one source
+    is still high when CWUF clears the flag, later wakeup edges are masked and the chip can stay in Standby.
+  trigger_conditions:
+  - More than one wakeup source configured for Standby
+  - A source is still high when WUF is cleared
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Disable the wakeup sources, clear their flags, enable them again and only then enter Standby.
+      A source still high then causes an immediate wakeup (power reset) instead of a missed one.
+    steps:
+    - Disable every wake-up source in use.
+    - Clear all related wake-up flags.
+    - Enable the wake-up sources again.
+    - Enter Standby mode; a source that is still high wakes the device at once with a power reset.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.2.3
+  tags:
+  - low-power
+  - standby
+- id: st-stm32f1-100hd-lse-startup-harsh-environment
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSE may not start on uncoated boards in damp or frosty conditions
+  description_summary: Leakage paths on the OSC32_IN/OSC32_OUT tracks of an uncoated PCB, made worse by
+    humidity or frost, can stop the LSE oscillator from starting at the first backup-domain power-on,
+    whatever the crystal.
+  trigger_conditions:
+  - Uncoated PCB
+  - Humidity or frost around the LSE tracks
+  - First power-on of the backup domain
+  workaround:
+    status: available
+    summary: Fit an external 16 to 22 MΩ feedback resistor in parallel with the crystal; AN2867 covers
+      crystal choice and layout.
+    steps:
+    - Fit an extra feedback resistor of 16 to 22 MΩ in parallel with the LSE crystal.
+    - See AN2867 for compatible crystals and board layout.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.2.4
+  tags:
+  - lse
+  - board-design
+- id: st-stm32f1-100hd-rdp-pc-nvic-accessible
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: flash
+  title: Read protection still lets a debugger reach the PC and NVIC
+  description_summary: With readout protection set, a debugger can still access the program counter and
+    NVIC registers; moving the vector table and triggering interrupts can expose parts of the flash contents
+    in core registers.
+  trigger_conditions:
+  - Readout protection (RDP) relied on to keep flash contents secret
+  - Debug port reachable
+  impact: security
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.2.5
+  tags:
+  - rdp
+- id: st-stm32f1-100hd-tap-capture-ir-pattern
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: debug
+  title: Boundary-scan TAP shifts out the last IR value after Capture-IR
+  description_summary: After the Capture-IR state the two low instruction-register bits should read 01,
+    but the TAP shifts out whatever was last loaded.
+  trigger_conditions:
+  - JTAG boundary-scan test that checks the Capture-IR pattern
+  workaround:
+    status: available
+    summary: Ignore the value shifted out after Capture-IR; check all IR bits rather than the fixed 01
+      pattern.
+    steps:
+    - Ignore the data shifted out after Capture-IR in the boundary scan flow.
+    - Check all instruction register bits, not only the two least significant bits.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.2.6
+  tags:
+  - jtag
+  - boundary-scan
+- id: st-stm32f1-100hd-flash-bsy-one-cycle-late
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: flash
+  title: Flash BSY bit rises one cycle after STRT is set
+  description_summary: After STRT is set in the flash control register to start an erase, BSY is set one
+    cycle later, so reading the status register straight away returns BSY = 0.
+  trigger_conditions:
+  - Software sets STRT and polls BSY in the very next cycle
+  workaround:
+    status: available
+    summary: Read BSY at least one cycle after setting STRT.
+    steps:
+    - Read BSY at least one cycle after setting STRT.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.2.7
+  tags:
+  - erase
+- id: st-stm32f1-100hd-lsi-not-stable-at-lsirdy
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSI may still be off its specified frequency when LSIRDY sets
+  description_summary: When LSIRDY goes high, the LSI clock can still be outside the fLSI range given
+    in the datasheet.
+  trigger_conditions:
+  - Code uses the LSI (e.g. for IWDG or RTC) right after LSIRDY is set
+  workaround:
+    status: available
+    summary: Wait 100 µs in software after LSIRDY is set.
+    steps:
+    - After LSIRDY is set, wait 100 µs in software before relying on the LSI frequency.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.2.8
+  tags:
+  - lsi
+- id: st-stm32f1-100hd-idd-max-run-from-ram-raised
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: power
+  title: Higher maximum IDD in Run mode with code executed from RAM
+  description_summary: The maximum supply current for Run mode with code executed from RAM, AHB clock
+    at 24 MHz, external clock and all peripherals disabled is raised to 10.9 mA at 85 °C (from 8.4 mA)
+    and 11.5 mA at 105 °C (from 8.5 mA).
+  trigger_conditions:
+  - Run mode with code executed from RAM
+  - AHB clock 24 MHz from an external clock, all peripherals disabled
+  workaround:
+    status: none
+    summary: None; budget for the new maximum values.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.2.9
+- id: st-stm32f1-100hd-i2c1-smba-conflicts-spi3-mosi
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: I2C1 SMBA conflicts with SPI3_MOSI on PB5 when SPI3 is master
+  description_summary: With I2C1 and SPI3 clocked and PB5 an alternate-function output, SPI3_MOSI and
+    I2C1_SMBA conflict, even when SMBA is not used.
+  trigger_conditions:
+  - I2C1 and SPI3 clocked
+  - SPI3 in master mode
+  - PB5 configured as an alternate-function output
+  workaround:
+    status: available
+    summary: Do not use I2C1 while SPI3 is a master; disable the I2C1 clock in that case.
+    steps:
+    - Do not use I2C1 together with SPI3 in master mode.
+    - When SPI3 is in master mode, disable the I2C1 clock.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.2.10
+- id: st-stm32f1-100hd-spi1-slave-blocks-usart2-ck
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: USART2 synchronous clock cannot be used while SPI1 is a slave
+  description_summary: With SPI1 and USART2 clocked and PA4 an alternate-function output, USART2_CK does
+    not work while SPI1 is in slave mode.
+  trigger_conditions:
+  - SPI1 and USART2 clocked
+  - SPI1 in slave mode
+  - USART2 in synchronous mode (USART2_CK on PA4)
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - pin-conflict
+  - spi
+  - usart
+- id: st-stm32f1-100hd-spi1-master-blocks-usart2-ck
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: USART2_CK not output while SPI1 is master with software NSS
+  description_summary: With SPI1 and USART2 clocked and PA4 an alternate-function output, USART2_CK does
+    not reach the pin when SPI1 is a master with software NSS management.
+  trigger_conditions:
+  - SPI1 and USART2 clocked
+  - SPI1 master with software NSS
+  - USART2 in synchronous mode (USART2_CK on PA4)
+  impact: functional
+  workaround:
+    status: available
+    summary: Set SSOE in SPI1_CR2 so the pin is driven as an output.
+    steps:
+    - Set SSOE in SPI1_CR2 so the pin is driven as an output for USART2_CK.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.3.2
+  tags:
+  - pin-conflict
+  - spi
+  - usart
+- id: st-stm32f1-100hd-spi2-slave-blocks-usart3-ck
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: USART3 synchronous clock cannot be used while SPI2 is a slave
+  description_summary: With SPI2 and USART3 clocked and PB12 an alternate-function output, USART3_CK does
+    not work while SPI2 is in slave mode.
+  trigger_conditions:
+  - SPI2 and USART3 clocked
+  - SPI2 in slave mode
+  - USART3 in synchronous mode (USART3_CK on PB12)
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.3.3
+  tags:
+  - pin-conflict
+  - spi
+  - usart
+- id: st-stm32f1-100hd-spi2-master-blocks-usart3-ck
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: USART3_CK not output while SPI2 is master with software NSS
+  description_summary: With SPI2 and USART3 clocked and PB12 an alternate-function output, USART3_CK does
+    not reach the pin when SPI2 is a master with software NSS management.
+  trigger_conditions:
+  - SPI2 and USART3 clocked
+  - SPI2 master with software NSS
+  - USART3 in synchronous mode (USART3_CK on PB12)
+  impact: functional
+  workaround:
+    status: available
+    summary: Set SSOE in SPI2_CR2 so the pin is driven as an output.
+    steps:
+    - Set SSOE in SPI2_CR2 so the pin is driven as an output for USART3_CK.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.3.4
+  tags:
+  - pin-conflict
+  - spi
+  - usart
+- id: st-stm32f1-100hd-i2c2-smba-conflicts-spi2-usart3-pb12
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: I2C2 SMBA conflicts with SPI2_NSS and USART3_CK on PB12
+  description_summary: With I2C2 and SPI2 or USART3 clocked and PB12 an alternate-function output, I2C2_SMBA
+    conflicts with SPI2_NSS in output mode and with USART3_CK, and PB12 is driven to 1 by default.
+  trigger_conditions:
+  - I2C2 clocked together with SPI2 or USART3
+  - PB12 configured as an alternate-function output
+  workaround:
+    status: available
+    summary: Use SMBA as an output only with SPI2 master and software NSS; do not use SPI2 otherwise,
+      or USART3 in synchronous mode, with I2C2.
+    steps:
+    - Use I2C2 SMBA as an output only when SPI2 is in master mode with software NSS management.
+    - Otherwise do not use SPI2 together with I2C2.
+    - Do not use USART3 in synchronous mode together with I2C2.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.3.5
+- id: st-stm32f1-100hd-i2c1-smba-conflicts-spi1-remap-mosi
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: I2C1 SMBA conflicts with remapped SPI1 MOSI on PB5
+  description_summary: With I2C1 and SPI1 clocked, SPI1 remapped and PB5 an alternate-function output,
+    the SPI1 MOSI and I2C1 SMBA signals conflict.
+  trigger_conditions:
+  - I2C1 and SPI1 clocked
+  - SPI1 remapped and used in master mode
+  - PB5 configured as an alternate-function output
+  workaround:
+    status: available
+    summary: Do not use remapped SPI1 as a master together with I2C1; disable the I2C1 clock while SPI1
+      is remapped.
+    steps:
+    - Do not use remapped SPI1 in master mode together with I2C1.
+    - When SPI1 is remapped, disable the I2C1 clock.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.3.6
+- id: st-stm32f1-100hd-i2c1-smba-blocks-tim3-ch2-remap
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: I2C1 SMBA forces PB5 high, blocking remapped TIM3_CH2 output
+  description_summary: With I2C1 and TIM3 clocked and PB5 an alternate-function output, TIM3_CH2 and I2C1_SMBA
+    conflict; PB5 is forced to 1, so TIM3_CH2 cannot be used as an output there.
+  trigger_conditions:
+  - I2C1 and TIM3 clocked
+  - TIM3_CH2 remapped to PB5
+  - PB5 configured as an alternate-function output
+  workaround:
+    status: available
+    summary: Use TIM3_CH2 on PB5 in input mode only.
+    steps:
+    - Use the remapped TIM3_CH2 in input mode only.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.3.7
+- id: st-stm32f1-100hd-usart-tx-blocks-shared-pin
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Idle USARTx_TX output blocks other alternate functions on its pin
+  description_summary: In receive-only mode the USARTx_TX output is still held at 1, so the same pin cannot
+    output another alternate function. This applies to every USARTx_TX pin shared with another alternate-function
+    output.
+  trigger_conditions:
+  - USART clocked in receive-only mode (TE = 0 in USARTx_CR1)
+  - Another peripheral's alternate-function output on the USARTx_TX pin
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not use that pin in alternate-function output mode for the other peripheral; use it as
+      an input only.
+    steps:
+    - Do not use the I/O of USARTx_TX in alternate function output mode for another peripheral.
+    - Use it only as an input, with TE cleared in USARTx_CR1.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.3.8
+  tags:
+  - pin-conflict
+  - usart
+- id: st-stm32f1-100hd-dma-gif-clear-hides-transfer-error
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: dma
+  title: Clearing GIFx at a transfer error leaves the DMA channel enabled
+  description_summary: If software clears a channel's global flag through CGIFx in DMA_IFCR in the same
+    cycle as a transfer error raises TEIFx and GIFx, the channel is not disabled automatically and TEIFx
+    is not set.
+  trigger_conditions:
+  - DMA channel active
+  - Software clears GIFx (CGIFx) while the channel runs
+  - A transfer error occurs in that same cycle
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not clear GIFx while the channel is active; use the HTIFx, TCIFx and TEIFx flags and their
+      own clear bits.
+    steps:
+    - While a channel is active, do not clear its GIFx flag; clear HTIFx, TCIFx and TEIFx through their
+      own clear bits instead.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - dma-errors
+- id: st-stm32f1-100hd-dummy-reads-synchronous-burst
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Extra dummy reads at the end of synchronous burst reads
+  description_summary: A burst read from a synchronous memory ends with extra reads, as many as the AHB
+    data size needs (two 16-bit reads for a 32-bit access to a 16-bit memory). The values are discarded,
+    so nothing fails functionally.
+  trigger_conditions:
+  - Burst reads from a synchronous memory through the FSMC
+  - Memory where an extra read has side effects (e.g. a FIFO)
+  impact: performance
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - synchronous-memory
+- id: st-stm32f1-100hd-adc-in0-glitch-on-injection
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: adc
+  title: Small glitch on PA0 (ADC input 0) at injected conversions
+  description_summary: Internal coupling puts a glitch under 150 mV, about 10 ns long, on PA0 at the start
+    and end of each injected sequence, whatever channels are converted. A digital output or a digital
+    input driven below 5 kΩ is not disturbed, and single-ADC injected results are not affected.
+  trigger_conditions:
+  - ADC injected conversions with a trigger
+  - PA0 used as an analog input or as a high-impedance signal
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - injected
+- id: st-stm32f1-100hd-pwm-rearmed-after-system-break
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: PWM restarts after a system break in automatic output enable mode
+  description_summary: With AOE set, a break only stops PWM until the next counter period. Because the
+    timer's system break input is not latched, a system break (for example from the clock security system)
+    also lets the PWM restart on the next period instead of stopping it for good.
+  trigger_conditions:
+  - Advanced-control timer with automatic output enable (AOE) set
+  - System break source such as the clock security system relied on to stop PWM
+  impact: functional
+  workaround:
+    status: partial
+    summary: Do cycle-by-cycle control with the output-clear function (OCxCE in TIMx_CCMRx) and keep the
+      break input for fault protection only, with AOE cleared.
+    steps:
+    - Implement control loops with the output compare clear function (OCxCE in TIMx_CCMRx).
+    - Use the break input only for fault protection, with AOE cleared.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - pwm
+  - break
+- id: st-stm32f1-100hd-consecutive-compare-missed
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: Second of two back-to-back compare matches is missed
+  description_summary: 'If CCR is changed so that the counter matches it on two consecutive timer clocks,
+    the second match is lost at the period edges: edge-aligned ARR to 0, centre-aligned ARR-1 to ARR at
+    the crest, or 1 to 0 at the valley (RCR = 0). Toggle mode then toggles once, and in centre mode no
+    compare interrupt is raised.'
+  trigger_conditions:
+  - CCR updated so that CNT equals it on two consecutive counter clocks
+  - Edge-aligned rollover, or centre-aligned crest or valley with TIMx_RCR = 0
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.7.3
+  tags:
+  - output-compare
+- id: st-stm32f1-100hd-ocref-clr-with-external-reset
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: Output-compare clear fails with an external counter reset
+  description_summary: In reset, combined reset plus trigger, or combined gated plus reset slave modes,
+    the ocref_clr event is not generated correctly; if ocref_clr clears the output and the timer reset
+    comes before the compare event, the PWM output stays inactive one extra cycle.
+  trigger_conditions:
+  - Slave mode reset, combined reset + trigger, or combined gated + reset
+  - Output cleared by ocref_clr
+  - Timer reset before the programmed compare event
+  impact: functional
+  workaround:
+    status: partial
+    summary: Clear the output with the BKIN input and AOE = 1, or mask the timer reset during the PWM
+      on-time (for example with a spare compare channel in open-drain mode pulling the reset line low).
+    steps:
+    - Either clear the output through BKIN (or BKIN2) with automatic output enable (AOE = 1).
+    - Or mask the timer reset during the PWM on-time so it cannot come before the compare event, for example
+      by pulling the reset line low with a spare compare channel's open-drain output.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.7.4
+  tags:
+  - pwm
+  - ocref-clr
+- id: st-stm32f1-100hd-capture-flag-missing
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: Capture during a CCRx read can clear CCxIF without setting CCxOF
+  description_summary: A capture that happens while software reads CCRx can clear the capture flag without
+    setting the overcapture flag, although the new value is stored in the register.
+  trigger_conditions:
+  - Input capture in use
+  - A new capture occurs while CCRx is being read
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Enable an EXTI interrupt on the capture pin just before reading the capture register in the
+      capture interrupt and disable it just after, so a missed capture is seen by EXTI.
+    steps:
+    - In the capture interrupt, enable an EXTI interrupt on the capture pin just before reading the capture
+      register.
+    - Disable it just after the read, so a missed capture shows up as an EXTI event.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.7.5
+  tags:
+  - input-capture
+- id: st-stm32f1-100hd-overcapture-detected-early
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: Overcapture flag set although no capture was lost
+  description_summary: CCxOF can be set when a capture occurs during a read of the capture register even
+    though both the old and the new value were handled correctly, at the overcapture limit.
+  trigger_conditions:
+  - Input capture at the overcapture limit
+  - A capture occurs during a read of the capture register
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.7.6
+  tags:
+  - input-capture
+- id: st-stm32f1-100hd-ocref-clr-100-percent-pwm
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: PWM at 100 % duty does not restart after OCREF_CLR
+  description_summary: When OCREF_CLR is high, OCxREF is de-asserted and the PWM normally restarts at
+    the next overflow. With 100 % duty (CCRx above ARR) it never restarts and OCxREF stays de-asserted.
+  trigger_conditions:
+  - OCREF_CLR used to clear the PWM output
+  - PWM duty set to 100 % (CCRx > ARR)
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.7.7
+  tags:
+  - pwm
+  - ocref-clr
+- id: st-stm32f1-100hd-iwdg-rvu-not-cleared-low-apb
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG RVU flag never clears when the APB clock is too slow
+  description_summary: After a write to IWDG_RLR sets RVU, hardware clears it only if the APB clock is
+    at least twice the IWDG clock; otherwise RVU stays set and IWDG_RLR cannot be written again.
+  trigger_conditions:
+  - IWDG reload value written
+  - APB clock lower than twice the IWDG clock
+  impact: functional
+  workaround:
+    status: available
+    summary: Run the APB clock above twice the IWDG clock frequency.
+    steps:
+    - Run the APB clock at more than twice the IWDG clock.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - iwdg
+- id: st-stm32f1-100hd-iwdg-pvu-not-cleared-low-apb
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG PVU flag never clears when the APB clock is too slow
+  description_summary: After a write to IWDG_PR sets PVU, hardware clears it only if the APB clock is
+    at least twice the IWDG clock; otherwise PVU stays set and IWDG_PR cannot be written again.
+  trigger_conditions:
+  - IWDG prescaler written
+  - APB clock lower than twice the IWDG clock
+  impact: functional
+  workaround:
+    status: available
+    summary: Run the APB clock above twice the IWDG clock frequency.
+    steps:
+    - Run the APB clock at more than twice the IWDG clock.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - iwdg
+- id: st-stm32f1-100hd-iwdg-flags-stuck-in-stop
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG RVU/PVU stay set if Stop mode follows the write at once
+  description_summary: Entering Stop mode straight after writing IWDG_RLR or IWDG_PR leaves RVU or PVU
+    set; the next write then waits forever for the flag and the watchdog resets the chip when it times
+    out.
+  trigger_conditions:
+  - IWDG_RLR or IWDG_PR written
+  - Stop mode entered before RVU/PVU in IWDG_SR clear
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Wait for RVU and PVU in IWDG_SR to clear before entering Stop mode.
+    steps:
+    - Wait until RVU and PVU in IWDG_SR are cleared before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.8.5
+  tags:
+  - iwdg
+  - low-power
+- id: st-stm32f1-100hd-events-before-current-byte
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C events must be handled before the current byte finishes
+  description_summary: If events EV7, EV7_1, EV6_1, EV6_3, EV2, EV8 or EV3 are not serviced before the
+    byte in progress completes, the peripheral can receive an extra byte, read the same data twice or
+    lose data.
+  trigger_conditions:
+  - I2C driven by polling or by interrupts that can be delayed
+  - An event (EV7, EV7_1, EV6_1, EV6_3, EV2, EV8, EV3) serviced late
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use DMA (except for single-byte master reception), or give the I2C interrupts the highest
+      priority; for EV6_1 and EV6_3 the sheet also gives an SCL-stretching sequence using the GPIO.
+    steps:
+    - Use the I2C with DMA, except when the master receives a single byte.
+    - Or give the I2C interrupts the highest priority so they cannot be interrupted.
+    - 'For EV6_1 (master receiving 2 bytes): when ADDR = 1, drive SCL low as a GPIO open-drain output,
+      clear ADDR by reading SR1 then SR3, set ACK = 0, then give SCL back to the alternate function.'
+    - 'For EV6_3 (master receiving 1 byte): when ADDR = 1, set ACK = 0, drive SCL low as a GPIO open-drain
+      output, clear ADDR by reading SR1 then SR3, set STOP = 1, then give SCL back to the alternate function.'
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - master-receiver
+- id: st-stm32f1-100hd-wrong-data-read-at-stop
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Last byte can be corrupted when a master receiver closes with method 2
+  description_summary: In master receiver mode with BTF-based closing (method 2), if Data N-1 is not read
+    before the STOP is sent, the byte in the shift register (Data N) is shifted one bit left and read
+    wrong.
+  trigger_conditions:
+  - I2C master receiver ending a transfer with BTF (method 2)
+  - An interrupt delays the read of Data N-1 after STOP is programmed
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Stretch SCL by switching it to GPIO open-drain low around the STOP and the read of Data N-1,
+      or mask interrupts over that window, or handle RxNE with DMA or a top-priority interrupt so BTF
+      never sets.
+    steps:
+    - Stretch SCL by driving it low as a GPIO open-drain output before setting STOP (or before reading
+      Data N-2), and give it back to the alternate function after reading Data N-1.
+    - Or mask all active interrupts from setting STOP (or reading Data N-2) until Data N-1 has been read.
+    - Or handle RxNE with DMA or a top-priority interrupt so BTF never gets set.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - master-receiver
+- id: st-stm32f1-100hd-smbus-not-fully-supported
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C cannot NACK an invalid byte, so SMBus 2.0 is not fully met
+  description_summary: The I2C peripheral cannot answer an invalid byte or command with a NACK, so it
+    does not fully comply with SMBus 2.0.
+  trigger_conditions:
+  - I2C used as an SMBus device that must reject invalid bytes or commands
+  impact: functional
+  workaround:
+    status: available
+    summary: Check writes at a higher level, for example with the SMBALERT pin, the alert response address
+      protocol or the host notify protocol.
+    steps:
+    - 'Confirm writes at the target with a higher-level mechanism: the SMBALERT pin, the alert response
+      address protocol or host notify.'
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.9.3
+  tags:
+  - smbus
+- id: st-stm32f1-100hd-master-misplaced-stop
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master misbehaves after a misplaced STOP
+  description_summary: After a STOP that is not at the end of a byte, a START immediately followed by
+    STOP leaves BERR clear and the peripheral cannot send another START; other misplaced STOPs set BERR,
+    and a pending START is then not generated correctly.
+  trigger_conditions:
+  - I2C master mode
+  - A STOP appears on the bus outside a byte boundary, for example from noise
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Use a timeout on SB after setting START, and on timeout or on BERR with START set, reset
+      the peripheral with its SWRST bit.
+    steps:
+    - After setting START, wait for SB with a timeout.
+    - If the timeout expires, or BERR is seen while START is set, reset the peripheral with SWRST in I2C_CR2.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.9.4
+  tags:
+  - bus-error
+- id: st-stm32f1-100hd-repeated-start-setup-time
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Repeated-START setup time slightly violated at 88 to 100 kHz
+  description_summary: In standard-mode master operation between 88 and 100 kHz, tSU;STA for a repeated
+    START can be slightly short when SCL rises in more than 300 ns without stretching, or when the slave
+    stretches SCL. Fast mode is not affected.
+  trigger_conditions:
+  - I2C master in standard mode at 88 to 100 kHz
+  - Repeated START with slow SCL rise or slave clock stretching
+  impact: functional
+  workaround:
+    status: available
+    summary: Run the bus at 88 kHz or below, or use Fast mode if the slave supports it.
+    steps:
+    - Run the bus at 88 kHz or below.
+    - Or use Fast mode if the slave supports it.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.9.5
+  tags:
+  - timing
+- id: st-stm32f1-100hd-slave-nostretch-data-valid-time
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Slave transmitter with NOSTRETCH can break data timing without OVR
+  description_summary: In slave transmit mode with NOSTRETCH = 1, writing DR late but just before the
+    SCL rising edge breaks tVD;DAT, tVD;ACK and tHD;DAT, and SDA may change while SCL is high; OVR is
+    not set, so the fault goes unnoticed.
+  trigger_conditions:
+  - I2C slave transmitter with NOSTRETCH = 1 in I2C_CR1
+  - DR written late after TXE or ADDR
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Enable clock stretching if the master allows it; otherwise write DR quickly (high-priority
+      interrupt or DMA), keep NOSTRETCH for slow buses, and use the sheet's OVR-based sequence for the
+      first byte if it cannot be written in time.
+    steps:
+    - If the master allows it, enable clock stretching by clearing NOSTRETCH in I2C_CR1.
+    - Otherwise, write DR fast enough after TXE or ADDR, using a top-priority interrupt or DMA, and use
+      NOSTRETCH mode only on a slow bus.
+    - 'If the first byte cannot be written before the next SCL rising edge: clear ADDR, wait for OVR,
+      clear OVR and write the first byte; the master must discard the first byte it receives.'
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.9.6
+  tags:
+  - slave
+  - nostretch
+- id: st-stm32f1-100hd-analog-filter-locks-busy
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C analog filter can stick low and lock the BUSY flag
+  description_summary: After power-on reset or ESD stress the analog filters can randomly stay low while
+    SCL and SDA are high. BUSY is then set, the peripheral cannot become master, and neither SWRST, a
+    peripheral reset nor a system reset clears it.
+  trigger_conditions:
+  - After power-on reset or ESD stress
+  - I2C peripheral reports BUSY with both lines high
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Toggle SCL and SDA by hand as GPIO open-drain outputs in the order the sheet gives, restore
+      them to alternate-function open-drain, then pulse SWRST and set PE again.
+    steps:
+    - Clear PE in I2Cx_CR1.
+    - Configure SCL and SDA as GPIO open-drain outputs driven high and check both read high in GPIOx_IDR.
+    - Drive SDA low and check it, then SCL low and check it.
+    - Drive SCL high and check it, then SDA high and check it.
+    - Configure SCL and SDA back as alternate function open-drain.
+    - Set and then clear SWRST in I2Cx_CR1, and set PE again.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.9.7
+  tags:
+  - busy-flag
+- id: st-stm32f1-100hd-idle-not-detected-fast-transmitter
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART IDLE not detected when the transmitter clock is faster
+  description_summary: If the remote transmitter's clock is faster than the receiver's, the start bit
+    after an idle frame arrives too early, the idle frame is missed and IDLE is not set.
+  trigger_conditions:
+  - IDLE detection relied on
+  - Transmitter clock faster than the USART receiver clock
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - idle-line
+- id: st-stm32f1-100hd-pe-cleared-by-dr-write-full-duplex
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART PE flag can be cleared by a transmit in full duplex
+  description_summary: In full-duplex mode, reading USART_SR for TXE or TC and then writing the data register
+    clears a PE that was set at the end of reception, so software can see PE = 0 after a parity error.
+  trigger_conditions:
+  - Full-duplex USART with parity
+  - Status read and data register written for transmit after a reception with a parity error
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Check PE after each reception and before starting the next transmission.
+    steps:
+    - Check PE after each reception ends and before starting a transmission.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - parity
+- id: st-stm32f1-100hd-pe-not-set-mute-address-mark
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART PE not set for an address received in Mute mode
+  description_summary: When the receiver leaves Mute mode through address-mark detection, an address byte
+    with a parity error still wakes it and PE is not set.
+  trigger_conditions:
+  - Multiprocessor Mute mode with address-mark wakeup
+  - Parity enabled
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.10.3
+  tags:
+  - parity
+  - mute-mode
+- id: st-stm32f1-100hd-break-ignores-ncts
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART sends a break frame regardless of nCTS
+  description_summary: With CTS flow control enabled (CTSE = 1), setting SBK sends a break at the end
+    of the current transmission whatever the nCTS level, so a receiver that is not ready loses it.
+  trigger_conditions:
+  - CTS hardware flow control enabled (CTSE = 1)
+  - Break sent with SBK
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.10.4
+  tags:
+  - flow-control
+  - break
+- id: st-stm32f1-100hd-nrts-low-after-protocol-violation
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART nRTS goes low again after the sender ignores it
+  description_summary: With RTS flow control, nRTS goes high when a byte arrives; if the sender still
+    sends another byte before the first is read, nRTS goes low again at its end and the USART overruns.
+  trigger_conditions:
+  - RTS hardware flow control enabled
+  - The remote device sends while nRTS is high
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Hold nRTS high through the GPIO registers until the data is read, or always read received
+      data faster than the next byte arrives, for example with DMA. Needed only if the remote device breaks
+      the protocol.
+    steps:
+    - Only needed when the other device breaks the protocol.
+    - After a reception, drive nRTS high through the GPIO registers until the USART is ready, then release
+      it.
+    - Or make sure received data is always read before the next reception ends, for example with DMA.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.10.5
+  tags:
+  - flow-control
+- id: st-stm32f1-100hd-crc-runs-with-nss-high
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave CRC keeps counting while NSS is high
+  description_summary: With CRC enabled in slave mode, the CRC is still calculated on the clock while
+    NSS deselects the SPI, so master and slave CRCs can drift apart.
+  trigger_conditions:
+  - SPI slave with CRC enabled
+  - Clock activity while NSS is high
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: 'Between deselection and the next selection, reset the CRC on both sides: clear SPE, clear
+      and set CRCEN, then set SPE.'
+    steps:
+    - Between the slave deselection and the next selection, reset the CRC on both master and slave.
+    - To reset it, clear SPE, clear CRCEN, set CRCEN, then set SPE.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - crc
+- id: st-stm32f1-100hd-crc-corrupted-shared-dma-channel
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI CRC can freeze when another peripheral uses its DMA channel
+  description_summary: With CRC enabled and transfers handled by software, DMA traffic from another peripheral
+    on the SPI's DMA channel near the end of the transfer can freeze the CRC before CRCNEXT is written,
+    giving a CRC error.
+  trigger_conditions:
+  - SPI master or slave with CRC enabled
+  - SPI transfers handled by interrupt or polling
+  - Another peripheral on the same DMA channel running DMA transfers
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use DMA for the SPI transfers where the application allows it.
+    steps:
+    - Where the application allows it, use DMA for the SPI transfers.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - crc
+  - dma
+- id: st-stm32f1-100hd-ws-pcm-long-16-to-32
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S master generates WS every 16 bits in 16-in-32 PCM long mode
+  description_summary: As master in PCM long-frame synchronisation with 16-bit data extended to 32 bits,
+    the I2S toggles WS every 16 bits instead of every 32.
+  trigger_conditions:
+  - I2S master
+  - PCM standard with long frame synchronisation
+  - 16-bit data extended to 32-bit frames
+  impact: functional
+  workaround:
+    status: available
+    summary: Use plain 16-bit mode without extension when PCM long synchronisation is needed as master.
+    steps:
+    - As I2S master in PCM long synchronization mode, use only 16-bit mode without data extension.
+  detectability: static
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.11.3
+  tags:
+  - pcm
+- id: st-stm32f1-100hd-slave-enable-ws-level
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S slave enabled at the wrong WS level stays out of sync
+  description_summary: If an I2S slave is enabled while the master is already clocking and WS is low (I2S
+    standard) or high (MSB/LSB-justified), the slave starts at once and stays desynchronised.
+  trigger_conditions:
+  - I2S slave enabled while the master clock runs
+  - WS at the active level at enable time
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Enable the slave only while the master holds WS high for the I2S standard, or low for MSB/LSB-justified.
+    steps:
+    - Enable the I2S slave while WS is high in I2S protocol mode.
+    - Enable it while WS is low in LSB or MSB justified mode.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.11.4
+  tags:
+  - slave
+- id: st-stm32f1-100hd-slave-desync-on-glitch
+  vendor: st
+  family: stm32f1
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S slave silently loses sync after a glitch on SCK or WS
+  description_summary: A glitch on SCK or WS can put master and slave out of step, and the slave reports
+    no error.
+  trigger_conditions:
+  - I2S slave mode
+  - Noise or glitches on SCK or WS
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Watch WS with an external interrupt and/or SCK with an input-capture interrupt; on a desynchronisation,
+      disable and re-enable the I2S.
+    steps:
+    - Monitor WS with an external interrupt, SCK with an input capture interrupt, or both.
+    - On a desynchronization, disable and enable the I2S again to resynchronize with the master.
+  detectability: documentation_only
+  source:
+    document_id: ES0136
+    document_revision: '7'
+    date: '2022-08-19'
+    title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+    url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+    section: 2.11.5
+  tags:
+  - slave

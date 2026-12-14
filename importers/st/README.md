@@ -192,6 +192,20 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-133)
   while agent A was idle, for A to review.
 
+## Status for STM32F100xC/D/E (ES0136)
+
+- `data/st/stm32f1/errata-es0136.yaml` holds the 53 limitations of ES0136
+  Rev 7 (19 August 2022), Table 3, read on 2026-12-14 through a web text
+  extractor. Where ES0136 prints the same section as ES0340, the ES0340
+  summary was reused after reading both; the IDD (2.2.9) and I2C1/I2C2 pin
+  conflict sections (2.2.10, 2.3.5 to 2.3.7) are new.
+- The I2C1/SPI3 conflict is numbered 2.2.10 in Table 3 and in its heading,
+  although it sits among the GPIO sections; the record keeps 2.2.10.
+- `data/st/stm32f1/revisions-stm32f100hd.yaml` comes from Table 2: one
+  revision, A, with REV_ID 0x1000.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-134)
+  while agent A was idle, for A to review.
+
 ## Status for STM32F303x6/x8 (ES0246)
 
 - `data/st/stm32f3/errata-es0246.yaml` holds the 30 limitations of ES0246
