@@ -1,0 +1,28 @@
+# Silicon revision of STM32WB09xE, from ES0584 Rev 3, Table 2 ("Device
+# variants"): one silicon revision code, Z, printed beside DIE_ID 0x0110.
+# Note 2 of the table calls that value the REVISION[3:0] bitfield of the
+# DIE_ID register, but 0x0110 does not fit a 4-bit field and the extracted
+# cells are flattened, so `revisions` is listed as unverified. The value is
+# kept as printed.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32wb0
+part_numbers: [STM32WB09KE, STM32WB09TE]
+id_source:
+  location: DIE_ID
+  field: REVISION
+  notes: >-
+    ES0584 Table 2, note 2: REVISION[3:0] bitfield of the DIE_ID register. The
+    table prints 0x0110 for revision code Z.
+revisions:
+  - name: "Z"
+    id_value: "0x0110"
+source:
+  document_id: ES0584
+  document_revision: "3"
+  date: 2026-08-10
+  title: STM32WB09xE device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0584-stm32wb09xe-device-errata-stmicroelectronics.pdf
+  section: Table 2
+unverified_fields: [revisions]

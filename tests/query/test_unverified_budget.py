@@ -54,8 +54,9 @@ REVISION_MAP_BUDGET = {
     # sheet prints no REV_ID value, so id_value is null (B-131). STM32F303x6/x8
     # (ES0246): the same (B-132). STM32C551/C552/C562 (ES0661): Table 2 prints
     # no REV_ID (B-138). STM32G563 (ES0656): Table 2 does not list it, so its
-    # A and Z come from Table 3 with no REV_ID (B-139).
-    "st": 12,
+    # A and Z come from Table 3 with no REV_ID (B-139). STM32WB09xE (ES0584):
+    # Table 2 prints DIE_ID 0x0110 but note 2 calls it a 4-bit field (B-153).
+    "st": 13,
     # RM48x: the sheets show the package revision code in example markings
     # without saying which code is which revision (B-116).
     "ti": 8,
@@ -74,7 +75,9 @@ def test_record_marks_match_the_budget(dataset):
         if r.unverified_fields:
             records[r.vendor] += 1
             fields[r.vendor] += len(r.unverified_fields)
-    actual = {v: (records[v], fields[v]) for v in sorted({r.vendor for r in dataset.records})}
+    actual = {
+        v: (records[v], fields[v]) for v in sorted({r.vendor for r in dataset.records})
+    }
     expected = {v: RECORD_BUDGET.get(v, (0, 0)) for v in actual}
     assert actual == expected, (
         "unverified_fields changed: update RECORD_BUDGET in this file and say why in the PR"
@@ -82,7 +85,9 @@ def test_record_marks_match_the_budget(dataset):
 
 
 def test_revision_map_marks_match_the_budget(dataset):
-    maps: Counter[str] = Counter(m.vendor for m in dataset.revision_maps if m.unverified_fields)
+    maps: Counter[str] = Counter(
+        m.vendor for m in dataset.revision_maps if m.unverified_fields
+    )
     actual = {v: maps[v] for v in sorted({m.vendor for m in dataset.revision_maps})}
     expected = {v: REVISION_MAP_BUDGET.get(v, 0) for v in actual}
     assert actual == expected, (
