@@ -233,6 +233,18 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-136)
   while agent A was idle, for A to review.
 
+## Status for STM32C051x6/x8 (ES0624)
+
+- `data/st/stm32c0/errata-es0624.yaml` holds the 24 limitations of ES0624
+  Rev 1 (12 December 2024), read on 2026-12-14 through a web text extractor.
+  Table 3 has one column, Rev. A.
+- 21 sections print the same text and status as ES0569 (STM32C011) and 2.6.4
+  and 2.9.2 the same as ES0486 (STM32G030); those summaries are reused and the
+  generator asserts each status. 2.2.1 (LSE and PC13) is new and covers LQFP
+  packages only.
+- `data/st/stm32c0/revisions-stm32c051.yaml` comes from Table 2: revision A
+  with REV_ID 0x1000 in DBGMCU_IDCODE.
+
 ## Status for STM32U073/U083 (ES0602)
 
 - `data/st/stm32u0/errata-es0602.yaml` holds the 26 limitations of ES0602
