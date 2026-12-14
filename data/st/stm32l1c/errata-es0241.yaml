@@ -1,0 +1,2302 @@
+# STM32L15xxC and STM32L162xC errata from ST ES0241 Rev 6 (2024-08-02).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 3 has four status columns: Rev. A,Z, Rev. Y, Rev. X,W and Rev. 1,V.
+# 61 sections whose summary and workaround read the same as in ES0240, ES0224
+# or ES0125 reuse those summaries after reading both; each record cites
+# ES0241. The documentation errata of Table 4 get no record.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32l1c-151c-ldrd-base-in-list-interrupted
+  vendor_ref: Arm 602117
+  vendor: st
+  family: stm32l1c
+  part_numbers: &id001
+  - STM32L151CC
+  - STM32L151RC
+  - STM32L151UC
+  - STM32L151VC
+  - STM32L152CC
+  - STM32L152RC
+  - STM32L152UC
+  - STM32L152VC
+  - STM32L162RC
+  - STM32L162VC
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 LDRD whose base register is also loaded can leave a wrong base
+  description_summary: 'An LDRD that loads its own base register (LDRD Ra, Rb, [Ra, #imm]) and runs from
+    the system-bus region can stop after the first load if an interrupt or a bus fault hits the second
+    one, leaving the base register wrong.'
+  trigger_conditions:
+  - 'LDRD Ra, Rb, [Ra, #imm] executed from the system-bus memory region'
+  - An interrupt or a bus fault during the second load
+  workaround:
+    status: available
+    summary: Code running from internal flash is not affected; current compilers do not emit the sequence,
+      and a compiler vendor scan tool can find it in older builds.
+    steps:
+    - Code executed from the internal flash is not affected.
+    - Build with a current compiler release, which no longer generates this sequence.
+    - For code built with older compilers, use the compiler vendor's scanning tool to find the sequence.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+  tags:
+  - cortex-m3
+  - assembly
+- id: st-stm32l1c-151c-event-register-not-set-by-interrupt
+  vendor_ref: Arm 563915
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 WFE misses an interrupt that arrives just before it
+  description_summary: If the interrupt meant to end a WFE arrives before the WFE executes, the event
+    register is not set, so the core sleeps until some other event or interrupt comes.
+  trigger_conditions:
+  - WFE used to wait for an interrupt
+  - The interrupt occurs before the WFE instruction executes
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: 'Wake the core from WFE with an event instead of an interrupt: configure the EXTI line in
+      event mode.'
+    steps:
+    - To wake the core from WFE, configure the external or internal EXTI line in event mode instead of
+      interrupt mode.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.1.2
+  tags:
+  - cortex-m3
+  - low-power
+- id: st-stm32l1c-151c-interrupted-load-to-sp
+  vendor_ref: Arm 752419
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 load into SP interrupted mid-transfer can misbehave
+  description_summary: If an interrupt arrives during the data phase of a single-word load whose destination
+    is SP, the load is executed again after the interrupt returns. With base-register writeback forms
+    the base register is updated twice, so SP can end up loaded from the wrong address.
+  trigger_conditions:
+  - A single-word LDR with SP (R13) as destination, typically in hand-written assembly
+  - An interrupt is taken during the data phase of that load
+  workaround:
+    status: available
+    summary: Load the value into a general-purpose register first, then move it into SP.
+    steps:
+    - Replace LDR SP, [...] with LDR Rx, [...] followed by MOV SP, Rx.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.1.3
+  tags:
+  - cortex-m3
+  - assembly
+- id: st-stm32l1c-151c-svc-busfault-out-of-order
+  vendor_ref: Arm 740455
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M3 SVC and a following fetch fault may be taken out of order
+  description_summary: When an SVC executes while the fetch of the next instruction faults, the MemManage
+    or BusFault handler can be entered for an instruction that should not have run.
+  trigger_conditions:
+  - SVC handler does not return to the stacked return address
+  - The instruction fetch right after the SVC faults
+  workaround:
+    status: available
+    summary: Only relevant when both conditions hold; then put padding such as NOPs between the SVC and
+      the faulting code.
+    steps:
+    - Only needed when the SVC handler does not return to the stacked return address and the instruction
+      fetch after the SVC faults.
+    - In that case, insert padding such as NOP instructions between the SVC and the faulting code.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.1.4
+  tags:
+  - cortex-m3
+- id: st-stm32l1c-151c-rdp-level0-rewrite-mass-erase
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: flash
+  title: Writing RDP level 0 while already at level 0 mass-erases the device
+  description_summary: Writing level 0 (0xAA) to the RDP option byte when read protection is already at
+    level 0 triggers an unwanted mass erase of the program flash, the data EEPROM and the backup registers.
+  trigger_conditions:
+  - Read protection already at level 0
+  - RDP option byte written with level 0 again
+  workaround:
+    status: available
+    summary: Read the current protection level and write level 0 only when it is not already set.
+    steps:
+    - Check the current read protection level before writing RDP.
+    - Write level 0 only if the current level is not level 0.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - option-bytes
+- id: st-stm32l1c-151c-voltage-range3-unusable
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: Y
+  peripheral: power
+  title: Dynamic voltage scaling range 3 cannot be used
+  description_summary: Only voltage scaling ranges 1 and 2 work; the low-power range 3 must not be selected.
+  trigger_conditions:
+  - Voltage scaling range 3 selected
+  workaround:
+    status: available
+    summary: Use range 2 instead of range 3.
+    steps:
+    - Use voltage scaling range 2 instead of range 3.
+  detectability: revision_check
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+  tags:
+  - low-power
+- id: st-stm32l1c-151c-esd-rating-reduced
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: Y
+  peripheral: system
+  title: ESD rating is 1 kV HBM and 250 V CDM instead of 2 kV and 500 V
+  description_summary: The device withstands 1000 V HBM (JESD22-A114, class 2) and 250 V CDM (JESD22-C101,
+    class II) at 25 C, below the expected 2 kV HBM and 500 V CDM.
+  trigger_conditions:
+  - Electrostatic discharge on the device
+  workaround:
+    status: none
+    summary: None.
+  detectability: revision_check
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+  tags:
+  - esd
+- id: st-stm32l1c-151c-data-eeprom-100k-cycles
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: flash
+  title: Data EEPROM endurance is 100 kcycles instead of 300 kcycles
+  description_summary: The data EEPROM is rated for 100 kcycles rather than the usual 300 kcycles; the
+    retention parameters stay the same with 100 kcycles in place of 300 kcycles.
+  trigger_conditions:
+  - Data EEPROM written more than 100 000 times
+  workaround:
+    status: none
+    summary: None; plan data EEPROM wear for 100 kcycles.
+  detectability: documentation_only
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+- id: st-stm32l1c-151c-standby-multiple-wakeup-sources
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: power
+  title: Wake-up from Standby fails with more than one wake-up source
+  description_summary: Wake-up sources are OR-ed before the edge detector that sets WUF; if one source
+    stays high while WUF is cleared with CWUF, later wake-up events are masked and the device cannot leave
+    Standby.
+  trigger_conditions:
+  - Several wake-up sources enabled
+  - One source still high when WUF is cleared
+  workaround:
+    status: available
+    summary: Disable the sources, clear their flags, re-enable them, then enter Standby.
+    steps:
+    - Disable all used wake-up sources.
+    - Clear their wake-up flags.
+    - Re-enable the wake-up sources.
+    - Enter Standby; if a source is still high the device wakes at once with a power reset.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+- id: st-stm32l1c-151c-boot0-esd-sensitive
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  fixed_in_revision: X
+  peripheral: system
+  title: BOOT0 pin can be destroyed by electrostatic discharge
+  description_summary: On some parts, an electrostatic discharge on the BOOT0 pin can destroy it.
+  trigger_conditions:
+  - Electrostatic discharge on BOOT0
+  workaround:
+    status: partial
+    summary: Where boot modes are not switched, solder BOOT0 to a fixed voltage.
+    steps:
+    - If the application does not use different boot modes, solder BOOT0 to a steady voltage.
+  detectability: revision_check
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.2.7
+  tags:
+  - esd
+- id: st-stm32l1c-151c-flash-wakeup-power-down
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  fixed_in_revision: '1'
+  peripheral: flash
+  title: First flash read can be wrong after wake-up from Stop or Sleep with flash powered down
+  description_summary: An EXTI wake-up event in a narrow window around entry into Stop or Sleep with the
+    flash in power-down can lengthen the flash wake-up time, so the first flash data read or instruction
+    fetch may be wrong. The probability is very low.
+  trigger_conditions:
+  - Flash in power-down during Stop or Sleep
+  - EXTI wake-up event close to the low-power entry
+  workaround:
+    status: available
+    summary: Keep the flash powered in Sleep, or control flash power-down with RUN_PD around Stop.
+    steps:
+    - Do not put the flash in power-down when entering Sleep or Low-power sleep mode, or
+    - Before entering Stop with a WFI executed from RAM, set RUN_PD in FLASH_ACR, and clear it after wake-up.
+  detectability: revision_check
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.2.8
+- id: st-stm32l1c-151c-stop-lpsdsr-unexpected-reset
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  fixed_in_revision: '1'
+  peripheral: power
+  title: Unexpected internal reset on wake-up from Stop with the regulator in low-power mode
+  description_summary: With LPSDSR = 1 in PWR_CR, returning from Stop to Run can cause an internal-only
+    reset when the regulator was in Range 2 or 3 before Stop and VDD is below 2.7 V. NRST and the RCC_CSR
+    flags do not show it.
+  trigger_conditions:
+  - Stop mode with LPSDSR = 1
+  - Regulator in Range 2 or 3 before Stop
+  - VDD below 2.7 V
+  workaround:
+    status: available
+    summary: Enter Stop with the regulator in main mode, or switch to Range 1 first.
+    steps:
+    - Enter Stop with LPSDSR = 0, or
+    - Set the regulator to Range 1 before entering Stop.
+  detectability: revision_check
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.2.9
+- id: st-stm32l1c-151c-rcc-clock-enable-delay
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: clock
+  title: Peripheral registers need a delay after their RCC clock is enabled
+  description_summary: 'A peripheral becomes usable a short time after its clock is enabled in RCC: 2
+    AHB cycles for an AHB peripheral and 1 + (AHB/APB prescaler) cycles for an APB peripheral.'
+  trigger_conditions:
+  - Peripheral register access right after setting its RCC clock enable bit
+  workaround:
+    status: available
+    summary: Wait with a DSB or a few NOPs between the clock enable and the first register access.
+    steps:
+    - Execute a DSB instruction before the first access to the peripheral, or
+    - 'Insert n NOPs between the RCC enable write and the first peripheral access: n = 2 for AHB, n =
+      1 + AHB/APB prescaler for APB.'
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.2.11
+- id: st-stm32l1c-151c-debug-stop-wfe
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: debug
+  title: Debugging Stop mode entered with WFE can skip instructions after wake-up
+  description_summary: With DBG_STOP set in DBGMCU_CR and Stop entered by WFE, some instructions following
+    the WFE can be skipped after wake-up. Only debugging Stop entered with WFE is affected.
+  trigger_conditions:
+  - DBG_STOP set in DBGMCU_CR
+  - Stop mode entered with WFE
+  workaround:
+    status: available
+    summary: Put the WFE in its own function with one NOP before the return.
+    steps:
+    - Put the WFE instruction in a dedicated function.
+    - Place exactly one NOP between the WFE and the BX LR return.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.2.12
+  tags:
+  - low-power
+- id: st-stm32l1c-151c-pc13-toggling-disturbs-lse
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: clock
+  title: Transitions on PC13 disturb the LSE crystal oscillator
+  description_summary: On LQFP and UFQFPN packages, the LSE crystal frequency can be wrong while PC13
+    toggles, for example as RTC_OUT. LSE bypass mode and the WLCSP and UFBGA packages are not affected.
+  trigger_conditions:
+  - LQFP or UFQFPN package
+  - LSE crystal running
+  - PC13 toggling
+  workaround:
+    status: none
+    summary: None; avoid toggling PC13 while the LSE crystal is used on those packages.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.2.13
+- id: st-stm32l1c-151c-jtag-lost-on-pb4-reconfig
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: debug
+  title: JTAG connection is lost when the JNTRST pin (PB4) is reconfigured
+  description_summary: PB4 is in alternate function mode after reset. Changing it to input, analog or
+    GPIO holds the CPU TAP reset low and the debugger connection drops, even with a pull-up. Only 4-wire
+    JTAG is affected; SWD is not.
+  trigger_conditions:
+  - Debugger connected in 4-wire JTAG mode
+  - PB4 moved away from its JNTRST alternate function
+  workaround:
+    status: available
+    summary: Leave PB4 alone while debugging in JTAG, or debug through SWD.
+    steps:
+    - Do not use PB4 while debugging in JTAG mode, or
+    - Connect the debugger in SWD mode when PB4 is needed.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - jtag
+- id: st-stm32l1c-151c-disable-failure-on-gif-clear
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMA channel is not disabled and TEIF is lost when a transfer error meets a global flag clear
+  description_summary: If a transfer error occurs on a channel in the same cycle that software sets CGIFx
+    in DMA_IFCR, the automatic channel disable fails and TEIFx is not raised.
+  trigger_conditions:
+  - Transfer error on an active channel
+  - CGIFx written in the same cycle
+  workaround:
+    status: available
+    summary: Do not clear GIFx while the channel is active; use the individual flags.
+    steps:
+    - Do not clear GIFx while the channel is active.
+    - Use HTIFx, TCIFx and TEIFx with their own clear bits.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+- id: st-stm32l1c-151c-adc-accuracy-lower
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  fixed_in_revision: Y
+  peripheral: adc
+  title: ADC accuracy is lower than the datasheet states
+  description_summary: 'Some ADC accuracy limits are higher than in the datasheet: total unadjusted error
+    reaches 5 LSB and ENOB can drop to 9.2 bits (2.4 V to 3.6 V VDDA, 8 MHz ADC clock, -40 to 105 C).
+    Negative injection current on an analog pin also lowers accuracy on other analog inputs.'
+  trigger_conditions:
+  - ADC conversions
+  - Negative current injected on an analog pin
+  workaround:
+    status: none
+    summary: None.
+  detectability: revision_check
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+- id: st-stm32l1c-151c-dma-request-not-cleared
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC DMA request is not cleared when DMAEN is cleared
+  description_summary: Clearing a DAC channel's DMAEN bit or stopping the DAC clock does not clear a pending
+    DMA request, so a spurious request may be served when the DAC restarts.
+  trigger_conditions:
+  - DAC DMA stopped by clearing DMAEN or the DAC clock
+  - DAC restarted later
+  workaround:
+    status: available
+    summary: Follow the sheet's stop and restart order for the DAC and its DMA.
+    steps:
+    - Check DMAUDR.
+    - Clear the channel's DMAEN bit.
+    - Disable the DAC clock.
+    - Reconfigure the DAC, the DMA and the triggers.
+    - Restart the application.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+- id: st-stm32l1c-151c-dma-underrun-flag-missed
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC DMA underrun flag is not set when a trigger coincides with the DMA acknowledge
+  description_summary: In DMA mode, DMAUDR in DAC_SR is not set if an internal trigger arrives in the
+    same clock cycle as the DMA request acknowledge, so the underrun is not reported. It occurs when software
+    and hardware triggers are mixed.
+  trigger_conditions:
+  - DAC in DMA mode
+  - Software and hardware triggers used together
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+- id: st-stm32l1c-151c-dac-buffer-spurious-pa4-pa5
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: dac
+  title: Fast falling edges on PA4 or PA5 can switch on the DAC output buffer
+  description_summary: A falling edge faster than 7 V/us on PA4 or PA5 can activate the DAC output buffer
+    whatever the GPIO configuration. It can then draw up to about 1 mA from the signal source, changing
+    the edge shape and shifting the timing of the digital signal.
+  trigger_conditions:
+  - Signal with a falling slope above 7 V/us applied to PA4 or PA5
+  workaround:
+    status: available
+    summary: Use another I/O with the same function, or slow the signal's edges.
+    steps:
+    - Use another I/O that offers the same function, or
+    - Reduce the slope of the signal applied to PA4 or PA5.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+- id: st-stm32l1c-151c-opamp-factory-trim-not-selectable
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: opamp
+  title: Operational amplifier factory trimming value cannot be selected
+  description_summary: The OPAMP factory trimming value cannot be selected, so the amplifiers do not use
+    it by themselves.
+  trigger_conditions:
+  - Operational amplifiers enabled
+  workaround:
+    status: available
+    summary: Copy the factory trimming values from the system memory into the user trimming registers.
+    steps:
+    - Copy 0x1FF80048[15:0] to OPAMP_OTR[15:0].
+    - Copy 0x1FF8004C[3:0] to OPAMP_OTR[19:16].
+    - Copy 0x1FF80050[15:0] to OPAMP_LPOTR[15:0].
+    - Copy 0x1FF80054[3:0] to OPAMP_LPOTR[19:16].
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - trimming
+- id: st-stm32l1c-151c-pwm-reenabled-after-break
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer PWM is re-enabled in automatic output enable mode despite a system break
+  description_summary: With AOE set in TIMx_BDTR, a system break such as a clock security event disables
+    the PWM outputs, but the break input is not latched, so the PWM restarts on the next counter period.
+  trigger_conditions:
+  - AOE set in TIMx_BDTR
+  - System break event
+  workaround:
+    status: partial
+    summary: Use output compare clear for control loops and keep the break input for fault protection
+      with AOE cleared.
+    steps:
+    - Implement control loops with the output clear enable function (OCxCE).
+    - Use the break circuitry only for fault protection, with AOE cleared.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+- id: st-stm32l1c-151c-consecutive-compare-missed
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer misses a compare event in two consecutive counter cycles
+  description_summary: If CCR is changed so that CNT = CCR matches in two consecutive counter cycles,
+    the second compare event is missed, in edge-aligned mode and at the crest or valley in centre-aligned
+    modes.
+  trigger_conditions:
+  - Output compare with CCR changed between consecutive matches
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.8.3
+- id: st-stm32l1c-151c-ocref-clr-with-counter-reset
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer output compare clear does not work with an external counter reset
+  description_summary: ocref_clr is not generated in reset, combined reset plus trigger, or combined gated
+    plus reset mode, so a reset before the compare event keeps the PWM output inactive for one extra period.
+  trigger_conditions:
+  - Output cleared by ocref_clr
+  - Slave reset mode or combined reset modes
+  workaround:
+    status: partial
+    summary: Clear the output through BKIN with AOE = 1, or mask the reset during the PWM on time.
+    steps:
+    - Use BKIN (or BKIN2) with automatic output enable to clear the output, or
+    - Mask the timer reset during the PWM on time, for example with a spare compare channel.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.8.4
+- id: st-stm32l1c-151c-watchdog-rvu-stuck-in-stop
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG RVU flag never clears if Stop mode is entered while it is set
+  description_summary: If Stop mode is entered while the reload-value update flag is still set, hardware
+    never clears it and IWDG_RLR cannot be written again.
+  trigger_conditions:
+  - IWDG_RLR written (RVU set)
+  - Stop mode entered before RVU clears
+  workaround:
+    status: available
+    summary: Wait for RVU to clear before entering Stop mode.
+    steps:
+    - Wait until RVU is cleared before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - iwdg
+  - stop-mode
+- id: st-stm32l1c-151c-watchdog-pvu-stuck-in-stop
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG PVU flag never clears if Stop mode is entered while it is set
+  description_summary: If Stop mode is entered while the prescaler update flag is still set, hardware
+    never clears it and IWDG_PR cannot be written again.
+  trigger_conditions:
+  - IWDG_PR written (PVU set)
+  - Stop mode entered before PVU clears
+  workaround:
+    status: available
+    summary: Wait for PVU to clear before entering Stop mode.
+    steps:
+    - Wait until PVU is cleared before entering Stop mode.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - iwdg
+  - stop-mode
+- id: st-stm32l1c-151c-iwdg-rvu-not-cleared-low-apb
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG RVU flag never clears when the APB clock is too slow
+  description_summary: After a write to IWDG_RLR sets RVU, hardware clears it only if the APB clock is
+    at least twice the IWDG clock; otherwise RVU stays set and IWDG_RLR cannot be written again.
+  trigger_conditions:
+  - IWDG reload value written
+  - APB clock lower than twice the IWDG clock
+  impact: functional
+  workaround:
+    status: available
+    summary: Run the APB clock above twice the IWDG clock frequency.
+    steps:
+    - Run the APB clock at more than twice the IWDG clock.
+  detectability: documentation_only
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.9.3
+  tags:
+  - iwdg
+- id: st-stm32l1c-151c-iwdg-pvu-not-cleared-low-apb
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: IWDG PVU flag never clears when the APB clock is too slow
+  description_summary: After a write to IWDG_PR sets PVU, hardware clears it only if the APB clock is
+    at least twice the IWDG clock; otherwise PVU stays set and IWDG_PR cannot be written again.
+  trigger_conditions:
+  - IWDG prescaler written
+  - APB clock lower than twice the IWDG clock
+  impact: functional
+  workaround:
+    status: available
+    summary: Run the APB clock above twice the IWDG clock frequency.
+    steps:
+    - Run the APB clock at more than twice the IWDG clock.
+  detectability: documentation_only
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.9.4
+  tags:
+  - iwdg
+- id: st-stm32l1c-151c-spurious-tamper-on-disable
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Disabling an RTC tamper channel can raise a false tamper event
+  description_summary: With falling-edge tamper detection (TAMPFLT = 00 and TAMPxTRG = 1), disabling tamper
+    detection while the tamper pin is high produces a false tamper event.
+  trigger_conditions:
+  - Tamper detection on the falling edge with TAMPFLT = 00
+  - Tamper detection disabled while the pin is high
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+- id: st-stm32l1c-151c-calendar-shadow-not-locked
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC calendar shadow registers are not always locked on read
+  description_summary: With BYPSHAD = 0, RTC_TR and RTC_DR may not lock after RTC_SSR is read if the read
+    starts one APB clock before a shadow update, and RTC_DR can change after RTC_TR is read, so the three
+    values disagree.
+  trigger_conditions:
+  - BYPSHAD = 0
+  - Calendar read close to a shadow register update
+  workaround:
+    status: available
+    summary: Use BYPSHAD = 1, or read RTC_SSR again after the calendar and repeat if it changed.
+    steps:
+    - Set BYPSHAD, or
+    - With BYPSHAD = 0, read RTC_SSR again after reading SSR, TR and DR, and read all three again if it
+      changed.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+- id: st-stm32l1c-151c-interrupt-masked-by-other
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: rtc
+  title: An RTC interrupt can be masked by another RTC interrupt on the same EXTI line
+  description_summary: Alarm A and B, tamper and timestamp share EXTI lines; an event arriving after software
+    checks its flag but before the EXTI flag is cleared is lost.
+  trigger_conditions:
+  - Two RTC events sharing one EXTI line
+  workaround:
+    status: available
+    summary: In the handler, check the first source, the second, then the first again.
+    steps:
+    - Check and handle the first event flag.
+    - Check and handle the second event flag.
+    - Check the first flag once more and handle it if set.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+- id: st-stm32l1c-151c-calendar-init-consecutive
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC calendar initialisation can fail on consecutive INIT entry
+  description_summary: If INIT is set again one to two RTCCLK cycles after being cleared, INITF rises
+    too early and writes in that window are ignored, which can corrupt the calendar.
+  trigger_conditions:
+  - INIT mode entered again right after leaving it
+  workaround:
+    status: available
+    summary: Wait for RSF before entering initialisation mode again.
+    steps:
+    - After leaving initialisation mode, clear BYPSHAD if set.
+    - Wait for RSF.
+    - Then enter initialisation mode again, and write all registers in one session.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.10.4
+- id: st-stm32l1c-151c-alarm-flag-repeated-in-debug
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm flag can be set repeatedly while the core is halted in debug
+  description_summary: With the core halted, the subsecond alarm downcounter is still clocked; with MASKSS
+    non-zero and the alarm met just before a breakpoint, ALRAF or ALRBF is set again and again.
+  trigger_conditions:
+  - Core halted in debug
+  - MASKSS non-zero in RTC_ALRMxSSR
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.10.5
+- id: st-stm32l1c-151c-tamper-timestamp-missed-after-ctsf
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Tamper event fails to timestamp for a few cycles after TSF is cleared
+  description_summary: With TAMPTS set, a tamper event within four APB cycles after setting CTSF does
+    not set TSOVF, and one within two ck_apre cycles after TSF is cleared does not set TSF or timestamp
+    the calendar.
+  trigger_conditions:
+  - TAMPTS set
+  - Tamper event just after CTSF is written
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.10.6
+- id: st-stm32l1c-151c-smbus-not-fully-supported
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C cannot NACK an invalid byte, so SMBus 2.0 is not fully met
+  description_summary: The I2C peripheral cannot answer an invalid byte or command with a NACK, so it
+    does not fully comply with SMBus 2.0.
+  trigger_conditions:
+  - I2C used as an SMBus device that must reject invalid bytes or commands
+  impact: functional
+  workaround:
+    status: available
+    summary: Check writes at a higher level, for example with the SMBALERT pin, the alert response address
+      protocol or the host notify protocol.
+    steps:
+    - 'Confirm writes at the target with a higher-level mechanism: the SMBALERT pin, the alert response
+      address protocol or host notify.'
+  detectability: documentation_only
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - smbus
+- id: st-stm32l1c-151c-master-misplaced-stop
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master misbehaves after a misplaced STOP
+  description_summary: A misplaced STOP can keep the I2C peripheral from entering master mode. After a
+    void message (START followed at once by STOP) BERR is not set and no START is sent when START in I2C_CR2
+    is written; in other cases BERR is set and a START already requested may not be generated correctly.
+  trigger_conditions:
+  - Misplaced STOP on the bus
+  - Master mode requested with START in I2C_CR2
+  workaround:
+    status: available
+    summary: Time out on SB after setting START, and reset the peripheral with SWRST on timeout or BERR.
+    steps:
+    - After setting START, wait for SB with a timeout.
+    - If the timeout expires, or BERR is seen while START is set in I2C_CR2, reset the peripheral by setting
+      SWRST in I2C_CR2.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - bus-error
+- id: st-stm32l1c-151c-repeated-start-setup-time
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Repeated-START setup time slightly violated at 88 to 100 kHz
+  description_summary: In standard-mode master operation between 88 and 100 kHz, tSU;STA for a repeated
+    START can be slightly short when SCL rises in more than 300 ns without stretching, or when the slave
+    stretches SCL. Fast mode is not affected.
+  trigger_conditions:
+  - I2C master in standard mode at 88 to 100 kHz
+  - Repeated START with slow SCL rise or slave clock stretching
+  impact: functional
+  workaround:
+    status: available
+    summary: Run the bus at 88 kHz or below, or use Fast mode if the slave supports it.
+    steps:
+    - Run the bus at 88 kHz or below.
+    - Or use Fast mode if the slave supports it.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+  tags:
+  - timing
+- id: st-stm32l1c-151c-slave-nostretch-data-valid-time
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Slave transmitter with NOSTRETCH can break data timing without OVR
+  description_summary: In slave transmit mode with NOSTRETCH = 1, writing DR late but just before the
+    SCL rising edge breaks tVD;DAT, tVD;ACK and tHD;DAT, and SDA may change while SCL is high; OVR is
+    not set, so the fault goes unnoticed.
+  trigger_conditions:
+  - I2C slave transmitter with NOSTRETCH = 1 in I2C_CR1
+  - DR written late after TXE or ADDR
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Enable clock stretching if the master allows it; otherwise write DR quickly (high-priority
+      interrupt or DMA), keep NOSTRETCH for slow buses, and use the sheet's OVR-based sequence for the
+      first byte if it cannot be written in time.
+    steps:
+    - If the master allows it, enable clock stretching by clearing NOSTRETCH in I2C_CR1.
+    - Otherwise, write DR fast enough after TXE or ADDR, using a top-priority interrupt or DMA, and use
+      NOSTRETCH mode only on a slow bus.
+    - 'If the first byte cannot be written before the next SCL rising edge: clear ADDR, wait for OVR,
+      clear OVR and write the first byte; the master must discard the first byte it receives.'
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.11.4
+  tags:
+  - slave
+  - nostretch
+- id: st-stm32l1c-151c-10bit-master-header-nack
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C 10-bit master cannot start a new transfer after the address header is not acknowledged
+  description_summary: If the first byte of a 10-bit address is not acknowledged, the master sends STOP
+    but NACKF and START in I2C_CR2 stay set, so no new transfer can start.
+  trigger_conditions:
+  - 10-bit addressing in master mode
+  - Address header not acknowledged
+  workaround:
+    status: available
+    summary: Wait for STOPF, then disable and re-enable the peripheral.
+    steps:
+    - If NACKF and START are both set, wait for STOPF in I2C_ISR.
+    - Clear PE, wait at least three APB cycles, then set PE again.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.11.5
+- id: st-stm32l1c-151c-smartcard-sclk-reprogram-after-atr
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usart
+  title: Smartcard parameters cannot be changed after ATR while SCLK clocks the card
+  description_summary: If the card cannot keep the default parameters after the ATR and does not support
+    clock stop, SCLK cannot be used to clock it, because the USART and its clock output must be disabled
+    to reprogram some parameters.
+  trigger_conditions:
+  - Smartcard mode with SCLK clocking the card
+  - Card needs new parameters after ATR and does not support clock stop
+  workaround:
+    status: available
+    summary: Clock the card from another source, such as a timer output.
+    steps:
+    - Clock the card from another source, for example a timer output set to the required frequency.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+  tags:
+  - smartcard
+- id: st-stm32l1c-151c-smartcard-nack-sampling
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART samples the smartcard NACK signal outside the ISO 7816-3 window
+  description_summary: In smartcard mode the USART samples NACK between 10.3 and 10.7 ETU after the start
+    bit instead of the 10.8 to 11.2 ETU that ISO/IEC 7816-3 specifies. Compliant cards are unlikely to
+    be affected, but certification may be.
+  trigger_conditions:
+  - USART in smartcard mode
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.12.2
+- id: st-stm32l1c-151c-break-blocks-tc
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART break request can stop TC from being set
+  description_summary: With CTS flow control, if a break is requested while a byte is sent and CTS is
+    de-asserted before it ends, TC is not set after that byte, so the end of transfer cannot be detected
+    from TC.
+  trigger_conditions:
+  - CTS flow control enabled
+  - Break requested during a transmission
+  - CTS de-asserted before the byte ends
+  workaround:
+    status: available
+    summary: Request a break only after TC is set.
+    steps:
+    - Wait for TC before requesting a break.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.12.3
+- id: st-stm32l1c-151c-rts-active-while-disabled
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART RTS is active while the receiver or USART is disabled
+  description_summary: RTS is driven low as soon as RTSE is set, even with the USART (UE = 0) or the receiver
+    (RE = 0) disabled.
+  trigger_conditions:
+  - RTSE set while UE or RE is 0
+  workaround:
+    status: available
+    summary: Switch the RTS pin to its alternate function only when UE and RE are set.
+    steps:
+    - Configure the RTS I/O as alternate function when setting UE and RE.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.12.4
+- id: st-stm32l1c-151c-idle-not-detected-fast-transmitter
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART IDLE not detected when the transmitter clock is faster
+  description_summary: If the remote transmitter's clock is faster than the receiver's, the start bit
+    after an idle frame arrives too early, the idle frame is missed and IDLE is not set.
+  trigger_conditions:
+  - IDLE detection relied on
+  - Transmitter clock faster than the USART receiver clock
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.12.5
+  tags:
+  - idle-line
+- id: st-stm32l1c-151c-pe-cleared-by-dr-write-full-duplex
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART PE flag can be cleared by a transmit in full duplex
+  description_summary: In full-duplex mode, reading USART_SR for TXE or TC and then writing the data register
+    clears a PE that was set at the end of reception, so software can see PE = 0 after a parity error.
+  trigger_conditions:
+  - Full-duplex USART with parity
+  - Status read and data register written for transmit after a reception with a parity error
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Check PE after each reception and before starting the next transmission.
+    steps:
+    - Check PE after each reception ends and before starting a transmission.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.12.6
+  tags:
+  - parity
+- id: st-stm32l1c-151c-pe-not-set-mute-address-mark
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART PE not set for an address received in Mute mode
+  description_summary: When the receiver leaves Mute mode through address-mark detection, an address byte
+    with a parity error still wakes it and PE is not set.
+  trigger_conditions:
+  - Multiprocessor Mute mode with address-mark wakeup
+  - Parity enabled
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.12.7
+  tags:
+  - parity
+  - mute-mode
+- id: st-stm32l1c-151c-break-ignores-ncts
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART sends a break frame regardless of nCTS
+  description_summary: With CTS flow control enabled (CTSE = 1), setting SBK sends a break at the end
+    of the current transmission whatever the nCTS level, so a receiver that is not ready loses it.
+  trigger_conditions:
+  - CTS hardware flow control enabled (CTSE = 1)
+  - Break sent with SBK
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.12.8
+  tags:
+  - flow-control
+  - break
+- id: st-stm32l1c-151c-nrts-low-after-protocol-violation
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART nRTS goes low again after the sender ignores it
+  description_summary: With RTS flow control, nRTS goes high when a byte arrives; if the sender still
+    sends another byte before the first is read, nRTS goes low again at its end and the USART overruns.
+  trigger_conditions:
+  - RTS hardware flow control enabled
+  - The remote device sends while nRTS is high
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Hold nRTS high through the GPIO registers until the data is read, or always read received
+      data faster than the next byte arrives, for example with DMA. Needed only if the remote device breaks
+      the protocol.
+    steps:
+    - Only needed when the other device breaks the protocol.
+    - After a reception, drive nRTS high through the GPIO registers until the USART is ready, then release
+      it.
+    - Or make sure received data is always read before the next reception ends, for example with DMA.
+  detectability: documentation_only
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.12.9
+  tags:
+  - flow-control
+- id: st-stm32l1c-151c-smartcard-nack-start-bit-early
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART can take a late smartcard NACK for a start bit
+  description_summary: The smartcard NACK starts at 10.5 +/- 0.2 ETU and the USART samples it at 11.0
+    +/- 0.2 ETU. If the NACK falling edge comes at 10.68 ETU or later, the USART can also detect it as
+    a start bit, although the NACK itself is detected.
+  trigger_conditions:
+  - Smartcard mode
+  - NACK falling edge at 10.68 ETU or later
+  workaround:
+    status: none
+    summary: None in Table 3; the steps printed under this section repeat those of 2.2.11 and do not address
+      it.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.12.10
+  tags:
+  - smartcard
+- id: st-stm32l1c-151c-smartcard-guard-time-on-txe
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usart
+  title: Smartcard guard time is not kept when data are written on TXE
+  description_summary: In smartcard mode, data written on a TXE event are sent without waiting for the
+    guard time of the previous character.
+  trigger_conditions:
+  - Smartcard mode
+  - Transmit data written on TXE events
+  workaround:
+    status: available
+    summary: Write the next data only after TC is set, which in smartcard mode marks the end of the guard
+      time.
+    steps:
+    - Write the next data only after TC is set; in smartcard mode TC rises at the end of the guard time.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.12.11
+  tags:
+  - smartcard
+- id: st-stm32l1c-151c-bsy-high-when-disabled
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag may stay set when the SPI is disabled
+  description_summary: BSY can stay high after disabling the SPI in master transmit with TXE low, master
+    receive-only, or slave mode with NSS removed mid-transfer.
+  trigger_conditions:
+  - SPI disabled during or right after a transfer
+  workaround:
+    status: available
+    summary: Disable the SPI only at the right moment, ignore BSY in receive-only, keep NSS during slave
+      transfers.
+    steps:
+    - In master transmit, disable SPI only with TXE = 1 and BSY = 0.
+    - In master receive-only, ignore BSY.
+    - In slave mode, do not remove NSS during a transfer.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+- id: st-stm32l1c-151c-bsy-stays-high-slave
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag may stay set after a transfer in slave mode
+  description_summary: BSY can sporadically stay high after a slave transfer when the CPU clock coincides
+    with the master SCK, so BSY cannot be used to detect the end of a transaction.
+  trigger_conditions:
+  - SPI slave mode
+  - Software waits on BSY for the end of transfer
+  workaround:
+    status: available
+    summary: Use NSS or RXNE, or BSY with a timeout, to detect the end of transfer.
+    steps:
+    - With hardware NSS from the master, use the NSS flag.
+    - In receive mode, use RXNE.
+    - In transmit-only mode, use BSY with a timeout started at the last TXE, or clear SPE before the last
+      frame ends and poll BSY.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.13.2
+- id: st-stm32l1c-151c-last-bit-delayed-sck
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI or I2S master can corrupt the last received bit when SCK feedback is delayed
+  description_summary: In SPI and I2S master reception, the last bit (and possibly the CRC) is corrupted
+    when the internal SCK feedback delay exceeds about two APB periods for SPI or one for I2S. Low VDD,
+    high temperature, a heavy SCK load and a low output speed raise the delay; the sheet lists APB limits
+    per OSPEEDR setting.
+  trigger_conditions:
+  - SPI or I2S master receiving
+  - High APB clock with a slow or heavily loaded SCK pad
+  workaround:
+    status: available
+    summary: Lower the APB clock or raise the SCK pad output speed.
+    steps:
+    - Decrease the APB clock, and/or
+    - Set the SCK pin to a higher output speed, keeping within the APB limits the sheet lists.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.13.3
+- id: st-stm32l1c-151c-crcnext-cleared-by-other-dma
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI CRC is corrupted when another peripheral completes DMA on the SPI's channel
+  description_summary: With CRC enabled and a software transaction running with CRCNEXT set, another peripheral
+    finishing a DMA transfer on the SPI's DMA channel clears CRCNEXT, which can corrupt the CRC and set
+    the CRC error flag.
+  trigger_conditions:
+  - SPI CRC enabled
+  - Another peripheral using the SPI's DMA channel
+  workaround:
+    status: partial
+    summary: Do not share the SPI's DMA channel with another peripheral.
+    steps:
+    - Keep the DMA channel mapped to the SPI free of concurrent use by other peripherals.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.13.4
+- id: st-stm32l1c-151c-i2s-slave-enable-ws-active
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S slave enabled while WS is active loses frame synchronisation
+  description_summary: An I2S slave enabled while WS is already active and the master clocks starts communicating
+    at once and stays desynchronised for the whole transfer.
+  trigger_conditions:
+  - I2S slave mode
+  - Slave enabled while WS is active
+  workaround:
+    status: available
+    summary: Enable the slave while WS is inactive for the chosen protocol.
+    steps:
+    - Enable I2S while WS is high for the I2S protocol, or low for LSB- or MSB-justified mode.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.13.5
+- id: st-stm32l1c-151c-wrong-crc-dma-imbalanced
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI CRC can be wrong in full-duplex DMA with unequal counters
+  description_summary: With CRC on in full-duplex DMA mode, a receive counter longer than the transmit
+    counter by the CRC length leaves a pending internal signal that can freeze the CRC in a later transfer.
+  trigger_conditions:
+  - Full-duplex DMA with CRC
+  - Receive DMA counter larger than transmit counter
+  workaround:
+    status: available
+    summary: Use equal DMA counters and read the CRC by software, or reset the SPI before each transfer.
+    steps:
+    - Set equal transmit and receive DMA counters and read the CRC from the RxFIFO afterwards, or
+    - Reset the SPI through RCC before each transaction.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.13.6
+- id: st-stm32l1c-151c-slave-to-master-early-clock
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI starts the clock early when switched from slave receiver to master
+  description_summary: Going from slave receive-only or half-duplex receive mode to master mode starts
+    the communication clock as soon as MSTR is set, although the SPI is disabled.
+  trigger_conditions:
+  - SPI changed from slave receiver to master
+  workaround:
+    status: available
+    summary: Reset the SPI before the change, or set MSTR and SPE together.
+    steps:
+    - Reset the SPI through the reset controller before switching, or
+    - Set MSTR and SPE together, preloading the data register when transmitting.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.13.8
+- id: st-stm32l1c-151c-crc-wrong-even-polynomial
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI CRC is wrong when the polynomial is even
+  description_summary: With CRC enabled, the SPI computes a wrong CRC if the configured polynomial is
+    even.
+  trigger_conditions:
+  - SPI CRC enabled with an even polynomial
+  workaround:
+    status: available
+    summary: Use an odd polynomial.
+    steps:
+    - Configure an odd CRC polynomial.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.13.9
+- id: st-stm32l1c-151c-crc-tx-wrong-delayed-sck
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI master can send a wrong CRC when SCK feedback is delayed
+  description_summary: In master transmit with CRC enabled, the CRC is computed on the internal SCK feedback
+    clock, so it can be corrupted when that delay exceeds two APB periods. Low VDD, high temperature,
+    a heavy SCK load and a low output speed raise the delay; the SPI speed does not matter.
+  trigger_conditions:
+  - SPI master transmit with CRC enabled
+  - SCK feedback delay above two APB periods
+  workaround:
+    status: available
+    summary: Lower the APB clock or raise the SCK pin output speed, using the limits listed under 2.13.3.
+    steps:
+    - Decrease the APB clock, and/or
+    - Configure a faster output speed on the SCK pin, within the APB limits given in section 2.13.3.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.13.10
+- id: st-stm32l1c-151c-i2s-slave-ws-level-at-enable
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: i2s
+  title: I2S slave must be enabled at the right WS level set by the master
+  description_summary: In slave mode WS only starts the communication. If the I2S is enabled while the
+    master already clocks and WS is low (I2S protocol) or high (LSB- or MSB-justified), the slave starts
+    at once and is out of step with the master.
+  trigger_conditions:
+  - I2S slave mode
+  - I2S enabled while the master clocks with WS at the wrong level
+  workaround:
+    status: available
+    summary: Enable the I2S when the master drives WS high (I2S protocol) or low (LSB- or MSB-justified).
+    steps:
+    - Enable the I2S while the external master holds WS high for the I2S protocol, or low for LSB- or
+      MSB-justified mode.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.13.11
+- id: st-stm32l1c-151c-false-wakeup-before-suspend
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB raises a false wakeup when entering suspend
+  description_summary: A K-state seen outside suspend leaves a resume pending until an EOP, a USB reset
+    or FRES; if suspend is entered with FSUSP before that, WKUP fires at once and power consumption rises.
+  trigger_conditions:
+  - USB device suspend handling
+  - Last K-state on the bus not ended by EOP or reset before suspend
+  impact: performance
+  workaround:
+    status: available
+    summary: Set FRES (software reset) before setting FSUSP to clear the pending resume.
+    steps:
+    - Apply a software reset (FRES) before setting FSUSP, which clears a spurious resume condition.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.14.2
+  tags:
+  - suspend
+- id: st-stm32l1c-151c-esof-after-resume
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB SUSP fires early after the device signals resume
+  description_summary: After the device signals resume it waits only two full milliseconds instead of
+    three for the host's first SOF, so an SOF in the third millisecond triggers a false SUSP interrupt.
+  trigger_conditions:
+  - Remote wakeup (device-initiated resume) used
+  impact: functional
+  workaround:
+    status: available
+    summary: Mask SUSP with SUSPM for 3 ms after starting resume, then clear SUSPM.
+    steps:
+    - When the device starts a remote wake-up resume, set SUSPM to mask the SUSP interrupt.
+    - Clear SUSPM 3 ms later.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.14.3
+  tags:
+  - remote-wakeup
+  - suspend
+- id: st-stm32l1c-151c-crc16-wrong-in-buffer
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB writes a wrong CRC16 copy into the packet buffer
+  description_summary: When the received CRC16 bytes are stored in the packet buffer, the low byte is
+    written into both CRC positions. The peripheral's own CRC check is still correct.
+  trigger_conditions:
+  - Software reads the CRC16 bytes stored after received data
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.14.4
+  tags:
+  - packet-buffer
+- id: st-stm32l1c-151c-ctr-before-buffer-written
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB CTR interrupt fires before the OUT packet buffer is fully written
+  description_summary: During OUT transfers the CTR interrupt is raised slightly before the last USB SRAM
+    writes complete, so software that reacts very quickly can read an incomplete buffer.
+  trigger_conditions:
+  - OUT transfer
+  - Fast reaction to CTR
+  workaround:
+    status: available
+    summary: Wait before reading the packet memory after CTR.
+    steps:
+    - Insert a delay of 800 ns in Full-speed or 6.4 us in Low-speed mode before reading the USB SRAM.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.14.5
+- id: st-stm32l1c-151c-usb-pullup-below-1k5
+  vendor: st
+  family: stm32l1c
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  - Z
+  - Y
+  - X
+  - W
+  - '1'
+  - V
+  fixed_in_revision: null
+  peripheral: usbd
+  title: Internal USB pull-up is lower than 1.5 kohm
+  description_summary: The internal USB line pull-up, nominally 1.5 kohm, measures 0.81 to 0.95 kohm over
+    the full temperature range.
+  trigger_conditions:
+  - Internal USB pull-up in use
+  workaround:
+    status: available
+    summary: Use an external pull-up controlled by a GPIO.
+    steps:
+    - Use an external pull-up resistor switched by a GPIO.
+  detectability: static
+  source:
+    document_id: ES0241
+    document_revision: '6'
+    date: '2024-08-02'
+    title: STM32L15xxC and STM32L162xC device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+    section: 2.14.6

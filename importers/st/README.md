@@ -709,6 +709,27 @@ needs its columns added to `COLUMNS`.
 - Documentation errata in Table 4 have no record. Written by agent B (B-127);
   an untracked drafting script wrote the file, and the YAML is the data.
 
+## Status for STM32L15xxC and STM32L162xC (ES0241)
+
+- `data/st/stm32l1c/errata-es0241.yaml` holds the 66 limitations of ES0241
+  Rev 6 (2 August 2024), read on 2026-12-14 through a web text extractor.
+  Table 3 has four status columns: Rev. A,Z, Rev. Y, Rev. X,W and Rev. 1,V.
+- 61 sections read the same as ES0240, ES0224 (2.2.4, data EEPROM endurance)
+  or ES0125 (2.14.6, USB pull-up) and reuse those summaries, with the RCC
+  cross-reference of 2.12.10 renumbered; the generator asserts each status.
+  2.2.2 (range 3), 2.2.3 (ESD rating), 2.2.7 (BOOT0 ESD), 2.5.1 (ADC
+  accuracy) and 2.7.1 (OPAMP trimming) are new. The documentation errata of
+  Table 4 (2.2.5, 2.2.10, 2.4.2, 2.8.2, 2.13.7, 2.14.1) get no record.
+- `data/st/stm32l1c/revisions-stm32l15xxc.yaml` comes from Table 2: A 0x1000,
+  Z 0x1008, Y 0x1018, X 0x1038, W 0x1078, and 1 and V sharing 0x10F8.
+- The parts are the 10 of Table 1 (CC, RC, UC, VC). "STM32L151RC" is a prefix
+  of ES0240's "STM32L151RC-A", so these files use family `stm32l1c` and the
+  two maps do not claim each other's records. A query that writes the "-A"
+  after the package code (for example "STM32L151RCT6-A") finds this group,
+  not ES0240's.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-166)
+  while agent A was idle, for A to review.
+
 ## Status for STM32L15xxC/D/C-A and STM32L162xC/D/C-A (ES0240)
 
 - `data/st/stm32l1/errata-es0240.yaml` holds the 75 limitations of ES0240
