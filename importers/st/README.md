@@ -246,6 +246,18 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-137)
   while agent A was idle, for A to review.
 
+## Status for STM32G534/G544 (ES0657)
+
+- `data/st/stm32g5/errata-es0657.yaml` holds the 37 limitations of ES0657
+  Rev 1 (28 October 2026), Table 3, read on 2026-12-14 through a web text
+  extractor. Every section but 2.2.1 reads as the same section of ES0656, so
+  that summary was reused after reading both; 2.2.1 names this group's 64-
+  and 128-Kbyte flash sizes. 2.2.4 is marked "-" for Rev. Z (fixed in Z).
+- `data/st/stm32g5/revisions-stm32g534-544.yaml`: Table 2 lists A
+  (REV_ID 0x1000) and Z (0x1001) for both lines.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-140)
+  while agent A was idle, for A to review.
+
 ## Status for STM32G553/G554/G563/G564 (ES0656)
 
 - `data/st/stm32g5/errata-es0656.yaml` holds the 52 limitations of ES0656
