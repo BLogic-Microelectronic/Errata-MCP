@@ -22,8 +22,9 @@ RECORD_BUDGET = {
     "espressif": (8, 8),
     "nordic": (4, 4),
     # 31 i.MX RT1170 reference-only records: the sheet names the "i.MX RT1170A",
-    # not part numbers, so part_numbers is unverified (B-081).
-    "nxp": (32, 33),
+    # not part numbers, so part_numbers is unverified (B-081). 42 i.MX RT1060
+    # records (silicon A 22, B 20): the same, the sheets name no parts (B-115).
+    "nxp": (74, 75),
     "st": (23, 24),
     "ti": (16, 16),
 }
@@ -35,8 +36,9 @@ REVISION_MAP_BUDGET = {
     # LPC55S6x, i.MX RT1170, LPC84x and LPC804: the sheets give revisions by
     # package marking only, with no register value. MCX A17x and A15x/A14x:
     # the sheets name a mask set and say nothing about how to read it. Kinetis
-    # K (mask 1N83J): the same (B-114).
-    "nxp": 7,
+    # K (mask 1N83J): the same (B-114). i.MX RT1060: revisions A and B come
+    # from the sheet titles only (B-115).
+    "nxp": 8,
     # STM32F030 (ES0219): note 2 on the REV_ID source does not fit the part,
     # so the three maps mark id_source unverified.
     "st": 5,

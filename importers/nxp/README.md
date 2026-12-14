@@ -13,8 +13,8 @@ from the summary tables and section headings of each errata sheet, read twice
 on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` and
 `tests/query/test_nxp_lpc176x_data.py`, `tests/query/test_nxp_lpc177x8x_data.py`,
 `tests/query/test_nxp_lpc43x0_data.py`, `tests/query/test_nxp_lpc18x0_data.py`,
-`tests/query/test_nxp_lpc8xx_data.py`, `tests/query/test_nxp_mcxa_data.py` and
-`tests/query/test_nxp_kinetisk_data.py`. A sheet that prints only a month (or
+`tests/query/test_nxp_lpc8xx_data.py`, `tests/query/test_nxp_mcxa_data.py`,
+`tests/query/test_nxp_kinetisk_data.py` and `tests/query/test_nxp_imxrt1060_data.py`. A sheet that prints only a month (or
 no date) is cited with `YYYY-MM` (or null) under schema v0.4 (P21); no day is
 filled in.
 
@@ -31,6 +31,8 @@ filled in.
 | MCX A17x (mask 0P25N) | MCXA174VLL_0P25N | Rev. 1.1 (2026-04-29) | 9 |
 | MCX A15x/A14x (mask 0P29K) | MCXA156VLL_0P29K | Rev. 2.0 (2025-11-24) | 13 |
 | Kinetis K64F/K63F/K24F (mask 1N83J) | Kinetis_K_1N83J | Rev. 1 (2017-09) | 34 |
+| i.MX RT1060 (silicon A) | IMXRT1060CE_A | Rev. 1.3 (undated) | 22 |
+| i.MX RT1060 (silicon B) | IMXRT1060CE_B | Rev. 1.1 (undated) | 20 |
 
 ## LPC55S6x
 
@@ -210,15 +212,33 @@ filled in.
   `sdio`, SUBFAMID `system`, UART `usart`, USB and USBOTG `usb_otg`, WDOG
   `watchdog`. The module name is kept as a tag.
 
+## i.MX RT1060
+
+- Chip errata IMXRT1060CE_A Rev. 1.3 (silicon A, 22 errata) and
+  IMXRT1060CE_B Rev. 1.1 (silicon B, 20 errata). Neither prints a release
+  date, only "(c) 2021", so `source.date` is null (undated, schema 0.4) and
+  citations say "undated". Each read twice on nxp.com on 2026-12-13.
+- Data is in `data/nxp/imxrt/errata-imxrt1060.yaml` (family `imxrt`, beside
+  RT1170) and `revisions-imxrt1060.yaml`. Each sheet covers one revision,
+  named only in its title, so an erratum on both sheets has one record per
+  sheet. No erratum names a fix. ERR006032 and ERR050101 are on the A sheet
+  only; the B sheet does not say they are fixed, so `fixed_in_revision` stays
+  null.
+- The sheets name no part numbers. `MIMXRT1061` and `MIMXRT1062` are our own
+  (the RT1060 parts, as on Teensy 4.x) and unverified; RT1064 is left out. The
+  revision map lists A and B with no register value, unverified like RT1170.
+- The locator is the erratum id and the printed page its entry starts on.
+- Peripheral classes: BEE `crypto`, CCM `clock`, Core and Cortex-M7 `core`,
+  ERR006223 (WAIT/STOP with power gating, no module prefix) `power`, FlexCAN
+  `can`, FlexSPI `qspi`, LPSPI `spi`, PIT and QTMR `timer`, SAI `sai`, SEMC
+  `fsmc`, SOC `system`, USB `usb_otg`. The module name is kept as a tag.
+
 ## Not covered
 
-- i.MX RT1060: its two errata sheets (IMXRT1060CE_A Rev. 1.3 and
-  IMXRT1060CE_B Rev. 1.1) print no release date, only a copyright year, so
-  they cannot be cited with a full date.
 - i.MX RT1050 (IMXRT1050CE Rev. 3), RT1024 (IMXRT1024CE Rev. 2), RT1020
   (IMXRT1020CE Rev. 3) and RT1015 (IMXRT1015CE Rev. 3) print only a month and
   year; RT1010 (IMXRT1010CE Rev. 1) and RT1160 (Rev. 1.1) only a copyright
-  year. Checked on 2026-12-13.
+  year. Since schema v0.4 they can be added (P2, not done yet).
 - KL25Z: the mask set errata KINETIS_L_2N97F (dated 23 JUL 2013) names only
   "KINETIS_L" and no part, and no NXP page found ties KL25Z to a mask set.
 - MCXA153/152/143/142 (MCXA153VLH_0P07H Rev. 1.0): dated "3/2024" only.

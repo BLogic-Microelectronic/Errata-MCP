@@ -57,7 +57,8 @@ def test_cited_revisions_and_dates_are_listed(dataset):
         cell = revisions[", ".join(chip.part_numbers)]
         for record in dataset.records_for_chip(chip):
             src = record.source
-            assert src.date in cell, (record.id, src.date, cell)
+            # An undated sheet (schema 0.4) is listed as "undated".
+            assert (src.date or "undated") in cell, (record.id, src.date, cell)
             assert re.search(
                 rf"(?<![\w.]){re.escape(src.document_revision)}(?![\w.])", cell
             ), (
