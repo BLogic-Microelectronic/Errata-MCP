@@ -60,7 +60,9 @@ REVISION_MAP_BUDGET = {
     # STM32WL33Cx and STM32WL33Kx (ES0612): Table 2's flattened cells leave the
     # package pairing of the two Rev B DIE_ID values unsure (B-156).
     # STM32C5A3/C593/C591 (ES0677): Table 2 prints no REV_ID (B-159).
-    "st": 16,
+    # STM32N6 (ES0620): the one REV_ID in Table 2 has no clear row, and 2.2.5
+    # says DBGMCU_IDCODE does not change between revisions (B-160).
+    "st": 17,
     # RM48x: the sheets show the package revision code in example markings
     # without saying which code is which revision (B-116).
     "ti": 8,

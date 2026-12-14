@@ -1,0 +1,30 @@
+# Silicon revisions of STM32N6xxxx, from ES0620 Rev 5, Table 2 ("Device
+# variants"): revisions Z, B and X. The extracted table prints one REV_ID,
+# 0x1000, and two text extractions place it on different rows (Z in one, B
+# in the other), while section 2.2.5 says the DBGMCU_IDCODE value stays the
+# same across revisions. No id_value is set and the revisions are marked
+# unverified until the PDF table itself is read.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32n6
+part_numbers: [STM32N645xx, STM32N647xx, STM32N655xx, STM32N657xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0620 Table 2, note 2); ES0620 2.2.5 says the register value does not change between revisions.
+revisions:
+  - name: "Z"
+    id_value: null
+  - name: "B"
+    id_value: null
+  - name: "X"
+    id_value: null
+unverified_fields: [revisions]
+source:
+  document_id: ES0620
+  document_revision: "5"
+  date: 2026-08-07
+  title: STM32N6xxxx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0620-stm32n6xxxx-device-errata-stmicroelectronics.pdf
+  section: Table 2

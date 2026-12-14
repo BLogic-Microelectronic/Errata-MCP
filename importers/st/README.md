@@ -527,6 +527,23 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-139)
   while agent A was idle, for A to review.
 
+## Status for STM32N6xxxx (ES0620)
+
+- `data/st/stm32n6/errata-es0620.yaml` holds the 71 limitations of ES0620
+  Rev 5 (7 August 2026), read on 2026-12-14 through a web text extractor.
+  Table 3 has three columns, Rev. Z, B and X. The documentation errata 2.2.23
+  to 2.2.29 have no record.
+- 29 sections print the same text and status as ES0596, ES0656, ES0626,
+  ES0677 or ES0392 sections and reuse those summaries; the generator asserts
+  each status. The other 42 (core, system, boot ROM, FMC, four XSPI items,
+  ADC 2.6.1, LTDC, LPTIM4, USBPHYC, UCPD Rp drift and the six ETH items) are
+  written from ES0620.
+- 2.2.5 and 2.2.16 are "N" for Z and "A" for B and X; their status is
+  available and the summary says Z has no workaround.
+- `data/st/stm32n6/revisions-stm32n6.yaml` lists Z, B and X with no id_value,
+  marked unverified: the one REV_ID in Table 2 (0x1000) has no clear row, and
+  2.2.5 says DBGMCU_IDCODE does not change between revisions.
+
 ## Status for STM32C5A3/C593/C591 (ES0677)
 
 - `data/st/stm32c5/errata-es0677.yaml` holds the 28 limitations of ES0677
