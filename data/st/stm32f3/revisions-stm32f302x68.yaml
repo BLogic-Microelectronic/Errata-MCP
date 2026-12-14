@@ -1,0 +1,24 @@
+# Silicon revision of STM32F302x6/STM32F302x8, from ES0247 Rev 8, Table 2
+# ("Device variants"): one revision, Z, with REV_ID 0x1001. Table 3 has a
+# single status column for Z. The DEV_ID of this group is not set here: no ST
+# document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f3
+part_numbers: [STM32F302x6, STM32F302x8]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0247 Table 2, note 2).
+revisions:
+  - name: "Z"
+    id_value: "0x1001"
+source:
+  document_id: ES0247
+  document_revision: "8"
+  date: 2019-02-28
+  title: STM32F302x6/8 device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0247-stm32f302x6x8-device-errata-stmicroelectronics.pdf
+  section: Table 2
