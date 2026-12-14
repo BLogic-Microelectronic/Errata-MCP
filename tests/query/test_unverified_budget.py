@@ -32,8 +32,10 @@ RECORD_BUDGET = {
     # are unverified (B-146). ES0557 2.1.2: the table reader finds no row for
     # it, so its revisions are unverified (B-147); the same for ES0556 2.1.2
     # (B-148). ES0673 2.2.1: described in the body with no Table 3 row, so its
-    # revisions and workaround status are unverified (B-157).
-    "st": (29, 31),
+    # revisions and workaround status are unverified (B-157). ES0261 2.3: a
+    # section with no 2.x.y number, so the table reader finds no row and its
+    # revisions are unverified (B-169).
+    "st": (30, 32),
     "ti": (16, 16),
 }
 
@@ -63,8 +65,9 @@ REVISION_MAP_BUDGET = {
     # STM32N6 (ES0620): the one REV_ID in Table 2 has no clear row, and 2.2.5
     # says DBGMCU_IDCODE does not change between revisions (B-160).
     # STM32L15xxC/D/C-A (ES0240): the flattened Table 2 leaves which part
-    # groups carry revisions X and 1 unsure (B-165).
-    "st": 18,
+    # groups carry revisions X and 1 unsure (B-165). STM32F303xD/xE (ES0261):
+    # the sheet prints no REV_ID value, so id_value is null (B-169).
+    "st": 19,
     # RM48x: the sheets show the package revision code in example markings
     # without saying which code is which revision (B-116).
     "ti": 8,
