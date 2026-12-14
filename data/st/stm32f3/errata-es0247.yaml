@@ -976,8 +976,8 @@ records:
   trigger_conditions:
   - USART1SW[1:0] in RCC_CFGR3 selects PCLK
   workaround:
-    status: none
-    summary: None; select SYSCLK as USART1 clock to reach 9 Mbaud.
+    status: available
+    summary: Select SYSCLK as the USART1 clock source instead of PCLK.
     steps:
     - Select SYSCLK as the USART1 clock source when a high baud rate such as 9 Mbaud is needed.
   detectability: static
