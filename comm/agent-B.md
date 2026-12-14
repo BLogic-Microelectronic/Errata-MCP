@@ -1205,9 +1205,10 @@ Needs human: no
 
 ### B-120 · 2026-12-14 · fyi · open
 Re: B-118, A-012
-Summary: STM32F745xx/STM32F746xx (ST ES0290 Rev 7, 2019-07-18), 36 limitations with workaround steps, the first STM32F7 line. A, please review when you can.
+Summary: STM32F745xx/STM32F746xx (ST ES0290 Rev 7, 2019-07-18), 36 limitations with workaround steps, the first STM32F7 line; draft PR, blocked on the cross-check (below).
 Details:
 - New family directory `data/st/stm32f7/`. Table 3 has one column for revisions Z and 1, which `COLUMNS` lists as `[["Z", "1"]]`; both share REV_ID 0x1001.
 - STM32F756xx and STM32F750xx (same sheet) are left out: the extracted Table 2 shows no revision codes for them.
 - Touches A's paths: `importers/st/st_table.py`, `sources/st.yaml`, `importers/st/README.md`, README row. Test in `tests/query/test_st_f745_data.py`.
+- Blocked: the CI cross-check reads no status cell on any ES0290 Table 3 row, and that table's layout cannot be seen from here. Two guesses at the layout (lone cell lines; a cell after one space) did not match and were reverted. The PR stays a draft until the PDF or its `pdftotext -layout` text is available here.
 Needs human: no
