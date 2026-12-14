@@ -1,0 +1,25 @@
+# Silicon revisions of STM32F100xC/D/E (high-density value line), from ES0136
+# Rev 7, Table 2 ("Device identification"): one revision, A, with REV_ID
+# 0x1000. The DEV_ID of this group is not set here: no ST document read for
+# this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f1
+part_numbers: [STM32F100xC, STM32F100xD, STM32F100xE]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    ES0136 Table 2 gives the value in a column labelled "REV_ID
+    (DBGMCU_IDCODE)".
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+source:
+  document_id: ES0136
+  document_revision: "7"
+  date: 2022-08-19
+  title: STM32F100xC, STM32F100xD and STM32F100xE high-density value line device limitations
+  url: https://www.st.com/resource/en/errata_sheet/cd00288116-stm32f100xc-stm32f100xd-and-stm32f100xe-highdensity-value-line-device-limitations-stmicroelectronics.pdf
+  section: Table 2
