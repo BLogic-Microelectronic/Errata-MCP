@@ -1,23 +1,29 @@
 # Silicon revision of STM32F303xD/xE, from ES0261 Rev 5, Table 1 ("Device
-# identification"): one revision, marked Y on the device. The table says the
-# REV_ID bits of DBGMCU_IDCODE show the revision code, but the sheet gives no
-# value, so id_value is null here and `revisions` is listed as unverified.
-# The DEV_ID of this group is not set here either: no ST document read for
-# this file states it.
-schema_version: "0.2"
+# identification"): one revision, marked Y on the device. ES0261 prints no
+# REV_ID; RM0316 Rev 10, section 33.6.1 (DBGMCU_IDCODE) gives REV_ID 0x1003
+# for Rev Y and DEV_ID 0x446 for STM32F303xD/E and STM32F398xE.
+schema_version: "0.4"
 kind: revision_map
 vendor: st
 family: stm32f3
 part_numbers: [STM32F303xD, STM32F303xE]
+device_id: "0x446"
 id_source:
   location: DBGMCU_IDCODE
   field: REV_ID
   notes: >-
     ES0261 Table 1: the REV_ID bits of DBGMCU_IDCODE show the revision code;
     the sheet prints no REV_ID value.
+id_value_source:
+  document_id: RM0316
+  document_revision: "10"
+  date: 2024-01-12
+  title: STM32F303xB/C/D/E, STM32F303x6/8, STM32F328x8, STM32F358xC, STM32F398xE advanced Arm-based MCUs
+  url: https://www.st.com/resource/en/reference_manual/rm0316-stm32f303xbcde-stm32f303x68-stm32f328x8-stm32f358xc-stm32f398xe-advanced-armbased-mcus-stmicroelectronics.pdf
+  section: "33.6.1"
 revisions:
   - name: "Y"
-    id_value: null
+    id_value: "0x1003"
 source:
   document_id: ES0261
   document_revision: "5"
@@ -25,4 +31,3 @@ source:
   title: STM32F303xD STM32F303xE Rev Y device limitations
   url: https://www.st.com/resource/en/errata_sheet/es0261-stm32f303xd-stm32f303xe-rev-y-device-limitations-stmicroelectronics.pdf
   section: Table 1
-unverified_fields: [revisions]

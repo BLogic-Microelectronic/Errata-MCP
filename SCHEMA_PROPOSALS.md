@@ -464,3 +464,23 @@ store what the document prints.
   prints a full date anywhere (title page, revision history), that date wins.
 - Tests: `tests/query/test_partial_dates.py`.
 
+## P22. A second source for revision IDs (schema, core) — done
+
+Raised by agent A (comm A-025) after the maintainer's go-ahead on 2026-12-14.
+Several ST errata sheets name the revisions by package marking and say the
+REV_ID bits of DBGMCU_IDCODE show the revision, but print no value; the value
+is in the reference manual. A revision map has one `source`, so these maps
+kept `id_value: null` and `revisions` unverified.
+
+- Schema v0.4: optional `id_value_source` on a revision map, a source object
+  like `source`, for the document the `id_value` entries (and `device_id`)
+  were taken from. A map that uses it must declare `schema_version: "0.4"`.
+- Core: `RevisionMap.id_value_source`; `to_dict` and the `list_chips` view
+  give it as `id_value_source` (citation) and `id_value_source_url`.
+- Importers: `importers/sources.py` counts it as a citation, so the document
+  must be listed in `sources/<vendor>.yaml`.
+- A value goes in only when the second document ties it to the same revision
+  name the errata sheet uses; an example value ("read as 0x1000 for
+  Revision 1") does not count.
+- Tests: `tests/core/test_id_value_source.py`.
+

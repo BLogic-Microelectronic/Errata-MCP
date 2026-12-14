@@ -1,24 +1,29 @@
 # Silicon revision of STM32F378xx, from ES0230 Rev 4, Table 1 ("Device
-# identification"): one revision, marked B on the device. Note 1 of Table 1
-# says the REV_ID bits of DBGMCU_IDCODE show the revision and points to the
-# reference manual, but the sheet gives no value, so id_value is null here
-# and `revisions` is listed as unverified.
-# The DEV_ID of this group is not set here either: no ST document read for
-# this file states it.
-schema_version: "0.2"
+# identification"): one revision, marked B on the device. ES0230 prints no
+# REV_ID; RM0313 Rev 7, section 31.6.1 (DBGMCU_IDCODE) gives REV_ID 0x2000
+# for revision B and DEV_ID 0x432 for the STM32F37x devices (F373 and F378).
+schema_version: "0.4"
 kind: revision_map
 vendor: st
 family: stm32f3
 part_numbers: [STM32F378xC]
+device_id: "0x432"
 id_source:
   location: DBGMCU_IDCODE
   field: REV_ID
   notes: >-
     ES0230 Table 1, note 1: the REV_ID bits of DBGMCU_IDCODE show the revision
     code; the sheet prints no REV_ID value.
+id_value_source:
+  document_id: RM0313
+  document_revision: "7"
+  date: 2023-09-13
+  title: STM32F37xxx advanced Arm-based 32-bit MCUs
+  url: https://www.st.com/resource/en/reference_manual/rm0313-stm32f37xxx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf
+  section: "31.6.1"
 revisions:
   - name: "B"
-    id_value: null
+    id_value: "0x2000"
 source:
   document_id: ES0230
   document_revision: "4"
@@ -26,4 +31,3 @@ source:
   title: STM32F378xx device limitations
   url: https://www.st.com/resource/en/errata_sheet/es0230-stm32f378xx-device-limitations-stmicroelectronics.pdf
   section: Table 1
-unverified_fields: [revisions]

@@ -13,7 +13,11 @@ JSON Schema (draft 2020-12) for the YAML files under `data/`. Version history:
   month and year, or `null` when it prints no date (the document is then known
   by its revision only), chosen by the maintainer on 2026-12-13 (P21). Nothing
   fills in a day or month the document does not print. Older files are still
-  valid; a file with such a date must say `"0.4"`.
+  valid; a file with such a date must say `"0.4"`. Also in v0.4 (P22, chosen
+  by the maintainer on 2026-12-14): a revision map may carry
+  `id_value_source`, the document its `id_value` entries (and `device_id`)
+  come from when that is not the document in `source`; a map with it must say
+  `"0.4"`.
 
 The schema changes only through a reviewed change with explicit approval from
 the maintainers.

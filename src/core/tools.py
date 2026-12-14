@@ -282,6 +282,9 @@ def _chip_view(chip: ChipInfo) -> dict[str, Any]:
         view["excluded_part_prefixes"] = list(m.excluded_part_prefixes)
     if m.device_id:
         view["device_id"] = m.device_id
+    if m.id_value_source:
+        view["id_value_source"] = m.id_value_source.citation()
+        view["id_value_source_url"] = m.id_value_source.url
     if m.unverified_fields:
         view["unverified_fields"] = list(m.unverified_fields)
     return view

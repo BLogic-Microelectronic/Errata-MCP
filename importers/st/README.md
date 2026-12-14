@@ -604,9 +604,9 @@ needs its columns added to `COLUMNS`.
   (smartcard NACK) N where ES0246 marks them A, so those two records say no
   workaround.
 - Older "Summary of silicon limitations" table (Table 2), one column (Rev. Z).
-- `data/st/stm32f3/revisions-stm32f328.yaml` lists revision Z; no REV_ID is
-  printed, so `id_value` is null and `revisions` is unverified (ST map budget
-  21 to 22).
+- `data/st/stm32f3/revisions-stm32f328.yaml` lists revision Z. The sheet
+  prints no REV_ID; RM0316 Rev 10 section 33.6.1 gives REV_ID 0x1001 for
+  revision Z of DEV_ID 0x438, kept in `id_value_source` (P22, A-025).
 - Written by agent B (B-174), for A to review.
 
 ## Status for STM32F358xC (ES0232)
@@ -629,9 +629,9 @@ needs its columns added to `COLUMNS`.
   read the same as ES0189's, with the same numbers and statuses, and reuse
   those summaries. ES0189 2.11.1 (F373Cx VREFINT calibration) is not in it.
 - Older "Summary of silicon limitations" table, one column (Rev. B).
-- `data/st/stm32f3/revisions-stm32f378.yaml` lists revision B; no REV_ID is
-  printed, so `id_value` is null and `revisions` is unverified (ST map budget
-  20 to 21).
+- `data/st/stm32f3/revisions-stm32f378.yaml` lists revision B. The sheet
+  prints no REV_ID; RM0313 Rev 7 section 31.6.1 gives REV_ID 0x2000 for
+  revision B of DEV_ID 0x432, kept in `id_value_source` (P22, A-025).
 - Written by agent B (B-172), for A to review.
 
 ## Status for STM32F373xx (ES0189)
@@ -644,9 +644,9 @@ needs its columns added to `COLUMNS`.
 - The summary table is the older "Summary of silicon limitations" layout
   (Table 4), read by `_old_limitations`, with one column (Rev. B). Table 3
   Cortex-M4 items have no record.
-- `data/st/stm32f3/revisions-stm32f373.yaml` lists revision B; the sheet
-  prints no REV_ID value, so `id_value` is null and `revisions` is unverified
-  (ST map budget 19 to 20).
+- `data/st/stm32f3/revisions-stm32f373.yaml` lists revision B. The sheet
+  prints no REV_ID; RM0313 Rev 7 section 31.6.1 gives REV_ID 0x2000 for
+  revision B of DEV_ID 0x432, kept in `id_value_source` (P22, A-025).
 - STM32F378xx moved to its own sheet (ES0230) in Rev 3, so it is not here.
 - Written by agent B (B-171), for A to review.
 
@@ -662,9 +662,9 @@ needs its columns added to `COLUMNS`.
   no row for it and its revisions are unverified (ST record budget 29 to 30).
   2.8.1 is marked A in the table but its text says there is no workaround, so
   it carries `no-steps-in-source`. Table 3 Cortex-M4 items have no record.
-- `data/st/stm32f3/revisions-stm32f303de.yaml` lists revision Y; the sheet
-  prints no REV_ID value, so `id_value` is null and `revisions` is unverified
-  (ST map budget 18 to 19).
+- `data/st/stm32f3/revisions-stm32f303de.yaml` lists revision Y. The sheet
+  prints no REV_ID; RM0316 Rev 10 section 33.6.1 gives REV_ID 0x1003 for
+  revision Y of DEV_ID 0x446, kept in `id_value_source` (P22, A-025).
 - Written by agent B (B-169), for A to review.
 
 ## Status for STM32F303x6/x8 (ES0246)
@@ -676,9 +676,9 @@ needs its columns added to `COLUMNS`.
   print "None." as workaround, so they carry `no-steps-in-source`.
 - The summary table is the older "Summary of silicon limitations" layout,
   read by `_old_limitations`. Section 1 Cortex-M4 items have no record.
-- `data/st/stm32f3/revisions-stm32f303x68.yaml` lists revision Z; the sheet
-  prints no REV_ID value, so `id_value` is null and `revisions` is unverified
-  (ST map budget 9 to 10).
+- `data/st/stm32f3/revisions-stm32f303x68.yaml` lists revision Z. The sheet
+  prints no REV_ID; RM0316 Rev 10 section 33.6.1 gives REV_ID 0x1001 for
+  revision Z of DEV_ID 0x438, kept in `id_value_source` (P22, A-025).
 - Written by agent B (B-132); an untracked drafting script wrote the file, and
   the YAML is the data.
 
@@ -1701,8 +1701,10 @@ needs its columns added to `COLUMNS`.
   15 summaries are new. The Cortex-M3 core items of section 1 are not in
   Table 4 and have no record.
 - `data/st/stm32f2/revisions-stm32f205-217.yaml` lists the revisions of
-  Table 1 in its order; the sheet prints no REV_ID value, so every `id_value`
-  is null and `revisions` is unverified.
+  Table 1 in its order. The sheet prints no REV_ID; RM0033 Rev 10 section
+  32.6.1 gives them for DEV_ID 0x411 (Y 0x2001, X 0x2003, 1 0x2007, V 0x200F,
+  2 and 3 0x201F, 4 and 5 0x203F), kept in `id_value_source` (P22, A-025).
+  Revisions 2/3 and 4/5 share a REV_ID; the package marking tells them apart.
 
 ## Status for STM32MP151x/153x/157x (ES0438) and STM32MP131x/133x/135x (ES0539)
 
@@ -1787,8 +1789,10 @@ needs its columns added to `COLUMNS`.
   2.8.4; ES0297 2.6.6 and 2.9.4) are reworded, as the earlier text repeated
   ST's phrasing; the ES0247 and ES0261 records are unchanged.
 - `revisions-stm32f302de.yaml` and `revisions-stm32f398.yaml` list revision
-  Y; the sheets print no REV_ID value, so `id_value` is null and `revisions`
-  is unverified.
+  Y; the sheets print no REV_ID value. For F398 RM0316 Rev 10 section 33.6.1
+  gives REV_ID 0x1003 for revision Y of DEV_ID 0x446 (P22, A-025). RM0365
+  (F302xD/E) gives only an example REV_ID, so the F302DE map stays
+  unverified.
 - Unverified budget needed: ST records +2 (31, 33 to 33, 35), ST revision
   maps +2 (24 to 26).
 
