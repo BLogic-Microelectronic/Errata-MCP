@@ -206,6 +206,19 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-134)
   while agent A was idle, for A to review.
 
+## Status for STM32F101x4/6, STM32F102x4/6, STM32F103x4/6 (ES0348)
+
+- `data/st/stm32f1/errata-es0348.yaml` holds the 54 limitations of ES0348
+  Rev 10 (20 June 2022), Table 3, read on 2026-12-14 through a web text
+  extractor. Every section prints the same text as one of ES0340 or, for the
+  I2C1 SMBA conflicts 2.3.4 and 2.3.5, of ES0136; those summaries were reused
+  after reading both.
+- Table 3 has columns Rev. A and Rev. 1 with the same status on every row.
+  `data/st/stm32f1/revisions-stm32f103ld.yaml` comes from Table 2: A and 1
+  both print REV_ID 0x1000.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-135)
+  while agent A was idle, for A to review.
+
 ## Status for STM32F303x6/x8 (ES0246)
 
 - `data/st/stm32f3/errata-es0246.yaml` holds the 30 limitations of ES0246
