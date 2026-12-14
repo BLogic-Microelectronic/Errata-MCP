@@ -136,7 +136,7 @@ _TABLE3_OLD = re.compile(r"Table \d+\. Summary of silicon limitations")
 # the group; rows read "2.1.2: <title>" (or "Section 2.1.2: <title>"), and a
 # status cell can sit on a wrapped line of the title. No Table 4 follows: the
 # body starts with the heading "2.1  <group title>".
-_OLD_ROW_RE = re.compile(r"^(?:\s*\S.{0,60}?\s{2,})?\s*(?:Section\s+)?(2\.\d+\.\d+)\b:?(.*)$")
+_OLD_ROW_RE = re.compile(r"^(?:\s*\S.{0,60}?\s+)?\s*(?:Section\s+)?(2\.\d+\.\d+)(?::|(?=\s{2,})|$)(.*)$")
 _OLD_END_RE = re.compile(r"^\s*2\.1\s{2,}\S")
 
 

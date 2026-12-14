@@ -181,6 +181,8 @@ def test_st_older_silicon_limitations_table():
             "                                                                          N",
             "          Section 2.2.3: Injected queue of context not available",
             "          Section 2.2.4: Load multiple not supported                      P",
+            " Section 2.4: SPI peripheral 2.4.1: SPI CRC may be corrupted        P",
+            " limitations see Section 2.4.1 on page 9",
             " Section 2.5: I2C   2.5.4: Wrong behaviors related with MCU Stop      A",
             " peripheral         mode when wakeup from Stop mode by I2C",
             " limitations        2.5.5: Wakeup frame may not wake up from Stop",
@@ -196,6 +198,7 @@ def test_st_older_silicon_limitations_table():
         "2.1.2": ["A"],
         "2.2.3": ["N"],
         "2.2.4": ["P"],
+        "2.4.1": ["P"],
         "2.5.4": ["A"],
         "2.5.5": ["P"],
     }
