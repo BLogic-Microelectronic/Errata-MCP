@@ -1,4 +1,4 @@
-"""Checks on the STM32L011/L021 data from ST ES0332 Rev 5 (data/st/stm32l0)."""
+"""Checks on the STM32L011/L021 data from ST ES0332 Rev 6 (data/st/stm32l0)."""
 
 from __future__ import annotations
 
