@@ -210,6 +210,61 @@ needs its columns added to `COLUMNS`.
 - Written by agent B (A-012, B-121); an untracked drafting script wrote the
   file, and the YAML is the data.
 
+## Status for STM32L05xxx/STM32L06xxx (ES0251)
+
+- `data/st/stm32l0/errata-es0251.yaml` holds the 72 limitations of ES0251
+  Rev 6 (12 August 2024), Table 3, read on 2026-12-14 through a web text
+  extractor. 62 sections read the same as in ES0292 and reuse those
+  summaries, 2.11.7 (tamper edge before enabling) reuses the ES0322 summary,
+  and 2.1.1 (reset in Stop with HSI16 wake-up clock), 2.1.2 (read protection
+  level 1), 2.1.3 (LSE bypass in Standby), 2.2.1 (byte writes to OTYPER),
+  2.2.2 (PA4/PA5 on COMP2 minus), 2.2.3 (PB13/PB14 output speed), 2.2.4
+  (PB6/PB7 AF1 with LCD), 2.4.5 (ADC curve at VREF+/2) and 2.4.6 (first ADC
+  conversion after a long gap) are new.
+- Table 3 has four columns, Rev. A, Rev. Z, Rev. Y and Rev. "1, P, Q, X"; a
+  row fixed in the last column is recorded as fixed in 1.
+- `data/st/stm32l0/revisions-stm32l05x-06x.yaml` comes from Table 2, one
+  reference cell for all five lines: A 0x1000, Z 0x1008, Y 0x1018, and 1, P,
+  Q and X all 0x1038.
+- Documentation errata in Table 4 have no record. Written by agent B (B-128);
+  an untracked drafting script wrote the file, and the YAML is the data.
+
+## Status for STM32L011xx/STM32L021xx (ES0332)
+
+- `data/st/stm32l0/errata-es0332.yaml` holds the 46 limitations of ES0332
+  Rev 6 (1 August 2024), Table 3, read on 2026-12-14 through a web text
+  extractor. 41 sections read the same as in ES0292 and reuse those summaries;
+  2.1.5 (bootloader on SPI1, TSSOP14), 2.8.1 (IWDG reset), 2.11.6 (USART2 RX
+  on DMA channel 3), 2.12.1 (LPUART1 RX on DMA channel 5) and 2.13.3 (SPI
+  last bit, no I2S on these parts) are new.
+- Table 3 has two columns, Rev. A and Rev. "1, Z"; 2.1.2, 2.1.3 and 2.8.1 are
+  fixed in the second column, recorded as fixed in 1. 2.11.6 sits among the
+  RTC rows of Table 3 but under USART in the body; the record follows the body.
+- `data/st/stm32l0/revisions-stm32l011-021.yaml` comes from Table 2: A 0x1000,
+  1 and Z both 0x1008. The readable text of Table 2 puts STM32L011 on the A
+  row and STM32L021 on the "1, Z" row without showing whether the reference
+  cell spans both, so the map lists all three revisions for both lines and
+  marks `revisions` unverified. The ST map budget goes from 8 to 9.
+- Documentation errata in Table 4 have no record. Written by agent B (B-127);
+  an untracked drafting script wrote the file, and the YAML is the data.
+
+## Status for STM32L031xx/STM32L041xx (ES0322)
+
+- `data/st/stm32l0/errata-es0322.yaml` holds the 60 limitations of ES0322
+  Rev 5 (1 August 2024), Table 3, read on 2026-12-14 through a web text
+  extractor. 55 sections read the same as in ES0292 (STM32L07x/L08x) and reuse
+  those summaries; 2.1.7 (SRAM limited to 4 Kbytes), 2.1.9 (EEPROM on in
+  Standby), 2.2.1 (no hysteresis on PH0/PH1, LQFP48), 2.2.2 (TIM2/TIM21
+  functions missing on PA8, PB6, PA11) and 2.9.7 (tamper edge before enabling)
+  are new.
+- Table 3 has three columns: Rev. A, Rev. B and Rev. "Y, 1, X". Eight rows are
+  fixed in B and two (2.1.4, 2.1.6) in the third column, recorded as fixed in
+  Y, its first marking.
+- `data/st/stm32l0/revisions-stm32l031-041.yaml` comes from Table 2: A 0x1000,
+  B 0x2000, Y 0x2008, and 1 and X both 0x2018. No `device_id` is set.
+- Documentation errata in Table 4 have no record. Written by agent B (B-126);
+  an untracked drafting script wrote the file, and the YAML is the data.
+
 ## Status for STM32L07xxx/STM32L08xxx (ES0292)
 
 - `data/st/stm32l0/errata-es0292.yaml` holds the 69 limitations of ES0292

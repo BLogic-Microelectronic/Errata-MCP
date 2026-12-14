@@ -1,0 +1,42 @@
+# Silicon revisions of STM32L051/L052/L053/L062/L063, from ES0251 Rev 6,
+# Table 2 ("Device variants"): A 0x1000, Z 0x1008, Y 0x1018, and markings
+# 1, P, Q and X with one REV_ID (0x1038), so those four share a value here.
+# Table 3 groups 1, P, Q and X in one status column. The DEV_ID of this group
+# is not set here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32l0
+part_numbers: [STM32L051xx, STM32L052xx, STM32L053xx, STM32L062xx, STM32L063xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    ES0251 Table 2, note 2: "REV_ID[15:0] bitfield of DBG_IDCODE register";
+    the register is the debug MCU IDCODE register.
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+  - name: "Z"
+    id_value: "0x1008"
+  - name: "Y"
+    id_value: "0x1018"
+  - name: "1"
+    id_value: "0x1038"
+    notes: Same REV_ID as markings P, Q and X (ES0251 Table 2); the package marking tells them apart.
+  - name: "P"
+    id_value: "0x1038"
+    notes: Same REV_ID as markings 1, Q and X (ES0251 Table 2); the package marking tells them apart.
+  - name: "Q"
+    id_value: "0x1038"
+    notes: Same REV_ID as markings 1, P and X (ES0251 Table 2); the package marking tells them apart.
+  - name: "X"
+    id_value: "0x1038"
+    notes: Same REV_ID as markings 1, P and Q (ES0251 Table 2); the package marking tells them apart.
+source:
+  document_id: ES0251
+  document_revision: "6"
+  date: 2024-08-12
+  title: STM32L05xxx/L06xxx device errata
+  url: https://www.st.com/resource/en/errata_sheet/dm00112873-stm32l063x8-device-limitations-stmicroelectronics.pdf
+  section: Table 2
