@@ -1,0 +1,30 @@
+# Silicon revisions of STM32F745xx/STM32F746xx, from ES0290 Rev 7, Table 2
+# ("Device variants"). Table 2 prints one row for STM32F74xxx: revision codes
+# "Z and 1" with REV_ID 0x1001, so the REV_ID cannot tell the two apart; the
+# device marking can (Table 2, note 1). The order of Z and 1 follows that row.
+# The DEV_ID of this group is not set here: no ST document read for this file
+# states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f7
+part_numbers: [STM32F745xx, STM32F746xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0290 Table 2, note 2).
+revisions:
+  - name: "Z"
+    id_value: "0x1001"
+    notes: Revisions Z and 1 share this REV_ID (ES0290 Table 2); the device marking tells them apart.
+  - name: "1"
+    id_value: "0x1001"
+    notes: Revisions Z and 1 share this REV_ID (ES0290 Table 2); the device marking tells them apart.
+source:
+  document_id: ES0290
+  document_revision: "7"
+  date: 2019-07-18
+  title: STM32F74xxx and STM32F75xxx device limitations
+  url: https://www.st.com/resource/en/errata_sheet/es0290-stm32f74xxx-and-stm32f75xxx-device-limitations-stmicroelectronics.pdf
+  section: Table 2

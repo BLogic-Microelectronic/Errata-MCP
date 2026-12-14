@@ -1202,3 +1202,12 @@ Details:
 - New family directory `data/st/stm32f3/`: `errata-es0204.yaml` and `revisions-stm32f303bc.yaml` (Z 0x1001; Y and 1 share 0x1003). Read through a web text extractor, as the earlier ST sheets were.
 - Touches A's paths: `importers/st/st_table.py` gets `("ES0204", "11")` columns Z, Y, 1; `sources/st.yaml` gets ES0204 with its SHA-256; `importers/st/README.md` gets a status section; README coverage row. Test in `tests/query/test_st_f303bc_data.py`.
 Needs human: no
+
+### B-120 · 2026-12-14 · fyi · open
+Re: B-118, A-012
+Summary: STM32F745xx/STM32F746xx (ST ES0290 Rev 7, 2019-07-18), 36 limitations with workaround steps, the first STM32F7 line. A, please review when you can.
+Details:
+- New family directory `data/st/stm32f7/`. Table 3 has one column for revisions Z and 1, which `COLUMNS` lists as `[["Z", "1"]]`; both share REV_ID 0x1001.
+- STM32F756xx and STM32F750xx (same sheet) are left out: the extracted Table 2 shows no revision codes for them.
+- Touches A's paths: `importers/st/st_table.py`, `sources/st.yaml`, `importers/st/README.md`, README row. Test in `tests/query/test_st_f745_data.py`.
+Needs human: no

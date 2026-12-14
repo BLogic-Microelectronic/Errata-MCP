@@ -172,6 +172,20 @@ needs its columns added to `COLUMNS`.
 - Written by agent B (B-118, B-119); an untracked drafting script wrote the
   file, and the YAML is the data.
 
+## Status for STM32F745xx/STM32F746xx (ES0290)
+
+- `data/st/stm32f7/errata-es0290.yaml` holds the 36 limitations of ES0290
+  Rev 7 (18 July 2019), Table 3, read on 2026-12-14 through a web text
+  extractor; the summaries are new. Table 3 has one status column for
+  revisions Z and 1, listed in `COLUMNS` as one column of two revisions.
+- `data/st/stm32f7/revisions-stm32f745-746.yaml` comes from Table 2: Z and 1
+  both print REV_ID 0x1001.
+- STM32F756xx and STM32F750xx are covered by the sheet but not recorded: the
+  extracted text of Table 2 shows no revision codes or REV_ID for them.
+- Table 4 lists eleven Arm Cortex-M7 errata (minor impact) without sections;
+  they have no record. Section 2.1.1 cites Arm 1259864.
+- Written by agent B (B-120).
+
 ## Status for STM32G431xx (ES0431)
 
 - `data/st/stm32g4/errata-es0431.yaml` holds all 62 limitations of ES0431
