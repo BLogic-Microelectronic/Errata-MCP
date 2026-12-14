@@ -1,0 +1,26 @@
+# Silicon revision of STM32L011xx, from ES0332 Rev 6, Table 2 ("Device
+# variants"): the STM32L011x3/4 row gives revision A with REV_ID 0x1000. Each
+# reference cell of Table 2 covers only its own row (checked by agent A on a
+# rendered page, A-016), so STM32L021xx has its own map. The DEV_ID of this
+# group is not set here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32l0
+part_numbers: [STM32L011xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    ES0332 Table 2, note 2: "REV_ID[15:0] bitfield of DBG_IDCODE register";
+    the register is the debug MCU IDCODE register.
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+source:
+  document_id: ES0332
+  document_revision: "6"
+  date: 2024-08-01
+  title: STM32L011xx/L021xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0332-stm32l011xxl021xx-device-errata-stmicroelectronics.pdf
+  section: Table 2

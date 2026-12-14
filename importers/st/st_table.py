@@ -116,6 +116,7 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
 PART_COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0219", "6"): [["STM32F030x4"], ["STM32F030x6"], ["STM32F030x8"], ["STM32F030xC"]],
     ("ES0291", "4"): [["STM32F070x6"], ["STM32F070xB"]],
+    ("ES0332", "6"): [["STM32L011xx"], ["STM32L021xx"]],
 }
 
 # Most sheets number these tables 3 and 4; sheets with no separate table of

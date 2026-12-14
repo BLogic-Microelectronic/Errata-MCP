@@ -16,7 +16,7 @@ pytestmark = pytest.mark.skipif(not ES0332_FILE.is_file(), reason="ES0332 data a
 
 PARTS = ["STM32L011xx", "STM32L021xx"]
 ALL = ["A", "1", "Z"]
-FIXED_IN_1 = {"2.1.2", "2.1.3", "2.8.1"}
+L011_ONLY = {"2.1.2", "2.1.3", "2.8.1"}
 
 
 @pytest.fixture(scope="module")
@@ -35,20 +35,31 @@ def test_es0332_is_complete(real):
     }
     for r in recs:
         assert r.id.startswith("st-stm32l0-011-")
-        assert list(r.part_numbers) == PARTS
-        if r.source.section in FIXED_IN_1:
+        assert r.fixed_in_revision is None
+        if r.source.section in L011_ONLY:
+            assert list(r.part_numbers) == ["STM32L011xx"]
             assert list(r.affected_silicon_revisions) == ["A"]
-            assert r.fixed_in_revision == "1"
         else:
+            assert list(r.part_numbers) == PARTS
             assert list(r.affected_silicon_revisions) == ALL
-            assert r.fixed_in_revision is None
 
 
 def test_rev_ids(real):
-    chip = real.find_chip("STM32L011K4")
-    assert list(chip.part_numbers) == PARTS
-    assert [r.name for r in chip.revisions] == ALL
-    assert resolve_revision(real, chip, "0x1000").name == "A"
+    l011 = real.find_chip("STM32L011K4")
+    assert list(l011.part_numbers) == ["STM32L011xx"]
+    assert [r.name for r in l011.revisions] == ["A"]
+    assert resolve_revision(real, l011, "0x1000").name == "A"
+    l021 = real.find_chip("STM32L021K4")
+    assert list(l021.part_numbers) == ["STM32L021xx"]
+    assert [r.name for r in l021.revisions] == ["1", "Z"]
+
+
+def test_l011_only_items_not_listed_for_l021(real):
+    tools = make_core_tools(real)
+    l021 = {e["id"] for e in tools["get_errata"](chip="STM32L021K4")["errata"]}
+    l011 = {e["id"] for e in tools["get_errata"](chip="STM32L011K4")["errata"]}
+    assert "st-stm32l0-011-iwdg-no-reset" in l011
+    assert "st-stm32l0-011-iwdg-no-reset" not in l021
 
 
 def test_usart2_dma_item_listed_for_usart(real):
