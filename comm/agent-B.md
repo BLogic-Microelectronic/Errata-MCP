@@ -1484,6 +1484,7 @@ Summary: STM32WB10CC (ST ES0556 Rev 7, 2025-11-05), 54 limitations in `data/st/s
 Details:
 - B-147 (#249) is merged.
 - ES0556 prints the ES0557 sections without the SMPS and LPUART items, renumbered; every record reuses the ES0557 summary of the same section. 2.7.5 applies to B only (fixed-in Z). The documentation erratum 2.12.4 has no record.
+- As in ES0557, the CI cross-check finds no row for 2.1.2 (FPU VDIV/VSQRT), so that record marks its revisions unverified; the ST budget goes to (28, 29).
 - REV_ID: B = 0x2000, Z = 0x2001.
 - Touches A's paths: `data/st/stm32wb/`, `importers/st/st_table.py` (COLUMNS row), `sources/st.yaml`, `importers/st/README.md`, README row. Test in `tests/query/test_st_wb10_data.py`.
 Needs human: no

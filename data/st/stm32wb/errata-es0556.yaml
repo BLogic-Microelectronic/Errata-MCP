@@ -7,6 +7,9 @@
 # ES0556 prints the sections of ES0557 (STM32WB15CC) except the SMPS and LPUART
 # items, renumbered; each record reuses the ES0557 summary of the same section
 # after reading both, and cites ES0556.
+# The repository's table reader finds no Table 2 row for 2.1.2 (FPU
+# VDIV/VSQRT), as in ES0557, although the extracted text lists it as A for both
+# revisions, so its revisions are marked unverified.
 # Workaround status follows Table 2 (A = available, P = partial, N = none).
 schema_version: '0.2'
 kind: errata
@@ -72,6 +75,8 @@ records:
     title: STM32WB10CC device errata
     url: https://www.st.com/resource/en/errata_sheet/es0556-stm32wb10cc-device-errata-stmicroelectronics.pdf
     section: 2.1.2
+  unverified_fields:
+  - affected_silicon_revisions
 - id: st-stm32wb-10-store-overlapping-exception-return
   vendor_ref: Arm 838869
   vendor: st

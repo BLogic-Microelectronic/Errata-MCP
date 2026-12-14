@@ -254,6 +254,8 @@ needs its columns added to `COLUMNS`.
   lists Z as fixed-in. The documentation erratum 2.12.4 has no record.
 - ES0556 prints the ES0557 sections without the SMPS and LPUART items,
   renumbered; each record reuses the ES0557 summary of the same section.
+- As in ES0557, the CI table reader finds no row for 2.1.2 (FPU VDIV or
+  VSQRT), so its revisions are marked unverified.
 - `data/st/stm32wb/revisions-stm32wb10.yaml`: B with REV_ID 0x2000 and Z
   with 0x2001.
 

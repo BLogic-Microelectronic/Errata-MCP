@@ -38,7 +38,11 @@ def test_es0557_is_complete(real):
         assert r.id.startswith("st-stm32wb-10-")
         assert r.family == "stm32wb"
         assert list(r.part_numbers) == PARTS
-        assert not r.unverified_fields
+        if r.source.section == "2.1.2":
+            # The table reader finds no row for this section.
+            assert list(r.unverified_fields) == ["affected_silicon_revisions"]
+        else:
+            assert not r.unverified_fields
         if r.source.section in B_ONLY:
             assert list(r.affected_silicon_revisions) == ["B"]
             assert r.fixed_in_revision == "Z"
