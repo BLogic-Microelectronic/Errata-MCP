@@ -95,12 +95,11 @@ needs its columns added to `COLUMNS`.
   without the RTC tamper erratum (2.8.6); every section was read against its
   ES0299 twin, including the I2S PLL table in 2.11.4.
 - `data/st/stm32f4/revisions-stm32f411.yaml` names revisions A, 1 and 2 from
-  the Rev. columns of Table 3. Every `id_value` is null and the map lists
-  `revisions` under `unverified_fields`: the text read from Table 2 lists A,
-  1 and 2 with a single REV_ID (0x1000) printed beside revision 1, and it is
-  not clear from that text whether the cell is shared or which value belongs
-  to A and 2. A revision is therefore given by name; a REV_ID is refused as
-  unconfirmed rather than guessed. A look at the printed table settles it.
+  the Rev. columns of Table 3. The extracted text of Table 2 did not show
+  whether its one REV_ID was shared; the rendered page (checked 2026-12-14)
+  shows one merged cell, so A, 1 and 2 all have 0x1000 and the map has no
+  unverified field. A REV_ID read from the chip cannot pick one of the three;
+  the package marking can.
 - No `device_id` is set, as for the F401 groups.
 
 ## Status for STM32F446xC/xE (ES0298)
@@ -113,10 +112,9 @@ needs its columns added to `COLUMNS`.
   QUADSPI (2.4), FMPI2C (2.12, peripheral `i2c` with tag `fmpi2c`), HDMI-CEC
   (2.18), the FSMC write-FIFO item (2.3.4) and the I2S PCM item (2.14.3) are
   new. The documentation errata 2.8.2, 2.12.6 and 2.12.10 get no record.
-- `data/st/stm32f4/revisions-stm32f446.yaml` names revisions A and 1. The text
-  read from Table 2 lists A, the REV_ID 0x1000 and then 1, without showing
-  whether the value is shared; every `id_value` is null and `revisions` is
-  unverified, as for the F411 map.
+- `data/st/stm32f4/revisions-stm32f446.yaml` names revisions A and 1. The
+  rendered Table 2 (checked 2026-12-14) shows one merged REV_ID cell, so both
+  have 0x1000, as for the F411 map.
 - `schema/peripherals.yaml` gains `cec` (synonym `hdmi_cec`) and the synonyms
   `quadspi` for `qspi` and `fmpi2c` for `i2c`.
 
@@ -463,9 +461,10 @@ needs its columns added to `COLUMNS`.
 - All 34 sections print the same text and status as ES0660 and reuse those
   summaries after reading both. 2.2.1 is written from ES0612, which adds PA7.
 - `revisions-stm32wl33cx.yaml` and `revisions-stm32wl33kx.yaml` come from
-  Table 2: B with DIE_ID 0x120 (Cx) and 0x121 (Kx), Z with 0x124, from
-  SYSCFG_DIE_ID. The extracted cells are flattened, so the package pairing of
-  the B values follows row order and both maps list `revisions` as unverified.
+  Table 2, read from the rendered page on 2026-12-14: one reference cell
+  covers Cx and Kx, B has DIE_ID 0x120 and 0x121 in one cell without tying a
+  value to a group, and Z has 0x124, from SYSCFG_DIE_ID. Both maps give B
+  0x120 with 0x121 in `other_id_values`, and neither lists an unverified field.
 
 ## Status for STM32WL3RK8/RKB (ES0660)
 
@@ -564,9 +563,9 @@ needs its columns added to `COLUMNS`.
   written from ES0620.
 - 2.2.5 and 2.2.16 are "N" for Z and "A" for B and X; their status is
   available and the summary says Z has no workaround.
-- `data/st/stm32n6/revisions-stm32n6.yaml` lists Z, B and X with no id_value,
-  marked unverified: the one REV_ID in Table 2 (0x1000) has no clear row, and
-  2.2.5 says DBGMCU_IDCODE does not change between revisions.
+- `data/st/stm32n6/revisions-stm32n6.yaml` lists Z, B and X, all with REV_ID
+  0x1000: the rendered Table 2 (checked 2026-12-14) shows one merged cell,
+  which matches 2.2.5 (DBGMCU_IDCODE does not change between revisions).
 
 ## Status for STM32C5A3/C593/C591 (ES0677)
 
@@ -863,10 +862,11 @@ needs its columns added to `COLUMNS`.
   get no record.
 - As in ES0224, the workaround printed under 2.12.10 repeats the RCC steps
   (2.2.10 here); Table 3 marks it "N".
-- `data/st/stm32l1/revisions-stm32l15xxcd.yaml` comes from Table 2: A 0x1000,
-  Z 0x1008, Y 0x1018, X 0x1038, and 1 0x10F8 for the C parts only, in
-  DBG_IDCODE. The extracted Table 2 has one more row, for the D and C-A
-  groups, with 0x1038 and no marking, so `revisions` is unverified.
+- `data/st/stm32l1/revisions-stm32l15xxcd.yaml` comes from Table 2, read from
+  the rendered page on 2026-12-14: A 0x1000, Z 0x1008, Y 0x1018 and X 0x1038
+  for every group; marking 1 is 0x10F8 on the C parts and 0x1038 (as X) on
+  the D and C-A parts. Table 3 shares one column for X and 1, so a 0x1038
+  read gives the same status either way. The map has no unverified field.
 - Part numbers are the 24 of Table 1, the C-A ones with their "-A" suffix.
   None overlaps the ES0125 patterns, so both maps share family `stm32l1`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-165)

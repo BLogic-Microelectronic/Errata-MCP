@@ -1,12 +1,9 @@
-# Silicon revisions of STM32F446xC/STM32F446xE, from ES0298 Rev 8. The names
-# A and 1 are the "Rev." columns of Table 3 (summary of device limitations).
-#
-# Table 2 ("Device variants") could only be read as extracted text, which lists
-# A, then the REV_ID 0x1000, then 1. The text does not show whether 0x1000
-# belongs to revision A alone or is a merged cell shared with revision 1, so
-# no REV_ID is set here and `revisions` is marked unverified until someone
-# checks the table on the page itself. The DEV_ID is not set either: no ST
-# document read for this file states it.
+# Silicon revisions of STM32F446xC/STM32F446xE, from ES0298 Rev 8, Table 2
+# ("Device variants"). Read from the rendered page: markings A and 1 share one
+# merged REV_ID cell, 0x1000. A REV_ID read from the chip cannot tell them
+# apart; the package marking can (Table 2, note 1). The names A and 1 are also
+# the "Rev." columns of Table 3. The DEV_ID is not set: no ST document read for
+# this file states it.
 schema_version: "0.2"
 kind: revision_map
 vendor: st
@@ -18,10 +15,11 @@ id_source:
   notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0298 Table 2, note 2).
 revisions:
   - name: A
-    id_value: null
+    id_value: "0x1000"
+    notes: Same REV_ID as marking 1 (ES0298 Table 2, merged cell); the package marking tells them apart.
   - name: "1"
-    id_value: null
-unverified_fields: [revisions]
+    id_value: "0x1000"
+    notes: Same REV_ID as marking A (ES0298 Table 2, merged cell); the package marking tells them apart.
 source:
   document_id: ES0298
   document_revision: "8"

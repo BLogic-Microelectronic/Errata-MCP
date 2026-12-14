@@ -1,12 +1,9 @@
-# Silicon revisions of STM32F411xC/STM32F411xE, from ES0287 Rev 6. The names
-# A, 1 and 2 are the "Rev." columns of Table 3 (summary of device limitations).
-#
-# Table 2 ("Device variants") could only be read as extracted text, which lists
-# A, 1 and 2 with a single REV_ID value, 0x1000, printed beside 1. The text
-# does not show whether that cell is merged across all three rows, so no
-# REV_ID is set here and `revisions` is marked unverified until someone checks
-# the table on the page itself. The DEV_ID is not set either: no ST document
-# read for this file states it.
+# Silicon revisions of STM32F411xC/STM32F411xE, from ES0287 Rev 6, Table 2
+# ("Device variants"). Read from the rendered page: markings A, 1 and 2 share
+# one merged REV_ID cell, 0x1000. A REV_ID read from the chip cannot tell them
+# apart; the package marking can (Table 2, note 1). The names are also the
+# "Rev." columns of Table 3. The DEV_ID is not set: no ST document read for
+# this file states it.
 schema_version: "0.2"
 kind: revision_map
 vendor: st
@@ -18,12 +15,14 @@ id_source:
   notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0287 Table 2, note 2).
 revisions:
   - name: A
-    id_value: null
+    id_value: "0x1000"
+    notes: Same REV_ID as markings 1 and 2 (ES0287 Table 2, merged cell); the package marking tells them apart.
   - name: "1"
-    id_value: null
+    id_value: "0x1000"
+    notes: Same REV_ID as markings A and 2 (ES0287 Table 2, merged cell); the package marking tells them apart.
   - name: "2"
-    id_value: null
-unverified_fields: [revisions]
+    id_value: "0x1000"
+    notes: Same REV_ID as markings A and 1 (ES0287 Table 2, merged cell); the package marking tells them apart.
 source:
   document_id: ES0287
   document_revision: "6"

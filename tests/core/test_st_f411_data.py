@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
-from errata_guard.core import UnconfirmedRevisionError, load_dataset, resolve_revision
+from errata_guard.core import load_dataset, resolve_revision
 from errata_guard.query import make_query_tools
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
@@ -34,16 +34,20 @@ def test_es0287_is_complete(real):
     assert all(list(r.affected_silicon_revisions) == ["A", "1", "2"] for r in recs)
 
 
-def test_revision_names_without_rev_ids(real):
+def test_revisions_share_one_rev_id(real):
     chip = real.find_chip("STM32F411CE")
     assert list(chip.part_numbers) == ["STM32F411xC", "STM32F411xE"]
-    assert [r.name for r in chip.revisions] == ["A", "1", "2"]
-    assert all(r.id_value is None for r in chip.revisions)
-    assert "revisions" in chip.revision_map.unverified_fields
+    # ES0287 Table 2: A, 1 and 2 share one merged REV_ID cell.
+    assert [(r.name, r.id_value) for r in chip.revisions] == [
+        ("A", "0x1000"),
+        ("1", "0x1000"),
+        ("2", "0x1000"),
+    ]
+    assert not chip.revision_map.unverified_fields
     assert resolve_revision(real, chip, "2").name == "2"
+    # One REV_ID for three markings: the value alone cannot pick one.
     assert real.resolve_revision(chip, "0x1000") is None
-    with pytest.raises(UnconfirmedRevisionError):
-        resolve_revision(real, chip, "0x1000")
+    assert {r.name for r in real.revisions_for_id_value(chip, "0x1000")} == {"A", "1", "2"}
 
 
 def test_f411_query(real):

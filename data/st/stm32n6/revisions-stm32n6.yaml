@@ -1,9 +1,8 @@
 # Silicon revisions of STM32N6xxxx, from ES0620 Rev 5, Table 2 ("Device
-# variants"): revisions Z, B and X. The extracted table prints one REV_ID,
-# 0x1000, and two text extractions place it on different rows (Z in one, B
-# in the other), while section 2.2.5 says the DBGMCU_IDCODE value stays the
-# same across revisions. No id_value is set and the revisions are marked
-# unverified until the PDF table itself is read.
+# variants"). Read from the rendered page: markings Z, B and X share one
+# merged REV_ID cell, 0x1000, which matches section 2.2.5 (the DBGMCU_IDCODE
+# value does not change between revisions). Only the package marking tells
+# the revisions apart (Table 2, note 1).
 schema_version: "0.2"
 kind: revision_map
 vendor: st
@@ -15,12 +14,14 @@ id_source:
   notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0620 Table 2, note 2); ES0620 2.2.5 says the register value does not change between revisions.
 revisions:
   - name: "Z"
-    id_value: null
+    id_value: "0x1000"
+    notes: Same REV_ID as markings B and X (ES0620 Table 2, merged cell; section 2.2.5); the package marking tells them apart.
   - name: "B"
-    id_value: null
+    id_value: "0x1000"
+    notes: Same REV_ID as markings Z and X (ES0620 Table 2, merged cell; section 2.2.5); the package marking tells them apart.
   - name: "X"
-    id_value: null
-unverified_fields: [revisions]
+    id_value: "0x1000"
+    notes: Same REV_ID as markings Z and B (ES0620 Table 2, merged cell; section 2.2.5); the package marking tells them apart.
 source:
   document_id: ES0620
   document_revision: "5"
