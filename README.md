@@ -206,6 +206,9 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32L100RC | ST ES0578 | Rev 1 (2022-03-29) | 57 |
 | STM32L100C6-A, STM32L100R8-A, STM32L100RB-A | ST ES0578 | Rev 1 (2022-03-29) | 54 |
 | STM32L151x6-A, STM32L151x8-A, STM32L151xB-A, STM32L152x6-A, STM32L152x8-A, STM32L152xB-A | ST ES0224 | Rev 10 (2024-08-12) | 59 |
+| STM32MP231x, STM32MP233x, STM32MP235x | ST ES0598 | Rev 6 (2026-05-27) | 94 |
+| STM32MP251x, STM32MP253x, STM32MP255x, STM32MP257x | ST ES0598 | Rev 6 (2026-05-27) | 99 |
+| STM32MP211x, STM32MP213x, STM32MP215x | ST ES0628 | Rev 1 (2025-08-22) | 58 |
 | ESP32 | Espressif esp-chip-errata | v3.1 (2026-10-21) | 33 |
 | ESP32-S3 | Espressif esp-chip-errata | v1.4 (2026-12-11) | 9 |
 | ESP32-C3 | Espressif esp-chip-errata | v1.4 (2026-12-11) | 4 |
