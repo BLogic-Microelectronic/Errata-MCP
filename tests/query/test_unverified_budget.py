@@ -62,7 +62,9 @@ REVISION_MAP_BUDGET = {
     # STM32C5A3/C593/C591 (ES0677): Table 2 prints no REV_ID (B-159).
     # STM32N6 (ES0620): the one REV_ID in Table 2 has no clear row, and 2.2.5
     # says DBGMCU_IDCODE does not change between revisions (B-160).
-    "st": 17,
+    # STM32L15xxC/D/C-A (ES0240): the flattened Table 2 leaves which part
+    # groups carry revisions X and 1 unsure (B-165).
+    "st": 18,
     # RM48x: the sheets show the package revision code in example markings
     # without saying which code is which revision (B-116).
     "ti": 8,
