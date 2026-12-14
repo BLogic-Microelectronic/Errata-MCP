@@ -1679,6 +1679,36 @@ needs its columns added to `COLUMNS`.
   refused as ambiguous. Its part numbers (xF, xG) do not overlap the other
   STM32F1 maps.
 
+## Status for STM32MP151x/153x/157x (ES0438) and STM32MP131x/133x/135x (ES0539)
+
+- New family `stm32mp1` (Cortex-A7 microprocessors with a Cortex-M4 on
+  STM32MP15), added on the maintainer's request. Both sheets were read from
+  the PDFs themselves (SHA-256 in `sources/st.yaml`) on 2026-12-14.
+- `data/st/stm32mp1/errata-es0438.yaml` holds all 119 limitations of ES0438
+  Rev 13 (2025-10-28), Table 3 (columns Rev. B, Z, Y). The row of 2.2.2 starts
+  with the function name "Arm Cortex-M4", which the table reader did not
+  accept because of the hyphen; `_ROW_RE` now allows a hyphen in the function
+  name. The same change makes the reader find the 2.1.2 rows of ES0556 and
+  ES0557 (also "Arm Cortex-M4"), whose records mark their revisions
+  unverified for that reason.
+- `data/st/stm32mp1/errata-es0539.yaml` holds all 74 limitations of ES0539
+  Rev 6 (2025-07-04), Table 3 (columns Rev. Z, Y, the same status on every
+  row).
+- Arm core errata carry `vendor_ref` with the Arm ID the sheets print
+  (Cortex-A7: 844169, 814220, 809719, 805420, 804069; Cortex-M4 on STM32MP15:
+  752770, 776924, 838869). Sections that read the same as a section already
+  in the repository (word comparison, apart from part names and figure or
+  table numbers) reuse its summary: 65 in ES0438, 69 in ES0539 (most from
+  ES0438 itself). The rest are new.
+- Part numbers are the references of Table 1 (STM32MP151x, STM32MP153x,
+  STM32MP157x; STM32MP131x, STM32MP133x, STM32MP135x); the two maps do not
+  overlap.
+- `revisions-stm32mp15.yaml`: B 0x2000, Z 0x2001, Y 0x2003 from ES0438
+  Table 2 (note 2 calls DBGMCU_IDC a fuse; location and field kept as
+  printed). `revisions-stm32mp13.yaml`: Table 2 lists only Y (0x1003); Z is a
+  Table 3 column with no REV_ID, so `revisions` is marked unverified.
+- A peripheral key `ddr` (synonym `ddrphyc`) is added to
+  `schema/peripherals.yaml` for the DDRPHYC errata of ES0438.
 ## Status for STM32MP23xx/25xx (ES0598) and STM32MP21xA/C/D/F (ES0628)
 
 - New family directory `data/st/stm32mp2` (microprocessors: Cortex-A35 with

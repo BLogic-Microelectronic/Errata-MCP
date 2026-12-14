@@ -152,6 +152,8 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0263", "4"): [["B", "1", "2"]],
     ("ES0262", "4"): [["Y", "1"]],
     ("ES0283", "4"): [["A"]],
+    ("ES0438", "13"): [["B"], ["Z"], ["Y"]],
+    ("ES0539", "6"): [["Z"], ["Y"]],
     ("ES0598", "6"): [["B"], ["Y"], ["X"]],
     ("ES0628", "1"): [["A"], ["Z"]],
 }
@@ -178,7 +180,8 @@ _TABLE3 = re.compile(r"Table \d+\. Summary of device limitations")
 _TABLE4 = re.compile(r"Table \d+\. Summary of device documentation errata")
 _SECTION2_RE = re.compile(r"^\s*2\s+Description of device errata\s*$")
 # A row starts with an optional function name, then the section number "2.x.y".
-# The function name may hold a hyphen ("Arm Cortex-M33" in ES0598 and ES0628).
+# The function name may hold a hyphen ("Arm Cortex-M4" in ES0438, "Arm Cortex-M33"
+# in ES0598 and ES0628).
 _ROW_RE = re.compile(r"^\s*(?:[A-Za-z][A-Za-z0-9_/ -]*?\s{2,})?(2\.\d+\.\d+)\b(.*)$")
 _CELL_RE = re.compile(r"^([ANP](?:/-)?|-)\s?(?:\(\d+\))?$")
 

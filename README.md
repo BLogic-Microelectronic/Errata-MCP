@@ -206,6 +206,8 @@ section), a count per peripheral and the source document once. Ask again with
 | STM32L100RC | ST ES0578 | Rev 1 (2022-03-29) | 57 |
 | STM32L100C6-A, STM32L100R8-A, STM32L100RB-A | ST ES0578 | Rev 1 (2022-03-29) | 54 |
 | STM32L151x6-A, STM32L151x8-A, STM32L151xB-A, STM32L152x6-A, STM32L152x8-A, STM32L152xB-A | ST ES0224 | Rev 10 (2024-08-12) | 59 |
+| STM32MP151x, STM32MP153x, STM32MP157x | ST ES0438 | Rev 13 (2025-10-28) | 119 |
+| STM32MP131x, STM32MP133x, STM32MP135x | ST ES0539 | Rev 6 (2025-07-04) | 74 |
 | STM32MP231x, STM32MP233x, STM32MP235x | ST ES0598 | Rev 6 (2026-05-27) | 94 |
 | STM32MP251x, STM32MP253x, STM32MP255x, STM32MP257x | ST ES0598 | Rev 6 (2026-05-27) | 99 |
 | STM32MP211x, STM32MP213x, STM32MP215x | ST ES0628 | Rev 1 (2025-08-22) | 58 |
@@ -285,6 +287,9 @@ Fields we could not confirm from the source are listed in the record's
   that share a REV_ID (merged cells in Table 2). ES0325 Table 3 has a column
   for revision Z of STM32F410 that its Table 2 does not list, so that map has
   no REV_ID for Z and marks `revisions` unverified.
+- STM32MP13 (ES0539) is the same case: Table 3 has a column for revision Z
+  that Table 2 does not list, so the STM32MP13 map has no REV_ID for Z and
+  marks `revisions` unverified.
 - STM32F415xx/STM32F417xx (the crypto variants) share the ES0182 records and
   revision map with STM32F405xx/STM32F407xx; as on F405, Ethernet errata are
   left out for STM32F415xx, which has no Ethernet MAC (datasheet DS8597).

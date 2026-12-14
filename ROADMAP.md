@@ -83,6 +83,9 @@ the repository keeps the newer revisions.
 STM32G491xx/STM32G4A1xx (ES0523 Rev 7, 2026-11-02, 57 records), STM32C031x4/x6 (ES0568 Rev 4,
 2023-06-22, 31 records) and STM32F101xF/G with STM32F103xF/G XL-density (ES0346 Rev 7, 2022-07-22,
 67 records) are added as well.
+The STM32MP1 microprocessors (Cortex-A7 with Cortex-M4) are added on the maintainer's request:
+STM32MP151x/153x/157x (ES0438 Rev 13, 2025-10-28, 119 records) and STM32MP131x/133x/135x
+(ES0539 Rev 6, 2025-07-04, 74 records).
 The STM32MP2 microprocessors (Cortex-A35 with Cortex-M33) are in scope on the maintainer's request:
 STM32MP23xx/25xx (ES0598 Rev 6, 2026-05-27, 99 records) and STM32MP21xA/C/D/F (ES0628 Rev 1,
 2025-08-22, 58 records) are added in data/st/stm32mp2.
