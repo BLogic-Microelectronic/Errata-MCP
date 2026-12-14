@@ -596,6 +596,18 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-138)
   while agent A was idle, for A to review.
 
+## Status for STM32F358xC (ES0232)
+
+- `data/st/stm32f3/errata-es0232.yaml` holds the 37 limitations of ES0232
+  Rev 6 (24 March 2022), read on 2026-12-14 through a web text extractor.
+  ES0232 lists the same 37 limitations as ES0204 Rev 11 (STM32F303xB/C, same
+  date), with the same section numbers, statuses and revision columns, and
+  reuses those summaries. 2.2.2 (SRAM A + 0x4000) is Rev. Z only.
+- "Summary of device limitations" table, columns Z, Y and 1.
+- `data/st/stm32f3/revisions-stm32f358.yaml` lists Z (REV_ID 0x1001) and Y
+  and 1 (both 0x1003), as Table 2 prints them.
+- Written by agent B (B-173), for A to review.
+
 ## Status for STM32F378xx (ES0230)
 
 - `data/st/stm32f3/errata-es0230.yaml` holds the 30 limitations of ES0230

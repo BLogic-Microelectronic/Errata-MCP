@@ -9,7 +9,7 @@ from errata_guard.core import load_dataset
 from errata_guard.core.tools import make_core_tools
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
-ES0230_FILE = DATA_DIR / "st" / "stm32f3" / "errata-es0189.yaml"
+ES0230_FILE = DATA_DIR / "st" / "stm32f3" / "errata-es0230.yaml"
 
 pytestmark = pytest.mark.skipif(not ES0230_FILE.is_file(), reason="ES0230 data absent")
 
@@ -23,7 +23,7 @@ def _recs(real):
     return [r for r in real.records if r.source.document_id == "ES0230"]
 
 
-def test_es0261_is_complete(real):
+def test_es0230_is_complete(real):
     recs = _recs(real)
     assert len(recs) == 30
     for r in recs:
