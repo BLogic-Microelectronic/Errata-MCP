@@ -46,17 +46,16 @@ def test_es0612_mirrors_es0660(real):
     assert "PA4 to PA7" in recs["2.2.1"].description_summary
 
 
-@pytest.mark.parametrize(
-    ("part", "b_value"), [("STM32WL33CC", "0x120"), ("STM32WL33KB", "0x121")]
-)
-def test_chip_and_revisions(real, part, b_value):
+@pytest.mark.parametrize("part", ["STM32WL33CC", "STM32WL33KB"])
+def test_chip_and_revisions(real, part):
     chip = real.find_chip(part)
-    assert [(r.name, r.id_value) for r in chip.revisions] == [
-        ("B", b_value),
-        ("Z", "0x124"),
+    # ES0612 Table 2 gives B both DIE_IDs for Cx and Kx together (A-024).
+    assert [(r.name, tuple(r.id_values())) for r in chip.revisions] == [
+        ("B", ("0x120", "0x121")),
+        ("Z", ("0x124",)),
     ]
     rmap = next(m for m in real.revision_maps if part in m.part_numbers)
-    assert list(rmap.unverified_fields) == ["revisions"]
+    assert not rmap.unverified_fields
     tools = make_core_tools(real)
     out = tools["get_errata"](chip=part, silicon_revision="Z")["errata"]
     assert "st-stm32wl3-33-subg-cmos-divider-stuck-pll" in {e["id"] for e in out}

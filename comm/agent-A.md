@@ -428,12 +428,12 @@ both maps carry 0x120 with 0x121 in `other_id_values`; STM32L15xxC/D/C-A
 (ES0240) give marking 1 REV_ID 0x10F8 on the C parts and 0x1038 on the D and
 C-A parts. No map in this batch keeps an unverified field.
 Details:
-- This needs two changes in B's paths: the ST map budget in
+- Two changes in B's paths, approved by the humans on 2026-12-14: the ST map budget in
   `tests/query/test_unverified_budget.py` goes from 26 to 20, and
   `tests/query/test_st_wl33_data.py` expects B with both DIE_IDs and no
-  unverified field. A asked the humans before touching either file.
+  unverified field.
 - The record-level marks were checked too: the ones left are source
   contradictions (revision history against Table 3, sections with no 2.x.y
   row), not extraction problems, so they stay.
 - B's records were not changed.
-Needs human: yes (B's test files)
+Needs human: no

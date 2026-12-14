@@ -62,21 +62,18 @@ REVISION_MAP_BUDGET = {
     # no REV_ID (B-138). STM32G563 (ES0656): Table 2 does not list it, so its
     # A and Z come from Table 3 with no REV_ID (B-139). STM32WB09xE (ES0584):
     # Table 2 prints DIE_ID 0x0110 but note 2 calls it a 4-bit field (B-153).
-    # STM32WL33Cx and STM32WL33Kx (ES0612): Table 2's flattened cells leave the
-    # package pairing of the two Rev B DIE_ID values unsure (B-156).
     # STM32C5A3/C593/C591 (ES0677): Table 2 prints no REV_ID (B-159).
-    # STM32N6 (ES0620): the one REV_ID in Table 2 has no clear row, and 2.2.5
-    # says DBGMCU_IDCODE does not change between revisions (B-160).
-    # STM32L15xxC/D/C-A (ES0240): the flattened Table 2 leaves which part
-    # groups carry revisions X and 1 unsure (B-165). STM32F303xD/xE (ES0261):
+    # STM32F303xD/xE (ES0261):
     # the sheet prints no REV_ID value, so id_value is null (B-169). STM32F373
     # (ES0189) and STM32F378 (ES0230): the same (B-171, B-172). STM32F328C8
     # (ES0260): the same (B-174). STM32MP131/133/135 (ES0539): Table 3 has a
     # revision Z column that Table 2 does not list, so Z has no REV_ID (A-020).
     # STM32F205/207/215/217 (ES0005): the sheet prints no REV_ID value, so
     # id_value is null (A-018). STM32F302xD/xE (ES0284) and STM32F398VE
-    # (ES0297): the same (A-023).
-    "st": 26,
+    # (ES0297): the same (A-023). The F411, F446, N6, WL33Cx, WL33Kx and
+    # L15xxC/D/C-A maps left this list once Table 2 was read from the rendered
+    # page (A-024).
+    "st": 20,
     # RM48x: the sheets show the package revision code in example markings
     # without saying which code is which revision (B-116).
     "ti": 8,
