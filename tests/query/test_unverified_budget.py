@@ -26,8 +26,9 @@ RECORD_BUDGET = {
     # records (silicon A 22, B 20): the same, the sheets name no parts (B-115).
     "nxp": (74, 75),
     # ES0596 2.21.2: Table 3 prints that row as 2.20.3, so its revisions are
-    # unverified (A-013).
-    "st": (24, 25),
+    # unverified (A-013). ES0644 2.2.9: the extracted workaround drops the
+    # name of the RTC clock to use, so the workaround is unverified (B-141).
+    "st": (25, 26),
     "ti": (16, 16),
 }
 

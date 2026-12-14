@@ -246,6 +246,21 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-137)
   while agent A was idle, for A to review.
 
+## Status for STM32WBA62/63/64/65 (ES0644)
+
+- `data/st/stm32wba/errata-es0644.yaml` holds the 37 limitations of ES0644
+  Rev 4 (23 June 2026), Table 3, read on 2026-12-14 through a web text
+  extractor. Where ES0644 prints the same section as ES0661, ES0656, ES0569,
+  ES0596, ES0587 or ES0639, that summary was reused after reading both; the
+  21 system and radio items (2.2.1 to 2.2.19, 2.3.1, 2.3.2) are new.
+- 2.2.9 (LSI-clocked RTC stops after an NRST reset): the extracted workaround
+  reads "Use as the clock for RTC" with the clock's name missing, so the
+  record's workaround is unverified (ST record budget 24/25 to 25/26).
+- `data/st/stm32wba/revisions-stm32wba62-65.yaml`: Table 2 lists revision Z
+  with 0x1001 under a column headed DIE_ID whose note calls it REV_ID[15:0].
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-141)
+  while agent A was idle, for A to review.
+
 ## Status for STM32G534/G544 (ES0657)
 
 - `data/st/stm32g5/errata-es0657.yaml` holds the 37 limitations of ES0657
