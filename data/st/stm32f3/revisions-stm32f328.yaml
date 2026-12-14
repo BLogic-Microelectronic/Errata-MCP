@@ -1,0 +1,29 @@
+# Silicon revision of STM32F328C8, from ES0260 Rev 9, Table 1 ("Device
+# identification"): one revision, marked Z on the device. Note 1 of Table 1
+# says the REV_ID bits of DBGMCU_IDCODE show the revision code and points to
+# the reference manual, but the sheet gives no value, so id_value is null here
+# and `revisions` is listed as unverified.
+# The DEV_ID of this group is not set here either: no ST document read for
+# this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f3
+part_numbers: [STM32F328C8]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    ES0260 Table 1, note 1: the REV_ID bits of DBGMCU_IDCODE show the revision
+    code; the sheet prints no REV_ID value.
+revisions:
+  - name: "Z"
+    id_value: null
+source:
+  document_id: ES0260
+  document_revision: "9"
+  date: 2021-08-26
+  title: STM32F328C8 Rev Z device limitations
+  url: https://www.st.com/resource/en/errata_sheet/es0260-stm32f328c8-rev-z-device-limitations-stmicroelectronics.pdf
+  section: Table 1
+unverified_fields: [revisions]

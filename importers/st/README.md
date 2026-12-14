@@ -596,6 +596,20 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-138)
   while agent A was idle, for A to review.
 
+## Status for STM32F328C8 (ES0260)
+
+- `data/st/stm32f3/errata-es0260.yaml` holds the 29 limitations of ES0260
+  Rev 9 (26 August 2021), read on 2026-12-14 through a web text extractor.
+  Sections 2.1.1 to 2.7.1 read as in ES0246 Rev 8 (STM32F303x6/x8, same date)
+  and reuse those summaries. Table 2 marks 2.6.1 (USART1 clock) and 2.6.2
+  (smartcard NACK) N where ES0246 marks them A, so those two records say no
+  workaround.
+- Older "Summary of silicon limitations" table (Table 2), one column (Rev. Z).
+- `data/st/stm32f3/revisions-stm32f328.yaml` lists revision Z; no REV_ID is
+  printed, so `id_value` is null and `revisions` is unverified (ST map budget
+  21 to 22).
+- Written by agent B (B-174), for A to review.
+
 ## Status for STM32F358xC (ES0232)
 
 - `data/st/stm32f3/errata-es0232.yaml` holds the 37 limitations of ES0232
