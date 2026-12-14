@@ -28,7 +28,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 from .errors import AmbiguousChipError, UnknownChipError, UnknownRevisionError
-from .loader import ErrataDataset, part_matches
+from .loader import ErrataDataset, match_specificity, part_matches
 from .models import ChipInfo, ErrataRecord, IdEncoding, SiliconRevision
 
 # Espressif chip series that share the "ESP32" prefix. Source: the
@@ -86,7 +86,9 @@ class FamilyNameError(UnknownChipError):
     pick one; the message lists the groups that have data.
     """
 
-    def __init__(self, part_number: str, family: str, groups: list[str], known: list[str]):
+    def __init__(
+        self, part_number: str, family: str, groups: list[str], known: list[str]
+    ):
         super().__init__(part_number, known)
         self.family = family
         self.groups = groups
@@ -236,11 +238,15 @@ def read_revision(
 
 
 def _join(names: list[str], word: str) -> str:
-    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} {word} {names[-1]}"
+    return (
+        names[0] if len(names) == 1 else f"{', '.join(names[:-1])} {word} {names[-1]}"
+    )
 
 
 def _errata_ids(dataset: ErrataDataset, chip: ChipInfo, name: str) -> frozenset[str]:
-    return frozenset(r.id for r in dataset.records_for_chip(chip, silicon_revision=name))
+    return frozenset(
+        r.id for r in dataset.records_for_chip(chip, silicon_revision=name)
+    )
 
 
 def _compact(text: str) -> str:
@@ -347,12 +353,32 @@ def resolve_chip(
             raise ChipNotCoveredError(query, series, known)
         family = [c for c in chips if cq in _family_names(c.family)]
         if family:
-            raise FamilyNameError(query, family[0].family, [c.key for c in family], known)
+            raise FamilyNameError(
+                query, family[0].family, [c.key for c in family], known
+            )
         raise UnknownChipError(query, known)
 
-    # 3. Most specific pattern wins; a tie is ambiguous.
+    # 3. Most specific pattern wins. On a tie, count every fixed character the
+    #    query matched, the suffix after a wildcard too: "STM32L151C6-A" is the
+    #    "STM32L151x6-A" group, not "STM32L151x6" (ES0224 and ES0125), and a
+    #    query equal to a stored pattern names its group. A tie that remains is
+    #    ambiguous.
     top = max(best for _, best in kept)
     winners = [c for c, best in kept if best == top]
+    if len(winners) > 1:
+        # A query that is one of the stored patterns ("STM32L151x6") names
+        # that pattern's group.
+        same = [c for c in winners if any(p.upper() == q for p in c.part_numbers)]
+        if len(same) == 1:
+            return same[0]
+        full = {
+            c.key: max(
+                s for p in c.part_numbers if (s := match_specificity(q, p)) is not None
+            )
+            for c in winners
+        }
+        most = max(full.values())
+        winners = [c for c in winners if full[c.key] == most]
     if len(winners) > 1:
         raise AmbiguousChipError(query, [c.key for c in winners], _device_ids(winners))
     return winners[0]

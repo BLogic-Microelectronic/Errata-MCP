@@ -4,11 +4,13 @@
 # A with Z and 1 with Y in its two status columns. The DEV_ID of this group is
 # not set here: no ST document read for this file states it.
 # Part numbers are the sheet's own names with the "-A" suffix; the parts
-# without it are a different device and are not covered here.
+# without it are a different device (ES0125, family stm32l1). The family
+# stm32l1a keeps the two apart: their part-number patterns differ only in
+# the suffix, so in one family each map would claim the other's records.
 schema_version: "0.2"
 kind: revision_map
 vendor: st
-family: stm32l1
+family: stm32l1a
 part_numbers: [STM32L151x6-A, STM32L151x8-A, STM32L151xB-A, STM32L152x6-A, STM32L152x8-A, STM32L152xB-A]
 id_source:
   location: DBGMCU_IDCODE

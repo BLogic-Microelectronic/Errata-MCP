@@ -1,4 +1,4 @@
-"""Checks on the STM32L151/L152x6/8/B-A data from ST ES0224 Rev 10 (data/st/stm32l1)."""
+"""Checks on the STM32L151/L152x6/8/B-A data from ST ES0224 Rev 10 (data/st/stm32l1a)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from errata_guard.core import load_dataset
 from errata_guard.core.tools import make_core_tools
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
-ES0224_FILE = DATA_DIR / "st" / "stm32l1" / "errata-es0224.yaml"
+ES0224_FILE = DATA_DIR / "st" / "stm32l1a" / "errata-es0224.yaml"
 
 pytestmark = pytest.mark.skipif(not ES0224_FILE.is_file(), reason="ES0224 data absent")
 
@@ -41,8 +41,8 @@ def test_es0224_is_complete(real):
         ("10", "2024-08-12")
     }
     for r in recs:
-        assert r.id.startswith("st-stm32l1-151a-")
-        assert r.family == "stm32l1"
+        assert r.id.startswith("st-stm32l1a-151-")
+        assert r.family == "stm32l1a"
         assert list(r.part_numbers) == PARTS
         assert not r.unverified_fields
 
@@ -77,5 +77,5 @@ def test_chip_and_revision(real):
             "errata"
         ]
     }
-    assert "st-stm32l1-151a-flash-wakeup-power-down" in old - new
-    assert "st-stm32l1-151a-backup-registers-20-bytes" in old & new
+    assert "st-stm32l1a-151-flash-wakeup-power-down" in old - new
+    assert "st-stm32l1a-151-backup-registers-20-bytes" in old & new
