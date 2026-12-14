@@ -1,0 +1,45 @@
+# Silicon revisions of STM32L15xxC, STM32L15xxD, STM32L15xxC-A, STM32L162xC,
+# STM32L162xD and STM32L162xC-A, from ES0240 Rev 6, Table 2 ("Device
+# variants"): A 0x1000, Z 0x1008, Y 0x1018 and X 0x1038 for every group, and
+# marking 1 with REV_ID 0x10F8 for STM32L15xxC and STM32L162xC only. Table 3
+# groups 1 with X in its last status column. The text extractor flattens
+# Table 2 and leaves one more row, for the D and C-A groups, with REV_ID
+# 0x1038 and no marking, so which group carries which of X and 1 is not
+# certain: revisions are listed as unverified. The DEV_ID of this group is
+# not set here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32l1
+part_numbers: [STM32L151QC, STM32L151ZC, STM32L152QC, STM32L152ZC,
+  STM32L151QD, STM32L151RD, STM32L151VD, STM32L151ZD,
+  STM32L152QD, STM32L152RD, STM32L152VD, STM32L152ZD,
+  STM32L151RC-A, STM32L151VC-A, STM32L152RC-A, STM32L152VC-A,
+  STM32L162QC, STM32L162ZC, STM32L162QD, STM32L162RD, STM32L162VD, STM32L162ZD,
+  STM32L162RC-A, STM32L162VC-A]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    ES0240 Table 2: REV_ID is the REV_ID[15:0] bitfield of the DBG_IDCODE
+    register, the debug MCU IDCODE register.
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+  - name: "Z"
+    id_value: "0x1008"
+  - name: "Y"
+    id_value: "0x1018"
+  - name: "X"
+    id_value: "0x1038"
+  - name: "1"
+    id_value: "0x10F8"
+    notes: ES0240 Table 2 lists marking 1 for STM32L15xxC and STM32L162xC only; Table 3 groups it with X.
+unverified_fields: [revisions]
+source:
+  document_id: ES0240
+  document_revision: "6"
+  date: 2024-08-12
+  title: STM32L15xxC/D/C-A and STM32L162xC/D/C-A device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0240-stm32l15xxc-stm32l15xxd-stm32l15xxca-stm32l162xc-stm32l162xd-device-errata-stmicroelectronics.pdf
+  section: Table 2

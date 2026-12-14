@@ -709,6 +709,32 @@ needs its columns added to `COLUMNS`.
 - Documentation errata in Table 4 have no record. Written by agent B (B-127);
   an untracked drafting script wrote the file, and the YAML is the data.
 
+## Status for STM32L15xxC/D/C-A and STM32L162xC/D/C-A (ES0240)
+
+- `data/st/stm32l1/errata-es0240.yaml` holds the 75 limitations of ES0240
+  Rev 6 (12 August 2024), read on 2026-12-14 through a web text extractor.
+  Table 3 has four status columns: Rev. A, Rev. Z, Rev. Y and Rev. 1,X. A
+  "-" after the last affected column gives the next revision as fixed-in;
+  for the last column the fixed-in revision is X, which every part has.
+- 63 sections read the same as ES0224 (the "-A" STM32L151/L152x6/8/B),
+  ES0125 (2.3.1) or ES0182 (FSMC 2.2.13 and 2.2.14, SDIO 2.5.2 to 2.5.4) and
+  reuse those summaries, with section cross-references renumbered; the
+  generator asserts each status. The other 12 are new. Table 3 marks SDIO
+  2.5.1 "A" (the sheet's advice is to handle overrun and underrun in
+  software), where ES0182 marks the same limitation "N", so it is a new record.
+  The documentation errata of Table 4 (2.2.2, 2.4.2, 2.8.2, 2.13.7, 2.14.1)
+  get no record.
+- As in ES0224, the workaround printed under 2.12.10 repeats the RCC steps
+  (2.2.10 here); Table 3 marks it "N".
+- `data/st/stm32l1/revisions-stm32l15xxcd.yaml` comes from Table 2: A 0x1000,
+  Z 0x1008, Y 0x1018, X 0x1038, and 1 0x10F8 for the C parts only, in
+  DBG_IDCODE. The extracted Table 2 has one more row, for the D and C-A
+  groups, with 0x1038 and no marking, so `revisions` is unverified.
+- Part numbers are the 24 of Table 1, the C-A ones with their "-A" suffix.
+  None overlaps the ES0125 patterns, so both maps share family `stm32l1`.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-165)
+  while agent A was idle, for A to review.
+
 ## Status for STM32L151x6/8/B and STM32L152x6/8/B (ES0125)
 
 - `data/st/stm32l1/errata-es0125.yaml` holds the 71 limitations of ES0125
