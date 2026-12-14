@@ -1,0 +1,22 @@
+# Silicon revisions of STM32C071x8/xB, from ES0618 Rev 1, Table 2 ("Device
+# variants"): marking Z with REV_ID 0x1001. The DEV_ID of this group is not
+# set here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32c0
+part_numbers: [STM32C071x8, STM32C071xB]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0618 Table 2, note 2).
+revisions:
+  - name: "Z"
+    id_value: "0x1001"
+source:
+  document_id: ES0618
+  document_revision: "1"
+  date: 2024-08-12
+  title: STM32C071x8/xB device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0618-stm32c071x8xb-device-errata-stmicroelectronics.pdf
+  section: Table 2
