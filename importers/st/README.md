@@ -179,6 +179,18 @@ needs its columns added to `COLUMNS`.
 - Written by agent B (B-118, B-119); an untracked drafting script wrote the
   file, and the YAML is the data.
 
+## Status for STM32F302x6/STM32F302x8 (ES0247)
+
+- `data/st/stm32f3/errata-es0247.yaml` holds the 39 limitations of ES0247
+  Rev 8 (28 February 2019), Table 3, read on 2026-12-14 through a web text
+  extractor. Every summary was written from ES0247's own text: several titles
+  match ES0231 or ES0292 but differ in status or detail (2.1.1 has a
+  workaround here, the VREFINT date code is 648, 2.9.1 has none).
+- Table 3 has one column, Rev. Z, so no record has a fixed-in revision.
+- `data/st/stm32f3/revisions-stm32f302x68.yaml` comes from Table 2: Z 0x1001.
+- Documentation errata in Table 4 have no record. Written by agent B (B-129);
+  an untracked drafting script wrote the file, and the YAML is the data.
+
 ## Status for STM32F302xB/C (ES0231)
 
 - `data/st/stm32f3/errata-es0231.yaml` holds the 36 limitations of ES0231
