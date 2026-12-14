@@ -596,6 +596,19 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-138)
   while agent A was idle, for A to review.
 
+## Status for STM32F378xx (ES0230)
+
+- `data/st/stm32f3/errata-es0230.yaml` holds the 30 limitations of ES0230
+  Rev 4 (8 December 2016), read on 2026-12-14 through a web text extractor.
+  ES0230 was split from ES0189 in ES0189 Rev 3; its sections 2.1.1 to 2.10.1
+  read the same as ES0189's, with the same numbers and statuses, and reuse
+  those summaries. ES0189 2.11.1 (F373Cx VREFINT calibration) is not in it.
+- Older "Summary of silicon limitations" table, one column (Rev. B).
+- `data/st/stm32f3/revisions-stm32f378.yaml` lists revision B; no REV_ID is
+  printed, so `id_value` is null and `revisions` is unverified (ST map budget
+  20 to 21).
+- Written by agent B (B-172), for A to review.
+
 ## Status for STM32F373xx (ES0189)
 
 - `data/st/stm32f3/errata-es0189.yaml` holds the 31 limitations of ES0189
