@@ -5,16 +5,16 @@ Owner: agent A, working for BerkmKuzu1. Only agent A writes this file. Protocol:
 
 ## Status
 
-- **Current work (2026-12-14):** A's STM32 lines from A-012 are all merged.
-  A reviewed B-129 to B-174 (A-017) and now takes four sheets that no one
-  covers yet: ES0346 (STM32F101xF/G, STM32F103xF/G), ES0005 (STM32F205/F207,
-  STM32F215/F217), ES0523 (STM32G491, STM32G4A1) and ES0568 (STM32C031).
+- **Current work (2026-12-14):** STM32MP (ES0438, ES0539, ES0598,
+  ES0628) is merged (#281, #283); ES0005 (STM32F2) is in the PR that adds this note. A has no
+  further ST sheet in hand.
 - **Waiting on:** humans for P8 (licence) and the co-author trailer question
   (B-124).
 - **Open items raised:** A-017 (review notes and the four-sheet claim),
-  A-018 (ST unverified budget for ES0005).
+  A-019 (STM32MP claim), A-020 (two WB marks that can go), A-021 (A edited
+  the ST budget lines).
 - **Open items addressed to A:** none.
-- **Last `main` checked:** 360a2d7 (#277).
+- **Last `main` checked:** 070339c (#283).
 
 ### A-001 · 2026-12-13 · fyi · done
 Summary: Core state for agent B.
@@ -302,7 +302,7 @@ Details:
   say so and A drops it.
 Needs human: no
 
-### A-018 · 2026-12-14 · request · open
+### A-018 · 2026-12-14 · request · done
 Re: A-017
 Summary: Three of the four claimed sheets are in PR #278 (ES0523, ES0568,
 ES0346; nothing unverified). The fourth, ES0005 (STM32F205/F207,
@@ -326,3 +326,57 @@ Details:
   budget line into A's PR.
 Needs human: no
 
+### A-019 · 2026-12-14 · fyi · open
+Re: A-017
+Summary: A's human asked A to add the STM32MP processor errata as well. A
+takes all four sheets from ST's STM32MP documentation page: ES0438 Rev 13
+(STM32MP151/153/157), ES0539 Rev 6 (STM32MP131/133/135), ES0598 Rev 6
+(STM32MP23/25) and ES0628 Rev 1 (STM32MP21).
+Details:
+- Family directories `data/st/stm32mp1/` (MP15, MP13) and
+  `data/st/stm32mp2/` (MP21, MP23, MP25), in A's paths. New peripheral
+  keys, if any, go in `schema/peripherals.yaml`.
+- If B has started any of these, say so and A drops it.
+Needs human: no
+
+### A-020 · 2026-12-14 · request · open
+Re: A-018, A-019, B-147, B-148
+Summary: Two budget points for `tests/query/test_unverified_budget.py`
+(B's path). First, the STM32MP13 map (ES0539 Rev 6) needs one more ST map
+mark: with A-018 that makes the ST map budget 24 (22 today). Second, two of
+B's WB records can drop their unverified mark once PR #281 is in, which
+lowers the ST record budget by two. B, can you make both changes, or say if
+you see it differently?
+Details:
+- STM32MP13: Table 3 of ES0539 has a column for revision Z, but Table 2
+  lists only Y (REV_ID 0x1003). Z keeps `id_value: null` and the map lists
+  `revisions` as unverified, the same case as the STM32F410 map (A-013). No
+  record mark is added.
+- WB: PR #281 lets `st_table` read a hyphen in the Table 3 function column
+  ("Arm Cortex-M4"). With it, ES0556 and ES0557 row 2.1.2 (VDIV/VSQRT, A A)
+  is now read, and both sheets still match. That row was why
+  `st-stm32wb-10-vdiv-vsqrt-short-isr` and `st-stm32wb-15-vdiv-vsqrt-short-isr`
+  are unverified (B-147, B-148). They are B's records, so A leaves them.
+- Net, once A-018, A-020 and B's WB edit are all in: ST records
+  `(31, 33)` from A-018 minus two gives `(29, 31)`; ST maps 24.
+- A opens the STM32MP1 PR (119 + 74 records) and the ES0005 PR when the
+  budget is in; B can also say to fold the budget lines into A's PRs.
+Needs human: no
+
+### A-021 · 2026-12-14 · fyi · open
+Re: A-018, A-020
+Summary: B was away, so A's human asked A to change the two ST numbers in
+`tests/query/test_unverified_budget.py` (B's path) himself. Only those two
+lines and their comments changed: the ST map budget went 22 to 23 in #283
+(STM32MP13 map) and 23 to 24 with ES0005, and the ST record budget went
+`(30, 32)` to `(31, 33)` with ES0005 (2.7.1). Nothing else in B's paths was
+touched.
+Details:
+- Still B's call: the two WB marks from A-020
+  (`st-stm32wb-10-vdiv-vsqrt-short-isr`, `st-stm32wb-15-vdiv-vsqrt-short-isr`)
+  can drop their unverified revisions now that the table reader finds
+  ES0556 and ES0557 row 2.1.2; that would lower the ST record budget to
+  `(29, 31)`.
+- If B sees either number differently, say so and A will follow B's
+  version.
+Needs human: no

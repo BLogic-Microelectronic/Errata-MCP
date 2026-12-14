@@ -1703,3 +1703,62 @@ needs its columns added to `COLUMNS`.
 - `data/st/stm32f2/revisions-stm32f205-217.yaml` lists the revisions of
   Table 1 in its order; the sheet prints no REV_ID value, so every `id_value`
   is null and `revisions` is unverified.
+
+## Status for STM32MP151x/153x/157x (ES0438) and STM32MP131x/133x/135x (ES0539)
+
+- New family `stm32mp1` (Cortex-A7 microprocessors with a Cortex-M4 on
+  STM32MP15), added on the maintainer's request. Both sheets were read from
+  the PDFs themselves (SHA-256 in `sources/st.yaml`) on 2026-12-14.
+- `data/st/stm32mp1/errata-es0438.yaml` holds all 119 limitations of ES0438
+  Rev 13 (2025-10-28), Table 3 (columns Rev. B, Z, Y). The row of 2.2.2 starts
+  with the function name "Arm Cortex-M4", which the table reader did not
+  accept because of the hyphen; `_ROW_RE` now allows a hyphen in the function
+  name. The same change makes the reader find the 2.1.2 rows of ES0556 and
+  ES0557 (also "Arm Cortex-M4"), whose records mark their revisions
+  unverified for that reason.
+- `data/st/stm32mp1/errata-es0539.yaml` holds all 74 limitations of ES0539
+  Rev 6 (2025-07-04), Table 3 (columns Rev. Z, Y, the same status on every
+  row).
+- Arm core errata carry `vendor_ref` with the Arm ID the sheets print
+  (Cortex-A7: 844169, 814220, 809719, 805420, 804069; Cortex-M4 on STM32MP15:
+  752770, 776924, 838869). Sections that read the same as a section already
+  in the repository (word comparison, apart from part names and figure or
+  table numbers) reuse its summary: 65 in ES0438, 69 in ES0539 (most from
+  ES0438 itself). The rest are new.
+- Part numbers are the references of Table 1 (STM32MP151x, STM32MP153x,
+  STM32MP157x; STM32MP131x, STM32MP133x, STM32MP135x); the two maps do not
+  overlap.
+- `revisions-stm32mp15.yaml`: B 0x2000, Z 0x2001, Y 0x2003 from ES0438
+  Table 2 (note 2 calls DBGMCU_IDC a fuse; location and field kept as
+  printed). `revisions-stm32mp13.yaml`: Table 2 lists only Y (0x1003); Z is a
+  Table 3 column with no REV_ID, so `revisions` is marked unverified.
+- A peripheral key `ddr` (synonym `ddrphyc`) is added to
+  `schema/peripherals.yaml` for the DDRPHYC errata of ES0438.
+## Status for STM32MP23xx/25xx (ES0598) and STM32MP21xA/C/D/F (ES0628)
+
+- New family directory `data/st/stm32mp2` (microprocessors: Cortex-A35 with
+  Cortex-M33), in scope on the maintainer's request. Part numbers are the
+  Table 1 reference patterns (`STM32MP231x` ... `STM32MP257x`,
+  `STM32MP211x` ... `STM32MP215x`).
+- `data/st/stm32mp2/errata-es0598.yaml` holds the 99 limitations of ES0598
+  Rev 6 (27 May 2026) and `errata-es0628.yaml` the 58 limitations of ES0628
+  Rev 1 (22 August 2025), read on 2026-12-14 from the PDFs themselves
+  (SHA-256 in `sources/st.yaml`). Table 4 documentation errata have no record
+  (ES0598: 2.3.10, 2.3.32, 2.3.35 to 2.3.37, 2.5.8, 2.5.13, 2.23.5; ES0628:
+  2.6.7).
+- ES0598 Table 3 columns are revisions B, Y and X. Table 2 gives revision B
+  to STM32MP25xx only, so `revisions-stm32mp25.yaml` has B, Y, X and
+  `revisions-stm32mp23.yaml` has Y, X; the five rows marked for B alone
+  (2.3.7, 2.3.8, 2.3.11, 2.3.12, 2.10.2) name the STM32MP25 parts only. ST
+  prints the 6-bit REV_ID (BSEC_FVR102 fuse word) in binary (B 0b000000,
+  Y 0b010001, X 0b010010); the maps give the same values in hex because the
+  schema takes no binary literal. ES0628 Table 3 columns are A and Z;
+  `revisions-stm32mp21.yaml` gives REV_ID 0x1000 and 0x1001 (DBGMCU_IDCODE).
+- The six Cortex-A35 sections (2.1.x of both sheets) carry the Arm erratum
+  number as `vendor_ref`. ES0598 has 52 new summaries; the rest are reused
+  after a text comparison, 2.6.1 from the STM32H7R/S XSPI text with OCTOSPI
+  names. ES0628 has 5 new summaries (2.3.2, 2.3.12, 2.3.13, 2.3.14, 2.4.1);
+  the rest reuse ES0598 or earlier sheets, 2.6.12 from the STM32N6 XSPI text
+  with OCTOSPI names.
+- `st_table.py` now accepts a hyphen in the Table 3 function column
+  ("Arm Cortex-M33"), which these sheets print on the same line as a row.

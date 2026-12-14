@@ -1,0 +1,4331 @@
+# STM32MP151x/153x/157x errata from ST ES0438 Rev 13 (2025-10-28).
+# Summaries are our own words; read the cited section before relying on them.
+# Read from the PDF itself (SHA-256 in sources/st.yaml).
+# Table 3 has three columns, revisions B, Z and Y (revisions-stm32mp15.yaml);
+# Table 1 names the parts by the references STM32MP151x, STM32MP153x and
+# STM32MP157x, which are used here. Sections 2.1.x are Arm Cortex-A7 core
+# errata and 2.2.x Arm Cortex-M4 core errata; vendor_ref is the Arm ID the
+# sheet prints for each. In Rev 13, 2.1.3 ends with an interrupt example and
+# 2.1.4 lists an SCR condition that seem to belong to other errata; those
+# summaries follow the PMU issue the titles and Arm IDs name. The body of
+# 2.11.7 announces a list of ADC pins that the sheet does not print; the
+# summary names ANA0/ANA1 from the title.
+# Where an ST section reads the same as in a sheet already in this repository
+# (apart from part names and figure or table numbers), its summary is reused
+# (records cite ES0438); 2.25.5 names ETH_MTLRXQ0OMR or ETH_MTLRXQ1OMR where
+# ES0392 names ETH_MTLRXQOMR, and that summary was adjusted.
+# The documentation errata in Table 4 (2.3.11, 2.4.4, 2.6.1, 2.8.7, 2.13.3,
+# 2.16.1, 2.16.2) have no record.
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32mp1-151-a7-speculative-fetch-hcr-vm
+  vendor_ref: Arm 844169
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-A7 can fetch instructions speculatively with the MMU off when HCR.VM is set
+  description_summary: With address translation disabled at PL2 or Secure PL1, the architecture only allows
+    instruction fetches near the code being executed. If HCR.VM is set at that time, the Cortex-A7 may
+    fetch from other memory locations speculatively. HCR.VM is 0 after reset, so boot code is not exposed;
+    power-down code that turns the MMU off is the likely case.
+  trigger_conditions:
+  - Code running at PL2 or Secure PL1
+  - SCTLR.M or HSCTLR.M cleared (translation off for that level)
+  - HCR.VM set
+  workaround:
+    status: available
+    summary: Clear HCR.VM before turning address translation off at PL2 or Secure PL1.
+    steps:
+    - In power-down or similar code, clear HCR.VM before clearing SCTLR.M or HSCTLR.M at PL2 or Secure
+      PL1.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+  tags:
+  - cortex-a7
+  - mmu
+  - speculative-fetch
+  - hypervisor
+  - arm-844169
+- id: st-stm32mp1-151-a7-set-way-maintenance-out-of-order
+  vendor_ref: Arm 814220
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-A7 L2 set/way cache maintenance can overtake an L1 set/way operation
+  description_summary: Set/way cache maintenance operations should complete in program order, but an L2
+    DCCSW or DCCISW can take effect before an earlier L1 DCCSW or DCCISW on the same CPU has written its
+    dirty line to L2. Dirty data can then stay in L2, so a DMA master may read stale data, and the data
+    is lost if the core is reset or powered down. Whole-cache loops that finish one level before the next
+    make this unlikely.
+  trigger_conditions:
+  - L1 clean (or clean and invalidate) by set/way on a line holding dirty data
+  - An L2 clean by set/way on the same CPU before the next DSB, while the L1 operation is in progress
+  - The L2 set/way is one the dirty L1 data can be allocated to
+  workaround:
+    status: available
+    summary: Put a DSB between set/way maintenance of one cache level and the next.
+    steps:
+    - In cache clean routines, execute a DSB after finishing the L1 set/way loop and before starting on
+      L2.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.1.2
+  tags:
+  - cortex-a7
+  - cache
+  - set-way
+  - dsb
+  - arm-814220
+- id: st-stm32mp1-151-a7-pmu-events-07-0c-0e-miscount
+  vendor_ref: Arm 809719
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-A7 PMU events 0x07, 0x0C and 0x0E count differently from PMUv2
+  description_summary: 'PMU counters set to count stores (0x07), software changes of the PC (0x0C) or
+    procedure returns (0x0E) do not follow the PMUv2 definitions: 0x07 also counts PLDW; 0x0C misses SVC,
+    HVC and SMC; 0x0E misses MOV PC, LR and the ThumbEE return forms but counts BX Rm (Rm not LR) and
+    LDM SP, {..., PC}. Profiling figures based on these events can mislead.'
+  trigger_conditions:
+  - A PMU counter programmed for event 0x07, 0x0C or 0x0E
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.1.3
+  tags:
+  - cortex-a7
+  - pmu
+  - profiling
+  - arm-809719
+- id: st-stm32mp1-151-a7-pmu-event-14-misses-linefills
+  vendor_ref: Arm 805420
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-A7 PMU event 0x14 does not count L1 instruction cache misses
+  description_summary: A PMU counter set to count L1 instruction cache accesses (event 0x14) does not
+    increment for cacheable instruction fetches that miss in the L1 instruction cache, so it reports fewer
+    accesses than happened.
+  trigger_conditions:
+  - A PMU counter programmed for event 0x14
+  - Cacheable instruction fetches that miss in the L1 instruction cache
+  workaround:
+    status: available
+    summary: Count linefills (event 0x01) on a second counter and add it to the event 0x14 count.
+    steps:
+    - Program a second PMU counter for event 0x01 (instruction fetches causing a linefill).
+    - Add its value to the event 0x14 count for a closer figure of L1 instruction cache accesses.
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.1.4
+  tags:
+  - cortex-a7
+  - pmu
+  - profiling
+  - arm-805420
+- id: st-stm32mp1-151-a7-hyp-exception-clears-monitor-masks
+  vendor_ref: Arm 804069
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: core
+  title: Taking an exception in Hyp mode clears CPSR.A/I/F for exceptions routed to Monitor mode
+  description_summary: When SCR.EA, SCR.FIQ or SCR.IRQ routes an exception type to Monitor mode and the
+    matching CPSR.A, F or I bit masks it, any exception taken in Hyp mode clears those mask bits, which
+    the architecture forbids. Secure code cannot rely on the masks staying set, and a masked exception
+    may reach Monitor mode. With SCR.AW and SCR.FW at 0 the cleared A and F bits have no effect.
+  trigger_conditions:
+  - One or more of SCR.EA, SCR.FIQ, SCR.IRQ set to route exceptions to Monitor mode
+  - The matching CPSR.A, F or I bit set
+  - An exception taken in Hyp mode
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.1.5
+  tags:
+  - cortex-a7
+  - hypervisor
+  - monitor-mode
+  - trustzone
+  - arm-804069
+- id: st-stm32mp1-151-interrupted-load-to-sp
+  vendor_ref: Arm 752770
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M4 load into SP interrupted mid-transfer can misbehave
+  description_summary: If an interrupt arrives during the data phase of a single-word load whose destination
+    is SP, the load is executed again after the interrupt returns. With base-register writeback forms
+    the base register is updated twice, so SP can end up loaded from the wrong address.
+  trigger_conditions:
+  - A single-word LDR with SP (R13) as destination, typically in hand-written assembly
+  - An interrupt is taken during the data phase of that load
+  workaround:
+    status: available
+    summary: Load the value into a general-purpose register first, then move it into SP.
+    steps:
+    - Replace LDR SP, [...] with LDR Rx, [...] followed by MOV SP, Rx.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - cortex-m4
+  - assembly
+- id: st-stm32mp1-151-vdiv-vsqrt-short-isr
+  vendor_ref: Arm 776924
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: core
+  title: FPU VDIV/VSQRT result lost when a very short ISR interrupts it
+  description_summary: With lazy FPU context saving, a VDIV or VSQRT interrupted by an interrupt whose
+    handler returns within a few cycles may never write its result, leaving stale values in the FPU register
+    and FPSCR.
+  trigger_conditions:
+  - FPU enabled and lazy context save (FPCCR.LSPEN) left enabled
+  - VDIV or VSQRT writing a register in s0-s15
+  - An interrupt is taken and its handler has no floating-point instruction
+  - The exception return happens within 14 cycles of the VDIV/VSQRT
+  - Stack not in external memory with wait states
+  workaround:
+    status: available
+    summary: Disable lazy FPU context saving, or make every ISR longer than two instructions plus the
+      return.
+    steps:
+    - Clear FPCCR.LSPEN (bit 30, address 0xE000EF34), or
+    - ensure each ISR executes more than two instructions besides the exception return.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+  tags:
+  - fpu
+  - cortex-m4
+  - interrupt
+- id: st-stm32mp1-151-store-before-exception-return
+  vendor_ref: Arm 838869
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: core
+  title: Buffered store before exception return can vector the wrong interrupt
+  description_summary: A store with immediate offset to bufferable memory just before the exception return
+    of a handler can let the interrupt controller acknowledge one interrupt while fetching another's vector,
+    so one handler runs twice and another interrupt's pending state is lost.
+  trigger_conditions:
+  - An interrupt handler ends with a store (immediate offset) to a bufferable address followed by the
+    exception-return BX
+  - The store completes at least two cycles after the BX
+  - Another interrupt of suitable priority is pending and a third one is asserted before the store completes
+  workaround:
+    status: available
+    summary: Disable default write buffering, or put a DSB between the final store and the exception return.
+    steps:
+    - If the MPU is not used, set DISDEFWBUF in the Auxiliary Control Register, or
+    - 'insert a DSB at the end of each interrupt handler (GCC: __asm volatile ("dsb 0xf":::"memory");).'
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+  tags:
+  - cortex-m4
+  - interrupt
+  - nvic
+- id: st-stm32mp1-151-tpiu-no-sync-after-pattern-normal-mode
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: debug
+  title: TPIU sends no sync after the timed test pattern in Normal mode
+  description_summary: With the TPIU in Normal mode (FFCR.EnFCont = 0), formatter on and the pattern generator
+    in timed mode, no synchronization sequence is sent between the end of the test pattern and the trace
+    data. Sync only comes later from the synchronization counter, so a trace port analyzer is unlikely
+    to catch the start of the trace.
+  trigger_conditions:
+  - TPIU in Normal mode (FFCR.EnFCont = 0) with the formatter enabled (FFCR.EnFTC = 1)
+  - Pattern generator in timed mode (PTIMEEN = 1)
+  workaround:
+    status: available
+    summary: Detect the end of the pattern by software and restart the formatter so it emits sync; trace
+      data during the pattern is lost.
+    steps:
+    - After enabling the pattern generator, set FFCR.StopOnFl and FFCR.FOnMan.
+    - Poll FFSR.FtStopped until it reads 1.
+    - Set FFCR.EnFTC to restart the formatter.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - tpiu
+  - trace
+  - coresight
+- id: st-stm32mp1-151-swd-multidrop-not-supported
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: debug
+  title: Serial-wire multi-drop debug is not supported
+  description_summary: TINSTANCE[3:0] in DP_DLPIDR is fixed at 0, so several instances of the same device
+    cannot be told apart and debugged on one shared SWD bus.
+  trigger_conditions:
+  - Several devices sharing one SWD bus (SWD multi-drop)
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.2
+  tags:
+  - swd
+  - multi-drop
+- id: st-stm32mp1-151-ltdc-fast-pins-disturb-hse-crystal
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ltdc
+  title: Fast LTDC pins can disturb the HSE crystal and degrade USB HS
+  description_summary: With the LTDC driving pins at high speed (OSPEEDR of 1 or more), the capacitive
+    load can disturb the on-chip HSE crystal oscillator, which can degrade the USB HS eye diagram. An
+    LTDC that only feeds the DSI host internally is not concerned.
+  trigger_conditions:
+  - USB HS in use
+  - LTDC driving external pins (parallel LCD or HDMI bridge) with OSPEEDR >= 1
+  workaround:
+    status: partial
+    summary: Clock HSE from an external oscillator instead of a crystal in the cases the sheet lists.
+    steps:
+    - Where USB HS is used together with LTDC on pins, feed the HSE pins from an external oscillator;
+      the sheet's table says when this is mandatory or recommended, by supply voltage, pixel clock, load
+      and OSPEEDR.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.3
+  tags:
+  - hse
+  - usb-hs
+  - lcd
+- id: st-stm32mp1-151-rcc-stop-exit-handshake-missed
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: Exit from Stop or LP-Stop can fail on a too-short RCC handshake
+  description_summary: On a wake-up from Stop or LP-Stop, an RCC internal state can be too short for PWRCTRL
+    to see. In the worst case PWRCTRL misses the RCC signal and the system goes back into Stop or LP-Stop.
+  trigger_conditions:
+  - Wake-up from Stop or LP-Stop mode
+  workaround:
+    status: available
+    summary: Set PWRLP_DLY[21:0] in RCC_PWRLPDLYCR to 0x4 or more.
+    steps:
+    - Program RCC_PWRLPDLYCR.PWRLP_DLY[21:0] to a value of at least 0x4; this also covers Stop mode.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.4
+  tags:
+  - stop
+  - low-power
+  - wakeup
+- id: st-stm32mp1-151-kernel-clock-switch-not-reset-by-nrst
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: NRST may not reset the RCC glitch-free kernel clock switches, hanging the BootROM
+  description_summary: An NRST reset (external pin, watchdog or software) may leave a peripheral kernel
+    clock switch on the source the application selected. If that clock is not running after reset, the
+    peripheral has no kernel clock and the BootROM hangs when it uses it for boot.
+  trigger_conditions:
+  - NRST reset while the application uses a non-default kernel clock for a boot peripheral (SDMMC, QUADSPI,
+    FMC or a boot UART/USART)
+  workaround:
+    status: partial
+    summary: Reset VDDCORE on NRST by hardware, or keep boot peripherals on the kernel clock the BootROM
+      uses.
+    steps:
+    - 'By hardware: make NRST also reset the VDDCORE logic, either through the PMIC power cycle or by
+      linking NRST to NRST_CORE as the sheet describes (this loses breakpoints when debugging the boot
+      chain).'
+    - 'By software: for the boot interfaces, select the same kernel clock source as the BootROM (the sheet
+      gives the allowed values of the UART, QSPI, SDMMC12 and FMC source fields for each BOOT[2:0] setting),
+      accepting lower SD or eMMC speed when on HSI.'
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.5
+  tags:
+  - boot
+  - nrst
+  - kernel-clock
+  - bootrom
+- id: st-stm32mp1-151-sdmmc-hclk6-kernel-clock-200mhz
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: With hclk6 as SDMMC1/2 kernel clock, aclk/hclk5/hclk6 must stay at or below 200 MHz
+  description_summary: The SDMMC1/SDMMC2 kernel clock is limited to 200 MHz while hclk6 can run at 266
+    MHz. When SDMMC12SRC[2:0] = 0 selects hclk6, the AXI, AHB5 and AHB6 clocks (aclk, hclk5, hclk6) must
+    therefore not go above 200 MHz.
+  trigger_conditions:
+  - SDMMC12SRC[2:0] = 0 (hclk6 as SDMMC1/2 kernel clock)
+  - aclk/hclk5/hclk6 above 200 MHz
+  workaround:
+    status: partial
+    summary: Limit aclk/hclk5/hclk6 to 200 MHz, or use another SDMMC1/2 kernel clock.
+    steps:
+    - Either keep aclk, hclk5 and hclk6 at 200 MHz or less while SDMMC12SRC[2:0] = 0,
+    - or select another kernel clock source (SDMMC12SRC[2:0] = 1, 2 or 3).
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.6
+  tags:
+  - sdmmc
+  - hclk6
+  - aclk
+- id: st-stm32mp1-151-standby-leakage-1v8-regulator-bypassed
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Z
+  peripheral: power
+  title: About 900 uA extra in Standby when the 1.8 V regulator is bypassed
+  description_summary: When VDDA1V8_REG is supplied directly with 1.8 V (BYPASS_REG1V8 tied to VDD), leakage
+    through VDDA1V8_REG adds about 900 uA in Standby with VDDCORE off, or while NRST_CORE is active.
+  trigger_conditions:
+  - On-board 1.8 V regulator bypassed (BYPASS_REG1V8 connected to VDD, 1.8 V on VDDA1V8_REG)
+  - Standby with VDDCORE off, or NRST_CORE active
+  workaround:
+    status: available
+    summary: Switch the VDDA1V8_REG supply off during Standby.
+    steps:
+    - Add a power switch between VDD and VDDA1V8_REG, or use a regulator with a shutdown input driven
+      by an OR of PWR_ON and NRST, so that VDDA1V8_REG is off in Standby.
+  detectability: revision_check
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.7
+  tags:
+  - standby
+  - consumption
+  - regulator
+- id: st-stm32mp1-151-emmc-boot-timeout-10ms
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Z
+  peripheral: rom
+  title: BootROM gives an eMMC only 10 ms to send boot data
+  description_summary: Direct boot from eMMC may fall back to serial/USB boot when the eMMC does not start
+    sending its boot partition data within 10 ms of the boot operation and acknowledge, the time the BootROM
+    allows.
+  trigger_conditions:
+  - Direct boot from eMMC
+  - eMMC slower than 10 ms to deliver boot partition data
+  workaround:
+    status: available
+    summary: Use an eMMC that meets the 10 ms timing, or boot first from another memory type.
+    steps:
+    - Choose an eMMC that answers within the BootROM timing; check with the eMMC vendor.
+    - Or put the first part of the boot code on SD card, serial NOR/NAND or SLC NAND and load the rest
+      from eMMC.
+  detectability: revision_check
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.8
+  tags:
+  - boot
+  - emmc
+  - bootrom
+- id: st-stm32mp1-151-cm4-no-io-compensation-after-standby
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: After Standby, the Cortex-M4 cannot start CSI for I/O compensation
+  description_summary: CSION in RCC_OCENSETR is secure after Standby exit, so the Cortex-M4 cannot start
+    the CSI oscillator that I/O compensation needs, and so cannot use high-speed I/O settings for its
+    peripherals. The secure Cortex-A7 could set CSION but is not always woken at Standby exit.
+  trigger_conditions:
+  - Cortex-M4 running after Standby exit before the Cortex-A7 has started CSI
+  - Cortex-M4 peripherals needing high-speed I/O (I/O compensation)
+  workaround:
+    status: available
+    summary: Use only IOSPEEDR settings 00 and 01 for Cortex-M4 I/Os until CSI is started by the Cortex-A7.
+    steps:
+    - For Cortex-M4 peripheral pins needed right after Standby exit, use IOSPEEDR[1:0] = 00 or 01, which
+      need no I/O compensation, until the Cortex-A7 has started CSI.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.9
+  tags:
+  - cortex-m4
+  - standby
+  - csi
+  - io-compensation
+- id: st-stm32mp1-151-cstandby-wwdg-m4-reset-wakeup-missed
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Z
+  peripheral: power
+  title: Cortex-A7 in CSTANDBY can miss a WWDG or Cortex-M4 reset wake-up
+  description_summary: While the Cortex-A7 is in CSTANDBY, a wake-up from WWDG (EXTI event 68) or a Cortex-M4
+    reset (EXTI event 73) can change the RCC state faster than the PWR state, and the Cortex-A7 then does
+    not wake up.
+  trigger_conditions:
+  - Cortex-A7 in CSTANDBY
+  - Wake-up by WWDG (EXTI 68) or Cortex-M4 reset (EXTI 73)
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.10
+  tags:
+  - cstandby
+  - wakeup
+  - wwdg
+- id: st-stm32mp1-151-rcc-tzcr-reset-on-m4-standby-wakeup
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: RCC TZEN and MCKPROT return to 1 when the Cortex-M4 wakes from Standby
+  description_summary: 'On a Cortex-M4 wake-up from Standby, TZEN and MCKPROT in RCC_TZCR go back to their
+    default high value whatever they were before. Until the Cortex-A7 runs, the Cortex-M4 is limited:
+    some RCC settings are out of reach, HSE, CSI, LSI and PLL3 cannot be started, the core and per_ck
+    can only use HSI, HSIKERON cannot be set, secure-by-default peripherals cannot be accessed, and only
+    PLL4 on HSI is available.'
+  trigger_conditions:
+  - Cortex-M4 wakes up from Standby before the Cortex-A7 is started
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.12
+  tags:
+  - cortex-m4
+  - standby
+  - trustzone
+- id: st-stm32mp1-151-wakeup-flags-cleared-mcu-ben-only
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: power
+  title: PWR_WKUPFR flags are cleared at Standby exit when MCU_BEN = 1 and MPU_BEN = 0
+  description_summary: Leaving Standby with MCU_BEN high and MPU_BEN low clears every wake-up flag in
+    PWR_WKUPFR, so software cannot tell which source woke the device.
+  trigger_conditions:
+  - Standby exit with MCU_BEN = 1 and MPU_BEN = 0
+  - Software reads PWR_WKUPFR to find the wake-up source
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.13
+  tags:
+  - standby
+  - wakeup
+- id: st-stm32mp1-151-boundary-scan-tdi-sampled-falling-edge
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: debug
+  title: Boundary scan samples TDI on the falling edge of TCK
+  description_summary: In boundary scan mode, TDI is sampled on the TCK falling edge instead of the rising
+    edge that IEEE 1149.1 and the datasheet timings call for, which can corrupt or shift the scanned data.
+    Debug over JTAG or SWD and TDO timing are not affected.
+  trigger_conditions:
+  - Boundary scan (IEEE 1149.1) test of the device
+  workaround:
+    status: available
+    summary: Keep TDI stable for 1 ns or more past the falling TCK edge.
+    steps:
+    - Make the tester keep TDI stable for at least 1 ns after each TCK falling edge.
+    - Use the BSDL file from ST, which adds a dummy cycle for this.
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.14
+  tags:
+  - jtag
+  - boundary-scan
+- id: st-stm32mp1-151-boundary-scan-sample-acts-as-extest
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: debug
+  title: Boundary scan SAMPLE/PRELOAD drives pins like EXTEST
+  description_summary: SAMPLE/PRELOAD should not disturb the pins, but on this device it acts as EXTEST,
+    so scanned pins can be driven to levels that are unsafe for the board.
+  trigger_conditions:
+  - Boundary scan using the SAMPLE/PRELOAD instruction
+  workaround:
+    status: available
+    summary: Use the CUSTOM_HIGHZ instruction (00011) instead of SAMPLE/PRELOAD.
+    steps:
+    - Do not use SAMPLE/PRELOAD.
+    - Use CUSTOM_HIGHZ (00011), which puts the pins in high-Z while sampling; make sure the board defines
+      pin levels (pull-ups or pull-downs) where needed.
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.15
+  tags:
+  - jtag
+  - boundary-scan
+- id: st-stm32mp1-151-boot-fails-empty-slc-nand-then-serial-nand
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Z
+  peripheral: rom
+  title: Boot fails with empty SLC NAND as primary and serial NAND as secondary source
+  description_summary: The boot fails when SLC NAND on FMC is the primary boot source (OTP WORD3[29:27]
+    = 001), the SLC NAND is present but empty or has only corrupted headers, and serial NAND is the secondary
+    source (OTP WORD3[26:24] = 101).
+  trigger_conditions:
+  - SLC NAND on FMC as primary boot source and serial NAND as secondary (OTP WORD3)
+  - SLC NAND present but empty or with corrupted binary headers
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.16
+  tags:
+  - boot
+  - nand
+  - bootrom
+  - otp
+- id: st-stm32mp1-151-boot-slc-nand-hamming-ecc-byte-order
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Z
+  peripheral: rom
+  title: BootROM reads 1-bit Hamming ECC bytes of SLC NAND in reverse order
+  description_summary: With an SLC NAND on FMC using 1-bit Hamming ECC (ONFI parameter or OTP WORD9 setting),
+    the BootROM reads the three ECC bytes in the opposite order to how they were programmed, flags corruption
+    and the boot always fails.
+  trigger_conditions:
+  - Boot from SLC NAND on FMC with 1-bit Hamming ECC
+  workaround:
+    status: available
+    summary: Select BCH4 in OTP WORD9, or program the three ECC bytes in reverse order.
+    steps:
+    - Set fmc_ecc_bit_nb[2:0] in OTP WORD9 to 010 (BCH4) instead of 001 (Hamming), with the other fields
+      set for the NAND used.
+    - Or write the three ECC bytes into the spare area in reverse order; this breaks boot on devices without
+      the issue.
+  detectability: revision_check
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.17
+  tags:
+  - boot
+  - nand
+  - ecc
+  - bootrom
+- id: st-stm32mp1-151-boot-hangs-emmc-no-first-answer
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Z
+  peripheral: rom
+  title: Boot hangs if the eMMC does not answer the first command
+  description_summary: If the eMMC does not respond to the first command on CMD (for example because it
+    is not powered yet), the boot routine loops forever with no timeout and the boot fails.
+  trigger_conditions:
+  - Boot from eMMC
+  - eMMC not answering the first command (for example still unpowered)
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.18
+  tags:
+  - boot
+  - emmc
+  - bootrom
+- id: st-stm32mp1-151-dlyb-sdmmc-fifo-underrun-overrun
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: sdio
+  title: With DLYB, SDMMC can underrun or overrun in HS200, SDR50 and SDR104
+  description_summary: Using the delay block (DLYB) can cause SDMMC FIFO underrun or overrun, from internal
+    resynchronization and buffering limits. This is seen in eMMC HS200 and SD SDR50 and SDR104 modes.
+  trigger_conditions:
+  - DLYB used with SDMMC
+  - eMMC HS200, or SD card SDR50 or SDR104
+  workaround:
+    status: none
+    summary: Do not use DLYB; stay at eMMC DDR (52 MHz) or SD DDR50 (50 MHz).
+    steps:
+    - Leave DLYB unused.
+    - Run eMMC at most in DDR mode (52 MHz) and SD cards at most in DDR50 (50 MHz).
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.19
+  tags:
+  - dlyb
+  - sdmmc
+  - emmc
+  - sd-card
+- id: st-stm32mp1-151-lse-css-false-trigger-vbat-switch
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: clock
+  title: LSE CSS can trigger falsely when switching between VDD and VBAT
+  description_summary: Switching the backup domain supply between VDD and VBAT can falsely trigger the
+    LSE clock security system. That stops the RTC clock, raises a false tamper event and erases the backup
+    SRAM and backup registers.
+  trigger_conditions:
+  - LSE CSS enabled
+  - VBAT mode used (supply switching between VDD and VBAT)
+  workaround:
+    status: none
+    summary: Do not enable LSE CSS when VBAT mode is used.
+    steps:
+    - Leave LSE CSS disabled on designs that use VBAT.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.20
+  tags:
+  - lse
+  - css
+  - vbat
+  - tamper
+- id: st-stm32mp1-151-cm4-rom-table-wrong-pidr
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: debug
+  title: Cortex-M4 CoreSight ROM table has wrong PIDR4 and PIDR0
+  description_summary: CM4ROM_PIDR4 reads 0x04 and CM4ROM_PIDR0 reads 0x50 instead of 0x05 and 0x00. Only
+    debug tools that identify the target from this ROM table are affected.
+  trigger_conditions:
+  - Debug tool identifying the device from the Cortex-M4 ROM table
+  workaround:
+    status: available
+    summary: Identify the device from DBGMCU_IDC.
+    steps:
+    - Make the debug tool read DBGMCU_IDC instead of the Cortex-M4 ROM table PIDR values.
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.21
+  tags:
+  - coresight
+  - rom-table
+  - cortex-m4
+- id: st-stm32mp1-151-secure-resource-isolation-tn1500
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  fixed_in_revision: Y
+  peripheral: system
+  title: Protected secure resources are not properly isolated (see TN1500)
+  description_summary: The sheet gives no details for this limitation and refers to ST technical note
+    TN1500 for both the description and the workaround.
+  trigger_conditions:
+  - Applications relying on isolation of protected secure resources
+  workaround:
+    status: partial
+    summary: Follow ST technical note TN1500.
+    steps:
+    - Read TN1500 and apply its measures.
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.22
+  tags:
+  - security
+  - trustzone
+  - tn1500
+- id: st-stm32mp1-151-mcu-isolation-bypassed-by-bus-masters
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  fixed_in_revision: Y
+  peripheral: system
+  title: Some bus masters can write MCU-isolated resources despite ETZPC
+  description_summary: With MCU resource isolation set in ETZPC (decprot = 0b10), the Cortex-A7, SDMMC3,
+    MDMA and ETH can still write to SRAM1 to SRAM4, RETRAM and the peripherals on AHB2, AHB3 and AHB6.
+  trigger_conditions:
+  - MCU resource isolation enabled in ETZPC (decprot[1:0] = 0b10)
+  - Cortex-A7, SDMMC3, MDMA or ETH active
+  workaround:
+    status: available
+    summary: Block the masters from the isolated areas by MMU, keep MDMA/ETH/SDMMC3 off or isolated, and
+      check integrity regularly.
+    steps:
+    - Set the Cortex-A7 MMU tables to deny access to the MCU-isolated areas and to the SDMMC3, MDMA and
+      ETH control registers.
+    - Handle the data abort and AXIERRIRQ raised by illegal writes in the secure monitor to detect them.
+    - Do not enable MDMA from Cortex-A7 software; do not enable ETH and SDMMC3, or assign them to the
+      MCU (then the Cortex-A7 cannot use them).
+    - Check the affected memories and peripheral configuration registers regularly for integrity.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.23
+  tags:
+  - etzpc
+  - isolation
+  - security
+- id: st-stm32mp1-151-active-tamper-out-claims-unused-input-pin
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Selecting a shared active tamper output also takes the matching TAMP_IN pin
+  description_summary: In active tamper mode with shared outputs (TAMPyAM = 1, ATOSHARE = 1), selecting
+    a TAMP_OUTx with ATOSELy makes the hardware take the TAMP_INx pin too, even with that input disabled
+    (TAMPxE = 0). That pin can then not be used as GPIO or alternate function. PC13, PI8 and PC1 can be
+    affected.
+  trigger_conditions:
+  - Active tamper with shared outputs (TAMPyAM = 1, ATOSHARE = 1)
+  - TAMP_OUTx selected with its TAMP_INx unused
+  workaround:
+    status: available
+    summary: Always use the TAMP_INx paired with the TAMP_OUTx in use.
+    steps:
+    - Enable TAMP_INx (active or passive) whenever its TAMP_OUTx is used.
+    - Pick one of the pin pairs the sheet lists (for example TAMP_OUT3 on PI8 with TAMP_IN3 on PC1), which
+      leaves the third pin free.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.24
+  tags:
+  - tamper
+  - active-tamper
+  - gpio
+- id: st-stm32mp1-151-fmc-nwait-valid-delay-missing
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC NWAIT must be valid within td(NExL-NWAITV), a timing missing from the datasheet
+  description_summary: On synchronous accesses, multiplexed or not, FMC_NWAIT must be active within a
+    delay after FMC_NE falls for the FMC to add wait states beyond DATLAT. That delay, td(NExL-NWAITV),
+    with a maximum of (DATLAT + 2.5) x tw(CLK) - 3.5 ns, is not given in the datasheet.
+  trigger_conditions:
+  - FMC synchronous NOR/PSRAM access using NWAIT
+  workaround:
+    status: available
+    summary: Meet the td(NExL-NWAITV) maximum whenever NWAIT is used.
+    steps:
+    - Check that the memory asserts NWAIT within (DATLAT + 2.5) x tw(CLK) - 3.5 ns of FMC_NEx going low,
+      using the timing figures in the sheet.
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.25
+  tags:
+  - fmc
+  - nwait
+  - timing
+  - psram
+  - nor
+- id: st-stm32mp1-151-fmc-ker-ck-limit-synchronous
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: fmc_ker_ck must be lowered for FMC synchronous accesses
+  description_summary: Internal timing limits the fmc_ker_ck frequency on synchronous accesses, whatever
+    CLKDIV and DATLAT are. Above the limit, write or read data or the NWAIT wait cycles can be shifted.
+  trigger_conditions:
+  - FMC synchronous read or write
+  - fmc_ker_ck above the limit for the supply voltage and NWAIT use
+  workaround:
+    status: available
+    summary: Keep fmc_ker_ck below the limits the sheet gives per voltage range and access type.
+    steps:
+    - 'With NWAIT on: at most 106 MHz at 3 to 3.6 V, 58 MHz at 1.71 to 1.98 V.'
+    - 'Synchronous read without NWAIT: at most 120 MHz at 2.7 to 3.6 V (130 MHz at 3 to 3.6 V), 80 MHz
+      at 1.71 to 1.98 V.'
+    - 'Synchronous write without NWAIT: at most 260 MHz at 2.7 to 3.6 V, 156 MHz at 1.71 to 1.98 V.'
+    - These limits assume CLKDIV = 1, DATLAT = 0, 20 pF load and FMC_CLK IOSPEEDR = 11.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.3.26
+  tags:
+  - fmc
+  - clock
+  - synchronous
+- id: st-stm32mp1-151-ddrphyc-zq-leakage-after-reset
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Z
+  peripheral: ddr
+  title: Extra VDDCORE current from DDR_ZQ after reset or Standby exit until DDRPHYC is set up
+  description_summary: After reset and after Standby exit the DDRPHY DLLs are not properly disabled, so
+    the DDR_ZQ pin leaks and VDDCORE draws too much. Once DDRPHYC is initialized for DDR use the current
+    is normal, also in Stop.
+  trigger_conditions:
+  - After reset or Standby exit, before DDRPHYC is initialized
+  workaround:
+    status: available
+    summary: Enable DDRPHYC in the RCC, then set ZQPD in DDRPHYC_ZQ0CR0.
+    steps:
+    - Enable the DDRPHYC clock in the RCC.
+    - Set ZQPD in DDRPHYC_ZQ0CR0 to stop the DDR_ZQ leakage.
+  detectability: revision_check
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - ddrphyc
+  - consumption
+  - standby
+- id: st-stm32mp1-151-ddr-clk-jitter-32bit-lpddr-cold
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ddr
+  title: DDR_CLK period jitter can exceed JEDEC limits with 32-bit LPDDR2/3 near -40 C
+  description_summary: Close to -40 C junction temperature, the DDR_CLK period jitter can exceed the JEDEC
+    tJIT(per) limit of +/-90 ps at 533 MHz with 32-bit LPDDR2 or LPDDR3, even with the AN5122 layout rules
+    followed.
+  trigger_conditions:
+  - 32-bit LPDDR2 or LPDDR3 at 533 MHz
+  - Junction temperature near -40 C
+  workaround:
+    status: available
+    summary: Raise the memory I/O supply, or raise the output impedance with ZPROG.
+    steps:
+    - Raise VDDQ_DDR/VDD2/VDDQ/VDDCA (for example to 1.25 V),
+    - and/or set ZPROG[3:0] in DDRPHYC_ZQ0CR1 to 0x8 for a 53 ohm output impedance.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.4.2
+  tags:
+  - lpddr2
+  - lpddr3
+  - jitter
+  - temperature
+- id: st-stm32mp1-151-ddr-corruption-cold-low-io-supply
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ddr
+  title: 32-bit LPDDR2/3 data can be corrupted at low temperature with a low I/O supply
+  description_summary: Very low junction temperature (for example below -20 C) together with a memory
+    I/O supply of 1.2 V or less raises the risk of corrupted accesses to 32-bit LPDDR2/LPDDR3. The colder
+    and the lower the supply, the higher the risk; 16-bit memories are not affected.
+  trigger_conditions:
+  - 32-bit LPDDR2 or LPDDR3
+  - Low junction temperature
+  - Memory I/O supply at or below 1.2 V
+  workaround:
+    status: available
+    summary: Keep the I/O supply above 1.2 V and within qualified conditions, or use a 16-bit memory.
+    steps:
+    - Make sure field conditions (temperature, memory I/O supply) are never worse than those validated
+      during qualification; keep the memory I/O supply above 1.2 V.
+    - Or use a 16-bit LPDDR2/LPDDR3 device.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.4.3
+  tags:
+  - lpddr2
+  - lpddr3
+  - temperature
+  - data-corruption
+- id: st-stm32mp1-151-562-gpio-output-blocked-internal-dac
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: dac
+  title: GPIO of a DAC channel cannot be an output when the DAC drives only on-chip peripherals
+  description_summary: When a DAC output is connected only to on-chip peripherals, the matching GPIO output
+    buffer stays disabled, so the pin works only in input or analog mode.
+  trigger_conditions:
+  - DAC output configured for on-chip peripheral connection only
+  - Its GPIO used in output or alternate function mode
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - gpio
+  - internal-connection
+- id: st-stm32mp1-151-dmamux-sof-lost-on-cfr-write
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX synchronization overrun flag lost while DMAMUX_CFR is written
+  description_summary: Clearing a SOFx flag needs a write to DMAMUX_CFR; a synchronization overrun on
+    another channel during that write does not set its own SOFx flag.
+  trigger_conditions:
+  - Several DMAMUX channels in synchronization mode
+  - Overrun possible on more than one channel
+  workaround:
+    status: none
+    summary: No workaround; avoid synchronization mode on concurrent channels when two or more can overrun.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+  tags:
+  - dmamux
+  - overrun
+  - sync
+- id: st-stm32mp1-151-dmamux-of-missed-last-request
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX request generator misses a trigger overrun at the last request
+  description_summary: A trigger that lands in the last cycle of the overrun window while the final generated
+    request is served does not set OFx, and the next trigger then issues only one DMA request. It needs
+    GNBREQ above 1.
+  trigger_conditions:
+  - DMAMUX request generator with GNBREQ[4:0] > 1
+  - Trigger arrives as the last request is being served
+  workaround:
+    status: none
+    summary: No workaround listed in Table 3; the section suggests a trigger period longer than the time
+      to serve all programmed requests.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.7.2
+  tags:
+  - dmamux
+  - request-generator
+  - overrun
+- id: st-stm32mp1-151-dmamux-of-lost-on-rgcfr-write
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMAMUX request generator overrun flag lost while DMAMUX_RGCFR is written
+  description_summary: Clearing an OFx flag needs a write to DMAMUX_RGCFR; an overrun on another request
+    generator channel during that write does not set its OFx flag.
+  trigger_conditions:
+  - Several DMAMUX channels use request generators
+  - Overrun possible on more than one generator
+  workaround:
+    status: none
+    summary: No workaround; avoid request generator mode on concurrent channels when two or more can overrun.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.7.3
+  tags:
+  - dmamux
+  - request-generator
+  - overrun
+- id: st-stm32mp1-151-dmamux-wrong-request-on-cxcr-write
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: dma
+  title: Wrong DMA request routed when DMAMUX_CxCR is written as a sync event arrives
+  description_summary: A DMAMUX_CxCR write that sets SE and changes DMAREQ_ID and SYNC_ID while leaving
+    a non-zero SPOL unchanged routes the old request if a sync event came two AHB cycles earlier.
+  trigger_conditions:
+  - DMAMUX_CxCR with SE = 0 and SPOL != 00
+  - One write sets SE and changes DMAREQ_ID and SYNC_ID
+  - Sync event two AHB cycles before the write
+  workaround:
+    status: available
+    summary: Keep SPOL at 00 while SE is 0, and set SPOL to a non-zero value in the same write that sets
+      SE.
+    steps:
+    - Keep SPOL[1:0] at 00 whenever SE is 0.
+    - When setting SE, write a non-zero SPOL[1:0] in the same DMAMUX_CxCR write.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.7.4
+  tags:
+  - dmamux
+  - sync
+- id: st-stm32mp1-151-fmc-busturn-ignored
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC ignores BUSTURN and applies fixed NOR/PSRAM bus turnaround delays
+  description_summary: BUSTURN[3:0] in FMC_BTRx and FMC_BWTRx has no effect. The FMC inserts 2 kernel
+    clock cycles between accesses to two NOR/PSRAM devices and 1 cycle between a NOR/PSRAM access and
+    a NAND access.
+  trigger_conditions:
+  - FMC NOR/PSRAM accesses followed by another device access
+  - Bus turnaround set through BUSTURN
+  workaround:
+    status: available
+    summary: Stretch other timings to meet the turnaround constraint.
+    steps:
+    - Between two non-multiplexed NOR/PSRAM devices, lengthen tADDSET.
+    - Before a multiplexed or synchronous NOR/PSRAM device, lower the FMC kernel clock frequency.
+    - Before a NAND device, lengthen tMEMSET.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+- id: st-stm32mp1-151-fmc-clk-glitch-on-clkdiv-change
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Changing CLKDIV in continuous clock mode gives one FMC_CLK cycle of wrong length
+  description_summary: With continuous clock mode (CCLKEN set in FMC_BCRx), changing CLKDIV[3:0] in FMC_CFGR
+    while the FMC is disabled produces one FMC_CLK cycle whose low phase follows the old divider and high
+    phase the new one.
+  trigger_conditions:
+  - CCLKEN set in FMC_BCRx
+  - CLKDIV changed in FMC_CFGR while FMCEN is cleared
+  workaround:
+    status: available
+    summary: Stop the clock (CCLKEN = 0) before changing CLKDIV.
+    steps:
+    - Stop all memory traffic and disable the FMC.
+    - Clear CCLKEN in FMC_BCRx.
+    - Write the new CLKDIV[3:0] to FMC_CFGR.
+    - Set CCLKEN again and enable the FMC.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+- id: st-stm32mp1-151-nand-iref-ifef-stale-irq-on-enable
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: Enabling NAND edge interrupts in FMC_IER fires at once on an old IREF/IFEF flag
+  description_summary: If IREE or IFEE is set in FMC_IER while the matching IREF or IFEF flag in FMC_ISR
+    is still set from an earlier event, an interrupt fires at once for that out-of-date event.
+  trigger_conditions:
+  - FMC NAND rising/falling edge interrupt enabled (IREE/IFEE)
+  - IREF/IFEF already set in FMC_ISR
+  workaround:
+    status: available
+    summary: Clear the FMC_ISR flags before writing FMC_IER.
+    steps:
+    - Clear the pending IREF/IFEF flags in FMC_ISR, then enable IREE/IFEE in FMC_IER.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.8.3
+  tags:
+  - fmc
+  - nand
+  - interrupt
+- id: st-stm32mp1-151-nand-sequencer-runs-with-pbken-clear
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC NAND command sequencer can access the NAND while PBKEN is 0
+  description_summary: With PBKEN cleared in FMC_PCR, accesses to the NAND should be blocked. AXI accesses
+    are discarded with a bus error as expected, but the command sequencer still reaches the NAND if CSQSTART
+    in FMC_CSQCR is set by mistake.
+  trigger_conditions:
+  - PBKEN cleared in FMC_PCR
+  - NAND command sequencer started (CSQSTART in FMC_CSQCR)
+  workaround:
+    status: available
+    summary: Turn the NAND command sequencer off when clearing PBKEN.
+    steps:
+    - Deactivate the command sequencer before clearing PBKEN during operation.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.8.4
+  tags:
+  - fmc
+  - nand
+  - command-sequencer
+- id: st-stm32mp1-151-nand-iref-set-after-fmc-reset
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC sets IREF after reset, giving a spurious NAND interrupt
+  description_summary: RNB is asserted while the FMC is in reset; if it stays high when the reset is released,
+    IREF is set in FMC_SR and a spurious interrupt follows.
+  trigger_conditions:
+  - FMC reset released with NAND RNB high
+  - NAND interrupt enabled
+  workaround:
+    status: available
+    summary: Clear FMC_SR after releasing the FMC reset.
+    steps:
+    - After the FMC reset is released, clear the status flags in FMC_SR before enabling the NAND interrupt.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.8.5
+  tags:
+  - fmc
+  - nand
+  - interrupt
+  - reset
+- id: st-stm32mp1-151-nand-ecc-corrupt-short-eccen-low
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: NAND Hamming ECC can be wrong if ECCEN is low too briefly between sectors
+  description_summary: When several NAND sectors are processed with Hamming ECC, ECCEN in FMC_PCR is cleared
+    after one sector and set again before the next. If it stays low too briefly to be sampled, the computed
+    ECC can be wrong.
+  trigger_conditions:
+  - FMC NAND with Hamming ECC over several sectors
+  - ECCEN low period between sectors very short
+  workaround:
+    status: available
+    summary: Keep ECCEN low for at least 1.5 kernel clock periods between sectors.
+    steps:
+    - In software, wait at least 1.5 FMC kernel clock periods after clearing ECCEN before setting it again.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.8.6
+  tags:
+  - fmc
+  - nand
+  - ecc
+- id: st-stm32mp1-151-mmap-last-byte-read-fails
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: qspi
+  title: Memory-mapped read of the last byte of the FSIZE region fails
+  description_summary: In memory-mapped mode the last byte of the region set by FSIZE in QUADSPI_DCR always
+    reads 0x00, and reading it again stalls the AXI bus.
+  trigger_conditions:
+  - QUADSPI memory-mapped mode
+  - Read of the last byte of the FSIZE region
+  workaround:
+    status: partial
+    summary: Keep a margin in FSIZE, ignore the value and abort if the last byte is read, or read it in
+      indirect mode.
+    steps:
+    - Either avoid reading the last byte of the FSIZE region, for example by setting FSIZE with a margin.
+    - Or, when the final byte does get read, discard it and abort the transfer so the AXI bus does not stall.
+    - Or read the last byte in indirect mode.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - memory-mapped
+  - fsize
+  - axi
+- id: st-stm32mp1-151-quadspi-verr-reads-0x41
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QUADSPI_VERR reads 0x41 instead of 0x42
+  description_summary: The QUADSPI version register returns 0x41 where it should return 0x42.
+  trigger_conditions:
+  - Software reading QUADSPI_VERR to identify the IP version
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - quadspi
+  - version-register
+- id: st-stm32mp1-151-sdmmc-idmabtc-stays-set-slow-memory
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDMMC IDMABTC flag may not clear when the last burst word is delayed
+  description_summary: IDMABTC in SDMMC_STAR is set when the last word of a buffer's last AHB burst moves.
+    If the target memory holds that word back (AHB not ready) for longer than it takes software to write
+    IDMABTCC, the flag is not cleared and software may handle the same buffer end more than once. Slow
+    external memory makes it likely.
+  trigger_conditions:
+  - SDMMC IDMA with software using IDMABTC (for example building the linked list on the fly)
+  - Memory stalls the last word longer than the time until IDMABTCC is written
+  workaround:
+    status: available
+    summary: Write IDMABTCC repeatedly until IDMABTC reads 0.
+    steps:
+    - Keep setting IDMABTCC in SDMMC_ICR until IDMABTC in SDMMC_STAR is cleared.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - sdmmc
+  - idma
+  - linked-list
+- id: st-stm32mp1-151-sdmmc-first-word-wrong-after-linked-list-error
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: sdio
+  title: After an SDMMC linked-list error, the next transfer's first word may be wrong
+  description_summary: 'In linked-list mode, the SDMMC stops if SDMMC_IDMALAR is not ready in time and
+    reports IDMATE, but the last RAM access may still be pending. Starting a new transfer then can start
+    an AHB burst while HREADY is low and break the AHB protocol: the first word is not written to RAM
+    (card to host) or a wrong first word goes to the card (host to card).'
+  trigger_conditions:
+  - SDMMC linked-list mode (IDMABMODE = 1) with descriptors built during the transfer
+  - Descriptor not ready in time, IDMATE raised
+  - New command with data started right after handling IDMATE
+  workaround:
+    status: available
+    summary: Give the SDMMC priority over the CPU on the RAM, and access the RAM in the IDMATE handler.
+    steps:
+    - If internal RAM is the source or destination, give the SDMMC priority over the CPU.
+    - In the IDMATE interrupt routine, perform an access to that RAM before starting the next transfer.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+  tags:
+  - sdmmc
+  - idma
+  - linked-list
+- id: st-stm32mp1-151-end-bit-not-checked
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDMMC does not check command response and receive data end bits
+  description_summary: A reception whose only fault is a wrong end bit is not detected. ST notes the data
+    itself is correct, so communication does not fail.
+  trigger_conditions:
+  - SDMMC command response or data reception
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+  tags:
+  - sdmmc
+  - end-bit
+- id: st-stm32mp1-151-context-converts-without-trigger
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: New injected context can start without a trigger when JQDIS = 0 and JQM = 0
+  description_summary: With JQDIS = 0 and JQM = 0, writing a new context to ADC_JSQR can start a conversion
+    with no trigger when the queue never empties and nothing is converting, so a new trigger choice or
+    polarity is not honoured.
+  trigger_conditions:
+  - JQDIS = 0 and JQM = 0
+  - New context written to ADC_JSQR changing trigger or polarity
+  workaround:
+    status: available
+    summary: Ignore the first conversion, use JQM = 1, or change only the sequence and not the trigger
+      or polarity.
+    steps:
+    - Either discard the first conversion.
+    - Or use the context queue with JQM = 1.
+    - Or, with JQM = 0, change only the conversion sequence and never the trigger selection or polarity.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - injected
+  - jsqr
+- id: st-stm32mp1-151-consecutive-contexts-merged
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: Two injected contexts written back to back can merge
+  description_summary: With JQDIS = 0 and JQM = 0, writing a longer context to ADC_JSQR right after the
+    previous one completes merges the two, and the first element of the first context is skipped.
+  trigger_conditions:
+  - JQDIS = 0 and JQM = 0
+  - Longer context written just after the previous one completes
+  workaround:
+    status: available
+    summary: Write the new context in step with the arrival of the next trigger.
+    steps:
+    - Where possible, write the new context in step with the arrival of the next trigger.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - injected
+  - jsqr
+- id: st-stm32mp1-151-dual-interleaved-unexpected-regular
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: Unexpected regular conversion in dual interleaved mode
+  description_summary: In dual interleaved modes (DUAL = 0b00011 or 0b00111), if the second injected conversion
+    starts exactly as the first ends, a regular conversion starts with no regular trigger.
+  trigger_conditions:
+  - Dual interleaved mode with injected conversions
+  - Second injected conversion starts as the first ends
+  workaround:
+    status: available
+    summary: Space injected triggers by more than the conversion time, or do injected conversions on one
+      ADC only.
+    steps:
+    - In interleaved mode with simultaneous injected conversions, keep the time between injected triggers
+      longer than the injected conversion time.
+    - In interleaved-only mode, run injected conversions on one ADC only (master or slave), with the same
+      spacing between triggers.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+  tags:
+  - dual-mode
+  - injected
+- id: st-stm32mp1-151-awd-out-reset-unguarded
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC_AWDy_OUT cleared by conversions of unguarded channels
+  description_summary: The analog watchdog output is also reset at the end of regular and injected conversions
+    of channels the watchdog does not guard, so it can drop unexpectedly.
+  trigger_conditions:
+  - Analog watchdog output used
+  - Conversions of channels not guarded by that watchdog
+  workaround:
+    status: available
+    summary: Convert only guarded channels when using AWDy_OUT, or use only its rising edge.
+    steps:
+    - With ADC_AWDy_OUT enabled, convert only channels that a watchdog guards.
+    - If unguarded channels are converted too, use only the rising edge of ADC_AWDy_OUT.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.11.4
+  tags:
+  - analog-watchdog
+- id: st-stm32mp1-151-injected-data-wrong-jdr
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: Injected result stored in ADC_JDR1 when JADSTP is set at the wrong moment
+  description_summary: With the AHB clock more than ten times the ADC clock, setting JADSTP exactly when
+    injected data becomes ready stores it in ADC_JDR1 instead of ADC_JDR2, 3 or 4.
+  trigger_conditions:
+  - AHB clock above 10x the ADC clock
+  - JADSTP set as injected data arrives
+  workaround:
+    status: available
+    summary: Check that JEOS in ADC_ISR is set before setting JADSTP.
+    steps:
+    - Before setting JADSTP, check that JEOS is set in ADC_ISR.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.11.5
+  tags:
+  - injected
+  - jadstp
+- id: st-stm32mp1-151-dual-simultaneous-slave-shift
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: Slave data shifted in dual regular simultaneous mode with one DMA channel
+  description_summary: In dual regular simultaneous mode with OVRMOD = 0, slave ADC results read through
+    a single DMA channel can be shifted.
+  trigger_conditions:
+  - Dual regular simultaneous mode
+  - OVRMOD = 0
+  - One DMA channel for both results
+  workaround:
+    status: available
+    summary: Set OVRMOD = 1 in ADC_CFGR, or use separate DMA channels for master and slave.
+    steps:
+    - Either set OVRMOD = 1 in ADC_CFGR, which disables the ADC_DR FIFO.
+    - Or read master and slave data with two separate DMA channels.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.11.6
+  tags:
+  - dual-mode
+  - dma
+- id: st-stm32mp1-151-adc-ana0-ana1-noise-gigabit-ethernet
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC ANA0/ANA1 inputs lose resolution while Gigabit Ethernet is active
+  description_summary: Activity on the neighbouring PA0 and PG13 pins in Gigabit Ethernet mode can disturb
+    the ADC1/ADC2 inputs ANA0 and ANA1.
+  trigger_conditions:
+  - ADC1/ADC2 conversions on ANA0 or ANA1
+  - Ethernet in Gigabit mode
+  workaround:
+    status: partial
+    summary: Do not use 16-bit or 14-bit resolution on these inputs with Gigabit Ethernet.
+    steps:
+    - Limit conversions on ANA0/ANA1 to 8, 10 or 12 bits when Gigabit Ethernet is used.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.11.7
+  tags:
+  - ana0
+  - ana1
+  - gigabit-ethernet
+  - resolution
+- id: st-stm32mp1-151-adc-missing-codes-differential-16bit-static
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC shows missing codes on static differential 16-bit conversions
+  description_summary: In differential mode at 16-bit resolution, converting a static signal shows missing
+    codes. Dynamic signals are not affected in practice.
+  trigger_conditions:
+  - ADC in differential mode at 16-bit resolution
+  - Static (slowly varying) input signal
+  workaround:
+    status: partial
+    summary: Avoid 16-bit resolution for static acquisitions where missing codes matter.
+    steps:
+    - Use a lower resolution for static signals in applications sensitive to missing codes.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.11.8
+  tags:
+  - differential
+  - 16-bit
+  - missing-codes
+- id: st-stm32mp1-151-dts-wrong-with-lse-reference-and-pclk
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: temp
+  title: DTS misbehaves with LSE as reference clock while PCLK is enabled
+  description_summary: The digital temperature sensor does not work correctly when LSE is its reference
+    clock (REFCLK_SEL set in DTS_CFGR1) and PCLK is enabled.
+  trigger_conditions:
+  - DTS with REFCLK_SEL = 1 (LSE reference)
+  - DTS PCLK enabled
+  workaround:
+    status: partial
+    summary: Use only PCLK as DTS reference clock.
+    steps:
+    - Keep REFCLK_SEL in DTS_CFGR1 cleared so the DTS uses PCLK as reference.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+  tags:
+  - dts
+  - temperature-sensor
+  - lse
+- id: st-stm32mp1-151-mode-before-init-invalid-output
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC output invalid if MODE is set before data initialization
+  description_summary: In normal mode with the DAC disabled, writing a non-zero MODE in DAC_MCR before
+    any data register write makes that channel's analog output invalid.
+  trigger_conditions:
+  - DAC normal mode, channel disabled
+  - Non-zero MODE written to DAC_MCR before any data write
+  workaround:
+    status: available
+    summary: Write any data register first, then program MODE.
+    steps:
+    - Write once to any DAC data register.
+    - Then program MODE in DAC_MCR.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+  tags:
+  - dac-mcr
+  - init
+- id: st-stm32mp1-151-dac-dma-underrun-flag-missed
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC DMA underrun flag can miss an underrun
+  description_summary: If an internal trigger arrives in the same clock cycle as a DMA request acknowledge,
+    DMAUDR is not set and the application is not told about the underrun.
+  trigger_conditions:
+  - DAC channel in DMA mode (DMAEN set)
+  - Software and hardware triggers used at the same time
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.13.2
+  tags:
+  - dma
+  - underrun
+- id: st-stm32mp1-151-hold-mode-overshoot
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: vrefbuf
+  title: VREFBUF hold mode cannot be used
+  description_summary: In hold mode (HIZ and ENVR set) VREF+ floats and keeps its charge; leaving hold
+    mode can then make the output overshoot.
+  trigger_conditions:
+  - VREFBUF hold mode (HIZ = 1, ENVR = 1)
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.14.1
+  tags:
+  - hold-mode
+  - overshoot
+- id: st-stm32mp1-151-overshoot-residual-vref
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: vrefbuf
+  title: VREFBUF output can overshoot when enabled with charge left on VREF+
+  description_summary: Enabling VREFBUF (ENVR set) while VREF+ still holds a residual voltage can cause
+    an overshoot on the output.
+  trigger_conditions:
+  - VREFBUF enabled
+  - Residual voltage on VREF+
+  workaround:
+    status: available
+    summary: Let VREF+ fall to 1 V below the target first, for example by turning the buffer off (ENVR
+      and HIZ cleared) long enough for the pull-down to discharge the capacitor.
+    steps:
+    - Before enabling VREFBUF, let VREF+ fall to 1 V below the target output voltage.
+    - For example, turn the buffer off (ENVR = 0 and HIZ = 0 in VREFBUF_CSR) long enough for the internal
+      pull-down to discharge the VREF+ capacitor.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.14.2
+  tags:
+  - overshoot
+  - vref
+- id: st-stm32mp1-151-dsi-generic-packet-between-video-packets
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: dsi
+  title: DSI adapted command mode can insert a generic packet between video packets
+  description_summary: In adapted command mode, the DSI host may send a generic packet between two video
+    data packets, which adds transmission latency.
+  trigger_conditions:
+  - DSI host in adapted command mode
+  - Generic packets sent during the frame
+  workaround:
+    status: available
+    summary: Make CMDSIZE larger than the frame, and/or send no generic packet during the transfer.
+    steps:
+    - Set CMDSIZE[15:0] in DSI_LCCR to more than the total number of pixels of the frame.
+    - Avoid sending generic packets during an adapted command mode transmission.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.15.1
+  tags:
+  - dsi
+  - command-mode
+  - generic-packet
+- id: st-stm32mp1-151-video-mode-ignores-sw-time
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: dsi
+  title: DSI video mode ignores SW_TIME when timing low-power transitions
+  description_summary: In video mode the DSI leaves out SW_TIME[7:0] of DSI_PCONFR when it computes the
+    time for the transition to low-power state.
+  trigger_conditions:
+  - DSI video mode
+  - Non-zero SW_TIME in DSI_PCONFR
+  workaround:
+    status: available
+    summary: Add the SW_TIME value to HS2LP_TIME in both DSI_CLTCR and DSI_DLTCR.
+    steps:
+    - Add the SW_TIME[7:0] value to HS2LP_TIME[9:0] in DSI_CLTCR and to HS2LP_TIME[7:0] in DSI_DLTCR.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.15.2
+  tags:
+  - dsi
+  - video-mode
+  - lp-transition
+- id: st-stm32mp1-151-generic-packet-last-line-stalls-video
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: dsi
+  title: DSI video can stall when a generic packet arrives during the last line
+  description_summary: In video mode, a generic low-power packet sent during the last line of a frame
+    can stall video transmission.
+  trigger_conditions:
+  - DSI video mode
+  - Generic LP command sent during the last line of a frame
+  workaround:
+    status: available
+    summary: Do not send commands close to the last line of a video frame.
+    steps:
+    - Do not send commands close to the last line of a video frame.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.15.3
+  tags:
+  - dsi
+  - video-mode
+  - generic-packet
+- id: st-stm32mp1-151-dsi-phy-dphy-v0-81-only
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: Z
+  peripheral: dsi
+  title: DSI PHY follows MIPI D-PHY v0.81, not DSI PHY v1.0
+  description_summary: The DSI PHY does not meet the DSI PHY v1.0 specification; it complies with MIPI
+    D-PHY v0.81 instead.
+  trigger_conditions:
+  - Display or panel that requires a D-PHY v1.0 compliant host
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.15.4
+  tags:
+  - dsi
+  - dphy
+  - mipi
+- id: st-stm32mp1-151-opm-trigger-missed-master-slave
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-pulse trigger missed in master-slave reset + trigger mode
+  description_summary: With cascaded timers using OPM = 1, SMS = 1000 and MSM = 1, a trigger arriving
+    when CNT equals ARR produces no pulse.
+  trigger_conditions:
+  - One-pulse mode
+  - Combined reset + trigger slave mode with MSM = 1
+  - Trigger when CNT = ARR
+  workaround:
+    status: partial
+    summary: Leave MSM clear unless cycle-exact synchronization is needed.
+    steps:
+    - Unless cycle-exact synchronisation is required, leave MSM cleared; the issue then does not occur
+      and trigger latency is lower.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.17.1
+  tags:
+  - one-pulse
+  - master-slave
+- id: st-stm32mp1-151-timer-consecutive-compare-missed
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer misses a compare event when CCR matches on two consecutive counts
+  description_summary: 'If the counter matches the compare value on two consecutive counter clocks because
+    CCR was changed in between, the second compare event is lost: toggle outputs toggle once instead of
+    twice, and in center-aligned mode no compare interrupt is raised.'
+  trigger_conditions:
+  - CCR changed so that CNT matches it on two consecutive counter clocks
+  - Edge-aligned ARR to 0, or center-aligned at the crest or valley with TIMx_RCR = 0
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.17.2
+  tags:
+  - compare
+- id: st-stm32mp1-151-timer-ocref-clear-with-counter-reset
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: Output compare clear fails when the counter is reset externally
+  description_summary: In slave reset, combined reset + trigger, or combined gated + reset modes, if ocref_clr
+    clears the output and a counter reset follows before the compare event, the PWM output stays inactive
+    for one extra period.
+  trigger_conditions:
+  - Timer slave mode with counter reset (reset, reset + trigger, or gated + reset)
+  - Output cleared by ocref_clr, then counter reset before the compare event
+  workaround:
+    status: partial
+    summary: Clear the output through the break input with AOE set, or mask the counter reset during the
+      PWM on-time.
+    steps:
+    - Either clear the output through BKIN (or BKIN2) with automatic output enable (AOE = 1).
+    - Or mask the timer reset during the PWM on-time so it cannot come before the compare event, for example
+      by pulling the reset line low with a spare compare channel's open-drain output.
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.17.3
+  tags:
+  - pwm
+  - ocref
+- id: st-stm32mp1-151-bidir-break-short-pulse
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: Bidirectional break mode fails with break pulses under two kernel clocks
+  description_summary: With BKBID or BK2BID set, the break I/O is not forced low when the break pulse
+    is shorter than two tim_ker_clk periods; software break events are not reflected on the pin either.
+  trigger_conditions:
+  - Bidirectional break mode (BKBID or BK2BID in TIMx_BDTR)
+  - Break pulse narrower than two tim_ker_clk periods, or a software break event
+  workaround:
+    status: none
+    summary: None; where latency is acceptable, use the break interrupt to check the input and force it
+      low in software.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.17.4
+  tags:
+  - break
+  - pwm
+- id: st-stm32mp1-151-ocref-clr-combined-pwm
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: ocref_clr can re-enable or disable the output in combined or asymmetric PWM modes
+  description_summary: In combined PWM mode 1 or asymmetric PWM mode 1 or 2, depending on when ocref_clr
+    goes active and inactive, tim_ocxrefc can be re-enabled or disabled unexpectedly.
+  trigger_conditions:
+  - Combined PWM mode 1, or asymmetric PWM mode 1 or 2
+  - ocref_clr used
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.17.5
+  tags:
+  - ocref-clr
+  - pwm
+- id: st-stm32mp1-151-lptim-stuck-irq-disable
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM interrupt can stay stuck when the LPTIM is disabled
+  description_summary: Clearing ENABLE in LPTIM_CR in a short window around an LPTIM interrupt can leave
+    the wake-up interrupt line active, so the device cannot enter any Stop mode.
+  trigger_conditions:
+  - LPTIM disabled near an LPTIM interrupt
+  workaround:
+    status: available
+    summary: Reset the LPTIM through its RCC reset bit instead of clearing ENABLE.
+    steps:
+    - To stop an LPTIM, do not clear ENABLE in LPTIM_CR; set and then clear its LPTIMxRST bit in the RCC
+      instead.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.18.1
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32mp1-151-lptim-stuck-irq-flag-clear
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM interrupt can stay stuck when clearing a flag
+  description_summary: Clearing through LPTIM_ICR a flag whose interrupt is disabled, at the same time
+    as a new event, can leave the interrupt line high, so the device stays in the handler and cannot enter
+    Stop.
+  trigger_conditions:
+  - Flag of a disabled LPTIM interrupt cleared via LPTIM_ICR
+  - New LPTIM event at the same time
+  workaround:
+    status: available
+    summary: Clear flags only for enabled interrupts and only inside the handler, clearing disabled-interrupt
+      flags early in it.
+    steps:
+    - Clear an LPTIM flag only when its interrupt is enabled.
+    - If flags of disabled interrupts must be cleared, clear them in the handler before the flags of enabled
+      interrupts.
+    - Never clear the flags outside the interrupt handler (the STM32Cube HAL_LPTIM_IRQHandler follows
+      this order).
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.18.2
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32mp1-151-lptim-events-one-clock-late
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM events and PWM output are one kernel clock late
+  description_summary: CMPM, ARRM, the PWM output level and the interrupts update one kernel clock cycle
+    late, so 0 % and 100 % duty cycles cannot be produced.
+  trigger_conditions:
+  - LPTIM compare or PWM use
+  workaround:
+    status: available
+    summary: Program the compare value one less than the wanted match.
+    steps:
+    - Program the compare register with the wanted match value minus 1 (for example 0x07 to match at 0x08).
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.18.3
+  tags:
+  - lptim
+  - pwm
+- id: st-stm32mp1-151-rtc-tamp-verr-wrong
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC_VERR and TAMP_VERR give a wrong IP revision
+  description_summary: The RTC and TAMP version registers do not return the correct IP revision.
+  trigger_conditions:
+  - Software reading RTC_VERR or TAMP_VERR to identify the IP version
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.19.1
+  tags:
+  - version-register
+  - tamp
+- id: st-stm32mp1-151-init-reentry-calendar-corrupt
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Re-entering RTC init mode one to two RTCCLK cycles after leaving can corrupt the calendar
+  description_summary: If INIT in RTC_ICSR is set one to two RTCCLK cycles after being cleared, INITF
+    can rise at once, drop for one RTCCLK period and rise again; calendar writes in that period are ignored
+    or corrupt calendar registers.
+  trigger_conditions:
+  - INIT set again within two RTCCLK cycles after being cleared
+  workaround:
+    status: available
+    summary: After leaving init mode, clear BYPSHAD and wait for RSF before entering it again.
+    steps:
+    - After exiting initialization, clear BYPSHAD if set, then wait for RSF before setting INIT again.
+    - Write all calendar registers in one initialization session.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.19.2
+  tags:
+  - calendar
+  - initialization
+- id: st-stm32mp1-151-rtc-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC subsecond alarm flag keeps setting while the core is halted
+  description_summary: With a subsecond alarm configured, the alarm flag can be set again and again while
+    the core is stopped by the debugger, so clearing it has no effect.
+  trigger_conditions:
+  - Core halted in debug (breakpoint or semihosting printf)
+  - Subsecond alarm used (MASKSS non-zero in RTC_ALRMASSR or RTC_ALRMBSSR)
+  - Alarm condition met just before the halt
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.19.3
+  tags:
+  - alarm
+  - debug
+- id: st-stm32mp1-151-tamper-missed-timestamp-after-tsf-clear
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Tamper event shortly after a TSF clear does not timestamp
+  description_summary: With TAMPTS set, a tamper event within four APB cycles after setting CTSF does
+    not set TSOVF, and one within two ck_apre cycles after TSF clears neither sets TSF nor saves a timestamp.
+  trigger_conditions:
+  - TAMPTS = 1
+  - Tamper event just after clearing TSF
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.19.4
+  tags:
+  - tamper
+  - timestamp
+- id: st-stm32mp1-151-refckon-protected-by-init-key
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: REFCKON write protection follows the INIT key, not the CAL key
+  description_summary: Writing REFCKON is unlocked by the RTC_WPR key sequence under the INITPRIV and
+    INITSEC settings instead of CALPRIV and CALSEC.
+  trigger_conditions:
+  - Writing REFCKON with privilege or security settings in use
+  workaround:
+    status: available
+    summary: Unlock the INIT key before writing REFCKON.
+    steps:
+    - Unlock the INIT key before writing REFCKON.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.19.5
+  tags:
+  - write-protection
+- id: st-stm32mp1-151-tamper3-flag-lse-failure
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: rtc
+  title: No internal tamper 3 flag on LSE failure when timestamp on tamper is on
+  description_summary: With TAMPTS set, an LSE failure (internal tamper 3) still erases or blocks backup
+    registers and secrets, but ITAMP3F and ITAMP3MF are not set; RTC and TAMP resume when LSE restarts.
+  trigger_conditions:
+  - TAMPTS set in RTC_CR
+  - Internal tamper 3 (LSE failure detection) enabled and LSE stops
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.19.6
+  tags:
+  - tamper
+  - lse
+  - timestamp
+- id: st-stm32mp1-151-short-setup-time-wrong-sampling
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Wrong sampling when data setup time is shorter than one kernel clock
+  description_summary: If tSU;DAT is shorter than one I2CCLK period, the I2C samples the previous SDA
+    level, which can corrupt an address, a data byte or an ACK bit.
+  trigger_conditions:
+  - Data setup time on the line shorter than one I2CCLK period
+  workaround:
+    status: partial
+    summary: Raise I2CCLK so its period fits in the setup time (for example 4 MHz or more for 250 ns in
+      Standard mode), or lengthen the transmitter setup time.
+    steps:
+    - 'Raise the I2C kernel clock so its period is shorter than the transmitter''s minimum data setup
+      time: at least 4 MHz for 250 ns (Standard mode), 10 MHz for 100 ns (Fast mode), 20 MHz for 50 ns
+      (Fast-mode Plus).'
+    - Or lengthen the transmitter's minimum data setup time.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.20.1
+  tags:
+  - timing
+- id: st-stm32mp1-151-i2c-spurious-bus-error-controller
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious I2C bus error in controller mode
+  description_summary: In controller mode the I2C can flag a bus error (BERR, with its interrupt if enabled)
+    that did not happen. The transfer itself is not disturbed.
+  trigger_conditions:
+  - I2C in controller (master) mode
+  workaround:
+    status: available
+    summary: On a bus error interrupt in controller mode, just clear BERR and carry on with the transfer.
+    steps:
+    - When a bus error interrupt comes in controller mode, clear BERR in software and carry on with the
+      transfer as normal.
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.20.2
+  tags:
+  - berr
+- id: st-stm32mp1-151-spurious-controller-transfer-own-address
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious controller transfer after an own-address match
+  description_summary: In multi-controller setups, if START was set before an ADDR match and I2C_CR2 is
+    written too close to clearing ADDRCF, a controller transfer can start once the lines are free.
+  trigger_conditions:
+  - Multi-controller use
+  - START set before an own-address match
+  - I2C_CR2 written close to the ADDRCF clear
+  workaround:
+    status: partial
+    summary: Clear ADDRCF and rewrite I2C_CR2 with START low before the STOP; with SBC = 1, wait more
+      than three kernel clocks before clearing ADDRCF.
+    steps:
+    - 'With SBC = 0: on ADDR, set ADDRCF, then write I2C_CR2 with START low before the STOP condition.'
+    - 'With SBC = 1: on ADDR, write I2C_CR2 with the target configuration and START low, wait more than
+      three I2C kernel clock cycles, set ADDRCF, then write I2C_CR2 again with its current value before
+      the STOP condition.'
+    - Do not rely on polling BUSY before starting a controller transfer.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.20.3
+  tags:
+  - multi-controller
+- id: st-stm32mp1-151-ovr-not-set-underrun
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: OVR not set on underrun in target transmission with NOSTRETCH = 1
+  description_summary: In target transmit mode with NOSTRETCH = 1, writing I2C_TXDR around the start of
+    the next byte does not set OVR, and 0xFF is still sent.
+  trigger_conditions:
+  - Target transmitter
+  - NOSTRETCH = 1
+  - I2C_TXDR written late
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.20.4
+  tags:
+  - nostretch
+  - underrun
+- id: st-stm32mp1-151-stall-after-first-byte
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Transmission can stall after the first byte
+  description_summary: If the first byte is written less than two kernel clocks after TXIS or the DMA
+    request, with an APB-to-kernel clock ratio between 1.5 and 3, the second byte is missed and the I2C
+    stalls until PE is cleared or the block is reset.
+  trigger_conditions:
+  - APB-to-kernel clock ratio between 1.5 and 3
+  - First byte written within two kernel clocks of TXIS
+  workaround:
+    status: available
+    summary: Write the first byte before the transfer starts, or keep the clock ratio below 1.5 or above
+      3.
+    steps:
+    - Either write the first byte to I2C_TXDR before the transmission starts.
+    - Or choose clocks so the APB to I2C kernel clock ratio is below 1.5 or above 3.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.20.5
+  tags:
+  - clock-ratio
+- id: st-stm32mp1-151-sda-held-smbus-timeout
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA stays low after an SMBus timeout in target mode
+  description_summary: If the timeout expires while the target is driving SDA low for an ACK, TIMEOUT
+    is set but SDA is not released, so the controller cannot send a RESTART or STOP.
+  trigger_conditions:
+  - SMBus target mode
+  - Timeout during the target's ACK
+  workaround:
+    status: available
+    summary: After TIMEOUT, wait for the frame end; if STOPF stays low, clear PE in I2C_CR1, wait three
+      APB cycles and enable it again.
+    steps:
+    - When TIMEOUT is set in target mode, wait until the frame should have ended.
+    - Read STOPF in I2C_ISR; if it is low, clear PE in I2C_CR1 to reset the I2C kernel.
+    - Wait at least three APB clock cycles, then set PE again.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.20.6
+  tags:
+  - smbus
+  - timeout
+- id: st-stm32mp1-151-early-tc-spi-slave
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART TC set before the last bit in SPI slave mode
+  description_summary: At a low baud rate relative to kernel and APB clocks, TC can rise before the last
+    bit is shifted out; disabling the USART on TC then corrupts the data.
+  trigger_conditions:
+  - USART in SPI slave mode
+  - Baud rate low compared with kernel and APB clocks
+  workaround:
+    status: available
+    summary: After TC, wait until the clock line has been idle for over half a clock cycle before treating
+      transmission as done.
+    steps:
+    - After TC is set, wait until the clock line has been idle for more than half a clock period before
+      treating the transmission as finished.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.21.1
+  tags:
+  - spi-slave
+  - tc
+- id: st-stm32mp1-151-stop-bit-glitch-corrupts-data
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: A short glitch in the second half of the stop bit can corrupt received data
+  description_summary: In every mode except synchronous slave, a glitch to 0 shorter than half a bit during
+    the second half of the stop bit can corrupt the received data.
+  trigger_conditions:
+  - Any mode except synchronous slave
+  - Noisy RX line with short low glitches in the stop bit
+  workaround:
+    status: available
+    summary: Keep the receive line free of noise, or filter out the glitches.
+    steps:
+    - Use a receive line free of noise, or add a filter that removes the glitches.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.21.2
+  tags:
+  - noise
+  - stop-bit
+- id: st-stm32mp1-151-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during reception can lose or corrupt data
+  description_summary: If software clears ABREN in USART_CR2 after an auto baud rate detection while a
+    reception is in progress, the receiver may miss or corrupt data.
+  trigger_conditions:
+  - Auto baud rate detection used
+  - ABREN cleared while a reception is ongoing
+  workaround:
+    status: available
+    summary: Leave ABREN set.
+    steps:
+    - Do not clear ABREN.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.21.3
+  tags:
+  - auto-baud-rate
+- id: st-stm32mp1-151-ne-set-with-onebit
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usart
+  title: Noise error flag is set on the START bit with one-bit sampling
+  description_summary: With ONEBIT set in USART_CR3, NE should stay cleared, but noise on the START bit
+    still sets it.
+  trigger_conditions:
+  - ONEBIT = 1 (one sample bit method)
+  - Noise on the START bit
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.21.4
+  tags:
+  - noise-error
+  - onebit
+- id: st-stm32mp1-151-master-stall-cstart-after-eot
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI master stalls when CSTART follows EOT within one SCK cycle
+  description_summary: With spi_pclk much faster than SCK, setting CSTART less than one SCK cycle after
+    EOT can stall the master transfer.
+  trigger_conditions:
+  - SPI master
+  - PCLK much faster than SCK
+  - CSTART within one SCK cycle of EOT
+  workaround:
+    status: available
+    summary: Disable and re-enable the SPI after each EOT, wait one SCK cycle before CSTART, or use TSIZE
+      = 0 and start by TXFIFO writes.
+    steps:
+    - Either disable and re-enable the SPI after each EOT event.
+    - Or, after EOT, wait at least one SCK cycle before setting CSTART.
+    - 'Or avoid EOT altogether: set TSIZE = 0 and start transmission only by writing TXFIFO.'
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.22.1
+  tags:
+  - cstart
+  - eot
+- id: st-stm32mp1-151-crc-first-bit-udrdet
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI slave sends a wrong first CRC bit with non-zero UDRDET
+  description_summary: With UDRDET[1:0] non-zero, the slave can take the first CRC bit from UDRCFG instead
+    of SPI_TXCRC.
+  trigger_conditions:
+  - SPI slave with CRC
+  - UDRDET[1:0] non-zero
+  workaround:
+    status: partial
+    summary: Keep TXFIFO non-empty at the end of the transfer.
+    steps:
+    - Keep TXFIFO non-empty at the end of the transfer.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.22.2
+  tags:
+  - crc
+  - udrdet
+- id: st-stm32mp1-151-txp-irq-while-disabled
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: spi
+  title: TXP and TXC interrupts fire while the SPI is disabled
+  description_summary: Disabling the SPI flushes the FIFOs and sets TXP (and TXC when TSIZE = 0), raising
+    interrupts whose handlers cannot write the now inaccessible TXFIFO.
+  trigger_conditions:
+  - SPE cleared with TXPIE or EOTIE enabled
+  workaround:
+    status: available
+    summary: Keep the TXP and TXC interrupts disabled while the SPI is disabled.
+    steps:
+    - Keep the TXP interrupt, and TXC when TSIZE is 0, disabled whenever the SPI is disabled.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.22.3
+  tags:
+  - txp
+  - interrupt
+- id: st-stm32mp1-151-last-rx-corrupt-crcsize
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: spi
+  title: Last received SPI data can be corrupted with CRC off and CRCSIZE below 8 bits
+  description_summary: With CRCEN = 0, TSIZE > 0 and CRCSIZE below 00111, the last data in the RxFIFO
+    can be corrupted.
+  trigger_conditions:
+  - CRCEN = 0
+  - TSIZE > 0
+  - CRCSIZE[4:0] < 00111
+  workaround:
+    status: available
+    summary: Keep CRCSIZE at its default 00111 in that case.
+    steps:
+    - When CRCEN = 0 and TSIZE > 0, keep CRCSIZE[4:0] at its default 00111 during reception.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.22.4
+  tags:
+  - crcsize
+  - rxfifo
+- id: st-stm32mp1-151-outputs-truncated-after-eot
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI output signals truncated when the SPI is disabled right after EOT
+  description_summary: With fast software and a slow SCK, disabling the SPI right after EOT can cut its
+    outputs short, for example an asymmetric last SCK pulse with CPHA = 0, so the peer may miss the last
+    bit.
+  trigger_conditions:
+  - SPI disabled right after EOT
+  - PCLK much faster than SCK
+  workaround:
+    status: available
+    summary: Delay the disable after EOT or lower the PCLK to SCK ratio.
+    steps:
+    - Add a delay between the EOT event and disabling the SPI, lower the PCLK to SCK frequency ratio,
+      or both.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.22.5
+  tags:
+  - eot
+  - disable
+- id: st-stm32mp1-151-edge-filter-desync
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN can desynchronize with edge filtering enabled
+  description_summary: With EFBI set, if the end of the integration phase meets a falling edge on FDCAN_Rx,
+    the first bit can be received wrong; CRC catches it and an error frame is sent. Standard frames are
+    not affected.
+  trigger_conditions:
+  - EFBI set in FDCAN_CCCR
+  - Falling edge on Rx at the end of the integration phase
+  workaround:
+    status: available
+    summary: Disable edge filtering or rely on retransmission.
+    steps:
+    - Disable edge filtering, or let the frame be retransmitted.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.23.1
+  tags:
+  - fdcan
+  - edge-filtering
+- id: st-stm32mp1-151-tx-fifo-order-inverted
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN can send two Tx FIFO messages in the wrong order
+  description_summary: When a dedicated Tx buffer and the Tx FIFO are both used (TFQM = 0) and the buffer
+    holds higher-priority messages, two consecutive FIFO messages can be swapped.
+  trigger_conditions:
+  - TFQM = 0, dedicated Tx buffer and Tx FIFO both used
+  - Tx buffer messages have higher priority than FIFO messages
+  workaround:
+    status: available
+    summary: Keep only one FIFO element pending, use only the Tx FIFO, or use two dedicated Tx buffers
+      in turn.
+    steps:
+    - 'Either request only one Tx FIFO element at a time: fill elements freely, but request the next one
+      only after the previous one is sent and the FIFO is empty (TFE set in FDCAN_IR).'
+    - Or send every message, including the higher-priority one, from the Tx FIFO, accepting that it waits
+      for the messages before it.
+    - 'Or use two dedicated Tx buffers (for example 4 and 5) in turn instead of the FIFO: request one
+      with its ARx bit in FDCAN_TXBAR, write the next message to the other, wait for the first to complete
+      (TOx in FDCAN_TXBTO), then request the other.'
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.23.2
+  tags:
+  - fdcan
+  - tx-fifo
+  - priority
+- id: st-stm32mp1-151-dar-arbitration-loss
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: can
+  title: FDCAN transmission in DAR mode can fail on lost arbitration
+  description_summary: In disabled automatic retransmission mode, a transmission can fail when arbitration
+    is lost in the first two identifier bits.
+  trigger_conditions:
+  - FDCAN in DAR mode
+  - Arbitration lost in the first two identifier bits
+  workaround:
+    status: available
+    summary: On failure, clear TRPx in FDCAN_TXBRP, set CFx in FDCAN_TXBCF and restart the transmission.
+    steps:
+    - When the transmission fails, clear the buffer's TRPx bit in FDCAN_TXBRP and set its CFx bit in FDCAN_TXBCF.
+    - Then restart the transmission.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.23.3
+  tags:
+  - fdcan
+  - dar
+  - arbitration
+- id: st-stm32mp1-151-usbotghs-host-hang-hub-low-speed
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  title: OTG_HS host can hang with a low-speed device behind a hub
+  description_summary: Using the OTG_HS full-speed interface with a low-speed device behind a hub, the
+    host transmitter may hang until a timeout produces a port disconnect.
+  trigger_conditions:
+  - OTG_HS host using the on-chip full-speed PHY (DM/DP pins)
+  - Low-speed device connected through a hub
+  workaround:
+    status: none
+    summary: The document says extra capacitance on the data lines can reduce how often it happens.
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.24.1
+  tags:
+  - usb
+  - host
+  - hub
+- id: st-stm32mp1-151-l4-inverse-filter-short-packets
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: L4 inverse filtering matches corrupted short IP packets
+  description_summary: Corrupted IP packets too short to hold the L4 port fields should not match, but
+    inverse filtering flags a match and forwards them. Perfect filtering behaves correctly.
+  trigger_conditions:
+  - L4 port inverse filtering
+  - Corrupted IP packets with payload shorter than the port fields
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.1
+  tags:
+  - l4-filter
+- id: st-stm32mp1-151-eth-rx-dma-stuck-after-bus-error-timestamp
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: ETH Rx DMA may not resume after a bus error when Rx timestamping is on
+  description_summary: With Rx timestamping, a bus error during the read of the descriptor later used
+    as context descriptor makes the DMA skip the context descriptor write. The Rx timestamp left in internal
+    buffers is not flushed during error recovery, and after a restart the Rx DMA transfers no packets.
+  trigger_conditions:
+  - Rx timestamping enabled
+  - Bus error while the Rx DMA reads a descriptor
+  - Rx DMA restarted after the error
+  workaround:
+    status: available
+    summary: Reset the controller by software, reconfigure it and rebuild the descriptors.
+    steps:
+    - Issue an ETH software reset (all queued Tx and Rx packets are dropped).
+    - Reconfigure the controller and recreate the descriptors; this adds latency.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.2
+  tags:
+  - timestamp
+  - dma
+  - bus-error
+- id: st-stm32mp1-151-spurious-rx-watchdog-irq
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Spurious Ethernet receive watchdog interrupt
+  description_summary: Setting RWTU[1:0] non-zero while RWT[7:0] is zero in ETH_DMACRXIWTR raises a spurious
+    receive watchdog timeout interrupt.
+  trigger_conditions:
+  - RWTU non-zero while RWT is zero in ETH_DMACRXIWTR
+  workaround:
+    status: available
+    summary: Write RWT first with RWTU at zero, then set RWTU in a second write.
+    steps:
+    - Never have RWTU[1:0] non-zero while RWT[7:0] is zero.
+    - First write RWT[7:0] with RWTU kept at zero (a byte write, or a 32-bit write with RWTU = 0).
+    - Then write RWTU[1:0] in a second write, keeping RWT unchanged.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.3
+  tags:
+  - rx-watchdog
+  - interrupt
+- id: st-stm32mp1-151-flexible-pps-interval-fine-correction
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Flexible PPS output interval wrong with fine time correction and large drift
+  description_summary: Using the fine correction method for the 1588 time base with a large drift from
+    the grandmaster gives a wrong flexible PPS pulse-train interval, so synchronized devices can lose
+    sync.
+  trigger_conditions:
+  - Fine correction of the IEEE 1588 time reference
+  - Large clock drift from the grandmaster
+  - Flexible PPS in pulse-train mode
+  workaround:
+    status: available
+    summary: Use the coarse correction method.
+    steps:
+    - Use the coarse correction method for the IEEE 1588 time reference.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.4
+  tags:
+  - ptp
+  - pps
+- id: st-stm32mp1-151-rmii-10m-fake-dribble-drop
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Packets dropped in RMII 10 Mbit/s mode because of a fake dribble and CRC error
+  description_summary: At 10 Mbit/s over RMII an extra fake nibble can be added, flagging dribble and
+    CRC errors so the error-packet drop discards good packets.
+  trigger_conditions:
+  - RMII at 10 Mbit/s
+  - Error-packet drop enabled
+  workaround:
+    status: available
+    summary: Set FEP in ETH_MTLRXQ0OMR or ETH_MTLRXQ1OMR and accept packets that show both dribble and
+      CRC errors.
+    steps:
+    - In RMII 10 Mbit/s mode, set FEP in ETH_MTLRXQ0OMR or ETH_MTLRXQ1OMR so error packets are not dropped.
+    - Accept packets that report both a dribble and a CRC error.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.5
+  tags:
+  - rmii
+  - dribble
+  - crc
+- id: st-stm32mp1-151-arp-offload-byte-swapped
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: ARP offload compares the sender MAC address byte-swapped
+  description_summary: The loop-back check against Address0 uses a byte-swapped compare, so ARP offload
+    answers the wrong requests and passes valid ones to software without a response.
+  trigger_conditions:
+  - ARP offload enabled
+  workaround:
+    status: available
+    summary: Handle ARP in software, answering when the source MAC matches the byte-swapped Address0.
+    steps:
+    - Do not use ARP offload; parse ARP requests in software and answer when the source MAC address matches
+      Address0 byte-swapped.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.6
+  tags:
+  - arp-offload
+- id: st-stm32mp1-151-eth-cbs-empty-queue-keeps-credit
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: 'ETH CBS: empty AV queues keep their credit, skewing bandwidth slightly'
+  description_summary: With a queue set for AV traffic and the credit-based shaper selected, an empty
+    queue should lose its credit, but pending empty queues keep it while another queue transmits. When
+    such a queue gets data it has a slightly better chance to be served and gets a bit more bandwidth
+    than CBS allows. Negligible for most applications.
+  trigger_conditions:
+  - Tx queue enabled for AV traffic (TXQEN = 10)
+  - CBS algorithm selected (AVALG = 1, CC = 0 in ETH_MTLTXQ1ECR)
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.7
+  tags:
+  - avb
+  - cbs
+  - tsn
+- id: st-stm32mp1-151-eth-checksum-error-on-pending-queue-flush
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: ETH reports a false checksum error after flushing a pending Tx queue
+  description_summary: Flushing a pending MTL Tx queue (FTQ in ETH_MTLTXQ0OMR or ETH_MTLTXQ1OMR) produces
+    a dummy Tx status that the checksum engine should ignore. With several Tx queues using checksum offload
+    and DTXSTS = 0, it uses it, and IHE/PCE may flag the packet in transmission and the next one. These
+    flags are for debug only.
+  trigger_conditions:
+  - Several Tx queues with checksum offload
+  - Drop Tx status disabled (DTXSTS = 0 in ETH_MTLOMR)
+  - Flush of a pending Tx queue (FTQ)
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.8
+  tags:
+  - checksum-offload
+  - mtl
+  - tx-queue
+- id: st-stm32mp1-151-eth-bus-error-aborts-mac-generated-packet
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: ETH bus error at a packet start aborts MAC-generated ARP, PTP or Pause frames
+  description_summary: A bus error at the start of a new packet aborts any packet the MAC generates itself
+    (ARP, PTP, Pause). It goes out as a runt frame with a bad FCS and is not retransmitted, which can
+    break flow control or delay ARP and PTP exchanges until their stacks retry. This is rare.
+  trigger_conditions:
+  - ARP offload, PTP offload or Pause/PFC frames generated by the MAC
+  - Bus error at the start of a packet
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.9
+  tags:
+  - arp-offload
+  - ptp
+  - flow-control
+  - bus-error
+- id: st-stm32mp1-151-eth-dma-not-recovering-axi-bus-error
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: ETH DMA may not recover from an AXI slave bus error (OSF or TSO/USO)
+  description_summary: After an AXI DMA bus error the controller should raise FBE and stop the channel
+    so software can rebuild descriptors and restart. When the error hits a Tx DMA channel 1 transfer with
+    OSF set, or TSO/USO segmentation is used, the DMA fails to recover or corrupts the TSO/USO header.
+  trigger_conditions:
+  - AXI bus error on an ETH DMA transfer
+  - Tx channel 1 with OSF set in ETH_DMACxTXCR, or TSO/USO enabled in the Tx descriptor
+  workaround:
+    status: partial
+    summary: Reset and reconfigure the ETH controller by software and rebuild the descriptors.
+    steps:
+    - Apply an ETH software reset, reconfigure the controller and recreate the descriptors; pending packets
+      are lost.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.10
+  tags:
+  - dma
+  - bus-error
+  - tso
+- id: st-stm32mp1-151-eth-teb-reb-wrong-on-bus-error
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet DMA can record a bus error under the wrong transfer type in TEB or REB
+  description_summary: If the error response to an Rx data write or a posted descriptor write arrives
+    after the DMA has moved to another transfer type, REB[2:0] or TEB[2:0] in ETH_DMACxSR report the new
+    type. Only the reported state is wrong.
+  trigger_conditions:
+  - Ethernet DMA bus error on an Rx data write or a posted descriptor write
+  workaround:
+    status: available
+    summary: Diagnose bus errors across the whole system rather than from TEB and REB alone.
+    steps:
+    - When a bus error is flagged, look for its cause across the whole system instead of trusting the
+      transfer type in TEB[2:0] or REB[2:0].
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.11
+- id: st-stm32mp1-151-eth-8021as-mixed-peer-delay-sync-missed
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: In 802.1AS mixed mode, SYNC and Follow_Up to the peer delay multicast address get no timestamp
+  description_summary: With AV8021ASMEN set and SNAPTYPSEL = 01 (mixed mode), the MAC recognizes PTP SYNC
+    and Follow_Up only with the primary multicast address, not with the peer delay reserved multicast
+    address, so their ingress timestamps are not captured.
+  trigger_conditions:
+  - AV8021ASMEN = 1 and SNAPTYPSEL[1:0] = 01 in ETH_MACTSCR
+  - SYNC or Follow_Up sent to the PTP peer delay reserved multicast address
+  workaround:
+    status: available
+    summary: Timestamp all received packets and identify the PTP messages in software.
+    steps:
+    - Set TSENALL in ETH_MACTSCR.
+    - In software, pick out SYNC and Follow_Up messages and match them with the timestamp status.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.12
+- id: st-stm32mp1-151-eth-no-fatal-bus-error-with-posted-write
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: ETH reports no fatal bus error when descriptor posted writes are on
+  description_summary: With descriptor posted writes enabled (DSPW in ETH_DMAMR), a bus error on a write
+    transfer is not detected or reported and FBE in ETH_DMACSR stays clear.
+  trigger_conditions:
+  - DSPW set in ETH_DMAMR
+  - Bus error on a DMA write
+  workaround:
+    status: available
+    summary: Keep DSPW cleared.
+    steps:
+    - Leave DSPW in ETH_DMAMR at 0 so write bus errors raise FBE.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.13
+  tags:
+  - dma
+  - bus-error
+  - descriptor
+- id: st-stm32mp1-151-eth-pps-on-target-time-error-subns-rollover
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: ETH flexible PPS fires despite a target time error; no sub-ns in binary rollover
+  description_summary: The PPS output is generated even when a target time error occurs, where it should
+    not be. Sub-nanosecond timestamp accuracy also does not work in binary rollover mode (TSCTRLSSR =
+    0 in ETH_MACTSCR).
+  trigger_conditions:
+  - Flexible PPS output with a programmed target time
+  - Or sub-nanosecond accuracy in binary rollover mode
+  workaround:
+    status: available
+    summary: Program the target time early enough to avoid target time errors; the sub-ns loss needs no
+      action.
+    steps:
+    - Account for register access delays when writing the target time so that no target time error occurs.
+    - The lack of sub-nanosecond accuracy in binary rollover mode is minor and needs no workaround.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.14
+  tags:
+  - ptp
+  - pps
+  - timestamp
+- id: st-stm32mp1-151-eth-bus-error-boundary-cases-mishandled
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: ETH mishandles some DMA bus errors and stalls transmission without reporting it
+  description_summary: 'In two cases the controller does not handle a DMA bus error as it should: with
+    Operate on Second Packet (OSF) and a pending status write, an error on a non-last descriptor drops
+    the status of two packets; and an error on the first data word of a Tx packet leaves start and end
+    markers in the Tx queue. The MAC then stops sending from all queues, the error is not reported, and
+    only a software reset recovers.'
+  trigger_conditions:
+  - DMA bus error on a non-last Tx descriptor with OSF set and a status write pending
+  - Or a DMA bus error on the first data word of a Tx packet
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.25.15
+  tags:
+  - dma
+  - bus-error
+  - tx-stall
+- id: st-stm32mp1-151-cec-missed-messages-normal-rx
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: cec
+  title: HDMI-CEC misses its own messages in normal receive mode
+  description_summary: In normal receive mode on a multi-node network, messages for other nodes are written
+    into the receive buffer, later messages to this device's address are not acknowledged and RXOVR is
+    set. Listen mode is not affected.
+  trigger_conditions:
+  - HDMI-CEC normal receive mode
+  - Several nodes on the line, with traffic to other addresses
+  workaround:
+    status: available
+    summary: Use listen mode (LSTEN) and drop messages addressed to other single listeners.
+    steps:
+    - Use listen mode (set LSTEN) instead of normal receive mode.
+    - Discard single-listener messages whose destination is not the CEC's own address.
+  detectability: static
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.26.1
+  tags:
+  - hdmi-cec
+- id: st-stm32mp1-151-cec-unexpected-txerr
+  vendor: st
+  family: stm32mp1
+  part_numbers:
+  - STM32MP151x
+  - STM32MP153x
+  - STM32MP157x
+  affected_silicon_revisions:
+  - B
+  - Z
+  - Y
+  fixed_in_revision: null
+  peripheral: cec
+  title: HDMI-CEC can raise TXERR during a transmission because of a slow line
+  description_summary: When the output is released, the external pull-up must bring the line to VIH within
+    about two CEC clock cycles; with several unpowered devices loading the line it may not, and TXERR
+    is set unexpectedly.
+  trigger_conditions:
+  - HDMI-CEC transmission
+  - Heavily loaded line, for example several unpowered devices
+  workaround:
+    status: available
+    summary: Limit the devices on the line so it rises to VIH within two CEC clock cycles; the sheet gives
+      111.5 µs as the maximum 10% to 90% rise time.
+    steps:
+    - Limit the number of devices on the HDMI-CEC line so it reaches VIH within two CEC clock cycles (about
+      61 µs).
+    - Keep the 10% to 90% rise time of the line at or below 111.5 µs.
+  detectability: documentation_only
+  source:
+    document_id: ES0438
+    document_revision: '13'
+    date: '2025-10-28'
+    title: STM32MP151x/3x/7x device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0438-stm32mp151x3x7x-device-errata-stmicroelectronics.pdf
+    section: 2.26.2
+  tags:
+  - hdmi-cec
