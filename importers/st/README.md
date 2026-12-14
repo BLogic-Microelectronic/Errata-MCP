@@ -360,6 +360,15 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-142)
   while agent A was idle, for A to review.
 
+## Status for STM32WB05xN (ES0633)
+
+- `data/st/stm32wb0/errata-es0633.yaml` holds the 5 limitations of ES0633
+  Rev 3 (10 August 2026), Table 2, read on 2026-12-14 through a web text
+  extractor. Table 2 has one column, silicon revision code 9. The Table 3
+  documentation erratum 2.4.2 has no record.
+- `data/st/stm32wb0/revisions-stm32wb05.yaml` comes from Table 1: revision
+  code 9 with DIE_ID 0x121, read from the SYSCFG DIE_ID register.
+
 ## Status for STM32WBA52/54/55 (ES0592)
 
 - `data/st/stm32wba/errata-es0592.yaml` holds the 57 limitations of ES0592
