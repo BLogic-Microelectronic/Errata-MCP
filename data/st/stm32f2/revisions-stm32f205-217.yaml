@@ -1,0 +1,47 @@
+# Silicon revisions of STM32F205xx/207xx and STM32F215xx/217xx, from ES0005
+# Rev 12, Table 1 ("Device identification"): revision codes Y, X, 1, V, 2, 3,
+# 4 and 5 marked on the device, the same list for both rows. Note 1 of
+# Table 1 says the REV_ID bits of DBGMCU_IDCODE show the revision code and
+# points to the reference manual, but the sheet prints no REV_ID value, so
+# every id_value is null here and `revisions` is listed as unverified.
+# Revisions are listed in the table's order. The note under Table 4 says
+# revisions 2, V, 1 and X differ from Y only by a lower LSE power
+# consumption and fix no limitation. The DEV_ID of this group is not set
+# here: no ST document read for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f2
+part_numbers: [STM32F205xx, STM32F207xx, STM32F215xx, STM32F217xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    ES0005 Table 1, note 1: the REV_ID bits of DBGMCU_IDCODE show the revision
+    code; the sheet prints no REV_ID value. Section 2.1.6 says DBGMCU_CR reads
+    as zero from user software; it says nothing about DBGMCU_IDCODE.
+revisions:
+  - name: "Y"
+    id_value: null
+  - name: "X"
+    id_value: null
+  - name: "1"
+    id_value: null
+  - name: "V"
+    id_value: null
+  - name: "2"
+    id_value: null
+  - name: "3"
+    id_value: null
+  - name: "4"
+    id_value: null
+  - name: "5"
+    id_value: null
+source:
+  document_id: ES0005
+  document_revision: "12"
+  date: 2026-07-22
+  title: STM32F205/207xx and STM32F215/217xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/dm00027213-stm32f205207xx-and-stm32f215217xx-device-limitations-stmicroelectronics.pdf
+  section: Table 1
+unverified_fields: [revisions]

@@ -124,6 +124,7 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0431", "10"): [["Z"], ["Y"], ["X"]],
     ("ES0523", "7"): [["A"], ["Z"]],
     ("ES0346", "7"): [["1"], ["A"]],
+    ("ES0005", "12"): [["Y", "X", "1", "V", "2", "3", "4", "5"]],
     ("ES0445", "7"): [["T", "U", "V", "4", "5", "6"]],
     ("ES0219", "6"): [["A", "1", "2"], ["A", "1", "2"], ["B", "1", "2"], ["A", "1"]],
     ("ES0291", "4"): [["A", "1"], ["Y", "1", "2"]],
@@ -186,6 +187,8 @@ _TABLE3_OLD = re.compile(r"Table \d+\. Summary of silicon limitations")
 # the group; rows read "2.1.2: <title>" (or "Section 2.1.2: <title>"), and a
 # status cell can sit on a wrapped line of the title. No Table 4 follows: the
 # body starts with the heading "2.1  <group title>".
+# ES0005 Rev 12 also prints "D" (documentation erratum) as a row's cell, in
+# the same table; such a row is not a limitation and is left out.
 _OLD_ROW_RE = re.compile(r"^(?:\s*\S.{0,60}?\s+)?\s*(?:Section\s+)?(2\.\d+\.\d+)(?::|(?=\s{2,})|$)(.*)$")
 _OLD_END_RE = re.compile(r"^\s*2\.1\s{2,}\S")
 
@@ -207,9 +210,11 @@ def _old_limitations(lines: list[str]) -> dict[str, list[str]]:
     none, they are taken from the first following line (before the next row)
     that ends in status tokens, or from a line of status tokens alone just
     above it. The first reading of a section wins, so the body's headings do
-    not overwrite the table.
+    not overwrite the table. A row whose cell is "D" (documentation erratum)
+    is left out.
     """
     rows: dict[str, list[str]] = {}
+    documentation: set[str] = set()
     pending: str | None = None
     above: list[str] = []
     for line in lines:
@@ -220,15 +225,26 @@ def _old_limitations(lines: list[str]) -> dict[str, list[str]]:
             section = m.group(1)
             cells = _trailing_cells(m.group(2))
             pending = None
-            if section in rows:
+            if section in rows or section in documentation:
                 above = []
                 continue
             if not cells and above:
                 cells = above
             above = []
+            if cells == ["D"] or re.split(r"\s{2,}", m.group(2).strip())[-1] == "D":
+                documentation.add(section)
+                continue
             rows[section] = cells
             if not cells:
                 pending = section
+            continue
+        if line.strip() == "D":
+            if pending is not None:
+                del rows[pending]
+                documentation.add(pending)
+                pending = None
+            else:
+                above = ["D"]
             continue
         cells = _trailing_cells(line)
         if not cells:

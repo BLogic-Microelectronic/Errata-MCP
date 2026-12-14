@@ -1678,3 +1678,28 @@ needs its columns added to `COLUMNS`.
   both lines, markings 1 and A, REV_ID 0x1000 for both, so the value alone is
   refused as ambiguous. Its part numbers (xF, xG) do not overlap the other
   STM32F1 maps.
+
+## Status for STM32F205/207 and STM32F215/217 (ES0005)
+
+- `data/st/stm32f2/errata-es0005.yaml` (new family directory `stm32f2`)
+  holds the 67 limitations of ES0005 Rev 12 (2026-07-22) plus section 2.7.1,
+  read from the PDF itself (SHA-256 in `sources/st.yaml`) on 2026-12-14.
+- The sheet uses the older "Table 4. Summary of silicon limitations" layout
+  with one column for revisions Y, X, 1, V, 2, 3, 4 and 5, and marks 2.3.1
+  (PC13 as RTC_ALARM open-drain output) with D, documentation erratum.
+  `st_table._old_limitations` now leaves such D rows out, so 2.3.1 has no
+  record. 2.6.5 is called a documentation error in its text but carries A in
+  the table, so it has a record.
+- Section 2.7.1 (idle frame not detected with a faster transmitter) is
+  described in section 2 but missing from Table 4, so its
+  `affected_silicon_revisions` are marked unverified. 2.13.2 is N in the
+  table although its text gives a workaround; the status follows the table.
+- 50 sections read the same as sections of ES0182 (STM32F405/407), ES0340 or
+  ES0412 and reuse those summaries after reading both; 2.1.5, 2.1.11 and
+  2.11.3 reuse one with a small change to match ES0005 (NJTRST also lost to
+  other alternate functions; no dummy-read option; avoid the flush command).
+  15 summaries are new. The Cortex-M3 core items of section 1 are not in
+  Table 4 and have no record.
+- `data/st/stm32f2/revisions-stm32f205-217.yaml` lists the revisions of
+  Table 1 in its order; the sheet prints no REV_ID value, so every `id_value`
+  is null and `revisions` is unverified.
