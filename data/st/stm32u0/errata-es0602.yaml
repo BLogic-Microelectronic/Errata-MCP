@@ -1,0 +1,793 @@
+# STM32U073xx/STM32U083xx errata from ST ES0602 Rev 3 (2024-02-13).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 3 has one status column, Rev. A, so every record lists revision A and
+# none has a fixed-in revision. ES0602 has no documentation errata.
+# Where ES0602 prints the same section as another ST sheet already in this
+# repository (ES0569, ES0544, ES0546, ES0587, ES0499 or ES0340), that sheet's
+# summary was reused after reading both; each record cites ES0602. 2.1.2
+# (VREFINT_CAL) is new, and 2.6.2 is written anew because ES0602 marks it P.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32u0-073-083-pc13-disturbs-lse
+  vendor: st
+  family: stm32u0
+  part_numbers: &id001
+  - STM32U073x8
+  - STM32U073xB
+  - STM32U073xC
+  - STM32U083xC
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: Toggling PC13 disturbs the LSE clock
+  description_summary: Signal transitions on the PC13 port disturb the LSE oscillator.
+  trigger_conditions:
+  - PC13 toggling while LSE runs
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+  tags:
+  - lse
+  - gpio
+- id: st-stm32u0-073-083-vrefint-cal-not-programmed
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: system
+  title: VREFINT_CAL left unprogrammed on early date codes
+  description_summary: On LQFP80, LQFP64, LQFP48 and UFQFPN48 devices with date codes 333 to 345, including
+    the first Nucleo and Discovery boards, the internal voltage reference calibration value was not written
+    in production and reads 0xFFFF; the reference itself works.
+  trigger_conditions:
+  - LQFP80, LQFP64, LQFP48 or UFQFPN48 package with date code 333 to 345
+  - Software uses VREFINT_CAL
+  workaround:
+    status: available
+    summary: Calibrate the internal reference yourself and keep the value in user memory.
+    steps:
+    - Run your own calibration of the internal voltage reference.
+    - Store the result in user memory and use it in place of VREFINT_CAL.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.1.2
+- id: st-stm32u0-073-083-gif-clear-misses-transfer-error
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: dma
+  title: Clearing GIFx at the moment of a transfer error stops channel disable and TEIFx
+  description_summary: If software clears a channel's global flag GIFx (CGIFx in DMA_IFCR) in the same
+    cycle as a transfer error, the channel is not disabled automatically and TEIFx is not set. ST's HAL
+    does not clear GIFx on an active channel.
+  trigger_conditions:
+  - Software writes CGIFx while the channel is active
+  - A transfer error occurs in the same clock cycle
+  workaround:
+    status: available
+    summary: Do not clear GIFx on an active channel; use the HTIFx, TCIFx and TEIFx flags and their clear
+      bits.
+    steps:
+    - Clear only HTIFx, TCIFx and TEIFx (CHTIFx, CTCIFx, CTEIFx) while a channel is active, never CGIFx.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+  tags:
+  - dma-flags
+- id: st-stm32u0-073-083-ovr-missed-eoc-clear
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC overrun flag may stay low if EOC is cleared as a new conversion ends
+  description_summary: If EOC is cleared, by reading ADC_DR or by software, in the same APB cycle as a
+    new result is written to ADC_DR, data is lost to the overrun but OVR may not be set.
+  trigger_conditions:
+  - EOC cleared in the same APB cycle as the end of a new conversion
+  workaround:
+    status: partial
+    summary: Clear EOC within one conversion period of the last conversion end, away from the next one.
+    steps:
+    - Read ADC_DR or clear EOC less than one ADC conversion cycle after the previous conversion ended.
+  detectability: documentation_only
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+  tags:
+  - overrun
+  - eoc
+- id: st-stm32u0-073-083-mode-before-init-invalid-output
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC output is invalid if MODE is set before any data register write
+  description_summary: In Normal mode with the DAC disabled, writing a non-zero MODE value in DAC_MCR
+    before data initialization makes that channel's analog output invalid.
+  trigger_conditions:
+  - DAC in Normal mode with the enable bit cleared
+  - MODE bitfield of DAC_MCR written with a value other than 000 before any data register write
+  workaround:
+    status: available
+    summary: Write a data register before programming MODE.
+    steps:
+    - Write any DAC data register once.
+    - Then program MODE in DAC_MCR.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+  tags:
+  - initialization
+- id: st-stm32u0-073-083-dmaudr-missed-internal-trigger
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC DMA underrun flag not set when a trigger meets a DMA acknowledge
+  description_summary: With DMAEN set, DMAUDR in DAC_SR is not set if an internal trigger is detected
+    in the same clock cycle as a DMA request acknowledge, so the underrun goes unreported. Happens when
+    software and hardware triggers are used together.
+  trigger_conditions:
+  - DAC channel in DMA mode
+  - Software and hardware triggers used concurrently
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.4.2
+  tags:
+  - dma
+  - underrun
+- id: st-stm32u0-073-083-opm-trigger-missed-msm
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-pulse master timer misses a trigger at ARR in reset + trigger mode with MSM
+  description_summary: With cascaded one-pulse timers and the master in combined reset + trigger mode
+    with MSM set, a trigger arriving when the counter equals ARR produces no pulse.
+  trigger_conditions:
+  - OPM = 1, SMS[3:0] = 1000 and MSM = 1 on the master timer
+  - Trigger arrives while CNT equals ARR
+  workaround:
+    status: partial
+    summary: Keep MSM cleared unless cycle-accurate synchronization is required.
+    steps:
+    - Leave MSM = 0 in TIMx_SMCR when cycle-level synchronization of slaves is not needed; this also lowers
+      trigger latency.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+  tags:
+  - one-pulse
+  - master-slave
+- id: st-stm32u0-073-083-consecutive-compare-missed
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: Second of two compare matches in consecutive cycles is missed
+  description_summary: When a CCR change makes the counter match CCR in two consecutive timer clock cycles
+    (ARR then 0 in edge-aligned mode, ARR-1 then ARR at the crest or 1 then 0 at the valley in center-aligned
+    mode with RCR = 0), the second compare event is lost. In toggle mode the output toggles once per period;
+    in center mode the compare flag and interrupt are missing.
+  trigger_conditions:
+  - CCR changed so that two compare matches fall on consecutive counter cycles at ARR/0, the crest or
+    the valley
+  - Typically toggle mode used to make a one-clock-wide pulse
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.2
+  tags:
+  - output-compare
+  - toggle
+- id: st-stm32u0-073-083-ocref-clr-with-slave-reset
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: Output compare clear misbehaves with an external counter reset
+  description_summary: 'In slave Reset, combined reset + trigger, or combined gated + reset mode, ocref_clr
+    is not generated correctly: if the output was cleared by ocref_clr and the counter reset comes before
+    the compare event, the PWM output stays inactive for one extra period.'
+  trigger_conditions:
+  - Slave mode Reset, combined reset + trigger, or combined gated + reset
+  - Output cleared by ocref_clr, then counter reset before the programmed compare event
+  workaround:
+    status: partial
+    summary: Clear the output with the break input and AOE = 1, or mask the counter reset during the PWM
+      on time.
+    steps:
+    - Use BKIN (or BKIN2) to clear the output, with automatic output enable (AOE = 1), or
+    - prevent the timer reset during the PWM on time, for example with a spare open-drain compare output
+      pulling the reset line low.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.5.3
+  tags:
+  - pwm
+  - ocref-clr
+  - slave-mode
+- id: st-stm32u0-073-083-lptim-irq-stuck-on-disable
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: Clearing LPTIM ENABLE near an interrupt can block Stop mode entry
+  description_summary: Clearing ENABLE in LPTIM_CR in a short window around an LPTIM interrupt can freeze
+    the interrupt line active, so the device cannot enter any Stop mode and loops in the LPTIM handler.
+    Rare, and on every LPTIM instance.
+  trigger_conditions:
+  - LPTIM disabled by clearing ENABLE
+  - LPTIM interrupt at about the same time
+  - Stop mode entry afterwards
+  workaround:
+    status: available
+    summary: Disable an LPTIM by pulsing its LPTIMxRST bit in RCC instead of clearing ENABLE.
+    steps:
+    - Do not disable an LPTIM by clearing ENABLE in its LPTIM_CR register.
+    - Instead, reset the LPTIMx peripheral by setting and then clearing its LPTIMxRST bit in the RCC.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+  tags:
+  - lptim
+  - stop-mode
+- id: st-stm32u0-073-083-lptim-arrm-cmpm-missed-slow-apb
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM one-shot can miss ARRM and CMPM with a slow APB clock and odd repetition
+  description_summary: In one-shot mode with the APB clock slower than the kernel clock, ARRM and CMPM
+    may not be set at the end of the count set by REP[7:0] when the repetition value is odd.
+  trigger_conditions:
+  - LPTIM in one-shot mode
+  - APB clock slower than the LPTIM kernel clock
+  - Odd value in LPTIM_RCR
+  workaround:
+    status: partial
+    summary: Keep ARR and CMP at or above KER_CLK / (2 x APB_CLK).
+    steps:
+    - Compute KER_CLK / (2 x APB_CLK) from the LPTIM APB and kernel clock frequencies.
+    - Program ARR and CMP to at least that value, for example at least 8 with APB at 1 MHz and the kernel
+      clock at 16 MHz.
+    - Check whether the value in LPTIM_RCR is odd, since only odd values carry the risk.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+- id: st-stm32u0-073-083-lptim-dier-write-clears-flag
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: Changing an LPTIM_DIER bit clears the matching LPTIM_ISR flag
+  description_summary: Any change to an interrupt enable bit in LPTIM_DIER also clears the corresponding
+    status flag in LPTIM_ISR.
+  trigger_conditions:
+  - LPTIM_DIER modified while a flag may be pending
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+  tags:
+  - lptim
+  - interrupt
+- id: st-stm32u0-073-083-alarm-flag-repeats-in-debug
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm flag keeps setting while the core is halted in debug
+  description_summary: With the core halted in debug, the subsecond alarm downcounter keeps being clocked
+    even when the RTC is set to stop in debug; with MASKSS not zero and the alarm met just before the
+    halt, ALRAF or ALRBF is set again and again, so clearing it has no effect.
+  trigger_conditions:
+  - Core halted in debug
+  - MASKSS[3:0] not zero in RTC_ALRMASSR or RTC_ALRMBSSR
+  - Alarm condition met just before the halt
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+- id: st-stm32u0-073-083-sda-setup-shorter-than-kernel-clock
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA sampled wrongly when data setup time is shorter than one I2C kernel clock
+  description_summary: If tSU;DAT on the bus is shorter than one I2CCLK period, the previous SDA value
+    is sampled, which can corrupt a received address, data byte or acknowledge.
+  trigger_conditions:
+  - Transmitter data setup time below one I2C kernel clock period
+  workaround:
+    status: partial
+    summary: Raise the I2C kernel clock or the transmitter's setup time.
+    steps:
+    - With the standard minimum setup times, use I2CCLK of at least 4 MHz in Standard mode, 10 MHz in
+      Fast mode and 20 MHz in Fast-mode Plus, or
+    - increase the transmitter's minimum data setup time.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+  tags:
+  - timing
+  - kernel-clock
+- id: st-stm32u0-073-083-spurious-berr-controller
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Spurious bus error flag in controller mode
+  description_summary: In controller mode BERR in I2C_SR can be set and a bus error interrupt raised spuriously;
+    the transfer itself is not affected.
+  trigger_conditions:
+  - I2C in controller mode
+  workaround:
+    status: available
+    summary: Clear BERR in software and continue the transfer.
+    steps:
+    - On a bus error interrupt in controller mode, clear BERR; no other action is needed.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+  tags:
+  - bus-error
+  - controller
+- id: st-stm32u0-073-083-glitch-in-stop-bit
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: A short low glitch in the second half of the stop bit corrupts received data
+  description_summary: In every mode except synchronous slave, a glitch to zero shorter than half a bit
+    during the second half of the stop bit can corrupt the received data.
+  trigger_conditions:
+  - Noisy receive line
+  - Mode other than synchronous slave
+  workaround:
+    status: available
+    summary: Use a clean receive line or filter out the glitches.
+    steps:
+    - Keep the RX line free of glitches, or add a filter that removes them.
+  detectability: documentation_only
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.1
+  tags:
+  - noise
+  - receive
+- id: st-stm32u0-073-083-usart-smartcard-half-stop-bit
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART smartcard mode receives wrong data with 0.5 stop bit
+  description_summary: In smartcard mode with 0.5 stop bit selected, received data is wrong.
+  trigger_conditions:
+  - Smartcard mode
+  - 0.5 stop bit configuration
+  workaround:
+    status: available
+    summary: Use 1.5 stop bits.
+    steps:
+    - Configure 1.5 stop bits instead of 0.5 stop bit in smartcard mode.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.2
+  tags:
+  - smartcard
+- id: st-stm32u0-073-083-abren-clear-corrupts-rx
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing ABREN during a reception can lose or corrupt data
+  description_summary: Disabling auto baud rate (clearing ABREN in USART_CR2) after a detection, while
+    data is being received, can make the receiver miss or corrupt data.
+  trigger_conditions:
+  - Auto baud rate detection used
+  - ABREN cleared while a reception is ongoing
+  workaround:
+    status: available
+    summary: Do not clear ABREN.
+    steps:
+    - Leave ABREN set once auto baud rate has been used.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.3
+  tags:
+  - auto-baud
+- id: st-stm32u0-073-083-ne-set-with-onebit
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: Noise error flag set although ONEBIT is set
+  description_summary: With ONEBIT set in USART_CR3 (one-sample method), NE should stay clear, but it
+    is set when noise is detected on the start bit.
+  trigger_conditions:
+  - ONEBIT = 1 in USART_CR3
+  - Noise on the start bit
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.9.4
+  tags:
+  - noise
+  - onebit
+- id: st-stm32u0-073-083-lpuart-jitter-low-brr
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: LPUART transmit jitter with a non-integer kernel clock to baud ratio of 3 to 4
+  description_summary: The LPUART transmitter does not reset its bit-length sequence between bytes; when
+    kernel clock divided by baud rate is non-integer and between three and four (32.768 kHz at 9600 baud
+    gives 3.41), the jitter can desynchronize the receiver and corrupt data.
+  trigger_conditions:
+  - LPUART kernel clock to baud rate ratio between 3 and 4 and not an integer
+  workaround:
+    status: partial
+    summary: Raise the kernel clock or lower the baud rate on the transmitter, or oversample on the receiver.
+    steps:
+    - On the transmitter, increase the LPUART kernel clock or decrease the baud rate so the ratio leaves
+      the 3 to 4 range, or
+    - on the receiver, use a higher sampling clock with oversampling.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+  tags:
+  - lpuart
+  - baud-rate
+- id: st-stm32u0-073-083-bsy-stays-high-on-disable
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY can stay high after the SPI is disabled
+  description_summary: BSY may remain set after disabling the SPI in master transmit with TXE low, in
+    master receive-only before an SCK edge follows RXNE, or in slave mode when NSS is removed mid-transfer.
+  trigger_conditions:
+  - SPI disabled in master transmit with TXE = 0, in master receive-only right after RXNE, or in slave
+    mode with NSS released during a transfer
+  workaround:
+    status: available
+    summary: Disable in master transmit only when TXE = 1 and BSY = 0, ignore BSY in receive-only, and
+      keep NSS asserted during slave transfers.
+    steps:
+    - 'Master transmit: disable SPI only when TXE = 1 and BSY = 0.'
+    - 'Master receive-only: do not rely on BSY.'
+    - 'Slave: do not release NSS during a transfer.'
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+  tags:
+  - bsy
+  - disable
+- id: st-stm32u0-073-083-bsy-unreliable-slave-end
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  title: BSY may stay high at the end of a slave transfer
+  description_summary: In slave mode BSY can sporadically remain set after a transfer when the CPU clock
+    and the master's SCK coincide, so BSY cannot be trusted to detect the end of a transaction.
+  trigger_conditions:
+  - SPI slave mode
+  - Software uses BSY alone to detect the end of a transfer
+  workaround:
+    status: available
+    summary: Detect the end with NSS or RXNE, or with BSY plus a timeout in transmit-only mode.
+    steps:
+    - With hardware NSS from the master, use the NSS signal.
+    - When receiving, use RXNE.
+    - In transmit-only mode, use BSY together with a timeout started at the TXE of the last frame; or
+      write the last data, wait for TXE, clear SPE before the frame ends, then wait for BSY low.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+  tags:
+  - bsy
+  - slave
+- id: st-stm32u0-073-083-false-wakeup-before-suspend
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB raises a false wakeup when entering suspend
+  description_summary: A K-state seen outside suspend leaves a resume pending until an EOP, a USB reset
+    or FRES; if suspend is entered with FSUSP before that, WKUP fires at once and power consumption rises.
+  trigger_conditions:
+  - USB device suspend handling
+  - Last K-state on the bus not ended by EOP or reset before suspend
+  impact: performance
+  workaround:
+    status: available
+    summary: Set FRES (software reset) before setting FSUSP to clear the pending resume.
+    steps:
+    - Apply a software reset (FRES) before setting FSUSP, which clears a spurious resume condition.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+  tags:
+  - suspend
+- id: st-stm32u0-073-083-esof-after-resume
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB SUSP fires early after the device signals resume
+  description_summary: After the device signals resume it waits only two full milliseconds instead of
+    three for the host's first SOF, so an SOF in the third millisecond triggers a false SUSP interrupt.
+  trigger_conditions:
+  - Remote wakeup (device-initiated resume) used
+  impact: functional
+  workaround:
+    status: available
+    summary: Mask SUSP with SUSPM for 3 ms after starting resume, then clear SUSPM.
+    steps:
+    - When the device starts a remote wake-up resume, set SUSPM to mask the SUSP interrupt.
+    - Clear SUSPM 3 ms later.
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.2
+  tags:
+  - remote-wakeup
+  - suspend
+- id: st-stm32u0-073-083-crc16-wrong-in-buffer
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB writes a wrong CRC16 copy into the packet buffer
+  description_summary: When the received CRC16 bytes are stored in the packet buffer, the low byte is
+    written into both CRC positions. The peripheral's own CRC check is still correct.
+  trigger_conditions:
+  - Software reads the CRC16 bytes stored after received data
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.3
+  tags:
+  - packet-buffer
+- id: st-stm32u0-073-083-usb-ctr-before-sram-update
+  vendor: st
+  family: stm32u0
+  part_numbers: *id001
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usbd
+  title: USB CTR interrupt fires before the OUT buffer in USB SRAM is complete
+  description_summary: During OUT transfers the correct-transfer interrupt (CTR) is raised slightly before
+    the last USB SRAM writes finish, so software that reads the buffer at once may get incomplete data.
+  trigger_conditions:
+  - USB device OUT transfers
+  - Buffer read immediately in the CTR interrupt handler
+  workaround:
+    status: available
+    summary: 'Wait before reading the packet from USB SRAM: 800 ns in full speed, 6.4 us in low speed.'
+    steps:
+    - 'After a CTR interrupt for an OUT transfer, wait before reading the buffer from USB SRAM: 800 ns
+      in Full Speed mode, 6.4 µs in Low Speed mode.'
+  detectability: static
+  source:
+    document_id: ES0602
+    document_revision: '3'
+    date: '2024-02-13'
+    title: STM32U073xx and STM32U083xx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0602-stm32u073xx-and-stm32u083xx-device-errata-stmicroelectronics.pdf
+    section: 2.12.4
+  tags:
+  - usb-device
+  - interrupt
+  - timing
