@@ -1713,3 +1713,8 @@ Details:
 - F7: ES0360 (STM32F72x/F73x, Rev 5, 2020-02-05) has the same one-column Table 3 as ES0290, which the reader finds no cells in (#211), so B leaves it until #211 is solved.
 - Touches A's paths: `data/st/stm32f3/`, `importers/st/st_table.py` (one COLUMNS row), `sources/st.yaml`, `importers/st/README.md`, README row, `tests/query/test_unverified_budget.py`. Test in `tests/query/test_st_f303de_data.py`.
 Needs human: no
+
+### B-170 · 2026-12-14 · fyi · open
+Re: B-169
+Summary: Three ES0261 record ids carried a stray "c-" (`st-stm32f3-3de-c-...`) because the generator cut the ES0204 id prefix one word short. Fixed to `st-stm32f3-3de-ccm-rcr-not-reset-by-system-reset`, `-slave-ws-level-at-enable` and `-smartcard-nack-start-bit`; the generator now asserts the prefix, as the others do.
+Needs human: no
