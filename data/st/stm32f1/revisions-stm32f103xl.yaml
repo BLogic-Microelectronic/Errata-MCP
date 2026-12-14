@@ -1,0 +1,33 @@
+# Silicon revisions of STM32F101xF/G and STM32F103xF/G (XL-density), from
+# ES0346 Rev 7, Table 2 ("Device variants"), which gives both lines one row:
+# device markings 1 and A, with REV_ID 0x1000 printed once for the row, so the
+# REV_ID cannot tell the two apart; the device marking can (Table 2, note 1).
+# Revisions are listed in the table's order. ES0346 section 2.2.2 says
+# DBGMCU_IDCODE reads as zero from user software, so only a debugger can read
+# the REV_ID. The DEV_ID of this group is not set here: no ST document read for
+# this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f1
+part_numbers: [STM32F101xF, STM32F101xG, STM32F103xF, STM32F103xG]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0346 Table 2, note 2). The register
+    is readable only in debug mode; user software reads 0 (ES0346 section 2.2.2).
+revisions:
+  - name: "1"
+    id_value: "0x1000"
+    notes: Revisions 1 and A share this REV_ID (ES0346 Table 2); the device marking tells them apart.
+  - name: "A"
+    id_value: "0x1000"
+    notes: Revisions 1 and A share this REV_ID (ES0346 Table 2); the device marking tells them apart.
+source:
+  document_id: ES0346
+  document_revision: "7"
+  date: 2022-07-22
+  title: STM32F101xF/G and STM32F103xF/G XL-density device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0346-stm32f101xfg-and-stm32f103xfg-xldensity-device-errata-stmicroelectronics.pdf
+  section: Table 2

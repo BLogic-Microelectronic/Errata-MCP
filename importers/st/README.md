@@ -1631,3 +1631,50 @@ needs its columns added to `COLUMNS`.
   must be at least 2 V, so it has its own summary; ES0262 2.14.3 has no SPI2
   remap alternative, so it reuses the ES0243 summary. ES0283 2.4.1 adds the
   HAL sentence that ES0223 also has, so it reuses the ES0223 summary.
+
+## Status for STM32G491xx/4A1xx (ES0523)
+
+- `data/st/stm32g4/errata-es0523.yaml` holds the 57 limitations of ES0523
+  Rev 7 (2 November 2026), read on 2026-12-14 from the PDF itself (SHA-256
+  in `sources/st.yaml`). The sheet has no documentation errata.
+- Table 3 has columns Rev. A and Rev. Z; only 2.6.8 (ADC channel 0) is fixed
+  in Z. `data/st/stm32g4/revisions-stm32g491.yaml` comes from Table 2: A is
+  0x1000, Z is 0x1001.
+- Every section prints the same text as a section of ES0430 (STM32G474) and
+  reuses its summary after a text comparison, with three adjustments: 2.6.8
+  names revision A instead of ES0430's Y, 2.6.9 lists only the ADC1/ADC2 and
+  all-ADC concurrent set-ups, and 2.7.1 names the VINM0 pins of OPAMP1, 2, 3
+  and 6 only.
+
+## Status for STM32C031x4/x6 (ES0568)
+
+- `data/st/stm32c0/errata-es0568.yaml` holds the 31 limitations of ES0568
+  Rev 4 (22 June 2023), read on 2026-12-14 from the PDF itself (SHA-256 in
+  `sources/st.yaml`). The sheet has no documentation errata.
+- Table 3 has columns Rev. A and Rev. Z; the System rows 2.2.1 to 2.2.7 are
+  absent in Z. `data/st/stm32c0/revisions-stm32c031.yaml` comes from Table 2:
+  A is 0x1000, Z is 0x1001.
+- 27 sections print the same text and status as ES0569 (STM32C011), 2.4.1 as
+  ES0624 (ES0569 prints DMAMUX_CCFR there) and 2.2.8 as ES0412 (STM32G081);
+  those summaries are reused. 2.2.6 (PC14 HSE bypass on 48-pin packages) and
+  2.2.7 (PB0/1/2/10 negative injection) are new.
+
+## Status for STM32F101xF/G and STM32F103xF/G XL-density (ES0346)
+
+- `data/st/stm32f1/errata-es0346.yaml` holds all 67 limitations of ES0346
+  Rev 7 (2022-07-22), Table 3, read from the PDF itself (SHA-256 in
+  `sources/st.yaml`) on 2026-12-14. Table 3 has columns Rev. 1 and Rev. A
+  with the same status on every row, so no record has a fixed-in revision.
+- Every section except 2.1.7 prints the same text as a section of ES0340
+  (STM32F101xC/D/E, STM32F103xC/D/E); those summaries are reused after a word
+  comparison (only page headers differ). 2.1.7 (Arm 463769, an unaligned
+  store across an MPU region border) is new. The two ES0340 workarounds that
+  are marked unverified there (2.3.13, 2.9.4) read clearly in ES0346 2.3.9
+  and 2.9.4, so the ES0346 records carry no unverified mark.
+- As in ES0340, sections 2.8.3 and 2.8.4 repeat 2.8.1 and 2.8.2 word for word
+  and are not in Table 3; the Table 4 documentation errata 2.4.2 and 2.7.2
+  have no record.
+- `data/st/stm32f1/revisions-stm32f103xl.yaml` comes from Table 2: one row for
+  both lines, markings 1 and A, REV_ID 0x1000 for both, so the value alone is
+  refused as ambiguous. Its part numbers (xF, xG) do not overlap the other
+  STM32F1 maps.

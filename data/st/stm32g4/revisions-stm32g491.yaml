@@ -1,0 +1,25 @@
+# Silicon revisions of STM32G491xx and STM32G4A1xx, from ES0523 Rev 7,
+# Table 2 ("Device variants"): marking A with REV_ID 0x1000 and marking Z
+# with 0x1001. The DEV_ID of this group is not set here: no ST document read
+# for this file states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32g4
+part_numbers: [STM32G491xx, STM32G4A1xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0523 Table 2, note 2).
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+  - name: "Z"
+    id_value: "0x1001"
+source:
+  document_id: ES0523
+  document_revision: "7"
+  date: 2026-11-02
+  title: STM32G491xx/4A1xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0523-stm32g491xx4a1xx-device-errata-stmicroelectronics.pdf
+  section: Table 2
