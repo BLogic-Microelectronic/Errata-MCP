@@ -709,6 +709,29 @@ needs its columns added to `COLUMNS`.
 - Documentation errata in Table 4 have no record. Written by agent B (B-127);
   an untracked drafting script wrote the file, and the YAML is the data.
 
+## Status for the STM32L100 value line (ES0578)
+
+- ES0578 Rev 1 (29 March 2022), read on 2026-12-14 through a web text
+  extractor, covers three part groups, each with one revision: STM32L100x6/8/B
+  (V, 0x1078), STM32L100RC (V, 0x10F8) and STM32L100x6/8/B-A (Y, 0x1038).
+  Table 3 has one status column per group (`PART_COLUMNS` in `st_table.py`).
+- `data/st/stm32l100/errata-es0578.yaml` holds 67 records for STM32L100x6/8/B
+  and STM32L100RC, and `data/st/stm32l100a/errata-es0578.yaml` 54 records for
+  the "-A" parts: each of the 68 sections gives one record per family for the
+  columns Table 3 marks. A record names only the parts of its marked columns,
+  so 2.2.7 (RDP mass erase) and 2.2.8 (data EEPROM
+  cycling) name STM32L100RC alone and 2.9.6 (20 bytes of
+  backup registers) exists for the "-A" parts only. No revision is fixed-in.
+- The "-A" part numbers start with the others, so they use family
+  `stm32l100a`, as ES0224 does.
+- Every section reads the same as ES0125, ES0240 (2.2.7, 2.2.9, 2.2.10,
+  2.3.2), ES0241 (2.6.1, OPAMP trimming) or ES0224 (2.2.8, 2.9.6) and reuses
+  that summary; the RCC cross-reference of 2.11.10 is renumbered. The
+  documentation errata of Table 4 (2.2.2, 2.4.2, 2.7.2, 2.12.7, 2.13.1) get
+  no record.
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-168)
+  while agent A was idle, for A to review.
+
 ## Status for STM32L15xxE, STM32L15xVD-X and STM32L162xE/VD-X (ES0242)
 
 - `data/st/stm32l1e/errata-es0242.yaml` holds the 62 limitations of ES0242

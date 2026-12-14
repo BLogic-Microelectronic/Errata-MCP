@@ -52,6 +52,7 @@ COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0240", "6"): [["A"], ["Z"], ["Y"], ["1", "X"]],
     ("ES0241", "6"): [["A", "Z"], ["Y"], ["X", "W"], ["1", "V"]],
     ("ES0242", "7"): [["A"], ["1", "Z"]],
+    ("ES0578", "1"): [["V"], ["V"], ["Y"]],
     ("ES0224", "10"): [["A", "Z"], ["1", "Y"]],
     ("ES0247", "8"): [["Z"]],
     ("ES0258", "8"): [["Z"]],
@@ -154,6 +155,11 @@ PART_COLUMNS: dict[tuple[str, str], list[list[str]]] = {
     ("ES0219", "6"): [["STM32F030x4"], ["STM32F030x6"], ["STM32F030x8"], ["STM32F030xC"]],
     ("ES0291", "4"): [["STM32F070x6"], ["STM32F070xB"]],
     ("ES0332", "6"): [["STM32L011xx"], ["STM32L021xx"]],
+    ("ES0578", "1"): [
+        ["STM32L100C6", "STM32L100R8", "STM32L100RB"],
+        ["STM32L100RC"],
+        ["STM32L100C6-A", "STM32L100R8-A", "STM32L100RB-A"],
+    ],
 }
 
 # Most sheets number these tables 3 and 4; sheets with no separate table of
