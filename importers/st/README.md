@@ -246,6 +246,22 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-137)
   while agent A was idle, for A to review.
 
+## Status for STM32WLE5/WLE4 (ES0506)
+
+- `data/st/stm32wl/errata-es0506.yaml` holds the 44 Table 3 limitations of
+  ES0506 Rev 5 (17 March 2023), plus section 2.8.2, read on 2026-12-14
+  through a web text extractor. Table 3 has two columns, Rev. Z and Rev. Y;
+  rows marked only for Z list Y as fixed-in.
+- 2.8.2 (USART noisy receive line) is printed in the body but has no Table 3
+  row, so its revisions are marked unverified. Rev 5's revision history says
+  the USART DMA stream lock erratum was removed, but Table 3 and 2.8.3 still
+  print it; the record follows Table 3.
+- Every section matches one already in ES0500, ES0510, ES0602, ES0448 or
+  ES0491; that summary was reused after reading both. 2.2.8 keeps
+  `no-steps-in-source`.
+- `data/st/stm32wl/revisions-stm32wle5-4.yaml` comes from Table 2: Z with
+  REV_ID 0x1001 and Y with 0x1003.
+
 ## Status for STM32WL55/WL54 (ES0500)
 
 - `data/st/stm32wl/errata-es0500.yaml` holds the 50 limitations of ES0500
