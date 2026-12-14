@@ -1,0 +1,1737 @@
+# STM32F76xxx/STM32F77xxx errata from ST ES0334 Rev 9 (2022-12-14).
+# Summaries are our own words; read the cited section before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 3 has columns for revisions A, Z and 1. Three rows (2.2.3, 2.2.4,
+# 2.21.6) apply to revision A only and are fixed in Z. The eight documentation
+# errata of Table 4 (2.3.2, 2.9.1, 2.9.2, 2.10.4, 2.12.5, 2.13.2, 2.15.4,
+# 2.16.1) have no record.
+# Workaround status follows Table 3 (A = available, P = partial, N = none).
+schema_version: '0.2'
+kind: errata
+records:
+- id: st-stm32f7-76x-dcache-write-through-stale-load
+  vendor_ref: Arm 1259864
+  vendor: st
+  family: stm32f7
+  part_numbers: &id001
+  - STM32F765xx
+  - STM32F767xx
+  - STM32F768Ax
+  - STM32F769xx
+  - STM32F777xx
+  - STM32F778Ax
+  - STM32F779xx
+  affected_silicon_revisions: &id002
+  - A
+  - Z
+  - '1'
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M7 data cache in write-through mode can return stale data to a load
+  description_summary: Under a specific sequence of stores and loads to write-through cacheable memory,
+    with particular timing, a load can return stale data instead of the last stored value.
+  trigger_conditions:
+  - Data cache enabled
+  - Memory marked write-through
+  workaround:
+    status: none
+    summary: No direct fix; Arm suggests making the memory write-back through the MPU, or turning the
+      cache off for the affected code.
+    steps:
+    - Use the MPU to mark the region write-back instead of write-through, or
+    - Disable the data cache around code that accesses write-through memory.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.1.1
+- id: st-stm32f7-76x-internal-noise-adc-accuracy
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: adc
+  title: Internal supply noise lowers ADC accuracy
+  description_summary: Internal noise on the VDD supplies reduces ADC accuracy.
+  trigger_conditions:
+  - ADC conversions in Run or Sleep mode
+  workaround:
+    status: available
+    summary: Set either ADCDC1 in PWR_CR or the matching ADCxDC2 bit in SYSCFG_PMC, not both.
+    steps:
+    - Set ADCDC1 in PWR_CR, or
+    - Set the ADCxDC2 bit for the ADC in SYSCFG_PMC (only one of the two options).
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.2.1
+- id: st-stm32f7-76x-standby-wakeup-bkpsram-regulator
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: power
+  title: RTC events cannot wake from Standby after EIWUP is overwritten
+  description_summary: Writing PWR_CSR1 with EIWUP cleared, for example to switch the backup SRAM regulator,
+    stops RTC events from waking the device from Standby.
+  trigger_conditions:
+  - PWR_CSR1 written to change the backup SRAM regulator
+  - EIWUP written as 0
+  - RTC event used to leave Standby
+  workaround:
+    status: available
+    summary: Set EIWUP each time PWR_CSR1 is written.
+    steps:
+    - Whenever PWR_CSR1 is written, write EIWUP as 1.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.2.2
+- id: st-stm32f7-76x-lse-high-low-drive-tfbga216
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: &id003
+  - A
+  fixed_in_revision: Z
+  peripheral: clock
+  title: LSE high and low drive modes are disturbed on TFBGA216 by toggling nearby pins
+  description_summary: On the TFBGA216 package, the LSE oscillator in high or low drive mode is disturbed
+    by high-frequency toggling of PF0, PF1, PI11 or PI12.
+  trigger_conditions:
+  - TFBGA216 package
+  - LSE in high or low drive mode
+  - PF0, PF1, PI11 or PI12 toggling at high frequency
+  workaround:
+    status: available
+    summary: Use one of the medium drive modes for the LSE.
+    steps:
+    - Select a medium-low or medium-high LSE drive setting.
+  detectability: revision_check
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.2.3
+- id: st-stm32f7-76x-dtcm-not-readable-in-sleep
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id003
+  fixed_in_revision: Z
+  peripheral: ram
+  title: DMA reads from DTCM-RAM return zero in Sleep mode
+  description_summary: While the core is in Sleep mode, DMA reads from DTCM-RAM return zero instead of
+    the stored data.
+  trigger_conditions:
+  - Sleep mode
+  - DMA reading from DTCM-RAM
+  workaround:
+    status: available
+    summary: Keep DMA read buffers in SRAM1 or SRAM2; DTCM can still be a DMA write target.
+    steps:
+    - Place buffers that DMA reads in Sleep mode in SRAM1 or SRAM2.
+    - Use DTCM-RAM only as a DMA write destination.
+  detectability: revision_check
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.2.4
+- id: st-stm32f7-76x-jtag-without-njtrst
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: debug
+  title: Full JTAG connection is lost when the NJTRST pin is used for something else
+  description_summary: In full JTAG debug mode the debugger connection is lost if the NJTRST pin is repurposed.
+  trigger_conditions:
+  - Full JTAG debugging
+  - NJTRST pin used for another function
+  workaround:
+    status: available
+    summary: Debug through SWD instead of full JTAG.
+    steps:
+    - Use the SWD port for debugging when the NJTRST pin is needed for another function.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.2.5
+- id: st-stm32f7-76x-pc13-toggling-disturbs-lse
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: clock
+  title: Transitions on PC13 disturb the LSE oscillator
+  description_summary: Signal transitions on PC13 disturb the LSE oscillator.
+  trigger_conditions:
+  - LSE oscillator running
+  - PC13 toggling
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.2.6
+- id: st-stm32f7-76x-sync-read-dummy-cycles
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC adds two dummy reads at the end of each synchronous burst read
+  description_summary: Every burst read from a synchronous memory ends with two extra dummy read cycles;
+    there is no functional failure.
+  trigger_conditions:
+  - Synchronous memory read through the FMC
+  workaround:
+    status: none
+    summary: None; the dummy reads have no functional effect.
+  detectability: documentation_only
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.3.1
+- id: st-stm32f7-76x-busy-nand-wrong-data
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC can read wrong data from a busy NAND with short MEMSET or ATTHOLD
+  description_summary: The NAND controller can read wrong data from a busy NAND memory when MEMSET is
+    0x00, or ATTHOLD is 0x00 or 0x01.
+  trigger_conditions:
+  - NAND memory on the FMC
+  - MEMSET = 0x00, or ATTHOLD = 0x00 or 0x01
+  workaround:
+    status: available
+    summary: Use MEMSET above 0x00 or ATTHOLD above 0x01.
+    steps:
+    - Program MEMSET greater than 0x00, or ATTHOLD greater than 0x01.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.3.3
+- id: st-stm32f7-76x-continuous-clock-stops
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC continuous clock can stop with ratio 2 and byte accesses to a 32-bit bank
+  description_summary: With the continuous clock enabled, FMC_CLK can stop spuriously when the clock division
+    ratio is 2 and a 32-bit asynchronous memory is accessed by byte.
+  trigger_conditions:
+  - Continuous clock enabled
+  - Clock division ratio 2
+  - Byte access to a 32-bit asynchronous memory
+  workaround:
+    status: available
+    summary: Avoid division ratio 2 for byte accesses to 32-bit asynchronous memories.
+    steps:
+    - With continuous clock enabled, do not use clock division ratio 2 when byte-accessing 32-bit asynchronous
+      memories.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.3.4
+- id: st-stm32f7-76x-read-corrupted-write-fifo-disabled
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: fsmc
+  title: FMC reads can be corrupted when the write FIFO is disabled
+  description_summary: With the FMC write FIFO disabled, read data can be corrupted.
+  trigger_conditions:
+  - FMC write FIFO disabled
+  workaround:
+    status: available
+    summary: Keep the write FIFO enabled.
+    steps:
+    - Leave the write FIFO enabled (WFDIS cleared).
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.3.5
+- id: st-stm32f7-76x-first-nibble-lost-after-dummy
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QUADSPI loses the first data nibble after dummy cycles in indirect write
+  description_summary: In indirect write mode with dummy cycles, the first nibble written after the dummy
+    phase is lost.
+  trigger_conditions:
+  - Indirect write mode
+  - One or more dummy cycles
+  workaround:
+    status: available
+    summary: Replace the dummy cycles with alternate bytes where their count allows it.
+    steps:
+    - Program alternate bytes of the same bit length instead of dummy cycles.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.4.1
+- id: st-stm32f7-76x-mmap-read-after-indirect
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QUADSPI first memory-mapped read after indirect mode can return wrong data
+  description_summary: The first memory-mapped read after an indirect-mode operation can return wrong
+    data.
+  trigger_conditions:
+  - Switch from indirect to memory-mapped mode
+  workaround:
+    status: available
+    summary: Clear QUADSPI_AR (and abort after an indirect read) before entering memory-mapped mode.
+    steps:
+    - After an indirect read, clear QUADSPI_AR and abort.
+    - After an indirect write, clear QUADSPI_AR.
+    - Do not write QUADSPI_DR after clearing QUADSPI_AR.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.4.2
+- id: st-stm32f7-76x-mmap-timeout-counter-fail
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QUADSPI memory-mapped reads can fail with the timeout counter enabled
+  description_summary: With the timeout counter enabled, memory-mapped reads can fail.
+  trigger_conditions:
+  - Memory-mapped mode
+  - Timeout counter enabled (TCEN=1)
+  workaround:
+    status: partial
+    summary: Disable the timeout counter and abort after reads to release chip select.
+    steps:
+    - Clear TCEN.
+    - Issue an abort after each memory-mapped read sequence to release chip select.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.4.3
+- id: st-stm32f7-76x-indirect-clears-ar
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: qspi
+  title: QUADSPI memory-mapped access during indirect mode clears QUADSPI_AR
+  description_summary: A memory-mapped access made while the QUADSPI is in indirect mode clears the QUADSPI_AR
+    address register.
+  trigger_conditions:
+  - Indirect mode in progress
+  - Memory-mapped access to the QUADSPI region
+  workaround:
+    status: partial
+    summary: Avoid memory-mapped accesses in indirect mode, or rewrite QUADSPI_AR after each one.
+    steps:
+    - Do not access the memory-mapped region while in indirect mode, or
+    - Write QUADSPI_AR again after each such access.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.4.4
+- id: st-stm32f7-76x-sequencer-change-during-conversion
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC sequence change during a software-started conversion does not restart
+  description_summary: Writing ADC_SQRx or ADC_JSQRx during a conversion started by software resets the
+    conversion and no new one starts automatically; hardware-triggered conversions are not affected.
+  trigger_conditions:
+  - Software-started conversion
+  - ADC_SQRx or ADC_JSQRx written during the conversion
+  workaround:
+    status: available
+    summary: Restart the sequence by setting SWSTART again.
+    steps:
+    - After changing the sequence, set SWSTART to restart.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.5.1
+- id: st-stm32f7-76x-dma-request-not-cleared
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC DMA request is not cleared by clearing DMAEN
+  description_summary: Clearing DMAEN in DAC_CR or disabling the DAC clock does not clear a pending DMA
+    request, which can be served when the DAC is enabled again.
+  trigger_conditions:
+  - DAC DMA transfer stopped by clearing DMAEN or the DAC clock
+  workaround:
+    status: available
+    summary: Follow the sheet's stop and restart sequence.
+    steps:
+    - Check DMAUDR.
+    - Clear DMAEN for the channel.
+    - Disable the DAC clock.
+    - Reconfigure the DAC, DMA and triggers, then restart.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.6.1
+- id: st-stm32f7-76x-dma-underrun-flag-missed
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC DMA underrun flag is missed when a trigger meets the DMA acknowledge
+  description_summary: If an internal trigger arrives in the same clock cycle as the DMA request acknowledge,
+    DMAUDR is not set and the underrun goes unreported; this can happen when software and hardware triggers
+    are mixed.
+  trigger_conditions:
+  - DAC driven by DMA
+  - Software and hardware triggers used together
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.6.2
+- id: st-stm32f7-76x-dma-underrun-flag
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: dac
+  title: DAC DMA underrun does not stop the DMA stream
+  description_summary: When the DMA delivers a sample too late, the DAC converts the previous value again
+    and sets DMAUDR, but the DMA stream keeps serving the DAC.
+  trigger_conditions:
+  - DAC driven by DMA
+  - DMA late with a sample
+  workaround:
+    status: available
+    summary: Stop the DAC DMA stream yourself on an underrun.
+    steps:
+    - On DMAUDR, clear EN of the DAC DMA stream in DMA_SxCR.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.6.3
+- id: st-stm32f7-76x-tearing-effect-parasitic
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: dsi
+  title: DSI tearing effect is detected on display acknowledge triggers
+  description_summary: In adapted command mode with tearing effect over the DSI link, TEIF in DSI_WISR
+    is set when the display sends an acknowledge trigger, per packet when ARE is set or whenever a response
+    is expected.
+  trigger_conditions:
+  - Adapted command mode
+  - Tearing effect signalled over the DSI link
+  workaround:
+    status: partial
+    summary: Use the TE pin, or start the refresh right after set_tear_on or set_scanline without the
+      TE interrupt.
+    steps:
+    - Prefer the dedicated TE pin.
+    - Over the link, do not use the tearing effect interrupt or automatic refresh.
+    - Start the refresh right after a set_tear_on or set_scanline DCS command.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.7.1
+- id: st-stm32f7-76x-hs-clock-activation-time
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: dsi
+  title: DSI computes the clock lane turn-on time between HS transmissions wrongly
+  description_summary: With automatic clock lane control, the DSI Host uses twice HS2LP_TIME instead of
+    LP2HS_TIME plus HS2LP_TIME as the time needed between HS transmissions.
+  trigger_conditions:
+  - Automatic clock lane control
+  workaround:
+    status: partial
+    summary: Program both HS2LP_TIME and LP2HS_TIME with the larger of the two values.
+    steps:
+    - Set HS2LP_TIME and LP2HS_TIME in DSI_CLTCR both to the larger intended value.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.7.2
+- id: st-stm32f7-76x-immediate-update-fails
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: dsi
+  title: DSI immediate update can wait for the end of the next frame
+  description_summary: Because of a race between UR and EN in DSI_VSCR, an immediate update can be applied
+    only at the next frame end.
+  trigger_conditions:
+  - Immediate update procedure
+  workaround:
+    status: available
+    summary: Check UR after the update and repeat the write sequence until it clears.
+    steps:
+    - Read UR after the immediate update.
+    - If UR is still set, write 0x0000 then 0x0101 to DSI_VSCR.
+    - Repeat until UR clears.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.7.3
+- id: st-stm32f7-76x-te-flag-on-ack-trigger
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: dsi
+  title: DSI tearing effect flag is set by display acknowledge triggers over the link
+  description_summary: When tearing effect is used over the DSI link, TEIF in DSI_WISR is set on each
+    acknowledge trigger from the display, per packet when ARE in DSI_CMCR is set or while a response is
+    awaited.
+  trigger_conditions:
+  - Tearing effect signalled over the DSI link
+  workaround:
+    status: available
+    summary: Use the TE pin, or start the refresh right after set_tear_on or set_scanline without the
+      TE interrupt.
+    steps:
+    - Prefer the dedicated TE pin.
+    - Over the link, do not use the tearing effect interrupt or automatic refresh.
+    - Start the refresh right after a set_tear_on or set_scanline DCS command.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.7.4
+- id: st-stm32f7-76x-false-eoi-after-hdr-clear
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: jpeg
+  title: JPEG writes a false EOI marker after HDR is cleared
+  description_summary: If header processing is on and software clears HDR at the end of encoding before
+    a software reset, an extra EOI marker (0xFFD9) is written to the output FIFO.
+  trigger_conditions:
+  - JPEG encoding with HDR set
+  - HDR cleared before a software reset
+  workaround:
+    status: available
+    summary: Clear EOC and reset before changing HDR.
+    steps:
+    - Clear the EOC flag.
+    - Do a software reset.
+    - Then change HDR in JPEG_CONFR1.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.8.1
+- id: st-stm32f7-76x-no-dma-complete-after-hdr-clear
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: jpeg
+  title: JPEG gives no DMA transfer complete after HDR is cleared
+  description_summary: When the JPEG is the DMA flow controller, HDR is cleared at the end of encoding
+    without a reset and the FIFO level equals the threshold, the last data request is wrong and the DMA
+    can wait for ever.
+  trigger_conditions:
+  - JPEG as DMA flow controller
+  - HDR cleared at the end of encoding
+  - FIFO level equal to the threshold
+  workaround:
+    status: available
+    summary: Clear EOC and reset before changing HDR, or let the DMA control the flow.
+    steps:
+    - Clear EOC, do a software reset, then change HDR in JPEG_CONFR1, or
+    - Use the DMA as flow controller.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.8.2
+- id: st-stm32f7-76x-fifo-corruption-shared-ahb
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: jpeg
+  title: JPEG FIFO can be corrupted by other peripherals on the same AHB bus
+  description_summary: Concurrent accesses by OTG_FS, RNG, HASH, CRYP or DCMI on the same AHB bus can
+    cause dummy JPEG accesses that write wrong data into the input FIFO or lose data from the output FIFO.
+  trigger_conditions:
+  - JPEG in use
+  - Concurrent access from OTG_FS, RNG, HASH, CRYP or DCMI
+  workaround:
+    status: available
+    summary: Avoid concurrent accesses between the JPEG and those peripherals.
+    steps:
+    - Do not access the JPEG while other peripherals on the same AHB bus are being accessed.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.8.3
+- id: st-stm32f7-76x-opm-trigger-missed-master-slave
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer one-pulse trigger is missed in master-slave reset plus trigger mode
+  description_summary: With cascaded timers in one-pulse mode and the master in combined reset plus trigger
+    mode (SMS = 1000, MSM = 1), a trigger arriving when the counter equals TIMx_ARR produces no pulse.
+  trigger_conditions:
+  - One-pulse mode (OPM=1)
+  - SMS=1000 and MSM=1
+  - Trigger when CNT equals ARR
+  workaround:
+    status: partial
+    summary: No workaround; keep MSM cleared unless cycle-accurate synchronisation is needed.
+    steps:
+    - Keep MSM cleared where exact synchronisation is not needed.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.10.1
+- id: st-stm32f7-76x-consecutive-compare-missed
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer misses a compare event in two consecutive counter cycles
+  description_summary: If CCR is changed so that CNT = CCR matches in two consecutive counter cycles,
+    the second compare event is missed, in edge-aligned mode and at the crest or valley in centre-aligned
+    modes.
+  trigger_conditions:
+  - Output compare with CCR changed between consecutive matches
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.10.2
+- id: st-stm32f7-76x-ocref-clr-with-counter-reset
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer output compare clear does not work with an external counter reset
+  description_summary: ocref_clr is not generated in reset, combined reset plus trigger, or combined gated
+    plus reset mode, so a reset before the compare event keeps the PWM output inactive for one extra period.
+  trigger_conditions:
+  - Output cleared by ocref_clr
+  - Slave reset mode or combined reset modes
+  workaround:
+    status: partial
+    summary: Clear the output through BKIN or BKIN2 with AOE = 1, or mask the reset during the PWM on
+      time.
+    steps:
+    - Use BKIN or BKIN2 with automatic output enable to clear the output, or
+    - Mask the timer reset during the PWM on time, for example with a spare compare channel.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.10.3
+- id: st-stm32f7-76x-lptim-stuck-in-interrupt-stop
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: MCU can stay in the LPTIM interrupt and not enter Stop when ENABLE is cleared
+  description_summary: Clearing ENABLE in LPTIM_CR close to an LPTIM interrupt can freeze the interrupt
+    active, blocking Stop entry so the firmware stays in the LPTIM handler; this is rare.
+  trigger_conditions:
+  - LPTIM interrupt used
+  - ENABLE cleared in LPTIM_CR
+  - Stop mode entry
+  workaround:
+    status: available
+    summary: Reset the LPTIM through RCC instead of clearing ENABLE.
+    steps:
+    - Do not clear ENABLE in LPTIM_CR.
+    - Set then clear the LPTIMxRST bit in the RCC reset register.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.11.1
+- id: st-stm32f7-76x-lptim-stuck-clearing-flag
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: MCU can stay in the LPTIM interrupt when an event flag is cleared
+  description_summary: Clearing a flag through LPTIM_ICR as a new event for a disabled interrupt is detected
+    can leave the interrupt signal stuck high, trapping the firmware in the handler and blocking Stop
+    entry.
+  trigger_conditions:
+  - LPTIM flags cleared through LPTIM_ICR
+  - Events for disabled interrupts
+  workaround:
+    status: partial
+    summary: Clear only flags of enabled interrupts, inside the interrupt routine.
+    steps:
+    - Clear a flag only when its interrupt is enabled.
+    - Clear flags of disabled interrupts first, inside the routine.
+    - Never clear flags outside the interrupt routine.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.11.2
+- id: st-stm32f7-76x-lptim-events-delayed
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: timer
+  title: LPTIM events and PWM output are one kernel clock late
+  description_summary: CMPM and ARRM events, the PWM output and the interrupts are updated one kernel
+    clock cycle late, so 0% and 100% duty cycles cannot be produced.
+  trigger_conditions:
+  - LPTIM compare or PWM use
+  workaround:
+    status: partial
+    summary: Program the compare value one lower than wanted.
+    steps:
+    - Set the compare value to the desired value minus 1.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.11.3
+- id: st-stm32f7-76x-calendar-not-locked
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC calendar shadow registers may not lock after reading SSR
+  description_summary: With BYPSHAD = 0, RTC_TR and RTC_DR may not be locked when the RTC_SSR read starts
+    one APB clock before a shadow update, so the three values can be inconsistent.
+  trigger_conditions:
+  - BYPSHAD=0
+  - Reading RTC_SSR, RTC_TR and RTC_DR
+  workaround:
+    status: available
+    summary: Use BYPSHAD = 1, or read RTC_SSR again and repeat the read if it changed.
+    steps:
+    - Set BYPSHAD, or
+    - With BYPSHAD = 0, read SSR, TR, DR, then SSR again; read all again if SSR changed.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.12.1
+- id: st-stm32f7-76x-interrupt-masked-by-other
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: rtc
+  title: An RTC interrupt can be masked by another RTC interrupt on the same EXTI line
+  description_summary: Alarm A and B, or tamper and timestamp, share one EXTI line; an event arriving
+    after software checks its flag but before the EXTI flag is cleared is lost.
+  trigger_conditions:
+  - Two RTC events sharing one EXTI line
+  workaround:
+    status: available
+    summary: Clear the EXTI flag first and re-check the alarm flags in the handler.
+    steps:
+    - Clear the RTC alarm EXTI flag first.
+    - Check and handle ALRAF, then ALRBF.
+    - Check ALRAF once more and handle it if set.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.12.2
+- id: st-stm32f7-76x-calendar-init-consecutive
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC calendar initialisation can fail on consecutive INIT entry
+  description_summary: If INIT is set again one to two RTCCLK cycles after being cleared, INITF rises
+    too early and writes in that window are ignored, which can corrupt the calendar.
+  trigger_conditions:
+  - INIT mode entered again right after leaving it
+  workaround:
+    status: available
+    summary: Wait for RSF before entering initialisation mode again.
+    steps:
+    - After leaving initialisation mode, clear BYPSHAD if set.
+    - Wait for RSF.
+    - Then enter initialisation mode again.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.12.3
+- id: st-stm32f7-76x-alarm-flag-repeated-in-debug
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC alarm flag can be set repeatedly while the core is halted in debug
+  description_summary: With the core halted, the subsecond alarm downcounter is still clocked; with MASKSS
+    non-zero and the alarm met just before a breakpoint, ALRAF or ALRBF is set again and again.
+  trigger_conditions:
+  - Core halted in debug
+  - MASKSS non-zero in RTC_ALRMxSSR
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.12.4
+- id: st-stm32f7-76x-10bit-master-header-nack
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C 10-bit master cannot start a new transfer after the header is not acknowledged
+  description_summary: If the first byte of a 10-bit address is not acknowledged, the master sends STOP
+    but NACKF and START stay set and no new transfer can be launched.
+  trigger_conditions:
+  - 10-bit addressing master
+  - First address byte not acknowledged
+  workaround:
+    status: available
+    summary: Wait for STOPF, then disable and re-enable the I2C.
+    steps:
+    - If NACKF and START are both set, wait for STOPF.
+    - Clear PE, wait at least three APB cycles, then set PE again.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.13.1
+- id: st-stm32f7-76x-sampling-tsudat-below-i2cclk
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C samples SDA wrongly when data set-up time is below one kernel clock period
+  description_summary: When tSU;DAT is shorter than one I2C kernel clock period, SDA is sampled at its
+    previous value, which can corrupt the address, a data byte or the acknowledge bit.
+  trigger_conditions:
+  - Transmitter data set-up time shorter than one I2C kernel clock period
+  workaround:
+    status: partial
+    summary: Run the I2C kernel clock fast enough (4, 10 or 20 MHz for Sm, Fm, Fm+), or lengthen the set-up
+      time.
+    steps:
+    - Use an I2C kernel clock of at least 4 MHz (Standard), 10 MHz (Fast) or 20 MHz (Fast-mode Plus),
+      or
+    - Increase the transmitter's data set-up time.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.13.3
+- id: st-stm32f7-76x-spurious-berr-master
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master can flag a spurious bus error
+  description_summary: In master mode BERR can be set by mistake, raising a bus error interrupt if enabled,
+    while the transfer itself continues normally.
+  trigger_conditions:
+  - I2C master mode
+  - Bus error interrupt enabled
+  workaround:
+    status: available
+    summary: Clear BERR when it is set in master mode; nothing else is needed.
+    steps:
+    - On a bus error in master mode, clear BERR and continue.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.13.4
+- id: st-stm32f7-76x-last-byte-lost-reload
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can lose the last received byte in reload mode
+  description_summary: In master receive or slave receive with SBC = 1, clock stretching on, RELOAD set
+    and NBYTES above 1, byte N is held until byte N-1 is read if TCR rises with byte N-1 unread.
+  trigger_conditions:
+  - Reception with RELOAD=1 and NBYTES > 1
+  - NOSTRETCH=0
+  - Byte N-1 not read before TCR
+  workaround:
+    status: partial
+    summary: Use NBYTES = 1 in reload mode, avoid reload by splitting transfers, or read byte N-1 in time
+      (for example with DMA).
+    steps:
+    - Use reload mode only with NBYTES = 1, or
+    - Split master receptions over 255 bytes into parts with repeated START, or
+    - Read byte N-1 before TCR is set, for example with DMA.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.13.5
+- id: st-stm32f7-76x-spurious-master-on-own-address
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C can start a spurious master transfer on its own slave address match
+  description_summary: In a multi-master system, if START is set while another master addresses this device
+    and I2C_CR2 is not written in time before ADDR is cleared, a spurious master transfer starts when
+    the bus frees.
+  trigger_conditions:
+  - Multi-master bus
+  - START set while being addressed as slave
+  workaround:
+    status: partial
+    summary: Write I2C_CR2 with START low around clearing ADDR, as the sheet orders for SBC = 0 and SBC
+      = 1.
+    steps:
+    - With SBC = 0, set ADDRCF, then write I2C_CR2 with START low before STOP.
+    - With SBC = 1, write I2C_CR2 with START low, wait over three kernel clocks, set ADDRCF, then rewrite
+      I2C_CR2 before STOP.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.13.6
+- id: st-stm32f7-76x-ovr-not-set-underrun
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C OVR flag is not set on underrun in some timing windows
+  description_summary: In slave transmission with NOSTRETCH = 1, writing I2C_TXDR in a short window around
+    the next transmission start sends 0xFF without setting OVR.
+  trigger_conditions:
+  - Slave transmitter
+  - NOSTRETCH=1
+  - I2C_TXDR written right at the start of the next byte
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.13.7
+- id: st-stm32f7-76x-transmission-stalled-first-byte
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C transmission can stall after the first byte
+  description_summary: With the first byte not prepared, writing it less than two kernel clocks after
+    the request with an APB to kernel clock ratio between 1.5 and 3 hides the second request and stalls
+    the I2C.
+  trigger_conditions:
+  - First byte not written before the transfer
+  - APB to I2C kernel clock ratio between 1.5 and 3
+  workaround:
+    status: available
+    summary: Write the first byte before the transfer starts, or change the clock ratio.
+    steps:
+    - Write the first data to I2C_TXDR before starting, or
+    - Keep the APB to kernel clock ratio below 1.5 or above 3.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.13.8
+- id: st-stm32f7-76x-rts-active-when-disabled
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART RTS goes active while the USART or receiver is disabled
+  description_summary: Setting RTSE drives RTS low at once, even while UE = 0 or RE = 0.
+  trigger_conditions:
+  - RTSE set while UE=0 or RE=0
+  workaround:
+    status: available
+    summary: Switch the RTS pin to its alternate function only when UE and RE are set.
+    steps:
+    - Set UE and RE first.
+    - Then configure the RTS pin as alternate function.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.14.1
+- id: st-stm32f7-76x-rx-timeout-two-stop-bits
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART receiver timeout starts one bit late with two stop bits
+  description_summary: With two stop bits, the receiver timeout counter starts after the second stop bit
+    instead of the first, so the timeout runs one bit late.
+  trigger_conditions:
+  - Two stop bits
+  - Receiver timeout used
+  workaround:
+    status: available
+    summary: Program RTO one bit duration shorter.
+    steps:
+    - Subtract one bit duration from RTO in USARTx_RTOR.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.14.2
+- id: st-stm32f7-76x-noisy-rx-line-corruption
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usart
+  title: USART data can be corrupted by a glitch in the stop bit
+  description_summary: In UART mode, a zero glitch shorter than half a bit in the second half of the stop
+    bit can corrupt received data.
+  trigger_conditions:
+  - UART mode
+  - Noise on the receive line during the stop bit
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.14.3
+- id: st-stm32f7-76x-bsy-high-when-disabled
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag may stay set when the SPI is disabled
+  description_summary: BSY can stay high after disabling the SPI in master transmit with TXE low, master
+    receive-only, or slave mode with NSS removed mid-transfer.
+  trigger_conditions:
+  - SPI disabled during or right after a transfer
+  workaround:
+    status: available
+    summary: Disable the SPI only at the right moment, ignore BSY in receive-only, keep NSS during slave
+      transfers.
+    steps:
+    - In master transmit, disable SPI only with TXE = 1 and BSY = 0.
+    - In master receive-only, ignore BSY.
+    - In slave mode, do not remove NSS during a transfer.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.15.1
+- id: st-stm32f7-76x-bsy-stays-high-slave
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BSY flag may stay set after a transfer in slave mode
+  description_summary: BSY can sporadically stay high after a slave transfer when the CPU clock coincides
+    with the master SCK, so BSY cannot be used to detect the end of a transaction.
+  trigger_conditions:
+  - SPI slave mode
+  - Software waits on BSY for the end of transfer
+  workaround:
+    status: available
+    summary: Use NSS or RXNE, or BSY with a timeout, to detect the end of transfer.
+    steps:
+    - With hardware NSS from the master, use the NSS flag.
+    - In receive mode, use RXNE.
+    - In transmit-only mode, use BSY with a timeout started at the last TXE.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.15.2
+- id: st-stm32f7-76x-wrong-crc-dma-imbalanced
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI CRC can be wrong in full-duplex DMA with unequal counters
+  description_summary: With CRC on in full-duplex DMA mode, a receive counter longer than the transmit
+    counter by the CRC length leaves a pending internal signal that can freeze the CRC in a later transfer.
+  trigger_conditions:
+  - Full-duplex DMA with CRC
+  - Receive DMA counter larger than transmit counter
+  workaround:
+    status: available
+    summary: Use equal DMA counters and read the CRC by software, or reset the SPI before each transfer.
+    steps:
+    - Set equal transmit and receive DMA counters and read the CRC from the RxFIFO afterwards, or
+    - Reset the SPI through RCC before each transaction.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.15.3
+- id: st-stm32f7-76x-sck-truncated-on-disable
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: sai
+  title: SAI master truncates the last SCK pulse when disabled
+  description_summary: Disabling the SAI master during communication can truncate the last SAI_SCK pulse,
+    which may upset the external codec.
+  trigger_conditions:
+  - SAI master disabled during communication
+  workaround:
+    status: none
+    summary: None.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.16.2
+- id: st-stm32f7-76x-mclk-truncated-on-disable
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: sai
+  title: SAI master truncates the last MCLK pulse when disabled
+  description_summary: Disabling the SAI master during communication with OUTDRIV cleared can truncate
+    the last SAI_MCLK pulse.
+  trigger_conditions:
+  - SAI master disabled during communication
+  - OUTDRIV=0
+  workaround:
+    status: available
+    summary: Set OUTDRIV.
+    steps:
+    - Set OUTDRIV in SAI_xCR1.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.16.3
+- id: st-stm32f7-76x-mclk-absent
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: sai
+  title: SAI MCLK is not generated in one configuration
+  description_summary: With PRTCFG = 00, NODIV = 0, MCKDIV = 0 and FRL = 0xFF, no master clock appears
+    on SAI_MCLK.
+  trigger_conditions:
+  - PRTCFG=00, NODIV=0, MCKDIV=0
+  - FRL=0xFF
+  workaround:
+    status: available
+    summary: Use SAI_SCK as the master clock, or derive MCLK with MCKDIV from a suitable kernel clock.
+    steps:
+    - Use SAI_SCK as master and bit clock (optionally set NODIV), or
+    - Make the SAI kernel clock a multiple of the wanted MCLK and set MCKDIV.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.16.4
+- id: st-stm32f7-76x-ccrcfail-response-without-crc
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDMMC sets CCRCFAIL for responses that carry no CRC
+  description_summary: The CRC is checked even for responses without a CRC field, so CCRCFAIL is set after
+    the CMD5 (IO_SEND_OP_COND) response.
+  trigger_conditions:
+  - SDIO CMD5 or other command whose response has no CRC
+  workaround:
+    status: available
+    summary: Ignore CCRCFAIL for those responses and clear it.
+    steps:
+    - After a CMD5 response, ignore CCRCFAIL and clear it with CCRCFAILC in SDMMC_ICR.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.17.1
+- id: st-stm32f7-76x-mmc-stream-write-under-7-bytes
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: sdio
+  title: SDMMC MMC stream write shorter than seven bytes stores extra 0xFF bytes
+  description_summary: With WRITE_DAT_UNTIL_STOP (CMD20) and six bytes or fewer, the stop command starts
+    too late and the card stores extra 0xFF bytes.
+  trigger_conditions:
+  - MMC stream write with CMD20
+  - DATALENGTH below 7
+  workaround:
+    status: available
+    summary: Use CMD16 and CMD24 instead of CMD20 for short writes.
+    steps:
+    - For writes under 7 bytes, set the block length with CMD16 and write with CMD24.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.17.2
+- id: st-stm32f7-76x-time-triggered-mode-unsupported
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: can
+  title: bxCAN time-triggered communication mode is not supported
+  description_summary: The time-triggered communication mode described in the reference manual is not
+    supported and timestamps are not available; TTCM in CAN_MCR must stay cleared.
+  trigger_conditions:
+  - TTCM set in CAN_MCR
+  workaround:
+    status: none
+    summary: None; keep TTCM cleared.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.18.1
+- id: st-stm32f7-76x-otg-fs-txfifo-write-interrupted
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS transmit FIFO is corrupted when its write sequence is interrupted
+  description_summary: In device mode, accessing endpoint-specific OTG_FS registers in the middle of a
+    transmit FIFO write sequence corrupts the next data written to the FIFO.
+  trigger_conditions:
+  - Device mode
+  - Transmit FIFO write interrupted by OTG_FS register accesses
+  workaround:
+    status: available
+    summary: Do not interrupt the transmit FIFO write sequence with OTG_FS register accesses.
+    steps:
+    - Make the FIFO write sequence atomic with respect to OTG_FS register accesses.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.19.1
+- id: st-stm32f7-76x-otg-fs-host-hang-hub-low-speed
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usb_otg_fs
+  title: OTG_FS host can hang talking through a hub to a low-speed device
+  description_summary: Connected to a low-speed device through a hub, the host transmitter state machine
+    may hang; a port disconnect interrupt follows a timeout.
+  trigger_conditions:
+  - Host mode
+  - Low-speed device behind a hub
+  workaround:
+    status: none
+    summary: None; more capacitance on the data lines may reduce it.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.19.2
+- id: st-stm32f7-76x-otg-hs-txfifo-write-interrupted
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  title: OTG_HS transmit FIFO is corrupted when its write sequence is interrupted
+  description_summary: In device mode, accessing endpoint-specific OTG_HS registers in the middle of a
+    transmit FIFO write sequence corrupts the next data written to the FIFO.
+  trigger_conditions:
+  - Device mode
+  - Transmit FIFO write interrupted by OTG_HS register accesses
+  workaround:
+    status: available
+    summary: Do not interrupt the transmit FIFO write sequence; DMA mode guarantees this.
+    steps:
+    - Make the FIFO write sequence atomic with respect to OTG_HS register accesses, or use DMA mode.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.20.1
+- id: st-stm32f7-76x-otg-hs-fs-host-hang-hub-low-speed
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  title: OTG_HS full-speed host can hang talking through a hub to a low-speed device
+  description_summary: When the full-speed interface is connected to a low-speed device through a hub,
+    the host transmitter state machine may hang; a port disconnect interrupt follows a timeout.
+  trigger_conditions:
+  - Host mode on the full-speed interface
+  - Low-speed device behind a hub
+  workaround:
+    status: none
+    summary: None; more capacitance on the data lines may reduce it.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.20.2
+- id: st-stm32f7-76x-ipv6-checksum-no-l4-payload
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet inserts a wrong checksum into IPv6 packets without TCP, UDP or ICMP payload
+  description_summary: With automatic checksum insertion, the MAC parses the next-header field of an IPv6
+    packet without TCP, UDP or ICMP payload as an extension header and may insert a checksum when payload
+    bytes match those values.
+  trigger_conditions:
+  - Checksum insertion enabled
+  - IPv6 packet with no TCP, UDP or ICMP payload
+  workaround:
+    status: available
+    summary: Enable checksum insertion only for IPv6 packets with TCP, UDP or ICMP payloads.
+    steps:
+    - For other IPv6 packets, bypass insertion with the CIC bits of TDES0.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.21.1
+- id: st-stm32f7-76x-ipv6-invalid-extension-headers
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet MAC accepts invalid extension headers in received IPv6 frames
+  description_summary: The MAC processes all extension headers, including an invalid hop-by-hop header
+    after the first one, so it accepts invalid IPv6 frames and updates the receive status wrongly.
+  trigger_conditions:
+  - Received IPv6 frames with misplaced hop-by-hop headers
+  workaround:
+    status: none
+    summary: None.
+  detectability: documentation_only
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.21.2
+- id: st-stm32f7-76x-txfifo-flush-idle-stuck
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet MAC can stay idle after a TxFIFO flush one cycle after a transmission
+  description_summary: If a TxFIFO flush arrives exactly one clock cycle after the MAC status of a finished
+    transmission, the read controller stays idle and transmission stops until a reset.
+  trigger_conditions:
+  - TxFIFO flush issued
+  - Flush right at the end of a transmission
+  workaround:
+    status: partial
+    summary: Flush only when the TxFIFO is empty.
+    steps:
+    - Wait for the TxFIFO to be empty before issuing a flush.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.21.3
+- id: st-stm32f7-76x-tx-frame-corruption
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet transmit data can be corrupted when the TxFIFO toggles between empty and not empty
+  description_summary: Frame data can be corrupted when the TxFIFO keeps switching between empty and not
+    empty because it is written at about the read rate; the MAC-computed CRC hides the corruption.
+  trigger_conditions:
+  - Transmit threshold mode (not store-and-forward)
+  - TxFIFO written at about the transmit rate
+  workaround:
+    status: available
+    summary: Use store-and-forward mode.
+    steps:
+    - Set TSF in ETH_DMAOMR.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.21.4
+- id: st-stm32f7-76x-rxfifo-overflow-penultimate-word
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id002
+  fixed_in_revision: null
+  peripheral: ethernet
+  title: Ethernet reports a wrong status when the RxFIFO overflows on a frame's penultimate word
+  description_summary: In threshold mode, an overflow on the penultimate word with one valid byte in the
+    last word corrupts the frame status without setting OE, and the next frame may overwrite unread data.
+  trigger_conditions:
+  - Receive threshold mode
+  - Frame length 4n+1 after stripping
+  - RxFIFO overflow
+  workaround:
+    status: available
+    summary: Run the RxFIFO in store-and-forward mode.
+    steps:
+    - Use receive store-and-forward mode.
+  detectability: static
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.21.5
+- id: st-stm32f7-76x-rmii-rxd0-errors
+  vendor: st
+  family: stm32f7
+  part_numbers: *id001
+  affected_silicon_revisions: *id003
+  fixed_in_revision: Z
+  peripheral: ethernet
+  title: Ethernet can receive wrong data on RXD0 (PC4) in RMII mode
+  description_summary: In RMII mode with a 50 MHz reference clock, RXD0 can briefly flip from 0 to 1 at
+    100 or 10 Mbit/s, causing frame CRC errors; MII mode is not affected.
+  trigger_conditions:
+  - RMII mode
+  - 50 MHz reference clock
+  workaround:
+    status: available
+    summary: Watch the MAC CRC error counters at start-up and reset the RMII interface if too many errors
+      appear.
+    steps:
+    - During initialisation, monitor the received CRC error counter.
+    - If too many errors occur, reset the RMII interface and monitor again.
+    - Stop once a good unicast frame is received.
+  detectability: revision_check
+  source:
+    document_id: ES0334
+    document_revision: '9'
+    date: '2022-12-14'
+    title: STM32F76xxx and STM32F77xxx device errata
+    url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+    section: 2.21.6

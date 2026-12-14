@@ -172,6 +172,24 @@ needs its columns added to `COLUMNS`.
 - Written by agent B (B-118, B-119); an untracked drafting script wrote the
   file, and the YAML is the data.
 
+## Status for STM32F76xxx/STM32F77xxx (ES0334)
+
+- `data/st/stm32f7/errata-es0334.yaml` holds the 65 limitations of ES0334
+  Rev 9 (14 December 2022), Table 3, read on 2026-12-14 through a web text
+  extractor; the summaries are new. Table 3's columns are A, Z and 1. Three
+  rows (2.2.3 LSE drive on TFBGA216, 2.2.4 DTCM in Sleep, 2.21.6 RMII RXD0)
+  are marked for A only, with Z and 1 not applicable, so their records have
+  `fixed_in_revision: Z`.
+- The eight documentation errata of Table 4 (2.3.2, 2.9.1, 2.9.2, 2.10.4,
+  2.12.5, 2.13.2, 2.15.4, 2.16.1) have no record. The core record cites Arm
+  1259864.
+- `data/st/stm32f7/revisions-stm32f76x-77x.yaml` comes from Table 2: A is
+  0x1000, and Z and 1 both print 0x1001.
+- Part patterns follow Table 1: STM32F768A and STM32F778A exist only as the
+  AI part, so their patterns are `STM32F768Ax` and `STM32F778Ax`.
+- Written by agent B (A-012, B-121); an untracked drafting script wrote the
+  file, and the YAML is the data.
+
 ## Status for STM32G431xx (ES0431)
 
 - `data/st/stm32g4/errata-es0431.yaml` holds all 62 limitations of ES0431
