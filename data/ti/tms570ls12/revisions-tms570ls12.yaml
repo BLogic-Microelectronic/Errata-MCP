@@ -1,0 +1,32 @@
+# Silicon revisions of the TMS570LS12x/11x, from TI SPNZ199F (silicon revision
+# B) and SPNZ218C (silicon revision C). Each sheet covers one revision, named
+# on its cover. Section 2 ("Revision Identification") of both says the
+# revision is the letter after the device number in the marked part number
+# (TMS570LS1227x): "B" is silicon B, "C" is silicon C. id_value is that letter.
+# SPNZ218C says revision C fixes five revision B errata (its Table 1).
+# Both sheets print "Revised May 2016" with no day, so the date is 2016-05
+# (schema 0.4).
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: "0.4"
+kind: revision_map
+vendor: ti
+family: tms570ls12
+part_numbers: [TMS570LS12x, TMS570LS11x]
+id_source:
+  location: Package marking
+  field: Letter after the device number
+  notes: >-
+    The part number marked on the package carries the silicon revision letter
+    right after the device number (TMS570LS1227B... is silicon B).
+revisions:
+  - name: "B"
+    id_value: "B"
+  - name: "C"
+    id_value: "C"
+source:
+  document_id: SPNZ218
+  document_revision: "C"
+  date: "2016-05"
+  title: TMS570LS12x/11x Microcontroller Silicon Revision C Silicon Errata
+  url: https://www.ti.com/lit/pdf/SPNZ218
+  section: "2"
