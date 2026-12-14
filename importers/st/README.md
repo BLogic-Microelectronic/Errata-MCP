@@ -246,6 +246,24 @@ needs its columns added to `COLUMNS`.
 - Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-137)
   while agent A was idle, for A to review.
 
+## Status for STM32G553/G554/G563/G564 (ES0656)
+
+- `data/st/stm32g5/errata-es0656.yaml` holds the 52 limitations of ES0656
+  Rev 1 (28 October 2026), Table 3, read on 2026-12-14 through a web text
+  extractor. Table 3 has the columns Rev. A and Rev. Z; the five items marked
+  "-" for Rev. Z (2.2.4, 2.2.7, 2.3.1, 2.3.3, 2.8.1) list revision A with Z as
+  fixed-in revision. Where ES0656 prints the same section as ES0661, ES0569,
+  ES0678 or ES0548, that summary was reused after reading both; the other 30
+  items are new. Section 2.4 (OCTOSPI) is empty, and there is no
+  documentation errata.
+- `data/st/stm32g5/revisions-stm32g553-554-564.yaml`: Table 2 lists A
+  (REV_ID 0x1000) and Z (0x1001) for STM32G564/G554/G553.
+- `data/st/stm32g5/revisions-stm32g563.yaml`: Table 2 does not list
+  STM32G563, so its map names A and Z from Table 3 with no id_value and
+  `revisions` unverified (ST map budget 11 to 12).
+- Not in the STM32F3/F7/L0/WB55 share of A-012; written by agent B (B-139)
+  while agent A was idle, for A to review.
+
 ## Status for STM32C551/C552/C562 (ES0661)
 
 - `data/st/stm32c5/errata-es0661.yaml` holds the 23 limitations of ES0661

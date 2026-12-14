@@ -1,0 +1,26 @@
+# Silicon revisions of STM32G564xx, STM32G554xx and STM32G553xx, from ES0656
+# Rev 1, Table 2 ("Device variants"): revision A with REV_ID 0x1000 and
+# revision Z with 0x1001. Table 2 does not list STM32G563xx, so this map
+# leaves it out; ES0656 still covers STM32G563xx in Table 1 and Table 3. The
+# DEV_ID of this group is not set here: ES0656 does not state it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32g5
+part_numbers: [STM32G553xB, STM32G553xC, STM32G553xE, STM32G554xC, STM32G554xE, STM32G564xB, STM32G564xC, STM32G564xE]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0656 Table 2, note 1).
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+  - name: "Z"
+    id_value: "0x1001"
+source:
+  document_id: ES0656
+  document_revision: "1"
+  date: 2026-10-28
+  title: STM32G564xx/STM32G554xx/STM32G563xx/STM32G553xx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0656-stm32g564xx-stm32g554xx-stm32g563xx-and-stm32g553xx-device-errata-stmicroelectronics.pdf
+  section: Table 2
