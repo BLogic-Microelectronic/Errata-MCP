@@ -1,0 +1,33 @@
+# Silicon revisions of STM32F76xxx/STM32F77xxx, from ES0334 Rev 9, Table 2
+# ("Device variants"). Table 2 prints one row for both references: revision A
+# with REV_ID 0x1000, and revision codes "Z, 1" with REV_ID 0x1001, so the
+# REV_ID cannot tell Z and 1 apart; the device marking can (Table 2, note 1).
+# The order of Z and 1 follows that row.
+# The DEV_ID of this group is not set here: no ST document read for this file
+# states it.
+schema_version: "0.2"
+kind: revision_map
+vendor: st
+family: stm32f7
+part_numbers: [STM32F765xx, STM32F767xx, STM32F768Ax, STM32F769xx, STM32F777xx, STM32F778Ax, STM32F779xx]
+id_source:
+  location: DBGMCU_IDCODE
+  field: REV_ID
+  notes: >-
+    REV_ID is bits 15:0 of DBGMCU_IDCODE (ES0334 Table 2, note 2).
+revisions:
+  - name: "A"
+    id_value: "0x1000"
+  - name: "Z"
+    id_value: "0x1001"
+    notes: Revisions Z and 1 share this REV_ID (ES0334 Table 2); the device marking tells them apart.
+  - name: "1"
+    id_value: "0x1001"
+    notes: Revisions Z and 1 share this REV_ID (ES0334 Table 2); the device marking tells them apart.
+source:
+  document_id: ES0334
+  document_revision: "9"
+  date: 2022-12-14
+  title: STM32F76xxx and STM32F77xxx device errata
+  url: https://www.st.com/resource/en/errata_sheet/es0334-stm32f76xxx-and-stm32f77xxx-device-errata-stmicroelectronics.pdf
+  section: Table 2
