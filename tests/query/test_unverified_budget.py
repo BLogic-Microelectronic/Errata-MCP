@@ -56,7 +56,9 @@ REVISION_MAP_BUDGET = {
     # no REV_ID (B-138). STM32G563 (ES0656): Table 2 does not list it, so its
     # A and Z come from Table 3 with no REV_ID (B-139). STM32WB09xE (ES0584):
     # Table 2 prints DIE_ID 0x0110 but note 2 calls it a 4-bit field (B-153).
-    "st": 13,
+    # STM32WL33Cx and STM32WL33Kx (ES0612): Table 2's flattened cells leave the
+    # package pairing of the two Rev B DIE_ID values unsure (B-156).
+    "st": 15,
     # RM48x: the sheets show the package revision code in example markings
     # without saying which code is which revision (B-116).
     "ti": 8,
