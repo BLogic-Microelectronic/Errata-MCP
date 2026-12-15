@@ -20,7 +20,8 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 `tests/query/test_nxp_lpc18_43_flash_data.py`,
 `tests/query/test_nxp_lpc80x_83x_data.py`, `tests/query/test_nxp_lpc54_51_data.py` and
 `tests/query/test_nxp_lpc55_data.py`; the ARM7/ARM9 sheets by
-`tests/query/test_nxp_lpc2_32_data.py`. A sheet that prints only a month (or
+`tests/query/test_nxp_lpc2_32_data.py` and
+`tests/query/test_nxp_lpc23_24_32_data.py`. A sheet that prints only a month (or
 no date) is cited with `YYYY-MM` (or null) under schema v0.4 (P21); no day is
 filled in.
 
@@ -85,6 +86,13 @@ filled in.
 | LPC2468 | ES_LPC2468 | Rev. 11.1 (2012-07-01) | 24 |
 | LPC2138 | ES_LPC2138 | Rev. 2 (2011-03-01) | 19 |
 | LPC3250 | ES_LPC3250 | Rev. 9 (2011-06-01) | 12 |
+| LPC2377 | ES_LPC2377 | Rev. 6.1 (2012-07-01) | 10 |
+| LPC2387 | ES_LPC2387 | Rev. 7.1 (2012-07-01) | 25 |
+| LPC2458 | ES_LPC2458 | Rev. 6.1 (2012-07-01) | 9 |
+| LPC2460 | ES_LPC2460 | Rev. 9.1 (2012-07-01) | 11 |
+| LPC2420 | ES_LPC2420 | Rev. 7.1 (2012-07-01) | 8 |
+| LPC3240 | ES_LPC3240 | Rev. 9 (2011-06-01) | 11 |
+| LPC3230 | ES_LPC3230 | Rev. 9 (2011-06-01) | 11 |
 
 ## LPC55S6x
 
@@ -626,6 +634,36 @@ where the contents list sits. The contents list is used instead.
   at reset, input current above VDD(I/O)) are `gpio`, LPC214x Note.2 (ADC1)
   `adc`, LPC2138 Note.1 (battery current with the RTC) `rtc`, the revision
   `D` memory accelerator note `flash`.
+
+## LPC2377, LPC2387, LPC2458, LPC2460, LPC2420, LPC3240 and LPC3230
+
+- Errata sheets ES_LPC2377 Rev. 6.1, ES_LPC2387 Rev. 7.1, ES_LPC2458 Rev. 6.1,
+  ES_LPC2460 Rev. 9.1 and ES_LPC2420 Rev. 7.1 (each "20120701", 1 July 2012
+  on the first page, in the footers and as "Date of release"; the product
+  pages of the LPC2377, LPC2420 and LPC2460 list 23 or 24 July 2012, and the
+  printed date is used), ES_LPC3240 and ES_LPC3230 Rev. 9
+  ("20110601", 1 June 2011). Each read twice on www.nxp.com on 2026-12-15;
+  the addresses are the ones NXP's product pages (LPC2377, LPC2420, LPC2460,
+  LPC3240) or an nxp.com search list.
+- Data is in `data/nxp/lpc2377/`, `lpc2387/`, `lpc2458/`, `lpc2460/`,
+  `lpc2420/`, `lpc3240/` and `lpc3230/`, one family per sheet, with the
+  conventions of the LPC2378/88, LPC2468 and LPC3250 section above (field R
+  letter as `id_value`, contents-list pages, first later revision not listed
+  as `fixed_in_revision`).
+- Revisions (Table 1): LPC2377 `A`, `B`, `D` (no `-` and no `C`); LPC2387
+  `-`, `A`, `B`, `D`; LPC2458 `B`, `D`; LPC2460 `B`, `C`, `D`; LPC2420 `C`,
+  `D`; LPC3240 and LPC3230 `-` and `A` (the /01 parts are revision `A`, as
+  for LPC3250).
+- Tables 3 of ES_LPC2377 and ES_LPC2458 say n/a. ES_LPC2460 and ES_LPC2420
+  list IRC.1 (revision `C` only, so fixed in `D` by the rule above) and IRC.2
+  (revision `D` parts with date codes up to 0949, tag `date-code`).
+- ES_LPC2387 Note.2 (which USB controller a part has, by date code) lists
+  `B` only and has the tag `date-code`; Note.3 and the other sheets' Note.2
+  list `D` only (the revision `D` memory accelerator).
+- ES_LPC3230 has LCD.1 and no Ethernet.1; ES_LPC3240 has Ethernet.1 and no
+  LCD.1. Both have no errata notes table.
+- Peripheral classes are those of the section above; IRC is `clock`, and
+  ES_LPC2387 Note.2 is `usb_otg`.
 
 ## Not covered
 
