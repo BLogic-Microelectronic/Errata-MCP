@@ -136,9 +136,12 @@ uv run pytest
    document, revision, date and section; values it cannot confirm go in
    `unverified_fields`. The validator and the tests check every record before
    it is committed.
-5. Add a row to the "Data coverage" table in README.md: the group's part
-   numbers, the documents, their revisions and dates, and the record count.
-   `tests/core/test_readme_coverage.py` checks the row against the data.
+5. Add a row for the group to its manufacturer's table in
+   [docs/COVERAGE.md](docs/COVERAGE.md): the group's part numbers, the
+   documents, their revisions and dates, and the record count, and update
+   that manufacturer's totals at the top of the page.
+   `tests/core/test_coverage_doc.py` checks both against the data. Keep
+   counts out of README.md and other prose; they belong on that page.
 6. Run the validator and the tests.
 
 ## Families with several revision maps and documents
