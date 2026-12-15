@@ -66,15 +66,16 @@ records:
   peripheral: clock
   title: In LFXT1 bypass mode with P2SEL.7 clear, the oscillator fault flag is stuck set
   description_summary: When LFXT1 takes an external clock in bypass mode and P2SEL.7 is cleared, the oscillator fault flag
-    OFIFG is forced on and cannot be cleared, so the fault logic treats LFXT1 as failed (for example, the failsafe keeps MCLK
-    off it).
+    OFIFG is forced on and cannot be cleared. The clock itself works, but the fault logic treats LFXT1 as failed, so the failsafe
+    keeps it from sourcing MCLK.
   trigger_conditions:
   - LFXT1 in bypass mode with an external clock on XIN
   - P2SEL.7 is cleared
   impact: functional
   workaround:
     status: available
-    summary: Set both P2SEL.6 and P2SEL.7 in bypass mode; P2.7 then cannot be used as GPIO, so tie that pin to VCC or GND.
+    summary: 'Needed only when the application relies on the fault flag, such as the MCLK failsafe: set both P2SEL.6 and P2SEL.7
+      in bypass mode; P2.7 then cannot be used as GPIO, so tie that pin to VCC or GND.'
     steps:
     - In LFXT1 bypass mode, set P2SEL.6 and P2SEL.7.
     - 'P2.7 loses its GPIO function: connect it to VCC or GND.'
