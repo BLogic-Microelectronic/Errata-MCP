@@ -1,0 +1,24 @@
+# Silicon revisions of the MSP430FR2110, from TI SLAZ688P section 5. The
+# revision is the letter on the package marking, or the hardware revision in
+# the device's TLV structure (section 5.3: Rev B reads 11h).
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: msp430fr2110
+part_numbers:
+- MSP430FR2110
+id_source:
+  location: TLV structure
+  field: Hardware revision (HW_ID)
+  notes: The revision letter is also on the package marking (SLAZ688P section 5).
+revisions:
+- name: B
+  id_value: '0x11'
+source:
+  document_id: SLAZ688
+  document_revision: P
+  date: '2021-08-27'
+  title: MSP430FR2110 Microcontroller Errata
+  url: https://www.ti.com/lit/pdf/SLAZ688
+  section: '5.3'
