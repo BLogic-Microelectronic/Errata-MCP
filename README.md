@@ -387,6 +387,14 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430FR5859 | TI SLAZ457 | Rev Z (2021-08-27) | 46 |
 | MSP430FR5868 | TI SLAZ460 | Rev Z (2021-08-27) | 46 |
 | MSP430FR5869 | TI SLAZ461 | Rev Z (2021-08-27) | 46 |
+| MSP430FR5857 | TI SLAZ455 | Rev Z (2021-08-27) | 46 |
+| MSP430FR5867 | TI SLAZ459 | Rev Z (2021-08-27) | 46 |
+| MSP430FR58471 | TI SLAZ604 | Rev Z (2021-08-27) | 46 |
+| MSP430FR58671 | TI SLAZ603 | Rev Z (2021-08-27) | 46 |
+| MSP430FR5889 | TI SLAZ527 | Rev AA (2021-08-27) | 46 |
+| MSP430FR5888 | TI SLAZ528 | Rev AA (2021-08-27) | 46 |
+| MSP430FR58891 | TI SLAZ529 | Rev AA (2021-08-27) | 46 |
+| MSP430FR6887 | TI SLAZ522 | Rev AA (2021-08-27) | 46 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -563,10 +571,14 @@ Fields we could not confirm from the source are listed in the record's
   MSP430FR5958, MSP430FR5967 and MSP430FR5968 sheets are not included yet.
 - MSP430FR5847, MSP430FR5848, MSP430FR5849, MSP430FR5858, MSP430FR5859,
   MSP430FR5868 and MSP430FR5869 (SLAZ451, SLAZ452, SLAZ453, SLAZ456,
-  SLAZ457, SLAZ460, SLAZ461): the SLAZ601 advisories and revisions without
-  AES1.
+  SLAZ457, SLAZ460, SLAZ461), and MSP430FR5857, MSP430FR5867,
+  MSP430FR58471 and MSP430FR58671 (SLAZ455, SLAZ459, SLAZ604, SLAZ603): the
+  SLAZ601 advisories and revisions without AES1.
 - MSP430FR6989 (SLAZ517): revisions C, D and E (TLV `0x21`, `0x22`,
   `0x30`). PMM24 and EEM29 mark revision C only and PMM27 revisions C and D.
+  MSP430FR5888, MSP430FR5889, MSP430FR58891 and MSP430FR6887 (SLAZ528,
+  SLAZ527, SLAZ529, SLAZ522, Rev AA): the SLAZ517 advisories and revisions
+  without AES1. The MSP430FR6889 sheet is not included yet.
 - MSP430F6779A (SLAZ597): revisions B and C (TLV `0x10` and `0x12`). As in
   other sheets, ADC42 and ADC69 use ADC12 register names; the records follow
   the sheet.
