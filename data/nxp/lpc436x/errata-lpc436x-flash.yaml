@@ -1,0 +1,295 @@
+# NXP LPC436x (flash-based) errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC436X_FLASH ("Errata sheet LPC436x
+# flash-based devices"), Rev. 2.3, 2019-09-24 (revision history "2.3
+# 20190924"; page footers "24 September 2019"). Section 3 (functional
+# problems, Table 2) has 13 entries; Tables 3 (AC/DC deviations) and 4
+# (errata notes) are empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies Table 2 for device revisions 'A'
+#   (initial) and 'B' (Table 1). No section names a fix, so
+#   fixed_in_revision is null.
+# - PMC.1: Table 2 and section 3.12 name revision '-', which Table 1 of this
+#   sheet does not list (the LPC436x starts at 'A'). The record lists 'A' and
+#   'B', the safe reading, and marks affected_silicon_revisions unverified.
+# - Table 2 says USBROM.3; the heading of section 3.8 prints USB_ROM.3.
+# - part_numbers: LPC4367 (LPC4367JET256, LPC4367JBD208, LPC4367JET100).
+#   EMC.1 is about the LQFP208 package, RTC.1 about LQFP144 and LQFP208,
+#   USB.1 about USB0 only; the cited sections say so.
+# - page is the page number of the sheet's contents list where the section
+#   starts (the printed page number; page 1 is the cover page).
+# - Peripheral classes are those of the LPC43xx flash sheets: EMC is fsmc,
+#   USB.1 (USB0) is usb_otg_hs, USB.2 (no controller named) is usb_otg,
+#   USBROM is rom, SD/MMC is sdio, PMC is power.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc436x-fsmc-emc-1
+  vendor_ref: EMC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc436x
+  part_numbers:
+  - LPC4367
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: fsmc
+  source:
+    document_id: ES_LPC436X_FLASH
+    document_revision: '2.3'
+    date: '2019-09-24'
+    title: Errata sheet LPC436x flash-based devices
+    url: https://www.nxp.com/docs/en/errata/ES_LPC436X_FLASH.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc436x-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc436x
+  part_numbers:
+  - LPC4367
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC436X_FLASH
+    document_revision: '2.3'
+    date: '2019-09-24'
+    title: Errata sheet LPC436x flash-based devices
+    url: https://www.nxp.com/docs/en/errata/ES_LPC436X_FLASH.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc436x-ram-sram-1
+  vendor_ref: SRAM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc436x
+  part_numbers:
+  - LPC4367
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: ram
+  source:
+    document_id: ES_LPC436X_FLASH
+    document_revision: '2.3'
+    date: '2019-09-24'
+    title: Errata sheet LPC436x flash-based devices
+    url: https://www.nxp.com/docs/en/errata/ES_LPC436X_FLASH.pdf
+    section: '3.3'
+    page: 7
+- id: nxp-lpc436x-usbotghs-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc436x
+  part_numbers:
+  - LPC4367
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: ES_LPC436X_FLASH
+    document_revision: '2.3'
+    date: '2019-09-24'
+    title: Errata sheet LPC436x flash-based devices
+    url: https://www.nxp.com/docs/en/errata/ES_LPC436X_FLASH.pdf
+    section: '3.4'
+    page: 8
+- id: nxp-lpc436x-usbotg-usb-2
+  vendor_ref: USB.2
+  reference_only: true
+  vendor: nxp
+  family: lpc436x
+  part_numbers:
+  - LPC4367
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC436X_FLASH
+    document_revision: '2.3'
+    date: '2019-09-24'
+    title: Errata sheet LPC436x flash-based devices
+    url: https://www.nxp.com/docs/en/errata/ES_LPC436X_FLASH.pdf
+    section: '3.5'
+    page: 9
+- id: nxp-lpc436x-rom-usbrom-1
+  vendor_ref: USBROM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc436x
+  part_numbers:
+  - LPC4367
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC436X_FLASH
+    document_revision: '2.3'
+    date: '2019-09-24'
+    title: Errata sheet LPC436x flash-based devices
+    url: https://www.nxp.com/docs/en/errata/ES_LPC436X_FLASH.pdf
+    section: '3.6'
+    page: 10
+- id: nxp-lpc436x-rom-usbrom-2
+  vendor_ref: USBROM.2
+  reference_only: true
+  vendor: nxp
+  family: lpc436x
+  part_numbers:
+  - LPC4367
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC436X_FLASH
+    document_revision: '2.3'
+    date: '2019-09-24'
+    title: Errata sheet LPC436x flash-based devices
+    url: https://www.nxp.com/docs/en/errata/ES_LPC436X_FLASH.pdf
+    section: '3.7'
+    page: 12
+- id: nxp-lpc436x-rom-usbrom-3
+  vendor_ref: USBROM.3
+  reference_only: true
+  vendor: nxp
+  family: lpc436x
+  part_numbers:
+  - LPC4367
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC436X_FLASH
+    document_revision: '2.3'
+    date: '2019-09-24'
+    title: Errata sheet LPC436x flash-based devices
+    url: https://www.nxp.com/docs/en/errata/ES_LPC436X_FLASH.pdf
+    section: '3.8'
+    page: 14
+- id: nxp-lpc436x-sdio-sd-mmc-1
+  vendor_ref: SD/MMC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc436x
+  part_numbers:
+  - LPC4367
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: sdio
+  source:
+    document_id: ES_LPC436X_FLASH
+    document_revision: '2.3'
+    date: '2019-09-24'
+    title: Errata sheet LPC436x flash-based devices
+    url: https://www.nxp.com/docs/en/errata/ES_LPC436X_FLASH.pdf
+    section: '3.9'
+    page: 15
+- id: nxp-lpc436x-reset-reset-1
+  vendor_ref: RESET.1
+  reference_only: true
+  vendor: nxp
+  family: lpc436x
+  part_numbers:
+  - LPC4367
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: reset
+  source:
+    document_id: ES_LPC436X_FLASH
+    document_revision: '2.3'
+    date: '2019-09-24'
+    title: Errata sheet LPC436x flash-based devices
+    url: https://www.nxp.com/docs/en/errata/ES_LPC436X_FLASH.pdf
+    section: '3.10'
+    page: 16
+- id: nxp-lpc436x-reset-reset-2
+  vendor_ref: RESET.2
+  reference_only: true
+  vendor: nxp
+  family: lpc436x
+  part_numbers:
+  - LPC4367
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: reset
+  source:
+    document_id: ES_LPC436X_FLASH
+    document_revision: '2.3'
+    date: '2019-09-24'
+    title: Errata sheet LPC436x flash-based devices
+    url: https://www.nxp.com/docs/en/errata/ES_LPC436X_FLASH.pdf
+    section: '3.11'
+    page: 17
+- id: nxp-lpc436x-power-pmc-1
+  vendor_ref: PMC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc436x
+  part_numbers:
+  - LPC4367
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC436X_FLASH
+    document_revision: '2.3'
+    date: '2019-09-24'
+    title: Errata sheet LPC436x flash-based devices
+    url: https://www.nxp.com/docs/en/errata/ES_LPC436X_FLASH.pdf
+    section: '3.12'
+    page: 18
+  unverified_fields:
+  - affected_silicon_revisions
+- id: nxp-lpc436x-rtc-rtc-1
+  vendor_ref: RTC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc436x
+  part_numbers:
+  - LPC4367
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: rtc
+  source:
+    document_id: ES_LPC436X_FLASH
+    document_revision: '2.3'
+    date: '2019-09-24'
+    title: Errata sheet LPC436x flash-based devices
+    url: https://www.nxp.com/docs/en/errata/ES_LPC436X_FLASH.pdf
+    section: '3.13'
+    page: 19

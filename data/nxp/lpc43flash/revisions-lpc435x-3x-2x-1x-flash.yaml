@@ -1,0 +1,46 @@
+# Silicon revisions of the LPC435x/3x/2x/1x flash-based devices,
+# from NXP errata sheet ES_LPC435X_3X_2X_1X_FLASH, Rev. 6.8, 2019-09-24.
+# Section 1 (Product identification) and Table 1: field R of the last line
+# of the top-side marking identifies the revision: '-' initial, then 'A' and
+# 'B'. The sheet gives no register value per revision.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: '0.2'
+kind: revision_map
+vendor: nxp
+family: lpc43flash
+part_numbers:
+- LPC4357
+- LPC4353
+- LPC4337
+- LPC4333
+- LPC4327
+- LPC4325
+- LPC4323
+- LPC4322
+- LPC4317
+- LPC4315
+- LPC4313
+- LPC4312
+id_source:
+  location: Package marking, last line
+  field: Revision letter (field R)
+  notes: The last or second-to-last letter of the last line ("xxxYYWWxR[x]"; the first line reads "LPC43xxxxxxxx").
+    No register that holds the revision is given in the errata sheet.
+revisions:
+- name: '-'
+  id_value: '-'
+  notes: Initial device revision.
+- name: A
+  id_value: A
+  notes: Second device revision.
+- name: B
+  id_value: B
+  notes: Third device revision.
+source:
+  document_id: ES_LPC435X_3X_2X_1X_FLASH
+  document_revision: '6.8'
+  date: '2019-09-24'
+  title: Errata sheet LPC435x/3x/2x/1x flash-based devices
+  url: https://www.nxp.com/docs/en/errata/ES_LPC435X_3X_2X_1X_FLASH.pdf
+  section: '1'
+  page: 3
