@@ -1,0 +1,29 @@
+# Silicon revisions of the MSP430FR58671, from TI SLAZ603Z section 5. The
+# revision is the letter on the package marking, or the hardware revision in
+# the device's TLV structure (section 5.3: Rev F reads 30h, Rev G reads 31h,
+# Rev H reads 40h).
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: msp430fr58671
+part_numbers:
+- MSP430FR58671
+id_source:
+  location: TLV structure
+  field: Hardware revision (HW_ID)
+  notes: The revision letter is also on the package marking (SLAZ603Z section 5).
+revisions:
+- name: F
+  id_value: '0x30'
+- name: G
+  id_value: '0x31'
+- name: H
+  id_value: '0x40'
+source:
+  document_id: SLAZ603
+  document_revision: Z
+  date: '2021-08-27'
+  title: MSP430FR58671 Microcontroller Errata
+  url: https://www.ti.com/lit/pdf/SLAZ603
+  section: '5.3'
