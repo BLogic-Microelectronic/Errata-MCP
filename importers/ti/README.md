@@ -1171,6 +1171,36 @@ both at the same literature number and revision.
 - Every revision history ends "Changes from May 12, 2021 to May 17, 2021",
   so 2021-05-17 is used.
 
+### MSP430G2212, G2232, G2231, G2131, G2121
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ414, MSP430G2212 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ418, MSP430G2232 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ417, MSP430G2231 Microcontroller Errata | I (2021-05-17) | 14 |
+| SLAZ406, MSP430G2131 Microcontroller Errata | I (2021-05-17) | 14 |
+| SLAZ405, MSP430G2121 Microcontroller Errata | I (2021-05-17) | 14 |
+
+- Found through web searches. The tables, section 5.3 and the revision
+  histories were read from the PDFs, and the FLASH16, XOSC8 and BCL14
+  texts from SLAZ417 and SLAZ406.
+- SLAZ414 and SLAZ418 list the 12 SLAZ422J advisories, each marked for
+  revisions B and A, and use the same records.
+- SLAZ417, SLAZ406 and SLAZ405 list 14 advisories for revisions G, F, E
+  and D: the 12 of SLAZ422J plus FLASH16 (INFOA write with LOCKA set hits
+  main flash at 0xFC40-0xFC7F) and XOSC8 (ACLK failure with a crystal ESR
+  below 40 kOhm), both new summaries. Every advisory is marked for all four
+  revisions except XOSC8, which has one mark. The PDF text does not show
+  its column; the SLAZ417 HTML table puts it under revision D, so the
+  records give D with fixed_in_revision E, and the CI table check compares
+  each sheet with its PDF. The SLAZ406 and SLAZ405 HTML tables have lost
+  their marks.
+- Section 5.3 of each says the device does not support reading the
+  hardware revision from memory, so the maps use the package marking.
+- Dates come from the revision histories, which end on May 17, 2021
+  ("Changes from May 29, 2018 to May 17, 2021" on SLAZ417, "Changes from
+  May 12, 2021 to May 17, 2021" on the others).
+
 ### MSP430FR5857/FR5867/FR58471/FR58671 and MSP430FR5888/FR5889/FR58891/FR6887
 
 | Document | Revision (date) | Records |
