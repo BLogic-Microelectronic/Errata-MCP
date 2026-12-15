@@ -962,6 +962,46 @@ both at the same literature number and revision.
 - The MSP430FR6889 product page lists its errata (revision AA) without the
   document number in the fetched copy, so it is not included.
 
+### MSP430FR2353, FR2155, FR2153, FR2433, FR2311, FR2111, FR4133
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ696, MSP430FR2353 Microcontroller Errata | H (2021-08-27) | 13 |
+| SLAZ722, MSP430FR2155 Microcontroller Errata | H (2021-08-27) | 13 |
+| SLAZ723, MSP430FR2153 Microcontroller Errata | H (2021-08-27) | 13 |
+| SLAZ664, MSP430FR2433 Microcontroller Errata | S (2021-05-19) | 18 |
+| SLAZ679, MSP430FR2311 Microcontroller Errata | R (2021-08-27) | 16 |
+| SLAZ687, MSP430FR2111 Microcontroller Errata | Q (2021-08-27) | 15 |
+| SLAZ550, MSP430FR4133 Microcontroller Errata | AA (2021-05-11) | 24 |
+
+- Found through each part's product page or a web search that returned the
+  sheet. The tables, advisory texts, TLV tables and revision histories were
+  read from the PDFs; TI's document viewer served SLAZ679, SLAZ687 and
+  SLAZ550 tables without their check marks.
+- SLAZ696, SLAZ722 and SLAZ723 list the same 13 advisories as SLAZ695J, all
+  for revision B (TLV 20h), and reuse its records.
+- SLAZ664 (MSP430FR2433): revisions A (10h), B and C (both 11h). SLAZ679
+  (MSP430FR2311): revisions A and B (both 10h). Every advisory marks all
+  revisions except BSL18, which has a single mark. In the HTML viewer's
+  SLAZ664 table that mark is under revision A; the text extract of the PDFs
+  does not show its column, so A is also taken for SLAZ679, and the CI table
+  check compares both with the PDFs. With no later revision listed, BSL18 is
+  fixed in B.
+- SLAZ687 (MSP430FR2111): revision B only (TLV 11h). SLAZ550
+  (MSP430FR4133): revision B only (TLV 20h).
+- Records reuse SLAZ695J and, for the GC, PORT28, USCI41, EEM28 and EEM30
+  advisories, SLAZ601Z summaries after the texts were compared. New
+  summaries: ADC50 and ADC63 (all four sheets with an ADC), BSL18 (SLAZ664,
+  SLAZ679), CS14 (SLAZ687), CS11 and SYS23 (SLAZ550). The SLAZ550 ADC39
+  record rewords the SLAZ297AC one for the ADC module (ADCSHP), and the
+  SLAZ664 GC4 record drops the SLAZ601Z note on GC1, which that sheet does
+  not list.
+- Dates come from the revision histories: "Changes from July 14, 2021 to
+  August 27, 2021" (SLAZ696, SLAZ722, SLAZ723), "Changes from May 19, 2021
+  to August 27, 2021" (SLAZ679, SLAZ687), "Changes from October 9, 2019 to
+  May 19, 2021" (SLAZ664) and "Changes from October 9, 2019 to May 11,
+  2021" (SLAZ550).
+
 ### MSP430FR5857/FR5867/FR58471/FR58671 and MSP430FR5888/FR5889/FR58891/FR6887
 
 | Document | Revision (date) | Records |
