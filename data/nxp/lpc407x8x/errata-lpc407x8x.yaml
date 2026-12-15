@@ -1,0 +1,116 @@
+# NXP LPC407x/8x errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC407X_8X ("Errata sheet LPC407x/8x"), Rev. 2.1,
+# 2022-01-11 (revision history "2.1 20220111"; first page "11 January 2022").
+# Section 3 (functional problems, Table 2, three entries) and section 5 (errata
+# notes, Table 4, one entry); Table 3 (AC/DC deviations) is empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Table 1 lists one device revision, '-' (the initial one, P20), and every
+#   row lists it; fixed_in_revision is null.
+# - part_numbers are the base part numbers of the 14 part numbers in the
+#   document keywords. The sheet does not narrow any entry to some parts.
+# - page is the page footer ("N of 9") where the section starts.
+# - Peripheral classes are ours: IBAT.1 is power, Note.1 (pin glitch at
+#   power-up) is gpio.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc407x8x-ethernet-ethernet-1
+  vendor_ref: ETHERNET.1
+  reference_only: true
+  vendor: nxp
+  family: lpc407x8x
+  part_numbers:
+  - LPC4088
+  - LPC4078
+  - LPC4076
+  - LPC4074
+  - LPC4072
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: null
+  peripheral: ethernet
+  source:
+    document_id: ES_LPC407X_8X
+    document_revision: '2.1'
+    date: '2022-01-11'
+    title: Errata sheet LPC407x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC407X_8X.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc407x8x-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc407x8x
+  part_numbers:
+  - LPC4088
+  - LPC4078
+  - LPC4076
+  - LPC4074
+  - LPC4072
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC407X_8X
+    document_revision: '2.1'
+    date: '2022-01-11'
+    title: Errata sheet LPC407x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC407X_8X.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc407x8x-power-ibat-1
+  vendor_ref: IBAT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc407x8x
+  part_numbers:
+  - LPC4088
+  - LPC4078
+  - LPC4076
+  - LPC4074
+  - LPC4072
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC407X_8X
+    document_revision: '2.1'
+    date: '2022-01-11'
+    title: Errata sheet LPC407x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC407X_8X.pdf
+    section: '3.3'
+    page: 7
+- id: nxp-lpc407x8x-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc407x8x
+  part_numbers:
+  - LPC4088
+  - LPC4078
+  - LPC4076
+  - LPC4074
+  - LPC4072
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC407X_8X
+    document_revision: '2.1'
+    date: '2022-01-11'
+    title: Errata sheet LPC407x/8x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC407X_8X.pdf
+    section: '5.1'
+    page: 8

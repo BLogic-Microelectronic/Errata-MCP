@@ -238,6 +238,62 @@ below), in our own words.
   (4), SLAZ758E (3), SLAZ759B (2), SLAZ763B (PMCU_ERR_13) and SLAZ766A (10)
   summaries after both texts were read.
 
+## MSPM0L130x-Q1 (SLAZ754)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ754, MSPM0L130x-Q1 Microcontrollers Errata | B (2025-08) | 56 |
+
+- Family `mspm0l130xq1`. The records use the sheet's pattern
+  `MSPM0L130x-Q1`; the revision map also lists MSPM0L1304-Q1, MSPM0L1305-Q1
+  and MSPM0L1306-Q1, the parts the MSPM0L130x-Q1 data sheet (SLASF59A) names,
+  so that a lookup for one of them does not fall to SLAZ741. So that a bare
+  MSPM0L1306 still finds SLAZ741, its map now also lists MSPM0L1303 to
+  MSPM0L1306, the parts the MSPM0L130x data sheet (SLASEX0) names. TI's
+  orderable names for the -Q1 parts (M0L1306QRHBQ1 and so on) do not start
+  with MSPM0 and are not matched.
+- The sheet prints "DECEMBER 2023 - REVISED AUGUST 2025" and "Revision A (July
+  2025) to Revision B (August 2025)" with no day, so the date is 2025-08 and
+  the files declare schema 0.4.
+- Revisions C and D both read 1 (section 5.1, Table 5-1); as on SLAZ741,
+  `id_source` is unverified. The functional table marks all 56 advisories for
+  both revisions; revision B of the sheet added revision D with the same
+  errata as C.
+- COMP_ERR_02 is printed "COMP_EER_02" in the table, so the table reader finds
+  no row for it; its revisions are unverified (budget +1).
+- ADC_ERR_02 (no reset option), ADC_ERR_04 (same text as ADC_ERR_02 here),
+  ADC_ERR_06 (no temperature limit), CPU_ERR_01 (toggle CTL.ICACHE),
+  CPU_ERR_03 (zeros fetched on SLEEP0 entry), SPI_ERR_03 (first frame shifted
+  after reselection, CSCLR workaround) and TIMER_ERR_04 (disable, then
+  enable) differ from the other sheets and have their own summaries. The rest
+  reuse SLAZ741E (44), SLAZ742H (FLASH_ERR_04, GPIO_ERR_01), SLAZ759B
+  (ADC_ERR_05) and SLAZ763B (PMCU_ERR_13, RST_ERR_01) summaries after both
+  texts were read.
+
+## MSPM0C1105, MSPM0C1106 (SLAZ761)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ761, MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata | D (2026-11) | 52 |
+
+- Family `mspm0c1105`, part patterns `MSPM0C1105` and `MSPM0C1106`; the -Q1
+  parts match by prefix. The SLAZ753 map (`MSPM0C110x`) now excludes these
+  two part numbers.
+- The sheet prints "JULY 2025 - REVISED NOVEMBER 2026" and "Revision C
+  (October 2025) to Revision D (November 2026)" with no day, so the date is
+  2026-11 and the files declare schema 0.4.
+- Only revision B, which reads 1 (section 6.1, Table 6-1); `id_source` is
+  unverified as on SLAZ753.
+- The functional table marks 52 of its 56 rows. The errata notes say
+  FLASH_ERR_04, SYSCTL_ERR_02, SYSCTL_ERR_03 and UART_ERR_02 do not affect the
+  device; they have no record.
+- I2C_ERR_16 (STOP always sent after a data NACK) is new. UART_ERR_12 to _14
+  are the plain-UART versions of SLAZ771's UNICOMMUART_ERR_12 to _14; _13 and
+  _14 reuse those summaries with the UNICOMM wording dropped, and _12 has its
+  own. The rest reuse SLAZ753D (37), SLAZ771A (5), SLAZ741E (FLASH_ERR_02),
+  SLAZ742H (RTC_ERR_01, SYSOSC_ERR_04), SLAZ755D (RST_ERR_02) and SLAZ759B
+  (PMCU_ERR_14, SYSCTL_ERR_10) summaries after both texts were read.
+
 ## MSP430G2553 (SLAZ440)
 
 | Document | Revision (date) | Records |

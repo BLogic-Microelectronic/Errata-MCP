@@ -245,8 +245,10 @@ section), a count per peripheral and the source document once. Ask again with
 | nRF9151 | Nordic nRF9151 Revision 1 and 2 Errata | v1.0 (2024-09-04), v1.0 (2025-07-01) | 18 |
 | nRF9160 | Nordic nRF9160 Revision 1 and 2 Errata | v1.3 (2020-03-03), v1.0 (2020-09-21) | 18 |
 | MSPM0G3x0x, MSPM0G1x0x | TI SLAZ742 | Rev H (2026-08-31) | 87 |
-| MSPM0L110x, MSPM0L13xx | TI SLAZ741 | Rev E (2026-07-30) | 80 |
+| MSPM0L110x, MSPM0L1303, MSPM0L1304, MSPM0L1305, MSPM0L1306, MSPM0L13xx | TI SLAZ741 | Rev E (2026-07-30) | 80 |
+| MSPM0L1304-Q1, MSPM0L1305-Q1, MSPM0L1306-Q1, MSPM0L130x-Q1 | TI SLAZ754 | Rev B (2025-08) | 56 |
 | MSPM0C110x, MSPS003Fx | TI SLAZ753 | Rev D (2026-07-30) | 55 |
+| MSPM0C1105, MSPM0C1106 | TI SLAZ761 | Rev D (2026-11) | 52 |
 | MSPM0G351x, MSPM0G151x, MSPM0G3529 | TI SLAZ758 | Rev E (2026-07-28) | 71 |
 | MSPM0H3215, MSPM0H3216 | TI SLAZ763 | Rev B (2026-02-28) | 41 |
 | MSPM0L222x, MSPM0L122x | TI SLAZ755 | Rev D (2026-07-30) | 75 |
@@ -297,6 +299,9 @@ section), a count per peripheral and the source document once. Ask again with
 | LPC1311, LPC1313 | NXP ES_LPC1311_13 (reference only) | Rev 2.2 (2013-09-13) | 4 |
 | LPC1315, LPC1316, LPC1317, LPC1345, LPC1346, LPC1347 | NXP ES_LPC131X_4X (reference only) | Rev 2.2 (2026-03-15) | 6 |
 | LPC1342, LPC1343 | NXP ES_LPC134X (reference only) | Rev 6.2 (2013-09-13) | 8 |
+| LPC1549, LPC1548, LPC1547, LPC1519, LPC1518, LPC1517 | NXP ES_LPC15XX (reference only) | Rev 2.4 (2018-03-07) | 7 |
+| LPC1759, LPC1758, LPC1756, LPC1754, LPC1752, LPC1751 | NXP ES_LPC175X (reference only) | Rev 8.7 (2022-01-11) | 20 |
+| LPC4088, LPC4078, LPC4076, LPC4074, LPC4072 | NXP ES_LPC407X_8X (reference only) | Rev 2.1 (2022-01-11) | 4 |
 | RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
@@ -396,11 +401,12 @@ Fields we could not confirm from the source are listed in the record's
 - MSPM0L110x and MSPM0L13xx: revisions C and D both read 1 in the factory
   constants (SLAZ741E Table 6-1), so that value alone is refused as
   ambiguous; the package marking tells them apart.
-- MSPM0L130x-Q1 has its own errata sheet (SLAZ754), which is not in the data
-  because it gives no day for its revision date. SLAZ741 does not name the
-  -Q1 parts, but a lookup for one still matches the `MSPM0L13xx` pattern and
-  answers from SLAZ741; SLAZ754 names no single part numbers that could be
-  excluded from that pattern.
+- MSPM0L130x-Q1 (SLAZ754): revisions C and D both read 1 (SLAZ754B Table
+  5-1), as on SLAZ741. A lookup for a -Q1 part such as MSPM0L1306-Q1 finds
+  this group; a bare MSPM0L1306 finds SLAZ741. The sheet prints COMP_ERR_02
+  as "COMP_EER_02" in its table, so that record's revisions are unverified.
+- MSPM0C1105 and MSPM0C1106 (SLAZ761, which also covers their -Q1 parts):
+  only revision B. The SLAZ753 map excludes these two part numbers.
 - MSPM0G351x, MSPM0G151x and MSPM0G3529: revisions A (prototypes) and C both
   read 0 (SLAZ758E Table 5-1), so 0 alone is refused as ambiguous.
 - MSPM0H3215 and MSPM0H3216: SLAZ763 lists only revision A and does not cover
@@ -489,7 +495,7 @@ Fields we could not confirm from the source are listed in the record's
   `0x22` and `0x23`).
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
-- LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx, LPC51U68, LPC84x, LPC804, LPC11xx, LPC122x, LPC13xx, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
+- LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx, LPC51U68, LPC84x, LPC804, LPC11xx, LPC122x, LPC13xx, LPC15xx, LPC175x, LPC407x/8x, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
   terms allow its documents to be reproduced only unmodified, so these records
   keep the erratum id, revisions, our peripheral class and the section, with
   no summary or workaround; the tools say to read the cited section. The

@@ -16,7 +16,7 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 `tests/query/test_nxp_lpc8xx_data.py`, `tests/query/test_nxp_mcxa_data.py`,
 `tests/query/test_nxp_kinetisk_data.py`, `tests/query/test_nxp_imxrt1060_data.py`,
 `tests/query/test_nxp_lpc11xx_data.py`, `tests/query/test_nxp_lpc11e_u_data.py`,
-`tests/query/test_nxp_lpc11u_12_13_data.py`,
+`tests/query/test_nxp_lpc11u_12_13_data.py`, `tests/query/test_nxp_lpc15_175_407_data.py`,
 `tests/query/test_nxp_lpc18_43_flash_data.py`,
 `tests/query/test_nxp_lpc80x_83x_data.py` and
 `tests/query/test_nxp_lpc54_51_data.py`. A sheet that prints only a month (or
@@ -71,6 +71,9 @@ filled in.
 | LPC1311/13 | ES_LPC1311_13 | Rev. 2.2 (2013-09-13) | 4 |
 | LPC1315/16/17/45/46/47 | ES_LPC131X_4X | Rev. 2.2 (2026-03-15) | 6 |
 | LPC1342/43 | ES_LPC134X | Rev. 6.2 (2013-09-13) | 8 |
+| LPC1549/48/47/19/18/17 | ES_LPC15XX | Rev. 2.4 (2018-03-07) | 7 |
+| LPC1759/58/56/54/52/51 | ES_LPC175X | Rev. 8.7 (2022-01-11) | 20 |
+| LPC408x/407x | ES_LPC407X_8X | Rev. 2.1 (2022-01-11) | 4 |
 
 ## LPC55S6x
 
@@ -499,6 +502,30 @@ where the contents list sits. The contents list is used instead.
   (code read protection) are `rom`, USB.1 and LPC134x Note.1 (supply range
   for USB) `usb_otg`, UART.1 `usart`, RTC.1 `rtc`, VDD.1 `power`, Note.1 (pin
   glitch at power-up) `gpio`.
+
+## LPC15xx, LPC175x and LPC407x/8x
+
+- Errata sheets ES_LPC15XX Rev. 2.4 ("2.4 20180307"), ES_LPC175X Rev. 8.7
+  ("8.7 20220111"; the product page says 27 January 2022) and ES_LPC407X_8X
+  Rev. 2.1 ("2.1 20220111"): the dates are the revision history rows, which
+  match the first pages. Each read twice on nxp.com on 2026-12-15. Data is
+  in `data/nxp/lpc15xx/`, `lpc175x/` and `lpc407x8x/`.
+- LPC15xx: Table 2 (seven functional problems); Tables 3 and 4 are empty.
+  The revision history writes "USB ROM.1/2"; the table and headings write
+  USB_ROM.1/2, which `vendor_ref` uses. One revision, 'A'.
+- LPC175x: as LPC176x. Table 2 (17 functional problems) and Table 4 (three
+  errata notes); revisions `-`, `A` and `C`, field R of the third marking
+  line. `fixed_in_revision` is the first later revision a row does not list.
+  The footnotes narrow `part_numbers`: Ethernet.1 and Ethernet.2 LPC1758
+  only, I2S.1 LPC1756/58/59, USB.1 LPC1754/56/58/59, Note.1 LPC1751 only
+  (date codes before 1013, tag `date-code`).
+- LPC407x/8x: Table 2 (three functional problems) and Table 4 (one note);
+  one revision, `-` (P20), from the last character of the last marking line.
+  `part_numbers` are the base part numbers of the 14 keyword part numbers.
+- Peripheral classes: as LPC176x for LPC175x (Note.1, code read protection,
+  is `rom`); I2C_ROM.1 and USB_ROM entries `rom`, DPD.1 and IBAT.1 `power`,
+  RTC.1 `rtc`, UART.1 `usart`, USB.1 `usb_otg`, ETHERNET.1 `ethernet`, Note.1
+  (pin glitch at power-up) `gpio`.
 
 ## Not covered
 

@@ -1,0 +1,35 @@
+# Silicon revisions of the LPC1759/58/56/54/52/51, from NXP errata sheet
+# ES_LPC175X ("Errata sheet LPC1759/58/56/54/52/51"), Rev. 8.7, 2022-01-11.
+# Section 1 (Product identification, Table 1): field R, the last or
+# second-to-last letter of the third line of the top-side marking
+# ("xxYYWWR[x]"), gives the revision: '-' initial, 'A' second, 'C' third. The
+# sheet gives no register value.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc175x
+part_numbers: [LPC1759, LPC1758, LPC1756, LPC1754, LPC1752, LPC1751]
+id_source:
+  location: Package marking, third line
+  field: Revision letter (field R)
+  notes: >-
+    The last or second-to-last letter of the third line of the top-side
+    marking ("xxYYWWR[x]"). No register that holds the revision is given in
+    the errata sheet.
+revisions:
+  - name: "-"
+    id_value: "-"
+    notes: Initial device revision.
+  - name: A
+    id_value: A
+  - name: C
+    id_value: C
+source:
+  document_id: ES_LPC175X
+  document_revision: "8.7"
+  date: "2022-01-11"
+  title: Errata sheet LPC1759/58/56/54/52/51
+  url: https://www.nxp.com/docs/en/errata/ES_LPC175X.pdf
+  section: "1"
+  page: 4
