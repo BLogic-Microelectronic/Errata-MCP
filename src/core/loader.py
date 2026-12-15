@@ -27,6 +27,7 @@ from typing import Any
 
 import yaml
 
+from . import index as _index
 from .errors import (
     AmbiguousChipError,
     DataValidationError,
@@ -465,12 +466,13 @@ def _load(data_dir: str | Path | None, *, check_schema: bool) -> ErrataDataset:
     located: list[_Located] = []
     maps: list[RevisionMap] = []
 
-    for file in sorted(root.glob("*/*/*.yaml")):
-        try:
-            doc = yaml.load(file.read_text(encoding="utf-8"), Loader=_DataLoader)
-        except yaml.YAMLError as exc:
-            problems.append(ValidationProblem(file, "", f"YAML parse error: {exc}"))
-            continue
+    for file, raw, doc in _index.documents(root):
+        if doc is None:
+            try:
+                doc = yaml.load(raw.decode("utf-8"), Loader=_DataLoader)
+            except yaml.YAMLError as exc:
+                problems.append(ValidationProblem(file, "", f"YAML parse error: {exc}"))
+                continue
         file_problems = validate_document(doc, file) if check_schema else []
         if file_problems:
             problems.extend(file_problems)
@@ -515,20 +517,8 @@ def _load(data_dir: str | Path | None, *, check_schema: bool) -> ErrataDataset:
     return ErrataDataset((x.record for x in located), maps)
 
 
-# The C (libyaml) parser reads the bundled data about seven times faster than
-# the pure-Python one and builds the same objects. PyYAML ships it in its
-# wheels; fall back to the Python loader where libyaml is missing.
-_SafeBase = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
-
-
-class _DataLoader(_SafeBase):  # type: ignore[valid-type,misc]
-    """Safe YAML loader that keeps dates as strings (the schema wants 'YYYY-MM-DD' or, v0.4, 'YYYY-MM')."""
-
-
-_DataLoader.yaml_implicit_resolvers = {
-    ch: [(tag, rx) for tag, rx in resolvers if tag != "tag:yaml.org,2002:timestamp"]
-    for ch, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
-}
+# The YAML loader lives in index.py, which the package build also runs.
+_DataLoader = _index.DataLoader
 
 
 @dataclass(frozen=True, slots=True)
