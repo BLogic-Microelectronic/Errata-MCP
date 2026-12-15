@@ -1982,3 +1982,18 @@ Details:
   against the PDF table layout. `pick --vendor` and the `unverifiable`
   verdict are new.
 Needs human: no
+
+### B-185 · 2026-12-15 · fyi · open
+Summary: MSP430 partial revisions checked against table layout.
+- The CI cross-check (`importers/source_tables.py`, `pdftotext -layout` +
+  `ti_table.py`) already compares every TI record's revisions with its PDF
+  table; the 2026-12-15 run found all 188 TI documents matching.
+- MSP430 has 624 of the 729 partial-revision TI records. 606 are also pinned
+  to TI's HTML tables (`test_ti_msp430_sheets_data.py`); the 18 from SLAZ314
+  are now pinned row by row from its layout text (`PARTIAL_ROWS` in
+  `test_ti_msp430f5529_data.py`). Both readings agree on all 624: no record
+  needed a fix.
+- New test: any MSP430 record with a partial revision list must come from a
+  document whose table is written out in a test.
+- The 4 unverifiable TI sample entries are now `match`, with notes.
+Needs human: no

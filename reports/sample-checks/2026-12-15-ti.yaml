@@ -83,10 +83,11 @@ entries:
     title: USART can miss the start edge of a received character at UxBR = 3
     workaround_status: none
     steps: 0
-  verdict: unverifiable
-  note: 'SLAZ210 rev I, US14: description and no workaround match, but the matrix row has one check mark
-    and the text copy loses its column, so the revision (record: B, fixed in C) could not be confirmed.
-    Needs a look at the PDF itself.'
+  verdict: match
+  note: 'SLAZ210 rev I, US14: description and no workaround match. The revision (B, fixed in C) was first
+    left unverifiable because the text copy loses the column of the single check mark; it is confirmed
+    by the PDF table layout (importers/source_tables.py, CI) and by TI''s HTML table
+    (tests/query/test_ti_msp430_sheets_data.py).'
 - record: ti-msp430f5252-clock-pmm12
   file: data/ti/msp430f5252/errata-slaz539.yaml
   document_id: SLAZ539
@@ -460,11 +461,11 @@ entries:
     title: Current consumption is higher after a PUC on MSP430F53xx
     workaround_status: available
     steps: 2
-  verdict: unverifiable
-  note: 'SLAZ312 rev AD, SYS14: workaround matches (init code, MSP430F53xx only), but the matrix row has
-    three check marks whose columns the text copy loses, and the workaround also gives code for Rev F
-    and later, so the record''s "C, D, E, fixed in F" could not be confirmed. Needs a look at the PDF
-    itself.'
+  verdict: match
+  note: 'SLAZ312 rev AD, SYS14: workaround matches (init code, MSP430F53xx only; the extra code for Rev F
+    and later is part of the workaround, not an affected revision). "C, D, E, fixed in F" is confirmed
+    by the PDF table layout (importers/source_tables.py, CI) and by TI''s HTML table
+    (tests/query/test_ti_msp430_sheets_data.py).'
 - record: ti-msp430f5527-rom-bsl7
   file: data/ti/msp430f5527/errata-slaz312.yaml
   document_id: SLAZ312
@@ -486,10 +487,10 @@ entries:
     title: BSL does not start after waking from LPMx.5
     workaround_status: available
     steps: 2
-  verdict: unverifiable
-  note: 'SLAZ312 rev AD, BSL7: workaround matches (two alternatives); the matrix has seven of eight columns
-    marked, but the text copy does not show which one is blank, so the record''s "fixed in K" could not
-    be confirmed.'
+  verdict: match
+  note: 'SLAZ312 rev AD, BSL7: workaround matches (two alternatives). The blank column is K, so "C to I,
+    fixed in K" is confirmed by the PDF table layout (importers/source_tables.py, CI) and by TI''s HTML
+    table (tests/query/test_ti_msp430_sheets_data.py).'
 - record: ti-msp430f5634-adc-adc25
   file: data/ti/msp430f5634/errata-slaz319.yaml
   document_id: SLAZ319
@@ -505,10 +506,10 @@ entries:
     title: Any write to ADC12CTL0 starts a sample in single-conversion mode with a Timer_B trigger
     workaround_status: available
     steps: 3
-  verdict: unverifiable
-  note: 'SLAZ319 rev AC, ADC25: description and workaround (clear ADC12ENC around the write) match, but
-    the matrix row has one check mark whose column the text copy loses, so the record''s "D, fixed in
-    E" could not be confirmed.'
+  verdict: match
+  note: 'SLAZ319 rev AC, ADC25: description and workaround (clear ADC12ENC around the write) match. "D,
+    fixed in E" is confirmed by the PDF table layout (importers/source_tables.py, CI) and by TI''s HTML
+    table (tests/query/test_ti_msp430_sheets_data.py).'
 - record: ti-msp430f5634-core-cpu21
   file: data/ti/msp430f5634/errata-slaz319.yaml
   document_id: SLAZ319

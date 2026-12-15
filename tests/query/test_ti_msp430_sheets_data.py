@@ -3755,6 +3755,33 @@ def test_sheet_matches_its_tables(real, doc):
         assert bool(rec.unverified_fields) == (ref in sheet.unverified), rec.id
 
 
+# MSP430 documents whose tables are pinned in their own test file.
+OWN_TABLE_TESTS = {"SLAZ314": "test_ti_msp430f5529_data.py"}
+
+
+def test_partial_revisions_are_pinned_to_a_table(real):
+    """Every MSP430 record that leaves out a revision comes from a document
+    whose advisory table is written out in a test, so its revisions are read
+    twice: here, and by the PDF layout check in importers/source_tables.py."""
+    by_doc: dict[str, list] = {}
+    for rec in real.records:
+        if rec.vendor == "ti" and rec.family.startswith("msp430"):
+            by_doc.setdefault(rec.source.document_id, []).append(rec)
+    for doc, recs in by_doc.items():
+        every = set().union(*(set(r.affected_silicon_revisions) for r in recs))
+        partial = [
+            r
+            for r in recs
+            if set(r.affected_silicon_revisions) != every
+            or r.fixed_in_revision is not None
+        ]
+        if partial:
+            assert doc in SHEETS or doc in OWN_TABLE_TESTS, (
+                doc,
+                [r.id for r in partial],
+            )
+
+
 @pytest.mark.parametrize("doc", sorted(SHEETS))
 def test_sheet_revision_map(real, doc):
     if not _present(doc):

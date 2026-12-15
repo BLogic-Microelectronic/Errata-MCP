@@ -43,13 +43,41 @@ def test_slaz314_is_complete(real):
             assert rec.fixed_in_revision == nxt, rec.id
 
 
+# Rows of SLAZ314's summary tables that do not mark every revision, read
+# column by column from the PDF's layout text (columns K, I, H, G, F, E, D, C).
+# Every other advisory marks all eight revisions.
+PARTIAL_ROWS = {
+    "ADC25": "C D E F G H I",
+    "ADC27": "C D E",
+    "ADC29": "E",
+    "FLASH35": "C D",
+    "FLASH37": "C D E",
+    "PMM10": "C D E",
+    "PMM17": "C D E",
+    "SYS10": "C D E",
+    "SYS12": "C D E",
+    "SYS14": "C D E",
+    "USB4": "C D E",
+    "USB6": "C D E",
+    "USB8": "C D E",
+    "USB9": "C D E F G",
+    "USB11": "I",
+    "USB13": "I",
+    "BSL6": "F G H",
+    "BSL7": "C D E F G H I",
+}
+
+
 def test_revision_specific_rows(real):
     by_ref = {
         r.vendor_ref: r for r in real.records if r.source.document_id == "SLAZ314"
     }
-    assert list(by_ref["ADC29"].affected_silicon_revisions) == ["E"]
-    assert list(by_ref["BSL6"].affected_silicon_revisions) == ["F", "G", "H"]
-    assert list(by_ref["USB11"].affected_silicon_revisions) == ["I"]
+    for ref, rec in by_ref.items():
+        want = PARTIAL_ROWS.get(ref, " ".join(REVISIONS)).split()
+        assert list(rec.affected_silicon_revisions) == want, ref
+    assert by_ref["ADC29"].fixed_in_revision == "F"
+    assert by_ref["BSL6"].fixed_in_revision == "I"
+    assert by_ref["USB11"].fixed_in_revision == "K"
     assert by_ref["ADC25"].fixed_in_revision == "K"
 
 
