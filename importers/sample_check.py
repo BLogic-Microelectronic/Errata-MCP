@@ -6,6 +6,10 @@ document's summary table. It does not read the prose: titles, summaries,
 trigger conditions, steps and revision maps can still be wrong. A sample check
 reads a few records of a document against the document itself.
 
+    # pick 4 records from each of 15 random ST data files
+    uv run python importers/sample_check.py pick --vendor st --docs 15 \\
+        --per-doc 4 --seed 20261216 -o reports/sample-checks/2026-12-15-st.yaml
+
     # pick one record from each of 12 documents added since 2026-12-14
     uv run python importers/sample_check.py pick --since 2026-12-14 \\
         --docs 12 --per-doc 1 --seed 20261215 -o reports/sample-checks/2026-12-15.yaml
@@ -32,7 +36,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-VERDICTS = ("match", "mismatch")
+# "unverifiable": the document could not settle the checked values (for
+# example a summary table whose columns the copy that was read loses). It needs
+# a note saying what could not be confirmed, and counts as neither.
+VERDICTS = ("match", "mismatch", "unverifiable")
 
 
 def _loader() -> type:
@@ -93,9 +100,16 @@ def pick(
     per_doc: int,
     seed: int,
     only: set[str] | None = None,
+    vendors: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     rng = random.Random(seed)
-    names = sorted(f for f in files if (only is None or f in only) and files[f])
+    names = sorted(
+        f
+        for f in files
+        if (only is None or f in only)
+        and (not vendors or f.split("/")[1] in vendors)
+        and files[f]
+    )
     if docs is not None and docs < len(names):
         names = sorted(rng.sample(names, docs))
     entries = []
@@ -146,6 +160,10 @@ def problems(
             out.append(f"{rid}: verdict must be one of {VERDICTS}, not {verdict!r}")
         if verdict == "mismatch" and not e.get("note"):
             out.append(f"{rid}: a mismatch needs a note saying what differs")
+        if verdict == "unverifiable" and not e.get("note"):
+            out.append(
+                f"{rid}: an unverifiable entry needs a note saying what could not be confirmed"
+            )
         if verdict == "match" and e.get("checked") != checked_fields(record):
             out.append(
                 f"{rid}: the record changed after it was checked; check it again"
@@ -162,6 +180,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     p.add_argument("--docs", type=int, help="how many documents (default: all)")
     p.add_argument("--per-doc", type=int, default=1)
+    p.add_argument(
+        "--vendor",
+        action="append",
+        help="only this manufacturer's data files (the folder under data/); repeatable",
+    )
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--checked-on", help="date written into the report (default: unset)")
     p.add_argument("-o", "--out", required=True)
@@ -173,7 +196,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "pick":
         only = files_added_since(args.since) if args.since else None
         entries = pick(
-            files, docs=args.docs, per_doc=args.per_doc, seed=args.seed, only=only
+            files,
+            docs=args.docs,
+            per_doc=args.per_doc,
+            seed=args.seed,
+            only=only,
+            vendors=set(args.vendor or []),
         )
         report = {
             "checked_on": args.checked_on,
@@ -182,6 +210,7 @@ def main(argv: list[str] | None = None) -> int:
                 "since": args.since,
                 "docs": args.docs,
                 "per_doc": args.per_doc,
+                "vendors": sorted(args.vendor or []) or None,
             },
             "entries": entries,
         }
@@ -201,12 +230,13 @@ def main(argv: list[str] | None = None) -> int:
         v: sum(1 for e in entries if e.get("verdict") == v) for v in (*VERDICTS, None)
     }
     print(
-        f"{len(entries)} entries: {counts['match']} match, {counts['mismatch']} mismatch, {counts[None]} open"
+        f"{len(entries)} entries: {counts['match']} match, {counts['mismatch']} mismatch, "
+        f"{counts['unverifiable']} unverifiable, {counts[None]} open"
     )
     for e in entries:
-        if e.get("verdict") == "mismatch":
+        if e.get("verdict") in ("mismatch", "unverifiable"):
             print(
-                f"- {e['record']} ({e['document_id']} rev {e['document_revision']}): {e.get('note')}"
+                f"- {e['verdict']}: {e['record']} ({e['document_id']} rev {e['document_revision']}): {e.get('note')}"
             )
     found = problems(report, files)
     for line in found:

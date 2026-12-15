@@ -44,3 +44,16 @@ def test_there_is_at_least_one_report():
 def test_report_agrees_with_the_data(path):
     report = yaml.safe_load(path.read_text())
     assert _module().problems(report, _files()) == []
+
+
+def test_unverifiable_needs_a_note():
+    files = _files()
+    rid = next(r["id"] for records in files.values() for r in records)
+    report = {
+        "checked_on": "2026-12-15",
+        "seed": 1,
+        "entries": [{"record": rid, "verdict": "unverifiable", "note": None}],
+    }
+    assert any("unverifiable" in p for p in _module().problems(report, files))
+    report["entries"][0]["note"] = "the table's columns were lost in the copy"
+    assert _module().problems(report, files) == []
