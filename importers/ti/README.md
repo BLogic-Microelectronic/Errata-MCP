@@ -29,7 +29,10 @@ sheets (SPRZ412) have an "Advisories Matrix" with a "Yes" (or a dash) under
 each revision and no advisory ids at all; the rows are keyed by their title,
 and `titles/<DOCUMENT_ID>.yaml` maps each record id to its title, for both the
 table check and `ti_freshness.py`. An advisory listed in two tables keeps the first table's
-marks and the other is printed as a note. `importers/source_tables.py` uses it
+marks and the other is printed as a note. ARM's Cortex-M4F errata notice
+(SPMZ637, see below) has no table: each erratum's "Fault status: ..., Present
+in: r0p0,r0p1" line gives its core revisions, and its rows are keyed
+`Arm 752770`. `importers/source_tables.py` uses it
 on every pull request to compare each record's affected revisions with its
 row.
 
@@ -295,6 +298,41 @@ below), in our own words.
   MEM#11 (flash EEPROMInit from TivaWare 2.1) are recorded in
   `workaround.handled_by`. EPI#01 and HIB#16 need the application to call new
   TivaWare APIs, so they are not.
+
+## TM4C123x and TM4C129x Cortex-M4F core (SPMZ637)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SPMZ637, Cortex-M4 (AT520) and Cortex-M4F (AT521) Errata Notice (ARM PR378-PRDC-011457) | 3.0 (2011-01-14) | 4 (2 per family) |
+
+- ARM's own notice, which TI serves as SPMZ637 and lists under "Errata" on
+  the TM4C product pages; SPMZ849F and SPMZ850G send readers to it for the
+  core advisories. It names no TI part, so its two errata are recorded under
+  both TM4C families (`data/ti/tm4c123/errata-spmz637.yaml` and
+  `data/ti/tm4c129/errata-spmz637.yaml`), with part patterns `TM4C123x` and
+  `TM4C129x`.
+- The notice has no literature-number revision letter: `document_revision`
+  is its "Document Revision 3.0" and the date its "Date of Issue:
+  14-Jan-2011" (TI's product page shows "v3, Dec 15, 2011"; the document's
+  own date is used). `ti_freshness.py` reads that revision line for it.
+- `vendor_ref` is `Arm <number>` as on the ST records of the same errata;
+  `source.section` is the number (the notice has no numbered sections);
+  record ids are `ti-<family>-core-arm<number>`. The number is also a tag
+  (`arm-752770`).
+- The notice gives core revisions: 752770 is present in r0p0 and r0p1 and
+  open, 740454 (performance only) in r0p0 and fixed in r0p1. None of the TI
+  documents read here (SPMZ849F, SPMZ850G, the TM4C product pages; the
+  datasheet's CPUID register page was out of reach of the text extractor)
+  says which core revision a TM4C part carries. Both records list every
+  silicon revision the family's map covers (6 and 7; 1, 2 and 3) and mark
+  `affected_silicon_revisions` unverified; 740454's summary says that it
+  applies only to an r0p0 core. `source_tables.py` compares the records'
+  revisions with the core revisions, so the difference is printed as a note.
+- SPMZ864 (TM4C123BH6ZRB, TM4C123GH6ZRB, March 2023) is filed as errata on
+  TI's site but is a manual update sheet: the ZRB MicroStar Junior BGA package
+  is discontinued and replaced by the pin-compatible NMR nfBGA package. It has
+  no silicon advisories, so it has no records; those parts keep the TM4C123x
+  data.
 
 ## RM48x (SPNZ196, SPNZ223)
 

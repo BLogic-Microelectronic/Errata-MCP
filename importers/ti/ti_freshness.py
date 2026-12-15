@@ -134,6 +134,19 @@ def document_revision(document_id: str, text: str) -> str | None:
     return letter or "-"
 
 
+_ARM_REVISION_RE = re.compile(r"\bDocument Revision\s+(\d+(?:\.\d+)*)\b")
+
+
+def arm_notice_revision(text: str) -> str | None:
+    """The revision an Arm errata notice prints ("Document Revision 3.0").
+
+    SPMZ637 is Arm's own notice, which TI serves under its literature number
+    but never prints with a revision letter.
+    """
+    found = _ARM_REVISION_RE.findall(text)
+    return Counter(found).most_common(1)[0][0] if found else None
+
+
 def _key(advisory: str) -> tuple[str, int]:
     """Sort by module, then number: "ADC_ERR_02" < "ADC_ERR_10", "TA12" < "TAB22"."""
     m = re.match(r"^(.*?)_?(\d+)$", advisory)
@@ -142,14 +155,20 @@ def _key(advisory: str) -> tuple[str, int]:
 
 def compare(cited: Cited, text: str) -> list[str]:
     """Differences between the data and the document's text (empty when current)."""
-    rev = document_revision(cited.document_id, text)
-    if rev is None:
-        raise ValueError(f"the text never names {cited.document_id}")
+    if ti_table.is_arm_notice(text):
+        rev = arm_notice_revision(text)
+        if rev is None:
+            raise ValueError(f"{cited.document_id}: no Arm document revision found")
+    else:
+        rev = document_revision(cited.document_id, text)
+        if rev is None:
+            raise ValueError(f"the text never names {cited.document_id}")
     problems: list[str] = []
     if cited.revisions != {rev}:
         problems.append(
             f"data cites revision {', '.join(sorted(cited.revisions))}; "
-            f"the document is now {cited.document_id}{rev if rev != '-' else ''}"
+            f"the document is now {cited.document_id}"
+            f"{rev if rev.isalpha() else '' if rev == '-' else ' revision ' + rev}"
         )
     in_doc = set(ADVISORY_RE.findall(text))
     # MSP430 ids (BCL12) and C2000 titles come from the advisory tables; _ERR_

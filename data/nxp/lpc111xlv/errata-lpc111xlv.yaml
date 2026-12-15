@@ -1,0 +1,44 @@
+# NXP LPC111xLV errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC111XLV_LPC11XXLVUK ("Errata sheet
+# LPC111xLV/LPC11xxLVUK"), Rev. 2, 2013-01-17 (revision history "2 20130117";
+# first page "17 January 2013"). Section 3 (functional problems, Table 2) has
+# one entry; Tables 3 and 4 are empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Table 1 lists one revision, 'A', and its marking field R exists for the
+#   LPC111xLV parts only. The sheet gives the LPC11xxLVUK parts (LPC1101LVUK,
+#   LPC1102LVUK) no revision, so they are left out: a record needs a revision
+#   of its revision map.
+# - part_numbers are LPC1112LV and LPC1114LV, the LPC111xLV parts of the
+#   document keywords (HVQFN24 and HVQFN33).
+# - page is the page footer ("N of 6") where the section starts.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc111xlv-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc111xlv
+  part_numbers:
+  - LPC1112LV
+  - LPC1114LV
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC111XLV_LPC11XXLVUK
+    document_revision: '2'
+    date: '2013-01-17'
+    title: Errata sheet LPC111xLV/LPC11xxLVUK
+    url: https://www.nxp.com/docs/en/errata/ES_LPC111XLV_LPC11XXLVUK.pdf
+    section: '3.1'
+    page: 5

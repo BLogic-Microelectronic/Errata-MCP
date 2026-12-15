@@ -24,7 +24,9 @@ RECORD_BUDGET = {
     # 31 i.MX RT1170 reference-only records: the sheet names the "i.MX RT1170A",
     # not part numbers, so part_numbers is unverified (B-081). 42 i.MX RT1060
     # records (silicon A 22, B 20): the same, the sheets name no parts (B-115).
-    "nxp": (74, 75),
+    # ES_LPC1125 Note.1: in section 5.1 but not in Table 4, which names its
+    # revisions, so its revisions are unverified.
+    "nxp": (75, 76),
     # ES0596 2.21.2: Table 3 prints that row as 2.20.3, so its revisions are
     # unverified (A-013). ES0644 2.2.9: the extracted workaround drops the
     # name of the RTC clock to use, so the workaround is unverified (B-141).
@@ -37,7 +39,10 @@ RECORD_BUDGET = {
     # 2.3 and ES0297 2.3: a section with no 2.x.y number, so the table reader
     # finds no row and its revisions are unverified, as for ES0261 (A-023).
     "st": (31, 33),
-    "ti": (16, 16),
+    # SPMZ637 (Arm's Cortex-M4F notice, under tm4c123 and tm4c129): the notice
+    # gives core revisions (r0p0, r0p1), not TM4C silicon revisions, so the
+    # four records' revisions are unverified.
+    "ti": (20, 20),
 }
 
 # vendor: revision maps with any unverified field

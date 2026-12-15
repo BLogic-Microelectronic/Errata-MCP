@@ -1,0 +1,31 @@
+# Silicon revisions of the LPC111xLV, from NXP errata sheet
+# ES_LPC111XLV_LPC11XXLVUK ("Errata sheet LPC111xLV/LPC11xxLVUK"), Rev. 2,
+# 2013-01-17.
+# Section 1 (Product identification, Table 1): on LPC111xLV parts, field R of
+# the last line of the top-side marking ("ywwxRxx") gives the revision; only
+# 'A' (initial) is listed. The LPC11xxLVUK marking has no revision field and
+# those parts are not covered. The sheet gives no register value.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc111xlv
+part_numbers: [LPC1112LV, LPC1114LV]
+id_source:
+  location: Package marking, last line
+  field: Revision letter (field R)
+  notes: >-
+    The last letter of the last line of the top-side marking ("ywwxRxx"). No
+    register that holds the revision is given in the errata sheet.
+revisions:
+  - name: A
+    id_value: A
+    notes: Initial device revision.
+source:
+  document_id: ES_LPC111XLV_LPC11XXLVUK
+  document_revision: "2"
+  date: "2013-01-17"
+  title: Errata sheet LPC111xLV/LPC11xxLVUK
+  url: https://www.nxp.com/docs/en/errata/ES_LPC111XLV_LPC11XXLVUK.pdf
+  section: "1"
+  page: 4

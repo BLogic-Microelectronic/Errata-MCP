@@ -265,12 +265,18 @@ section), a count per peripheral and the source document once. Ask again with
 | MCXA154VMP, MCXA156VPJ, MCXA155VPJ, MCXA154VPJ, MCXA146VPJ, MCXA145VPJ, MCXA144VPJ, MCXA146VLL, MCXA146VMP, MCXA145VLL, MCXA145VMP, MCXA144VLL, MCXA144VMP, MCXA156VMP, MCXA155VLL, MCXA155VMP, MCXA154VLL | NXP MCXA156VLL_0P29K (reference only) | Rev 2.0 (2025-11-24) | 13 |
 | MCXN547VPBT, MCXN947VDFT, MCXN546VPBT, MCXN946VDFT, MCXN546VDFT, MCXN547VDFT, MCXN947VKLT, MCXN946VKLT, MCXN547VKLT, MCXN546VKLT, MCXN947VPBT, MCXN946VPBT | NXP MCXNx4x_1P02G (reference only) | Rev 2.0 (2025-01-23) | 33 |
 | MK64FN1M0VMD12, MK64FN1M0VLQ12, MK64FN1M0VDC12, MK64FN1M0VLL12, MK64FN1M0CAJ12, MK64FX512VMD12, MK64FX512VLQ12, MK64FX512VDC12, MK64FX512VLL12, MK63FN1M0VMD12, MK63FN1M0VLQ12, MK24FN1M0VLQ12, MK24FN1M0VDC12, MK24FN1M0VLL12, MK24FN1M0CAJ12 | NXP Kinetis_K_1N83J (reference only) | Rev 1 (2017-09) | 34 |
+| LPC1110, LPC1111FDH20, LPC1112FD20, LPC1112FDH20, LPC1112FDH28, LPC1114FDH28, LPC1114FN28 | NXP ES_LPC1110_11_12_14 (reference only) | Rev 2 (2013-01-16) | 5 |
+| LPC1111, LPC1112, LPC1113, LPC1114, LPC1115 | NXP ES_LPC111X (reference only) | Rev 6.1 (2024-01-15) | 6 |
+| LPC1112LV, LPC1114LV | NXP ES_LPC111XLV_LPC11XXLVUK (reference only) | Rev 2 (2013-01-17) | 1 |
+| LPC1125, LPC1124 | NXP ES_LPC1125 (reference only) | Rev 1 (2015-02-11) | 5 |
+| LPC11A02, LPC11A04, LPC11A11, LPC11A12, LPC11A13, LPC11A14 | NXP ES_LPC11AXX (reference only) | Rev 2 (2013-01-15) | 4 |
+| LPC11C12, LPC11C14, LPC11C22, LPC11C24 | NXP ES_LPC11CXX (reference only) | Rev 4.1 (2016-02-23) | 6 |
 | RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
 | MSP430G2553 | TI SLAZ440 | Rev K (2021-05-17) | 20 |
-| TM4C123x | TI SPMZ849 | Rev F (2016-04-30) | 73 |
-| TM4C129x | TI SPMZ850 | Rev G (2017-03) | 83 |
+| TM4C123x | TI SPMZ849 and SPMZ637 (Arm Cortex-M4F notice) | Rev F (2016-04-30) and Rev 3.0 (2011-01-14) | 75 |
+| TM4C129x | TI SPMZ850 and SPMZ637 (Arm Cortex-M4F notice) | Rev G (2017-03) and Rev 3.0 (2011-01-14) | 85 |
 | RM48x | TI SPNZ196 (silicon C) and SPNZ223 (silicon D) | Rev G and Rev B (2016-05) | 97 |
 | TMS570LS12x, TMS570LS11x | TI SPNZ199 (silicon B) and SPNZ218 (silicon C) | Rev F and Rev C (2016-05) | 93 |
 | TMS320F28379D, TMS320F28379D-Q1, TMS320F28378D, TMS320F28377D, TMS320F28377D-Q1, TMS320F28376D, TMS320F28375D, TMS320F28374D | TI SPRZ412 | Rev N (2024-05-15) | 59 |
@@ -368,7 +374,10 @@ Fields we could not confirm from the source are listed in the record's
   the G2553 only, so other MSP430G2xx parts find no chip.
 - TM4C123x: the revision is read from DID0 MAJOR and MINOR (SPMZ849F Table 1);
   give it as `1.1` (revision 6) or `1.2` (revision 7). Revisions 1 to 5 are not
-  covered. Cortex-M4F core errata are in ARM's notice (SPMZ637), not here.
+  covered. The Cortex-M4F core errata come from ARM's notice (SPMZ637), which
+  gives core revisions (r0p0, r0p1), not TM4C ones; they are listed for every
+  TM4C123x and TM4C129x revision with revisions marked unverified, and 740454
+  applies only to an r0p0 core.
 - TM4C129x: the revision is read from DID0 MAJOR and MINOR (SPMZ850G Table 1);
   give it as `0.0`, `0.1` or `0.2` (revisions 1, 2 and 3). The sheet prints
   only "Revised March 2017", so its date is stored as `2017-03` (schema 0.4).
@@ -413,7 +422,7 @@ Fields we could not confirm from the source are listed in the record's
   document (importers/ti/README.md).
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
-- LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, LPC84x, LPC804, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
+- LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, LPC84x, LPC804, LPC11xx, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
   terms allow its documents to be reproduced only unmodified, so these records
   keep the erratum id, revisions, our peripheral class and the section, with
   no summary or workaround; the tools say to read the cited section. The
