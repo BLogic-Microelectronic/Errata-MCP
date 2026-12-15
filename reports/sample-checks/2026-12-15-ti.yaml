@@ -1,0 +1,1161 @@
+checked_on: '2026-12-15'
+seed: 2026121560
+selection:
+  since: null
+  docs: 15
+  per_doc: 4
+  vendors:
+  - ti
+entries:
+- record: ti-msp430f438-clock-xosc9
+  file: data/ti/msp430f438/errata-slaz210.yaml
+  document_id: SLAZ210
+  document_revision: I
+  url: https://www.ti.com/lit/pdf/SLAZ210
+  where: XOSC9
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    - C
+    - D
+    - E
+    fixed_in_revision: null
+    title: XT1 in HF mode may not work above 4 MHz below 2.0 V
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'SLAZ210 rev I, XOSC9: revisions B to E, workaround "None" with the note to keep the supply above
+    2.2 V (in the record''s summary).'
+- record: ti-msp430f438-debug-eem20
+  file: data/ti/msp430f438/errata-slaz210.yaml
+  document_id: SLAZ210
+  document_revision: I
+  url: https://www.ti.com/lit/pdf/SLAZ210
+  where: EEM20
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    - C
+    - D
+    - E
+    fixed_in_revision: null
+    title: The debugger can clear read-sensitive interrupt flags
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'SLAZ210 rev I, EEM20: revisions B to E, no workaround.'
+- record: ti-msp430f438-timer-ta16
+  file: data/ti/msp430f438/errata-slaz210.yaml
+  document_id: SLAZ210
+  document_revision: I
+  url: https://www.ti.com/lit/pdf/SLAZ210
+  where: TA16
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    - C
+    - D
+    - E
+    fixed_in_revision: null
+    title: First TAR increment after a clear ignores the input divider
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'SLAZ210 rev I, TA16: revisions B to E, no workaround.'
+- record: ti-msp430f438-usart-us14
+  file: data/ti/msp430f438/errata-slaz210.yaml
+  document_id: SLAZ210
+  document_revision: I
+  url: https://www.ti.com/lit/pdf/SLAZ210
+  where: US14
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: C
+    title: USART can miss the start edge of a received character at UxBR = 3
+    workaround_status: none
+    steps: 0
+  verdict: unverifiable
+  note: 'SLAZ210 rev I, US14: description and no workaround match, but the matrix row has one check mark
+    and the text copy loses its column, so the revision (record: B, fixed in C) could not be confirmed.
+    Needs a look at the PDF itself.'
+- record: ti-msp430f5252-clock-pmm12
+  file: data/ti/msp430f5252/errata-slaz539.yaml
+  document_id: SLAZ539
+  document_revision: U
+  url: https://www.ti.com/lit/pdf/SLAZ539
+  where: PMM12
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: SMCLK from the DCO runs too fast for a few microseconds after LPM3 or LPM4
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ539 rev U, PMM12: rev B, workaround available with two alternatives.'
+- record: ti-msp430f5252-core-cpu40
+  file: data/ti/msp430f5252/errata-slaz539.yaml
+  document_id: SLAZ539
+  document_revision: U
+  url: https://www.ti.com/lit/pdf/SLAZ539
+  where: CPU40
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: A jump followed by a word 0x40h or 0x50h corrupts the PC
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'SLAZ539 rev U, CPU40: rev B, workaround available (a NOP by hand or the compiler flag; three
+    steps in the record).'
+- record: ti-msp430f5252-i2c-usci35
+  file: data/ti/msp430f5252/errata-slaz539.yaml
+  document_id: SLAZ539
+  document_revision: U
+  url: https://www.ti.com/lit/pdf/SLAZ539
+  where: USCI35
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: I2C master violates repeated-start setup and hold times above 50 kHz
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'SLAZ539 rev U, USCI35: rev B, workaround available: keep SCL below 50 kHz with repeated start.'
+- record: ti-msp430f5252-power-sys16
+  file: data/ti/msp430f5252/errata-slaz539.yaml
+  document_id: SLAZ539
+  document_revision: U
+  url: https://www.ti.com/lit/pdf/SLAZ539
+  where: SYS16
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: A fast VCC ramp after power-up can cause a false brownout reset
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'SLAZ539 rev U, SYS16: rev B, workaround available: a controlled VCC ramp.'
+- record: ti-msp430f5255-clock-pmm11
+  file: data/ti/msp430f5255/errata-slaz536.yaml
+  document_id: SLAZ536
+  document_revision: U
+  url: https://www.ti.com/lit/pdf/SLAZ536
+  where: PMM11
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: MCLK can run too fast for a few microseconds after LPM3 or LPM4
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'SLAZ536 rev U, PMM11: rev B, workaround available: divide MCLK, wait, restore (three steps in
+    the record).'
+- record: ti-msp430f5255-clock-ucs11
+  file: data/ti/msp430f5255/errata-slaz536.yaml
+  document_id: SLAZ536
+  document_revision: U
+  url: https://www.ti.com/lit/pdf/SLAZ536
+  where: UCS11
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: Writing UCSCTL4 can falsely set the XT1 or XT2 fault flag
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ536 rev U, UCS11: rev B, workaround available with two actions.'
+- record: ti-msp430f5255-rom-bsl7
+  file: data/ti/msp430f5255/errata-slaz536.yaml
+  document_id: SLAZ536
+  document_revision: U
+  url: https://www.ti.com/lit/pdf/SLAZ536
+  where: BSL7
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: BSL does not start after waking from LPMx.5
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ536 rev U, BSL7: rev B, workaround available with two alternatives.'
+- record: ti-msp430f5255-rtc-rtc6
+  file: data/ti/msp430f5255/errata-slaz536.yaml
+  document_id: SLAZ536
+  document_revision: U
+  url: https://www.ti.com/lit/pdf/SLAZ536
+  where: RTC6
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: RTC calibration steps are twice the specified size in BCD mode
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'SLAZ536 rev U, RTC6: rev B, workaround available: write half the calibration value in BCD mode.'
+- record: ti-msp430f5324-debug-jtag26
+  file: data/ti/msp430f5324/errata-slaz268.yaml
+  document_id: SLAZ268
+  document_revision: AB
+  url: https://www.ti.com/lit/pdf/SLAZ268
+  where: JTAG26
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    - E
+    - F
+    - G
+    - H
+    - I
+    - K
+    fixed_in_revision: null
+    title: LPMx.5 debug support was removed from the IDEs because JTAG can fail
+    workaround_status: partial
+    steps: 3
+  verdict: match
+  note: 'SLAZ268 rev AB, JTAG26: revisions C to K, actions given (keep or roll back the debug stack, change
+    the supply, no LPMx.5 debug in production); the record calls it partial with three steps.'
+- record: ti-msp430f5324-i2c-usci30
+  file: data/ti/msp430f5324/errata-slaz268.yaml
+  document_id: SLAZ268
+  document_revision: AB
+  url: https://www.ti.com/lit/pdf/SLAZ268
+  where: USCI30
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    - E
+    - F
+    - G
+    - H
+    - I
+    - K
+    fixed_in_revision: null
+    title: I2C receiver can abort if RXBUF is read during the 7th bit of the next byte
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ268 rev AB, USCI30: revisions C to K, workaround available with two alternatives.'
+- record: ti-msp430f5324-power-pmm15
+  file: data/ti/msp430f5324/errata-slaz268.yaml
+  document_id: SLAZ268
+  document_revision: AB
+  url: https://www.ti.com/lit/pdf/SLAZ268
+  where: PMM15
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    - E
+    - F
+    - G
+    - H
+    - I
+    - K
+    fixed_in_revision: null
+    title: The device may not wake from LPM2, LPM3 or LPM4 if an interrupt comes right after entry
+    workaround_status: available
+    steps: 4
+  verdict: match
+  note: 'SLAZ268 rev AB, PMM15: revisions C to K, workaround available with four actions.'
+- record: ti-msp430f5324-power-pmm20
+  file: data/ti/msp430f5324/errata-slaz268.yaml
+  document_id: SLAZ268
+  document_revision: AB
+  url: https://www.ti.com/lit/pdf/SLAZ268
+  where: PMM20
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    - E
+    - F
+    - G
+    - H
+    - I
+    - K
+    fixed_in_revision: null
+    title: Fast wake-up from LPM2/3/4 can cause unexpected low-side SVS/SVM events
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'SLAZ268 rev AB, PMM20: revisions C to K, workaround available: slow wake-up.'
+- record: ti-msp430f5418-adc-adc21
+  file: data/ti/msp430f5418/errata-slaz279.yaml
+  document_id: SLAZ279
+  document_revision: AA
+  url: https://www.ti.com/lit/pdf/SLAZ279
+  where: ADC21
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - L
+    - N
+    fixed_in_revision: null
+    title: Clearing ADC12ENC during a conversion can invalidate two results
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ279 rev AA, ADC21: revisions L and N, workaround available with two actions.'
+- record: ti-msp430f5418-core-cpu22
+  file: data/ti/msp430f5418/errata-slaz279.yaml
+  document_id: SLAZ279
+  document_revision: AA
+  url: https://www.ti.com/lit/pdf/SLAZ279
+  where: CPU22
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - L
+    - N
+    fixed_in_revision: null
+    title: Indirect addressing with PC as source skips the next instruction
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ279 rev AA, CPU22: revisions L and N, workaround through the compiler options.'
+- record: ti-msp430f5418-debug-eem5
+  file: data/ti/msp430f5418/errata-slaz279.yaml
+  document_id: SLAZ279
+  document_revision: AA
+  url: https://www.ti.com/lit/pdf/SLAZ279
+  where: EEM5
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - L
+    - N
+    fixed_in_revision: null
+    title: The debug timers cannot be enabled or disabled one by one
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'SLAZ279 rev AA, EEM5: revisions L and N, no workaround.'
+- record: ti-msp430f5418-timer-ta20
+  file: data/ti/msp430f5418/errata-slaz279.yaml
+  document_id: SLAZ279
+  document_revision: AA
+  url: https://www.ti.com/lit/pdf/SLAZ279
+  where: TA20
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - L
+    - N
+    fixed_in_revision: null
+    title: The ADC12 trigger comes from Timer_A output TA0, not TA1 as in earlier families
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ279 rev AA, TA20: revisions L and N, workaround available with two actions.'
+- record: ti-msp430f5527-debug-eem17
+  file: data/ti/msp430f5527/errata-slaz312.yaml
+  document_id: SLAZ312
+  document_revision: AD
+  url: https://www.ti.com/lit/pdf/SLAZ312
+  where: EEM17
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    - E
+    - F
+    - G
+    - H
+    - I
+    - K
+    fixed_in_revision: null
+    title: Breakpoints right after a flash erase or write halt on the flash instruction
+    workaround_status: partial
+    steps: 1
+  verdict: match
+  note: 'SLAZ312 rev AD, EEM17: revisions C to K. The workaround reads "None" and then suggests other
+    breakpoint types; the record calls that partial with one step.'
+- record: ti-msp430f5527-dma-dma10
+  file: data/ti/msp430f5527/errata-slaz312.yaml
+  document_id: SLAZ312
+  document_revision: AD
+  url: https://www.ti.com/lit/pdf/SLAZ312
+  where: DMA10
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    - E
+    - F
+    - G
+    - H
+    - I
+    - K
+    fixed_in_revision: null
+    title: DMA access to a module that is inserting wait states can break the module
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'SLAZ312 rev AD, DMA10: revisions C to K, workaround available: DMA only while the module is idle.'
+- record: ti-msp430f5527-power-sys14
+  file: data/ti/msp430f5527/errata-slaz312.yaml
+  document_id: SLAZ312
+  document_revision: AD
+  url: https://www.ti.com/lit/pdf/SLAZ312
+  where: SYS14
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    - E
+    fixed_in_revision: F
+    title: Current consumption is higher after a PUC on MSP430F53xx
+    workaround_status: available
+    steps: 2
+  verdict: unverifiable
+  note: 'SLAZ312 rev AD, SYS14: workaround matches (init code, MSP430F53xx only), but the matrix row has
+    three check marks whose columns the text copy loses, and the workaround also gives code for Rev F
+    and later, so the record''s "C, D, E, fixed in F" could not be confirmed. Needs a look at the PDF
+    itself.'
+- record: ti-msp430f5527-rom-bsl7
+  file: data/ti/msp430f5527/errata-slaz312.yaml
+  document_id: SLAZ312
+  document_revision: AD
+  url: https://www.ti.com/lit/pdf/SLAZ312
+  where: BSL7
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    - E
+    - F
+    - G
+    - H
+    - I
+    fixed_in_revision: K
+    title: BSL does not start after waking from LPMx.5
+    workaround_status: available
+    steps: 2
+  verdict: unverifiable
+  note: 'SLAZ312 rev AD, BSL7: workaround matches (two alternatives); the matrix has seven of eight columns
+    marked, but the text copy does not show which one is blank, so the record''s "fixed in K" could not
+    be confirmed.'
+- record: ti-msp430f5634-adc-adc25
+  file: data/ti/msp430f5634/errata-slaz319.yaml
+  document_id: SLAZ319
+  document_revision: AC
+  url: https://www.ti.com/lit/pdf/SLAZ319
+  where: ADC25
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - D
+    fixed_in_revision: E
+    title: Any write to ADC12CTL0 starts a sample in single-conversion mode with a Timer_B trigger
+    workaround_status: available
+    steps: 3
+  verdict: unverifiable
+  note: 'SLAZ319 rev AC, ADC25: description and workaround (clear ADC12ENC around the write) match, but
+    the matrix row has one check mark whose column the text copy loses, so the record''s "D, fixed in
+    E" could not be confirmed.'
+- record: ti-msp430f5634-core-cpu21
+  file: data/ti/msp430f5634/errata-slaz319.yaml
+  document_id: SLAZ319
+  document_revision: AC
+  url: https://www.ti.com/lit/pdf/SLAZ319
+  where: CPU21
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - D
+    - E
+    fixed_in_revision: null
+    title: POPM to the status register with an interrupt pending can hang the device
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ319 rev AC, CPU21: revisions D and E; the workaround reads "None" with advice to avoid POPM
+    on SR and the compiler options, which the record lists.'
+- record: ti-msp430f5634-core-cpu40
+  file: data/ti/msp430f5634/errata-slaz319.yaml
+  document_id: SLAZ319
+  document_revision: AC
+  url: https://www.ti.com/lit/pdf/SLAZ319
+  where: CPU40
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - D
+    - E
+    fixed_in_revision: null
+    title: A jump followed by a word 0x40h or 0x50h corrupts the PC
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'SLAZ319 rev AC, CPU40: revisions D and E, workaround: a NOP by hand or the compiler options.'
+- record: ti-msp430f5634-power-pmm15
+  file: data/ti/msp430f5634/errata-slaz319.yaml
+  document_id: SLAZ319
+  document_revision: AC
+  url: https://www.ti.com/lit/pdf/SLAZ319
+  where: PMM15
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - D
+    - E
+    fixed_in_revision: null
+    title: The device may not wake from LPM2, LPM3 or LPM4 if an interrupt comes right after entry
+    workaround_status: available
+    steps: 4
+  verdict: match
+  note: 'SLAZ319 rev AC, PMM15: revisions D and E, workaround available with four actions.'
+- record: ti-msp430fr2153-core-cpu21
+  file: data/ti/msp430fr2153/errata-slaz723.yaml
+  document_id: SLAZ723
+  document_revision: H
+  url: https://www.ti.com/lit/pdf/SLAZ723
+  where: CPU21
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: POPM to the status register with an interrupt pending can hang the device
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ723 rev H, CPU21: rev B; "None" plus the POPM advice and compiler options, as in the record.'
+- record: ti-msp430fr2153-core-cpu40
+  file: data/ti/msp430fr2153/errata-slaz723.yaml
+  document_id: SLAZ723
+  document_revision: H
+  url: https://www.ti.com/lit/pdf/SLAZ723
+  where: CPU40
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: A jump followed by a word 0x40h or 0x50h corrupts the PC
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'SLAZ723 rev H, CPU40: rev B, NOP by hand or compiler options.'
+- record: ti-msp430fr2153-spi-usci45
+  file: data/ti/msp430fr2153/errata-slaz723.yaml
+  document_id: SLAZ723
+  document_revision: H
+  url: https://www.ti.com/lit/pdf/SLAZ723
+  where: USCI45
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: SPI clock can stretch when UCxCLK is ACLK and asynchronous to MCLK
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'SLAZ723 rev H, USCI45: rev B, workaround available: keep UCxCLK synchronous to MCLK.'
+- record: ti-msp430fr2153-timer-tb25
+  file: data/ti/msp430fr2153/errata-slaz723.yaml
+  document_id: SLAZ723
+  document_revision: H
+  url: https://www.ti.com/lit/pdf/SLAZ723
+  where: TB25
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: Timer_B in up mode loads TBxCLn at once with CLLD 0x01 or 0x10
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'SLAZ723 rev H, TB25: rev B, workaround available with three steps.'
+- record: ti-msp430fr2512-clock-cs13
+  file: data/ti/msp430fr2512/errata-slaz708.yaml
+  document_id: SLAZ708
+  document_revision: H
+  url: https://www.ti.com/lit/pdf/SLAZ708
+  where: CS13
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: null
+    title: Entering LPM3 or LPM4 with the DCO above 2 MHz and an interrupt at the same time can lock up
+      the device
+    workaround_status: available
+    steps: 4
+  verdict: match
+  note: 'SLAZ708 rev H, CS13: rev A, workaround available with four alternatives.'
+- record: ti-msp430fr2512-core-cpu21
+  file: data/ti/msp430fr2512/errata-slaz708.yaml
+  document_id: SLAZ708
+  document_revision: H
+  url: https://www.ti.com/lit/pdf/SLAZ708
+  where: CPU21
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: null
+    title: POPM to the status register with an interrupt pending can hang the device
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ708 rev H, CPU21: rev A; "None" plus the POPM advice and compiler options, as in the record.'
+- record: ti-msp430fr2512-core-cpu40
+  file: data/ti/msp430fr2512/errata-slaz708.yaml
+  document_id: SLAZ708
+  document_revision: H
+  url: https://www.ti.com/lit/pdf/SLAZ708
+  where: CPU40
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: null
+    title: A jump followed by a word 0x40h or 0x50h corrupts the PC
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'SLAZ708 rev H, CPU40: rev A, NOP by hand or compiler options.'
+- record: ti-msp430fr2512-spi-usci47
+  file: data/ti/msp430fr2512/errata-slaz708.yaml
+  document_id: SLAZ708
+  document_revision: H
+  url: https://www.ti.com/lit/pdf/SLAZ708
+  where: USCI47
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: null
+    title: eUSCI SPI slave with UCCKPH = 1 fails if the clock is not idle when it leaves reset
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'SLAZ708 rev H, USCI47: rev A, workaround available with three alternatives.'
+- record: ti-msp430g2112-clock-bcl14
+  file: data/ti/msp430g2112/errata-slaz403.yaml
+  document_id: SLAZ403
+  document_revision: J
+  url: https://www.ti.com/lit/pdf/SLAZ403
+  where: BCL14
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    fixed_in_revision: null
+    title: In LFXT1 bypass mode with P2SEL.7 clear, the oscillator fault flag is stuck set
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ403 rev J, BCL14: revisions A and B, workaround available (set P2SEL.6 and P2SEL.7, tie P2.7).'
+- record: ti-msp430g2112-i2c-usi4
+  file: data/ti/msp430g2112/errata-slaz403.yaml
+  document_id: SLAZ403
+  document_revision: J
+  url: https://www.ti.com/lit/pdf/SLAZ403
+  where: USI4
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    fixed_in_revision: null
+    title: USI I2C slave can glitch SCL when USICNT is written while SCL is high
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'SLAZ403 rev J, USI4: revisions A and B, workaround available: check SCL is low before writing
+    USICNT.'
+- record: ti-msp430g2112-timer-ta12
+  file: data/ti/msp430g2112/errata-slaz403.yaml
+  document_id: SLAZ403
+  document_revision: J
+  url: https://www.ti.com/lit/pdf/SLAZ403
+  where: TA12
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    fixed_in_revision: null
+    title: Timer_A compare interrupt is lost when CCRx is bumped by one with a slow timer clock
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'SLAZ403 rev J, TA12: revisions A and B, workaround available (capture mode around the increment;
+    three steps in the record).'
+- record: ti-msp430g2112-timer-ta16
+  file: data/ti/msp430g2112/errata-slaz403.yaml
+  document_id: SLAZ403
+  document_revision: J
+  url: https://www.ti.com/lit/pdf/SLAZ403
+  where: TA16
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    fixed_in_revision: null
+    title: First TAR increment after a clear ignores the input divider
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'SLAZ403 rev J, TA16: revisions A and B, no workaround.'
+- record: ti-msp430g2203-i2c-usci35
+  file: data/ti/msp430g2203/errata-slaz412.yaml
+  document_id: SLAZ412
+  document_revision: K
+  url: https://www.ti.com/lit/pdf/SLAZ412
+  where: USCI35
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - C
+    fixed_in_revision: null
+    title: I2C master start setup and hold times are violated above 50 kHz in standard mode
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'SLAZ412 rev K, USCI35: revisions A to C, workaround available: SCL below 50 kHz with repeated
+    start.'
+- record: ti-msp430g2203-power-sys15
+  file: data/ti/msp430g2203/errata-slaz412.yaml
+  document_id: SLAZ412
+  document_revision: K
+  url: https://www.ti.com/lit/pdf/SLAZ412
+  where: SYS15
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - C
+    fixed_in_revision: null
+    title: LPM3 and LPM4 current is too high after SMCLK switches just before entry
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ412 rev K, SYS15: revisions A to C, workaround available: wait four clock cycles after a
+    switch (two steps in the record).'
+- record: ti-msp430g2203-timer-ta16
+  file: data/ti/msp430g2203/errata-slaz412.yaml
+  document_id: SLAZ412
+  document_revision: K
+  url: https://www.ti.com/lit/pdf/SLAZ412
+  where: TA16
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - C
+    fixed_in_revision: null
+    title: First TAR increment after a clear ignores the input divider
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'SLAZ412 rev K, TA16: revisions A to C, no workaround.'
+- record: ti-msp430g2203-timer-tab22
+  file: data/ti/msp430g2203/errata-slaz412.yaml
+  document_id: SLAZ412
+  document_revision: K
+  url: https://www.ti.com/lit/pdf/SLAZ412
+  where: TAB22
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - C
+    fixed_in_revision: null
+    title: A watchdog reset can corrupt TACTL/TBCTL and TAIV/TBIV
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ412 rev K, TAB22: revisions A to C, workaround available: initialize TACTL/TBCTL with MOV
+    after the reset.'
+- record: ti-msp430g2352-power-sys15
+  file: data/ti/msp430g2352/errata-slaz428.yaml
+  document_id: SLAZ428
+  document_revision: J
+  url: https://www.ti.com/lit/pdf/SLAZ428
+  where: SYS15
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    fixed_in_revision: null
+    title: LPM3 and LPM4 current is too high after SMCLK switches just before entry
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ428 rev J, SYS15: revisions A and B, workaround available: wait four clock cycles after a
+    switch.'
+- record: ti-msp430g2352-spi-usi5
+  file: data/ti/msp430g2352/errata-slaz428.yaml
+  document_id: SLAZ428
+  document_revision: J
+  url: https://www.ti.com/lit/pdf/SLAZ428
+  where: USI5
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    fixed_in_revision: null
+    title: USI SPI master sends one extra clock on the first transfer after a module reset
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ428 rev J, USI5: revisions A and B, workaround available: load N-1 into USICNT for the first
+    transfer.'
+- record: ti-msp430g2352-timer-ta12
+  file: data/ti/msp430g2352/errata-slaz428.yaml
+  document_id: SLAZ428
+  document_revision: J
+  url: https://www.ti.com/lit/pdf/SLAZ428
+  where: TA12
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    fixed_in_revision: null
+    title: Timer_A compare interrupt is lost when CCRx is bumped by one with a slow timer clock
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'SLAZ428 rev J, TA12: revisions A and B, workaround available: capture mode around the increment.'
+- record: ti-msp430g2352-timer-ta21
+  file: data/ti/msp430g2352/errata-slaz428.yaml
+  document_id: SLAZ428
+  document_revision: J
+  url: https://www.ti.com/lit/pdf/SLAZ428
+  where: TA21
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    fixed_in_revision: null
+    title: TAIFG is set wrongly after Timer_A is cleared at TACCR0 and restarted in Up mode
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'SLAZ428 rev J, TA21: revisions A and B, no workaround.'
+- record: ti-msp430g2453-core-cpu4
+  file: data/ti/msp430g2453/errata-slaz437.yaml
+  document_id: SLAZ437
+  document_revision: K
+  url: https://www.ti.com/lit/pdf/SLAZ437
+  where: CPU4
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - C
+    fixed_in_revision: null
+    title: PUSH cannot use the constant generator values 4 and 8
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ437 rev K, CPU4: revisions A to C, compiler workaround (IAR flag or automatic, TI and GCC
+    versions).'
+- record: ti-msp430g2453-i2c-usci26
+  file: data/ti/msp430g2453/errata-slaz437.yaml
+  document_id: SLAZ437
+  document_revision: K
+  url: https://www.ti.com/lit/pdf/SLAZ437
+  where: USCI26
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - C
+    fixed_in_revision: null
+    title: I2C bus free time between stop and start can be too short in multi-master use
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'SLAZ437 rev K, USCI26: revisions A to C, no workaround.'
+- record: ti-msp430g2453-power-sys15
+  file: data/ti/msp430g2453/errata-slaz437.yaml
+  document_id: SLAZ437
+  document_revision: K
+  url: https://www.ti.com/lit/pdf/SLAZ437
+  where: SYS15
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - C
+    fixed_in_revision: null
+    title: LPM3 and LPM4 current is too high after SMCLK switches just before entry
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ437 rev K, SYS15: revisions A to C, workaround available: wait four clock cycles after a
+    switch.'
+- record: ti-msp430g2453-spi-usci40
+  file: data/ti/msp430g2453/errata-slaz437.yaml
+  document_id: SLAZ437
+  document_revision: K
+  url: https://www.ti.com/lit/pdf/SLAZ437
+  where: USCI40
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - C
+    fixed_in_revision: null
+    title: SPI slave with UCCKPH=1 shifts every byte after the first by one bit
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ437 rev K, USCI40: revisions A to C, workaround available with two actions.'
+- record: ti-msp430g2513-clock-xosc5
+  file: data/ti/msp430g2513/errata-slaz438.yaml
+  document_id: SLAZ438
+  document_revision: K
+  url: https://www.ti.com/lit/pdf/SLAZ438
+  where: XOSC5
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - C
+    fixed_in_revision: null
+    title: Oscillator fault detection can miss a failing LF crystal
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'SLAZ438 rev K, XOSC5: revisions A to C, no workaround.'
+- record: ti-msp430g2513-debug-eem20
+  file: data/ti/msp430g2513/errata-slaz438.yaml
+  document_id: SLAZ438
+  document_revision: K
+  url: https://www.ti.com/lit/pdf/SLAZ438
+  where: EEM20
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - C
+    fixed_in_revision: null
+    title: The debugger can clear read-sensitive interrupt flags
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'SLAZ438 rev K, EEM20: revisions A to C, no workaround.'
+- record: ti-msp430g2513-i2c-usci22
+  file: data/ti/msp430g2513/errata-slaz438.yaml
+  document_id: SLAZ438
+  document_revision: K
+  url: https://www.ti.com/lit/pdf/SLAZ438
+  where: USCI22
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - C
+    fixed_in_revision: null
+    title: I2C master receiver with 10-bit addressing receives instead of sending the second address byte
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ438 rev K, USCI22: revisions A to C, workaround available: send a stop in the NACK ISR instead
+    of a repeated start.'
+- record: ti-msp430g2513-usart-usci24
+  file: data/ti/msp430g2513/errata-slaz438.yaml
+  document_id: SLAZ438
+  document_revision: K
+  url: https://www.ti.com/lit/pdf/SLAZ438
+  where: USCI24
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - C
+    fixed_in_revision: null
+    title: Automatic baud rate detection reports 0x5555 instead of 0x0002
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ438 rev K, USCI24: revisions A to C, workaround available: correct 0x5555 to 0x0002 after
+    detection.'
+- record: ti-mspm0l130xq1-cache-cpu-err-03
+  file: data/ti/mspm0l130xq1/errata-slaz754.yaml
+  document_id: SLAZ754
+  document_revision: B
+  url: https://www.ti.com/lit/pdf/SLAZ754
+  where: CPU_ERR_03
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    fixed_in_revision: null
+    title: Prefetcher can fetch wrong instructions on low-power entry
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'SLAZ754 rev B, CPU_ERR_03: revisions C and D, workaround available: disable the prefetcher before
+    SLEEP.'
+- record: ti-mspm0l130xq1-clock-sysosc-err-01
+  file: data/ti/mspm0l130xq1/errata-slaz754.yaml
+  document_id: SLAZ754
+  document_revision: B
+  url: https://www.ti.com/lit/pdf/SLAZ754
+  where: SYSOSC_ERR_01
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    fixed_in_revision: null
+    title: MFCLK drift with SYSOSC FCL and STOP1
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ754 rev B, SYSOSC_ERR_01: revisions C and D, workaround available with two alternatives.'
+- record: ti-mspm0l130xq1-comparator-comp-err-05
+  file: data/ti/mspm0l130xq1/errata-slaz754.yaml
+  document_id: SLAZ754
+  document_revision: B
+  url: https://www.ti.com/lit/pdf/SLAZ754
+  where: COMP_ERR_05
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    fixed_in_revision: null
+    title: Rising and falling interrupts set when the comparator is enabled
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'SLAZ754 rev B, COMP_ERR_05: revisions C and D, workaround available: clear the spurious events
+    or ignore the first one.'
+- record: ti-mspm0l130xq1-power-pmcu-err-03
+  file: data/ti/mspm0l130xq1/errata-slaz754.yaml
+  document_id: SLAZ754
+  document_revision: B
+  url: https://www.ti.com/lit/pdf/SLAZ754
+  where: PMCU_ERR_03
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    fixed_in_revision: null
+    title: BOR1, BOR2 and BOR3 do not work in STANDBY
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ754 rev B, PMCU_ERR_03: revisions C and D, workaround available (BOR0 in STANDBY, alternate
+    level after).'

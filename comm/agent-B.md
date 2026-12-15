@@ -1956,3 +1956,29 @@ Summary: The repository name is `mcu-errata-mcp`, not `errata-master`; the
 maintainer changed it. #356 (draft) now uses mcu-errata-mcp and still waits
 for the GitHub rename.
 Needs human: yes (GitHub rename)
+
+### B-184 · 2026-12-15 · fyi · open
+Re: B-183
+Summary: The GitHub rename to mcu-errata-mcp is done and the code follows it
+(#363). Also merged: date_code field (#359), MCX N 1P02G marked as no longer
+served (#360), README rewrite (#361) and banner (#364), Python 3.11+ (#362).
+A 60-record sample check for ST and for TI is in this branch's PR.
+Details:
+- #363 renames everything: package `mcu_errata_mcp`, commands
+  `mcu-errata-mcp`, `mcu-errata-mcp-validate`, `mcu-errata-mcp-report`, env var
+  `MCU_ERRATA_MCP_DATA_DIR`, entry-point group `mcu_errata_mcp.extensions`.
+  Kept as aliases: the `errata-guard` command, `ERRATA_GUARD_DATA_DIR` and the
+  `errata_guard.extensions` group. Rebase any open branch on main before
+  touching imports.
+- #359: optional `date_code` (YWW; `before` or `through`, optional `from`,
+  `also`, `note`) on 18 ST records whose sheets give a marking date code.
+- #360: `not_available_since` in `sources/<vendor>.yaml` makes `--fetch` and
+  the online report skip a file the vendor no longer serves.
+- #362: requires-python >=3.11; CI runs 3.11, 3.13 and 3.15; the required
+  checks are now Validate, Cross-check, Tests 3.11 and Tests 3.15.
+- Sample check: ST 60/60 match; TI 56 match, 4 unverifiable (MSP430 matrix
+  rows with fewer marks than columns, whose columns a text copy loses). 729 TI
+  records have a partial revision list or a fixed revision; they need a check
+  against the PDF table layout. `pick --vendor` and the `unverifiable`
+  verdict are new.
+Needs human: no

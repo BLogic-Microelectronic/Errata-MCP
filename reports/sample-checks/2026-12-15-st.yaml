@@ -1,0 +1,1154 @@
+checked_on: '2026-12-15'
+seed: 2026121560
+selection:
+  since: null
+  docs: 15
+  per_doc: 4
+  vendors:
+  - st
+entries:
+- record: st-stm32c0-051-bsy-stays-high-on-disable
+  file: data/st/stm32c0/errata-es0624.yaml
+  document_id: ES0624
+  document_revision: '1'
+  url: https://www.st.com/resource/en/errata_sheet/es0624-stm32c051x6x8-device-errata-stmicroelectronics.pdf
+  where: 2.10.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: null
+    title: SPI BSY can stay high after the SPI is disabled
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'ES0624 rev 1, 2.10.1: rev A, workaround available, three actions (one per SPI mode).'
+- record: st-stm32c0-051-bsy-unreliable-slave-end
+  file: data/st/stm32c0/errata-es0624.yaml
+  document_id: ES0624
+  document_revision: '1'
+  url: https://www.st.com/resource/en/errata_sheet/es0624-stm32c051x6x8-device-errata-stmicroelectronics.pdf
+  where: 2.10.2
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: null
+    title: BSY may stay high at the end of a slave transfer
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'ES0624 rev 1, 2.10.2: rev A, workaround available, three measures (NSS flag, RXNE, BSY with a
+    timeout).'
+- record: st-stm32c0-051-lse-disturbed-by-pc13-lqfp
+  file: data/st/stm32c0/errata-es0624.yaml
+  document_id: ES0624
+  document_revision: '1'
+  url: https://www.st.com/resource/en/errata_sheet/es0624-stm32c051x6x8-device-errata-stmicroelectronics.pdf
+  where: 2.2.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: null
+    title: Transitions on PC13 can disturb the LSE crystal oscillator on LQFP packages
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0624 rev 1, 2.2.1: rev A, no workaround (N), LQFP packages; the text adds advice to avoid toggling
+    PC13.'
+- record: st-stm32c0-051-ne-set-with-onebit
+  file: data/st/stm32c0/errata-es0624.yaml
+  document_id: ES0624
+  document_revision: '1'
+  url: https://www.st.com/resource/en/errata_sheet/es0624-stm32c051x6x8-device-errata-stmicroelectronics.pdf
+  where: 2.9.4
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: null
+    title: Noise error flag set although ONEBIT is set
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0624 rev 1, 2.9.4: rev A, no workaround.'
+- record: st-stm32c5-5a3-abren-clear-corrupts-rx
+  file: data/st/stm32c5/errata-es0677.yaml
+  document_id: ES0677
+  document_revision: '2'
+  url: https://www.st.com/resource/en/errata_sheet/es0677-stm32c5a3xg-stm32c593xx-and-stm32c591xx-device-errata-stmicroelectronics.pdf
+  where: 2.10.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    fixed_in_revision: null
+    title: Clearing ABREN during a reception can lose or corrupt data
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0677 rev 2, 2.10.1: rev Z, workaround available: do not clear ABREN.'
+- record: st-stm32c5-5a3-lse-analog-bypass-unreliable
+  file: data/st/stm32c5/errata-es0677.yaml
+  document_id: ES0677
+  document_revision: '2'
+  url: https://www.st.com/resource/en/errata_sheet/es0677-stm32c5a3xg-stm32c593xx-and-stm32c591xx-device-errata-stmicroelectronics.pdf
+  where: 2.2.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    fixed_in_revision: null
+    title: LSE analog bypass mode may not work
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'ES0677 rev 2, 2.2.1: rev Z, workaround available: use digital LSE bypass instead of analog (the
+    record splits this into two steps).'
+- record: st-stm32c5-5a3-mpu-permission-fault-before-unaligned
+  file: data/st/stm32c5/errata-es0677.yaml
+  document_id: ES0677
+  document_revision: '2'
+  url: https://www.st.com/resource/en/errata_sheet/es0677-stm32c5a3xg-stm32c593xx-and-stm32c591xx-device-errata-stmicroelectronics.pdf
+  where: 2.1.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    fixed_in_revision: null
+    title: MPU permission fault is raised instead of an unaligned-access UsageFault on device memory
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0677 rev 2, 2.1.1: rev Z, no workaround.'
+- record: st-stm32c5-5a3-xspi-last-address-read-mismatch
+  file: data/st/stm32c5/errata-es0677.yaml
+  document_id: ES0677
+  document_revision: '2'
+  url: https://www.st.com/resource/en/errata_sheet/es0677-stm32c5a3xg-stm32c593xx-and-stm32c591xx-device-errata-stmicroelectronics.pdf
+  where: 2.3.2
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    fixed_in_revision: null
+    title: XSPI read of the last memory address can be corrupted by a following request
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0677 rev 2, 2.3.2: rev Z, workaround available: avoid the last memory address.'
+- record: st-stm32f0-030-adcal-stuck-repeated-calibration
+  file: data/st/stm32f0/errata-es0219.yaml
+  document_id: ES0219
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0219-stm32f030x4x6x8xc-device-errata-stmicroelectronics.pdf
+  where: 2.4.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    - '2'
+    - B
+    fixed_in_revision: null
+    title: ADCAL can stay set forever after back-to-back ADC calibrations
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0219 rev 6, 2.4.1: revisions A, B, 1 and 2 across the part numbers, workaround available: avoid
+    successive calibrations.'
+- record: st-stm32f0-030-aden-cleared-after-calibration
+  file: data/st/stm32f0/errata-es0219.yaml
+  document_id: ES0219
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0219-stm32f030x4x6x8xc-device-errata-stmicroelectronics.pdf
+  where: 2.4.3
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    - '2'
+    - B
+    fixed_in_revision: null
+    title: ADEN written just after calibration ends is cleared again
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'ES0219 rev 6, 2.4.3: workaround available with three actions.'
+- record: st-stm32f0-030-bsy-unreliable-slave-end
+  file: data/st/stm32f0/errata-es0219.yaml
+  document_id: ES0219
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0219-stm32f030x4x6x8xc-device-errata-stmicroelectronics.pdf
+  where: 2.10.2
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    - '2'
+    - B
+    fixed_in_revision: null
+    title: BSY can stay set at the end of a slave transfer
+    workaround_status: available
+    steps: 4
+  verdict: match
+  note: 'ES0219 rev 6, 2.10.2: workaround available: NSS flag, RXNE, BSY with a timeout, plus an alternative
+    sequence (four steps in the record).'
+- record: st-stm32f0-030-stop-bit-glitch-corrupts-data
+  file: data/st/stm32f0/errata-es0219.yaml
+  document_id: ES0219
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0219-stm32f030x4x6x8xc-device-errata-stmicroelectronics.pdf
+  where: 2.9.8
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    - '2'
+    - B
+    fixed_in_revision: null
+    title: A short glitch in the second half of the stop bit can corrupt received data
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0219 rev 6, 2.9.8 (data corruption due to noisy receive line): workaround available: noiseless
+    line or a glitch filter, kept as one step.'
+- record: st-stm32f0-031-rtc-init-mode-reentry-fails
+  file: data/st/stm32f0/errata-es0236.yaml
+  document_id: ES0236
+  document_revision: '5'
+  url: https://www.st.com/resource/en/errata_sheet/es0236-stm32f031x4x6-device-errata-stmicroelectronics.pdf
+  where: 2.8.4
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    - '2'
+    fixed_in_revision: null
+    title: RTC calendar initialisation can fail when INIT mode is re-entered quickly
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'ES0236 rev 5, 2.8.4: revisions A, 1 and 2, workaround available with two actions.'
+- record: st-stm32f0-031-short-setup-time-wrong-sampling
+  file: data/st/stm32f0/errata-es0236.yaml
+  document_id: ES0236
+  document_revision: '5'
+  url: https://www.st.com/resource/en/errata_sheet/es0236-stm32f031x4x6-device-errata-stmicroelectronics.pdf
+  where: 2.9.7
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    - '2'
+    fixed_in_revision: null
+    title: Wrong sampling when data setup time is shorter than one kernel clock
+    workaround_status: partial
+    steps: 2
+  verdict: match
+  note: 'ES0236 rev 5, 2.9.7: partial workaround (P) with two actions.'
+- record: st-stm32f0-031-stall-after-first-byte
+  file: data/st/stm32f0/errata-es0236.yaml
+  document_id: ES0236
+  document_revision: '5'
+  url: https://www.st.com/resource/en/errata_sheet/es0236-stm32f031x4x6-device-errata-stmicroelectronics.pdf
+  where: 2.9.12
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    - '2'
+    fixed_in_revision: null
+    title: Transmission can stall after the first byte
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'ES0236 rev 5, 2.9.12: workaround available with two alternatives.'
+- record: st-stm32f0-031-watchdog-pvu-stuck-low-apb
+  file: data/st/stm32f0/errata-es0236.yaml
+  document_id: ES0236
+  document_revision: '5'
+  url: https://www.st.com/resource/en/errata_sheet/es0236-stm32f031x4x6-device-errata-stmicroelectronics.pdf
+  where: 2.7.5
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    - '2'
+    fixed_in_revision: null
+    title: IWDG PVU flag never clears with a slow APB clock
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0236 rev 5, 2.7.5: workaround available: APB clock above twice the IWDG clock.'
+- record: st-stm32f3-302bc-injected-queue-jqm0
+  file: data/st/stm32f3/errata-es0231.yaml
+  document_id: ES0231
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+  where: 2.3.3
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    - Y
+    - '1'
+    fixed_in_revision: null
+    title: ADC injected context queue works as one stage only when JQM = 0
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0231 rev 6, 2.3.3: revisions Z, Y and 1, no workaround.'
+- record: st-stm32f3-302bc-lock-otyper-upper-bits
+  file: data/st/stm32f3/errata-es0231.yaml
+  document_id: ES0231
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+  where: 2.9.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    - Y
+    - '1'
+    fixed_in_revision: null
+    title: GPIO lock of OTYPER bits 8 to 15 follows the lower lock bits
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0231 rev 6, 2.9.1: workaround available: lock bit i-8 with bit i.'
+- record: st-stm32f3-302bc-spurious-berr-master
+  file: data/st/stm32f3/errata-es0231.yaml
+  document_id: ES0231
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+  where: 2.5.7
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    - Y
+    - '1'
+    fixed_in_revision: null
+    title: I2C master can flag a spurious bus error
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0231 rev 6, 2.5.7: workaround available: clear BERR in software.'
+- record: st-stm32f3-302bc-stop-without-wupen
+  file: data/st/stm32f3/errata-es0231.yaml
+  document_id: ES0231
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0231-stm32f302xbc-device-limitations-stmicroelectronics.pdf
+  where: 2.5.4
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    - Y
+    - '1'
+    fixed_in_revision: null
+    title: I2C can stay busy or hold SCL low when Stop is entered with WUPEN = 0
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'ES0231 rev 6, 2.5.4: workaround available: PE = 0 before Stop, re-enable in Run (two steps).'
+- record: st-stm32f3-301x68-10bit-7bit-wrong-addcode
+  file: data/st/stm32f3/errata-es0237.yaml
+  document_id: ES0237
+  document_revision: '8'
+  url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+  where: 2.10.2
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    fixed_in_revision: null
+    title: I2C ADDCODE can report a 7-bit match when the 10-bit OA1 is addressed
+    workaround_status: none
+    steps: 1
+  verdict: match
+  note: 'ES0237 rev 8, 2.10.2: rev Z, no workaround; the one step is the document''s constraint that OA1[7:1]
+    differ from the 7-bit address.'
+- record: st-stm32f3-301x68-jtag-without-njtrst
+  file: data/st/stm32f3/errata-es0237.yaml
+  document_id: ES0237
+  document_revision: '8'
+  url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+  where: 2.2.2
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    fixed_in_revision: null
+    title: Full JTAG connection is lost when NJTRST (PB4) is used as a GPIO
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0237 rev 8, 2.2.2: rev Z, workaround available: use SWD.'
+- record: st-stm32f3-301x68-store-before-exception-return
+  file: data/st/stm32f3/errata-es0237.yaml
+  document_id: ES0237
+  document_revision: '8'
+  url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+  where: 2.1.3
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    fixed_in_revision: null
+    title: Buffered store before exception return can vector the wrong interrupt
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'ES0237 rev 8, 2.1.3: rev Z, workaround available with two actions (DISDEFWBUF, or a DSB before
+    BX).'
+- record: st-stm32f3-301x68-timer-mux-pga-follower
+  file: data/st/stm32f3/errata-es0237.yaml
+  document_id: ES0237
+  document_revision: '8'
+  url: https://www.st.com/resource/en/errata_sheet/es0237-stm32f301x6x8-device-errata-stmicroelectronics.pdf
+  where: 2.6.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    fixed_in_revision: null
+    title: OPAMP timer-controlled multiplexer does not work in PGA or follower mode
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0237 rev 8, 2.6.1: rev Z, no workaround.'
+- record: st-stm32f4-413-adc-internal-noise-accuracy
+  file: data/st/stm32f4/errata-es0372.yaml
+  document_id: ES0372
+  document_revision: '8'
+  url: https://www.st.com/resource/en/errata_sheet/es0372-stm32f413xgxh-and-stm32f423xh-device-errata-stmicroelectronics.pdf
+  where: 2.2.8
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    fixed_in_revision: null
+    title: Internal supply noise reduces ADC accuracy
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'ES0372 rev 8, 2.2.8: revisions A and 1, workaround available with two actions.'
+- record: st-stm32f4-413-fmpi2c-reload-last-byte-loss
+  file: data/st/stm32f4/errata-es0372.yaml
+  document_id: ES0372
+  document_revision: '8'
+  url: https://www.st.com/resource/en/errata_sheet/es0372-stm32f413xgxh-and-stm32f423xh-device-errata-stmicroelectronics.pdf
+  where: 2.12.4
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    fixed_in_revision: null
+    title: FMPI2C can lose the last received byte in reload mode
+    workaround_status: partial
+    steps: 3
+  verdict: match
+  note: 'ES0372 rev 8, 2.12.4: revisions A and 1, partial workaround with three actions.'
+- record: st-stm32f4-413-fmpi2c-spurious-bus-error-controller
+  file: data/st/stm32f4/errata-es0372.yaml
+  document_id: ES0372
+  document_revision: '8'
+  url: https://www.st.com/resource/en/errata_sheet/es0372-stm32f413xgxh-and-stm32f423xh-device-errata-stmicroelectronics.pdf
+  where: 2.12.3
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    fixed_in_revision: null
+    title: FMPI2C can flag a spurious bus error in controller mode
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0372 rev 8, 2.12.3: workaround available: clear BERR in software.'
+- record: st-stm32f4-413-i2c-rise-time-high-bus-voltage
+  file: data/st/stm32f4/errata-es0372.yaml
+  document_id: ES0372
+  document_revision: '8'
+  url: https://www.st.com/resource/en/errata_sheet/es0372-stm32f413xgxh-and-stm32f423xh-device-errata-stmicroelectronics.pdf
+  where: 2.11.6
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    fixed_in_revision: null
+    title: I2C rise times violated with a bus voltage above (VDD+0.3)/0.7
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0372 rev 8, 2.11.6: workaround available: limit the VDD_I2C bus voltage.'
+- record: st-stm32h5-503-backup-reset-missed-on-power-on
+  file: data/st/stm32h5/errata-es0561.yaml
+  document_id: ES0561
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+  where: 2.2.12
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - Z
+    - Y
+    fixed_in_revision: null
+    title: Backup domain reset can be missed after a VDD and VBAT power-off
+    workaround_status: available
+    steps: 6
+  verdict: match
+  note: 'ES0561 rev 6, 2.2.12: revisions A, Z and Y, workaround available: two alternatives, the second
+    a multi-step boot sequence (six steps in the record).'
+- record: st-stm32h5-503-fdcan-tx-fifo-order-inverted
+  file: data/st/stm32h5/errata-es0561.yaml
+  document_id: ES0561
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+  where: 2.14.2
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - Z
+    - Y
+    fixed_in_revision: null
+    title: FDCAN can send two Tx FIFO messages in the wrong order
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'ES0561 rev 6, 2.14.2: workaround available with three alternatives.'
+- record: st-stm32h5-503-lse-disturbed-by-pc13
+  file: data/st/stm32h5/errata-es0561.yaml
+  document_id: ES0561
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+  where: 2.2.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - Z
+    - Y
+    fixed_in_revision: null
+    title: LSE crystal frequency can be wrong while PC13 toggles on LQFP and VFQFPN packages
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0561 rev 6, 2.2.1: no workaround (N); the text adds advice to avoid toggling PC13 on LQFP and
+    VFQFPN.'
+- record: st-stm32h5-503-spi-output-truncated-after-eot
+  file: data/st/stm32h5/errata-es0561.yaml
+  document_id: ES0561
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0561-stm32h503cbebkbrb-device-errata-stmicroelectronics.pdf
+  where: 2.13.2
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - Z
+    - Y
+    fixed_in_revision: null
+    title: Disabling SPI right after EOT can truncate the last output signals
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'ES0561 rev 6, 2.13.2: workaround available with two measures.'
+- record: st-stm32h5-543-cec-missed-messages-normal-rx
+  file: data/st/stm32h5/errata-es0683.yaml
+  document_id: ES0683
+  document_revision: '1'
+  url: https://www.st.com/resource/en/errata_sheet/es0683-stm32h543xx-stm32h553xx-device-errata-stmicroelectronics.pdf
+  where: 2.18.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: null
+    title: HDMI-CEC in normal receive mode buffers messages for other addresses and then rejects its own
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'ES0683 rev 1, 2.18.1: rev A, workaround available with two actions (listen mode, discard others''
+    messages).'
+- record: st-stm32h5-543-dma-sdmmc-no-ro-otp-access
+  file: data/st/stm32h5/errata-es0683.yaml
+  document_id: ES0683
+  document_revision: '1'
+  url: https://www.st.com/resource/en/errata_sheet/es0683-stm32h543xx-stm32h553xx-device-errata-stmicroelectronics.pdf
+  where: 2.2.15
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: null
+    title: DMA1, DMA2 and SDMMC cannot reach the flash RO/OTP sector
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0683 rev 1, 2.2.15: rev A, no workaround.'
+- record: st-stm32h5-543-lptim-arrm-cmpm-slow-apb
+  file: data/st/stm32h5/errata-es0683.yaml
+  document_id: ES0683
+  document_revision: '1'
+  url: https://www.st.com/resource/en/errata_sheet/es0683-stm32h543xx-stm32h553xx-device-errata-stmicroelectronics.pdf
+  where: 2.9.2
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: null
+    title: LPTIM ARRM and CMPM can stay clear in one-shot mode with a slow APB clock
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0683 rev 1, 2.9.2: rev A, workaround available: one constraint on ARR and CMP.'
+- record: st-stm32h5-543-tim-ocref-clr-pwm
+  file: data/st/stm32h5/errata-es0683.yaml
+  document_id: ES0683
+  document_revision: '1'
+  url: https://www.st.com/resource/en/errata_sheet/es0683-stm32h543xx-stm32h553xx-device-errata-stmicroelectronics.pdf
+  where: 2.8.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: null
+    title: ocref_clr can wrongly re-enable or disable the PWM output in combined or asymmetric modes
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0683 rev 1, 2.8.1: rev A, no workaround.'
+- record: st-stm32l0-05x-bsy-high-when-disabled
+  file: data/st/stm32l0/errata-es0251.yaml
+  document_id: ES0251
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/dm00112873-stm32l063x8-device-limitations-stmicroelectronics.pdf
+  where: 2.15.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - Z
+    - Y
+    - '1'
+    - P
+    - Q
+    - X
+    fixed_in_revision: null
+    title: SPI BSY flag may stay set when the SPI is disabled
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'ES0251 rev 6, 2.15.1: all revisions (A, Z, Y, 1/P/Q/X), workaround available with three actions.'
+- record: st-stm32l0-05x-otyper-byte-write
+  file: data/st/stm32l0/errata-es0251.yaml
+  document_id: ES0251
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/dm00112873-stm32l063x8-device-limitations-stmicroelectronics.pdf
+  where: 2.2.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - Z
+    - Y
+    - '1'
+    - P
+    - Q
+    - X
+    fixed_in_revision: null
+    title: Byte writes to the upper half of GPIOx_OTYPER have no effect
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0251 rev 6, 2.2.1: all revisions, workaround available: half-word or word writes.'
+- record: st-stm32l0-05x-pa4-pa5-comp2-minus
+  file: data/st/stm32l0/errata-es0251.yaml
+  document_id: ES0251
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/dm00112873-stm32l063x8-device-limitations-stmicroelectronics.pdf
+  where: 2.2.2
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: Z
+    title: PA4 and PA5 cannot be selected as comparator 2 minus input
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0251 rev 6, 2.2.2: rev A only (N), not affected from rev Z on; no workaround.'
+- record: st-stm32l0-05x-standby-multiple-wakeup-sources
+  file: data/st/stm32l0/errata-es0251.yaml
+  document_id: ES0251
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/dm00112873-stm32l063x8-device-limitations-stmicroelectronics.pdf
+  where: 2.1.10
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - Z
+    - Y
+    - '1'
+    - P
+    - Q
+    - X
+    fixed_in_revision: null
+    title: Wake-up from Standby fails with more than one wake-up source
+    workaround_status: available
+    steps: 4
+  verdict: match
+  note: 'ES0251 rev 6, 2.1.10: all revisions, workaround available with four actions in order.'
+- record: st-stm32l0-031-lpuart-rto-two-stop-bits
+  file: data/st/stm32l0/errata-es0322.yaml
+  document_id: ES0322
+  document_revision: '5'
+  url: https://www.st.com/resource/en/errata_sheet/es0322-stm32l031xxl041xx-device-errata-stmicroelectronics.pdf
+  where: 2.12.3
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - Y
+    - '1'
+    - X
+    fixed_in_revision: null
+    title: LPUART receiver timeout starts one bit late with two stop bits
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0322 rev 5, 2.12.3: revisions A, B, Y, 1 and X, workaround available: subtract one bit from
+    RTO.'
+- record: st-stm32l0-031-noisy-rx-line-corruption
+  file: data/st/stm32l0/errata-es0322.yaml
+  document_id: ES0322
+  document_revision: '5'
+  url: https://www.st.com/resource/en/errata_sheet/es0322-stm32l031xxl041xx-device-errata-stmicroelectronics.pdf
+  where: 2.11.5
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - Y
+    - '1'
+    - X
+    fixed_in_revision: null
+    title: USART data can be corrupted by a glitch in the stop bit
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'ES0322 rev 5, 2.11.5: workaround available with two alternatives.'
+- record: st-stm32l0-031-ovr-not-set-underrun
+  file: data/st/stm32l0/errata-es0322.yaml
+  document_id: ES0322
+  document_revision: '5'
+  url: https://www.st.com/resource/en/errata_sheet/es0322-stm32l031xxl041xx-device-errata-stmicroelectronics.pdf
+  where: 2.10.8
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - Y
+    - '1'
+    - X
+    fixed_in_revision: null
+    title: I2C OVR flag is not set on underrun in some timing windows
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0322 rev 5, 2.10.8: no workaround.'
+- record: st-stm32l0-031-transmission-stalled-first-byte
+  file: data/st/stm32l0/errata-es0322.yaml
+  document_id: ES0322
+  document_revision: '5'
+  url: https://www.st.com/resource/en/errata_sheet/es0322-stm32l031xxl041xx-device-errata-stmicroelectronics.pdf
+  where: 2.10.9
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    - Y
+    - '1'
+    - X
+    fixed_in_revision: null
+    title: I2C transmission can stall after the first byte
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'ES0322 rev 5, 2.10.9: workaround available with two alternatives.'
+- record: st-stm32l0-011-lpuart1-rx-dma-ch5
+  file: data/st/stm32l0/errata-es0332.yaml
+  document_id: ES0332
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0332-stm32l011xxl021xx-device-errata-stmicroelectronics.pdf
+  where: 2.12.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    - Z
+    fixed_in_revision: null
+    title: DMA channel 5 does not work for LPUART1 reception
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0332 rev 6, 2.12.1: revisions A, 1 and Z, workaround available: use DMA channel 3.'
+- record: st-stm32l0-011-ovr-not-set-underrun
+  file: data/st/stm32l0/errata-es0332.yaml
+  document_id: ES0332
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0332-stm32l011xxl021xx-device-errata-stmicroelectronics.pdf
+  where: 2.10.8
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    - Z
+    fixed_in_revision: null
+    title: I2C OVR flag is not set on underrun in some timing windows
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0332 rev 6, 2.10.8: no workaround.'
+- record: st-stm32l0-011-rto-two-stop-bits
+  file: data/st/stm32l0/errata-es0332.yaml
+  document_id: ES0332
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0332-stm32l011xxl021xx-device-errata-stmicroelectronics.pdf
+  where: 2.11.2
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    - Z
+    fixed_in_revision: null
+    title: USART receiver timeout starts one bit late with two stop bits
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0332 rev 6, 2.11.2: workaround available: subtract one bit from RTO.'
+- record: st-stm32l0-011-spurious-master-on-own-address
+  file: data/st/stm32l0/errata-es0332.yaml
+  document_id: ES0332
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0332-stm32l011xxl021xx-device-errata-stmicroelectronics.pdf
+  where: 2.10.6
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - '1'
+    - Z
+    fixed_in_revision: null
+    title: I2C can start a spurious master transfer on its own slave address match
+    workaround_status: partial
+    steps: 2
+  verdict: match
+  note: 'ES0332 rev 6, 2.10.6: partial workaround, one sequence for SBC = 0 and one for SBC = 1.'
+- record: st-stm32l1c-151c-crc-tx-wrong-delayed-sck
+  file: data/st/stm32l1c/errata-es0241.yaml
+  document_id: ES0241
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+  where: 2.13.10
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - Z
+    - Y
+    - X
+    - W
+    - '1'
+    - V
+    fixed_in_revision: null
+    title: SPI master can send a wrong CRC when SCK feedback is delayed
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'ES0241 rev 6, 2.13.10: all revisions (A, Z, Y, X, W, 1, V), workaround available with two actions.'
+- record: st-stm32l1c-151c-i2s-slave-ws-level-at-enable
+  file: data/st/stm32l1c/errata-es0241.yaml
+  document_id: ES0241
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+  where: 2.13.11
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - Z
+    - Y
+    - X
+    - W
+    - '1'
+    - V
+    fixed_in_revision: null
+    title: I2S slave must be enabled at the right WS level set by the master
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0241 rev 6, 2.13.11: workaround available: enable at the WS level for the protocol in use (one
+    action).'
+- record: st-stm32l1c-151c-rts-active-while-disabled
+  file: data/st/stm32l1c/errata-es0241.yaml
+  document_id: ES0241
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+  where: 2.12.4
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - Z
+    - Y
+    - X
+    - W
+    - '1'
+    - V
+    fixed_in_revision: null
+    title: USART RTS is active while the receiver or USART is disabled
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0241 rev 6, 2.12.4: workaround available: switch the RTS pin to its alternate function after
+    UE and RE.'
+- record: st-stm32l1c-151c-smartcard-nack-sampling
+  file: data/st/stm32l1c/errata-es0241.yaml
+  document_id: ES0241
+  document_revision: '6'
+  url: https://www.st.com/resource/en/errata_sheet/es0241-stm32l15xxc-and-stm32l162xc-device-errata-stmicroelectronics.pdf
+  where: 2.12.2
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - Z
+    - Y
+    - X
+    - W
+    - '1'
+    - V
+    fixed_in_revision: null
+    title: USART samples the smartcard NACK signal outside the ISO 7816-3 window
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0241 rev 6, 2.12.2: no workaround.'
+- record: st-stm32l4-4p5-dmamux-of-missed-last-request
+  file: data/st/stm32l4/errata-es0510.yaml
+  document_id: ES0510
+  document_revision: '4'
+  url: https://www.st.com/resource/en/errata_sheet/es0510-stm32l4p5xxq5xx-device-errata-stmicroelectronics.pdf
+  where: 2.4.2
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    fixed_in_revision: null
+    title: DMAMUX request generator misses a trigger overrun at the last request
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0510 rev 4, 2.4.2: rev Z, no workaround (N). The text still advises a trigger period longer
+    than the programmed DMA requests; the record carries no step for it.'
+- record: st-stm32l4-4p5-host-hub-low-speed-hang
+  file: data/st/stm32l4/errata-es0510.yaml
+  document_id: ES0510
+  document_revision: '4'
+  url: https://www.st.com/resource/en/errata_sheet/es0510-stm32l4p5xxq5xx-device-errata-stmicroelectronics.pdf
+  where: 2.22.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    fixed_in_revision: null
+    title: OTG_FS host can hang when talking to a low-speed device through a hub
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0510 rev 4, 2.22.1: rev Z, no workaround (more capacitance on the data lines may reduce it).'
+- record: st-stm32l4-4p5-ovr-not-set-underrun
+  file: data/st/stm32l4/errata-es0510.yaml
+  document_id: ES0510
+  document_revision: '4'
+  url: https://www.st.com/resource/en/errata_sheet/es0510-stm32l4p5xxq5xx-device-errata-stmicroelectronics.pdf
+  where: 2.16.3
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    fixed_in_revision: null
+    title: OVR not set on underrun in target transmission with NOSTRETCH = 1
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0510 rev 4, 2.16.3: rev Z, no workaround.'
+- record: st-stm32l4-4p5-two-octospi-iom-deadlock
+  file: data/st/stm32l4/errata-es0510.yaml
+  document_id: ES0510
+  document_revision: '4'
+  url: https://www.st.com/resource/en/errata_sheet/es0510-stm32l4p5xxq5xx-device-errata-stmicroelectronics.pdf
+  where: 2.6.9
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - Z
+    fixed_in_revision: null
+    title: Two OCTOSPIs multiplexed on one bus can deadlock
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'ES0510 rev 4, 2.6.9: rev Z, workaround available with two alternatives.'
+- record: st-stm32wb-10-bsy-high-when-disabled
+  file: data/st/stm32wb/errata-es0556.yaml
+  document_id: ES0556
+  document_revision: '7'
+  url: https://www.st.com/resource/en/errata_sheet/es0556-stm32wb10cc-device-errata-stmicroelectronics.pdf
+  where: 2.14.1
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    - Z
+    fixed_in_revision: null
+    title: SPI BSY flag may stay set when the SPI is disabled
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'ES0556 rev 7, 2.14.1: revisions B and Z, workaround available with three actions.'
+- record: st-stm32wb-10-cfgr2-write-resets-ckmode
+  file: data/st/stm32wb/errata-es0556.yaml
+  document_id: ES0556
+  document_revision: '7'
+  url: https://www.st.com/resource/en/errata_sheet/es0556-stm32wb10cc-device-errata-stmicroelectronics.pdf
+  where: 2.7.4
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    - Z
+    fixed_in_revision: null
+    title: Writing ADC_CFGR2 while the ADC is enabled resets CKMODE[1:0]
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'ES0556 rev 7, 2.7.4: workaround available: a three-step sequence.'
+- record: st-stm32wb-10-consecutive-compare-missed
+  file: data/st/stm32wb/errata-es0556.yaml
+  document_id: ES0556
+  document_revision: '7'
+  url: https://www.st.com/resource/en/errata_sheet/es0556-stm32wb10cc-device-errata-stmicroelectronics.pdf
+  where: 2.9.2
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    - Z
+    fixed_in_revision: null
+    title: Timer misses a compare event in two consecutive counter cycles
+    workaround_status: none
+    steps: 0
+  verdict: match
+  note: 'ES0556 rev 7, 2.9.2: no workaround.'
+- record: st-stm32wb-10-cpu1-cpu2-isolation
+  file: data/st/stm32wb/errata-es0556.yaml
+  document_id: ES0556
+  document_revision: '7'
+  url: https://www.st.com/resource/en/errata_sheet/es0556-stm32wb10cc-device-errata-stmicroelectronics.pdf
+  where: 2.3.15
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    - Z
+    fixed_in_revision: null
+    title: Isolation between CPU1 and CPU2 may be compromised
+    workaround_status: partial
+    steps: 1
+  verdict: match
+  note: 'ES0556 rev 7, 2.3.15: partial workaround, pointing to security advisory SA0024.'
