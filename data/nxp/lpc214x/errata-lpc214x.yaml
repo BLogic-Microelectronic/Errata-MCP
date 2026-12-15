@@ -1,0 +1,403 @@
+# NXP LPC2141/42/44/46/48 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC214X ("Errata sheet LPC2141/42/44/46/48"),
+# Rev. 2.1, 2012-11-30 (revision history "2.1 20121130"; first page, footers
+# and "Date of release" "30 November 2012"). Sections 3 (functional problems,
+# Table 2), 4 (AC/DC deviations, Table 3) and 5 (errata notes, Table 4) are
+# covered: 10 + 2 + 3 entries.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revision identifiers each row lists
+#   ('-', 'A', 'B' and 'C', Table 1; '-' is the initial revision, P20).
+# - The sheet gives no "fixed" column. fixed_in_revision is the first later
+#   revision a row does not list; null where all four are listed. Section 4.1
+#   says ESD.1 is fixed from 'A' on, which matches.
+# - Table 4 prints the note ids as "Note 1" to "Note 3"; the section headings
+#   print Note.1 to Note.3, the form vendor_ref uses.
+# - part_numbers are the base part numbers of the document keywords. Note.2
+#   applies to the LPC2144 only (date codes up to 0547, tag date-code).
+# - The product page dates this revision 5 December 2012; the records use the
+#   sheet's own date.
+# - page is the page the contents list gives for the section.
+# - Peripheral classes are ours: Core.1 is core, MAM (memory accelerator for
+#   the flash) is flash, SPI and SSP are spi, DC/DC is power, USB (device
+#   controller) is usbd, WDT is watchdog, the ESD entries are system (tag
+#   esd), Note.1 (P0.31 at reset) and Note.3 (P0.25 input current) are gpio,
+#   Note.2 (ADC1) is adc.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc214x-core-core-1
+  vendor_ref: Core.1
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc214x-flash-mam-1
+  vendor_ref: MAM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: flash
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc214x-flash-mam-2
+  vendor_ref: MAM.2
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: B
+  peripheral: flash
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '3.3'
+    page: 6
+- id: nxp-lpc214x-spi-spi-1
+  vendor_ref: SPI.1
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: spi
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '3.4'
+    page: 7
+- id: nxp-lpc214x-spi-ssp-1
+  vendor_ref: SSP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: spi
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '3.5'
+    page: 8
+- id: nxp-lpc214x-timer-timer-1
+  vendor_ref: Timer.1
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: B
+  peripheral: timer
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '3.6'
+    page: 9
+- id: nxp-lpc214x-power-dc-dc-1
+  vendor_ref: DC/DC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: B
+  peripheral: power
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '3.7'
+    page: 10
+- id: nxp-lpc214x-usbd-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: usbd
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '3.8'
+    page: 11
+- id: nxp-lpc214x-watchdog-wdt-1
+  vendor_ref: WDT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: B
+  peripheral: watchdog
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '3.9'
+    page: 12
+- id: nxp-lpc214x-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '3.10'
+    page: 13
+- id: nxp-lpc214x-system-esd-1
+  vendor_ref: ESD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: system
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '4.1'
+    page: 14
+  tags:
+  - esd
+- id: nxp-lpc214x-system-esd-2
+  vendor_ref: ESD.2
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: B
+  peripheral: system
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '4.2'
+    page: 14
+  tags:
+  - esd
+- id: nxp-lpc214x-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '5.1'
+    page: 15
+- id: nxp-lpc214x-adc-note-2
+  vendor_ref: Note.2
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2144
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: B
+  peripheral: adc
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '5.2'
+    page: 15
+  tags:
+  - date-code
+- id: nxp-lpc214x-gpio-note-3
+  vendor_ref: Note.3
+  reference_only: true
+  vendor: nxp
+  family: lpc214x
+  part_numbers:
+  - LPC2141
+  - LPC2142
+  - LPC2144
+  - LPC2146
+  - LPC2148
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC214X
+    document_revision: '2.1'
+    date: '2012-11-30'
+    title: Errata sheet LPC2141/42/44/46/48
+    url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+    section: '5.3'
+    page: 15

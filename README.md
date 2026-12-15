@@ -307,6 +307,11 @@ section), a count per peripheral and the source document once. Ask again with
 | LPC1549, LPC1548, LPC1547, LPC1519, LPC1518, LPC1517 | NXP ES_LPC15XX (reference only) | Rev 2.4 (2018-03-07) | 7 |
 | LPC1759, LPC1758, LPC1756, LPC1754, LPC1752, LPC1751 | NXP ES_LPC175X (reference only) | Rev 8.7 (2022-01-11) | 20 |
 | LPC4088, LPC4078, LPC4076, LPC4074, LPC4072 | NXP ES_LPC407X_8X (reference only) | Rev 2.1 (2022-01-11) | 4 |
+| LPC2141, LPC2142, LPC2144, LPC2146, LPC2148 | NXP ES_LPC214X (reference only) | Rev 2.1 (2012-11-30) | 15 |
+| LPC2378, LPC2388 | NXP ES_LPC2378_88 (reference only) | Rev 6.1 (2012-07-01) | 25 |
+| LPC2468 | NXP ES_LPC2468 (reference only) | Rev 11.1 (2012-07-01) | 24 |
+| LPC2138 | NXP ES_LPC2138 (reference only) | Rev 2 (2011-03-01) | 19 |
+| LPC3250 | NXP ES_LPC3250 (reference only) | Rev 9 (2011-06-01) | 12 |
 | RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |

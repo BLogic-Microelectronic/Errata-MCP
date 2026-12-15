@@ -19,7 +19,8 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 `tests/query/test_nxp_lpc11u_12_13_data.py`, `tests/query/test_nxp_lpc15_175_407_data.py`,
 `tests/query/test_nxp_lpc18_43_flash_data.py`,
 `tests/query/test_nxp_lpc80x_83x_data.py`, `tests/query/test_nxp_lpc54_51_data.py` and
-`tests/query/test_nxp_lpc55_data.py`. A sheet that prints only a month (or
+`tests/query/test_nxp_lpc55_data.py`; the ARM7/ARM9 sheets by
+`tests/query/test_nxp_lpc2_32_data.py`. A sheet that prints only a month (or
 no date) is cited with `YYYY-MM` (or null) under schema v0.4 (P21); no day is
 filled in.
 
@@ -79,6 +80,11 @@ filled in.
 | LPC1549/48/47/19/18/17 | ES_LPC15XX | Rev. 2.4 (2018-03-07) | 7 |
 | LPC1759/58/56/54/52/51 | ES_LPC175X | Rev. 8.7 (2022-01-11) | 20 |
 | LPC408x/407x | ES_LPC407X_8X | Rev. 2.1 (2022-01-11) | 4 |
+| LPC2141/42/44/46/48 | ES_LPC214X | Rev. 2.1 (2012-11-30) | 15 |
+| LPC2378/88 | ES_LPC2378_88 | Rev. 6.1 (2012-07-01) | 25 |
+| LPC2468 | ES_LPC2468 | Rev. 11.1 (2012-07-01) | 24 |
+| LPC2138 | ES_LPC2138 | Rev. 2 (2011-03-01) | 19 |
+| LPC3250 | ES_LPC3250 | Rev. 9 (2011-06-01) | 12 |
 
 ## LPC55S6x
 
@@ -576,6 +582,51 @@ where the contents list sits. The contents list is used instead.
   RTC.1 `rtc`, UART.1 `usart`, USB.1 `usb_otg`, ETHERNET.1 `ethernet`, Note.1
   (pin glitch at power-up) `gpio`.
 
+## LPC214x, LPC2378/88, LPC2468, LPC2138 and LPC3250 (ARM7/ARM9)
+
+- Errata sheets ES_LPC214X Rev. 2.1 ("2.1 20121130"; first page, footers and
+  "Date of release" 30 November 2012), ES_LPC2378_88 Rev. 6.1 and ES_LPC2468
+  Rev. 11.1 (both "20120701", 1 July 2012), ES_LPC2138 Rev. 2 ("2 20110301",
+  1 March 2011) and ES_LPC3250 Rev. 9 ("9 20110601", 1 June 2011). Where the
+  product page lists another date (5 December 2012 for ES_LPC214X, 16 March
+  2011 for ES_LPC2138) the printed one is used. Each read twice on
+  www.nxp.com on 2026-12-15; the addresses are the ones NXP's product pages
+  (LPC2144, LPC2138) or a search on nxp.com list.
+- Data is in `data/nxp/lpc214x/`, `lpc2378/` (LPC2378 and LPC2388),
+  `lpc2468/`, `lpc2138/` and `lpc3250/`. Sections 3 (functional problems),
+  4 (AC/DC deviations) and 5 (errata notes; LPC3250 has none). `page` is the
+  page the contents list gives for the section.
+- Revisions: field R of the marking (the last line on LPC214x, LPC2138 and
+  LPC3250, the third line on LPC2378/88 and LPC2468), kept as `id_value` as
+  for LPC176x: `-` (P20), `A`, `B`, `C` on LPC214x; `-`, `A`, `B`, `D` on
+  LPC2378/88 and LPC2468; `-` to `D` on LPC2138; `-` and `A` on LPC3250. No
+  register value is given (the LPC2468 Ethernet.1 section reads an Ethernet
+  MAC module id to tell `-` from later parts; the map does not use it).
+- The tables list revision identifiers, not a "fixed" column.
+  `fixed_in_revision` is the first later revision a row does not list, null
+  where the row runs to the last revision. The fixes the sections name match
+  that (ESD.1 from `A` on LPC214x, from `C` on LPC2138). LPC2138 Power
+  Down.1 lists `A` only, so it is fixed in `B`. LPC2378/88 and LPC2468 Note.2
+  list `D` only (code timing of that revision's memory accelerator).
+- ES_LPC214X and ES_LPC2138 print the note ids as "Note 1" in Table 4 and
+  "Note.1" in the section headings; `vendor_ref` uses Note.1, as elsewhere.
+- Narrowed parts: LPC214x Note.2 is LPC2144 only (date codes up to 0547, tag
+  `date-code`); LPC2378/88 USB.4 (host controller) is LPC2388 only.
+- ES_LPC2138 names the LPC2138 only; the LPC2138/01 parts have their own
+  sheet (see below). ES_LPC3250 names LPC3250FET296 and LPC3250FET296/01: its
+  Table 1 says revision `A` parts with and without /01 are the same and that
+  `-` does not apply to /01 parts, so the records list `LPC3250`.
+- Peripheral classes: Core is `core`; MAM (flash accelerator) and Flash are
+  `flash`; SPI and SSP `spi`; DC/DC, Deep power-down, Power Down, BOD and
+  VBAT `power`; EMC and LPC3250 NOR.1 `fsmc`; DDR `ddr`; INT `interrupt`;
+  HSUART and UART `usart`; MCPWM and PWM `pwm`; PLL `clock`; SRAM `ram`; WDT
+  `watchdog`; the LPC214x USB (device only) `usbd`, the LPC2378/88, LPC2468
+  and LPC3250 USB entries `usb_otg` (as for LPC176x). The ESD entries (RTCX1
+  or Reset_N pin) are `system` with the tag `esd`. Notes about a pin (P0.31
+  at reset, input current above VDD(I/O)) are `gpio`, LPC214x Note.2 (ADC1)
+  `adc`, LPC2138 Note.1 (battery current with the RTC) `rtc`, the revision
+  `D` memory accelerator note `flash`.
+
 ## Not covered
 
 - i.MX RT1050 (IMXRT1050CE Rev. 3), RT1024 (IMXRT1024CE Rev. 2), RT1020
@@ -594,4 +645,7 @@ where the contents list sits. The contents list is used instead.
   by the /01 suffix, which a part number here cannot hold (letters, digits,
   `_` and `-` only), so the records could not be told apart from those of
   ES_LPC1311_13. Left out.
+- LPC2138/01 (ES_LPC2138_01 Rev. 2.1, 1 May 2012 per its title page as a
+  search lists it; not read further): the same /01 problem; its records
+  could not be told apart from those of ES_LPC2138. Left out.
 - Other NXP families.
