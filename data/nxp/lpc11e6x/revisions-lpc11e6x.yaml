@@ -1,0 +1,31 @@
+# Silicon revisions of the LPC11E6x, from NXP errata sheet ES_LPC11E6X ("Errata
+# sheet LPC11E6x"), Rev. 1.2, 2024-01-19.
+# Section 1 (Product identification, Table 1): field R near the end of the
+# date-code line of the top-side marking ("xxxyywwxR[x]") gives the revision;
+# only 'A' (initial) is listed. The sheet gives no register value.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc11e6x
+part_numbers: [LPC11E67, LPC11E68]
+id_source:
+  location: Package marking, date-code line
+  field: Revision letter (field R)
+  notes: >-
+    The last letter of the date-code line of the top-side marking
+    ("xxxyywwxR[x]"): the third line on LQFP100 and LQFP64, the fourth on
+    LQFP48. No register that holds the revision is given in the errata
+    sheet.
+revisions:
+  - name: A
+    id_value: A
+    notes: Initial device revision.
+source:
+  document_id: ES_LPC11E6X
+  document_revision: "1.2"
+  date: "2024-01-19"
+  title: Errata sheet LPC11E6x
+  url: https://www.nxp.com/docs/en/errata/ES_LPC11E6X.pdf
+  section: "1"
+  page: 2

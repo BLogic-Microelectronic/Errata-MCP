@@ -15,8 +15,10 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 `tests/query/test_nxp_lpc43x0_data.py`, `tests/query/test_nxp_lpc18x0_data.py`,
 `tests/query/test_nxp_lpc8xx_data.py`, `tests/query/test_nxp_mcxa_data.py`,
 `tests/query/test_nxp_kinetisk_data.py`, `tests/query/test_nxp_imxrt1060_data.py`,
-`tests/query/test_nxp_lpc11xx_data.py`, `tests/query/test_nxp_lpc18_43_flash_data.py`,
-`tests/query/test_nxp_lpc80x_83x_data.py` and `tests/query/test_nxp_lpc54_51_data.py`. A sheet that prints only a month (or
+`tests/query/test_nxp_lpc11xx_data.py`, `tests/query/test_nxp_lpc11e_u_data.py`,
+`tests/query/test_nxp_lpc18_43_flash_data.py`,
+`tests/query/test_nxp_lpc80x_83x_data.py` and
+`tests/query/test_nxp_lpc54_51_data.py`. A sheet that prints only a month (or
 no date) is cited with `YYYY-MM` (or null) under schema v0.4 (P21); no day is
 filled in.
 
@@ -56,6 +58,12 @@ filled in.
 | LPC1125/24 | ES_LPC1125 | Rev. 1 (2015-02-11) | 5 |
 | LPC11Axx | ES_LPC11AXX | Rev. 2 (2013-01-15) | 4 |
 | LPC11C12/14/22/24 | ES_LPC11CXX | Rev. 4.1 (2016-02-23) | 6 |
+| LPC11D14 | ES_LPC11D14 | Rev. 2 (2013-01-17) | 5 |
+| LPC11E11/12/13/14 | ES_LPC11E1X | Rev. 2 (2013-02-01) | 4 |
+| LPC11E35/36/37 | ES_LPC11E3X | Rev. 1.2 (2014-09-17) | 3 |
+| LPC11E67/68 | ES_LPC11E6X | Rev. 1.2 (2024-01-19) | 2 |
+| LPC11U12/13/14 | ES_LPC11U1X | Rev. 3.1 (2013-09-30) | 8 |
+| LPC11U23/24 | ES_LPC11U2X | Rev. 3.2 (2018-03-07) | 6 |
 
 ## LPC55S6x
 
@@ -429,6 +437,32 @@ where the contents list sits. The contents list is used instead.
 - Peripheral classes: VDD, DPD and UVLO entries are `power`, ROM.1 and
   LPC11Axx Note.2 (boot ROM power profiles) `rom`, Note.1 (pin glitch at
   power-up) `gpio`.
+
+## LPC11D14, LPC11E1x, LPC11E3x, LPC11E6x, LPC11U1x and LPC11U2x
+
+- Errata sheets ES_LPC11D14 Rev. 2 ("2 20130117"), ES_LPC11E1X Rev. 2
+  ("2 20130201"), ES_LPC11E3X Rev. 1.2 ("1.2 20140917"), ES_LPC11E6X
+  Rev. 1.2 ("v. 1.2, 19 January 2024"), ES_LPC11U1X Rev. 3.1
+  ("3.1 20130930") and ES_LPC11U2X Rev. 3.2 ("3.2 20180307"): the dates are
+  the revision history rows, which match the first pages. Each read twice on
+  nxp.com on 2026-12-15. Data is in `data/nxp/lpc11d14/`, `lpc11e1x/`,
+  `lpc11e3x/`, `lpc11e6x/`, `lpc11u1x/` and `lpc11u2x/`.
+- Sections 3 (functional problems) and 5 (errata notes); no sheet lists an
+  AC/DC deviation, and LPC11E6x has no errata notes. `page` is the page
+  footer where the section starts.
+- Revisions: field R of the date-code line of the marking, kept as
+  `id_value` as for LPC11xx. LPC11D14, LPC11E1x and LPC11U2x start at 'B'.
+  LPC11U1x has 'A' and 'B': IRC.1, USART.1, USART.2 and USB.1 list 'A' only
+  and are fixed in 'B'. The other sheets have one revision and no fix.
+- `part_numbers` are the base part numbers of the document keywords.
+  LPC11E1x Note.2 is about LPC11E14/401 parts up to a date code: its record
+  lists LPC11E14 and has the tag `date-code`.
+- ES_LPC11U2X Table 2 prints USB.ROM.3; its heading and revision history say
+  USB_ROM.3, which `vendor_ref` uses.
+- Peripheral classes: IRC is `clock`, USART and UART `usart`, USB `usb_otg`
+  (as for LPC176x), ROM.1 and the USB_ROM entries (drivers in ROM) `rom`,
+  LPC11U1x Note.2 (UART ISP entry pins) `rom`, LPC11E1x Note.2 (an SRAM range)
+  `ram`, VDD.1 `power`, Note.1 (pin glitch at power-up) `gpio`.
 
 ## Not covered
 
