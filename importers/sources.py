@@ -252,7 +252,8 @@ def identity_problem(
     rev = re.escape(revision.strip())
     end = r"(?![0-9A-Za-z]|\.\d)"
     if " " in revision.strip():  # worded, such as "Release 13"
-        pattern = rf"\b{rev}{end}"
+        words = r"\s+".join(re.escape(w) for w in revision.split())
+        pattern = rf"\b{words}{end}"
     else:
         pattern = rf"\b(?:Rev(?:ision)?|Version)\.?\s*{rev}{end}"
     if re.search(pattern, text, re.IGNORECASE):
