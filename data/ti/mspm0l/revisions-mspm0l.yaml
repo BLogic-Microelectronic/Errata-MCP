@@ -7,11 +7,16 @@
 # the chip cannot tell them apart; the revision letter on the package can.
 # SLAZ741E does not name the register; DEVICEID.VERSION is the name SLAZ742
 # uses for the same factory value on MSPM0G, so id_source is unverified.
+#
+# MSPM0L1303 to MSPM0L1306 are listed on their own (the MSPM0L130x datasheet,
+# SLASEX0, names these four) so that a query such as "MSPM0L1306" picks this
+# map rather than the MSPM0L130x-Q1 one (SLAZ754, family mspm0l130xq1), which
+# would otherwise match more characters.
 schema_version: "0.2"
 kind: revision_map
 vendor: ti
 family: mspm0l
-part_numbers: [MSPM0L110x, MSPM0L13xx]
+part_numbers: [MSPM0L110x, MSPM0L1303, MSPM0L1304, MSPM0L1305, MSPM0L1306, MSPM0L13xx]
 id_source:
   location: DEVICEID
   field: VERSION

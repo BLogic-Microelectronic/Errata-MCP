@@ -1,0 +1,31 @@
+# Silicon revisions of the MSPM0C1105 and MSPM0C1106 (and their -Q1 parts),
+# from TI SLAZ761D section 6.1 ("Device Symbolization and Revision
+# Identification"), Table 6-1 ("Die Revisions"): the revision letter on the
+# package maps to a version value in the device factory constants memory.
+# SLAZ761D does not name the register; DEVICEID.VERSION is the name SLAZ742
+# uses for the same factory value on MSPM0G, so id_source is unverified.
+# MSPM0C1103 and MSPM0C1104 are covered by SLAZ753 (family mspm0c).
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.4'
+kind: revision_map
+vendor: ti
+family: mspm0c1105
+part_numbers:
+- MSPM0C1105
+- MSPM0C1106
+id_source:
+  location: DEVICEID
+  field: VERSION
+  notes: Factory constants memory (SLAZ761D Table 6-1); register name taken from SLAZ742.
+revisions:
+- name: B
+  id_value: '1'
+source:
+  document_id: SLAZ761
+  document_revision: D
+  date: '2026-11'
+  title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+  url: https://www.ti.com/lit/pdf/SLAZ761
+  section: 6.1, Table 6-1
+unverified_fields:
+- id_source
