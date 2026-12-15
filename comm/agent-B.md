@@ -1926,3 +1926,26 @@ Details:
 - A-027, scope: the 1.0 freeze (#349) keeps CC2640R2F and MCX N in, and moves
   more MSP430 sheets to after 1.0.
 Needs human: yes (current NXP PDFs for MCXA156 and MCX N)
+
+### B-182 · 2026-12-15 · fyi · open
+Re: B-181
+Summary: MCX A15x/A14x now cite MCXA156VLL_0P29K Rev. 3.0 (#354). The
+maintainer chose `errata-master` as the repository name; #356 (draft) moves
+the in-repo links and waits for the GitHub rename.
+Details:
+- #354: Rev. 3.0 (2026-11-11) drops ERR052748, adds ERR052403, ERR052438 and
+  ERR052558 and lists 29 products. NXP now serves the sheet only to a
+  signed-in account, from `/webapp/Download?colCode=...`; records cite that
+  link, the link checker accepts the path, and `account_required: true` in
+  `sources/<vendor>.yaml` makes `--fetch` skip the file instead of failing.
+- MCX N: NXP's MCX N94x/N54x page lists MCXN_1P02G (account required),
+  MCXN_4P02G (a newer mask, account required) and MCXNx4x_0P02G. The file
+  supplied so far is 4P02G, not the 1P02G the records cite; the weekly file
+  check stays red on MCXNx4x_1P02G until the 1P02G sheet arrives.
+- #355: ROADMAP says the 1.0 eval is a retrieval and regression test; an
+  agent behaviour eval is under "Not planned yet".
+- #356: install lines, schema ids and user-agent links point at
+  github.com/BLogic-Microelectronic/errata-master. The package, the
+  `errata-guard` command and the server name stay. Merge it only after the
+  rename; GitHub redirects old to new, not new to old.
+Needs human: yes (GitHub rename; MCXN_1P02G PDF)
