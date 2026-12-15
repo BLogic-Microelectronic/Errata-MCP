@@ -1,0 +1,184 @@
+# NXP LPC81xM errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC81XM ("Errata sheet LPC81xM"), Rev. 3.2,
+# 2018-04-03 (revision history "3.2 20180403"; page footers "3 April 2018").
+# Section 3 (functional problems, Table 2) has seven entries; Tables 3
+# (AC/DC deviations) and 4 (errata notes) are empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies Table 2 for device revisions '1A', '2A'
+#   and '4C' (Table 1).
+# - The sheet gives no "fixed" column. fixed_in_revision is the first later
+#   revision the table does not list ('4C' after '2A'); null where the row
+#   runs to '4C'. Section 3.1 also says CMP.1 is fixed on the LPC810M021FN8
+#   "revision C", which is '4C'.
+# - CMP.1 applies to the LPC810M021FN8 only (section 3.1), so its
+#   part_numbers list LPC810 alone. The other records list LPC810, LPC811 and
+#   LPC812, the bases of the six parts the document keywords name.
+# - page is the page number of the sheet's contents list where the section
+#   starts (the printed page number; page 1 is the cover page).
+# - Peripheral classes are ours: CMP is comparator, DPD, PD and VDD are
+#   power, FLASHCFG is flash, SYSOSC is clock.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc81x-comparator-cmp-1
+  vendor_ref: CMP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc81x
+  part_numbers:
+  - LPC810
+  affected_silicon_revisions:
+  - 1A
+  - 2A
+  fixed_in_revision: 4C
+  peripheral: comparator
+  source:
+    document_id: ES_LPC81XM
+    document_revision: '3.2'
+    date: '2018-04-03'
+    title: Errata sheet LPC81xM
+    url: https://www.nxp.com/docs/en/errata/ES_LPC81XM.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc81x-power-dpd-1
+  vendor_ref: DPD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc81x
+  part_numbers:
+  - LPC810
+  - LPC811
+  - LPC812
+  affected_silicon_revisions:
+  - 1A
+  - 2A
+  fixed_in_revision: 4C
+  peripheral: power
+  source:
+    document_id: ES_LPC81XM
+    document_revision: '3.2'
+    date: '2018-04-03'
+    title: Errata sheet LPC81xM
+    url: https://www.nxp.com/docs/en/errata/ES_LPC81XM.pdf
+    section: '3.2'
+    page: 5
+- id: nxp-lpc81x-flash-flashcfg-1
+  vendor_ref: FLASHCFG.1
+  reference_only: true
+  vendor: nxp
+  family: lpc81x
+  part_numbers:
+  - LPC810
+  - LPC811
+  - LPC812
+  affected_silicon_revisions:
+  - 1A
+  - 2A
+  fixed_in_revision: 4C
+  peripheral: flash
+  source:
+    document_id: ES_LPC81XM
+    document_revision: '3.2'
+    date: '2018-04-03'
+    title: Errata sheet LPC81xM
+    url: https://www.nxp.com/docs/en/errata/ES_LPC81XM.pdf
+    section: '3.3'
+    page: 6
+- id: nxp-lpc81x-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc81x
+  part_numbers:
+  - LPC810
+  - LPC811
+  - LPC812
+  affected_silicon_revisions:
+  - 1A
+  - 2A
+  fixed_in_revision: 4C
+  peripheral: i2c
+  source:
+    document_id: ES_LPC81XM
+    document_revision: '3.2'
+    date: '2018-04-03'
+    title: Errata sheet LPC81xM
+    url: https://www.nxp.com/docs/en/errata/ES_LPC81XM.pdf
+    section: '3.4'
+    page: 7
+- id: nxp-lpc81x-power-pd-1
+  vendor_ref: PD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc81x
+  part_numbers:
+  - LPC810
+  - LPC811
+  - LPC812
+  affected_silicon_revisions:
+  - 1A
+  - 2A
+  fixed_in_revision: 4C
+  peripheral: power
+  source:
+    document_id: ES_LPC81XM
+    document_revision: '3.2'
+    date: '2018-04-03'
+    title: Errata sheet LPC81xM
+    url: https://www.nxp.com/docs/en/errata/ES_LPC81XM.pdf
+    section: '3.5'
+    page: 8
+- id: nxp-lpc81x-clock-sysosc-1
+  vendor_ref: SYSOSC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc81x
+  part_numbers:
+  - LPC810
+  - LPC811
+  - LPC812
+  affected_silicon_revisions:
+  - 1A
+  - 2A
+  - 4C
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: ES_LPC81XM
+    document_revision: '3.2'
+    date: '2018-04-03'
+    title: Errata sheet LPC81xM
+    url: https://www.nxp.com/docs/en/errata/ES_LPC81XM.pdf
+    section: '3.6'
+    page: 9
+- id: nxp-lpc81x-power-vdd-1
+  vendor_ref: VDD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc81x
+  part_numbers:
+  - LPC810
+  - LPC811
+  - LPC812
+  affected_silicon_revisions:
+  - 1A
+  - 2A
+  - 4C
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC81XM
+    document_revision: '3.2'
+    date: '2018-04-03'
+    title: Errata sheet LPC81xM
+    url: https://www.nxp.com/docs/en/errata/ES_LPC81XM.pdf
+    section: '3.7'
+    page: 9

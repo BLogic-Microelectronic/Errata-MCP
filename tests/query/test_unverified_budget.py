@@ -24,7 +24,10 @@ RECORD_BUDGET = {
     # 31 i.MX RT1170 reference-only records: the sheet names the "i.MX RT1170A",
     # not part numbers, so part_numbers is unverified (B-081). 42 i.MX RT1060
     # records (silicon A 22, B 20): the same, the sheets name no parts (B-115).
-    "nxp": (74, 75),
+    # ES_LPC82X and ES_LPC83X SYSOSC.2: the table id differs from the section
+    # heading (SYSOSC.1), so vendor_ref is unverified; ES_LPC436X_FLASH PMC.1
+    # names revision '-', which that sheet's Table 1 lacks.
+    "nxp": (77, 78),
     # ES0596 2.21.2: Table 3 prints that row as 2.20.3, so its revisions are
     # unverified (A-013). ES0644 2.2.9: the extracted workaround drops the
     # name of the RTC clock to use, so the workaround is unverified (B-141).
@@ -50,8 +53,9 @@ REVISION_MAP_BUDGET = {
     # package marking only, with no register value. MCX A17x and A15x/A14x:
     # the sheets name a mask set and say nothing about how to read it. Kinetis
     # K (mask 1N83J): the same (B-114). i.MX RT1060: revisions A and B come
-    # from the sheet titles only (B-115).
-    "nxp": 8,
+    # from the sheet titles only (B-115). LPC802, LPC81xM, LPC82x and LPC83x:
+    # package marking only, as for LPC84x.
+    "nxp": 12,
     # STM32F030 (ES0219): note 2 on the REV_ID source does not fit the part,
     # so the three maps mark id_source unverified. STM32H7P4/H7P5 (ES0678):
     # Table 2 names no register for REV_ID. STM32F410 (ES0325): Table 3 has a
