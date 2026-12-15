@@ -48,6 +48,11 @@ planned yet").
   peripheral filter, a free-text search and an NXP reference-only chip. Keep
   the questions, the expected record ids and the results in the repository so
   the eval can be run again on the release commit.
+  What it measures: whether the right records come back for a question, so it
+  is a retrieval and regression test. It does not measure whether an agent
+  that has these errata writes better code. That is enough for 1.0 (the
+  maintainer agreed on 2026-12-15); a behaviour eval is listed under "Not
+  planned yet".
 - [x] **Clean install check.** 2026-12-15, with an empty uv cache: the
   README's `uvx --from git+https://github.com/BLogic-Microelectronic/Errata-MCP errata-guard --help`
   built and ran main (f92b408). Over stdio the server answered `initialize`,
@@ -169,6 +174,11 @@ carry no check mark). SLAZ766A likewise describes UNICOMMUART_ERR_08 and
 UNICOMMUART_ERR_11 without listing them as affecting the device.
 
 ## Not planned yet
+
+Agent behaviour eval: give a coding agent tasks where a known erratum matters
+(for example an I2C driver on an affected STM32 revision), once with the MCP
+server and once without, and score whether the code avoids or works around the
+erratum. The 1.0 eval only checks that the right records come back.
 
 Distribution work (PyPI package, git tags, GitHub releases, Dockerfile, Glama
 configuration) waits until the maintainers ask for it.
