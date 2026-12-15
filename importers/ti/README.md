@@ -398,7 +398,9 @@ below), in our own words.
 - Written from the PDF the maintainer supplied. The sheet prints only
   "Revised January 2020", so the date is month-only (schema 0.4). Table 1
   marks all nine advisories for F and G. `vendor_ref` and `source.section`
-  are the advisory numbers as printed ("Advisory 01" and so on).
+  are the advisory numbers as printed ("Advisory 01" and so on);
+  `ti_table.yes_matrix` keys Table 1 by those numbers and reads its column
+  "F, G" as both revisions.
 - Peripherals: the SSI slave advisories `spi`, the XOSC_HF/RCOSC_HF switch
   `clock`, Sensor Controller VDDR recharge and the BOD lock-up `power`, the
   BLE modem and RF core advisories `radio`, and RESET_SRC `reset`.
