@@ -1,0 +1,136 @@
+# NXP LPC83x errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC83X ("Errata sheet LPC83x"), Rev. 1.2,
+# 2022-04-13 (first page, page footers and "Date of release" print 13 April
+# 2022; the revision history row says "1.2 20220104"; the records use the
+# printed release date). Section 3 (functional problems, Table 2: four
+# entries) and section 5 (errata notes, Table 4: one entry); Table 3 (AC/DC
+# deviations) is empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies Table 2 for device revisions '1A' and
+#   '1B' (Table 1). Table 4 has no revision column; section 5.1 says BOD.1
+#   has no workaround on '1A' and is fixed on '1B'.
+# - SYSOSC.2: Table 2 names it SYSOSC.2, the heading of section 3.2 says
+#   SYSOSC.1. The record keeps the table's id and lists vendor_ref as
+#   unverified.
+# - part_numbers: LPC834 and LPC832 (LPC834M101FHI33 and LPC832M101FDH20).
+# - page is the page number of the sheet's contents list where the section
+#   starts (the printed page number; page 1 is the cover page).
+# - Peripheral classes are ours: DPD, VDD and BOD are power, SYSOSC is clock,
+#   UART is usart.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc83x-power-dpd-2
+  vendor_ref: DPD.2
+  reference_only: true
+  vendor: nxp
+  family: lpc83x
+  part_numbers:
+  - LPC834
+  - LPC832
+  affected_silicon_revisions:
+  - 1A
+  - 1B
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC83X
+    document_revision: '1.2'
+    date: '2022-04-13'
+    title: Errata sheet LPC83x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC83X.pdf
+    section: '3.1'
+    page: 4
+- id: nxp-lpc83x-clock-sysosc-2
+  vendor_ref: SYSOSC.2
+  reference_only: true
+  vendor: nxp
+  family: lpc83x
+  part_numbers:
+  - LPC834
+  - LPC832
+  affected_silicon_revisions:
+  - 1A
+  - 1B
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: ES_LPC83X
+    document_revision: '1.2'
+    date: '2022-04-13'
+    title: Errata sheet LPC83x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC83X.pdf
+    section: '3.2'
+    page: 5
+  unverified_fields:
+  - vendor_ref
+- id: nxp-lpc83x-usart-uart-1
+  vendor_ref: UART.1
+  reference_only: true
+  vendor: nxp
+  family: lpc83x
+  part_numbers:
+  - LPC834
+  - LPC832
+  affected_silicon_revisions:
+  - 1A
+  - 1B
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: ES_LPC83X
+    document_revision: '1.2'
+    date: '2022-04-13'
+    title: Errata sheet LPC83x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC83X.pdf
+    section: '3.3'
+    page: 5
+- id: nxp-lpc83x-power-vdd-1
+  vendor_ref: VDD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc83x
+  part_numbers:
+  - LPC834
+  - LPC832
+  affected_silicon_revisions:
+  - 1A
+  - 1B
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC83X
+    document_revision: '1.2'
+    date: '2022-04-13'
+    title: Errata sheet LPC83x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC83X.pdf
+    section: '3.4'
+    page: 7
+- id: nxp-lpc83x-power-bod-1
+  vendor_ref: BOD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc83x
+  part_numbers:
+  - LPC834
+  - LPC832
+  affected_silicon_revisions:
+  - 1A
+  fixed_in_revision: 1B
+  peripheral: power
+  source:
+    document_id: ES_LPC83X
+    document_revision: '1.2'
+    date: '2022-04-13'
+    title: Errata sheet LPC83x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC83X.pdf
+    section: '5.1'
+    page: 8

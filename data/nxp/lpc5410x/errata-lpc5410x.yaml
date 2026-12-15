@@ -1,0 +1,175 @@
+# NXP LPC5410x errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC5410X ("Errata sheet LPC5410x"), Rev. 2.4,
+# 2024-01-19 (first page, page footers and revision history "19 January
+# 2024"). Section 3 (functional problems, Table 2) has seven entries; Tables
+# 3 (AC/DC deviations) and 4 (errata notes) are empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies Table 2 for device revisions '1B'
+#   (initial) and '1C' (Table 1). Section 3.6 says IRC.1 is fixed in revision
+#   C; elsewhere fixed_in_revision is the first later revision the table does
+#   not list ('1C' after '1B'), null where the row runs to '1C'.
+# - IRC.1 applies to the WLCSP49 package only (section 3.6), so its
+#   part_numbers are the four UK49 parts of the keywords. The other records
+#   list LPC54102 and LPC54101, the bases of the eight keyword parts.
+# - page is the page number of the sheet's contents list where the section
+#   starts (the printed page number; page 1 is the cover page).
+# - Peripheral classes are ours: RTC is rtc, ISP and CRP (code read
+#   protection) are rom, Frequency, IRC and PLL are clock, POWER_API is power.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc5410x-rtc-rtc-1
+  vendor_ref: RTC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5410x
+  part_numbers:
+  - LPC54102
+  - LPC54101
+  affected_silicon_revisions:
+  - 1B
+  - 1C
+  fixed_in_revision: null
+  peripheral: rtc
+  source:
+    document_id: ES_LPC5410X
+    document_revision: '2.4'
+    date: '2024-01-19'
+    title: Errata sheet LPC5410x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5410X.pdf
+    section: '3.1'
+    page: 3
+- id: nxp-lpc5410x-rom-isp-1
+  vendor_ref: ISP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5410x
+  part_numbers:
+  - LPC54102
+  - LPC54101
+  affected_silicon_revisions:
+  - 1B
+  - 1C
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC5410X
+    document_revision: '2.4'
+    date: '2024-01-19'
+    title: Errata sheet LPC5410x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5410X.pdf
+    section: '3.2'
+    page: 4
+- id: nxp-lpc5410x-clock-frequency-1
+  vendor_ref: Frequency.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5410x
+  part_numbers:
+  - LPC54102
+  - LPC54101
+  affected_silicon_revisions:
+  - 1B
+  fixed_in_revision: 1C
+  peripheral: clock
+  source:
+    document_id: ES_LPC5410X
+    document_revision: '2.4'
+    date: '2024-01-19'
+    title: Errata sheet LPC5410x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5410X.pdf
+    section: '3.3'
+    page: 4
+- id: nxp-lpc5410x-power-power-api-1
+  vendor_ref: POWER_API.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5410x
+  part_numbers:
+  - LPC54102
+  - LPC54101
+  affected_silicon_revisions:
+  - 1B
+  - 1C
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC5410X
+    document_revision: '2.4'
+    date: '2024-01-19'
+    title: Errata sheet LPC5410x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5410X.pdf
+    section: '3.4'
+    page: 4
+- id: nxp-lpc5410x-rom-crp-1
+  vendor_ref: CRP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5410x
+  part_numbers:
+  - LPC54102
+  - LPC54101
+  affected_silicon_revisions:
+  - 1B
+  - 1C
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC5410X
+    document_revision: '2.4'
+    date: '2024-01-19'
+    title: Errata sheet LPC5410x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5410X.pdf
+    section: '3.5'
+    page: 5
+- id: nxp-lpc5410x-clock-irc-1
+  vendor_ref: IRC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5410x
+  part_numbers:
+  - LPC54102J512UK49
+  - LPC54102J256UK49
+  - LPC54101J512UK49
+  - LPC54101J256UK49
+  affected_silicon_revisions:
+  - 1B
+  fixed_in_revision: 1C
+  peripheral: clock
+  source:
+    document_id: ES_LPC5410X
+    document_revision: '2.4'
+    date: '2024-01-19'
+    title: Errata sheet LPC5410x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5410X.pdf
+    section: '3.6'
+    page: 5
+- id: nxp-lpc5410x-clock-pll-1
+  vendor_ref: PLL.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5410x
+  part_numbers:
+  - LPC54102
+  - LPC54101
+  affected_silicon_revisions:
+  - 1B
+  - 1C
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: ES_LPC5410X
+    document_revision: '2.4'
+    date: '2024-01-19'
+    title: Errata sheet LPC5410x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5410X.pdf
+    section: '3.7'
+    page: 6

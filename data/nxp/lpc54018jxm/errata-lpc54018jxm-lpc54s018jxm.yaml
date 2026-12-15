@@ -1,0 +1,191 @@
+# NXP LPC54018JxM/LPC54S018JxM errata, reference only (schema v0.3).
+# Source: NXP errata sheet LPC54018JxM_LPC54S018JxM ("Errata sheet
+# LPC54018JxM_LPC54S018JxM", footer id ES_LPC54018JxM_LPC54S018JxM_MCM),
+# Rev. 1.3, 2024-01-27 (first page, page footers, "Date of release" and
+# revision history "27 January 2024"; NXP's product page lists the file as
+# of 31 January 2024). Section 3 (functional problems, Table 2) has seven
+# entries; Tables 3 and 4 are empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Every entry lists device revisions '1B' (initial) and '1C' (Table 1) and
+#   no section names a fix, so fixed_in_revision is null.
+# - part_numbers: LPC54018J2M, LPC54018J4M, LPC54S018J2M and LPC54S018J4M
+#   (the four TFBGA180 keyword parts without the package suffix), apart from
+#   the LPC540xx sheet's LPC54018 and LPC54S018; a query for an ...J2M or
+#   ...J4M part matches this group, the longer pattern.
+# - page is the page number of the sheet's contents list where the section
+#   starts (the printed page number; page 1 is the cover page).
+# - Peripheral classes are ours: USB.2 (full-speed device) is usb_otg, USB.3
+#   to USB.5 (high-speed device or host) are usb_otg_hs, ADC is adc, SHA is
+#   crypto, PLL is clock.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc54018jxm-usbotg-usb-2
+  vendor_ref: USB.2
+  reference_only: true
+  vendor: nxp
+  family: lpc54018jxm
+  part_numbers:
+  - LPC54018J2M
+  - LPC54018J4M
+  - LPC54S018J2M
+  - LPC54S018J4M
+  affected_silicon_revisions:
+  - 1B
+  - 1C
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: LPC54018JxM_LPC54S018JxM
+    document_revision: '1.3'
+    date: '2024-01-27'
+    title: Errata sheet LPC54018JxM_LPC54S018JxM
+    url: https://www.nxp.com/docs/en/errata/LPC54018JxM_LPC54S018JxM.pdf
+    section: '3.1'
+    page: 3
+- id: nxp-lpc54018jxm-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc54018jxm
+  part_numbers:
+  - LPC54018J2M
+  - LPC54018J4M
+  - LPC54S018J2M
+  - LPC54S018J4M
+  affected_silicon_revisions:
+  - 1B
+  - 1C
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: LPC54018JxM_LPC54S018JxM
+    document_revision: '1.3'
+    date: '2024-01-27'
+    title: Errata sheet LPC54018JxM_LPC54S018JxM
+    url: https://www.nxp.com/docs/en/errata/LPC54018JxM_LPC54S018JxM.pdf
+    section: '3.2'
+    page: 3
+- id: nxp-lpc54018jxm-crypto-sha-1
+  vendor_ref: SHA.1
+  reference_only: true
+  vendor: nxp
+  family: lpc54018jxm
+  part_numbers:
+  - LPC54018J2M
+  - LPC54018J4M
+  - LPC54S018J2M
+  - LPC54S018J4M
+  affected_silicon_revisions:
+  - 1B
+  - 1C
+  fixed_in_revision: null
+  peripheral: crypto
+  source:
+    document_id: LPC54018JxM_LPC54S018JxM
+    document_revision: '1.3'
+    date: '2024-01-27'
+    title: Errata sheet LPC54018JxM_LPC54S018JxM
+    url: https://www.nxp.com/docs/en/errata/LPC54018JxM_LPC54S018JxM.pdf
+    section: '3.3'
+    page: 4
+- id: nxp-lpc54018jxm-usbotghs-usb-3
+  vendor_ref: USB.3
+  reference_only: true
+  vendor: nxp
+  family: lpc54018jxm
+  part_numbers:
+  - LPC54018J2M
+  - LPC54018J4M
+  - LPC54S018J2M
+  - LPC54S018J4M
+  affected_silicon_revisions:
+  - 1B
+  - 1C
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: LPC54018JxM_LPC54S018JxM
+    document_revision: '1.3'
+    date: '2024-01-27'
+    title: Errata sheet LPC54018JxM_LPC54S018JxM
+    url: https://www.nxp.com/docs/en/errata/LPC54018JxM_LPC54S018JxM.pdf
+    section: '3.4'
+    page: 4
+- id: nxp-lpc54018jxm-usbotghs-usb-4
+  vendor_ref: USB.4
+  reference_only: true
+  vendor: nxp
+  family: lpc54018jxm
+  part_numbers:
+  - LPC54018J2M
+  - LPC54018J4M
+  - LPC54S018J2M
+  - LPC54S018J4M
+  affected_silicon_revisions:
+  - 1B
+  - 1C
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: LPC54018JxM_LPC54S018JxM
+    document_revision: '1.3'
+    date: '2024-01-27'
+    title: Errata sheet LPC54018JxM_LPC54S018JxM
+    url: https://www.nxp.com/docs/en/errata/LPC54018JxM_LPC54S018JxM.pdf
+    section: '3.5'
+    page: 4
+- id: nxp-lpc54018jxm-usbotghs-usb-5
+  vendor_ref: USB.5
+  reference_only: true
+  vendor: nxp
+  family: lpc54018jxm
+  part_numbers:
+  - LPC54018J2M
+  - LPC54018J4M
+  - LPC54S018J2M
+  - LPC54S018J4M
+  affected_silicon_revisions:
+  - 1B
+  - 1C
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: LPC54018JxM_LPC54S018JxM
+    document_revision: '1.3'
+    date: '2024-01-27'
+    title: Errata sheet LPC54018JxM_LPC54S018JxM
+    url: https://www.nxp.com/docs/en/errata/LPC54018JxM_LPC54S018JxM.pdf
+    section: '3.6'
+    page: 5
+- id: nxp-lpc54018jxm-clock-pll-1
+  vendor_ref: PLL.1
+  reference_only: true
+  vendor: nxp
+  family: lpc54018jxm
+  part_numbers:
+  - LPC54018J2M
+  - LPC54018J4M
+  - LPC54S018J2M
+  - LPC54S018J4M
+  affected_silicon_revisions:
+  - 1B
+  - 1C
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: LPC54018JxM_LPC54S018JxM
+    document_revision: '1.3'
+    date: '2024-01-27'
+    title: Errata sheet LPC54018JxM_LPC54S018JxM
+    url: https://www.nxp.com/docs/en/errata/LPC54018JxM_LPC54S018JxM.pdf
+    section: '3.7'
+    page: 5

@@ -1,0 +1,607 @@
+# NXP LPC43S50/S30/S20 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC43SX0 ("Errata sheet LPC43S50, LPC43S30,
+# LPC43S20"), Rev. 1.8, 2019-09-20 (revision history "1.8 20190920"; page
+# footers "20 September 2019"). Sections 3 (functional problems, Table 2)
+# and 4 (AC/DC deviations, Table 3) are covered: 23 + 1 entries. Table 4
+# (errata notes) is empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies Tables 2 and 3 for device revisions
+#   'C' (initial), 'D' and 'F' (Table 1).
+# - OTP.2 lists 'C' only and section 3.12 says it is fixed in 'D'. SRAM.1
+#   lists 'C' only (section 3.13 speaks of date codes up to 1315);
+#   fixed_in_revision is 'D', the first later revision not listed. Elsewhere
+#   the rows run to 'F' and fixed_in_revision is null. Section 3.11 (OTP.1)
+#   says a later boot ROM will fix it, without naming a silicon revision.
+# - part_numbers are the base part numbers of the document's keywords:
+#   LPC43S70 is among them, though the title names only S50, S30 and S20.
+#   The sheet does not narrow any entry to some parts. EMC.2 and RTC.1 are
+#   about the LQFP144 package and USB.1 about USB0 only; the sections say so.
+# - page is the page number of the sheet's contents list where the section
+#   starts (the printed page number; page 1 is the cover page).
+# - Peripheral classes are ours, as for LPC43x0: AESROM, ISP and USBROM are
+#   rom, EMC is fsmc, IAP is flash, IDDA, PMC and IBAT are power, MCPWM is
+#   pwm, OTP is efuse, SRAM is ram, USB (USB0, high-speed OTG) is
+#   usb_otg_hs, SD/MMC is sdio.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc43sx0-rom-aesrom-1
+  vendor_ref: AESROM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc43sx0-can-c-can-1
+  vendor_ref: C_CAN.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc43sx0-fsmc-emc-1
+  vendor_ref: EMC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: fsmc
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.3'
+    page: 7
+- id: nxp-lpc43sx0-fsmc-emc-2
+  vendor_ref: EMC.2
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: fsmc
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.4'
+    page: 8
+- id: nxp-lpc43sx0-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.5'
+    page: 9
+- id: nxp-lpc43sx0-flash-iap-1
+  vendor_ref: IAP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: flash
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.6'
+    page: 10
+- id: nxp-lpc43sx0-power-idda-1
+  vendor_ref: IDDA.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.7'
+    page: 11
+- id: nxp-lpc43sx0-rom-isp-1
+  vendor_ref: ISP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.8'
+    page: 12
+- id: nxp-lpc43sx0-rom-isp-2
+  vendor_ref: ISP.2
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.9'
+    page: 13
+- id: nxp-lpc43sx0-pwm-mcpwm-1
+  vendor_ref: MCPWM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: pwm
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.10'
+    page: 14
+- id: nxp-lpc43sx0-efuse-otp-1
+  vendor_ref: OTP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: efuse
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.11'
+    page: 15
+- id: nxp-lpc43sx0-efuse-otp-2
+  vendor_ref: OTP.2
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: D
+  peripheral: efuse
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.12'
+    page: 16
+- id: nxp-lpc43sx0-ram-sram-1
+  vendor_ref: SRAM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: D
+  peripheral: ram
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.13'
+    page: 18
+- id: nxp-lpc43sx0-power-pmc-1
+  vendor_ref: PMC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.14'
+    page: 20
+- id: nxp-lpc43sx0-usbotghs-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.15'
+    page: 21
+- id: nxp-lpc43sx0-rom-usbrom-2
+  vendor_ref: USBROM.2
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.16'
+    page: 22
+- id: nxp-lpc43sx0-rom-usbrom-3
+  vendor_ref: USBROM.3
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.17'
+    page: 24
+- id: nxp-lpc43sx0-rom-usbrom-4
+  vendor_ref: USBROM.4
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.18'
+    page: 26
+- id: nxp-lpc43sx0-sdio-sd-mmc-1
+  vendor_ref: SD/MMC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: sdio
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.19'
+    page: 27
+- id: nxp-lpc43sx0-reset-reset-1
+  vendor_ref: RESET.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: reset
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.20'
+    page: 28
+- id: nxp-lpc43sx0-reset-reset-2
+  vendor_ref: RESET.2
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: reset
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.21'
+    page: 29
+- id: nxp-lpc43sx0-reset-reset-3
+  vendor_ref: RESET.3
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: reset
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.22'
+    page: 30
+- id: nxp-lpc43sx0-rtc-rtc-1
+  vendor_ref: RTC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: rtc
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '3.23'
+    page: 31
+- id: nxp-lpc43sx0-power-ibat-1
+  vendor_ref: IBAT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc43sx0
+  part_numbers:
+  - LPC43S70
+  - LPC43S50
+  - LPC43S30
+  - LPC43S20
+  affected_silicon_revisions:
+  - C
+  - D
+  - F
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC43SX0
+    document_revision: '1.8'
+    date: '2019-09-20'
+    title: Errata sheet LPC43S50, LPC43S30, LPC43S20
+    url: https://www.nxp.com/docs/en/errata/ES_LPC43SX0.pdf
+    section: '4.1'
+    page: 32

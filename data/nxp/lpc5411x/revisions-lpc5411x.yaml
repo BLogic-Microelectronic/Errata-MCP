@@ -1,0 +1,30 @@
+# Silicon revisions of the LPC5411x, from NXP errata sheet ES_LPC5411X
+# ("Errata sheet LPC5411x"), Rev. 1.9, 2024-01-25.
+# Section 1 (Product identification) and Table 1: field R of the date-code
+# line of the top-side marking is the chip revision; Table 1 lists 'A'
+# only. The sheet gives no register value.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: '0.2'
+kind: revision_map
+vendor: nxp
+family: lpc5411x
+part_numbers:
+- LPC54114
+- LPC54113
+id_source:
+  location: Package marking, last line
+  field: Revision letter (field R)
+  notes: Fourth line on LQFP64 ("xxxyywwx[R]x"), sixth line on WLCSP49 ("NXP x[R]x"). No register that
+    holds the revision is given in the errata sheet.
+revisions:
+- name: A
+  id_value: A
+  notes: Initial device revision.
+source:
+  document_id: ES_LPC5411X
+  document_revision: '1.9'
+  date: '2024-01-25'
+  title: Errata sheet LPC5411x
+  url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+  section: '1'
+  page: 2

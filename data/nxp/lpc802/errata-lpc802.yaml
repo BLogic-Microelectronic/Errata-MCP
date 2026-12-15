@@ -1,0 +1,67 @@
+# NXP LPC802 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC802 ("Errata sheet LPC802"), Rev. 1.5,
+# 2019-09-25 (revision history "1.5 20190925"; page footers "25 September
+# 2019"). Section 3 (functional problems, Table 2) and section 4 (AC/DC
+# deviations, Table 3) have one entry each; Table 4 (errata notes) is empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies Tables 2 and 3 for device revisions
+#   '0A', '1A', '1B', '1C' and '1D' (Table 1). Sections 3.1 and 4.1 say DPD.1
+#   is fixed in '1B' and VDD.1 in '1D'.
+# - part_numbers: the sheet's parts (LPC802M001JDH16, LPC802M001JDH20,
+#   LPC802M011JDH20, LPC802M001JHI33 and LPC802UK) share the base LPC802.
+# - page is the page number of the sheet's contents list where the section
+#   starts (the printed page number; page 1 is the cover page).
+# - Peripheral classes are ours: DPD.1 and VDD.1 are power.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc802-power-dpd-1
+  vendor_ref: DPD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc802
+  part_numbers:
+  - LPC802
+  affected_silicon_revisions:
+  - 0A
+  - 1A
+  fixed_in_revision: 1B
+  peripheral: power
+  source:
+    document_id: ES_LPC802
+    document_revision: '1.5'
+    date: '2019-09-25'
+    title: Errata sheet LPC802
+    url: https://www.nxp.com/docs/en/errata/ES_LPC802.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc802-power-vdd-1
+  vendor_ref: VDD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc802
+  part_numbers:
+  - LPC802
+  affected_silicon_revisions:
+  - 0A
+  - 1A
+  - 1B
+  - 1C
+  fixed_in_revision: 1D
+  peripheral: power
+  source:
+    document_id: ES_LPC802
+    document_revision: '1.5'
+    date: '2019-09-25'
+    title: Errata sheet LPC802
+    url: https://www.nxp.com/docs/en/errata/ES_LPC802.pdf
+    section: '4.1'
+    page: 5
