@@ -1983,7 +1983,8 @@ Details:
   verdict are new.
 Needs human: no
 
-## B-185 (2026-12-15) MSP430 partial revisions checked against table layout
+### B-185 · 2026-12-15 · fyi · open
+Summary: MSP430 partial revisions checked against table layout.
 - The CI cross-check (`importers/source_tables.py`, `pdftotext -layout` +
   `ti_table.py`) already compares every TI record's revisions with its PDF
   table; the 2026-12-15 run found all 188 TI documents matching.
