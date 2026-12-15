@@ -1,8 +1,8 @@
 """How a free-text query is split into search terms."""
 
 import pytest
-from errata_guard.query.peripherals import expand
-from errata_guard.query.search import _text_pattern, query_terms
+from mcu_errata_mcp.query.peripherals import expand
+from mcu_errata_mcp.query.search import _text_pattern, query_terms
 
 
 @pytest.mark.parametrize(

@@ -13,14 +13,15 @@ from collections.abc import Callable, Mapping
 from functools import wraps
 from typing import Any, TypeVar
 
-from errata_guard.core import (
+from mcp.server.mcpserver.exceptions import ToolError
+from mcu_errata_mcp.core import (
     ChipInfo,
     ErrataDataset,
-    ErrataGuardError,
     ErrataRecord,
+    McuErrataMcpError,
     SiliconRevision,
 )
-from errata_guard.core.resolve import (
+from mcu_errata_mcp.core.resolve import (
     DEFAULT_KNOWN_SERIES,
     ChipNotCoveredError,
     chips_in_text,
@@ -28,7 +29,6 @@ from errata_guard.core.resolve import (
     record_applies_to_part,
     resolve_chip,
 )
-from mcp.server.mcpserver.exceptions import ToolError
 
 from .peripherals import expand_name, match_kind
 from .ranking import sort_key
@@ -81,7 +81,7 @@ def _tool_errors(fn: F) -> F:
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         try:
             return fn(*args, **kwargs)
-        except ErrataGuardError as exc:
+        except McuErrataMcpError as exc:
             raise ToolError(str(exc)) from exc
 
     return wrapper  # type: ignore[return-value]
@@ -165,7 +165,7 @@ def make_query_tools(
             notes.append(reading.note)
         if read_as:
             notes.append(
-                f"'{peripheral.strip()}' is not a peripheral name errata-guard knows; it was "
+                f"'{peripheral.strip()}' is not a peripheral name mcu-errata-mcp knows; it was "
                 f"read as {', '.join(read_as)}. Call again with another name if that is wrong."
             )
         if matched:

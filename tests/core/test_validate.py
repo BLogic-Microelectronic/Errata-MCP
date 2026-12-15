@@ -2,8 +2,8 @@ from pathlib import Path
 
 import yaml
 
-from errata_guard.core.schema import check_schemas
-from errata_guard.core.validate import main
+from mcu_errata_mcp.core.schema import check_schemas
+from mcu_errata_mcp.core.validate import main
 
 ROOT = Path(__file__).resolve().parents[2]
 REPO_DATA = ROOT / "data"

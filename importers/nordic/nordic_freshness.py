@@ -44,7 +44,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 USER_AGENT = (
-    "errata-guard-nordic-freshness "
+    "mcu-errata-mcp-nordic-freshness "
     "(+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
 )
 PAGE_RE = re.compile(r"anomaly_(\w+?)_(\d+)\.html")
@@ -68,7 +68,7 @@ class Result(NamedTuple):
 
 
 def cited_documents(data_dir: Path) -> dict[str, Cited]:
-    from errata_guard.core import load_dataset
+    from mcu_errata_mcp.core import load_dataset
 
     ds = load_dataset(data_dir)
     pages: dict[str, set[str]] = {}

@@ -1,4 +1,4 @@
-"""Exceptions raised by the errata-guard core."""
+"""Exceptions raised by the mcu-errata-mcp core."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-class ErrataGuardError(Exception):
-    """Base class for all errata-guard errors."""
+class McuErrataMcpError(Exception):
+    """Base class for all mcu-errata-mcp errors."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,7 +22,7 @@ class ValidationProblem:
         return f"{self.file}:{self.location or '/'}: {self.message}"
 
 
-class DataValidationError(ErrataGuardError):
+class DataValidationError(McuErrataMcpError):
     """The data directory has files that break the schema or the cross-file rules."""
 
     def __init__(self, problems: list[ValidationProblem]):
@@ -32,7 +32,7 @@ class DataValidationError(ErrataGuardError):
         super().__init__(f"{len(problems)} data problem(s):\n{lines}{more}")
 
 
-class UnknownChipError(ErrataGuardError, LookupError):
+class UnknownChipError(McuErrataMcpError, LookupError):
     """No chip group matches the given part number."""
 
     # Above this many known part numbers the message names only the closest ones:
@@ -67,7 +67,7 @@ def _known_hint(part_number: str, known: list[str], limit: int) -> str:
     return f"no known part number starts like it; list_chips lists all {len(known)} chip names."
 
 
-class AmbiguousChipError(ErrataGuardError, LookupError):
+class AmbiguousChipError(McuErrataMcpError, LookupError):
     """More than one chip group matches the given part number."""
 
     def __init__(
@@ -91,7 +91,7 @@ class AmbiguousChipError(ErrataGuardError, LookupError):
         )
 
 
-class UnknownRevisionError(ErrataGuardError, LookupError):
+class UnknownRevisionError(McuErrataMcpError, LookupError):
     """The silicon revision is not defined for this chip."""
 
     def __init__(self, part_number: str, revision: str, known: list[str]):
@@ -104,5 +104,5 @@ class UnknownRevisionError(ErrataGuardError, LookupError):
         )
 
 
-class ToolConflictError(ErrataGuardError):
+class ToolConflictError(McuErrataMcpError):
     """An extension tried to register a tool name that is already taken."""

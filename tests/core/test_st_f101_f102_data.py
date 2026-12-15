@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from errata_guard.core import SharedRevisionValueError, load_dataset, resolve_revision
+from mcu_errata_mcp.core import SharedRevisionValueError, load_dataset, resolve_revision
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 F1_DIR = DATA_DIR / "st" / "stm32f1"

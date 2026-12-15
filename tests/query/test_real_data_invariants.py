@@ -21,8 +21,8 @@ from __future__ import annotations
 import re
 
 import pytest
-from errata_guard.core import load_dataset
-from errata_guard.query import make_query_tools
+from mcu_errata_mcp.core import load_dataset
+from mcu_errata_mcp.query import make_query_tools
 
 
 @pytest.fixture(scope="module")

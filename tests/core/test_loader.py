@@ -1,7 +1,7 @@
 import os
-import pytest
 
-from errata_guard.core import (
+import pytest
+from mcu_errata_mcp.core import (
     Detectability,
     ErrataDataset,
     UnknownChipError,
@@ -106,10 +106,10 @@ def test_record_views(dataset):
 
 
 def test_skipping_the_schema_gives_the_same_dataset():
-    from errata_guard.core.loader import DATA_DIR_ENV, load_bundled_or, load_dataset
+    from mcu_errata_mcp.core.loader import DATA_DIR_ENV, load_bundled_or, load_dataset
 
     if os.environ.get(DATA_DIR_ENV):
-        pytest.skip("$ERRATA_GUARD_DATA_DIR is set")
+        pytest.skip("$MCU_ERRATA_MCP_DATA_DIR is set")
     full = load_dataset()
     fast = load_bundled_or()
     assert fast.records == full.records
@@ -119,8 +119,8 @@ def test_skipping_the_schema_gives_the_same_dataset():
 def test_skipping_the_schema_keeps_the_cross_file_rules(data_copy):
     import shutil
 
-    from errata_guard.core import DataValidationError
-    from errata_guard.core.loader import _load
+    from mcu_errata_mcp.core import DataValidationError
+    from mcu_errata_mcp.core.loader import _load
 
     # A second copy of one data file duplicates every record id in it.
     src = next(data_copy.glob("*/*/*.yaml"))
@@ -130,10 +130,29 @@ def test_skipping_the_schema_keeps_the_cross_file_rules(data_copy):
 
 
 def test_is_bundled_data(monkeypatch, tmp_path):
-    from errata_guard.core.loader import DATA_DIR_ENV, is_bundled_data
+    from mcu_errata_mcp.core.loader import (
+        DATA_DIR_ENV,
+        LEGACY_DATA_DIR_ENV,
+        is_bundled_data,
+    )
 
     monkeypatch.delenv(DATA_DIR_ENV, raising=False)
+    monkeypatch.delenv(LEGACY_DATA_DIR_ENV, raising=False)
     assert is_bundled_data(None)
     assert not is_bundled_data(tmp_path)
     monkeypatch.setenv(DATA_DIR_ENV, str(tmp_path))
     assert not is_bundled_data(None)
+
+
+def test_old_data_dir_variable_still_works(monkeypatch, tmp_path):
+    from mcu_errata_mcp.core.loader import (
+        DATA_DIR_ENV,
+        LEGACY_DATA_DIR_ENV,
+        default_data_dir,
+    )
+
+    monkeypatch.delenv(DATA_DIR_ENV, raising=False)
+    monkeypatch.setenv(LEGACY_DATA_DIR_ENV, str(tmp_path / "old"))
+    assert default_data_dir() == tmp_path / "old"
+    monkeypatch.setenv(DATA_DIR_ENV, str(tmp_path / "new"))
+    assert default_data_dir() == tmp_path / "new"

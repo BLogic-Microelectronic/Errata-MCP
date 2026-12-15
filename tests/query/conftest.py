@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 
 import pytest
-from errata_guard.core import ErrataDataset, build_server, load_dataset
-from errata_guard.query import make_query_tools, register
+from mcu_errata_mcp.core import ErrataDataset, build_server, load_dataset
+from mcu_errata_mcp.query import make_query_tools, register
 
 QUERY_FIXTURES = Path(__file__).resolve().parent / "fixtures" / "data"
 

@@ -12,8 +12,8 @@ import json
 from pathlib import Path
 
 import pytest
-from errata_guard.core import build_server, load_dataset
 from mcp.server.mcpserver.exceptions import ToolError
+from mcu_errata_mcp.core import build_server, load_dataset
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
@@ -132,7 +132,7 @@ def test_unknown_revision_message_does_not_repeat_the_value(server):
 
 @pytest.mark.parametrize("query", ["STM32F4", "stm32f4", "STM32F4xx"])
 def test_family_name_lists_its_chip_groups(query):
-    from errata_guard.core import FamilyNameError, load_dataset, resolve_chip
+    from mcu_errata_mcp.core import FamilyNameError, load_dataset, resolve_chip
 
     ds = load_dataset()
     if not any(c.family == "stm32f4" for c in ds.chips()):
@@ -147,7 +147,7 @@ def test_family_name_lists_its_chip_groups(query):
 
 
 def test_ambiguous_chip_error_rejects_mismatched_device_ids():
-    from errata_guard.core import AmbiguousChipError
+    from mcu_errata_mcp.core import AmbiguousChipError
 
     with pytest.raises(ValueError):
         AmbiguousChipError("X", ["a", "b"], ["0x1"])
@@ -155,7 +155,12 @@ def test_ambiguous_chip_error_rejects_mismatched_device_ids():
 
 @pytest.mark.parametrize("value", ["ECO3", "eco 3", "ECO-V3", "rev ECO1"])
 def test_eco_number_asks_for_the_vmx_revision(value):
-    from errata_guard.core import EcoRevisionError, load_dataset, resolve_chip, resolve_revision
+    from mcu_errata_mcp.core import (
+        EcoRevisionError,
+        load_dataset,
+        resolve_chip,
+        resolve_revision,
+    )
 
     ds = load_dataset()
     if not any(c.vendor == "espressif" for c in ds.chips()):

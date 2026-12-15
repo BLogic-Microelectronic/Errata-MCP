@@ -1,12 +1,12 @@
-"""errata-guard-report: offline link checks and the unverified-field count."""
+"""mcu-errata-mcp-report: offline link checks and the unverified-field count."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 import pytest
-from errata_guard.core import load_dataset
-from errata_guard.core.report import (
+from mcu_errata_mcp.core import load_dataset
+from mcu_errata_mcp.core.report import (
     check_links,
     host_problem,
     main,
@@ -192,7 +192,7 @@ def _fake_urlopen(statuses: dict[str, int]):
 def test_check_online_keeps_refusals_apart(monkeypatch):
     import urllib.request
 
-    from errata_guard.core.report import check_online
+    from mcu_errata_mcp.core.report import check_online
 
     statuses = {
         "https://a.example/ok": 200,
@@ -220,7 +220,7 @@ def test_editions_with_and_without_a_date_are_listed(dataset):
     from collections import Counter
     from dataclasses import replace
 
-    from errata_guard.core.loader import ErrataDataset
+    from mcu_errata_mcp.core.loader import ErrataDataset
 
     counts = Counter(r.source.document_id for r in dataset.records)
     doc = next(d for d, n in counts.items() if n > 1)
@@ -234,7 +234,7 @@ def test_editions_with_and_without_a_date_are_listed(dataset):
 
 
 def test_not_available_urls_come_from_the_manifest():
-    from errata_guard.core.report import not_available_urls
+    from mcu_errata_mcp.core.report import not_available_urls
 
     repo = Path(__file__).resolve().parents[2]
     gone = not_available_urls(repo / "data")

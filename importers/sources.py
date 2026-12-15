@@ -19,7 +19,7 @@ date and link, and how the document can be checked byte for byte:
   longer serve this revision at the cited URL (the file is gone, or replaced
   by a newer document that needs a vendor account). The records keep citing
   the revision they were written from; ``--fetch`` lists the entry as not
-  fetched, and ``errata-guard-report --online`` lists the URL as not checked,
+  fetched, and ``mcu-errata-mcp-report --online`` lists the URL as not checked,
   instead of failing.
 * ``kind: web`` (Nordic): the document is a set of web pages with no single
   file to hash; the revision and date are what can be compared.
@@ -62,7 +62,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = REPO_ROOT / "data"
 SOURCES_DIR = REPO_ROOT / "sources"
 USER_AGENT = (
-    "errata-guard-sources (+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
+    "mcu-errata-mcp-sources (+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
 )
 KINDS = {"pdf", "git", "web"}
 _FIELDS = ("document_id", "document_revision", "date", "url")

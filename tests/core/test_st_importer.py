@@ -56,13 +56,13 @@ def test_skeleton_is_yaml_but_not_valid_data():
     doc = yaml.safe_load(text)
     assert doc["records"][1]["source"]["section"] == "2.13.1"
     assert doc["records"][1]["peripheral"] == "can"
-    from errata_guard.core import validate_document
+    from mcu_errata_mcp.core import validate_document
 
     assert validate_document(doc, Path("draft.yaml"))  # TODO fields must fail
 
 
 def test_peripheral_names_are_canonical():
-    from errata_guard.core import peripheral_vocabulary
+    from mcu_errata_mcp.core import peripheral_vocabulary
 
     vocab = peripheral_vocabulary()
     assert all(vocab.is_canonical(v) for v in es_index.PERIPHERAL_NAMES.values())

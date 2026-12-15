@@ -13,7 +13,7 @@ from typing import Any, TypeVar, cast
 
 from mcp.server.mcpserver.exceptions import ToolError
 
-from .errors import ErrataGuardError
+from .errors import McuErrataMcpError
 from .loader import ErrataDataset
 from .models import ChipInfo, ErrataRecord, IdEncoding
 from .resolve import read_revision, record_applies_to_part, resolve_chip
@@ -53,7 +53,7 @@ def _tool_errors(fn: F) -> F:
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         try:
             return fn(*args, **kwargs)
-        except ErrataGuardError as exc:
+        except McuErrataMcpError as exc:
             raise ToolError(str(exc)) from exc
 
     return wrapper  # type: ignore[return-value]
@@ -69,7 +69,7 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., Any]]:
         offset: int = 0,
         limit: int | None = None,
     ) -> ListChipsAnswer:
-        """List the chips errata-guard has errata for.
+        """List the chips mcu-errata-mcp has errata for.
 
         Use the part numbers shown here as the `chip` argument of get_errata.
         vendor: e.g. "st", "espressif", "nordic", "ti", "nxp".

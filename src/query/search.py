@@ -25,7 +25,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from errata_guard.core import ErrataRecord
+from mcu_errata_mcp.core import ErrataRecord
 
 from .peripherals import compact, expand_name, is_peripheral_word
 

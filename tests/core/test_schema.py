@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from errata_guard.core import DataValidationError, load_dataset, validate_document
-from errata_guard.core.schema import load_schema
+from mcu_errata_mcp.core import DataValidationError, load_dataset, validate_document
+from mcu_errata_mcp.core.schema import load_schema
 
 ERRATA_FILE = "acme/widget/errata-fake-es0001.yaml"
 REVMAP_FILE = "acme/widget/revisions-acme100.yaml"

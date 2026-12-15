@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from errata_guard.core import loader
+from mcu_errata_mcp.core import loader
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 

@@ -59,7 +59,7 @@ REPO_ROOT = HERE.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 USER_AGENT = (
-    "errata-guard-source-tables (+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
+    "mcu-errata-mcp-source-tables (+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
 )
 VENDORS = ("st", "ti")
 CHECKER_FILES = {
@@ -92,7 +92,7 @@ class Report:
 
 
 def records_by_document(data_dir: Path) -> dict[str, list[Any]]:
-    from errata_guard.core import load_dataset
+    from mcu_errata_mcp.core import load_dataset
 
     out: dict[str, list[Any]] = defaultdict(list)
     for r in load_dataset(data_dir).records:

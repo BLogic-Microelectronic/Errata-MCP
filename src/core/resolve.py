@@ -69,7 +69,7 @@ class ChipNotCoveredError(UnknownChipError):
         self.series = series
         self.args = (
             (
-                f"{part_number!r} is the {series} series, which errata-guard has no errata data for "
+                f"{part_number!r} is the {series} series, which mcu-errata-mcp has no errata data for "
                 f"(it is not the same chip as a shorter-named series, so do not use their errata). "
                 + (
                     f"Known part numbers: {', '.join(known)}"
@@ -120,7 +120,7 @@ class EcoRevisionError(AmbiguousRevisionError):
     """An Espressif ECO number ("ECO3") given where a vM.X revision is needed.
 
     Espressif's chip identification document says the vM.X scheme replaces the
-    older ECO numbers but gives no table from one to the other, so errata-guard
+    older ECO numbers but gives no table from one to the other, so mcu-errata-mcp
     does not convert them.
     """
 

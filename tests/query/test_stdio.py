@@ -1,6 +1,6 @@
 """End to end: the installed server over stdio, as an MCP client sees it.
 
-Starts ``python -m errata_guard.core.server`` on the fake fixtures and talks to
+Starts ``python -m mcu_errata_mcp.core.server`` on the fake fixtures and talks to
 it with the MCP client. This checks what unit tests cannot: that the query
 extension is found through its entry point in the installed package, that its
 tools and prompt are listed, and that answers survive JSON serialisation.
@@ -11,9 +11,9 @@ import json
 import sys
 from importlib.metadata import version
 
-from errata_guard.query.prompts import PROMPT_NAME
 from mcp import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
+from mcu_errata_mcp.query.prompts import PROMPT_NAME
 
 from .conftest import QUERY_FIXTURES
 
@@ -21,7 +21,7 @@ from .conftest import QUERY_FIXTURES
 async def _session_run():
     params = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "errata_guard.core.server", "--data-dir", str(QUERY_FIXTURES)],
+        args=["-m", "mcu_errata_mcp.core.server", "--data-dir", str(QUERY_FIXTURES)],
     )
     async with (
         stdio_client(params) as (read, write),
@@ -50,8 +50,8 @@ def test_server_over_stdio():
     )
 
     # serverInfo carries the installed package version, not an empty string.
-    assert init.server_info.name == "errata-guard"
-    assert init.server_info.version == version("errata-guard")
+    assert init.server_info.name == "mcu-errata-mcp"
+    assert init.server_info.version == version("mcu-errata-mcp")
 
     assert {"check_before_coding", "search_errata"} <= tools
     assert PROMPT_NAME in prompts

@@ -1,10 +1,10 @@
 """Chip and revision resolution, kept here for imports written before P12.
 
-The code moved to ``errata_guard.core.resolve`` so that the core tools resolve
+The code moved to ``mcu_errata_mcp.core.resolve`` so that the core tools resolve
 chips and revisions the same way as the query tools (SCHEMA_PROPOSALS.md P12).
 """
 
-from errata_guard.core.resolve import (
+from mcu_errata_mcp.core.resolve import (
     DEFAULT_KNOWN_SERIES,
     ESPRESSIF_SERIES,
     AmbiguousRevisionError,

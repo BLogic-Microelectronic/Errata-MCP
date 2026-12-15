@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from errata_guard.core import (
+from mcu_errata_mcp.core import (
     AmbiguousChipError,
     DataValidationError,
     IdEncoding,
@@ -17,9 +17,9 @@ from errata_guard.core import (
     normalize_id_value,
     peripheral_vocabulary,
 )
-from errata_guard.core.schema import SUPPORTED_SCHEMA_VERSIONS, check_schemas
-from errata_guard.core.server import build_server
-from errata_guard.core.vocabulary import check_vocabulary
+from mcu_errata_mcp.core.schema import SUPPORTED_SCHEMA_VERSIONS, check_schemas
+from mcu_errata_mcp.core.server import build_server
+from mcu_errata_mcp.core.vocabulary import check_vocabulary
 from mcp.server.mcpserver.exceptions import ToolError
 
 SOURCE = """\
@@ -329,7 +329,7 @@ def _shared(tmp_path, *, same_errata):
 
 
 def test_shared_value_with_same_errata_is_answered(tmp_path):
-    from errata_guard.core import SharedRevisionValueError, read_revision, resolve_revision
+    from mcu_errata_mcp.core import SharedRevisionValueError, read_revision, resolve_revision
 
     dataset, chip = _shared(tmp_path, same_errata=True)
     assert [r.name for r in dataset.revisions_for_id_value(chip, "0x2")] == ["B", "C"]
@@ -346,7 +346,7 @@ def test_shared_value_with_same_errata_is_answered(tmp_path):
 
 
 def test_shared_value_with_different_errata_asks_for_the_marking(tmp_path):
-    from errata_guard.core import AmbiguousRevisionError, read_revision
+    from mcu_errata_mcp.core import AmbiguousRevisionError, read_revision
 
     dataset, chip = _shared(tmp_path, same_errata=False)
     with pytest.raises(AmbiguousRevisionError, match=r"B: 2, C: 1.*package marking"):

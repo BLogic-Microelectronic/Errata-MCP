@@ -12,8 +12,13 @@ import json
 import typing
 
 import pytest
-from errata_guard.core import build_server, load_dataset, schemas
-from errata_guard.core.models import Detectability, IdEncoding, Impact, WorkaroundStatus
+from mcu_errata_mcp.core import build_server, load_dataset, schemas
+from mcu_errata_mcp.core.models import (
+    Detectability,
+    IdEncoding,
+    Impact,
+    WorkaroundStatus,
+)
 
 CORE_TOOLS = ("list_chips", "get_errata", "get_workaround")
 
@@ -58,7 +63,7 @@ def test_tools_list_stays_small(server):
 
 
 def test_compact_output_schema_keeps_top_level_fields():
-    from errata_guard.core.extensions import compact_output_schema
+    from mcu_errata_mcp.core.extensions import compact_output_schema
 
     full = {
         "$defs": {"Item": {"type": "object", "properties": {"x": {"type": "string"}}}},

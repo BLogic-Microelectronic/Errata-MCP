@@ -1,4 +1,4 @@
-# errata-guard schemas (v0.4)
+# mcu-errata-mcp schemas (v0.4)
 
 JSON Schema (draft 2020-12) for the YAML files under `data/`. Version history:
 
@@ -22,7 +22,7 @@ JSON Schema (draft 2020-12) for the YAML files under `data/`. Version history:
 The schema changes only through a reviewed change with explicit approval from
 the maintainers.
 
-Check data locally with `uv run errata-guard-validate data`; CI runs the same
+Check data locally with `uv run mcu-errata-mcp-validate data`; CI runs the same
 check on every pull request.
 
 | File | Validates |
@@ -130,7 +130,7 @@ must separate their parts with `excluded_part_prefixes`.
 
 ## Rules checked beyond the schema
 
-The loader (`errata_guard.core.load_dataset`) and the validator also check:
+The loader (`mcu_errata_mcp.core.load_dataset`) and the validator also check:
 
 - every data file sits at `<vendor>/<family>/<file>.yaml`;
 - vendor/family in the file match its directory;

@@ -2,7 +2,7 @@
 
 Each question in ``evals/questions.yaml`` names a tool, its arguments and the
 errata ids the answer must (or must not) contain. The server is started the
-way a client starts it (``python -m errata_guard.core.server`` over stdio, on
+way a client starts it (``python -m mcu_errata_mcp.core.server`` over stdio, on
 the bundled data), so the eval covers the protocol, the extension loading and
 JSON serialisation as well as the ranking.
 
@@ -119,7 +119,7 @@ async def _ask_all(
     from mcp import ClientSession
     from mcp.client.stdio import StdioServerParameters, stdio_client
 
-    args = ["-m", "errata_guard.core.server"]
+    args = ["-m", "mcu_errata_mcp.core.server"]
     if data_dir is not None:
         args += ["--data-dir", str(data_dir)]
     params = StdioServerParameters(command=sys.executable, args=args)
@@ -195,7 +195,7 @@ def generate(seed: int, per_vendor: int) -> list[dict[str, Any]]:
     and, when the record names the revision that fixed it, a get_errata at that
     revision with the peripheral (must not be listed).
     """
-    from errata_guard.core import load_dataset
+    from mcu_errata_mcp.core import load_dataset
 
     ds = load_dataset()
     rng = random.Random(seed)

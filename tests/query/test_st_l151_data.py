@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from errata_guard.core import AmbiguousChipError, load_dataset
-from errata_guard.core.tools import make_core_tools
+from mcu_errata_mcp.core import AmbiguousChipError, load_dataset
+from mcu_errata_mcp.core.tools import make_core_tools
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 ES0125_FILE = DATA_DIR / "st" / "stm32l1" / "errata-es0125.yaml"
@@ -77,7 +77,7 @@ def test_chip_groups_stay_apart(real):
 def test_resolver_counts_the_suffix(real):
     # "STM32L151C6-A" and "STM32L151C6T6" share the fixed prefix "STM32L151";
     # the "-A" suffix decides.
-    from errata_guard.core.resolve import resolve_chip
+    from mcu_errata_mcp.core.resolve import resolve_chip
 
     assert resolve_chip(real, "STM32L151C6-A").family == "stm32l1a"
     assert resolve_chip(real, "STM32L151C6T6").family == "stm32l1"
@@ -86,7 +86,7 @@ def test_resolver_counts_the_suffix(real):
 
 
 def test_resolver_takes_a_stored_pattern_as_is(real):
-    from errata_guard.core.resolve import resolve_chip
+    from mcu_errata_mcp.core.resolve import resolve_chip
 
     assert resolve_chip(real, "STM32L151x6").family == "stm32l1"
     assert resolve_chip(real, "STM32L151x6-A").family == "stm32l1a"

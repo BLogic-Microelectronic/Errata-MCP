@@ -13,7 +13,7 @@
 
 **Microcontroller silicon errata for AI coding agents.** mcu-errata-mcp is a
 [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server, run as
-the `errata-guard` command, that answers one question while an agent writes
+the `mcu-errata-mcp` command, that answers one question while an agent writes
 firmware: *which hardware bugs that the chip vendor has officially
 acknowledged affect the part and the peripheral I am coding for, and how do I
 work around them?*
@@ -111,16 +111,22 @@ version, `uvx` downloads one. The package is not on PyPI yet, so it runs
 straight from GitHub:
 
 ```sh
-uvx --from git+https://github.com/BLogic-Microelectronic/mcu-errata-mcp errata-guard --help
+uvx --from git+https://github.com/BLogic-Microelectronic/mcu-errata-mcp mcu-errata-mcp --help
 ```
 
 The server speaks MCP over stdio. Options: `--data-dir DIR` to serve another
-data directory, `--no-extensions` to load only the core tools.
+data directory (or set `MCU_ERRATA_MCP_DATA_DIR`), `--no-extensions` to load
+only the core tools.
+
+The project was called errata-guard before 2026-12-15. Configs that still
+start the `errata-guard` command, set `ERRATA_GUARD_DATA_DIR` or register an
+extension in the `errata_guard.extensions` group keep working. The Python
+package itself is now `mcu_errata_mcp`.
 
 ### Claude Code
 
 ```sh
-claude mcp add errata-guard -- uvx --from git+https://github.com/BLogic-Microelectronic/mcu-errata-mcp errata-guard
+claude mcp add mcu-errata-mcp -- uvx --from git+https://github.com/BLogic-Microelectronic/mcu-errata-mcp mcu-errata-mcp
 ```
 
 Or share it with your team in the project's `.mcp.json`:
@@ -128,9 +134,9 @@ Or share it with your team in the project's `.mcp.json`:
 ```json
 {
   "mcpServers": {
-    "errata-guard": {
+    "mcu-errata-mcp": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/BLogic-Microelectronic/mcu-errata-mcp", "errata-guard"]
+      "args": ["--from", "git+https://github.com/BLogic-Microelectronic/mcu-errata-mcp", "mcu-errata-mcp"]
     }
   }
 }
@@ -144,8 +150,8 @@ Add the same block to `.cursor/mcp.json` in the project, or to
 ### Other MCP clients
 
 Any client that can start a stdio server works: the command is `uvx` and the
-arguments are `--from git+https://github.com/BLogic-Microelectronic/mcu-errata-mcp errata-guard`.
-From a local clone, `uv run errata-guard` does the same.
+arguments are `--from git+https://github.com/BLogic-Microelectronic/mcu-errata-mcp mcu-errata-mcp`.
+From a local clone, `uv run mcu-errata-mcp` does the same.
 
 ### Make the agent use it
 
@@ -153,7 +159,7 @@ Add a line like this to your project instructions (`CLAUDE.md`, Cursor rules,
 `AGENTS.md`):
 
 > Before writing or changing code for a microcontroller peripheral, call
-> errata-guard `check_before_coding` with the exact part number, the
+> mcu-errata-mcp `check_before_coding` with the exact part number, the
 > peripheral and the silicon revision if known, apply the workarounds it
 > returns and cite each erratum id in a comment.
 
@@ -327,7 +333,7 @@ exactly, and anything that could not be confirmed is marked unverified.
 
 Checks that run on every pull request ([CI](.github/workflows/ci.yml)):
 
-- **Schema and cross-file validation** (`errata-guard-validate`): every record
+- **Schema and cross-file validation** (`mcu-errata-mcp-validate`): every record
   and revision map matches the JSON Schema in [`schema/`](schema/README.md),
   revisions named in records exist in the map, peripherals are canonical.
 - **Source manifest** (`importers/sources.py --check`): every document the
@@ -339,7 +345,7 @@ Checks that run on every pull request ([CI](.github/workflows/ci.yml)):
   (ST's "Summary of device limitations", TI's advisory tables). A table row
   with no record, a record with no row, or affected revisions or a workaround
   status that differ from the table fail the check.
-- **Link checks** (`errata-guard-report`): every source link is https and on
+- **Link checks** (`mcu-errata-mcp-report`): every source link is https and on
   the vendor's own document host, and all records of one document cite the
   same revision and date.
 - **Tests** (`pytest`, Python 3.11, 3.13 and 3.15: the oldest and newest
@@ -1209,8 +1215,8 @@ More detail:
 
 ```sh
 uv sync
-uv run errata-guard-validate data tests/fixtures/data   # schema + cross-file checks
-uv run errata-guard-report data                         # source links, unverified fields
+uv run mcu-errata-mcp-validate data tests/fixtures/data   # schema + cross-file checks
+uv run mcu-errata-mcp-report data                         # source links, unverified fields
 uv run python importers/sources.py --check              # sources/ matches data/
 uv run pytest
 uv run python importers/source_tables.py --pdf-dir .cache/source-pdfs --fetch
@@ -1220,7 +1226,7 @@ CI runs all five on every pull request and push to `main` and puts the report
 (records with unverified fields per chip group, link problems) in the job
 summary. The last command needs `pdftotext` from poppler-utils.
 
-`errata-guard-report --online` also fetches every source URL, and
+`mcu-errata-mcp-report --online` also fetches every source URL, and
 `importers/sources.py --fetch` downloads every PDF and compares its SHA-256;
 both need the network and run in the weekly workflows. A document the vendor
 serves only to a signed-in account is marked `account_required` in

@@ -7,9 +7,9 @@ revision field of the package marking, then 'A', 'B', ...
 from __future__ import annotations
 
 import pytest
-from errata_guard.core import load_dataset, resolve_revision
-from errata_guard.core.tools import make_core_tools
 from mcp.server.mcpserver.exceptions import ToolError
+from mcu_errata_mcp.core import load_dataset, resolve_revision
+from mcu_errata_mcp.core.tools import make_core_tools
 
 from .test_v02 import errata_file, problems, record, revmap, write
 

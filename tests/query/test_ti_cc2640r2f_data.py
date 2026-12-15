@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from errata_guard.core import load_dataset
-from errata_guard.query import make_query_tools
+from mcu_errata_mcp.core import load_dataset
+from mcu_errata_mcp.query import make_query_tools
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 FILE = DATA_DIR / "ti" / "cc2640r2f" / "errata-swrz085.yaml"

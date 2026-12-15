@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from errata_guard.core import load_dataset
-from errata_guard.core.models import SourceRef
+from mcu_errata_mcp.core import load_dataset
+from mcu_errata_mcp.core.models import SourceRef
 
 from .test_v02 import errata_file, problems, record, revmap, write
 

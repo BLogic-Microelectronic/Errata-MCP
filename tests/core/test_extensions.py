@@ -1,6 +1,6 @@
 import asyncio
 
-from errata_guard.core import CORE_TOOL_NAMES, ExtensionContext, build_server
+from mcu_errata_mcp.core import CORE_TOOL_NAMES, ExtensionContext, build_server
 
 
 def _tool_names(server) -> set[str]:
@@ -52,11 +52,11 @@ def test_conflict_between_extensions_rolls_back_second(dataset):
 
 def test_broken_import_does_not_stop_server(dataset):
     def broken_loader():
-        raise ImportError("no module named errata_guard.query")
+        raise ImportError("no module named mcu_errata_mcp.query")
 
     server, results = build_server(dataset, extensions=[("query", broken_loader)])
     assert not results[0].ok
-    assert server.name == "errata-guard"
+    assert server.name == "mcu-errata-mcp"
 
 
 def test_default_discovery_tolerates_missing_query_layer(dataset):
@@ -67,8 +67,8 @@ def test_default_discovery_tolerates_missing_query_layer(dataset):
 
 
 def test_resolver_is_part_of_the_core_interface(dataset):
-    import errata_guard.core as core
-    import errata_guard.query.resolve as legacy
+    import mcu_errata_mcp.core as core
+    import mcu_errata_mcp.query.resolve as legacy
 
     for name in ("resolve_chip", "resolve_revision", "record_applies_to_part", "chips_in_text"):
         assert name in core.__all__

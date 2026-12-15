@@ -5,11 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from errata_guard.core import load_dataset
-from errata_guard.core.loader import part_matches
-from errata_guard.core.tools import make_core_tools
-from errata_guard.query import make_query_tools
 from mcp.server.mcpserver.exceptions import ToolError
+from mcu_errata_mcp.core import load_dataset
+from mcu_errata_mcp.core.loader import part_matches
+from mcu_errata_mcp.core.tools import make_core_tools
+from mcu_errata_mcp.query import make_query_tools
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 

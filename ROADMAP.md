@@ -1,6 +1,6 @@
 # Roadmap
 
-What is planned for errata-guard, in order. Work is done one branch and one PR
+What is planned for mcu-errata-mcp, in order. Work is done one branch and one PR
 per item, as in [`comm/claude.md`](comm/claude.md). Nothing here is a source:
 document ids and revisions marked *to verify* come from a maintainer's
 shortlist and must be checked against the vendor's own document before any
@@ -57,7 +57,7 @@ planned yet").
   maintainer agreed on 2026-12-15); a behaviour eval is listed under "Not
   planned yet".
 - [x] **Clean install check.** 2026-12-15, with an empty uv cache: the
-  README's `uvx --from git+https://github.com/BLogic-Microelectronic/Errata-MCP errata-guard --help`
+  README's `uvx --from git+https://github.com/BLogic-Microelectronic/Errata-MCP errata-guard --help` (the names before the rename to mcu-errata-mcp)
   built and ran main (f92b408). Over stdio the server answered `initialize`,
   listed five tools (`list_chips`, `get_errata`, `get_workaround`,
   `check_before_coding`, `search_errata`), and

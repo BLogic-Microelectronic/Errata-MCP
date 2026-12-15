@@ -3,13 +3,13 @@
 What `src/core` offers to `src/query` and other extensions. Frozen at
 `schema/v0.1` (PR #1); v0.2 adds to it without removing or renaming anything
 (see `SCHEMA_PROPOSALS.md`). It changes only with explicit maintainer approval.
-Import everything from `errata_guard.core`.
+Import everything from `mcu_errata_mcp.core`.
 
 ## Loading data
 
 ```python
 load_dataset(data_dir: str | Path | None = None) -> ErrataDataset
-default_data_dir() -> Path          # $ERRATA_GUARD_DATA_DIR, else bundled data/
+default_data_dir() -> Path          # $MCU_ERRATA_MCP_DATA_DIR, else bundled data/
 ```
 
 `load_dataset` validates every file and raises `DataValidationError` (with a
@@ -96,12 +96,14 @@ agent should use these, so every tool reads input the same way.
 ## Adding MCP tools from another module
 
 An extension is `register(ctx: ExtensionContext) -> None`, declared as an entry
-point in the `errata_guard.extensions` group. The query layer is already declared
-in `pyproject.toml` as `query = "errata_guard.query:register"`, so it only needs
+point in the `mcu_errata_mcp.extensions` group. The query layer is already declared
+in `pyproject.toml` as `query = "mcu_errata_mcp.query:register"`, so it only needs
 `src/query/__init__.py` to define `register`.
+Entry points in the group used before the rename, `errata_guard.extensions`,
+are still loaded unless the new group has one with the same name.
 
 ```python
-from errata_guard.core import ExtensionContext
+from mcu_errata_mcp.core import ExtensionContext
 
 def register(ctx: ExtensionContext) -> None:
     @ctx.tool(description="Decode a revision ID read from the chip.")
@@ -134,5 +136,5 @@ def register(ctx: ExtensionContext) -> None:
 - `build_server(dataset, extensions=[("name", lambda: register)])` registers an
   extension directly, for tests.
 
-After adding `src/query/` for the first time, run `uv sync --reinstall-package errata-guard`
+After adding `src/query/` for the first time, run `uv sync --reinstall-package mcu-errata-mcp`
 so the editable install picks the new package up.

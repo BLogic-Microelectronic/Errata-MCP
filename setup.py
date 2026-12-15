@@ -1,15 +1,15 @@
-"""Package layout for errata-guard.
+"""Package layout for mcu-errata-mcp.
 
 The repository keeps code in ``src/core`` and ``src/query`` (each has its own
-owner). Both are shipped as sub-packages of the ``errata_guard`` namespace
+owner). Both are shipped as sub-packages of the ``mcu_errata_mcp`` namespace
 package. The JSON Schemas and the YAML data are shipped inside the wheel as
-``errata_guard._schema`` and ``errata_guard._data`` so an installed server works
+``mcu_errata_mcp._schema`` and ``mcu_errata_mcp._data`` so an installed server works
 without a checkout.
 
 ``src/query`` is optional here so the package still builds on branches where
 that directory does not exist yet.
 
-The build also writes ``errata_guard/_data/index.json.gz``, the parsed data
+The build also writes ``mcu_errata_mcp/_data/index.json.gz``, the parsed data
 files as compressed JSON, so the installed server starts without parsing YAML
 (see ``src/core/index.py``; the loader checks each entry against its file).
 """
@@ -23,12 +23,12 @@ from setuptools.command.build_py import build_py
 ROOT = Path(__file__).parent
 
 package_dir = {
-    "errata_guard.core": "src/core",
-    "errata_guard._schema": "schema",
-    "errata_guard._data": "data",
+    "mcu_errata_mcp.core": "src/core",
+    "mcu_errata_mcp._schema": "schema",
+    "mcu_errata_mcp._data": "data",
 }
 if (ROOT / "src" / "query").is_dir():
-    package_dir["errata_guard.query"] = "src/query"
+    package_dir["mcu_errata_mcp.query"] = "src/query"
 
 
 
@@ -38,11 +38,11 @@ class build_py_with_index(build_py):
     def run(self):
         super().run()
         spec = importlib.util.spec_from_file_location(
-            "_errata_guard_index", ROOT / "src" / "core" / "index.py"
+            "_mcu_errata_mcp_index", ROOT / "src" / "core" / "index.py"
         )
         index = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(index)
-        data_out = Path(self.build_lib) / "errata_guard" / "_data"
+        data_out = Path(self.build_lib) / "mcu_errata_mcp" / "_data"
         index.build_index(data_out)
 
 
@@ -51,8 +51,8 @@ setup(
     packages=sorted(package_dir),
     package_dir=package_dir,
     package_data={
-        "errata_guard._schema": ["*.json", "*.yaml"],
-        "errata_guard._data": ["LICENSE", "**/*.yaml"],
+        "mcu_errata_mcp._schema": ["*.json", "*.yaml"],
+        "mcu_errata_mcp._data": ["LICENSE", "**/*.yaml"],
     },
     include_package_data=False,
 )

@@ -15,8 +15,8 @@ import json
 from pathlib import Path
 
 import pytest
-from errata_guard.core import DataValidationError, build_server, load_dataset
-from errata_guard.query import register
+from mcu_errata_mcp.core import DataValidationError, build_server, load_dataset
+from mcu_errata_mcp.query import register
 
 REVMAP = """\
 schema_version: "{version}"

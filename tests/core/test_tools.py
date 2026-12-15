@@ -4,8 +4,8 @@ import json
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
-from errata_guard.core import CORE_TOOL_NAMES, build_server
-from errata_guard.core.tools import HANDLED_BY_NOTE, PARTIAL_NOTE
+from mcu_errata_mcp.core import CORE_TOOL_NAMES, build_server
+from mcu_errata_mcp.core.tools import HANDLED_BY_NOTE, PARTIAL_NOTE
 
 
 @pytest.fixture(scope="module")

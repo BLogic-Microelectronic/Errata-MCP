@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from errata_guard.core import ErrataDataset, load_dataset
+from mcu_errata_mcp.core import ErrataDataset, load_dataset
 
 FIXTURE_DATA = Path(__file__).resolve().parents[1] / "fixtures" / "data"
 

@@ -12,9 +12,9 @@ import json
 from pathlib import Path
 
 import pytest
-from errata_guard.core import build_server, load_dataset
-from errata_guard.core.tools import SHORT_ENTRIES_ABOVE
 from mcp.server.mcpserver.exceptions import ToolError
+from mcu_errata_mcp.core import build_server, load_dataset
+from mcu_errata_mcp.core.tools import SHORT_ENTRIES_ABOVE
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 

@@ -2,9 +2,9 @@
 
 Run over one or more data directories (default: the bundled ``data/``)::
 
-    errata-guard-report                      # text report
-    errata-guard-report --format markdown    # for a GitHub job summary
-    errata-guard-report --online             # also fetch every distinct URL
+    mcu-errata-mcp-report                      # text report
+    mcu-errata-mcp-report --format markdown    # for a GitHub job summary
+    mcu-errata-mcp-report --online             # also fetch every distinct URL
 
 Link checks, all offline unless ``--online`` is given:
 
@@ -49,7 +49,7 @@ from .loader import ErrataDataset, default_data_dir, load_dataset
 from .models import SourceRef
 
 USER_AGENT = (
-    "errata-guard-report (+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
+    "mcu-errata-mcp-report (+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
 )
 
 
@@ -268,7 +268,7 @@ def render_markdown(
     total = sum(g.records for g in groups)
     unv = sum(g.unverified_records for g in groups)
     lines = [
-        f"### errata-guard data report: `{name}`",
+        f"### mcu-errata-mcp data report: `{name}`",
         "",
         f"{unv} of {total} records have fields marked unverified.",
         "",
@@ -292,8 +292,8 @@ def render_markdown(
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="errata-guard-report",
-        description="Check source links and count unverified fields in errata-guard data.",
+        prog="mcu-errata-mcp-report",
+        description="Check source links and count unverified fields in mcu-errata-mcp data.",
     )
     parser.add_argument(
         "dirs", nargs="*", type=Path, help="data directories (default: bundled data/)"
@@ -317,7 +317,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             ds = load_dataset(d)
         except DataValidationError as exc:
             print(
-                f"{d}: data does not load ({len(exc.problems)} problem(s)); run errata-guard-validate",
+                f"{d}: data does not load ({len(exc.problems)} problem(s)); run mcu-errata-mcp-validate",
                 file=sys.stderr,
             )
             return 2

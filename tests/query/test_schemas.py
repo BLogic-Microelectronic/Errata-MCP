@@ -11,9 +11,9 @@ import json
 import typing
 
 import pytest
-from errata_guard.core import build_server, load_dataset
-from errata_guard.core.models import Detectability, Impact, WorkaroundStatus
-from errata_guard.query import register, schemas
+from mcu_errata_mcp.core import build_server, load_dataset
+from mcu_errata_mcp.core.models import Detectability, Impact, WorkaroundStatus
+from mcu_errata_mcp.query import register, schemas
 
 QUERY_TOOLS = ("check_before_coding", "search_errata")
 

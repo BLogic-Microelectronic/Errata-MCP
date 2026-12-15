@@ -7,9 +7,9 @@ two errata sheets, one part-number prefix.
 from __future__ import annotations
 
 import pytest
-from errata_guard.core import AmbiguousChipError, UnknownChipError, load_dataset
-from errata_guard.core.resolve import resolve_chip
-from errata_guard.core.tools import make_core_tools
+from mcu_errata_mcp.core import AmbiguousChipError, UnknownChipError, load_dataset
+from mcu_errata_mcp.core.resolve import resolve_chip
+from mcu_errata_mcp.core.tools import make_core_tools
 
 from .test_v02 import SOURCE, errata_file, record, write
 

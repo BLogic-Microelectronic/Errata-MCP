@@ -1,7 +1,7 @@
 """Peripheral names and their synonyms across vendors.
 
 Records store a canonical peripheral name from the shared vocabulary
-(schema/peripherals.yaml, read through ``errata_guard.core.peripheral_vocabulary``):
+(schema/peripherals.yaml, read through ``mcu_errata_mcp.core.peripheral_vocabulary``):
 "can" for Espressif TWAI and STM32 bxCAN alike. Agents use whatever word they
 think of. A query word is expanded to its whole synonym group, then matched
 against a record's ``peripheral`` (direct match) and its ``tags`` (related
@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from itertools import pairwise
 
-from errata_guard.core import ErrataRecord, peripheral_vocabulary
+from mcu_errata_mcp.core import ErrataRecord, peripheral_vocabulary
 
 # Extra query words, grouped with the core name(s) they mean. A group that
 # shares a word with a core group is merged into it. Compare compacted (lower
