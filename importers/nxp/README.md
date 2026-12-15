@@ -454,6 +454,14 @@ where the contents list sits. The contents list is used instead.
   unverified, as for MCX A. Mask 0P02G has its own sheet and is not in the
   data yet. No erratum names a fix.
 - `part_numbers` are the 12 products listed for mask 1P02G.
+- 2026-12-15: NXP no longer serves `MCXNx4x_1P02G.pdf` (HTTP 404). The MCX
+  N product page now lists the mask 1P02G errata as `MCXN_1P02G`, served only
+  to a signed-in account, and a mask 4P02G sheet (`MCXN_4P02G`). The
+  maintainer decided to keep the records on Rev. 2.0 for now:
+  `sources/nxp.yaml` marks the entry `not_available_since`, so the weekly
+  file and link checks list it as not checked instead of failing. Update the
+  records when a copy of `MCXN_1P02G` is read; mask 4P02G records are not
+  planned.
 - Peripheral classes: Core is `core`, DWT/ETM and CoreSight AHB-AP are
   `debug`, CDOG is `watchdog`, DCDC is `power`, ENC is `timer`, ENET is
   `ethernet`, FlexCAN is `can`, I3C is `i3c`, LPSPI is `spi`, LPUART is

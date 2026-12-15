@@ -15,6 +15,12 @@ date and link, and how the document can be checked byte for byte:
   the file only to a signed-in account. ``--fetch`` cannot download it, so it
   lists the entry as not fetched instead of failing; a person compares a
   signed-in download with ``sha256``.
+* ``not_available_since`` (optional): the day the vendor was found to no
+  longer serve this revision at the cited URL (the file is gone, or replaced
+  by a newer document that needs a vendor account). The records keep citing
+  the revision they were written from; ``--fetch`` lists the entry as not
+  fetched, and ``errata-guard-report --online`` lists the URL as not checked,
+  instead of failing.
 * ``kind: web`` (Nordic): the document is a set of web pages with no single
   file to hash; the revision and date are what can be compared.
 
@@ -177,6 +183,13 @@ def check(data_dir: Path = DATA_DIR, sources_dir: Path = SOURCES_DIR) -> list[st
                 or not all(isinstance(n, str) and n.strip() for n in printed)
             ):
                 problems.append(f"{where}: printed_as must be a list of names")
+            gone = e.get("not_available_since")
+            if gone is not None and not (
+                isinstance(gone, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", gone)
+            ):
+                problems.append(
+                    f"{where}: not_available_since must be a YYYY-MM-DD string"
+                )
             account = e.get("account_required")
             if account is not None and (account is not True or kind != "pdf"):
                 problems.append(
@@ -311,6 +324,12 @@ def fetch(
                 continue
             name = e["document_id"]
             if only and name not in only:
+                continue
+            if e.get("not_available_since"):
+                print(
+                    f"{name}: not fetched, the vendor no longer serves {e['url']} "
+                    f"(found {e['not_available_since']}); the records cite this revision"
+                )
                 continue
             if e.get("account_required"):
                 print(

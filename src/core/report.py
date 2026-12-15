@@ -17,7 +17,10 @@ Link checks, all offline unless ``--online`` is given:
   (``SOURCE_HOSTS``): ``www.st.com`` for ST, ``www.ti.com`` for TI, and so on;
 * with ``--online``: each distinct URL answers with HTTP 2xx or 3xx. HTTP 401,
   403 and 429 (a site refusing automated clients) are listed as not checked
-  and do not fail the run.
+  and do not fail the run. So is a URL whose document ``sources/<vendor>.yaml``
+  (next to the data directory) marks with ``not_available_since``: the vendor
+  no longer serves it, and the records keep citing the revision they were
+  written from.
 
 The unverified count lists, per chip group, how many records name fields in
 ``unverified_fields`` and which, and the revision map's own unverified fields.
@@ -38,6 +41,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
+
+import yaml
 
 from .errors import DataValidationError
 from .loader import ErrataDataset, default_data_dir, load_dataset
@@ -204,6 +209,22 @@ def check_online(
     return problems
 
 
+
+def not_available_urls(data_dir: Path) -> dict[str, str]:
+    """URLs that ``sources/*.yaml`` beside ``data_dir`` marks ``not_available_since``.
+
+    Maps each URL to that day. Empty when there is no ``sources/`` directory
+    (for example the data bundled in an installed package).
+    """
+    out: dict[str, str] = {}
+    for file in sorted((data_dir.parent / "sources").glob("*.yaml")):
+        doc = yaml.safe_load(file.read_text(encoding="utf-8")) or {}
+        for e in doc.get("documents") or []:
+            if e.get("not_available_since") and e.get("url"):
+                out[e["url"]] = str(e["not_available_since"])
+    return out
+
+
 def unverified_counts(ds: ErrataDataset) -> list[GroupCount]:
     out: list[GroupCount] = []
     for chip in ds.chips():
@@ -303,7 +324,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         problems = check_links(ds)
         refused: list[str] = []
         if args.online:
+            gone = not_available_urls(d)
             urls = [u for _, _, s in _sources(ds) for u in (s.url, s.archive_url) if u]
+            skipped = sorted({u for u in urls if u in gone})
+            urls = [u for u in urls if u not in gone]
             problems += check_online(urls, refused=refused)
         render = render_markdown if args.format == "markdown" else render_text
         print(render(str(d), unverified_counts(ds), problems))
@@ -314,6 +338,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "(the site blocks bots or rate-limits; open them in a browser):"
             )
             print("\n".join(f"{bullet}{u}" for u in refused))
+        if args.online and skipped:
+            bullet = "- " if args.format == "markdown" else "  "
+            print(
+                f"\nNot checked: {len(skipped)} URL(s) the vendor no longer serves "
+                "(sources/ marks them not_available_since; the records cite that revision):"
+            )
+            print("\n".join(f"{bullet}{u} (since {gone[u]})" for u in skipped))
         failed = failed or bool(problems)
     return 1 if failed else 0
 
