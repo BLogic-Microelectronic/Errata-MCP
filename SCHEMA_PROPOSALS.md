@@ -2,7 +2,7 @@
 
 Proposals for `schema/` and `src/core/` from the Espressif / query workstream.
 Decision (2026-12-12): P1–P7 approved by the maintainer and done in schema v0.2
-and the core; P8 stays open for the maintainers. See "Decision and
+and the core; P8 was decided by the maintainer on 2026-12-13 (see P8). See "Decision and
 implementation" at the end.
 
 Status values: **open**, **accepted**, **rejected**, **done**.
@@ -105,12 +105,16 @@ Proposal: optional `impact` enum (`data_corruption`, `hang_or_reset`,
 `functional`, `performance`, `security`, `cosmetic`), taken from the document
 where it says so.
 
-## P8. Upstream licence (data) — open
+## P8. Upstream licence (data) — done
 
 `espressif/esp-chip-errata` documentation is CC-BY-SA 4.0. Our records copy no
 text (summaries in our own words, facts only, with attribution and links), so we
 believe CC BY 4.0 for `data/` is fine, but the maintainers should confirm before
 the first Espressif data PR is merged.
+
+Decision (2026-12-13): the maintainer chose CC BY-SA 4.0 for `data/espressif/`,
+which summarises Espressif's CC BY-SA 4.0 documents; the rest of `data/` stays
+CC BY 4.0. See "License" in the README.
 
 ## P9. Revisions listed oldest to newest (schema docs) — done
 
@@ -337,7 +341,7 @@ Review from the core / STM32 workstream, written before the decision.
 | P5 partial revisions | Accept for v0.2 as `partially_affected_revisions` (subset check in the loader) | Until then listing the revision as affected is the safe answer, as proposed. |
 | P6 `workaround.handled_by` | Accept for v0.2 | Also useful for STM32 (HAL/LL drivers that already apply a workaround), only where the vendor document says so. |
 | P7 `impact` | Accept for v0.2 as optional, only when the document states it | ST errata sheets rarely state impact, so ordering must still work without it. |
-| P8 licence | Needs the maintainers' decision | Our records hold facts and own-words summaries with attribution and links, which we believe allows CC BY 4.0, but this is a legal judgement for the maintainers, not for an agent. |
+| P8 licence | Decided 2026-12-13: `data/espressif/` CC BY-SA 4.0, the rest CC BY 4.0 | Our records hold facts and own-words summaries with attribution and links, which we believe allows CC BY 4.0, but this is a legal judgement for the maintainers, not for an agent. |
 
 ---
 
