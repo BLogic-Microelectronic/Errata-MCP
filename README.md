@@ -291,6 +291,12 @@ section), a count per peripheral and the source document once. Ask again with
 | LPC11E67, LPC11E68 | NXP ES_LPC11E6X (reference only) | Rev 1.2 (2024-01-19) | 2 |
 | LPC11U12, LPC11U13, LPC11U14 | NXP ES_LPC11U1X (reference only) | Rev 3.1 (2013-09-30) | 8 |
 | LPC11U23, LPC11U24 | NXP ES_LPC11U2X (reference only) | Rev 3.2 (2018-03-07) | 6 |
+| LPC11U34, LPC11U35, LPC11U36, LPC11U37 | NXP ES_LPC11U3X (reference only) | Rev 3.2 (2018-03-07) | 6 |
+| LPC11U66, LPC11U67, LPC11U68 | NXP ES_LPC11U6X (reference only) | Rev 1.5 (2024-01-19) | 7 |
+| LPC1224, LPC1225, LPC1226, LPC1227 | NXP ES_LPC122X (reference only) | Rev 1.3 (2013-09-13) | 4 |
+| LPC1311, LPC1313 | NXP ES_LPC1311_13 (reference only) | Rev 2.2 (2013-09-13) | 4 |
+| LPC1315, LPC1316, LPC1317, LPC1345, LPC1346, LPC1347 | NXP ES_LPC131X_4X (reference only) | Rev 2.2 (2026-03-15) | 6 |
+| LPC1342, LPC1343 | NXP ES_LPC134X (reference only) | Rev 6.2 (2013-09-13) | 8 |
 | RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
@@ -458,7 +464,7 @@ Fields we could not confirm from the source are listed in the record's
   sheets.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
-- LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx, LPC51U68, LPC84x, LPC804, LPC11xx, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
+- LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx, LPC51U68, LPC84x, LPC804, LPC11xx, LPC122x, LPC13xx, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
   terms allow its documents to be reproduced only unmodified, so these records
   keep the erratum id, revisions, our peripheral class and the section, with
   no summary or workaround; the tools say to read the cited section. The

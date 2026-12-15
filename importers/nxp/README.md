@@ -16,6 +16,7 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 `tests/query/test_nxp_lpc8xx_data.py`, `tests/query/test_nxp_mcxa_data.py`,
 `tests/query/test_nxp_kinetisk_data.py`, `tests/query/test_nxp_imxrt1060_data.py`,
 `tests/query/test_nxp_lpc11xx_data.py`, `tests/query/test_nxp_lpc11e_u_data.py`,
+`tests/query/test_nxp_lpc11u_12_13_data.py`,
 `tests/query/test_nxp_lpc18_43_flash_data.py`,
 `tests/query/test_nxp_lpc80x_83x_data.py` and
 `tests/query/test_nxp_lpc54_51_data.py`. A sheet that prints only a month (or
@@ -64,6 +65,12 @@ filled in.
 | LPC11E67/68 | ES_LPC11E6X | Rev. 1.2 (2024-01-19) | 2 |
 | LPC11U12/13/14 | ES_LPC11U1X | Rev. 3.1 (2013-09-30) | 8 |
 | LPC11U23/24 | ES_LPC11U2X | Rev. 3.2 (2018-03-07) | 6 |
+| LPC11U34/35/36/37 | ES_LPC11U3X | Rev. 3.2 (2018-03-07) | 6 |
+| LPC11U66/67/68 | ES_LPC11U6X | Rev. 1.5 (2024-01-19) | 7 |
+| LPC1224/25/26/27 | ES_LPC122X | Rev. 1.3 (2013-09-13) | 4 |
+| LPC1311/13 | ES_LPC1311_13 | Rev. 2.2 (2013-09-13) | 4 |
+| LPC1315/16/17/45/46/47 | ES_LPC131X_4X | Rev. 2.2 (2026-03-15) | 6 |
+| LPC1342/43 | ES_LPC134X | Rev. 6.2 (2013-09-13) | 8 |
 
 ## LPC55S6x
 
@@ -464,6 +471,35 @@ where the contents list sits. The contents list is used instead.
   LPC11U1x Note.2 (UART ISP entry pins) `rom`, LPC11E1x Note.2 (an SRAM range)
   `ram`, VDD.1 `power`, Note.1 (pin glitch at power-up) `gpio`.
 
+## LPC11U3x, LPC11U6x, LPC122x, LPC1311/13, LPC131x/4x and LPC134x
+
+- Errata sheets ES_LPC11U3X Rev. 3.2 ("3.2 20180307"), ES_LPC11U6X Rev. 1.5
+  ("v. 1.5, 19 January 2024"), ES_LPC122X Rev. 1.3 ("1.3 20130913"),
+  ES_LPC1311_13 Rev. 2.2 ("2.2 20130913"), ES_LPC131X_4X Rev. 2.2
+  ("ES_LPC131X_4Xv.2.2 20260315"; the product page says 30 March 2026) and
+  ES_LPC134X Rev. 6.2 ("6.2 20130913"): the dates are the revision history
+  rows, which match the first pages. Each read twice on nxp.com on
+  2026-12-15. Data is in `data/nxp/lpc11u3x/`, `lpc11u6x/`, `lpc122x/`,
+  `lpc1311/`, `lpc131x4x/` and `lpc134x/`.
+- Sections 3 (functional problems) and 5 (errata notes); no sheet lists an
+  AC/DC deviation. LPC11U6x, LPC122x and LPC1311/13 have no errata notes.
+  `page` is the page footer where the section starts.
+- Revisions: field R of the marking (the last line on LPC11U3x and LPC122x,
+  the date-code line on LPC11U6x, the third line on the LPC13xx parts), kept
+  as `id_value`. LPC1311/13 has 'A' and 'B' (ADC.1 lists 'A' only and is
+  fixed in 'B'); LPC131x/4x has 'B' only; the others 'A' only.
+- `part_numbers` are the base part numbers of the document keywords.
+  LPC131x/4x USB_ROM.1 lists LPC1345/46/47 only (Table 2 footnote and
+  section 3.3).
+- ES_LPC11U3X Table 2 prints USB.ROM.3; its heading and revision history say
+  USB_ROM.3, which `vendor_ref` uses.
+- The LPC1311/01 and LPC1313/01 parts have their own sheet (ES_LPC131X_01,
+  not covered, see below); a query for them finds the LPC1311/13 data.
+- Peripheral classes: the USB_ROM entries, ROM.1, ISP.1, ISP.2 and CRP.1
+  (code read protection) are `rom`, USB.1 and LPC134x Note.1 (supply range
+  for USB) `usb_otg`, UART.1 `usart`, RTC.1 `rtc`, VDD.1 `power`, Note.1 (pin
+  glitch at power-up) `gpio`.
+
 ## Not covered
 
 - i.MX RT1050 (IMXRT1050CE Rev. 3), RT1024 (IMXRT1024CE Rev. 2), RT1020
@@ -477,4 +513,9 @@ where the contents list sits. The contents list is used instead.
   sheet names no device revision (its marking has a date code only), and a
   record needs a revision of its revision map. Left out rather than invent
   one; it needs a schema rule for sheets without revisions.
+- LPC1311/01 and LPC1313/01 (ES_LPC131X_01 Rev. 2.2, 2013-09-13; ADC.1,
+  I2C.1, VDD.1, revision B): the parts differ from LPC1311 and LPC1313 only
+  by the /01 suffix, which a part number here cannot hold (letters, digits,
+  `_` and `-` only), so the records could not be told apart from those of
+  ES_LPC1311_13. Left out.
 - Other NXP families.
