@@ -318,6 +318,10 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430F5514 | TI SLAZ303 | Rev AC (2021-05-19) | 80 |
 | MSP430F5515 | TI SLAZ304 | Rev AC (2021-05-19) | 80 |
 | MSP430F5517 | TI SLAZ305 | Rev AC (2021-05-19) | 80 |
+| MSP430F5419A | TI SLAZ282 | Rev AC (2021-05-11) | 74 |
+| MSP430F5436A | TI SLAZ286 | Rev AC (2021-05-11) | 74 |
+| MSP430F5437A | TI SLAZ288 | Rev AC (2021-05-11) | 74 |
+| MSP430F5438A, MSP430F5438A-EP | TI SLAZ290 | Rev AC (2021-05-11) | 74 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -450,6 +454,12 @@ Fields we could not confirm from the source are listed in the record's
   revision `0x12` to `0x15`). These sheets word ADC42 and ADC69 with ADC12
   register names although the parts have an ADC10_A; the records follow the
   sheets.
+- MSP430F5419A, MSP430F5436A, MSP430F5437A and MSP430F5438A (with
+  MSP430F5438A-EP): one sheet each (SLAZ282, SLAZ286, SLAZ288, SLAZ290) for
+  revisions B to H. These parts have no memory-mapped hardware revision, so
+  the revision is the letter on the package marking. Several advisories mark
+  revisions B to E and G but not F or H; the records list exactly the marked
+  revisions.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 - LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx, LPC51U68, LPC84x, LPC804, LPC11xx, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's

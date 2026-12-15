@@ -622,3 +622,28 @@ both at the same literature number and revision.
   The records follow the sheets and do not correct them.
 - BSL6 is marked for revisions D and E only, so its fixed_in_revision is F
   even though revision C is not marked either.
+
+### MSP430F5419A, MSP430F5436A to MSP430F5438A (SLAZ282, SLAZ286, SLAZ288, SLAZ290)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ282, MSP430F5419A Microcontroller Errata | AC (2021-05-11) | 74 |
+| SLAZ286, MSP430F5436A Microcontroller Errata | AC (2021-05-11) | 74 |
+| SLAZ288, MSP430F5437A Microcontroller Errata | AC (2021-05-11) | 74 |
+| SLAZ290, MSP430F5438A Microcontroller Errata | AC (2021-05-11) | 74 |
+
+- The four sheets list the same 74 advisories with the same marks, for
+  revisions B to H. The dates are the end of the revision history range
+  ("Changes from April 24, 2019 to May 11, 2021").
+- Section 5.3 says these devices do not support reading the hardware revision
+  from memory, so the revision maps use the package marking letter, as the
+  MSP430G2553 map does. SLAZ290 also covers the MSP430F5438A-EP, so that part
+  is in its records and map.
+- Eleven rows (ADC27, FLASH37, PMM10, PMM17, SYS10, SYS12, TAB23, UCS6, UCS9,
+  UCS10, USCI30) mark revisions B, C, D, E and G but not F or H. The records
+  list exactly the marked revisions; fixed_in_revision is H, the revision after
+  the last mark, even though F is not marked either.
+- New summaries: EEM8, TA20, and FLASH35, whose F54xxA text differs from the
+  F55xx one (MSB of the 32-bit word, vectors below 0x8000, application report
+  SLAA470). The UCS advisories reuse the SLAZ301AD summaries; the rest reuse
+  SLAZ314AD after both texts were read.
