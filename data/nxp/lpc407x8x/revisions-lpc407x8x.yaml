@@ -1,0 +1,31 @@
+# Silicon revisions of the LPC407x/8x, from NXP errata sheet ES_LPC407X_8X
+# ("Errata sheet LPC407x/8x"), Rev. 2.1, 2022-01-11.
+# Section 1 (Product identification, Table 1): field R at the end of the last
+# line of the top-side marking ("xxYYWWR[x]") gives the revision; only '-'
+# (initial) is listed. Pre-production parts are marked otherwise. The sheet
+# gives no register value.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc407x8x
+part_numbers: [LPC4088, LPC4078, LPC4076, LPC4074, LPC4072]
+id_source:
+  location: Package marking, last line
+  field: Revision letter (field R)
+  notes: >-
+    The last character of the last line of the top-side marking
+    ("xxYYWWR[x]"); pre-production parts are marked otherwise. No register
+    that holds the revision is given in the errata sheet.
+revisions:
+  - name: "-"
+    id_value: "-"
+    notes: Initial device revision.
+source:
+  document_id: ES_LPC407X_8X
+  document_revision: "2.1"
+  date: "2022-01-11"
+  title: Errata sheet LPC407x/8x
+  url: https://www.nxp.com/docs/en/errata/ES_LPC407X_8X.pdf
+  section: "1"
+  page: 4
