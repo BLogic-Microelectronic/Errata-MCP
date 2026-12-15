@@ -30,7 +30,8 @@ RECORD_BUDGET = {
     # heading (SYSOSC.1), so vendor_ref is unverified; ES_LPC436X_FLASH PMC.1
     # names revision '-', which that sheet's Table 1 lacks. ES_LPC5411X and
     # ES_LPC51U68 I2S.2: the section 3.6 heading says I2S.1.
-    "nxp": (80, 81),
+    # LPC55S2x_LPC552x_ES ADC.1: Table 1 lists 1B, section 3.1 says 0A and 1B.
+    "nxp": (81, 82),
     # ES0596 2.21.2: Table 3 prints that row as 2.20.3, so its revisions are
     # unverified (A-013). ES0644 2.2.9: the extracted workaround drops the
     # name of the RTC clock to use, so the workaround is unverified (B-141).
@@ -60,8 +61,9 @@ REVISION_MAP_BUDGET = {
     # from the sheet titles only (B-115). MCX N (mask 1P02G): as for MCX A
     # (B-176). LPC802, LPC81xM, LPC82x and LPC83x: package marking only, as
     # for LPC84x. LPC5410x, LPC540xx, LPC54018JxM, LPC546xx and LPC51U68: the
-    # same (field xR of the marking).
-    "nxp": 18,
+    # same (field xR of the marking). LPC55S0x, LPC55S1x, LPC55S2x, LPC55S3x
+    # and LPC553x: the same, as for LPC55S6x.
+    "nxp": 23,
     # STM32F030 (ES0219): note 2 on the REV_ID source does not fit the part,
     # so the three maps mark id_source unverified. STM32H7P4/H7P5 (ES0678):
     # Table 2 names no register for REV_ID. STM32F410 (ES0325): Table 3 has a
