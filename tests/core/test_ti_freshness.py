@@ -45,7 +45,7 @@ def slaz742():
 
 def test_every_ti_document_is_cited_with_one_url():
     docs = ti_freshness.cited_documents(DATA)
-    assert len(docs) == 147
+    assert len(docs) == 155
     assert all(len(c.urls) == 1 and len(c.revisions) == 1 for c in docs.values())
 
 
