@@ -33,7 +33,7 @@ planned yet").
   (reference-only, see the open item below). Nordic: nRF52, nRF53, nRF54L
   and nRF91. Espressif: 11 ESP32 chips. Raspberry Pi: RP2040 and RP2350. No new source
   documents before 1.0. A cited document's newer revision still replaces the old one:
-  MCXA156VLL_0P29K moved to Rev. 3.0 the same day (16,762 records). nRF51822, MCX N mask 0P02G and new TI MSPM0 work
+  MCXA156VLL_0P29K moved to Rev. 3.0 the same day (16,762 records). The MCX N mask 1P02G sheet the records cite (MCXNx4x_1P02G Rev. 2.0) is no longer served; its successor MCXN_1P02G needs an NXP account, so the records stay on Rev. 2.0 and `sources/nxp.yaml` marks the old file `not_available_since` (maintainer's decision, 2026-12-15). nRF51822, MCX N mask 0P02G and new TI MSPM0 work
   move to section 3.
 - [x] **Licence (P8).** Decided 2026-12-13: `data/` is CC BY 4.0 except
   `data/espressif/`, which is CC BY-SA 4.0 (README "License").

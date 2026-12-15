@@ -109,8 +109,18 @@ def test_shipped_data_has_no_link_problems():
         ("st", "url", "https://www.st.com/resource/en/errata_sheet/es0182.pdf", True),
         ("st", "url", "https://st.com.example.net/es0182.pdf", False),
         ("st", "url", "https://www.ti.com/lit/pdf/SLAZ742", False),
-        ("raspberrypi", "url", "https://pip.raspberrypi.com/documents/RP-008371-DS", True),
-        ("raspberrypi", "url", "https://datasheets.raspberrypi.com.example.net/rp2040.pdf", False),
+        (
+            "raspberrypi",
+            "url",
+            "https://pip.raspberrypi.com/documents/RP-008371-DS",
+            True,
+        ),
+        (
+            "raspberrypi",
+            "url",
+            "https://datasheets.raspberrypi.com.example.net/rp2040.pdf",
+            False,
+        ),
         ("ti", "url", "https://www.ti.com/lit/pdf/SLAZ742", True),
         (
             "nordic",
@@ -195,7 +205,10 @@ def test_check_online_keeps_refusals_apart(monkeypatch):
     refused: list[str] = []
     problems = check_online(statuses, refused=refused)
     assert [p.owner for p in problems] == ["https://a.example/gone"]
-    assert refused == ["https://b.example/bot (HTTP 403)", "https://b.example/slow (HTTP 429)"]
+    assert refused == [
+        "https://b.example/bot (HTTP 403)",
+        "https://b.example/slow (HTTP 429)",
+    ]
 
     # Without a list to collect them, refusals are problems as before.
     assert len(check_online(statuses)) == 3
@@ -218,3 +231,14 @@ def test_editions_with_and_without_a_date_are_listed(dataset):
     assert len(problems) == 1
     assert "more than one edition" in problems[0].message
     assert "(None): 1" in problems[0].message
+
+
+def test_not_available_urls_come_from_the_manifest():
+    from errata_guard.core.report import not_available_urls
+
+    repo = Path(__file__).resolve().parents[2]
+    gone = not_available_urls(repo / "data")
+    assert gone == {
+        "https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf": "2026-12-15"
+    }
+    assert not_available_urls(repo / "tests" / "fixtures" / "data") == {}

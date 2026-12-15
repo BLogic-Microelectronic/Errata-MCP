@@ -186,3 +186,22 @@ def test_fetch_skips_a_sheet_that_needs_an_account(copy, monkeypatch, capsys):
 def test_account_required_is_only_true_on_a_pdf(copy):
     _edit(copy / "nxp.yaml", "account_required: true", "account_required: yes please")
     assert any("account_required" in p for p in sources.check(DATA, copy))
+
+
+def test_fetch_skips_a_sheet_the_vendor_no_longer_serves(copy, monkeypatch, capsys):
+    def fail(url, timeout=60.0):
+        raise AssertionError(f"fetched {url}")
+
+    monkeypatch.setattr(sources, "fetch_pdf", fail)
+    assert sources.fetch(copy, only={"MCXNx4x_1P02G"}) == 0
+    out = capsys.readouterr().out
+    assert "MCXNx4x_1P02G: not fetched" in out and "no longer serves" in out
+
+
+def test_not_available_since_is_a_date(copy):
+    _edit(
+        copy / "nxp.yaml",
+        "not_available_since: '2026-12-15'",
+        "not_available_since: last week",
+    )
+    assert any("not_available_since" in p for p in sources.check(DATA, copy))
