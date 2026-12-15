@@ -295,7 +295,12 @@ def fetch(
             if body is not None:
                 why = identity_problem(body, name, str(e["document_revision"]))
                 if why:
-                    print(f"{name}: WRONG FILE? {e['url']}: {why}")
+                    head = " | ".join(
+                        ln.strip() for ln in body.splitlines() if ln.strip()
+                    )
+                    print(
+                        f"{name}: WRONG FILE? {e['url']}: {why}; it opens: {head[:200]}"
+                    )
                     status = max(status, 1)
             recorded = e.get("sha256")
             if recorded is None:
