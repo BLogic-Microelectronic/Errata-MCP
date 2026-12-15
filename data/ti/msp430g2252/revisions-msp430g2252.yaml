@@ -1,0 +1,27 @@
+# Silicon revisions of the MSP430G2252, from TI SLAZ420J section 5. The
+# revision is the letter on the package marking; section 5.3 says the device
+# does not support reading the hardware revision from memory. The advisory
+# tables have columns for revisions B and A.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: msp430g2252
+part_numbers:
+- MSP430G2252
+id_source:
+  location: Package marking
+  field: Revision letter
+  notes: The device has no memory-mapped hardware revision (SLAZ420J section 5.3).
+revisions:
+- name: A
+  id_value: A
+- name: B
+  id_value: B
+source:
+  document_id: SLAZ420
+  document_revision: J
+  date: '2021-05-17'
+  title: MSP430G2252 Microcontroller Errata
+  url: https://www.ti.com/lit/pdf/SLAZ420
+  section: '5'
