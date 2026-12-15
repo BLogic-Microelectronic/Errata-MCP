@@ -1,17 +1,37 @@
-# mcu-errata-mcp
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="mcu-errata-mcp: a pixel-art microcontroller with a bug under a magnifying glass" width="860">
+</p>
 
-[![CI](https://github.com/BLogic-Microelectronic/mcu-errata-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/BLogic-Microelectronic/mcu-errata-mcp/actions/workflows/ci.yml)
-[![Source links check](https://github.com/BLogic-Microelectronic/mcu-errata-mcp/actions/workflows/source-links.yml/badge.svg)](https://github.com/BLogic-Microelectronic/mcu-errata-mcp/actions/workflows/source-links.yml)
-[![Source files check](https://github.com/BLogic-Microelectronic/mcu-errata-mcp/actions/workflows/source-files.yml/badge.svg)](https://github.com/BLogic-Microelectronic/mcu-errata-mcp/actions/workflows/source-files.yml)
-[![Errata records](https://img.shields.io/badge/errata_records-16762-blue)](#data-coverage)
-[![Manufacturers](https://img.shields.io/badge/manufacturers-6-blue)](#at-a-glance)
-[![MCP](https://img.shields.io/badge/MCP-stdio_server-8A2BE2)](https://modelcontextprotocol.io)
-[![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)](pyproject.toml)
-[![Code licence](https://img.shields.io/badge/code-Apache--2.0-green)](LICENSE)
-[![Data licence](https://img.shields.io/badge/data-CC_BY_4.0-green)](data/LICENSE)
-[![Status](https://img.shields.io/badge/status-pre--1.0-orange)](ROADMAP.md)
+<h1 align="center">mcu-errata-mcp</h1>
 
-**Microcontroller silicon errata for AI coding agents.** mcu-errata-mcp is a
+<p align="center"><strong>Microcontroller silicon errata for AI coding agents, served over MCP.</strong></p>
+
+<p align="center">
+  <a href="#quick-start">Install</a> ·
+  <a href="#tools">Tools</a> ·
+  <a href="#reading-an-answer">Answers</a> ·
+  <a href="#data-coverage">Data</a> ·
+  <a href="#how-the-data-is-made-and-checked">Checks</a> ·
+  <a href="#licensing">Licence</a> ·
+  <a href="ROADMAP.md">Roadmap</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/BLogic-Microelectronic/mcu-errata-mcp/actions/workflows/ci.yml"><img src="https://github.com/BLogic-Microelectronic/mcu-errata-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/BLogic-Microelectronic/mcu-errata-mcp/actions/workflows/source-links.yml"><img src="https://github.com/BLogic-Microelectronic/mcu-errata-mcp/actions/workflows/source-links.yml/badge.svg" alt="Source links check"></a>
+  <a href="https://github.com/BLogic-Microelectronic/mcu-errata-mcp/actions/workflows/source-files.yml"><img src="https://github.com/BLogic-Microelectronic/mcu-errata-mcp/actions/workflows/source-files.yml/badge.svg" alt="Source files check"></a>
+  <a href="#data-coverage"><img src="https://img.shields.io/badge/errata_records-16762-blue" alt="Errata records"></a>
+  <a href="#at-a-glance"><img src="https://img.shields.io/badge/manufacturers-6-blue" alt="Manufacturers"></a>
+  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-stdio_server-8A2BE2" alt="MCP"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%2B-3776AB" alt="Python"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/code-Apache--2.0-green" alt="Code licence"></a>
+  <a href="data/LICENSE"><img src="https://img.shields.io/badge/data-CC_BY_4.0-green" alt="Data licence"></a>
+  <a href="ROADMAP.md"><img src="https://img.shields.io/badge/status-pre--1.0-orange" alt="Status"></a>
+</p>
+
+---
+
+mcu-errata-mcp is a
 [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server, run as
 the `mcu-errata-mcp` command, that answers one question while an agent writes
 firmware: *which hardware bugs that the chip vendor has officially
