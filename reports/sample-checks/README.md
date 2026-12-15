@@ -45,7 +45,7 @@ errata sheet, read through a text copy of the vendor's PDF.
   left unverifiable: their erratum affects only some of the document's
   revisions, and the text copy does not keep which column each check mark is
   in. They were then settled against the table layout, as below.
-- **TI revision tables:** 729 of the 8,041 TI records have a partial
+- **TI revision tables:** on 2026-12-15, 729 of the 8,041 TI records had a partial
   revision list or a fixed revision. All of them are checked on every CI run
   against their PDF's summary table read with its layout
   (`importers/source_tables.py`, `pdftotext -layout` and
