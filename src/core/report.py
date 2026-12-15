@@ -57,7 +57,8 @@ SOURCE_HOSTS: dict[str, dict[str, tuple[tuple[str, str], ...]]] = {
     "st": {"url": (("www.st.com", "/"),)},
     "ti": {"url": (("www.ti.com", "/"),)},
     "nordic": {"url": (("docs.nordicsemi.com", "/"),)},
-    "nxp": {"url": (("www.nxp.com", "/docs/"),)},
+    # NXP serves some sheets only to a signed-in account, from /webapp/Download.
+    "nxp": {"url": (("www.nxp.com", "/docs/"), ("www.nxp.com", "/webapp/Download"))},
     "raspberrypi": {"url": (("pip.raspberrypi.com", "/documents/"),)},
     "espressif": {
         "url": (("docs.espressif.com", "/projects/esp-chip-errata/"),),

@@ -32,7 +32,8 @@ planned yet").
   TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx and AM13E). NXP: 82 LPC, MCX, Kinetis and i.MX RT families
   (reference-only, see the open item below). Nordic: nRF52, nRF53, nRF54L
   and nRF91. Espressif: 11 ESP32 chips. Raspberry Pi: RP2040 and RP2350. No new source
-  documents before 1.0. nRF51822, MCX N mask 0P02G and new TI MSPM0 work
+  documents before 1.0. A cited document's newer revision still replaces the old one:
+  MCXA156VLL_0P29K moved to Rev. 3.0 the same day (16,762 records). nRF51822, MCX N mask 0P02G and new TI MSPM0 work
   move to section 3.
 - [x] **Licence (P8).** Decided 2026-12-13: `data/` is CC BY 4.0 except
   `data/espressif/`, which is CC BY-SA 4.0 (README "License").

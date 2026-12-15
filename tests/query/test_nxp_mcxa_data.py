@@ -28,13 +28,13 @@ EXPECTED = {
     ),
     "0P29K": (
         "MCXA156VLL_0P29K",
-        "2.0",
-        "2025-11-24",
+        "3.0",
+        "2026-11-11",
         {
             "ERR050501": 3, "ERR050502": 3, "ERR051588": 3, "ERR051605": 3,
             "ERR051727": 4, "ERR051728": 4, "ERR051729": 5, "ERR051731": 5,
-            "ERR051732": 6, "ERR051733": 6, "ERR051734": 7, "ERR052748": 7,
-            "ERR053147": 8,
+            "ERR051732": 6, "ERR051733": 6, "ERR051734": 7, "ERR052403": 7,
+            "ERR052438": 8, "ERR052558": 8, "ERR053147": 9,
         },
     ),
 }  # fmt: skip
@@ -73,8 +73,9 @@ def test_every_erratum_once_with_its_page(dataset, mask):
     [
         ("MCXA174VLL", "0P25N", 9),
         ("MCXA173VFM", None, 9),
-        ("MCXA156VMP", "0P29K", 13),
-        ("MCXA144VLL", None, 13),
+        ("MCXA156VMP", "0P29K", 15),
+        ("MCXA144VLL", None, 15),
+        ("MCXA156VFT", None, 15),
     ],
 )
 def test_parts_find_their_mask_set(tools, chip, revision, count):

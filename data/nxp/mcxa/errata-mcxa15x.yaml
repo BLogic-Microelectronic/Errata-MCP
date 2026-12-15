@@ -1,10 +1,11 @@
 # NXP MCX A15x/A14x errata, reference only (schema v0.3).
-# Source: NXP MCXA156VLL_0P29K Mask Set Errata for mask 0P29K, Rev. 2.0,
-# 2025-11-24 (printed under the title, in the page footers and as "Date of
-# release"; the revision history gives only "11/2025"). All 13 errata of the
-# summary table are covered. Read on nxp.com.cn, NXP's China site, at the
-# same path as the cited www.nxp.com address, which did not load here on
-# 2026-12-13.
+# Source: NXP MCXA156VLL_0P29K Mask Set Errata for mask 0P29K, Rev. 3.0,
+# 2026-11-11 (printed under the title and as "Date of release"; the revision
+# history gives only "11/2026"). All 15 errata of the summary table are
+# covered. Read from the PDF the maintainer supplied on 2026-12-15; NXP serves
+# it only to a signed-in account, from the download link cited. Rev. 3.0
+# drops ERR052748, adds the FlexCAN errata ERR052403, ERR052438 and ERR052558,
+# revises ERR051588 and lists 12 more products than Rev. 2.0.
 #
 # NXP's terms allow the document to be reproduced only unmodified, so these
 # records keep facts only: the erratum id, the mask set, our own peripheral
@@ -16,8 +17,8 @@
 #   affected_silicon_revisions is that mask set and fixed_in_revision is null.
 # - part_numbers are the products the sheet lists under "This report applies
 #   to mask ... for these products". MCXA156VLL, the part in the
-#   document's name, is not in that list. ERR053147 names the LQFP64, QFN48
-#   and QFN32 packages; the entry says so.
+#   document's name, is not in that list. ERR053147's title names the LQFP64
+#   and QFN48 packages and its description adds QFN32; read the entry.
 # - page is the page footer ("N / M") where the erratum's entry starts.
 # - Peripheral classes are ours, from the module prefix of each title: Core
 #   and the Arm Cortex-M33 errata are core, the DWT/ETM entry is debug,
@@ -33,6 +34,15 @@ records:
   vendor: nxp
   family: mcxa
   part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
   - MCXA154VMP
   - MCXA156VPJ
   - MCXA155VPJ
@@ -40,6 +50,8 @@ records:
   - MCXA146VPJ
   - MCXA145VPJ
   - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
   - MCXA146VLL
   - MCXA146VMP
   - MCXA145VLL
@@ -49,17 +61,18 @@ records:
   - MCXA156VMP
   - MCXA155VLL
   - MCXA155VMP
-  - MCXA154VLL
+  - MCXA155VLH
+  - MCXA154VLH
   affected_silicon_revisions:
   - 0P29K
   fixed_in_revision: null
   peripheral: core
   source:
     document_id: MCXA156VLL_0P29K
-    document_revision: '2.0'
-    date: '2025-11-24'
+    document_revision: '3.0'
+    date: '2026-11-11'
     title: Mask Set Errata for Mask 0P29K
-    url: https://www.nxp.com/docs/en/errata/MCXA156VLL_0P29K.pdf
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
     section: ERR050501
     page: 3
 - id: nxp-mcxa-core-a15x-err050502
@@ -68,6 +81,15 @@ records:
   vendor: nxp
   family: mcxa
   part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
   - MCXA154VMP
   - MCXA156VPJ
   - MCXA155VPJ
@@ -75,6 +97,8 @@ records:
   - MCXA146VPJ
   - MCXA145VPJ
   - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
   - MCXA146VLL
   - MCXA146VMP
   - MCXA145VLL
@@ -84,17 +108,18 @@ records:
   - MCXA156VMP
   - MCXA155VLL
   - MCXA155VMP
-  - MCXA154VLL
+  - MCXA155VLH
+  - MCXA154VLH
   affected_silicon_revisions:
   - 0P29K
   fixed_in_revision: null
   peripheral: core
   source:
     document_id: MCXA156VLL_0P29K
-    document_revision: '2.0'
-    date: '2025-11-24'
+    document_revision: '3.0'
+    date: '2026-11-11'
     title: Mask Set Errata for Mask 0P29K
-    url: https://www.nxp.com/docs/en/errata/MCXA156VLL_0P29K.pdf
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
     section: ERR050502
     page: 3
 - id: nxp-mcxa-spi-a15x-err051588
@@ -103,6 +128,15 @@ records:
   vendor: nxp
   family: mcxa
   part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
   - MCXA154VMP
   - MCXA156VPJ
   - MCXA155VPJ
@@ -110,6 +144,8 @@ records:
   - MCXA146VPJ
   - MCXA145VPJ
   - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
   - MCXA146VLL
   - MCXA146VMP
   - MCXA145VLL
@@ -119,17 +155,18 @@ records:
   - MCXA156VMP
   - MCXA155VLL
   - MCXA155VMP
-  - MCXA154VLL
+  - MCXA155VLH
+  - MCXA154VLH
   affected_silicon_revisions:
   - 0P29K
   fixed_in_revision: null
   peripheral: spi
   source:
     document_id: MCXA156VLL_0P29K
-    document_revision: '2.0'
-    date: '2025-11-24'
+    document_revision: '3.0'
+    date: '2026-11-11'
     title: Mask Set Errata for Mask 0P29K
-    url: https://www.nxp.com/docs/en/errata/MCXA156VLL_0P29K.pdf
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
     section: ERR051588
     page: 3
 - id: nxp-mcxa-usart-a15x-err051605
@@ -138,6 +175,15 @@ records:
   vendor: nxp
   family: mcxa
   part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
   - MCXA154VMP
   - MCXA156VPJ
   - MCXA155VPJ
@@ -145,6 +191,8 @@ records:
   - MCXA146VPJ
   - MCXA145VPJ
   - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
   - MCXA146VLL
   - MCXA146VMP
   - MCXA145VLL
@@ -154,17 +202,18 @@ records:
   - MCXA156VMP
   - MCXA155VLL
   - MCXA155VMP
-  - MCXA154VLL
+  - MCXA155VLH
+  - MCXA154VLH
   affected_silicon_revisions:
   - 0P29K
   fixed_in_revision: null
   peripheral: usart
   source:
     document_id: MCXA156VLL_0P29K
-    document_revision: '2.0'
-    date: '2025-11-24'
+    document_revision: '3.0'
+    date: '2026-11-11'
     title: Mask Set Errata for Mask 0P29K
-    url: https://www.nxp.com/docs/en/errata/MCXA156VLL_0P29K.pdf
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
     section: ERR051605
     page: 3
 - id: nxp-mcxa-core-a15x-err051727
@@ -173,6 +222,15 @@ records:
   vendor: nxp
   family: mcxa
   part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
   - MCXA154VMP
   - MCXA156VPJ
   - MCXA155VPJ
@@ -180,6 +238,8 @@ records:
   - MCXA146VPJ
   - MCXA145VPJ
   - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
   - MCXA146VLL
   - MCXA146VMP
   - MCXA145VLL
@@ -189,17 +249,18 @@ records:
   - MCXA156VMP
   - MCXA155VLL
   - MCXA155VMP
-  - MCXA154VLL
+  - MCXA155VLH
+  - MCXA154VLH
   affected_silicon_revisions:
   - 0P29K
   fixed_in_revision: null
   peripheral: core
   source:
     document_id: MCXA156VLL_0P29K
-    document_revision: '2.0'
-    date: '2025-11-24'
+    document_revision: '3.0'
+    date: '2026-11-11'
     title: Mask Set Errata for Mask 0P29K
-    url: https://www.nxp.com/docs/en/errata/MCXA156VLL_0P29K.pdf
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
     section: ERR051727
     page: 4
 - id: nxp-mcxa-core-a15x-err051728
@@ -208,6 +269,15 @@ records:
   vendor: nxp
   family: mcxa
   part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
   - MCXA154VMP
   - MCXA156VPJ
   - MCXA155VPJ
@@ -215,6 +285,8 @@ records:
   - MCXA146VPJ
   - MCXA145VPJ
   - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
   - MCXA146VLL
   - MCXA146VMP
   - MCXA145VLL
@@ -224,17 +296,18 @@ records:
   - MCXA156VMP
   - MCXA155VLL
   - MCXA155VMP
-  - MCXA154VLL
+  - MCXA155VLH
+  - MCXA154VLH
   affected_silicon_revisions:
   - 0P29K
   fixed_in_revision: null
   peripheral: core
   source:
     document_id: MCXA156VLL_0P29K
-    document_revision: '2.0'
-    date: '2025-11-24'
+    document_revision: '3.0'
+    date: '2026-11-11'
     title: Mask Set Errata for Mask 0P29K
-    url: https://www.nxp.com/docs/en/errata/MCXA156VLL_0P29K.pdf
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
     section: ERR051728
     page: 4
 - id: nxp-mcxa-core-a15x-err051729
@@ -243,6 +316,15 @@ records:
   vendor: nxp
   family: mcxa
   part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
   - MCXA154VMP
   - MCXA156VPJ
   - MCXA155VPJ
@@ -250,6 +332,8 @@ records:
   - MCXA146VPJ
   - MCXA145VPJ
   - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
   - MCXA146VLL
   - MCXA146VMP
   - MCXA145VLL
@@ -259,17 +343,18 @@ records:
   - MCXA156VMP
   - MCXA155VLL
   - MCXA155VMP
-  - MCXA154VLL
+  - MCXA155VLH
+  - MCXA154VLH
   affected_silicon_revisions:
   - 0P29K
   fixed_in_revision: null
   peripheral: core
   source:
     document_id: MCXA156VLL_0P29K
-    document_revision: '2.0'
-    date: '2025-11-24'
+    document_revision: '3.0'
+    date: '2026-11-11'
     title: Mask Set Errata for Mask 0P29K
-    url: https://www.nxp.com/docs/en/errata/MCXA156VLL_0P29K.pdf
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
     section: ERR051729
     page: 5
 - id: nxp-mcxa-core-a15x-err051731
@@ -278,6 +363,15 @@ records:
   vendor: nxp
   family: mcxa
   part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
   - MCXA154VMP
   - MCXA156VPJ
   - MCXA155VPJ
@@ -285,6 +379,8 @@ records:
   - MCXA146VPJ
   - MCXA145VPJ
   - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
   - MCXA146VLL
   - MCXA146VMP
   - MCXA145VLL
@@ -294,17 +390,18 @@ records:
   - MCXA156VMP
   - MCXA155VLL
   - MCXA155VMP
-  - MCXA154VLL
+  - MCXA155VLH
+  - MCXA154VLH
   affected_silicon_revisions:
   - 0P29K
   fixed_in_revision: null
   peripheral: core
   source:
     document_id: MCXA156VLL_0P29K
-    document_revision: '2.0'
-    date: '2025-11-24'
+    document_revision: '3.0'
+    date: '2026-11-11'
     title: Mask Set Errata for Mask 0P29K
-    url: https://www.nxp.com/docs/en/errata/MCXA156VLL_0P29K.pdf
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
     section: ERR051731
     page: 5
 - id: nxp-mcxa-core-a15x-err051732
@@ -313,6 +410,15 @@ records:
   vendor: nxp
   family: mcxa
   part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
   - MCXA154VMP
   - MCXA156VPJ
   - MCXA155VPJ
@@ -320,6 +426,8 @@ records:
   - MCXA146VPJ
   - MCXA145VPJ
   - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
   - MCXA146VLL
   - MCXA146VMP
   - MCXA145VLL
@@ -329,17 +437,18 @@ records:
   - MCXA156VMP
   - MCXA155VLL
   - MCXA155VMP
-  - MCXA154VLL
+  - MCXA155VLH
+  - MCXA154VLH
   affected_silicon_revisions:
   - 0P29K
   fixed_in_revision: null
   peripheral: core
   source:
     document_id: MCXA156VLL_0P29K
-    document_revision: '2.0'
-    date: '2025-11-24'
+    document_revision: '3.0'
+    date: '2026-11-11'
     title: Mask Set Errata for Mask 0P29K
-    url: https://www.nxp.com/docs/en/errata/MCXA156VLL_0P29K.pdf
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
     section: ERR051732
     page: 6
 - id: nxp-mcxa-core-a15x-err051733
@@ -348,6 +457,15 @@ records:
   vendor: nxp
   family: mcxa
   part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
   - MCXA154VMP
   - MCXA156VPJ
   - MCXA155VPJ
@@ -355,6 +473,8 @@ records:
   - MCXA146VPJ
   - MCXA145VPJ
   - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
   - MCXA146VLL
   - MCXA146VMP
   - MCXA145VLL
@@ -364,17 +484,18 @@ records:
   - MCXA156VMP
   - MCXA155VLL
   - MCXA155VMP
-  - MCXA154VLL
+  - MCXA155VLH
+  - MCXA154VLH
   affected_silicon_revisions:
   - 0P29K
   fixed_in_revision: null
   peripheral: core
   source:
     document_id: MCXA156VLL_0P29K
-    document_revision: '2.0'
-    date: '2025-11-24'
+    document_revision: '3.0'
+    date: '2026-11-11'
     title: Mask Set Errata for Mask 0P29K
-    url: https://www.nxp.com/docs/en/errata/MCXA156VLL_0P29K.pdf
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
     section: ERR051733
     page: 6
 - id: nxp-mcxa-debug-a15x-err051734
@@ -383,6 +504,15 @@ records:
   vendor: nxp
   family: mcxa
   part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
   - MCXA154VMP
   - MCXA156VPJ
   - MCXA155VPJ
@@ -390,6 +520,8 @@ records:
   - MCXA146VPJ
   - MCXA145VPJ
   - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
   - MCXA146VLL
   - MCXA146VMP
   - MCXA145VLL
@@ -399,25 +531,35 @@ records:
   - MCXA156VMP
   - MCXA155VLL
   - MCXA155VMP
-  - MCXA154VLL
+  - MCXA155VLH
+  - MCXA154VLH
   affected_silicon_revisions:
   - 0P29K
   fixed_in_revision: null
   peripheral: debug
   source:
     document_id: MCXA156VLL_0P29K
-    document_revision: '2.0'
-    date: '2025-11-24'
+    document_revision: '3.0'
+    date: '2026-11-11'
     title: Mask Set Errata for Mask 0P29K
-    url: https://www.nxp.com/docs/en/errata/MCXA156VLL_0P29K.pdf
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
     section: ERR051734
     page: 7
-- id: nxp-mcxa-rom-a15x-err052748
-  vendor_ref: ERR052748
+- id: nxp-mcxa-can-a15x-err052403
+  vendor_ref: ERR052403
   reference_only: true
   vendor: nxp
   family: mcxa
   part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
   - MCXA154VMP
   - MCXA156VPJ
   - MCXA155VPJ
@@ -425,6 +567,8 @@ records:
   - MCXA146VPJ
   - MCXA145VPJ
   - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
   - MCXA146VLL
   - MCXA146VMP
   - MCXA145VLL
@@ -434,25 +578,129 @@ records:
   - MCXA156VMP
   - MCXA155VLL
   - MCXA155VMP
-  - MCXA154VLL
+  - MCXA155VLH
+  - MCXA154VLH
   affected_silicon_revisions:
   - 0P29K
   fixed_in_revision: null
-  peripheral: rom
+  peripheral: can
   source:
     document_id: MCXA156VLL_0P29K
-    document_revision: '2.0'
-    date: '2025-11-24'
+    document_revision: '3.0'
+    date: '2026-11-11'
     title: Mask Set Errata for Mask 0P29K
-    url: https://www.nxp.com/docs/en/errata/MCXA156VLL_0P29K.pdf
-    section: ERR052748
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
+    section: ERR052403
     page: 7
+- id: nxp-mcxa-can-a15x-err052438
+  vendor_ref: ERR052438
+  reference_only: true
+  vendor: nxp
+  family: mcxa
+  part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
+  - MCXA154VMP
+  - MCXA156VPJ
+  - MCXA155VPJ
+  - MCXA154VPJ
+  - MCXA146VPJ
+  - MCXA145VPJ
+  - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
+  - MCXA146VLL
+  - MCXA146VMP
+  - MCXA145VLL
+  - MCXA145VMP
+  - MCXA144VLL
+  - MCXA144VMP
+  - MCXA156VMP
+  - MCXA155VLL
+  - MCXA155VMP
+  - MCXA155VLH
+  - MCXA154VLH
+  affected_silicon_revisions:
+  - 0P29K
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: MCXA156VLL_0P29K
+    document_revision: '3.0'
+    date: '2026-11-11'
+    title: Mask Set Errata for Mask 0P29K
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
+    section: ERR052438
+    page: 8
+- id: nxp-mcxa-can-a15x-err052558
+  vendor_ref: ERR052558
+  reference_only: true
+  vendor: nxp
+  family: mcxa
+  part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
+  - MCXA154VMP
+  - MCXA156VPJ
+  - MCXA155VPJ
+  - MCXA154VPJ
+  - MCXA146VPJ
+  - MCXA145VPJ
+  - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
+  - MCXA146VLL
+  - MCXA146VMP
+  - MCXA145VLL
+  - MCXA145VMP
+  - MCXA144VLL
+  - MCXA144VMP
+  - MCXA156VMP
+  - MCXA155VLL
+  - MCXA155VMP
+  - MCXA155VLH
+  - MCXA154VLH
+  affected_silicon_revisions:
+  - 0P29K
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: MCXA156VLL_0P29K
+    document_revision: '3.0'
+    date: '2026-11-11'
+    title: Mask Set Errata for Mask 0P29K
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
+    section: ERR052558
+    page: 8
 - id: nxp-mcxa-rom-a15x-err053147
   vendor_ref: ERR053147
   reference_only: true
   vendor: nxp
   family: mcxa
   part_numbers:
+  - MCXA146VLH
+  - MCXA145VLH
+  - MCXA144VLH
+  - MCXA155VFT
+  - MCXA154VFT
+  - MCXA146VFT
+  - MCXA145VFT
+  - MCXA144VFT
+  - MCXA154VLL
   - MCXA154VMP
   - MCXA156VPJ
   - MCXA155VPJ
@@ -460,6 +708,8 @@ records:
   - MCXA146VPJ
   - MCXA145VPJ
   - MCXA144VPJ
+  - MCXA156VLH
+  - MCXA156VFT
   - MCXA146VLL
   - MCXA146VMP
   - MCXA145VLL
@@ -469,16 +719,17 @@ records:
   - MCXA156VMP
   - MCXA155VLL
   - MCXA155VMP
-  - MCXA154VLL
+  - MCXA155VLH
+  - MCXA154VLH
   affected_silicon_revisions:
   - 0P29K
   fixed_in_revision: null
   peripheral: rom
   source:
     document_id: MCXA156VLL_0P29K
-    document_revision: '2.0'
-    date: '2025-11-24'
+    document_revision: '3.0'
+    date: '2026-11-11'
     title: Mask Set Errata for Mask 0P29K
-    url: https://www.nxp.com/docs/en/errata/MCXA156VLL_0P29K.pdf
+    url: https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K
     section: ERR053147
-    page: 8
+    page: 9
