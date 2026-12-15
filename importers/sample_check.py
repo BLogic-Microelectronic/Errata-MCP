@@ -136,7 +136,10 @@ def problems(
         rid = e.get("record")
         record = by_id.get(rid)
         if record is None:
-            out.append(f"{rid}: no such record")
+            # A record taken out of main after it was checked keeps its entry,
+            # with ``removed`` saying where it went.
+            if not e.get("removed"):
+                out.append(f"{rid}: no such record")
             continue
         verdict = e.get("verdict")
         if verdict not in VERDICTS:

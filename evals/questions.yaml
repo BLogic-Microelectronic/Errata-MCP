@@ -553,25 +553,6 @@ questions:
   expect:
     include:
     - st-stm32f4-413-memory-mapped-timeout-hang
-- id: gen-ref-st-stm32mp1-151-boundary-scan-sample-acts-as-extest
-  ask: What is ES0438 2.3.15 on STM32MP151x?
-  tool: search_errata
-  args:
-    query: ES0438 2.3.15
-    chip: STM32MP151x
-  expect:
-    include:
-    - st-stm32mp1-151-boundary-scan-sample-acts-as-extest
-    top: 1
-- id: gen-check-st-stm32mp1-151-boundary-scan-sample-acts-as-extest
-  ask: I am writing debug code for STM32MP151x; what should I watch for?
-  tool: check_before_coding
-  args:
-    chip: STM32MP151x
-    peripheral: debug
-  expect:
-    include:
-    - st-stm32mp1-151-boundary-scan-sample-acts-as-extest
 - id: gen-ref-st-stm32l0-07x-bsy-high-when-disabled
   ask: What is ES0292 2.15.1 on STM32L071xx?
   tool: search_errata

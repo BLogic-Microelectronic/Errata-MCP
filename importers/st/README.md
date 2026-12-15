@@ -1708,6 +1708,9 @@ needs its columns added to `COLUMNS`.
 
 ## Status for STM32MP151x/153x/157x (ES0438) and STM32MP131x/133x/135x (ES0539)
 
+> Parked: the STM32MP1 and STM32MP2 records left `main` on 2026-12-15 (out of the
+> 1.0 scope) and are kept on branch `parked/stm32mp`. The notes below describe that branch.
+
 - New family `stm32mp1` (Cortex-A7 microprocessors with a Cortex-M4 on
   STM32MP15), added on the maintainer's request. Both sheets were read from
   the PDFs themselves (SHA-256 in `sources/st.yaml`) on 2026-12-14.
@@ -1737,6 +1740,8 @@ needs its columns added to `COLUMNS`.
 - A peripheral key `ddr` (synonym `ddrphyc`) is added to
   `schema/peripherals.yaml` for the DDRPHYC errata of ES0438.
 ## Status for STM32MP23xx/25xx (ES0598) and STM32MP21xA/C/D/F (ES0628)
+
+> Parked on branch `parked/stm32mp` since 2026-12-15, like STM32MP1 above.
 
 - New family directory `data/st/stm32mp2` (microprocessors: Cortex-A35 with
   Cortex-M33), in scope on the maintainer's request. Part numbers are the
