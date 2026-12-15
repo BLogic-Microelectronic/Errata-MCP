@@ -363,8 +363,10 @@ records:
   - H
   fixed_in_revision: null
   peripheral: crypto
-  title: Writing AESAXIN during an AES operation can abort it
-  description_summary: A write to AESAXIN while AESBUSY is set can abort the operation in progress or set AESERRFG.
+  title: Writing AESAXIN cannot be used to abort an ongoing AES operation
+  description_summary: Writing AESAXIN while AESBUSY is set is not a reliable way to abort an AES operation in progress;
+    the sheet titles this as the operation not being abortable through AESAXIN, and the outcome of such an operation
+    cannot be relied on.
   trigger_conditions:
   - The AES256 module is busy (AESBUSY = 1)
   - Software writes AESAXIN
