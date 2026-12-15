@@ -1,4 +1,4 @@
-"""The README "Data coverage" table must match the shipped data (ROADMAP section 2).
+"""The README "Data coverage" tables must match the shipped data (ROADMAP section 2).
 
 One row per chip group (revision map): the chips column names the group's
 part numbers, the records column its errata count, and every document revision
@@ -31,7 +31,8 @@ def coverage_rows() -> list[list[str]]:
         if line.startswith("|") and not line.startswith("| ---"):
             rows.append([c.strip() for c in line.strip("|").split("|")])
     assert rows and rows[0][0] == "Chips", "coverage table not found"
-    return rows[1:]
+    # One table per manufacturer, each with its own header row.
+    return [r for r in rows if r[0] != "Chips"]
 
 
 @pytest.fixture(scope="module")
@@ -66,3 +67,17 @@ def test_cited_revisions_and_dates_are_listed(dataset):
                 src.document_revision,
                 cell,
             )
+
+
+def test_at_a_glance_totals_and_badge_match(dataset):
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    total = len(dataset.records)
+    groups = len(list(dataset.chips()))
+    glance = text.split("## At a glance", 1)[1].split("\n## ", 1)[0]
+    total_row = next(
+        line for line in glance.splitlines() if line.startswith("| **Total**")
+    )
+    cells = [c.strip().strip("*") for c in total_row.strip("|").split("|")]
+    assert cells[2] == str(groups)
+    assert cells[3] == f"{total:,}"
+    assert f"badge/errata_records-{total}-" in text
