@@ -425,8 +425,12 @@ where the contents list sits. The contents list is used instead.
   "11/2026". Read on 2026-12-15 from the PDF the maintainer supplied, because
   www.nxp.com did not serve it here. Rev. 3.0 replaced Rev. 2.0 (2025-11-24):
   it drops ERR052748, adds ERR052403, ERR052438 and ERR052558, revises
-  ERR051588 and lists 29 products instead of 17. The records cite the
-  www.nxp.com address, as the link check expects.
+  ERR051588 and lists 29 products instead of 17. NXP's product page marks the
+  sheet "Account Required" and the old /docs/en/errata/ path answers 404, so
+  the records cite NXP's download link
+  (https://www.nxp.com/webapp/Download?colCode=MCXA156VLL_0P29K) and
+  sources/nxp.yaml marks it `account_required`: the weekly file check lists it
+  as not fetched, and a person compares a signed-in download with its sha256.
 - Data is in `data/nxp/mcxa/` (family `mcxa`), one errata file and one
   revision map per mask set. The only revision is the mask set; neither sheet
   says how to read it, so id values are null and `revisions` and `id_source`

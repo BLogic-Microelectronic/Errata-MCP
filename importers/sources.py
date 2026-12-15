@@ -11,6 +11,10 @@ date and link, and how the document can be checked byte for byte:
   ``commit`` is the commit the data was imported from.
 * ``printed_as`` (optional, pdf only): the name a PDF prints for itself where
   it never prints ``document_id``, for the identity check of ``--fetch``.
+* ``account_required`` (optional, pdf only): ``true`` when the vendor serves
+  the file only to a signed-in account. ``--fetch`` cannot download it, so it
+  lists the entry as not fetched instead of failing; a person compares a
+  signed-in download with ``sha256``.
 * ``kind: web`` (Nordic): the document is a set of web pages with no single
   file to hash; the revision and date are what can be compared.
 
@@ -173,6 +177,11 @@ def check(data_dir: Path = DATA_DIR, sources_dir: Path = SOURCES_DIR) -> list[st
                 or not all(isinstance(n, str) and n.strip() for n in printed)
             ):
                 problems.append(f"{where}: printed_as must be a list of names")
+            account = e.get("account_required")
+            if account is not None and (account is not True or kind != "pdf"):
+                problems.append(
+                    f"{where}: account_required is only `true`, on a pdf source"
+                )
             if kind == "pdf":
                 sha = e.get("sha256")
                 if sha is not None and (
@@ -302,6 +311,12 @@ def fetch(
                 continue
             name = e["document_id"]
             if only and name not in only:
+                continue
+            if e.get("account_required"):
+                print(
+                    f"{name}: not fetched, {e['url']} needs a vendor account; "
+                    f"compare a signed-in download with sha256 {e.get('sha256')}"
+                )
                 continue
             try:
                 data = fetch_pdf(e["url"])
