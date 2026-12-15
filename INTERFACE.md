@@ -119,6 +119,10 @@ def register(ctx: ExtensionContext) -> None:
   `resolve_chip` / `resolve_revision` (see above).
 - Core tools `list_chips`, `get_errata`, `get_workaround` are registered by
   the core (`src/core/tools.py`); their names cannot be reused.
+- `list_chips` answers in pages: `offset` and `limit` (default 100 short or
+  25 full entries, at most 200) in, `count` (all matches), `offset` and, while
+  more remain, `next_offset` out. A tool that needs every chip group should
+  call `dataset.chips()` directly instead.
   A duplicate tool name raises `ToolConflictError`.
 - Tools are marked read-only by default.
 - A tool annotated to return a `dict` or a `TypedDict` sends its answer as
