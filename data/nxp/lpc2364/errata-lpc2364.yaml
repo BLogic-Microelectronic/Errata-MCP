@@ -1,0 +1,544 @@
+# NXP LPC2364/66/68 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC2364_66_68 ("Errata sheet LPC2364/66/68"), Rev. 9.1,
+# 2012-07-01 (revision history "9.1 20120701"; first page, footers and "Date
+# of release" "1 July 2012"). Sections 3
+# (functional problems, Table 2), 4 (AC/DC deviations, Table 3) and 5 (errata
+# notes, Table 4) are covered: 20 + 1 + 2 entries.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revision identifiers each row lists
+#   ('-' initial (P20), 'A' second, 'B' third and 'D' fourth, Table 1).
+# - The sheet gives no "fixed" column and no section names a fix.
+#   fixed_in_revision is the first later revision a row does not list; null
+#   where the row runs to 'D'.
+# - No row is limited to one of the three parts. Note.2 lists 'D' only.
+# - part_numbers: LPC2364, LPC2366 and LPC2368, the bases of the keywords
+#   LPC2364FBD100, LPC2364FET100, LPC2364HBD100, LPC2366FBD100,
+#   LPC2368FBD100 and LPC2368FET100.
+# - The product page dates this revision 23 July 2012; the records use the
+#   sheet's own date.
+# - page is the page the contents list gives for the section.
+# - Peripheral classes are ours, as for LPC2378/88 and LPC2468: Core.1 is
+#   core, Deep power-down and VBAT are power, Flash and MAM are flash, IRC is
+#   clock, USB is usb_otg, ESD is system (tag esd), Note.1 (pin input current)
+#   is gpio and the revision 'D' memory accelerator note is flash.
+#   CAN is can, Ethernet is ethernet, I2S is i2s, PLL is clock, SRAM is ram
+#   and WDT is watchdog.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc2364-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: adc
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc2364-adc-adc-2
+  vendor_ref: ADC.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc2364-can-can-1
+  vendor_ref: CAN.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  fixed_in_revision: D
+  peripheral: can
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.3'
+    page: 7
+- id: nxp-lpc2364-core-core-1
+  vendor_ref: Core.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.4'
+    page: 8
+- id: nxp-lpc2364-power-deep-power-down-1
+  vendor_ref: Deep power-down.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  fixed_in_revision: D
+  peripheral: power
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.5'
+    page: 9
+- id: nxp-lpc2364-ethernet-ethernet-1
+  vendor_ref: Ethernet.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: ethernet
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.6'
+    page: 9
+- id: nxp-lpc2364-ethernet-ethernet-2
+  vendor_ref: Ethernet.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: ethernet
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.7'
+    page: 10
+- id: nxp-lpc2364-ethernet-ethernet-3
+  vendor_ref: Ethernet.3
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: ethernet
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.8'
+    page: 10
+- id: nxp-lpc2364-ethernet-ethernet-4
+  vendor_ref: Ethernet.4
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: ethernet
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.9'
+    page: 11
+- id: nxp-lpc2364-flash-flash-1
+  vendor_ref: Flash.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: B
+  peripheral: flash
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.10'
+    page: 12
+- id: nxp-lpc2364-i2s-i2s-1
+  vendor_ref: I2S.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: i2s
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.11'
+    page: 12
+- id: nxp-lpc2364-flash-mam-1
+  vendor_ref: MAM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: B
+  peripheral: flash
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.12'
+    page: 13
+- id: nxp-lpc2364-clock-pll-1
+  vendor_ref: PLL.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: clock
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.13'
+    page: 13
+- id: nxp-lpc2364-ram-sram-1
+  vendor_ref: SRAM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: ram
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.14'
+    page: 14
+- id: nxp-lpc2364-usbotg-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.15'
+    page: 14
+- id: nxp-lpc2364-usbotg-usb-2
+  vendor_ref: USB.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.16'
+    page: 14
+- id: nxp-lpc2364-usbotg-usb-3
+  vendor_ref: USB.3
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.17'
+    page: 15
+- id: nxp-lpc2364-power-vbat-1
+  vendor_ref: VBAT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  fixed_in_revision: D
+  peripheral: power
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.18'
+    page: 15
+- id: nxp-lpc2364-power-vbat-2
+  vendor_ref: VBAT.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.19'
+    page: 15
+- id: nxp-lpc2364-watchdog-wdt-1
+  vendor_ref: WDT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: watchdog
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '3.20'
+    page: 16
+- id: nxp-lpc2364-system-esd-1
+  vendor_ref: ESD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: system
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '4.1'
+    page: 17
+  tags:
+  - esd
+- id: nxp-lpc2364-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '5.1'
+    page: 17
+- id: nxp-lpc2364-flash-note-2
+  vendor_ref: Note.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2364
+  part_numbers:
+  - LPC2364
+  - LPC2366
+  - LPC2368
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: flash
+  source:
+    document_id: ES_LPC2364_66_68
+    document_revision: '9.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2364/66/68
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2364_66_68.pdf
+    section: '5.2'
+    page: 17
