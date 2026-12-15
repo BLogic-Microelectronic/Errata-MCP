@@ -1255,6 +1255,38 @@ both at the same literature number and revision.
   histories end with "Changes from July 14, 2021 to August 27, 2021", so
   2021-08-27 is used.
 
+### MSP430F5252/53/55/56/58/59, MSP430F5239 and MSP430F5249
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ532, MSP430F5259 Microcontroller Errata | U (2021-08-27) | 40 |
+| SLAZ533, MSP430F5258 Microcontroller Errata | U (2021-08-27) | 37 |
+| SLAZ535, MSP430F5256 Microcontroller Errata | U (2021-08-27) | 37 |
+| SLAZ536, MSP430F5255 Microcontroller Errata | U (2021-08-27) | 40 |
+| SLAZ538, MSP430F5253 Microcontroller Errata | U (2021-08-27) | 40 |
+| SLAZ539, MSP430F5252 Microcontroller Errata | U (2021-08-27) | 37 |
+| SLAZ544, MSP430F5239 Microcontroller Errata | T (2021-05-11) | 38 |
+| SLAZ548, MSP430F5249 Microcontroller Errata | T (2021-05-11) | 41 |
+
+- Found through the product pages linked from the MSP-TS430RGZ48C tool page
+  (its second half, from character 100000, lists the MSP430F1xx to F53xx
+  product pages). The tables, TLV values and revision histories come from the
+  HTML viewer.
+- SLAZ533, SLAZ535 and SLAZ539 carry exactly the SLAZ537U table, SLAZ532,
+  SLAZ536 and SLAZ538 exactly the SLAZ534U table, and SLAZ544 exactly the
+  SLAZ543T table, so they reuse those summaries. SLAZ532 carries the
+  revision history "Changes from May 11, 2021 to August 27, 2021", the others
+  "Changes from July 14, 2021 to August 27, 2021".
+- SLAZ548 is the SLAZ543T table plus ADC39, ADC42 and ADC69, whose PDF text
+  was read: ADC39 uses ADC10 names, ADC42 and ADC69 ADC12 names, as in
+  SLAZ534U, whose summaries they reuse.
+- The product pages date SLAZ544 and SLAZ548 Jun 3, 2021 and the others
+  Oct 21, 2021; the revision histories are used for the dates.
+- Sheets whose advisory texts were not reread in the PDF (only their tables,
+  ids and revision history were compared) now say so in the file header.
+  This also corrects the headers of SLAZ604, SLAZ603, SLAZ527, SLAZ528,
+  SLAZ529 and SLAZ522 from the previous batch, which claimed a PDF reading.
+
 ### MSP430F5333, F5336, F5340, F5341, F5342, F5500, F5504, F5505
 
 | Document | Revision (date) | Records |
