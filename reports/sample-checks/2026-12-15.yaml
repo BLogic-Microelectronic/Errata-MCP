@@ -1,0 +1,211 @@
+checked_on: '2026-12-15'
+seed: 20261215
+selection:
+  since: '2026-12-14'
+  docs: 10
+  per_doc: 1
+entries:
+- record: nxp-lpc214x-core-core-1
+  file: data/nxp/lpc214x/errata-lpc214x.yaml
+  document_id: ES_LPC214X
+  document_revision: '2.1'
+  url: https://www.nxp.com/docs/en/errata/ES_LPC214X.pdf
+  where: Core.1
+  page: 5
+  reference_only: true
+  checked:
+    affected_silicon_revisions:
+    - '-'
+    - A
+    - B
+    - C
+    fixed_in_revision: null
+    title: null
+    workaround_status: null
+    steps: 0
+  verdict: match
+  note: 'ES_LPC214X rev 2.1, page 5: Core.1 lists revisions -, A, B and C.'
+- record: nxp-lpc81x-power-vdd-1
+  file: data/nxp/lpc81x/errata-lpc81xm.yaml
+  document_id: ES_LPC81XM
+  document_revision: '3.2'
+  url: https://www.nxp.com/docs/en/errata/ES_LPC81XM.pdf
+  where: VDD.1
+  page: 9
+  reference_only: true
+  checked:
+    affected_silicon_revisions:
+    - 1A
+    - 2A
+    - 4C
+    fixed_in_revision: null
+    title: null
+    workaround_status: null
+    steps: 0
+  verdict: match
+  note: 'ES_LPC81XM rev 3.2, page 9: VDD.1 lists revisions 1A, 2A and 4C.'
+- record: st-stm32mp2-21-bootrom-writes-sysram-lplv-stop2
+  file: data/st/stm32mp2/errata-es0628.yaml
+  document_id: ES0628
+  document_revision: '1'
+  url: https://www.st.com/resource/en/errata_sheet/es0628-stm32mp21xacdf-device-errata-stmicroelectronics.pdf
+  where: 2.3.10
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    fixed_in_revision: Z
+    title: Boot ROM overwrites two SYSRAM words on LPLV-Stop2 wake-up
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'ES0628 rev 1, section 2.1.1: revision A affected with a workaround (keep firmware in SYSRAM off
+    the addresses the boot ROM writes), revision Z not affected.'
+- record: ti-msp430f5252-clock-ucs9
+  file: data/ti/msp430f5252/errata-slaz539.yaml
+  document_id: SLAZ539
+  document_revision: U
+  url: https://www.ti.com/lit/pdf/SLAZ539
+  where: UCS9
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: An external digital clock in bypass mode keeps the PMM out of low-current mode in LPM4
+    workaround_status: available
+    steps: 1
+  verdict: match
+  note: 'SLAZ539: UCS9 marked for revision B; workaround matches.'
+- record: ti-msp430f5507-gpio-port16
+  file: data/ti/msp430f5507/errata-slaz298.yaml
+  document_id: SLAZ298
+  document_revision: AC
+  url: https://www.ti.com/lit/pdf/SLAZ298
+  where: PORT16
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    - E
+    - F
+    fixed_in_revision: null
+    title: Some GPIOs are driven low during start-up after an RST pin reset in boot code
+    workaround_status: partial
+    steps: 2
+  verdict: match
+  note: 'SLAZ298 rev AC: PORT16 marked for revisions C to F; affects only the pins missing on the smallest
+    package.'
+- record: ti-msp430f5517-core-cpu31
+  file: data/ti/msp430f5517/errata-slaz305.yaml
+  document_id: SLAZ305
+  document_revision: AC
+  url: https://www.ti.com/lit/pdf/SLAZ305
+  where: CPU31
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    - E
+    - F
+    - G
+    - H
+    - I
+    - K
+    fixed_in_revision: null
+    title: PUSHX.A @SP+ corrupts the stack pointer
+    workaround_status: available
+    steps: 1
+  verdict: mismatch
+  note: 'SLAZ305 rev AC: revisions C to K match, but the sheet gives the workaround as "None" (compilers
+    never generate PUSHX.A with SP; category Compiler-Fixed). The record says available with an avoid-it-in-assembly
+    step. All 26 TI CPU31 records say available, so they need the same review.'
+- record: ti-msp430f5522-rom-jtag20
+  file: data/ti/msp430f5522/errata-slaz308.yaml
+  document_id: SLAZ308
+  document_revision: AD
+  url: https://www.ti.com/lit/pdf/SLAZ308
+  where: JTAG20
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    - E
+    - F
+    - G
+    - H
+    - I
+    - K
+    fixed_in_revision: null
+    title: The documented ways to leave the BSL do not work
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ308 rev AD: JTAG20 revisions and workaround match.'
+- record: ti-msp430f5525-debug-jtag27
+  file: data/ti/msp430f5525/errata-slaz310.yaml
+  document_id: SLAZ310
+  document_revision: AD
+  url: https://www.ti.com/lit/pdf/SLAZ310
+  where: JTAG27
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - C
+    - D
+    - E
+    - F
+    - G
+    - H
+    - I
+    - K
+    fixed_in_revision: null
+    title: The device can run code from uninitialized RAM after JTAG or SBW programming
+    workaround_status: available
+    steps: 3
+  verdict: match
+  note: 'SLAZ310 rev AD: JTAG27 revisions and workaround match.'
+- record: ti-msp430fr2100-adc-adc50
+  file: data/ti/msp430fr2100/errata-slaz703.yaml
+  document_id: SLAZ703
+  document_revision: M
+  url: https://www.ti.com/lit/pdf/SLAZ703
+  where: ADC50
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - B
+    fixed_in_revision: null
+    title: Temperature sensor conversions can be wrong in LPM3 when ACLK clocks the ADC
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ703 rev M: ADC50 marked for revision B; workaround matches.'
+- record: ti-msp430g2352-core-cpu4
+  file: data/ti/msp430g2352/errata-slaz428.yaml
+  document_id: SLAZ428
+  document_revision: J
+  url: https://www.ti.com/lit/pdf/SLAZ428
+  where: CPU4
+  page: null
+  reference_only: false
+  checked:
+    affected_silicon_revisions:
+    - A
+    - B
+    fixed_in_revision: null
+    title: PUSH cannot use the constant generator values 4 and 8
+    workaround_status: available
+    steps: 2
+  verdict: match
+  note: 'SLAZ428 rev J: CPU4 marked for revisions A and B; workaround matches.'

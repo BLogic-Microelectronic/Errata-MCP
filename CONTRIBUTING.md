@@ -24,7 +24,10 @@ so the rules for data are strict.
    (`tests/core/test_workaround_steps.py`, all vendors). A record whose text
    says only some lot trace codes or date codes are affected fills
    `partially_affected_revisions` and `partially_affected_note`
-   (`tests/core/test_lot_date_code_fields.py`).
+   (`tests/core/test_lot_date_code_fields.py`; ST is left out, since there
+   the fields follow the `/-` cells of Table 3).
+   Random sample checks read records against their documents and keep the
+   verdicts in `reports/sample-checks/` (see its README).
 5. Data is licensed CC BY 4.0, except `data/espressif/` (CC BY-SA 4.0, like
    the Espressif documents it summarises); code is Apache-2.0. By contributing
    you agree to license your contribution under the matching license.
