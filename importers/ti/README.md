@@ -850,7 +850,52 @@ both at the same literature number and revision.
   so its tables were read from the PDF. Every row has two check marks except
   ADC25, BSL6 and BSL7, which have one whose column the extracted text does
   not show. It is taken as D, as in the HTML tables of SLAZ320AC, SLAZ322AD
-  and SLAZ447AB, and the CI table check compares it with the PDF.
+  and SLAZ447AB; the CI table check (source_tables.py --fetch) reported
+  SLAZ327 as matching its summary table.
 - New summaries: LCDB5 and LCDB6 (SLAZ327). The sheet names the LCD_B
   registers in LCDB6 LCDCVCTL and LCDCCTL0; the record keeps those names as
   printed.
+
+### MSP430FR59691, F6779A, FG437, FG438, F438, FE425, AFE251
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ601, MSP430FR59691 Microcontroller Errata | Z (2021-08-27) | 47 |
+| SLAZ597, MSP430F6779A Microcontroller Errata | V (2021-05-19) | 44 |
+| SLAZ363, MSP430FG437 Microcontroller Errata | L (2021-05-17) | 19 |
+| SLAZ364, MSP430FG438 Microcontroller Errata | L (2021-05-17) | 19 |
+| SLAZ354, MSP430FE425 Microcontroller Errata | J (2021-05-19) | 17 |
+| SLAZ210, MSP430F438 Microcontroller Errata | I (2021-05-17) | 18 |
+| SLAZ112, MSP430AFE251 Microcontroller Errata | I (2021-05-11) | 12 |
+
+- All seven sheets' tables were read from TI's HTML document viewer and the
+  advisory text from the PDF of the same revision. Where the viewer's copy of
+  a table lost its check marks (SLAZ354 CPU4), the marks were counted in the
+  PDF.
+- SLAZ601 (revisions F, G, H = TLV 30h, 31h, 40h) reuses the SLAZ681O
+  summaries and, for COMP10, DMA7, EEM19, EEM23 and JTAG27, the SLAZ314AD
+  ones (SLAZ695's EEM23 has a breakpoint clause SLAZ601 lacks). 25 summaries
+  are new, among them ADC67: SLAZ601 exempts lot trace codes above 88XXXXX,
+  where SLAZ681 says 87XXXXX, so it gets its own record. PMM24 marks G and F
+  only, so its fixed revision is H.
+- SLAZ597 (revisions B and C = TLV 10h and 12h) reuses the SLAZ327AC
+  summaries, SLAZ601Z for the eUSCI and AES advisories, SLAZ301AD for ADC39
+  and SLAZ279AA for CPU36. New: AUXPMM2, BSL14, DMA9, PORT26, SD3, USCI36,
+  USCI37. DMA9 marks revision B only.
+- SLAZ363, SLAZ364 and SLAZ210 (revisions B to E) and SLAZ354 (revisions E,
+  G, H, I, K) and SLAZ112 (revision A) are for parts with no memory-mapped
+  hardware revision, so the maps use the package-marking letter. The timer,
+  CPU4, EEM20, BCL12 and XOSC5 summaries reuse the SLAZ440K ones; ADC25
+  reuses SLAZ279AA. SLAZ364 and SLAZ210 list the same advisories as SLAZ363
+  (SLAZ210 without OA1) with the same text and reuse its new summaries.
+- XOSC5 is marked for revision E only and DAC4 and US14 for revision B only
+  in SLAZ363, SLAZ364 and SLAZ210; the records follow the tables. The CI
+  table check reported all seven sheets as matching their summary tables.
+- SLAZ354 MPY2: the HTML table marks revisions H and E but not G, I or K,
+  so its fixed revision is I. A text extraction of the PDF did not show the
+  mark columns, but the CI table check (source_tables.py --fetch) read the
+  PDF table and reported SLAZ354 as matching, so no field is marked
+  unverified. The ESP430CE1 advisories (ESP1 to ESP5) use the peripheral
+  class dsp and MPY2 mathacl, as MPY1 elsewhere.
+- SLAZ112 FLASH27 prints the register as FLCTL1; the record keeps the
+  printed name.

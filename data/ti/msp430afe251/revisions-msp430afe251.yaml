@@ -1,0 +1,25 @@
+# Silicon revisions of the MSP430AFE251, from TI SLAZ112I section 5. The
+# revision is the letter on the package marking; section 5.3 says the device
+# does not support reading the hardware revision from memory. The advisory
+# tables have columns for revisions A.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: msp430afe251
+part_numbers:
+- MSP430AFE251
+id_source:
+  location: Package marking
+  field: Revision letter
+  notes: The device has no memory-mapped hardware revision (SLAZ112I section 5.3).
+revisions:
+- name: A
+  id_value: A
+source:
+  document_id: SLAZ112
+  document_revision: I
+  date: '2021-05-11'
+  title: MSP430AFE251 Microcontroller Errata
+  url: https://www.ti.com/lit/pdf/SLAZ112
+  section: '5'
