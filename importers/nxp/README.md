@@ -57,7 +57,7 @@ filled in.
 | LPC546xx | ES_LPC546XX | Rev. 2.4 (2024-01-25) | 30 |
 | LPC51U68 | ES_LPC51U68 | Rev. 1.4 (2024-06-11) | 14 |
 | MCX A17x (mask 0P25N) | MCXA174VLL_0P25N | Rev. 1.1 (2026-04-29) | 9 |
-| MCX A15x/A14x (mask 0P29K) | MCXA156VLL_0P29K | Rev. 2.0 (2025-11-24) | 13 |
+| MCX A15x/A14x (mask 0P29K) | MCXA156VLL_0P29K | Rev. 3.0 (2026-11-11) | 15 |
 | MCX N94x/N54x (mask 1P02G) | MCXNx4x_1P02G | Rev. 2.0 (2025-01-23) | 33 |
 | Kinetis K64F/K63F/K24F (mask 1N83J) | Kinetis_K_1N83J | Rev. 1 (2017-09) | 34 |
 | i.MX RT1060 (silicon A) | IMXRT1060CE_A | Rev. 1.3 (undated) | 22 |
@@ -417,18 +417,21 @@ where the contents list sits. The contents list is used instead.
 
 ## MCX A
 
-- Mask set errata MCXA174VLL_0P25N Rev. 1.1 and MCXA156VLL_0P29K Rev. 2.0:
-  the first page, page footers and "Date of release" print 29 April 2026 and
-  24 November 2025; the revision history tables give only "4/2026" and
-  "11/2025". Each read twice on 2026-12-13. MCXA156VLL_0P29K was read on
-  nxp.com.cn (NXP's China site), because the same path on www.nxp.com did not
-  load here; the records cite the www.nxp.com address, as the link check
-  expects.
+- Mask set errata MCXA174VLL_0P25N Rev. 1.1: the first page, page footers
+  and "Date of release" print 29 April 2026; the revision history gives only
+  "4/2026". Read twice on 2026-12-13.
+- Mask set errata MCXA156VLL_0P29K Rev. 3.0: the first page and "Date of
+  release" print 11 November 2026; the revision history gives only
+  "11/2026". Read on 2026-12-15 from the PDF the maintainer supplied, because
+  www.nxp.com did not serve it here. Rev. 3.0 replaced Rev. 2.0 (2025-11-24):
+  it drops ERR052748, adds ERR052403, ERR052438 and ERR052558, revises
+  ERR051588 and lists 29 products instead of 17. The records cite the
+  www.nxp.com address, as the link check expects.
 - Data is in `data/nxp/mcxa/` (family `mcxa`), one errata file and one
   revision map per mask set. The only revision is the mask set; neither sheet
   says how to read it, so id values are null and `revisions` and `id_source`
   are unverified, as for i.MX RT1170. No erratum names a fix.
-- `part_numbers` are the products listed under each mask set (8 and 17).
+- `part_numbers` are the products listed under each mask set (8 and 29).
   MCXA156VLL, the part in the second document's name, is not in its list.
 - The locator is the erratum id and the page its entry starts on.
 - Peripheral classes: Core and the Arm Cortex-M33 errata are `core`, the
