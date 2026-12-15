@@ -212,15 +212,20 @@ def tm4c_matrix(text: str) -> Matrix:
     return out
 
 
-# CC13xx/CC26xx sheets may print the heading without a table number.
+# CC13xx/CC26xx sheets may print the heading without a table number, or with
+# a plain one ("Table 1. Advisories Matrix", CC2640R2F).
 _YES_TABLE_RE = re.compile(
-    r"^(?:Table \d+-\d+\. )?Advisories Matrix(?: \(continued\))?$"
+    r"^(?:Table \d+(?:-\d+)?\. )?Advisories Matrix(?: \(continued\))?$"
 )
-# A column can name several revisions that share the marks ("E/F").
-_YES_REV = r"[A-Z0-9]{1,2}(?:/[A-Z0-9]{1,2})*"
+# A column can name several revisions that share the marks ("E/F", "F, G").
+_YES_REV = r"[A-Z0-9]{1,2}(?:(?:/|, )[A-Z0-9]{1,2})*"
+_YES_REV_SPLIT_RE = re.compile(r"/|, ")
 _YES_REVS_RE = re.compile(rf"^\s*(?:{_YES_REV}\s+)*{_YES_REV}\s*$")
 # CC13xx/CC26xx rows start "Advisory Radio_01 \u2014 <title>"; the id is the key.
+# CC2640R2F numbers them instead ("Advisory 01 \u2014", once "Advisory 03\u2014");
+# the key is then "Advisory 01", as the sheet's own headings read.
 _YES_ID_RE = re.compile(r"^Advisory ([A-Za-z0-9]+(?:_[A-Za-z0-9]+)+) \u2014 ")
+_YES_NUM_RE = re.compile(r"^(Advisory \d+) ?\u2014 ")
 _YES_FOOTER = ("Submit Document Feedback", "Copyright \u00a9")
 _YES = "Yes"
 _YES_WORDS = (_YES, "YES")  # AM13E230x prints the marks in capitals, with "NO" for none
@@ -338,7 +343,7 @@ def yes_matrix(text: str) -> Matrix:
             for part in title:
                 key += part if not key or key.endswith("-") else " " + part
             key = advisory_key(key)
-            m = _YES_ID_RE.match(key)
+            m = _YES_ID_RE.match(key) or _YES_NUM_RE.match(key)
             if m:
                 key = m.group(1)
             if row_id:
@@ -376,7 +381,11 @@ def yes_matrix(text: str) -> Matrix:
                             f"line {i + 1}: a mark at column {int(pos)} is under no heading"
                         )
                     else:
-                        revs.extend(r for r in col.text.split("/") if r not in revs)
+                        revs.extend(
+                            r
+                            for r in _YES_REV_SPLIT_RE.split(col.text)
+                            if r not in revs
+                        )
             elif title:
                 part = cut(line)
                 if part:

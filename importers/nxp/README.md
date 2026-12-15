@@ -30,6 +30,7 @@ filled in.
 | LPC804 | ES_LPC804 | Rev. 1.3 (2019-12-12) | 2 |
 | MCX A17x (mask 0P25N) | MCXA174VLL_0P25N | Rev. 1.1 (2026-04-29) | 9 |
 | MCX A15x/A14x (mask 0P29K) | MCXA156VLL_0P29K | Rev. 2.0 (2025-11-24) | 13 |
+| MCX N94x/N54x (mask 1P02G) | MCXNx4x_1P02G | Rev. 2.0 (2025-01-23) | 33 |
 | Kinetis K64F/K63F/K24F (mask 1N83J) | Kinetis_K_1N83J | Rev. 1 (2017-09) | 34 |
 | i.MX RT1060 (silicon A) | IMXRT1060CE_A | Rev. 1.3 (undated) | 22 |
 | i.MX RT1060 (silicon B) | IMXRT1060CE_B | Rev. 1.1 (undated) | 20 |
@@ -188,6 +189,23 @@ filled in.
 - Peripheral classes: Core and the Arm Cortex-M33 errata are `core`, the
   DWT/ETM entry is `debug`, LPSPI is `spi`, LPUART is `usart`, FlexCAN is
   `can`, CDOG is `watchdog`, the ISP pin entries are `rom`.
+
+## MCX N
+
+- Mask set errata MCXNx4x_1P02G Rev. 2.0: the first page and footers print
+  23 January 2025; the revision history gives only "1/2025". Read from the
+  PDF the maintainer supplied (its sha256 is in `sources/nxp.yaml`); the
+  www.nxp.com address the records cite is the one a web search lists for it.
+- Data is in `data/nxp/mcxn/` (family `mcxn`): 33 errata, every entry of
+  Table 2. The only revision is the mask set; the sheet does not say how to
+  read it, so the id value is null and `revisions` and `id_source` are
+  unverified, as for MCX A. Mask 0P02G has its own sheet and is not in the
+  data yet. No erratum names a fix.
+- `part_numbers` are the 12 products listed for mask 1P02G.
+- Peripheral classes: Core is `core`, DWT/ETM and CoreSight AHB-AP are
+  `debug`, CDOG is `watchdog`, DCDC is `power`, ENC is `timer`, ENET is
+  `ethernet`, FlexCAN is `can`, I3C is `i3c`, LPSPI is `spi`, LPUART is
+  `usart`, NPX is `crypto`, SAI is `sai`, SRAM is `ram`, uSDHC is `sdio`.
 
 ## Kinetis K (mask 1N83J)
 
