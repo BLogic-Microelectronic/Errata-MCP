@@ -39,7 +39,10 @@ RECORD_BUDGET = {
     # 2.3 and ES0297 2.3: a section with no 2.x.y number, so the table reader
     # finds no row and its revisions are unverified, as for ES0261 (A-023).
     "st": (31, 33),
-    "ti": (16, 16),
+    # SPMZ637 (Arm's Cortex-M4F notice, under tm4c123 and tm4c129): the notice
+    # gives core revisions (r0p0, r0p1), not TM4C silicon revisions, so the
+    # four records' revisions are unverified.
+    "ti": (20, 20),
 }
 
 # vendor: revision maps with any unverified field

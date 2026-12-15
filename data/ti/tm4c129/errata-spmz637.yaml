@@ -1,0 +1,96 @@
+# Cortex-M4F core errata for the Tiva C Series TM4C129x, from ARM's
+# "Cortex-M4 (AT520) and Cortex-M4F (AT521) Errata Notice", document revision
+# 3.0 (PR378-PRDC-011457 v3.0, date of issue 14 January 2011), which TI serves
+# as SPMZ637 and lists under "Errata" on the TM4C product pages; SPMZ850G
+# sends readers there for the core advisories. Summaries are our own words;
+# read the cited erratum before relying on them.
+# The notice gives core revisions (752770 is present in r0p0 and r0p1, open;
+# 740454 in r0p0 only, fixed in r0p1), not TM4C silicon revisions, and none
+# of TI's documents read here says which core revision a TM4C part carries.
+# Both records list every silicon revision the TM4C129x map covers and mark
+# affected_silicon_revisions unverified (see importers/ti/README.md).
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: ti-tm4c129-core-arm752770
+  vendor_ref: Arm 752770
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M4 load into SP interrupted mid-transfer is executed again
+  description_summary: If an interrupt is taken after an LDR with SP as its destination has issued its address but
+    before the data is written to SP, the load is executed again after the interrupt returns. A repeated read of
+    Device or Strongly-ordered memory can leave a different value in SP, and the write-back forms also update the
+    base register twice, which can load SP from the wrong address and look like stack corruption.
+  trigger_conditions:
+  - An LDR with SP (R13) as destination, typically in hand-written assembly or an RTOS context switch
+  - An interrupt is taken while that load is waiting for its data
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Load the value into a general-purpose register first and then move it into SP; where a repeated read
+      is harmless, a load without write-back followed by a separate ADD or SUB also works.
+    steps:
+    - Replace LDR SP, [...] with LDR Rx, [...] followed by MOV SP, Rx.
+    - Or, if reading the location twice does no harm, use the form without base write-back and adjust the base
+      register with a separate ADD or SUB.
+  detectability: static
+  source:
+    document_id: SPMZ637
+    document_revision: '3.0'
+    date: '2011-01-14'
+    title: Cortex-M4 (AT520) and Cortex-M4F (AT521) Errata Notice
+    url: https://www.ti.com/lit/pdf/SPMZ637
+    section: '752770'
+  unverified_fields:
+  - affected_silicon_revisions
+  tags:
+  - cortex-m4
+  - arm-752770
+  - assembly
+- id: ti-tm4c129-core-arm740454
+  vendor_ref: Arm 740454
+  vendor: ti
+  family: tm4c129
+  part_numbers:
+  - TM4C129x
+  affected_silicon_revisions:
+  - '1'
+  - '2'
+  - '3'
+  fixed_in_revision: null
+  peripheral: core
+  title: Cortex-M4 r0p0 BRCHSTAT can report a not-taken branch in an IT block as unconditional
+  description_summary: On Cortex-M4 revision r0p0 (fixed in r0p1), a memory system that uses the BRCHSTAT signal
+    to drop speculative instruction fetches can be told that a branch inside an IT block is unconditional when it is
+    speculated and not taken, after a stall with fetch wait states. The fetch that is no longer needed cannot be
+    cancelled. Only performance suffers. TI's TM4C documents do not say which core revision these parts carry, so
+    whether it applies is not confirmed.
+  trigger_conditions:
+  - The core is Cortex-M4 revision r0p0
+  - The memory system uses BRCHSTAT to discard speculative fetches and instruction fetches have wait states
+  - A branch inside an IT block stalls, is speculated and is not taken
+  impact: performance
+  workaround:
+    status: none
+  detectability: revision_check
+  source:
+    document_id: SPMZ637
+    document_revision: '3.0'
+    date: '2011-01-14'
+    title: Cortex-M4 (AT520) and Cortex-M4F (AT521) Errata Notice
+    url: https://www.ti.com/lit/pdf/SPMZ637
+    section: '740454'
+  unverified_fields:
+  - affected_silicon_revisions
+  tags:
+  - cortex-m4
+  - arm-740454
