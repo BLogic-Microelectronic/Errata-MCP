@@ -29,6 +29,20 @@ Impact = Literal[
 IdEncoding = Literal["raw", "major_minor_mxx", "build_code_letter"]
 
 
+# "from" is a Python keyword, so this TypedDict uses the functional form.
+DateCode = TypedDict(
+    "DateCode",
+    {
+        "format": str,
+        "from": NotRequired[str],
+        "before": NotRequired[str],
+        "through": NotRequired[str],
+        "also": NotRequired[list[str]],
+        "note": NotRequired[str],
+    },
+)
+
+
 class ChipRef(TypedDict):
     """The chip group an answer is about."""
 
@@ -108,6 +122,7 @@ class ErratumEntry(TypedDict):
     partially_affected_revisions: NotRequired[list[str]]
     partially_affected_note: NotRequired[str | None]
     impact: NotRequired[Impact]
+    date_code: NotRequired[DateCode]
     handled_by: NotRequired[list[HandledBy]]
     unverified_fields: NotRequired[list[str]]
     reference_only: NotRequired[bool]
@@ -130,6 +145,7 @@ class ShortErratumEntry(TypedDict):
     partially_affected_revisions: NotRequired[list[str]]
     handled_by: NotRequired[list[HandledBy]]
     impact: NotRequired[Impact]
+    date_code: NotRequired[DateCode]
     unverified_fields: NotRequired[list[str]]
     reference_only: NotRequired[bool]
 
@@ -188,6 +204,7 @@ class GetWorkaroundAnswer(TypedDict):
     partially_affected_revisions: NotRequired[list[str]]
     partially_affected_note: NotRequired[str | None]
     impact: NotRequired[Impact]
+    date_code: NotRequired[DateCode]
     vendor_ref: NotRequired[str]
     unverified_fields: NotRequired[list[str]]
     reference_only: NotRequired[bool]

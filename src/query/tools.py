@@ -55,6 +55,11 @@ HANDLED_BY_NOTE = (
     "release; if you use that software at or above that release, keep its default and do not "
     "re-implement it, but still cite the erratum."
 )
+DATE_CODE_NOTE = (
+    "Errata with date_code affect only parts with those package date codes (the "
+    "manufacturing week printed on the chip). Ask the user for the date code on "
+    "the package; if it is unknown, treat the part as affected."
+)
 REFERENCE_ONLY_NOTE = (
     "Entries with reference_only store only the erratum id, revisions and a link, with no "
     "summary or workaround; read the cited section of the source document before writing "
@@ -184,6 +189,8 @@ def make_query_tools(
             notes.append(UNVERIFIED_NOTE)
         if any(r.reference_only for r, _ in matched):
             notes.append(REFERENCE_ONLY_NOTE)
+        if any(r.date_code for r, _ in matched):
+            notes.append(DATE_CODE_NOTE)
         if other_parts:
             parts = sorted({p for r in other_parts for p in r.part_numbers})
             notes.append(
@@ -252,6 +259,8 @@ def make_query_tools(
             notes.append(UNVERIFIED_NOTE)
         if any(h.record.reference_only for h in hits):
             notes.append(REFERENCE_ONLY_NOTE)
+        if any(h.record.date_code for h in hits):
+            notes.append(DATE_CODE_NOTE)
         if hits and hits[0].score < 1000:
             names, left_out = peripheral_only_matches(pool, text, hits)
             if left_out:
@@ -350,6 +359,8 @@ def _entry(
     }
     if r.impact is not None:
         entry["impact"] = r.impact.value
+    if r.date_code is not None:
+        entry["date_code"] = r.date_code.to_dict()
     if r.partially_affected_revisions:
         entry["partially_affected_revisions"] = list(r.partially_affected_revisions)
         entry["partially_affected_note"] = r.partially_affected_note
