@@ -1094,6 +1094,83 @@ both at the same literature number and revision.
   17, 2021" (SLAZ705) and "Changes from May 12, 2021 to May 17, 2021"
   (SLAZ706, SLAZ708).
 
+### MSP430G2213, G2313, G2403, G2413, G2433, G2453, G2513, G2533
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ415, MSP430G2213 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ425, MSP430G2313 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ431, MSP430G2403 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ433, MSP430G2413 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ435, MSP430G2433 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ437, MSP430G2453 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ438, MSP430G2513 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ439, MSP430G2533 Microcontroller Errata | K (2021-05-17) | 20 |
+
+- Found through web searches that returned each sheet. The tables,
+  section 5.3, the revision histories and sample advisory texts (BCL12,
+  SYS15, USCI40, XOSC5 on SLAZ425) were read from the PDFs.
+- Every sheet lists the same 20 advisories as SLAZ440K (MSP430G2553): 18
+  functional, EEM20 debug only and CPU4 fixed by compiler, each marked for
+  revisions A, B and C, so none is fixed. Section 5.3 says the devices do
+  not support reading the hardware revision from memory, so the maps use
+  the package marking. The records reuse the SLAZ440K summaries.
+- Every revision history ends "Changes from May 12, 2021 to May 17, 2021",
+  so 2021-05-17 is used. The HTML viewer titles of SLAZ437 name an
+  MSP430G2453-Q1 as well; the PDF names only the MSP430G2453, so the record
+  lists that part alone.
+
+### MSP430G2153, G2203, G2233, G2253, G2303, G2333, G2353
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ409, MSP430G2153 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ412, MSP430G2203 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ419, MSP430G2233 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ421, MSP430G2253 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ423, MSP430G2303 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ427, MSP430G2333 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ429, MSP430G2353 Microcontroller Errata | K (2021-05-17) | 20 |
+
+- Found through web searches or the product pages (MSP430G2203,
+  MSP430G2303, MSP430G2333). The tables, section 5.3 and the revision
+  histories were read from the PDFs, and sample advisory texts (BCL12, TA21,
+  USCI35, XOSC5) from SLAZ429.
+- Every sheet lists the same 20 advisories as SLAZ440K (MSP430G2553): 18
+  functional, EEM20 debug only and CPU4 fixed by compiler, each marked for
+  revisions A, B and C, so none is fixed. Section 5.3 says the devices do
+  not support reading the hardware revision from memory, so the maps use
+  the package marking. The records reuse the SLAZ440K summaries.
+- Every revision history ends "Changes from May 12, 2021 to May 17, 2021",
+  so 2021-05-17 is used; the MSP430G2203, MSP430G2303 and MSP430G2333
+  product pages date their sheets Jun 28, 2021.
+
+### MSP430G2102, G2112, G2152, G2202, G2252, G2302, G2332, G2352
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ401, MSP430G2102 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ403, MSP430G2112 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ408, MSP430G2152 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ411, MSP430G2202 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ420, MSP430G2252 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ422, MSP430G2302 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ426, MSP430G2332 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ428, MSP430G2352 Microcontroller Errata | J (2021-05-17) | 12 |
+
+- Found through web searches. The tables, section 5.3 and the revision
+  histories were read from the PDFs, and the advisory texts from SLAZ422.
+- Every sheet lists the same 12 advisories (BCL12, BCL14, SYS15, TA12,
+  TA16, TA21, TAB22, USI4, USI5, XOSC5, EEM20 debug only, CPU4 fixed by
+  compiler), each marked for revisions B and A, so none is fixed. Section
+  5.3 says the devices do not support reading the hardware revision from
+  memory, so the maps use the package marking.
+- BCL14 (LFXT1 bypass with P2SEL.7 clear), USI4 (USI I2C slave SCL glitch)
+  and USI5 (extra SCLK after a USI reset) are new summaries; the other nine
+  reuse the SLAZ440K records, whose texts match.
+- Every revision history ends "Changes from May 12, 2021 to May 17, 2021",
+  so 2021-05-17 is used.
+
 ### MSP430G2212, G2232, G2231, G2131, G2121
 
 | Document | Revision (date) | Records |
