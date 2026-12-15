@@ -731,10 +731,9 @@ where the contents list sits. The contents list is used instead.
 - LPC2138/01 (ES_LPC2138_01 Rev. 2.1, 1 May 2012 per its title page as a
   search lists it; not read further): the same /01 problem; its records
   could not be told apart from those of ES_LPC2138. Left out.
-- LPC2131/01, LPC2132/01, LPC2136/01, LPC2210/01, LPC2114/01 and
-  LPC2124/01, LPC2194/01 (ES_LPC2131_01, ES_LPC2132_01, ES_LPC2136_01,
-  ES_LPC2210_01, ES_LPC2114_24_01, ES_LPC2194_01; not read): the same /01
-  problem. The plain LPC2131, LPC2136 and LPC2210 sheets are in the data;
+- ES_LPC2131_01, ES_LPC2132_01, ES_LPC2136_01, ES_LPC2210_01,
+  ES_LPC2114_24_01 and ES_LPC2194_01 (not read; by their names and NXP's
+  listings, sheets for /01 parts): the same /01 problem. The plain LPC2131, LPC2136 and LPC2210 sheets are in the data;
   the plain LPC2132, LPC2114, LPC2124 and LPC2194 are separate parts too, so
   records under the base number would claim them. Left out.
 - LPC29xx (ES_LPC2921_23_25 Version 4.0, 2009-04-09; ES_LPC2939 Version
