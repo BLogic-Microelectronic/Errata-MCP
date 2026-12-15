@@ -1,0 +1,156 @@
+# NXP LPC11C12/14/22/24 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC11CXX ("Errata sheet LPC11C12/14/22/24"), Rev.
+# 4.1, 2016-02-23 (revision history "4.1 20160223"; first page "23 February
+# 2016"). Section 3 (functional problems, Table 2, five entries) and section 5
+# (errata notes, Table 4, one entry); Table 3 (AC/DC deviations) is empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Table 1 lists one device revision, 'A', and every row lists 'A';
+#   fixed_in_revision is null.
+# - part_numbers are the base part numbers of the document keywords.
+# - page is the page footer ("N of 11") where the section starts; the contents
+#   list is one lower.
+# - Peripheral classes are ours: VDD.1 and VDD.2 (supply ramp, reset held
+#   during it) are power, Note.1 (pin glitch at power-up) is gpio.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc11cxx-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11cxx
+  part_numbers:
+  - LPC11C12
+  - LPC11C14
+  - LPC11C22
+  - LPC11C24
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC11CXX
+    document_revision: '4.1'
+    date: '2016-02-23'
+    title: Errata sheet LPC11C12/14/22/24
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11CXX.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc11cxx-adc-adc-2
+  vendor_ref: ADC.2
+  reference_only: true
+  vendor: nxp
+  family: lpc11cxx
+  part_numbers:
+  - LPC11C12
+  - LPC11C14
+  - LPC11C22
+  - LPC11C24
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC11CXX
+    document_revision: '4.1'
+    date: '2016-02-23'
+    title: Errata sheet LPC11C12/14/22/24
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11CXX.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc11cxx-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11cxx
+  part_numbers:
+  - LPC11C12
+  - LPC11C14
+  - LPC11C22
+  - LPC11C24
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC11CXX
+    document_revision: '4.1'
+    date: '2016-02-23'
+    title: Errata sheet LPC11C12/14/22/24
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11CXX.pdf
+    section: '3.3'
+    page: 7
+- id: nxp-lpc11cxx-power-vdd-1
+  vendor_ref: VDD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11cxx
+  part_numbers:
+  - LPC11C12
+  - LPC11C14
+  - LPC11C22
+  - LPC11C24
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC11CXX
+    document_revision: '4.1'
+    date: '2016-02-23'
+    title: Errata sheet LPC11C12/14/22/24
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11CXX.pdf
+    section: '3.4'
+    page: 8
+- id: nxp-lpc11cxx-power-vdd-2
+  vendor_ref: VDD.2
+  reference_only: true
+  vendor: nxp
+  family: lpc11cxx
+  part_numbers:
+  - LPC11C12
+  - LPC11C14
+  - LPC11C22
+  - LPC11C24
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC11CXX
+    document_revision: '4.1'
+    date: '2016-02-23'
+    title: Errata sheet LPC11C12/14/22/24
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11CXX.pdf
+    section: '3.5'
+    page: 9
+- id: nxp-lpc11cxx-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11cxx
+  part_numbers:
+  - LPC11C12
+  - LPC11C14
+  - LPC11C22
+  - LPC11C24
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC11CXX
+    document_revision: '4.1'
+    date: '2016-02-23'
+    title: Errata sheet LPC11C12/14/22/24
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11CXX.pdf
+    section: '5.1'
+    page: 10
