@@ -302,6 +302,14 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430FR2355 | TI SLAZ695 | Rev J (2021-08-27) | 13 |
 | MSP430FR5994 | TI SLAZ681 | Rev O (2021-08-25) | 20 |
 | MSP430F5529 | TI SLAZ314 | Rev AD (2021-05-19) | 85 |
+| MSP430F5519 | TI SLAZ306 | Rev AC (2021-05-19) | 80 |
+| MSP430F5521 | TI SLAZ307 | Rev AD (2021-05-19) | 85 |
+| MSP430F5522 | TI SLAZ308 | Rev AD (2021-05-19) | 85 |
+| MSP430F5524 | TI SLAZ309 | Rev AE (2021-05-19) | 85 |
+| MSP430F5525 | TI SLAZ310 | Rev AD (2021-05-19) | 85 |
+| MSP430F5526 | TI SLAZ311 | Rev AE (2021-05-19) | 85 |
+| MSP430F5527 | TI SLAZ312 | Rev AD (2021-05-19) | 85 |
+| MSP430F5528 | TI SLAZ313 | Rev AE (2021-05-19) | 85 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -422,6 +430,10 @@ Fields we could not confirm from the source are listed in the record's
   one an advisory marks. Some advisories also depend on the lot trace code
   (ADC29, PMM17) or only apply to other family members (PORT24 on
   MSP430F534x, SYS14 on MSP430F53xx); the records say so but cannot check it.
+- MSP430F5519 and MSP430F5521 to MSP430F5528: one sheet per device (SLAZ306
+  to SLAZ313), each with the same revisions C to K as SLAZ314 and the same
+  caveats. These sheets were read from TI's HTML and PDF versions of each
+  document (importers/ti/README.md).
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 - LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx, LPC51U68, LPC84x, LPC804, LPC11xx, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
