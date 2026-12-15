@@ -1971,6 +1971,17 @@ TABLE_SLAZ704 = {
     "CPU22": "B",
     "CPU40": "B",
 }  # fmt: skip
+TABLE_SLAZ724 = {
+    "COMP12": "A",
+    "CPU46": "A",
+    "TB25": "A",
+    "USCI42": "A",
+    "USCI50": "A",
+    "EEM23": "A",
+    "CPU21": "A",
+    "CPU22": "A",
+    "CPU40": "A",
+}  # fmt: skip
 
 SHEETS = {
     "SLAZ275": Sheet(
@@ -3092,6 +3103,60 @@ SHEETS = {
         ("MSP430FR4131",),
         [("B", "0x20")],
         TABLE_SLAZ550,
+        [],
+    ),
+    "SLAZ724": Sheet(
+        "B",
+        "2021-08-27",
+        "msp430fr2676",
+        ("MSP430FR2676",),
+        [("A", "A")],
+        TABLE_SLAZ724,
+        [],
+    ),
+    "SLAZ725": Sheet(
+        "B",
+        "2021-08-27",
+        "msp430fr2675",
+        ("MSP430FR2675",),
+        [("A", "A")],
+        TABLE_SLAZ724,
+        [],
+    ),
+    "SLAZ735": Sheet(
+        "B",
+        "2021-08-27",
+        "msp430fr2673",
+        ("MSP430FR2673",),
+        [("A", "A")],
+        TABLE_SLAZ724,
+        [],
+    ),
+    "SLAZ736": Sheet(
+        "B",
+        "2021-08-27",
+        "msp430fr2672",
+        ("MSP430FR2672",),
+        [("A", "A")],
+        TABLE_SLAZ724,
+        [],
+    ),
+    "SLAZ726": Sheet(
+        "B",
+        "2021-08-27",
+        "msp430fr2476",
+        ("MSP430FR2476",),
+        [("A", "A")],
+        TABLE_SLAZ724,
+        [],
+    ),
+    "SLAZ727": Sheet(
+        "B",
+        "2021-08-27",
+        "msp430fr2475",
+        ("MSP430FR2475",),
+        [("A", "A")],
+        TABLE_SLAZ724,
         [],
     ),
 }

@@ -350,6 +350,12 @@ section), a count per peripheral and the source document once. Ask again with
 | CC2640R2F | TI SWRZ085 | Rev A (2020-01) | 9 |
 | AM13E23019, AM13E23018, AM13E23017 | TI SLAZ778 | Rev A (2026-11-13) | 24 |
 | MSP430FR2355 | TI SLAZ695 | Rev J (2021-08-27) | 13 |
+| MSP430FR2676 | TI SLAZ724 | Rev B (2021-08-27) | 9 |
+| MSP430FR2675 | TI SLAZ725 | Rev B (2021-08-27) | 9 |
+| MSP430FR2673 | TI SLAZ735 | Rev B (2021-08-27) | 9 |
+| MSP430FR2672 | TI SLAZ736 | Rev B (2021-08-27) | 9 |
+| MSP430FR2476 | TI SLAZ726 | Rev B (2021-08-27) | 9 |
+| MSP430FR2475 | TI SLAZ727 | Rev B (2021-08-27) | 9 |
 | MSP430FR2353 | TI SLAZ696 | Rev H (2021-08-27) | 13 |
 | MSP430FR2155 | TI SLAZ722 | Rev H (2021-08-27) | 13 |
 | MSP430FR2153 | TI SLAZ723 | Rev H (2021-08-27) | 13 |
@@ -650,6 +656,10 @@ Fields we could not confirm from the source are listed in the record's
   revision B only (TLV `0x11`), the SLAZ687 advisories (without ADC50 and
   ADC63 on the MSP430FR2000). MSP430FR4132 and MSP430FR4131 (SLAZ551,
   SLAZ552): revision B only (TLV `0x20`), the SLAZ550 advisories.
+- MSP430FR2676, MSP430FR2675, MSP430FR2673, MSP430FR2672, MSP430FR2476 and
+  MSP430FR2475 (SLAZ724 to SLAZ727, SLAZ735, SLAZ736): revision A only, read
+  from the package marking; the devices have no memory-mapped hardware
+  revision.
 - MSP430FR59691 (SLAZ601): revisions F, G and H (TLV `0x30`, `0x31`,
   `0x40`). ADC67 (temperature sensor calibration) depends on the lot trace
   code, which the records say but cannot check.
