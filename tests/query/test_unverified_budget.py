@@ -48,8 +48,10 @@ RECORD_BUDGET = {
     # gives core revisions (r0p0, r0p1), not TM4C silicon revisions, so the
     # four records' revisions are unverified. SLAZ754 COMP_ERR_02: the table
     # prints it as "COMP_EER_02", so the reader finds no row and its revisions
-    # are unverified.
-    "ti": (21, 21),
+    # are unverified. SLAZ279, SLAZ281, SLAZ285 and SLAZ287 FLASH28 and SYS8:
+    # the sheets do not say whether Rev N or Rev L is newer, so the fixed
+    # revision N is unverified.
+    "ti": (29, 29),
 }
 
 # vendor: revision maps with any unverified field
@@ -91,7 +93,9 @@ REVISION_MAP_BUDGET = {
     # factory-constants register, so id_source is unverified, as on SLAZ741.
     # MSPM0G511x/G5187 (SLVSJM6A): the advisory table's revision letters (B, C)
     # differ from Table 5-1's (A, B), so the map's revisions are unverified.
-    "ti": 11,
+    # MSP430F5418/F5419/F5436/F5437 (SLAZ279, SLAZ281, SLAZ285, SLAZ287): the
+    # sheets list Rev N before Rev L and do not say which is newer.
+    "ti": 15,
 }
 
 
