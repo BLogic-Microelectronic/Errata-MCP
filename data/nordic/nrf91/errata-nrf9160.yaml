@@ -324,6 +324,8 @@ records:
   workaround:
     status: available
     summary: Do not single-step through or set breakpoints around the page erase instruction.
+    steps:
+    - Do not single-step through, or set breakpoints around, the NVM page erase instruction.
   detectability: documentation_only
   impact: hang_or_reset
   source:
@@ -483,6 +485,8 @@ records:
   workaround:
     status: available
     summary: Do not use the LOOPSDONE_SEQSTARTn shortcuts in that configuration.
+    steps:
+    - Do not enable the LOOPSDONE_SEQSTARTn shortcuts while the LOOP register is nonzero and SEQ[1].CNT is 1.
   detectability: static
   impact: functional
   source:
@@ -542,6 +546,8 @@ records:
   workaround:
     status: available
     summary: Write both DBGPWRUPREQ and SYSPWRUPREQ in CTRL/STAT when powering up the debug domain.
+    steps:
+    - When powering up the debug domain, set both DBGPWRUPREQ and SYSPWRUPREQ in the debug port CTRL/STAT register.
   detectability: documentation_only
   impact: functional
   source:
@@ -571,6 +577,8 @@ records:
     status: available
     summary: Do not use DPPI from secure code, or put at least one secure channel in every channel group so that
       non-secure code has no groups.
+    steps:
+    - Either do not use DPPI from secure code, or configure every channel group CHG[n] to include at least one secure DPPI channel (non-secure code then keeps DPPI tasks and events but has no channel groups).
   detectability: documentation_only
   impact: security
   source:

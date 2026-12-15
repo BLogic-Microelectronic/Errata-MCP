@@ -18,10 +18,13 @@ so the rules for data are strict.
    (for example `fixed_in_revision` when the document is unclear). The
    number of marks per vendor is fixed in `tests/query/test_unverified_budget.py`:
    a PR that adds marks raises it there and says why.
-   ST records with an `available` or `partial` workaround list its `steps`,
+   Records with an `available` or `partial` workaround list its `steps`,
    taken from their own errata sheet; where the sheet gives no action, the
    record carries the tag `no-steps-in-source` instead
-   (`tests/core/test_st_workaround_steps.py`).
+   (`tests/core/test_workaround_steps.py`, all vendors). A record whose text
+   says only some lot trace codes or date codes are affected fills
+   `partially_affected_revisions` and `partially_affected_note`
+   (`tests/core/test_lot_date_code_fields.py`).
 5. Data is licensed CC BY 4.0, except `data/espressif/` (CC BY-SA 4.0, like
    the Espressif documents it summarises); code is Apache-2.0. By contributing
    you agree to license your contribution under the matching license.
