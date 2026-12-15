@@ -5,6 +5,7 @@ workaround in its summary table but gives no action to take, the record carries
 the tag ``no-steps-in-source`` instead, so a reviewer sees the gap on purpose.
 """
 
+from functools import cache
 from pathlib import Path
 
 import yaml
@@ -13,10 +14,19 @@ DATA = Path(__file__).resolve().parents[2] / "data" / "st"
 MARKER = "no-steps-in-source"
 
 
+@cache
+def _all_records():
+    # Parsed once for the three tests below, with libyaml where PyYAML has it.
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    return tuple(
+        (path.relative_to(DATA).as_posix(), record)
+        for path in sorted(DATA.rglob("errata-*.yaml"))
+        for record in yaml.load(path.read_text(encoding="utf-8"), Loader=loader)["records"]
+    )
+
+
 def _records():
-    for path in sorted(DATA.rglob("errata-*.yaml")):
-        for record in yaml.safe_load(path.read_text(encoding="utf-8"))["records"]:
-            yield path.relative_to(DATA).as_posix(), record
+    yield from _all_records()
 
 
 def test_st_workarounds_have_steps_or_marker():

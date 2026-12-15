@@ -21,6 +21,7 @@ import os
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -58,6 +59,9 @@ DATA_DIR_ENV = "ERRATA_GUARD_DATA_DIR"
 # --------------------------------------------------------------------------- #
 
 
+# Chip lookup asks the same (query, pattern) pairs on every call; both are
+# plain strings, so the answers are cached.
+@lru_cache(maxsize=1 << 18)
 def part_matches(query: str, pattern: str) -> bool:
     """True if a user-supplied part number refers to a part covered by ``pattern``.
 
@@ -76,6 +80,7 @@ def part_matches(query: str, pattern: str) -> bool:
     return all(pattern[i] == "x" or pattern[i].upper() == q[i] for i in range(n))
 
 
+@lru_cache(maxsize=1 << 18)
 def match_specificity(query: str, pattern: str) -> int | None:
     """How specifically ``query`` matches ``pattern``: the number of fixed (non-wildcard)
     pattern characters it matched, or None when it does not match.
@@ -239,13 +244,18 @@ class ErrataDataset:
             )
             for m in self.revision_maps
         )
+        self._sorted_chips = tuple(sorted(self._chips, key=lambda c: c.key))
+        # find_chips answers by query; the data set never changes.
+        self._found: dict[str, tuple[ChipInfo, ...]] = {}
 
     # -- chips -------------------------------------------------------------- #
 
     def chips(self, vendor: str | None = None) -> list[ChipInfo]:
         """All chip groups, optionally for one vendor, sorted by vendor/family/part."""
-        chips = [c for c in self._chips if vendor is None or c.vendor == vendor.lower()]
-        return sorted(chips, key=lambda c: c.key)
+        if vendor is None:
+            return list(self._sorted_chips)
+        wanted = vendor.lower()
+        return [c for c in self._sorted_chips if c.vendor == wanted]
 
     def find_chips(self, part_number: str) -> list[ChipInfo]:
         """Chip groups that match ``part_number``, most specific match first.
@@ -253,9 +263,16 @@ class ErrataDataset:
         Groups whose revision map excludes the part (``excluded_part_prefixes``)
         are left out. May be empty or hold several groups.
         """
-        scored = [(s, c) for c in self.chips() if (s := chip_match(c, part_number)) is not None]
-        scored.sort(key=lambda sc: (-sc[0], sc[1].key))
-        return [c for _, c in scored]
+        hit = self._found.get(part_number)
+        if hit is None:
+            scored = [
+                (s, c) for c in self._sorted_chips if (s := chip_match(c, part_number)) is not None
+            ]
+            scored.sort(key=lambda sc: (-sc[0], sc[1].key))
+            hit = tuple(c for _, c in scored)
+            if len(self._found) < 4096:
+                self._found[part_number] = hit
+        return list(hit)
 
     def find_chip(self, part_number: str) -> ChipInfo:
         """The one chip group for ``part_number``.

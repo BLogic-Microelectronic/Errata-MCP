@@ -65,6 +65,22 @@ def _load(path: Path) -> Any:
         return yaml.load(f, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
 
 
+_DATA_DOCS: dict[tuple[str, int, int], Any] = {}
+
+
+def _load_data(path: Path) -> Any:
+    """A data file, parsed once per run while it is unchanged.
+
+    ``cited_documents`` and ``archive_commits`` both read every data file, and
+    ``check`` calls both; the result is only read, never changed.
+    """
+    st = path.stat()
+    key = (str(path.resolve()), st.st_mtime_ns, st.st_size)
+    if key not in _DATA_DOCS:
+        _DATA_DOCS[key] = _load(path)
+    return _DATA_DOCS[key]
+
+
 def document_url(vendor: str, url: str) -> str:
     """The URL that names a whole document.
 
@@ -87,7 +103,7 @@ def cited_documents(data_dir: Path = DATA_DIR) -> dict[tuple[str, str], set[Cite
     """(vendor, document_id) -> every distinct citation of it in data/."""
     out: dict[tuple[str, str], set[Cited]] = {}
     for file in sorted(data_dir.glob("*/*/*.yaml")):
-        doc = _load(file)
+        doc = _load_data(file)
         records = doc.get("records", []) if doc.get("kind") == "errata" else [doc]
         for r in records:
             for s in (r["source"], r.get("id_value_source")):
@@ -108,7 +124,7 @@ def archive_commits(data_dir: Path = DATA_DIR) -> dict[tuple[str, str], set[str]
     """(vendor, document_id) -> the git commits that records' archive_url pin."""
     out: dict[tuple[str, str], set[str]] = {}
     for file in sorted(data_dir.glob("*/*/*.yaml")):
-        doc = _load(file)
+        doc = _load_data(file)
         for r in doc.get("records", []) if doc.get("kind") == "errata" else []:
             url = str(r["source"].get("archive_url") or "")
             if url.startswith("https://github.com/") and "/blob/" in url:
