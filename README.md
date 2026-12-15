@@ -356,6 +356,14 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430F5257 | TI SLAZ534 | Rev U (2021-08-27) | 40 |
 | MSP430F5254 | TI SLAZ537 | Rev U (2021-08-27) | 37 |
 | MSP430F5237 | TI SLAZ543 | Rev T (2021-05-11) | 38 |
+| MSP430F5259 | TI SLAZ532 | Rev U (2021-08-27) | 40 |
+| MSP430F5255 | TI SLAZ536 | Rev U (2021-08-27) | 40 |
+| MSP430F5253 | TI SLAZ538 | Rev U (2021-08-27) | 40 |
+| MSP430F5258 | TI SLAZ533 | Rev U (2021-08-27) | 37 |
+| MSP430F5256 | TI SLAZ535 | Rev U (2021-08-27) | 37 |
+| MSP430F5252 | TI SLAZ539 | Rev U (2021-08-27) | 37 |
+| MSP430F5239 | TI SLAZ544 | Rev T (2021-05-11) | 38 |
+| MSP430F5249 | TI SLAZ548 | Rev T (2021-05-11) | 41 |
 | MSP430F5335 | TI SLAZ275 | Rev AB (2021-09-02) | 49 |
 | MSP430F5637 | TI SLAZ322 | Rev AD (2021-09-02) | 54 |
 | MSP430F5304 | TI SLAZ264 | Rev AB (2021-08-27) | 62 |
@@ -545,7 +553,11 @@ Fields we could not confirm from the source are listed in the record's
   SLAZ294, SLAZ297) with the same revisions C to F as SLAZ301.
 - MSP430F5237 (SLAZ543, revision C only, TLV `0x12`), MSP430F5254 and
   MSP430F5257 (SLAZ537, SLAZ534, revision B only, TLV `0x20`): a single
-  revision each, so no advisory has a `fixed_in_revision`.
+  revision each, so no advisory has a `fixed_in_revision`. MSP430F5252,
+  MSP430F5256 and MSP430F5258 (SLAZ539, SLAZ535, SLAZ533) carry the SLAZ537
+  table, MSP430F5253, MSP430F5255 and MSP430F5259 (SLAZ538, SLAZ536,
+  SLAZ532) the SLAZ534 table, MSP430F5239 (SLAZ544) the SLAZ543 table, and
+  MSP430F5249 (SLAZ548) the SLAZ543 table plus ADC39, ADC42 and ADC69.
 - MSP430F5335 and MSP430F5637 (SLAZ275, SLAZ322): revisions D and E (TLV
   `0x22` and `0x23`).
 - MSP430F5418, MSP430F5419, MSP430F5436 and MSP430F5437 (SLAZ279, SLAZ281,
