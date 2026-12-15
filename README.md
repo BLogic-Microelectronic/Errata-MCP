@@ -334,6 +334,14 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430F5436A | TI SLAZ286 | Rev AC (2021-05-11) | 74 |
 | MSP430F5437A | TI SLAZ288 | Rev AC (2021-05-11) | 74 |
 | MSP430F5438A, MSP430F5438A-EP | TI SLAZ290 | Rev AC (2021-05-11) | 74 |
+| MSP430F5502 | TI SLAZ293 | Rev AC (2021-08-27) | 62 |
+| MSP430F5503 | TI SLAZ294 | Rev AC (2021-08-27) | 62 |
+| MSP430F5506 | TI SLAZ297 | Rev AC (2021-08-27) | 66 |
+| MSP430F5257 | TI SLAZ534 | Rev U (2021-08-27) | 40 |
+| MSP430F5254 | TI SLAZ537 | Rev U (2021-08-27) | 37 |
+| MSP430F5237 | TI SLAZ543 | Rev T (2021-05-11) | 38 |
+| MSP430F5335 | TI SLAZ275 | Rev AB (2021-09-02) | 49 |
+| MSP430F5637 | TI SLAZ322 | Rev AD (2021-09-02) | 54 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -472,6 +480,13 @@ Fields we could not confirm from the source are listed in the record's
   the revision is the letter on the package marking. Several advisories mark
   revisions B to E and G but not F or H; the records list exactly the marked
   revisions.
+- MSP430F5502, MSP430F5503 and MSP430F5506: one sheet each (SLAZ293,
+  SLAZ294, SLAZ297) with the same revisions C to F as SLAZ301.
+- MSP430F5237 (SLAZ543, revision C only, TLV `0x12`), MSP430F5254 and
+  MSP430F5257 (SLAZ537, SLAZ534, revision B only, TLV `0x20`): a single
+  revision each, so no advisory has a `fixed_in_revision`.
+- MSP430F5335 and MSP430F5637 (SLAZ275, SLAZ322): revisions D and E (TLV
+  `0x22` and `0x23`).
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 - LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx, LPC51U68, LPC84x, LPC804, LPC11xx, LPC122x, LPC13xx, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
