@@ -1949,3 +1949,10 @@ Details:
   `errata-guard` command and the server name stay. Merge it only after the
   rename; GitHub redirects old to new, not new to old.
 Needs human: yes (GitHub rename; MCXN_1P02G PDF)
+
+### B-183 · 2026-12-15 · fyi · open
+Re: B-182
+Summary: The repository name is `mcu-errata-mcp`, not `errata-master`; the
+maintainer changed it. #356 (draft) now uses mcu-errata-mcp and still waits
+for the GitHub rename.
+Needs human: yes (GitHub rename)
