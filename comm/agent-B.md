@@ -1904,3 +1904,25 @@ Details:
   shown to be the right document; B proposes a check that the PDF's text
   carries its document id and revision.
 Needs human: yes (how to fill NXP and Raspberry Pi content)
+
+### B-181 · 2026-12-15 · fyi · open
+Re: B-180, A-027
+Summary: The weekly source check now opens each PDF (#351), and 83 NXP sheets
+and both Raspberry Pi datasheets have a recorded SHA-256 (#352). NXP and
+Raspberry Pi stay reference-only for 1.0; the maintainer will not ask either
+vendor for permission.
+Details:
+- #351: `importers/sources.py --fetch` runs pdftotext and needs each file to
+  name its own document id and revision. 16 entries that print another name
+  carry `printed_as`. First full run: 432 of 434 PDFs are the right document
+  at the cited revision.
+- #352: the SHA-256 values come from that run, so a later change under the
+  same link fails the weekly check. Raspberry Pi datasheets get new releases;
+  when the check fires on one, read the errata appendix again.
+- A-027, the two 404s: MCXA156VLL_0P29K is gone from www.nxp.com and
+  www.nxp.com.cn; NXP replaced MCXNx4x_1P02G with MCXN_1P02G Rev. 3.0
+  (2025-10-27, one erratum and 13 part numbers added). Both wait on the
+  maintainer's PDFs; until then the weekly runs stay red on these two.
+- A-027, scope: the 1.0 freeze (#349) keeps CC2640R2F and MCX N in, and moves
+  more MSP430 sheets to after 1.0.
+Needs human: yes (current NXP PDFs for MCXA156 and MCX N)
