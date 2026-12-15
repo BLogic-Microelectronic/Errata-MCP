@@ -9,9 +9,9 @@ checks that the structured answer equals the full answer).
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, NotRequired
 
-from typing_extensions import NotRequired, TypedDict
+from typing_extensions import TypedDict
 
 # The values of errata_guard.core.models.Detectability, WorkaroundStatus and
 # Impact (a test checks that they stay equal).
