@@ -350,6 +350,12 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430FR2311 | TI SLAZ679 | Rev R (2021-08-27) | 16 |
 | MSP430FR2111 | TI SLAZ687 | Rev Q (2021-08-27) | 15 |
 | MSP430FR4133 | TI SLAZ550 | Rev AA (2021-05-11) | 24 |
+| MSP430FR2310 | TI SLAZ678 | Rev R (2021-08-27) | 16 |
+| MSP430FR2110 | TI SLAZ688 | Rev P (2021-08-27) | 15 |
+| MSP430FR2100 | TI SLAZ703 | Rev M (2021-08-27) | 15 |
+| MSP430FR2000 | TI SLAZ704 | Rev M (2021-08-27) | 13 |
+| MSP430FR4132 | TI SLAZ551 | Rev W (2021-05-11) | 24 |
+| MSP430FR4131 | TI SLAZ552 | Rev W (2021-05-11) | 24 |
 | MSP430FR5994 | TI SLAZ681 | Rev O (2021-08-25) | 20 |
 | MSP430F5529 | TI SLAZ314 | Rev AD (2021-05-19) | 85 |
 | MSP430F5519 | TI SLAZ306 | Rev AC (2021-05-19) | 80 |
@@ -632,6 +638,11 @@ Fields we could not confirm from the source are listed in the record's
   `0x11`. MSP430FR2311 (SLAZ679): revisions A and B, which both read TLV
   `0x10`. A value read from the chip names both revisions; the package
   marking tells them apart. BSL18 marks revision A only on both sheets.
+- MSP430FR2310 (SLAZ678): as SLAZ679, revisions A and B both at TLV `0x10`.
+  MSP430FR2110, MSP430FR2100 and MSP430FR2000 (SLAZ688, SLAZ703, SLAZ704):
+  revision B only (TLV `0x11`), the SLAZ687 advisories (without ADC50 and
+  ADC63 on the MSP430FR2000). MSP430FR4132 and MSP430FR4131 (SLAZ551,
+  SLAZ552): revision B only (TLV `0x20`), the SLAZ550 advisories.
 - MSP430FR59691 (SLAZ601): revisions F, G and H (TLV `0x30`, `0x31`,
   `0x40`). ADC67 (temperature sensor calibration) depends on the lot trace
   code, which the records say but cannot check.
