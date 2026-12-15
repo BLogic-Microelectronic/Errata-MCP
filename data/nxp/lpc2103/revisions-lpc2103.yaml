@@ -1,0 +1,33 @@
+# Silicon revisions of the LPC2103, from NXP errata sheet ES_LPC2103
+# ("Errata sheet LPC2103"), Rev. 2, 2011-03-01.
+# Section 1 (Product identification, Table 1): field R, the last letter of the
+# last line of the top-side marking ("xxYYWW R"), gives the revision: '-'
+# initial, 'A' second, 'B' third. The sheet gives no register value.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc2103
+part_numbers: [LPC2103]
+id_source:
+  location: Package marking, last line
+  field: Revision letter (field R)
+  notes: >-
+    The last letter of the last line of the top-side marking ("xxYYWW R").
+    No register that holds the revision is given in the errata sheet.
+revisions:
+  - name: "-"
+    id_value: "-"
+    notes: Initial device revision.
+  - name: A
+    id_value: A
+  - name: B
+    id_value: B
+source:
+  document_id: ES_LPC2103
+  document_revision: "2"
+  date: "2011-03-01"
+  title: Errata sheet LPC2103
+  url: https://www.nxp.com/docs/en/errata/ES_LPC2103.pdf
+  section: "1"
+  page: 3

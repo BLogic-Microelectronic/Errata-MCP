@@ -20,8 +20,8 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 `tests/query/test_nxp_lpc18_43_flash_data.py`,
 `tests/query/test_nxp_lpc80x_83x_data.py`, `tests/query/test_nxp_lpc54_51_data.py` and
 `tests/query/test_nxp_lpc55_data.py`; the ARM7/ARM9 sheets by
-`tests/query/test_nxp_lpc2_32_data.py` and
-`tests/query/test_nxp_lpc23_24_32_data.py`. A sheet that prints only a month (or
+`tests/query/test_nxp_lpc2_32_data.py`,
+`tests/query/test_nxp_lpc23_24_32_data.py` and `tests/query/test_nxp_lpc21_22_data.py`. A sheet that prints only a month (or
 no date) is cited with `YYYY-MM` (or null) under schema v0.4 (P21); no day is
 filled in.
 
@@ -93,6 +93,13 @@ filled in.
 | LPC2420 | ES_LPC2420 | Rev. 7.1 (2012-07-01) | 8 |
 | LPC3240 | ES_LPC3240 | Rev. 9 (2011-06-01) | 11 |
 | LPC3230 | ES_LPC3230 | Rev. 9 (2011-06-01) | 11 |
+| LPC2131 | ES_LPC2131 | Rev. 2 (2011-03-01) | 19 |
+| LPC2136 | ES_LPC2136 | Rev. 2 (2011-03-01) | 19 |
+| LPC2102 | ES_LPC2102 | Rev. 2 (2011-03-01) | 11 |
+| LPC2103 | ES_LPC2103 | Rev. 2 (2011-03-01) | 11 |
+| LPC2104, LPC2104/00 | ES_LPC2104_2104_00 | Version 2.0 (2009-03-12) | 10 |
+| LPC2210 | ES_LPC2210 | Rev. 3 (2011-04-01) | 25 |
+| LPC2220 | ES_LPC2220 | Rev. 2 (2011-04-01) | 7 |
 
 ## LPC55S6x
 
@@ -665,6 +672,44 @@ where the contents list sits. The contents list is used instead.
 - Peripheral classes are those of the section above; IRC is `clock`, and
   ES_LPC2387 Note.2 is `usb_otg`.
 
+## LPC2131, LPC2136, LPC2102, LPC2103, LPC2104, LPC2210 and LPC2220
+
+- Errata sheets ES_LPC2131, ES_LPC2136, ES_LPC2102 and ES_LPC2103 Rev. 2
+  ("20110301", 1 March 2011), ES_LPC2210 Rev. 3 and ES_LPC2220 Rev. 2
+  ("20110401", 1 April 2011; the product pages say 5 May 2011, and the
+  printed date is used), each date as printed on the first page, in the
+  footers and as "Date of release", and ES_LPC2104_2104_00 (document release
+  Version 2.0, "2009 March 12" on the first page, in the footers and in its
+  revision history). Each read twice on www.nxp.com on 2026-12-15; the
+  addresses are the ones NXP's product pages (LPC2136, LPC2210, LPC2220) or
+  an nxp.com search list.
+- Data is in `data/nxp/lpc2131/`, `lpc2136/`, `lpc2102/`, `lpc2103/`,
+  `lpc2104/`, `lpc2210/` and `lpc2220/`, with the conventions of the LPC214x
+  and LPC2138 section above.
+- ES_LPC2131 and ES_LPC2136 have the tables of ES_LPC2138 (14 + 2 + 3
+  entries, revisions `-` to `D`). Their section 3.6 heading spells out BOD.1
+  as "Brown-out Detection(BOD).1"; `vendor_ref` keeps the table's BOD.1.
+- ES_LPC2102 and ES_LPC2103: 9 functional problems and two AC/DC deviations
+  (ESD.1, VBAT.1) for `-`, `A` and `B`; Table 4 says n/a. Vdd.1 (supply to
+  the core) and VBAT.1 are `power`, I2C1.1 is `i2c`.
+- ES_LPC2104_2104_00 is an older-format sheet with no section numbers, so
+  `source.section` is the erratum id (as for i.MX RT1170) and `page` the
+  printed page its detail starts on. It covers the LPC2104 and LPC2104/00
+  parts, both listed as `LPC2104` (a part number cannot hold /00). Revisions
+  `A` to `E` from field R of the last marking line. Reset.1 says it is fixed
+  from `D` on, which matches the rule; IAP.1 (`A` to `C`) does not affect
+  parts from date code 0426 on (tag `date-code`). Ipu.1 (port pin pull-up
+  current) is `gpio`, VPBDIV `clock`, Reset `reset`, IAP `flash`.
+- ES_LPC2210: revisions `A` and `B` (Table 1 calls `A` the first). Reset.1
+  lists `A` only, so `fixed_in_revision` is `B`; its text says the fix comes
+  with the LPC2210/01 parts (see below). EXTINT is `exti`, CAP.1 and Timer0.1
+  `timer`, VIH.1 `gpio`, V3.1 (I/O supply leakage) `power`, AINx.1 `adc`,
+  Note.1 (a pin during reset) `gpio`.
+- ES_LPC2220: revisions `-`, `B` and `C` (no `A`); Table 3 says n/a.
+- ES_LPC2104_2104_00, ES_LPC2210 and ES_LPC2220 print CORE.1 (and Timer.1)
+  in the tables but Core.1 (and TIMER.1) in the headings; `vendor_ref` keeps
+  the table's form.
+
 ## Not covered
 
 - i.MX RT1050 (IMXRT1050CE Rev. 3), RT1024 (IMXRT1024CE Rev. 2), RT1020
@@ -686,4 +731,16 @@ where the contents list sits. The contents list is used instead.
 - LPC2138/01 (ES_LPC2138_01 Rev. 2.1, 1 May 2012 per its title page as a
   search lists it; not read further): the same /01 problem; its records
   could not be told apart from those of ES_LPC2138. Left out.
+- LPC2131/01, LPC2132/01, LPC2136/01, LPC2210/01, LPC2114/01 and
+  LPC2124/01, LPC2194/01 (ES_LPC2131_01, ES_LPC2132_01, ES_LPC2136_01,
+  ES_LPC2210_01, ES_LPC2114_24_01, ES_LPC2194_01; not read): the same /01
+  problem. The plain LPC2131, LPC2136 and LPC2210 sheets are in the data;
+  the plain LPC2132, LPC2114, LPC2124 and LPC2194 are separate parts too, so
+  records under the base number would claim them. Left out.
+- LPC29xx (ES_LPC2921_23_25 Version 4.0, 2009-04-09; ES_LPC2939 Version
+  3.0, 2009-04-09): the initial device revision has a blank identifier in
+  field R (the second is '0'), which no revision name here can hold without
+  inventing one; the entries also depend on date codes. Left out, like
+  LPC1102, until a schema rule covers it. ES_LPC2917_01 and ES_LPC2919_01
+  (the /01 problem) and ES_LPC2930 were not read.
 - Other NXP families.
