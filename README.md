@@ -271,6 +271,12 @@ section), a count per peripheral and the source document once. Ask again with
 | LPC1125, LPC1124 | NXP ES_LPC1125 (reference only) | Rev 1 (2015-02-11) | 5 |
 | LPC11A02, LPC11A04, LPC11A11, LPC11A12, LPC11A13, LPC11A14 | NXP ES_LPC11AXX (reference only) | Rev 2 (2013-01-15) | 4 |
 | LPC11C12, LPC11C14, LPC11C22, LPC11C24 | NXP ES_LPC11CXX (reference only) | Rev 4.1 (2016-02-23) | 6 |
+| LPC11D14 | NXP ES_LPC11D14 (reference only) | Rev 2 (2013-01-17) | 5 |
+| LPC11E11, LPC11E12, LPC11E13, LPC11E14 | NXP ES_LPC11E1X (reference only) | Rev 2 (2013-02-01) | 4 |
+| LPC11E35, LPC11E36, LPC11E37 | NXP ES_LPC11E3X (reference only) | Rev 1.2 (2014-09-17) | 3 |
+| LPC11E67, LPC11E68 | NXP ES_LPC11E6X (reference only) | Rev 1.2 (2024-01-19) | 2 |
+| LPC11U12, LPC11U13, LPC11U14 | NXP ES_LPC11U1X (reference only) | Rev 3.1 (2013-09-30) | 8 |
+| LPC11U23, LPC11U24 | NXP ES_LPC11U2X (reference only) | Rev 3.2 (2018-03-07) | 6 |
 | RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |

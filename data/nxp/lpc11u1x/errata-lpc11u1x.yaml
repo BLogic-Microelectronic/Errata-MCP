@@ -1,0 +1,197 @@
+# NXP LPC11U1x errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC11U1X ("Errata sheet LPC11U1x"), Rev. 3.1,
+# 2013-09-30 (revision history "3.1 20130930"; first page "30 September 2013").
+# Section 3 (functional problems, Table 2, six entries) and section 5 (errata
+# notes, Table 4, two entries); Table 3 (AC/DC deviations) is empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revisions each row lists ('A' and
+#   'B', Table 1). IRC.1, USART.1, USART.2 and USB.1 list 'A' only, so they are
+#   fixed in 'B'; elsewhere fixed_in_revision is null.
+# - part_numbers are the base part numbers of the document keywords.
+# - page is the page footer ("N of 13") where the section starts.
+# - Peripheral classes are ours: IRC.1 (internal RC oscillator) is clock, USB.1
+#   is usb_otg as for LPC176x, Note.1 (pin glitch at power-up) is gpio, Note.2
+#   (UART ISP entry pins by bootloader version) is rom.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc11u1x-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u1x
+  part_numbers:
+  - LPC11U12
+  - LPC11U13
+  - LPC11U14
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC11U1X
+    document_revision: '3.1'
+    date: '2013-09-30'
+    title: Errata sheet LPC11U1x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U1X.pdf
+    section: '3.1'
+    page: 6
+- id: nxp-lpc11u1x-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u1x
+  part_numbers:
+  - LPC11U12
+  - LPC11U13
+  - LPC11U14
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC11U1X
+    document_revision: '3.1'
+    date: '2013-09-30'
+    title: Errata sheet LPC11U1x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U1X.pdf
+    section: '3.2'
+    page: 7
+- id: nxp-lpc11u1x-clock-irc-1
+  vendor_ref: IRC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u1x
+  part_numbers:
+  - LPC11U12
+  - LPC11U13
+  - LPC11U14
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: clock
+  source:
+    document_id: ES_LPC11U1X
+    document_revision: '3.1'
+    date: '2013-09-30'
+    title: Errata sheet LPC11U1x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U1X.pdf
+    section: '3.3'
+    page: 8
+- id: nxp-lpc11u1x-usart-usart-1
+  vendor_ref: USART.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u1x
+  part_numbers:
+  - LPC11U12
+  - LPC11U13
+  - LPC11U14
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: usart
+  source:
+    document_id: ES_LPC11U1X
+    document_revision: '3.1'
+    date: '2013-09-30'
+    title: Errata sheet LPC11U1x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U1X.pdf
+    section: '3.4'
+    page: 9
+- id: nxp-lpc11u1x-usart-usart-2
+  vendor_ref: USART.2
+  reference_only: true
+  vendor: nxp
+  family: lpc11u1x
+  part_numbers:
+  - LPC11U12
+  - LPC11U13
+  - LPC11U14
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: usart
+  source:
+    document_id: ES_LPC11U1X
+    document_revision: '3.1'
+    date: '2013-09-30'
+    title: Errata sheet LPC11U1x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U1X.pdf
+    section: '3.5'
+    page: 10
+- id: nxp-lpc11u1x-usbotg-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u1x
+  part_numbers:
+  - LPC11U12
+  - LPC11U13
+  - LPC11U14
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC11U1X
+    document_revision: '3.1'
+    date: '2013-09-30'
+    title: Errata sheet LPC11U1x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U1X.pdf
+    section: '3.6'
+    page: 11
+- id: nxp-lpc11u1x-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u1x
+  part_numbers:
+  - LPC11U12
+  - LPC11U13
+  - LPC11U14
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC11U1X
+    document_revision: '3.1'
+    date: '2013-09-30'
+    title: Errata sheet LPC11U1x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U1X.pdf
+    section: '5.1'
+    page: 12
+- id: nxp-lpc11u1x-rom-note-2
+  vendor_ref: Note.2
+  reference_only: true
+  vendor: nxp
+  family: lpc11u1x
+  part_numbers:
+  - LPC11U12
+  - LPC11U13
+  - LPC11U14
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC11U1X
+    document_revision: '3.1'
+    date: '2013-09-30'
+    title: Errata sheet LPC11U1x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U1X.pdf
+    section: '5.2'
+    page: 12
