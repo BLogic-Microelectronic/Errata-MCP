@@ -37,7 +37,7 @@ REPO_ROOT = HERE.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 USER_AGENT = (
-    "errata-guard-st-freshness (+https://github.com/BLogic-Microelectronic/Errata-MCP)"
+    "errata-guard-st-freshness (+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
 )
 
 
