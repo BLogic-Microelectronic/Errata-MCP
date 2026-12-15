@@ -991,6 +991,37 @@ both at the same literature number and revision.
   histories end with "Changes from July 14, 2021 to August 27, 2021", so
   2021-08-27 is used.
 
+### MSP430F5333, F5336, F5340, F5341, F5342, F5500, F5504, F5505
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ274, MSP430F5333 Microcontroller Errata | AB (2021-09-02) | 49 |
+| SLAZ446, MSP430F5336 Microcontroller Errata | AB (2021-09-02) | 50 |
+| SLAZ276, MSP430F5340 Microcontroller Errata | AC (2021-05-19) | 76 |
+| SLAZ277, MSP430F5341 Microcontroller Errata | AC (2021-05-19) | 76 |
+| SLAZ278, MSP430F5342 Microcontroller Errata | AC (2021-05-19) | 76 |
+| SLAZ291, MSP430F5500 Microcontroller Errata | AC (2021-08-27) | 62 |
+| SLAZ295, MSP430F5504 Microcontroller Errata | AC (2021-08-27) | 66 |
+| SLAZ296, MSP430F5505 Microcontroller Errata | AC (2021-08-27) | 66 |
+
+- Found through each part's product page, or, where the page did not show
+  the link (MSP430F5336, MSP430F5342, MSP430F5500), through a web search
+  that returned the sheet. The section 1 to 4 tables were read from the
+  HTML viewer, and each sheet's advisory list, TLV table, revision history
+  and sample advisory texts from its PDF.
+- SLAZ274 and SLAZ446 have the same advisories and marks as SLAZ275AB
+  (MSP430F5335) and SLAZ447AB (MSP430F5338), revisions D and E (22h, 23h).
+  SLAZ276 to SLAZ278 list the SLAZ268AB (MSP430F5324) advisories and marks
+  without LDO1, revisions C to K (12h to 19h, no J). SLAZ295 and SLAZ296
+  match SLAZ297AC (MSP430F5506) and SLAZ291 matches SLAZ293AC
+  (MSP430F5502), revisions C to F (12h to 15h). The records reuse the
+  summaries of those sheets.
+- Dates come from the revision histories: "Changes from August 27, 2021 to
+  September 2, 2021" (SLAZ274, SLAZ446), "Changes from April 24, 2019 to
+  May 19, 2021" (SLAZ276 to SLAZ278) and "Changes from July 14, 2021 to
+  August 27, 2021" (SLAZ291, SLAZ295, SLAZ296). The product pages date the
+  MSP430F534x sheets Jun 9, 2021; the history date is used.
+
 ### MSP430F5636, MSP430F5638 and MSP430F6634 to MSP430F6638
 
 | Document | Revision (date) | Records |
