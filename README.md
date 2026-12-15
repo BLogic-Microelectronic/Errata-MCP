@@ -268,8 +268,8 @@ section), a count per peripheral and the source document once. Ask again with
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
 | MSP430G2553 | TI SLAZ440 | Rev K (2021-05-17) | 20 |
-| TM4C123x | TI SPMZ849 | Rev F (2016-04-30) | 73 |
-| TM4C129x | TI SPMZ850 | Rev G (2017-03) | 83 |
+| TM4C123x | TI SPMZ849 and SPMZ637 (Arm Cortex-M4F notice) | Rev F (2016-04-30) and Rev 3.0 (2011-01-14) | 75 |
+| TM4C129x | TI SPMZ850 and SPMZ637 (Arm Cortex-M4F notice) | Rev G (2017-03) and Rev 3.0 (2011-01-14) | 85 |
 | RM48x | TI SPNZ196 (silicon C) and SPNZ223 (silicon D) | Rev G and Rev B (2016-05) | 97 |
 | TMS570LS12x, TMS570LS11x | TI SPNZ199 (silicon B) and SPNZ218 (silicon C) | Rev F and Rev C (2016-05) | 93 |
 | TMS320F28379D, TMS320F28379D-Q1, TMS320F28378D, TMS320F28377D, TMS320F28377D-Q1, TMS320F28376D, TMS320F28375D, TMS320F28374D | TI SPRZ412 | Rev N (2024-05-15) | 59 |
@@ -356,7 +356,10 @@ Fields we could not confirm from the source are listed in the record's
   the G2553 only, so other MSP430G2xx parts find no chip.
 - TM4C123x: the revision is read from DID0 MAJOR and MINOR (SPMZ849F Table 1);
   give it as `1.1` (revision 6) or `1.2` (revision 7). Revisions 1 to 5 are not
-  covered. Cortex-M4F core errata are in ARM's notice (SPMZ637), not here.
+  covered. The Cortex-M4F core errata come from ARM's notice (SPMZ637), which
+  gives core revisions (r0p0, r0p1), not TM4C ones; they are listed for every
+  TM4C123x and TM4C129x revision with revisions marked unverified, and 740454
+  applies only to an r0p0 core.
 - TM4C129x: the revision is read from DID0 MAJOR and MINOR (SPMZ850G Table 1);
   give it as `0.0`, `0.1` or `0.2` (revisions 1, 2 and 3). The sheet prints
   only "Revised March 2017", so its date is stored as `2017-03` (schema 0.4).

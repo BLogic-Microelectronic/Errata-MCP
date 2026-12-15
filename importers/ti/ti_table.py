@@ -38,6 +38,18 @@ title and page; each listed advisory affects the cover's revision:
 
     ADC#1 — Injecting current into an input channel shared between ... 9
     CORTEX-R4#26 (ARM ID-577077) — Thumb STREXD Treated As NOP ...      13
+
+TI also lists ARM's own errata notice for the Cortex-M4F core (SPMZ637) on
+its TM4C product pages. That notice has no TI matrix; each erratum heading
+("752770: Interrupted loads to SP ...") is followed by a status line that
+names the core revisions it is present in:
+
+    752770: Interrupted loads to SP can cause erroneous behaviour
+    Fault status: Cat 2, Present in: r0p0,r0p1, Open.
+
+Its rows are keyed "Arm 752770" (the vendor_ref form used for Arm core
+errata) and give core revisions (r0p0, r0p1), not the silicon revisions of
+any TI device.
 """
 
 from __future__ import annotations
@@ -441,8 +453,51 @@ def single_revision_matrix(text: str, revision: str) -> Matrix:
     return out
 
 
+# Arm errata notices (SPMZ637): "752770: Interrupted loads to SP ..." headings,
+# each followed by "Fault status: Cat 2, Present in: r0p0,r0p1, Open."
+_ARM_NOTICE_RE = re.compile(r"\bErrata Notice\b")
+_ARM_HEADING_RE = re.compile(r"^\s*(\d{6}):\s+\S")
+_ARM_STATUS_RE = re.compile(r"\bFault status:")
+_ARM_PRESENT_RE = re.compile(r"Present in:\s*(r\d+p\d+(?:\s*,\s*r\d+p\d+)*)")
+
+
+def is_arm_notice(text: str) -> bool:
+    """True for an Arm errata notice (it has "Fault status:" lines, no TI tables)."""
+    return bool(_ARM_NOTICE_RE.search(text)) and bool(_ARM_STATUS_RE.search(text))
+
+
+def arm_notice_matrix(text: str) -> Matrix:
+    """Rows keyed "Arm <id>": the core revisions its "Present in:" status names."""
+    out = Matrix()
+    lines = text.splitlines()
+    current: str | None = None
+    for i, line in enumerate(lines):
+        m = _ARM_HEADING_RE.match(line)
+        if m:
+            current = m.group(1)  # the table of contents lists them too
+        if not _ARM_STATUS_RE.search(line):
+            continue
+        # The status may wrap onto the next line.
+        status = line + " " + (lines[i + 1] if i + 1 < len(lines) else "")
+        present = _ARM_PRESENT_RE.search(status)
+        if current is None or present is None:
+            out.problems.append(
+                f"line {i + 1}: a fault status with no erratum or revisions"
+            )
+            continue
+        key = f"Arm {current}"
+        if key in out.rows:
+            out.problems.append(f"{key}: two fault status lines")
+            continue
+        out.rows[key] = [r.strip() for r in present.group(1).split(",")]
+        current = None
+    return out
+
+
 def matrix(text: str) -> Matrix:
     """Advisory -> the revisions its row marks, for every advisory table."""
+    if is_arm_notice(text):
+        return arm_notice_matrix(text)
     if any(_TM4C_TABLE_RE.match(line.strip()) for line in text.splitlines()):
         return tm4c_matrix(text)
     if any(_YES_TABLE_RE.match(line.strip()) for line in text.splitlines()):
