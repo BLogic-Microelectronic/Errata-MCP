@@ -29,7 +29,7 @@ in its own pull request.
 |---|---|---|---|---|
 | 2026-12-15 | 10 from 10 documents added since 2026-12-14 | 9 | 1 (TI CPU31 workaround status; the 26 CPU31 records were fixed the same day) | 0 |
 | 2026-12-15-st | 60 ST records, 4 from each of 15 random data files | 60 | 0 | 0 |
-| 2026-12-15-ti | 60 TI records, 4 from each of 15 random data files | 56 | 0 | 4 (MSP430 summary matrices with one to seven marks, whose columns the text copy loses) |
+| 2026-12-15-ti | 60 TI records, 4 from each of 15 random data files | 60 (4 first left unverifiable, then settled by the table checks below) | 0 | 0 |
 
 ### What the 60-record rounds show
 
@@ -41,13 +41,23 @@ errata sheet, read through a text copy of the vendor's PDF.
   fields is below about 5% at 95% confidence (rule of three, 3/60). The
   records come from 15 documents, four from each, so the bound is somewhat
   optimistic for the whole set of 122 ST documents.
-- **TI:** 56 of the 56 that could be checked match (bound about 5.4%). The 4
-  unverifiable entries are all MSP430 records whose erratum affects only some
-  of the document's revisions: the summary matrix marks them with fewer check
-  marks than columns, and the text copy does not keep which column each mark
-  is in. 729 of the 8,041 TI records have such a partial revision list or a
-  fixed revision; that group needs a check against the PDF's table layout
-  itself, not a text copy.
+- **TI:** 60 of 60 match (bound about 5%). Four MSP430 entries were first
+  left unverifiable: their erratum affects only some of the document's
+  revisions, and the text copy does not keep which column each check mark is
+  in. They were then settled against the table layout, as below.
+- **TI revision tables:** 729 of the 8,041 TI records have a partial
+  revision list or a fixed revision. All of them are checked on every CI run
+  against their PDF's summary table read with its layout
+  (`importers/source_tables.py`, `pdftotext -layout` and
+  `importers/ti/ti_table.py`); the run on 2026-12-15 found all 188 TI
+  documents matching. For MSP430 (624 of the 729) there is a second,
+  independent reading: 606 records are pinned to TI's HTML tables in
+  `tests/query/test_ti_msp430_sheets_data.py`, and the 18 from SLAZ314 to a
+  column-by-column reading of its layout text in
+  `tests/query/test_ti_msp430f5529_data.py`. Both readings agree on every
+  MSP430 record, so none was corrected. Of the other 105 (Tiva, C2000,
+  Hercules, MSPM0), 12 MSPM0 records keep their revisions marked unverified,
+  as they were when added, so the table check only prints a note for them.
 - **Wording, not an error:** where an ST table says N (no workaround) but the
   text still gives advice, such as "avoid toggling PC13", the ST records keep
   the status `none` and leave the advice out of the steps, while the TI records
