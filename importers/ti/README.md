@@ -718,8 +718,8 @@ both at the same literature number and revision.
 | SLAZ322, MSP430F5637 Microcontroller Errata | AD (2021-09-02) | 54 |
 
 - SLAZ297 lists the same advisories and marks as SLAZ298; SLAZ293 and SLAZ294
-  list those of SLAZ301 without its five ADC advisories. All three cover revisions C to F and reuse the SLAZ301AD and SLAZ314AD
-  summaries. SLAZ297 and SLAZ534 word ADC42 and ADC69 with ADC12 register
+  list those of SLAZ301 without its five ADC advisories. All three cover
+  revisions C to F and reuse the SLAZ301AD and SLAZ314AD summaries. SLAZ297 and SLAZ534 word ADC42 and ADC69 with ADC12 register
   names, as SLAZ301 does.
 - SLAZ543, SLAZ537 and SLAZ534 cover one revision each (C at TLV 12h, B at
   20h, B at 20h), so fixed_in_revision is empty for every record.
@@ -730,3 +730,39 @@ both at the same literature number and revision.
   against SLAZ275 for the last three), LDO1 (SLAZ275) and PORT33 (SLAZ543).
   BSL6 and BSL7 appear in the MSP430F5335 sheet although that part has no USB;
   the records follow the sheet.
+
+### MSP430F5418, F5419, F5436, F5437
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ279, MSP430F5418 Microcontroller Errata | AA (2021-05-11) | 118 |
+| SLAZ281, MSP430F5419 Microcontroller Errata | AA (2021-05-11) | 118 |
+| SLAZ285, MSP430F5436 Microcontroller Errata | AA (2021-05-11) | 118 |
+| SLAZ287, MSP430F5437 Microcontroller Errata | AA (2021-05-11) | 118 |
+
+- These are the sheets of the parts without the A suffix. All four list the
+  same 118 advisories for revisions N and L, and section 5.3 gives both
+  revisions the TLV hardware revision 10h, so the revision maps give both the
+  value `0x10` and a value read from the chip names both revisions.
+- The tables list Rev N before Rev L and nothing in the sheets says which is
+  newer. The maps list L first (TI revision letters advance through the
+  alphabet, and FLASH28 says the default core level was changed, which fits a
+  fix in the later revision) and mark `revisions` unverified. FLASH28 and SYS8
+  are the only advisories that mark one revision (L); their
+  `fixed_in_revision` is N and is marked unverified for the same reason. Every
+  other advisory marks both revisions, so its `fixed_in_revision` is empty.
+- SLAZ279AA and SLAZ281AA tables were read from TI's HTML version. TI's
+  document viewer has no HTML version of SLAZ285AA and SLAZ287AA (it serves
+  the PDF), so their tables were read from the PDF: every row has two check
+  marks except FLASH28 and SYS8, which have one whose column the extracted
+  text does not show. It is taken as L, as in the HTML tables of SLAZ279AA and
+  SLAZ281AA, and the CI table check compares it with the PDF.
+- 70 summaries reuse the SLAZ290AC records after both texts were read (the
+  revision history entry is the same, "Changes from April 24, 2019 to May 11,
+  2021"). 48 are new, written from SLAZ279AA: ADC20, ADC21, ADC24, CPU15,
+  CPU16, CPU18, CPU20, CPU24, CPU25, CPU36, DMA5, DMA6, EEM4, EEM5, EEM6,
+  FLASH28 to FLASH32, JTAG17, PMM1 to PMM3, PMM5 to PMM8, PORT13, PORT14, RTC2,
+  SYS1 to SYS9, SYS13, TB20, TB21, UCS1, UCS2, UCS4, UCS5 and UCS13. The other
+  three sheets reuse the SLAZ279AA records after their texts were read.
+- RTC2 gives the RTC base as 0x04A0 and then points to a datasheet base of
+  0x049F, the top of the mirrored range; the record states only the mirroring.

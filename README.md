@@ -344,6 +344,10 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430F5436A | TI SLAZ286 | Rev AC (2021-05-11) | 74 |
 | MSP430F5437A | TI SLAZ288 | Rev AC (2021-05-11) | 74 |
 | MSP430F5438A, MSP430F5438A-EP | TI SLAZ290 | Rev AC (2021-05-11) | 74 |
+| MSP430F5418 | TI SLAZ279 | Rev AA (2021-05-11) | 118 |
+| MSP430F5419 | TI SLAZ281 | Rev AA (2021-05-11) | 118 |
+| MSP430F5436 | TI SLAZ285 | Rev AA (2021-05-11) | 118 |
+| MSP430F5437 | TI SLAZ287 | Rev AA (2021-05-11) | 118 |
 | MSP430F5502 | TI SLAZ293 | Rev AC (2021-08-27) | 62 |
 | MSP430F5503 | TI SLAZ294 | Rev AC (2021-08-27) | 62 |
 | MSP430F5506 | TI SLAZ297 | Rev AC (2021-08-27) | 66 |
@@ -498,6 +502,12 @@ Fields we could not confirm from the source are listed in the record's
   revision each, so no advisory has a `fixed_in_revision`.
 - MSP430F5335 and MSP430F5637 (SLAZ275, SLAZ322): revisions D and E (TLV
   `0x22` and `0x23`).
+- MSP430F5418, MSP430F5419, MSP430F5436 and MSP430F5437 (SLAZ279, SLAZ281,
+  SLAZ285, SLAZ287): revisions N and L, which both read TLV hardware revision
+  `0x10`, so a value read from the chip names both. The sheets list N before L
+  and do not say which is newer; the maps take L as the older one and mark
+  their revisions unverified, and the fixed revision of FLASH28 and SYS8 (N)
+  is unverified.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 - LPC55S6x, LPC55S0x, LPC55S1x, LPC55S2x, LPC55S3x, LPC553x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx, LPC51U68, LPC84x, LPC804, LPC11xx, LPC122x, LPC13xx, LPC15xx, LPC175x, LPC407x/8x, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
