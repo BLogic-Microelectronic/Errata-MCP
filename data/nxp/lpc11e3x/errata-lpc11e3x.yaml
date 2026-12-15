@@ -1,0 +1,87 @@
+# NXP LPC11E3x errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC11E3X ("Errata sheet LPC11E3x"), Rev. 1.2,
+# 2014-09-17 (revision history "1.2 20140917"; first page "17 September 2014").
+# Section 3 (functional problems, Table 2, two entries) and section 5 (errata
+# notes, Table 4, one entry); Table 3 (AC/DC deviations) is empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Table 1 lists one device revision, 'A' (the initial one), and every row
+#   lists it; fixed_in_revision is null.
+# - part_numbers are the base part numbers of the document keywords.
+#   LPC11E37HFBD64 and LPC11E35FHI33/50 are covered by LPC11E37 and LPC11E35.
+# - page is the page footer ("N of 8") where the section starts; the contents
+#   list is one lower.
+# - Peripheral classes are ours: Note.1 (pin glitch at power-up) is gpio.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc11e3x-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11e3x
+  part_numbers:
+  - LPC11E35
+  - LPC11E36
+  - LPC11E37
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC11E3X
+    document_revision: '1.2'
+    date: '2014-09-17'
+    title: Errata sheet LPC11E3x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11E3X.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc11e3x-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11e3x
+  part_numbers:
+  - LPC11E35
+  - LPC11E36
+  - LPC11E37
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC11E3X
+    document_revision: '1.2'
+    date: '2014-09-17'
+    title: Errata sheet LPC11E3x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11E3X.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc11e3x-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11e3x
+  part_numbers:
+  - LPC11E35
+  - LPC11E36
+  - LPC11E37
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC11E3X
+    document_revision: '1.2'
+    date: '2014-09-17'
+    title: Errata sheet LPC11E3x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11E3X.pdf
+    section: '5.1'
+    page: 7

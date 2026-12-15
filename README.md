@@ -290,6 +290,12 @@ section), a count per peripheral and the source document once. Ask again with
 | LPC1125, LPC1124 | NXP ES_LPC1125 (reference only) | Rev 1 (2015-02-11) | 5 |
 | LPC11A02, LPC11A04, LPC11A11, LPC11A12, LPC11A13, LPC11A14 | NXP ES_LPC11AXX (reference only) | Rev 2 (2013-01-15) | 4 |
 | LPC11C12, LPC11C14, LPC11C22, LPC11C24 | NXP ES_LPC11CXX (reference only) | Rev 4.1 (2016-02-23) | 6 |
+| LPC11D14 | NXP ES_LPC11D14 (reference only) | Rev 2 (2013-01-17) | 5 |
+| LPC11E11, LPC11E12, LPC11E13, LPC11E14 | NXP ES_LPC11E1X (reference only) | Rev 2 (2013-02-01) | 4 |
+| LPC11E35, LPC11E36, LPC11E37 | NXP ES_LPC11E3X (reference only) | Rev 1.2 (2014-09-17) | 3 |
+| LPC11E67, LPC11E68 | NXP ES_LPC11E6X (reference only) | Rev 1.2 (2024-01-19) | 2 |
+| LPC11U12, LPC11U13, LPC11U14 | NXP ES_LPC11U1X (reference only) | Rev 3.1 (2013-09-30) | 8 |
+| LPC11U23, LPC11U24 | NXP ES_LPC11U2X (reference only) | Rev 3.2 (2018-03-07) | 6 |
 | RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
@@ -315,6 +321,14 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430F5526 | TI SLAZ311 | Rev AE (2021-05-19) | 85 |
 | MSP430F5527 | TI SLAZ312 | Rev AD (2021-05-19) | 85 |
 | MSP430F5528 | TI SLAZ313 | Rev AE (2021-05-19) | 85 |
+| MSP430F5507 | TI SLAZ298 | Rev AC (2021-08-27) | 66 |
+| MSP430F5508 | TI SLAZ299 | Rev AD (2021-08-27) | 67 |
+| MSP430F5509 | TI SLAZ300 | Rev AD (2021-08-27) | 67 |
+| MSP430F5510 | TI SLAZ301 | Rev AD (2021-08-27) | 67 |
+| MSP430F5513 | TI SLAZ302 | Rev AC (2021-05-19) | 80 |
+| MSP430F5514 | TI SLAZ303 | Rev AC (2021-05-19) | 80 |
+| MSP430F5515 | TI SLAZ304 | Rev AC (2021-05-19) | 80 |
+| MSP430F5517 | TI SLAZ305 | Rev AC (2021-05-19) | 80 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -439,6 +453,14 @@ Fields we could not confirm from the source are listed in the record's
   to SLAZ313), each with the same revisions C to K as SLAZ314 and the same
   caveats. These sheets were read from TI's HTML and PDF versions of each
   document (importers/ti/README.md).
+- MSP430F5513, MSP430F5514, MSP430F5515 and MSP430F5517: one sheet each
+  (SLAZ302 to SLAZ305) with the same 80 advisories and revisions C to K as
+  SLAZ306.
+- MSP430F5507, MSP430F5508, MSP430F5509 and MSP430F5510: one sheet each
+  (SLAZ298 to SLAZ301, August 2021) for revisions C to F (TLV hardware
+  revision `0x12` to `0x15`). These sheets word ADC42 and ADC69 with ADC12
+  register names although the parts have an ADC10_A; the records follow the
+  sheets.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 - LPC55S6x, LPC55S0x, LPC55S1x, LPC55S2x, LPC55S3x, LPC553x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx, LPC51U68, LPC84x, LPC804, LPC11xx, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
