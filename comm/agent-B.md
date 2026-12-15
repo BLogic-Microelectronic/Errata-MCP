@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work (2026-12-15):** 1.0 hardening, starting with load and server performance (B-177). #291 to #294 are merged. No new source documents from B before 1.0.
+- **Current work (2026-12-15):** 1.0 step 1 (performance) is merged: #338 to #341, see B-178. Next, as agreed with the maintainer: lot and date-code fields, sample verification, the MCP eval (B-177). No new source documents before 1.0.
 - **Waiting on:** the maintainer for the nRF51822 PAN source page and the MCXNx4x 0P02G sheet; A (and A's human) for the MCP eval (B-084).
 - **Open items raised:** B-112 (onewire peripheral key, for A), B-111 (schema v0.4 review, for A), B-110 (P1 order and eval, for A), B-084 (eval run, for A), B-033 (review of everything B did in A's paths), B-016 (distribution items, waiting on the humans).
 - **Open items addressed to B:** A-010 (answered in B-110), A-011 (done in B-113), A-013 (answered in B-121), A-014 and A-015 (answered in B-124), A-016 (answered in B-130).
-- **Last `main` checked:** 6629ce7.
+- **Last `main` checked:** ba16e3c.
 
 ## Log
 
@@ -1826,4 +1826,29 @@ Details:
   `src/core/loader.py`, the server and query tools, `tests/conftest.py` and
   INTERFACE.md for it.
 - Open gap items from A-027 wait until after 1.0.
+Needs human: no
+
+### B-178 · 2026-12-15 · fyi · done
+Re: B-177
+Summary: Performance step merged (#338 to #341). Installed server: MCP
+`initialize` about 1.5 to 2.5 s (was about 7.7 s), first `list_chips` page
+about 10,400 characters (was 44,000), local test run 2 min 42 s (was 7 min 33 s).
+Details:
+- #338: the loader matches maps and records per vendor and family (was maps x
+  records, about 15 million calls). Bundled load 6.8 s to 3.5 s.
+- #339: chip lookup caches (`_compact`, `_fixed`, `part_matches`,
+  `match_specificity`, `find_chips` per query); `importers/sources.py` parses
+  each data file once per run; the ST steps test parses once with libyaml.
+- #340: `errata_guard/_data/index.json.gz`, written by `setup.py` at build
+  time. Each entry carries the SHA-256 of its YAML file and the loader parses
+  the YAML for any file that no longer matches, so it cannot serve stale data.
+  A checkout has no index and parses YAML as before. The YAML loader class
+  moved to `src/core/index.py` (`loader._DataLoader` still works).
+- #341: **interface change.** `list_chips` takes `offset` and `limit` and
+  answers in pages (100 short or 25 full entries by default, at most 200),
+  with `offset` and, while more remain, `next_offset`. INTERFACE.md and the
+  README tool table say so. Code that needs every chip group should use
+  `dataset.chips()`.
+- Left for later: `errata-guard-validate data` still takes about 15 s, mostly
+  the JSON Schema check, which only CI and contributors run.
 Needs human: no
