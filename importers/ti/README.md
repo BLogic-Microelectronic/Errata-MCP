@@ -582,3 +582,43 @@ both at the same literature number and revision.
   SLAZ314AD, and their advisory text says the same, so every record reuses the
   SLAZ314AD summary. SLAZ306 (MSP430F5519, which has no ADC12_A) lists the
   same advisories without ADC25, ADC27, ADC29, ADC42 and ADC69.
+
+### MSP430F5513 to MSP430F5517 (SLAZ302 to SLAZ305)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ302, MSP430F5513 Microcontroller Errata | AC (2021-05-19) | 80 |
+| SLAZ303, MSP430F5514 Microcontroller Errata | AC (2021-05-19) | 80 |
+| SLAZ304, MSP430F5515 Microcontroller Errata | AC (2021-05-19) | 80 |
+| SLAZ305, MSP430F5517 Microcontroller Errata | AC (2021-05-19) | 80 |
+
+- These sheets list the same 80 advisories with the same marks as SLAZ306,
+  for revisions C to K, and their text says the same, so every record reuses
+  the SLAZ314AD summary. The dates are the end of the revision history range
+  ("Changes from April 24, 2019 to May 19, 2021").
+
+### MSP430F5507 to MSP430F5510 (SLAZ298 to SLAZ301)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ298, MSP430F5507 Microcontroller Errata | AC (2021-08-27) | 66 |
+| SLAZ299, MSP430F5508 Microcontroller Errata | AD (2021-08-27) | 67 |
+| SLAZ300, MSP430F5509 Microcontroller Errata | AD (2021-08-27) | 67 |
+| SLAZ301, MSP430F5510 Microcontroller Errata | AD (2021-08-27) | 67 |
+
+- These sheets cover four silicon revisions, C to F (TLV hardware revision
+  12h to 15h). The dates are the end of each revision history range: "Changes
+  from July 14, 2021 to August 27, 2021" in SLAZ298, SLAZ299 and SLAZ301,
+  "Changes from May 19, 2021 to August 27, 2021" in SLAZ300. That last
+  change added TB25.
+- SLAZ299 to SLAZ301 list the same 67 advisories with the same marks;
+  SLAZ298 (MSP430F5507) lists the same set without COMP10.
+- Nine advisories have no record elsewhere in data/ti/msp430*, so their
+  summaries were written from the SLAZ301 text and checked against the other
+  three sheets: ADC30, ADC31, ADC39, PORT30, UCS6, UCS7, UCS9, UCS10 and UCS11.
+  CPU46 and TB25 reuse the SLAZ681O summaries; the rest reuse SLAZ314AD.
+- The sheets describe ADC42 and ADC69 with ADC12 register names (ADC12BUSY,
+  ADC12SSELx, CSCTL4.SMCLKOFF) although these parts have an ADC10_A and a UCS.
+  The records follow the sheets and do not correct them.
+- BSL6 is marked for revisions D and E only, so its fixed_in_revision is F
+  even though revision C is not marked either.

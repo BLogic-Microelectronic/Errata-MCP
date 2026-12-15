@@ -310,6 +310,14 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430F5526 | TI SLAZ311 | Rev AE (2021-05-19) | 85 |
 | MSP430F5527 | TI SLAZ312 | Rev AD (2021-05-19) | 85 |
 | MSP430F5528 | TI SLAZ313 | Rev AE (2021-05-19) | 85 |
+| MSP430F5507 | TI SLAZ298 | Rev AC (2021-08-27) | 66 |
+| MSP430F5508 | TI SLAZ299 | Rev AD (2021-08-27) | 67 |
+| MSP430F5509 | TI SLAZ300 | Rev AD (2021-08-27) | 67 |
+| MSP430F5510 | TI SLAZ301 | Rev AD (2021-08-27) | 67 |
+| MSP430F5513 | TI SLAZ302 | Rev AC (2021-05-19) | 80 |
+| MSP430F5514 | TI SLAZ303 | Rev AC (2021-05-19) | 80 |
+| MSP430F5515 | TI SLAZ304 | Rev AC (2021-05-19) | 80 |
+| MSP430F5517 | TI SLAZ305 | Rev AC (2021-05-19) | 80 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -434,6 +442,14 @@ Fields we could not confirm from the source are listed in the record's
   to SLAZ313), each with the same revisions C to K as SLAZ314 and the same
   caveats. These sheets were read from TI's HTML and PDF versions of each
   document (importers/ti/README.md).
+- MSP430F5513, MSP430F5514, MSP430F5515 and MSP430F5517: one sheet each
+  (SLAZ302 to SLAZ305) with the same 80 advisories and revisions C to K as
+  SLAZ306.
+- MSP430F5507, MSP430F5508, MSP430F5509 and MSP430F5510: one sheet each
+  (SLAZ298 to SLAZ301, August 2021) for revisions C to F (TLV hardware
+  revision `0x12` to `0x15`). These sheets word ADC42 and ADC69 with ADC12
+  register names although the parts have an ADC10_A; the records follow the
+  sheets.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 - LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx, LPC51U68, LPC84x, LPC804, LPC11xx, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
