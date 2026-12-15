@@ -14,7 +14,8 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 `tests/query/test_nxp_lpc176x_data.py`, `tests/query/test_nxp_lpc177x8x_data.py`,
 `tests/query/test_nxp_lpc43x0_data.py`, `tests/query/test_nxp_lpc18x0_data.py`,
 `tests/query/test_nxp_lpc8xx_data.py`, `tests/query/test_nxp_mcxa_data.py`,
-`tests/query/test_nxp_kinetisk_data.py` and `tests/query/test_nxp_imxrt1060_data.py`. A sheet that prints only a month (or
+`tests/query/test_nxp_kinetisk_data.py`, `tests/query/test_nxp_imxrt1060_data.py` and
+`tests/query/test_nxp_lpc11xx_data.py`. A sheet that prints only a month (or
 no date) is cited with `YYYY-MM` (or null) under schema v0.4 (P21); no day is
 filled in.
 
@@ -33,6 +34,12 @@ filled in.
 | Kinetis K64F/K63F/K24F (mask 1N83J) | Kinetis_K_1N83J | Rev. 1 (2017-09) | 34 |
 | i.MX RT1060 (silicon A) | IMXRT1060CE_A | Rev. 1.3 (undated) | 22 |
 | i.MX RT1060 (silicon B) | IMXRT1060CE_B | Rev. 1.1 (undated) | 20 |
+| LPC1110/11/12/14 (SO20, TSSOP20/28, DIP28) | ES_LPC1110_11_12_14 | Rev. 2 (2013-01-16) | 5 |
+| LPC1111/12/13/14/15 | ES_LPC111X | Rev. 6.1 (2024-01-15) | 6 |
+| LPC1112LV/LPC1114LV | ES_LPC111XLV_LPC11XXLVUK | Rev. 2 (2013-01-17) | 1 |
+| LPC1125/24 | ES_LPC1125 | Rev. 1 (2015-02-11) | 5 |
+| LPC11Axx | ES_LPC11AXX | Rev. 2 (2013-01-15) | 4 |
+| LPC11C12/14/22/24 | ES_LPC11CXX | Rev. 4.1 (2016-02-23) | 6 |
 
 ## LPC55S6x
 
@@ -233,6 +240,42 @@ filled in.
   `can`, FlexSPI `qspi`, LPSPI `spi`, PIT and QTMR `timer`, SAI `sai`, SEMC
   `fsmc`, SOC `system`, USB `usb_otg`. The module name is kept as a tag.
 
+## LPC11xx (LPC1110 to LPC11Cxx)
+
+- Errata sheets ES_LPC1110_11_12_14 Rev. 2 ("2 20130116"), ES_LPC111X
+  Rev. 6.1 ("6.1 20240115"), ES_LPC111XLV_LPC11XXLVUK Rev. 2 ("2 20130117"),
+  ES_LPC1125 Rev. 1 ("1 20150211"), ES_LPC11AXX Rev. 2 ("2 20130115") and
+  ES_LPC11CXX Rev. 4.1 ("4.1 20160223"): the dates are the revision history
+  rows, which match the first pages. Each read twice on nxp.com on
+  2026-12-15. Data is in `data/nxp/lpc1110/`, `lpc111x/`, `lpc111xlv/`,
+  `lpc112x/`, `lpc11axx/` and `lpc11cxx/`, one family per sheet.
+- Sections 3 (functional problems) and 5 (errata notes); no sheet lists an
+  AC/DC deviation. `page` is the page footer where the section starts.
+- Revisions: field R, the last letter of the last marking line, as on
+  LPC176x; the revision maps keep that letter as `id_value`, like LPC176x.
+  The rows list revision letters, not a "fixed" column; `fixed_in_revision`
+  is the first later revision a row does not list (LPC11Axx Note.2, 'A' only,
+  is fixed in 'B'), null elsewhere.
+- Part numbers: ES_LPC1110_11_12_14 covers small packages of LPC1111/12/14
+  that ES_LPC111X does not (keywords FDH20, FD20, FDH28, FN28), so those are
+  kept whole and the LPC111x revision map excludes them, and the LV parts of
+  ES_LPC111XLV_LPC11XXLVUK. LPC1110FD20, the only LPC1110, is kept as
+  `LPC1110`. Elsewhere `part_numbers` are the base part numbers of the
+  document keywords.
+- ES_LPC111X: Table 2 points VDD.1 to section 3.3, its heading is 3.4 (cited).
+  VDD.1 does not apply to the LPC1100XL parts and ROM.1 applies to them only;
+  the XL parts share the base part numbers, so the records keep all parts and
+  carry the tags `not-lpc1100xl` and `lpc1100xl-only`.
+- ES_LPC111XLV_LPC11XXLVUK: the revision field and Table 1 ('A') cover the
+  LPC111xLV parts only. The LPC11xxLVUK parts (LPC1101LVUK, LPC1102LVUK) have
+  no revision in the sheet and are not covered.
+- ES_LPC1125 (document id printed as ES_LPC112x): Table 4 says n/a, but
+  section 5.1 holds Note.1. Its record lists 'A', the only revision, with
+  `affected_silicon_revisions` unverified.
+- Peripheral classes: VDD, DPD and UVLO entries are `power`, ROM.1 and
+  LPC11Axx Note.2 (boot ROM power profiles) `rom`, Note.1 (pin glitch at
+  power-up) `gpio`.
+
 ## Not covered
 
 - i.MX RT1050 (IMXRT1050CE Rev. 3), RT1024 (IMXRT1024CE Rev. 2), RT1020
@@ -242,4 +285,8 @@ filled in.
 - KL25Z: the mask set errata KINETIS_L_2N97F (dated 23 JUL 2013) names only
   "KINETIS_L" and no part, and no NXP page found ties KL25Z to a mask set.
 - MCXA153/152/143/142 (MCXA153VLH_0P07H Rev. 1.0): dated "3/2024" only.
+- LPC1102 (ES_LPC1102 Rev. 2.2, 2012-01-18; ADC.1, ADC.2, VDD.1, Note.1): the
+  sheet names no device revision (its marking has a date code only), and a
+  record needs a revision of its revision map. Left out rather than invent
+  one; it needs a schema rule for sheets without revisions.
 - Other NXP families.

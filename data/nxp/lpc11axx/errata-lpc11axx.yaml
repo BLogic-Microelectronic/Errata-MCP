@@ -1,0 +1,125 @@
+# NXP LPC11Axx errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC11AXX ("Errata sheet LPC11Axx"), Rev. 2,
+# 2013-01-15 (revision history "2 20130115"; first page "15 January 2013").
+# Section 3 (functional problems, Table 2, two entries) and section 5 (errata
+# notes, Table 4, two entries); Table 3 (AC/DC deviations) is empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revisions each row lists ('A' and
+#   'B', Table 1). Note.2 lists 'A' only, so it is fixed in 'B'; elsewhere
+#   fixed_in_revision is null.
+# - part_numbers are the base part numbers of the document keywords.
+# - page is the page footer ("N of 8") where the section starts; the contents
+#   list is one lower.
+# - Peripheral classes are ours: UVLO.1 (double reset at cold start-up) is
+#   power, Note.1 (pin glitch at power-up) is gpio, Note.2 (boot ROM power
+#   profiles) is rom.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc11axx-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11axx
+  part_numbers:
+  - LPC11A02
+  - LPC11A04
+  - LPC11A11
+  - LPC11A12
+  - LPC11A13
+  - LPC11A14
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC11AXX
+    document_revision: '2'
+    date: '2013-01-15'
+    title: Errata sheet LPC11Axx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11AXX.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc11axx-power-uvlo-1
+  vendor_ref: UVLO.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11axx
+  part_numbers:
+  - LPC11A02
+  - LPC11A04
+  - LPC11A11
+  - LPC11A12
+  - LPC11A13
+  - LPC11A14
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC11AXX
+    document_revision: '2'
+    date: '2013-01-15'
+    title: Errata sheet LPC11Axx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11AXX.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc11axx-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11axx
+  part_numbers:
+  - LPC11A02
+  - LPC11A04
+  - LPC11A11
+  - LPC11A12
+  - LPC11A13
+  - LPC11A14
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC11AXX
+    document_revision: '2'
+    date: '2013-01-15'
+    title: Errata sheet LPC11Axx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11AXX.pdf
+    section: '5.1'
+    page: 7
+- id: nxp-lpc11axx-rom-note-2
+  vendor_ref: Note.2
+  reference_only: true
+  vendor: nxp
+  family: lpc11axx
+  part_numbers:
+  - LPC11A02
+  - LPC11A04
+  - LPC11A11
+  - LPC11A12
+  - LPC11A13
+  - LPC11A14
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: rom
+  source:
+    document_id: ES_LPC11AXX
+    document_revision: '2'
+    date: '2013-01-15'
+    title: Errata sheet LPC11Axx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11AXX.pdf
+    section: '5.2'
+    page: 7
