@@ -237,7 +237,8 @@ def identity_problem(
     A link that answers can still serve the wrong file, so the fetched PDF must
     name its own document id and revision. Spacing, case and punctuation are
     ignored ("ES_LPC804" matches "ES LPC804"). The revision counts when it
-    follows "Rev", "Rev." or "Revision", or when it is glued to the id as TI
+    follows "Rev", "Rev.", "Revision" or "Version" (a revision of
+    more than one word, such as "Release 13", counts as it stands), or when it is glued to the id as TI
     prints it ("SLAZ268AB"). Where the file never prints the id the manifest
     uses (NXP's "LPC55S0x/LPC550x" for LPC55S0x_LPC550x_ES), the entry's
     ``printed_as`` gives the name it does print. A row of a revision history table does not count,
@@ -249,9 +250,12 @@ def identity_problem(
     if not any(n and n in flat for n in names):
         return f"the PDF does not name {document_id}"
     rev = re.escape(revision.strip())
-    if re.search(
-        rf"\bRev(?:ision)?\.?\s*{rev}(?![0-9A-Za-z]|\.\d)", text, re.IGNORECASE
-    ):
+    end = r"(?![0-9A-Za-z]|\.\d)"
+    if " " in revision.strip():  # worded, such as "Release 13"
+        pattern = rf"\b{rev}{end}"
+    else:
+        pattern = rf"\b(?:Rev(?:ision)?|Version)\.?\s*{rev}{end}"
+    if re.search(pattern, text, re.IGNORECASE):
         return None
     if doc + _squash(revision) in flat:
         return None

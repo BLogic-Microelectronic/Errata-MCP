@@ -60,3 +60,16 @@ def test_printed_name_stands_in_for_the_id():
 
 def test_manifest_printed_names_are_lists():
     assert sources.check() == []
+
+
+def test_version_and_worded_revisions():
+    assert sources.identity_problem("LPC2104/00 Version 2.0", "LPC2104", "2.0") is None
+    assert (
+        sources.identity_problem("RP2040 Datasheet Release 13", "RP2040", "Release 13")
+        is None
+    )
+    assert sources.identity_problem(
+        "RP2040 Datasheet Release 14", "RP2040", "Release 13"
+    )
+    assert sources.identity_problem("SLAZ268 AB", "SLAZ268", "AB") is None
+    assert sources.identity_problem("SLAZ268 LAB", "SLAZ268", "AC")
