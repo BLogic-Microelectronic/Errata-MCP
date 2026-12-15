@@ -9,9 +9,9 @@ each answer against these types.
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, NotRequired
 
-from typing_extensions import NotRequired, TypedDict
+from typing_extensions import TypedDict
 
 # The values of models.Detectability, WorkaroundStatus, Impact and IdEncoding
 # (a test checks that they stay equal).

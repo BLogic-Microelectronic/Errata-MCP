@@ -6,7 +6,7 @@
 [![Errata records](https://img.shields.io/badge/errata_records-16762-blue)](#data-coverage)
 [![Manufacturers](https://img.shields.io/badge/manufacturers-6-blue)](#at-a-glance)
 [![MCP](https://img.shields.io/badge/MCP-stdio_server-8A2BE2)](https://modelcontextprotocol.io)
-[![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)](pyproject.toml)
+[![Python](https://img.shields.io/badge/python-3.11%2B-3776AB)](pyproject.toml)
 [![Code licence](https://img.shields.io/badge/code-Apache--2.0-green)](LICENSE)
 [![Data licence](https://img.shields.io/badge/data-CC_BY_4.0-green)](data/LICENSE)
 [![Status](https://img.shields.io/badge/status-pre--1.0-orange)](ROADMAP.md)
@@ -105,8 +105,10 @@ the vendor's terms do not allow summaries (see [Licensing](#licensing)).
 
 ## Quick start
 
-Requirements: Python 3.10 or newer and [uv](https://docs.astral.sh/uv/). The
-package is not on PyPI yet, so it runs straight from GitHub:
+Requirements: [uv](https://docs.astral.sh/uv/) and Python 3.11 or newer. You
+do not need to install Python yourself: when the system has no suitable
+version, `uvx` downloads one. The package is not on PyPI yet, so it runs
+straight from GitHub:
 
 ```sh
 uvx --from git+https://github.com/BLogic-Microelectronic/mcu-errata-mcp errata-guard --help
@@ -340,7 +342,8 @@ Checks that run on every pull request ([CI](.github/workflows/ci.yml)):
 - **Link checks** (`errata-guard-report`): every source link is https and on
   the vendor's own document host, and all records of one document cite the
   same revision and date.
-- **Tests** (`pytest`, Python 3.10 and 3.13): about 2,100 tests, including
+- **Tests** (`pytest`, Python 3.11, 3.13 and 3.15: the oldest and newest
+  supported versions and one in between): about 2,100 tests, including
   per-family data tests, the README coverage table below and the MCP tools.
 
 Scheduled checks ([`.github/workflows/`](.github/workflows/)), every Monday:

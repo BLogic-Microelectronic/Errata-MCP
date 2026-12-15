@@ -314,7 +314,7 @@ def fetch(
     WRONG FILE and makes the run fail, like a changed checksum.
     """
     status = 0
-    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    today = dt.datetime.now(dt.UTC).date().isoformat()
     for file in sorted(sources_dir.glob("*.yaml")):
         text = file.read_text(encoding="utf-8")
         doc = _load(file) or {}
