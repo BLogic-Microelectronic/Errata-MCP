@@ -21,7 +21,8 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 `tests/query/test_nxp_lpc80x_83x_data.py`, `tests/query/test_nxp_lpc54_51_data.py` and
 `tests/query/test_nxp_lpc55_data.py`; the ARM7/ARM9 sheets by
 `tests/query/test_nxp_lpc2_32_data.py`,
-`tests/query/test_nxp_lpc23_24_32_data.py` and `tests/query/test_nxp_lpc21_22_data.py`. A sheet that prints only a month (or
+`tests/query/test_nxp_lpc23_24_32_data.py`, `tests/query/test_nxp_lpc21_22_data.py` and
+`tests/query/test_nxp_lpc21_23_24_data.py`. A sheet that prints only a month (or
 no date) is cited with `YYYY-MM` (or null) under schema v0.4 (P21); no day is
 filled in.
 
@@ -100,6 +101,11 @@ filled in.
 | LPC2104, LPC2104/00 | ES_LPC2104_2104_00 | Version 2.0 (2009-03-12) | 10 |
 | LPC2210 | ES_LPC2210 | Rev. 3 (2011-04-01) | 25 |
 | LPC2220 | ES_LPC2220 | Rev. 2 (2011-04-01) | 7 |
+| LPC2132 | ES_LPC2132 | Rev. 2 (2011-03-01) | 19 |
+| LPC2114, LPC2124 | ES_LPC2114_24_00 | Rev. 3 (2011-04-01) | 24 |
+| LPC2194 | ES_LPC2194_00 | Rev. 3 (2011-04-01) | 31 |
+| LPC2364, LPC2366, LPC2368 | ES_LPC2364_66_68 | Rev. 9.1 (2012-07-01) | 23 |
+| LPC2470, LPC2478 | ES_LPC2470_78 | Rev. 8.1 (2012-07-01) | 9 |
 
 ## LPC55S6x
 
@@ -710,6 +716,36 @@ where the contents list sits. The contents list is used instead.
   in the tables but Core.1 (and TIMER.1) in the headings; `vendor_ref` keeps
   the table's form.
 
+## LPC2132, LPC2114/24, LPC2194, LPC2364/66/68 and LPC2470/78
+
+- Errata sheets ES_LPC2132 Rev. 2 ("20110301", 1 March 2011; the product
+  page says 15 March 2011), ES_LPC2114_24_00 and ES_LPC2194_00 Rev. 3
+  ("20110401", 1 April 2011; the product pages say 5 May 2011),
+  ES_LPC2364_66_68 Rev. 9.1 and ES_LPC2470_78 Rev. 8.1 ("20120701", 1 July
+  2012; the product pages say 23 July 2012), each date as printed on the
+  first page, in the footers and as "Date of release"; the printed date is
+  used. Each read twice on www.nxp.com on 2026-12-15; the addresses are the
+  ones NXP's product pages (LPC2132FBD64, LPC2114FBD64, LPC2194HBD64,
+  LPC2368FBD100, LPC2478FBD208) list.
+- Data is in `data/nxp/lpc2132/`, `lpc2114/`, `lpc2194/`, `lpc2364/` and
+  `lpc2470/`, with the conventions of the sections above.
+- ES_LPC2132 has the tables of ES_LPC2131 and ES_LPC2138.
+- ES_LPC2114_24_00 (LPC2114, LPC2124 and their /00 parts) and ES_LPC2194_00
+  (LPC2194 and LPC2194/00): the /00 parts share the sheet with the plain
+  parts and are listed under the base number, as for LPC2104. Revisions `A`
+  and `B` from the last marking line. Reset.1 lists `A` only and its section
+  says it is fixed from `B` on. IAP.1 does not affect parts from date code
+  0425 (LPC2114/24) or 0424 (LPC2194) on (tag `date-code`). ES_LPC2194_00
+  adds CAN.1 to CAN.7 (`can`). Note.1 (a pin during reset) is `gpio`; the
+  other classes are those of LPC2210, and CORE.1 and Timer.1 keep the
+  table's form.
+- ES_LPC2364_66_68: the tables of ES_LPC2387 without USB.4 and the USB note
+  (20 + 1 + 2 entries, revisions `-`, `A`, `B`, `D`); no row is limited to
+  one of the three parts.
+- ES_LPC2470_78: revisions `C` and `D` (5 + 2 + 2 entries). IRC.1 lists `C`
+  only, so it is fixed in `D` by the rule; IRC.2 lists `D` parts with date
+  codes up to 0949 (tag `date-code`), as for LPC2460 and LPC2420.
+
 ## Not covered
 
 - i.MX RT1050 (IMXRT1050CE Rev. 3), RT1024 (IMXRT1024CE Rev. 2), RT1020
@@ -733,9 +769,10 @@ where the contents list sits. The contents list is used instead.
   could not be told apart from those of ES_LPC2138. Left out.
 - ES_LPC2131_01, ES_LPC2132_01, ES_LPC2136_01, ES_LPC2210_01,
   ES_LPC2114_24_01 and ES_LPC2194_01 (not read; by their names and NXP's
-  listings, sheets for /01 parts): the same /01 problem. The plain LPC2131, LPC2136 and LPC2210 sheets are in the data;
-  the plain LPC2132, LPC2114, LPC2124 and LPC2194 are separate parts too, so
-  records under the base number would claim them. Left out.
+  listings, sheets for /01 parts): the same /01 problem; the plain LPC2131,
+  LPC2132, LPC2136, LPC2210, LPC2114, LPC2124 and LPC2194 sheets are in the
+  data, and records for the /01 parts under the base number would claim
+  those parts. Left out.
 - LPC29xx (ES_LPC2921_23_25 Version 4.0, 2009-04-09; ES_LPC2939 Version
   3.0, 2009-04-09): the initial device revision has a blank identifier in
   field R (the second is '0'), which no revision name here can hold without

@@ -1,0 +1,539 @@
+# NXP LPC2114, LPC2124, LPC2114/00 and LPC2124/00 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC2114_24_00 ("Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00"),
+# Rev. 3, 2011-04-01 (revision history "3 20110401"; first page, footers and
+# "Date of release" "1 April 2011"). Sections 3 (functional problems, Table
+# 2), 4 (AC/DC deviations, Table 3) and 5 (errata notes, Table 4) are
+# covered: 20 + 3 + 1 entries.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revision identifiers each row lists
+#   ('A' first and 'B' second device revision, Table 1).
+# - Reset.1 lists 'A' only and its section says it is fixed from 'B' on, so
+#   fixed_in_revision is 'B'; every other row runs to 'B' (null).
+# - IAP.1 depends on the date code (0425 on is not affected) and the boot
+#   loader version (tag date-code).
+# - Table 2 prints CORE.1 and Timer.1, the headings Core.1 and TIMER.1;
+#   vendor_ref keeps the table's form.
+# - part_numbers: LPC2114, LPC2124, covering the /00 parts the sheet also
+#   names (a part number cannot hold the /00 suffix; they share this sheet).
+#   The /01 parts have their own sheet (not covered).
+# - The product page dates this revision 5 May 2011; the records use the sheet's
+#   own date.
+# - page is the page the contents list gives for the section.
+# - Peripheral classes are those of LPC2210; CAN is can; Note.1 (an unconnected pin
+#   during reset) is gpio.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc2114-flash-iap-1
+  vendor_ref: IAP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: flash
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.1'
+    page: 5
+  tags:
+  - date-code
+- id: nxp-lpc2114-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc2114-adc-adc-2
+  vendor_ref: ADC.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.3'
+    page: 6
+- id: nxp-lpc2114-adc-adc-3
+  vendor_ref: ADC.3
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.4'
+    page: 7
+- id: nxp-lpc2114-adc-adc-4
+  vendor_ref: ADC.4
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.5'
+    page: 7
+- id: nxp-lpc2114-adc-adc-5
+  vendor_ref: ADC.5
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.6'
+    page: 8
+- id: nxp-lpc2114-adc-adc-6
+  vendor_ref: ADC.6
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.7'
+    page: 8
+- id: nxp-lpc2114-spi-spi-1
+  vendor_ref: SPI.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.8'
+    page: 8
+- id: nxp-lpc2114-spi-spi-2
+  vendor_ref: SPI.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.9'
+    page: 9
+- id: nxp-lpc2114-exti-extint-1
+  vendor_ref: EXTINT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: exti
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.10'
+    page: 9
+- id: nxp-lpc2114-exti-extint-2
+  vendor_ref: EXTINT.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: exti
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.11'
+    page: 10
+- id: nxp-lpc2114-timer-cap-1
+  vendor_ref: CAP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.12'
+    page: 10
+- id: nxp-lpc2114-clock-vpbdiv-1
+  vendor_ref: VPBDIV.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.13'
+    page: 11
+- id: nxp-lpc2114-core-core-1
+  vendor_ref: CORE.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.14'
+    page: 11
+- id: nxp-lpc2114-timer-timer-1
+  vendor_ref: Timer.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.15'
+    page: 12
+- id: nxp-lpc2114-pwm-pwm-1
+  vendor_ref: PWM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: pwm
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.16'
+    page: 13
+- id: nxp-lpc2114-timer-timer0-1
+  vendor_ref: Timer0.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.17'
+    page: 13
+- id: nxp-lpc2114-usart-uart-1
+  vendor_ref: UART.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.18'
+    page: 14
+- id: nxp-lpc2114-reset-reset-1
+  vendor_ref: Reset.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: reset
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.19'
+    page: 16
+- id: nxp-lpc2114-adc-adc-7
+  vendor_ref: ADC.7
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '3.20'
+    page: 17
+- id: nxp-lpc2114-gpio-vih-1
+  vendor_ref: VIH.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '4.1'
+    page: 18
+- id: nxp-lpc2114-power-v3-1
+  vendor_ref: V3.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '4.2'
+    page: 18
+- id: nxp-lpc2114-adc-ainx-1
+  vendor_ref: AINx.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '4.3'
+    page: 19
+- id: nxp-lpc2114-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2114
+  part_numbers:
+  - LPC2114
+  - LPC2124
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC2114_24_00
+    document_revision: '3'
+    date: '2011-04-01'
+    title: 'Errata sheet LPC2114, LPC2124, LPC2114/00, LPC2124/00'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2114_24_00.pdf
+    section: '5.1'
+    page: 19
