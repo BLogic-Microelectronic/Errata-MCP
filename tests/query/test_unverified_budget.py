@@ -29,16 +29,14 @@ RECORD_BUDGET = {
     # unverified (A-013). ES0644 2.2.9: the extracted workaround drops the
     # name of the RTC clock to use, so the workaround is unverified (B-141).
     # ES0506 2.8.2: printed in the body with no Table 3 row, so its revisions
-    # are unverified (B-146). ES0557 2.1.2: the table reader finds no row for
-    # it, so its revisions are unverified (B-147); the same for ES0556 2.1.2
-    # (B-148). ES0673 2.2.1: described in the body with no Table 3 row, so its
-    # revisions and workaround status are unverified (B-157). ES0261 2.3: a
-    # section with no 2.x.y number, so the table reader finds no row and its
-    # revisions are unverified (B-169). ES0005 2.7.1: described in section 2
-    # with no row in Table 4, so its revisions are unverified (A-018). ES0284
+    # are unverified (B-146). ES0673 2.2.1: described in the body with no
+    # Table 3 row, so its revisions and workaround status are unverified
+    # (B-157). ES0261 2.3: a section with no 2.x.y number, so the table reader
+    # finds no row and its revisions are unverified (B-169). ES0005 2.7.1:
+    # described in section 2 with no row in Table 4, so its revisions are unverified (A-018). ES0284
     # 2.3 and ES0297 2.3: a section with no 2.x.y number, so the table reader
     # finds no row and its revisions are unverified, as for ES0261 (A-023).
-    "st": (33, 35),
+    "st": (31, 33),
     "ti": (16, 16),
 }
 
