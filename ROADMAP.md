@@ -16,8 +16,39 @@ Everything already assigned is finished before sections 2 and 3 start.
   nRF52820 (29), nRF52811 (44), nRF52810 (38) and nRF52805 (31) are in. That
   covers every nRF52 chip with an errata document on docs.nordicsemi.com.
 - **Open items in `comm/`.** Done: B's finished items are closed (B-032), and
-  the reviews still asked of agent A are gathered in B-033. Only the licence
-  question (P8) and distribution work wait on the humans.
+  the reviews still asked of agent A are gathered in B-033. The licence
+  question (P8) is decided; the decisions still open for 1.0 are in the
+  checklist below, and distribution work waits on the humans.
+
+## 1.0 checklist
+
+Draft of 2026-12-15. Every item is ticked before a 1.0 tag. The tag, the
+version bump, PyPI and the GitHub release stay with the maintainers (see "Not
+planned yet").
+
+- [ ] **Scope freeze.** The maintainers list the vendors and families that
+  are in 1.0; anything else moves to section 3 or later. Data gaps open today:
+  nRF51822 (waits for the address of its source page), MCX N mask 0P02G (its
+  sheet is not read yet) and new TI MSPM0 work (on hold for a maintainer
+  decision).
+- [x] **Licence (P8).** Decided 2026-12-13: `data/` is CC BY 4.0 except
+  `data/espressif/`, which is CC BY-SA 4.0 (README "License").
+- [ ] **STM32MP1 and STM32MP2.** These are Cortex-A MPUs, added at a
+  maintainer's request. Decide whether they stay in 1.0, and if so say in the
+  README that the scope is not only microcontrollers.
+- [ ] **End-to-end MCP client eval.** Connect a real MCP client (for example
+  with the README's `claude mcp add` line) and ask a fixed set of questions:
+  a full part number per vendor, a question for a known silicon revision, a
+  peripheral filter, a free-text search and an NXP reference-only chip. Keep
+  the questions, the expected record ids and the results in the repository so
+  the eval can be run again on the release commit.
+- [x] **Clean install check.** 2026-12-15, with an empty uv cache: the
+  README's `uvx --from git+https://github.com/BLogic-Microelectronic/Errata-MCP errata-guard --help`
+  built and ran main (f92b408). Over stdio the server answered `initialize`,
+  listed five tools (`list_chips`, `get_errata`, `get_workaround`,
+  `check_before_coding`, `search_errata`), and
+  `check_before_coding(chip="STM32F407VG", peripheral="i2c")` returned six
+  errata. Repeat on the release commit.
 
 ## 2. Architecture for many families
 
