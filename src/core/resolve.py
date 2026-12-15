@@ -26,6 +26,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from functools import lru_cache
 
 from .errors import AmbiguousChipError, UnknownChipError, UnknownRevisionError
 from .loader import ErrataDataset, match_specificity, part_matches
@@ -249,10 +250,17 @@ def _errata_ids(dataset: ErrataDataset, chip: ChipInfo, name: str) -> frozenset[
     )
 
 
+_NOT_ALNUM = re.compile(r"[^A-Z0-9]")
+
+
+# Chip lookup compacts every stored part pattern on every call; the patterns
+# are few (a few thousand) and the queries repeat, so both helpers are cached.
+@lru_cache(maxsize=1 << 16)
 def _compact(text: str) -> str:
-    return re.sub(r"[^A-Z0-9]", "", text.upper())
+    return _NOT_ALNUM.sub("", text.upper())
 
 
+@lru_cache(maxsize=1 << 16)
 def _fixed(pattern: str) -> str:
     """The part of a stored pattern before its first wildcard 'x', upper-cased."""
     i = pattern.find("x")
