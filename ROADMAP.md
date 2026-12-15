@@ -26,17 +26,22 @@ Draft of 2026-12-15. Every item is ticked before a 1.0 tag. The tag, the
 version bump, PyPI and the GitHub release stay with the maintainers (see "Not
 planned yet").
 
-- [ ] **Scope freeze.** The maintainers list the vendors and families that
-  are in 1.0; anything else moves to section 3 or later. Data gaps open today:
-  nRF51822 (waits for the address of its source page), MCX N mask 0P02G (its
-  sheet is not read yet) and new TI MSPM0 work (on hold for a maintainer
-  decision).
+- [x] **Scope freeze.** Frozen 2026-12-15 (the maintainer left the call to
+  the agents): 1.0 is the microcontroller data on `main` that day, 16,760
+  records. ST: 31 STM32 MCU families. TI: 185 families (MSP430, MSPM0,
+  TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx and AM13E). NXP: 82 LPC, MCX, Kinetis and i.MX RT families
+  (reference-only, see the open item below). Nordic: nRF52, nRF53, nRF54L
+  and nRF91. Espressif: 11 ESP32 chips. Raspberry Pi: RP2040 and RP2350. No new source
+  documents before 1.0. nRF51822, MCX N mask 0P02G and new TI MSPM0 work
+  move to section 3.
 - [x] **Licence (P8).** Decided 2026-12-13: `data/` is CC BY 4.0 except
   `data/espressif/`, which is CC BY-SA 4.0 (README "License").
-- [ ] **STM32MP1 and STM32MP2.** These are Cortex-A MPUs, added at a
-  maintainer's request. Decide whether they stay in 1.0, and if so say in the
-  README that the scope is not only microcontrollers.
-- [ ] **End-to-end MCP client eval.** Connect a real MCP client (for example
+- [x] **STM32MP1 and STM32MP2.** Decided 2026-12-15: out of 1.0, since they
+  are Cortex-A MPUs. Their 350 records and maps are kept on branch
+  `parked/stm32mp`.
+- [x] **End-to-end MCP client eval.** Done 2026-12-15 (#346): `evals/`
+  runs a fixed question set through the MCP client over stdio; the
+  results are kept in `evals/results/`. Original item: Connect a real MCP client (for example
   with the README's `claude mcp add` line) and ask a fixed set of questions:
   a full part number per vendor, a question for a known silicon revision, a
   peripheral filter, a free-text search and an NXP reference-only chip. Keep
@@ -118,12 +123,9 @@ STM32G491xx/STM32G4A1xx (ES0523 Rev 7, 2026-11-02, 57 records), STM32C031x4/x6 (
 STM32F301x6/x8 (ES0237 Rev 8, 2019-02-28, 39 records), STM32F302xD/xE (ES0284 Rev 5,
 2018-12-17, 27 records) and STM32F398VE (ES0297 Rev 5, 2018-12-17, 29 records) are added in
 `data/st/stm32f3`.
-The STM32MP1 microprocessors (Cortex-A7 with Cortex-M4) are added on the maintainer's request:
-STM32MP151x/153x/157x (ES0438 Rev 13, 2025-10-28, 119 records) and STM32MP131x/133x/135x
-(ES0539 Rev 6, 2025-07-04, 74 records).
-The STM32MP2 microprocessors (Cortex-A35 with Cortex-M33) are in scope on the maintainer's request:
-STM32MP23xx/25xx (ES0598 Rev 6, 2026-05-27, 99 records) and STM32MP21xA/C/D/F (ES0628 Rev 1,
-2025-08-22, 58 records) are added in data/st/stm32mp2.
+The STM32MP1 and STM32MP2 microprocessors (ES0438, ES0539, ES0598, ES0628; 350 records and
+their revision maps) left `main` on 2026-12-15 because 1.0 covers microcontrollers only. They
+are kept, unchanged, on branch `parked/stm32mp` as possible scope after 1.0.
 The rest of the STM32F7 line is added in data/st/stm32f7: STM32F745/F746/F756 with STM32F750x8
 (ES0290 Rev 7, 2019-07-18, 36 records) and STM32F722/F723/F732/F733 with STM32F730x8 (ES0360 Rev 5,
 2020-02-05, 26 records).

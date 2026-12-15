@@ -59,6 +59,8 @@ def test_marker_only_where_steps_are_absent():
 
 
 def test_steps_count_is_recorded():
-    # Guards against a bulk edit silently dropping steps.
+    # Guards against a bulk edit silently dropping steps. 12,741 on 2026-12-15,
+    # after the 26 TI CPU31 records (no workaround in their sheets) lost their
+    # step and the STM32MP1/MP2 records moved to branch parked/stm32mp.
     with_steps = sum(1 for _, r in _records() if (r.get("workaround") or {}).get("steps"))
-    assert with_steps >= 13_000
+    assert with_steps >= 12_700

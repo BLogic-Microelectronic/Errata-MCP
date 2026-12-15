@@ -79,14 +79,13 @@ REVISION_MAP_BUDGET = {
     # A and Z come from Table 3 with no REV_ID (B-139). STM32WB09xE (ES0584):
     # Table 2 prints DIE_ID 0x0110 but note 2 calls it a 4-bit field (B-153).
     # STM32C5A3/C593/C591 (ES0677): Table 2 prints no REV_ID (B-159).
-    # STM32MP131/133/135 (ES0539): Table 3 has a revision Z column that Table 2
-    # does not list, so Z has no REV_ID (A-020). STM32F302xD/xE (ES0284): the
+    # STM32F302xD/xE (ES0284): the
     # sheet prints no REV_ID value and RM0365 gives only an example (A-023).
     # The F411, F446, N6, WL33Cx, WL33Kx and L15xxC/D/C-A maps left this list
     # once Table 2 was read from the rendered page (A-024); the F205-217,
     # F303x6/x8, F303xD/xE, F328, F373, F378 and F398 maps once their REV_IDs
     # were read from the reference manuals (A-025).
-    "st": 13,
+    "st": 12,
     # RM48x: the sheets show the package revision code in example markings
     # without saying which code is which revision (B-116). MSPM0L130x-Q1
     # (SLAZ754) and MSPM0C1105/C1106 (SLAZ761): the sheets do not name the
