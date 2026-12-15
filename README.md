@@ -365,6 +365,13 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430F5635 | TI SLAZ320 | Rev AC (2021-09-02) | 53 |
 | MSP430F6438 | TI SLAZ327 | Rev AC (2021-09-02) | 52 |
 | MSP430F5338 | TI SLAZ447 | Rev AB (2021-09-02) | 50 |
+| MSP430FR59691 | TI SLAZ601 | Rev Z (2021-08-27) | 47 |
+| MSP430F6779A | TI SLAZ597 | Rev V (2021-05-19) | 44 |
+| MSP430FG437 | TI SLAZ363 | Rev L (2021-05-17) | 19 |
+| MSP430FG438 | TI SLAZ364 | Rev L (2021-05-17) | 19 |
+| MSP430FE425 | TI SLAZ354 | Rev J (2021-05-19) | 17 |
+| MSP430F438 | TI SLAZ210 | Rev I (2021-05-17) | 18 |
+| MSP430AFE251 | TI SLAZ112 | Rev I (2021-05-11) | 12 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -530,6 +537,19 @@ Fields we could not confirm from the source are listed in the record's
   USB advisories.
 - MSP430F5338, MSP430F5635 and MSP430F6438 (SLAZ447, SLAZ320, SLAZ327):
   revisions D and E (TLV `0x22` and `0x23`), as SLAZ275 and SLAZ322.
+- MSP430FR59691 (SLAZ601): revisions F, G and H (TLV `0x30`, `0x31`,
+  `0x40`). ADC67 (temperature sensor calibration) depends on the lot trace
+  code, which the records say but cannot check.
+- MSP430F6779A (SLAZ597): revisions B and C (TLV `0x10` and `0x12`). As in
+  other sheets, ADC42 and ADC69 use ADC12 register names; the records follow
+  the sheet.
+- MSP430FG437, MSP430FG438, MSP430F438, MSP430FE425 and MSP430AFE251
+  (SLAZ363, SLAZ364, SLAZ210, SLAZ354, SLAZ112): older parts with no
+  memory-mapped hardware revision, so the revision is the letter on the
+  package marking. XOSC5 is marked for revision E only and DAC4 and US14 for
+  revision B only, as printed. SLAZ354 MPY2 marks revisions E and H but not
+  G; its revisions and fixed revision are unverified. MSP430AFE251 has a
+  single revision A, so no advisory has a `fixed_in_revision`.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 - LPC55S6x, LPC55S0x, LPC55S1x, LPC55S2x, LPC55S3x, LPC553x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx, LPC51U68, LPC84x, LPC804, LPC11xx, LPC122x, LPC13xx, LPC15xx, LPC175x, LPC407x/8x, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
