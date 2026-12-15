@@ -1,0 +1,38 @@
+# Silicon revisions of the MSPM0G511x and MSPM0G5187, from TI SLVSJM6A.
+#
+# The sheet names the two revisions in two ways. Table 5-1 ("Die Revisions",
+# section 5.1) lists A (prototype, X-marked) and B (RTM), both reading
+# DEVICEID.VERSION 0. The functional advisory table, which says which
+# advisory affects which revision, has the columns "Rev B (Prototype X-Marked
+# Products)" and "Rev C". The records follow the advisory table, so this map
+# uses B (prototype) and C (RTM), matched to Table 5-1 by their status; since
+# the letters disagree, revisions is unverified. Both read 0, so the value
+# alone is refused as ambiguous; the X on the package tells them apart.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.4'
+kind: revision_map
+vendor: ti
+family: mspm0g511x
+part_numbers:
+- MSPM0G511x
+- MSPM0G5187
+id_source:
+  location: DEVICEID
+  field: VERSION
+  notes: Factory constants memory (SLVSJM6A Table 5-1).
+revisions:
+- name: B
+  id_value: '0'
+  notes: Prototype (X-marked); Table 5-1 calls this revision A. Same value as C.
+- name: C
+  id_value: '0'
+  notes: RTM; Table 5-1 calls this revision B. Same value as B.
+source:
+  document_id: SLVSJM6
+  document_revision: A
+  date: '2026-09'
+  title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+  url: https://www.ti.com/lit/pdf/SLVSJM6
+  section: 5.1, Table 5-1
+unverified_fields:
+- revisions

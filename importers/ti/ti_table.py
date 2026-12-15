@@ -11,9 +11,11 @@ revision the advisory is present in:
 
 The text is ``pdftotext -layout`` output, so a check mark is placed in a
 column by its horizontal position. Column headings are read from the lines
-around "Errata Number", because some span two lines ("Rev B," over "C, D", or
-"Rev A (Prototype X-" over "Marked Products)"). A heading may name several
-revisions ("Rev A, B"); a mark under it covers all of them.
+around "Errata Number", because some span two or three lines ("Rev B," over
+"C, D", "Rev A (Prototype X-" over "Marked Products)", or "Rev B" over
+"(Prototype X-" over "Marked Products)"); the pieces are joined top to bottom.
+A heading may name several revisions ("Rev A, B"); a mark under it covers all
+of them.
 
 With a single revision column, every check mark of a row is under it, however
 far the extracted text shifted it. An advisory listed in two category tables
@@ -98,6 +100,7 @@ class Column:
     start: int
     end: int
     text: str
+    line: int = -1  # the line its "Rev" chunk is on; heading lines above it go first
 
     @property
     def revisions(self) -> list[str]:
@@ -131,14 +134,17 @@ def _columns(lines: list[str], i: int) -> list[Column]:
     for j in near:  # every chunk that starts with "Rev" opens a column
         for start, end, text in _chunks(lines[j]):
             if text.startswith("Rev"):
-                cols.append(Column((start + end) / 2, start, end, text))
+                cols.append(Column((start + end) / 2, start, end, text, j))
     for j in near:  # other chunks under or over a column continue its heading
         for start, end, text in _chunks(lines[j]):
             if text.startswith("Rev") or "Errata Number" in text:
                 continue
             for c in cols:
                 if start < c.end and end > c.start and text not in c.text:
-                    c.text = f"{c.text} {text}" if j > i else f"{text} {c.text}"
+                    # Below the "Rev" line it follows; above it, it comes first.
+                    # "Rev B" over "(Prototype X-" over "Marked Products)" on
+                    # the "Errata Number" line (SLVSJM6A) reads in that order.
+                    c.text = f"{c.text} {text}" if j > c.line else f"{text} {c.text}"
                     break
     for c in _staggered_columns(lines, i):
         if not any(c.start < o.end and c.end > o.start for o in cols):
@@ -162,7 +168,7 @@ def _staggered_columns(lines: list[str], i: int) -> list[Column]:
             continue
         if not all(text.startswith("Rev") for _, _, text in chunks):
             break
-        cols.extend(Column((a + b) / 2, a, b, text) for a, b, text in chunks)
+        cols.extend(Column((a + b) / 2, a, b, text, j) for a, b, text in chunks)
     return cols
 
 
