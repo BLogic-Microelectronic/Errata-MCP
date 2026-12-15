@@ -6,7 +6,9 @@
 # silicon revisions A, B.
 # Summaries reuse the records of the same advisory id in SLAZ695J
 # (MSP430FR2355) after both texts were read. ADC50, ADC63 and BSL18 are new
-# summaries. Revisions A and B both read TLV 10h.
+# summaries. Revisions A and B both read TLV 10h. EEM23 reuses the SLAZ601Z
+# record: this sheet's EEM23 text lacks the clause on consecutive software
+# breakpoints that SLAZ695J has.
 # fixed_in_revision is the next revision after the last one an advisory marks.
 # License: CC BY 4.0 (see data/LICENSE).
 schema_version: '0.2'
@@ -464,13 +466,13 @@ records:
   - B
   fixed_in_revision: null
   peripheral: debug
-  title: EEM triggers misfire with wait-state modules, and more than two adjacent software breakpoints stall the PC
+  title: EEM triggers misfire when modules using wait states are enabled
   description_summary: With modules that use wait states enabled (USB, MPY, CRC, FRAM controller in manual mode), the EEM
-    can trigger wrongly, giving wrong profile counts or broken data watchpoints, state storage and breakpoints. With more
-    than two software breakpoints on consecutive instructions, the PC stays at the first one. Debug mode only.
+    can trigger wrongly, giving wrong profile counts or broken data watchpoints, state storage and breakpoints. This erratum
+    applies to debug mode only.
   trigger_conditions:
   - A debugger uses the EEM
-  - Modules using wait states are enabled, or more than two software breakpoints are set on consecutive instruction addresses
+  - Modules using wait states (USB, MPY, CRC) are enabled
   impact: functional
   workaround:
     status: none

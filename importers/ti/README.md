@@ -990,7 +990,10 @@ both at the same literature number and revision.
 - SLAZ687 (MSP430FR2111): revision B only (TLV 11h). SLAZ550
   (MSP430FR4133): revision B only (TLV 20h).
 - Records reuse SLAZ695J and, for the GC, PORT28, USCI41, EEM28 and EEM30
-  advisories, SLAZ601Z summaries after the texts were compared. New
+  advisories, SLAZ601Z summaries after the texts were compared. EEM23 on
+  SLAZ664, SLAZ679, SLAZ687 and SLAZ550 also reuses SLAZ601Z: their text
+  lacks the clause on consecutive software breakpoints that SLAZ695J (and
+  SLAZ696, SLAZ722, SLAZ723) has. New
   summaries: ADC50 and ADC63 (all four sheets with an ADC), BSL18 (SLAZ664,
   SLAZ679), CS14 (SLAZ687), CS11 and SYS23 (SLAZ550). The SLAZ550 ADC39
   record rewords the SLAZ297AC one for the ADC module (ADCSHP), and the
