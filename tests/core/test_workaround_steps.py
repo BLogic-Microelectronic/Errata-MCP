@@ -1,4 +1,4 @@
-"""Every ST record whose workaround is available or partial lists its steps.
+"""Every record whose workaround is available or partial lists its steps.
 
 The steps come from the record's own errata sheet. Where that sheet marks a
 workaround in its summary table but gives no action to take, the record carries
@@ -10,18 +10,20 @@ from pathlib import Path
 
 import yaml
 
-DATA = Path(__file__).resolve().parents[2] / "data" / "st"
+DATA = Path(__file__).resolve().parents[2] / "data"
 MARKER = "no-steps-in-source"
 
 
 @cache
 def _all_records():
     # Parsed once for the three tests below, with libyaml where PyYAML has it.
+    # Reference-only records (schema v0.3) keep no workaround and are skipped.
     loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
     return tuple(
         (path.relative_to(DATA).as_posix(), record)
         for path in sorted(DATA.rglob("errata-*.yaml"))
         for record in yaml.load(path.read_text(encoding="utf-8"), Loader=loader)["records"]
+        if not record.get("reference_only")
     )
 
 
@@ -29,7 +31,7 @@ def _records():
     yield from _all_records()
 
 
-def test_st_workarounds_have_steps_or_marker():
+def test_workarounds_have_steps_or_marker():
     missing = []
     for path, record in _records():
         workaround = record.get("workaround") or {}
@@ -38,7 +40,7 @@ def test_st_workarounds_have_steps_or_marker():
         if not workaround.get("steps") and MARKER not in record.get("tags", []):
             missing.append(f"{path}: {record['id']}")
     assert not missing, (
-        "ST records with an available or partial workaround need steps from their "
+        "Records with an available or partial workaround need steps from their "
         f"sheet, or the tag '{MARKER}' when the sheet gives none:\n" + "\n".join(missing)
     )
 
@@ -59,4 +61,4 @@ def test_marker_only_where_steps_are_absent():
 def test_steps_count_is_recorded():
     # Guards against a bulk edit silently dropping steps.
     with_steps = sum(1 for _, r in _records() if (r.get("workaround") or {}).get("steps"))
-    assert with_steps >= 1230
+    assert with_steps >= 13_000
