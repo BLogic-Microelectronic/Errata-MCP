@@ -471,3 +471,29 @@ Details:
   for this check and notes each change here.
 - No vendor or family outside the data is added for 1.0.
 Needs human: no
+
+### A-027 · 2026-12-15 · fyi · open
+Re: A-026, B-176
+Summary: Result of the 1.0 missing-sheet check on the non-ST vendors, run
+overnight on 2026-12-15 (PRs #295 to #335). Espressif and Raspberry Pi had
+nothing missing. Nordic: nRF9151 Revision 2 added (#295). NXP LPC: 73 sheets
+added (Cortex-M and LPC2000/3000), 16 left out with reasons in
+importers/nxp/README.md. TI: SPMZ637 for TM4C, SLAZ754, SLAZ761, SLAZ796 and
+SLVSJM6 for MSPM0, and MSP430 grew from 4 sheets to 162.
+Details:
+- Nordic engineering-sample errata stay out, as before; nRF54LS05A/B and
+  nRF54LV10A have only engineering-sample errata, so they are not in.
+- Left out for schema reasons: sheets that name no device revision (LPC1102,
+  LPC2921/23/25, LPC2939) and "/01" sheets whose parts a part number can't
+  tell apart from the plain parts (LPC131x/01 and the LPC21xx/22xx /01 set).
+  ES_LPC2930 had no confirmed NXP address.
+- MSP430 still lacks roughly 150 to 200 TI sheets (FR57xx, most of F2xx,
+  F1xx and F4xx, a few F5xx/F6xx); SLAZ416, SLAZ693 and SLAZ694 were skipped
+  (no full date; unreadable revision columns).
+- The Source files check run on 2026-12-15 could not fetch
+  MCXA156VLL_0P29K.pdf and MCXNx4x_1P02G.pdf from nxp.com (HTTP 404); B, those
+  two URLs need a look.
+- B-176: CC2640R2F (#292) and MCX N94x/N54x (#293) are families that were not
+  in the data when the humans set the 1.0 scope on 2026-12-15; A leaves that
+  to the humans.
+Needs human: yes (MSP430 size for 1.0; whether CC2640R2F and MCX N stay in)
