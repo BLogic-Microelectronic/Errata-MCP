@@ -389,6 +389,20 @@ below), in our own words.
   BOR `reset`, VDD supply and LPM `power`, and the CLKSRCCTL1 restriction
   ("SYSTEM") `clock`.
 
+## CC2640R2F (SWRZ085)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SWRZ085, CC2640R2F SimpleLink Bluetooth 5.1 Low Energy Wireless MCU Silicon Revisions F, G | A (2020-01) | 9 |
+
+- Written from the PDF the maintainer supplied. The sheet prints only
+  "Revised January 2020", so the date is month-only (schema 0.4). Table 1
+  marks all nine advisories for F and G. `vendor_ref` and `source.section`
+  are the advisory numbers as printed ("Advisory 01" and so on).
+- Peripherals: the SSI slave advisories `spi`, the XOSC_HF/RCOSC_HF switch
+  `clock`, Sensor Controller VDDR recharge and the BOD lock-up `power`, the
+  BLE modem and RF core advisories `radio`, and RESET_SRC `reset`.
+
 ## CC1352R (SWRZ077) and CC2652R (SWRZ080)
 
 | Document | Revision (date) | Records |
