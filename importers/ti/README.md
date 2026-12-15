@@ -1061,6 +1061,39 @@ both at the same literature number and revision.
   17, 2021 to August 27, 2021", the others "Changes from July 14, 2021 to
   August 27, 2021").
 
+### MSP430FR2533, FR2532, FR2633, FR2632, FR2522, FR2512, FR2422
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ661, MSP430FR2533 Microcontroller Errata | T (2021-05-19) | 18 |
+| SLAZ663, MSP430FR2532 Microcontroller Errata | T (2021-05-19) | 18 |
+| SLAZ660, MSP430FR2633 Microcontroller Errata | S (2021-05-19) | 18 |
+| SLAZ662, MSP430FR2632 Microcontroller Errata | S (2021-05-19) | 18 |
+| SLAZ705, MSP430FR2522 Microcontroller Errata | H (2021-05-17) | 12 |
+| SLAZ708, MSP430FR2512 Microcontroller Errata | H (2021-05-17) | 12 |
+| SLAZ706, MSP430FR2422 Microcontroller Errata | H (2021-05-17) | 12 |
+
+- Found through web searches or the product page (MSP430FR2512). The
+  tables, TLV sections, revision histories and sample advisory texts
+  (EEM23, GC4) were read from the PDFs, and the SLAZ661 table also from the
+  HTML viewer.
+- SLAZ661, SLAZ663, SLAZ660 and SLAZ662 list the 18 SLAZ664S advisories
+  with the same marks: revisions A (10h), B and C (both 11h), every
+  advisory on all three except BSL18, whose single mark is under revision A
+  in the SLAZ661 HTML table and is taken as A on all four (the CI table
+  check compares each with its PDF). Their GC4 text has no note on GC1, as
+  on SLAZ664.
+- SLAZ705, SLAZ708 and SLAZ706 list 12 advisories (ADC50, CPU46, CS13,
+  PMM32, RTC15, USCI42, USCI47, USCI50, EEM23, CPU21, CPU22, CPU40) for
+  revision A only; section 5.3 says the devices do not support reading the
+  hardware revision from memory, so the maps use the package marking.
+- The records reuse the SLAZ664S records, whose EEM23 text (no clause on
+  consecutive software breakpoints) matches these sheets.
+- Dates come from the revision histories: "Changes from October 9, 2019 to
+  May 19, 2021" (SLAZ660 to SLAZ663), "Changes from April 24, 2019 to May
+  17, 2021" (SLAZ705) and "Changes from May 12, 2021 to May 17, 2021"
+  (SLAZ706, SLAZ708).
+
 ### MSP430FR5857/FR5867/FR58471/FR58671 and MSP430FR5888/FR5889/FR58891/FR6887
 
 | Document | Revision (date) | Records |
