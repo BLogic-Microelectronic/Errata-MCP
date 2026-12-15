@@ -80,6 +80,8 @@ class ListChipsAnswer(TypedDict):
 
     chips: list[ChipView | ChipShortView]
     count: int
+    offset: int
+    next_offset: NotRequired[int]
     notes: NotRequired[list[str]]
 
 

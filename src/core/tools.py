@@ -58,7 +58,12 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., Any]]:
     """Build the core tool functions bound to ``dataset``, keyed by tool name."""
 
     @_tool_errors
-    def list_chips(vendor: str | None = None, family: str | None = None) -> ListChipsAnswer:
+    def list_chips(
+        vendor: str | None = None,
+        family: str | None = None,
+        offset: int = 0,
+        limit: int | None = None,
+    ) -> ListChipsAnswer:
         """List the chips errata-guard has errata for.
 
         Use the part numbers shown here as the `chip` argument of get_errata.
@@ -68,21 +73,39 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., Any]]:
         count). With a vendor or family, entries also give the silicon
         revisions, where software reads the revision value (`revision_id`;
         each revision's `id_value` is the value read there) and the source.
+        Answers come in pages (100 short or 25 full entries by default, at
+        most 200): `count` is the total, and `next_offset`, when present, is
+        the `offset` to ask for next.
         """
         chips = dataset.chips(vendor)
         if family is not None and family.strip():
             wanted = family.strip().lower()
             chips = [c for c in chips if c.family == wanted]
-        if vendor is None and not (family and family.strip()):
-            return cast(
-                ListChipsAnswer,
-                {
-                    "chips": [_chip_short_view(c) for c in chips],
-                    "count": len(chips),
-                    "notes": [LIST_CHIPS_SHORT_NOTE],
-                },
+        short = vendor is None and not (family and family.strip())
+        if limit is None or limit <= 0:
+            limit = LIST_CHIPS_SHORT_PAGE if short else LIST_CHIPS_FULL_PAGE
+        limit = min(limit, LIST_CHIPS_MAX_PAGE)
+        offset = max(offset, 0)
+        page = chips[offset : offset + limit]
+        out: dict[str, Any] = {
+            "chips": [_chip_short_view(c) if short else _chip_view(c) for c in page],
+            "count": len(chips),
+            "offset": offset,
+        }
+        notes: list[str] = []
+        if short:
+            vendors = sorted({c.vendor for c in chips})
+            notes.append(f"{LIST_CHIPS_SHORT_NOTE} Vendors: {', '.join(vendors)}.")
+        if offset + limit < len(chips):
+            out["next_offset"] = offset + limit
+            notes.append(
+                f"Entries {offset + 1} to {offset + len(page)} of {len(chips)}; "
+                f"ask again with offset {offset + limit} for more, or narrow with a "
+                "vendor or family."
             )
-        return cast(ListChipsAnswer, {"chips": [_chip_view(c) for c in chips], "count": len(chips)})
+        if notes:
+            out["notes"] = notes
+        return cast(ListChipsAnswer, out)
 
     @_tool_errors
     def get_errata(
@@ -248,6 +271,10 @@ def _revision_location(chip: ChipInfo) -> str:
         return f"{ids.location}: {ids.field}"
     return f"{ids.location}.{ids.field}"
 
+
+LIST_CHIPS_SHORT_PAGE = 100
+LIST_CHIPS_FULL_PAGE = 25
+LIST_CHIPS_MAX_PAGE = 200
 
 LIST_CHIPS_SHORT_NOTE = (
     "Short entries. Ask list_chips with a vendor or family for silicon "
