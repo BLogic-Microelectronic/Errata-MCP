@@ -479,3 +479,52 @@ below), in our own words.
   2019 to May 19, 2021").
 - BSL advisories use `rom`, MPY32 uses `mathacl`, USB uses `usbd`; PMM11 and
   PMM12 (DCO overshoot on MCLK and SMCLK) use `clock`.
+
+## MSP430 sheets from TI's document viewer
+
+The MSP430 sheets below were added without a maintainer-supplied PDF. TI
+publishes every MSP430 errata sheet twice: as the PDF that `source.url` cites
+and as HTML in TI's document viewer (www.ti.com/document-viewer/lit/html/),
+both at the same literature number and revision.
+
+- The advisory tables (sections 1 to 4) were read from the HTML version, where
+  each cell of the revision matrix is its own table cell with or without a
+  check mark. A text extract of the PDF loses the column of a single mark, so
+  the HTML is the more reliable reading. `importers/source_tables.py` then
+  compares every record with the PDF's own tables on each pull request.
+- The advisory text (section 6), the hardware revision values (section 5.3)
+  and the revision history came from the PDF.
+- MSP430 advisory ids and their text repeat from sheet to sheet. A record
+  reuses the summary of the same id from SLAZ314AD (F5xx), SLAZ681O (FR5xx),
+  SLAZ695J (FR2xx/FR4xx) or SLAZ440K (G2xx), in that order of preference for
+  the nearest family, only after the new sheet's text for that id was read
+  and says the same; otherwise the record has a summary of its own, noted in
+  the sheet's section.
+- Record ids follow the existing MSP430 files: one record per advisory per
+  sheet, `ti-<family>-<peripheral>-<advisory>`, with the family named after
+  the device (`msp430f5527`). `fixed_in_revision` is the next revision after
+  the last one an advisory marks.
+- `tests/query/test_ti_msp430_sheets_data.py` holds each sheet's tables as
+  expected data and checks every record against them.
+
+### MSP430F552x, MSP430F5519 (SLAZ306 to SLAZ313)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ306, MSP430F5519 Microcontroller Errata | AC (2021-05-19) | 80 |
+| SLAZ307, MSP430F5521 Microcontroller Errata | AD (2021-05-19) | 85 |
+| SLAZ308, MSP430F5522 Microcontroller Errata | AD (2021-05-19) | 85 |
+| SLAZ309, MSP430F5524 Microcontroller Errata | AE (2021-05-19) | 85 |
+| SLAZ310, MSP430F5525 Microcontroller Errata | AD (2021-05-19) | 85 |
+| SLAZ311, MSP430F5526 Microcontroller Errata | AE (2021-05-19) | 85 |
+| SLAZ312, MSP430F5527 Microcontroller Errata | AD (2021-05-19) | 85 |
+| SLAZ313, MSP430F5528 Microcontroller Errata | AE (2021-05-19) | 85 |
+
+- Each sheet covers one device and has the same eight silicon revisions as
+  SLAZ314 (C, D, E, F, G, H, I, K; TLV hardware revision 12h to 19h, no J).
+  The dates are the end of each revision history range ("Changes from April
+  24, 2019 to May 19, 2021").
+- SLAZ307 to SLAZ313 list the same 85 advisories with the same marks as
+  SLAZ314AD, and their advisory text says the same, so every record reuses the
+  SLAZ314AD summary. SLAZ306 (MSP430F5519, which has no ADC12_A) lists the
+  same advisories without ADC25, ADC27, ADC29, ADC42 and ADC69.
