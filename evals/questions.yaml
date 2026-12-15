@@ -1,0 +1,689 @@
+# Fixed questions for evals/mcp_eval.py. The hand-written ones come first;
+# the "gen-" ones were added by `mcp_eval.py generate --seed 20261215
+# --per-vendor 4` and are kept as written. Change an expectation only when the
+# data changed (say why in the PR), never to make a failing ranking pass.
+#
+# expect.include: ids that must be in the answer (expect.top: within the first N)
+# expect.exclude: ids that must not be listed
+# expect.chips:   part numbers list_chips must return
+# expect.error:   the call must fail with a tool error
+questions:
+- id: f103-i2c-busy-check
+  ask: I am writing I2C code for an STM32F103C8; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: STM32F103C8
+    peripheral: i2c
+  expect:
+    include:
+    - st-stm32f1-103md-analog-filter-locks-busy
+- id: f103-i2c-busy-search
+  ask: My STM32F103 I2C bus is stuck with BUSY set, is that a known errata?
+  tool: search_errata
+  args:
+    query: I2C BUSY flag stuck
+    chip: STM32F103C8
+  expect:
+    include:
+    - st-stm32f1-103md-analog-filter-locks-busy
+    top: 3
+- id: esp32-psram-store-load
+  ask: On the ESP32 a write to PSRAM seems to get lost when I read it back right away.
+  tool: search_errata
+  args:
+    query: PSRAM write lost when read back right away
+    chip: ESP32
+  expect:
+    include:
+    - espressif-esp32-core-psram-store-load-sequence
+    top: 3
+- id: esp32-psram-fixed-v3
+  ask: Does the PSRAM store/load errata still apply to ESP32 v3.0?
+  tool: get_errata
+  args:
+    chip: ESP32
+    silicon_revision: v3.0
+    peripheral: core
+  expect:
+    exclude:
+    - espressif-esp32-core-psram-store-load-sequence
+- id: esp32-psram-v1-esp-idf-number
+  ask: ESP-IDF reports chip revision 100 on my ESP32 and I use PSRAM.
+  tool: check_before_coding
+  args:
+    chip: esp32
+    peripheral: psram
+    silicon_revision: 100
+  expect:
+    include:
+    - espressif-esp32-core-psram-store-load-sequence
+- id: esp32s3-cache-writeback
+  ask: ESP32-S3 sometimes reads wrong data from cache while a line is written back.
+  tool: search_errata
+  args:
+    query: cache writeback wrong data
+    chip: esp32s3
+  expect:
+    include:
+    - espressif-esp32s3-cache-hit-error-during-writeback
+    top: 3
+- id: g431-spi-bsy
+  ask: SPI BSY stays high after I disable the SPI on an STM32G431.
+  tool: search_errata
+  args:
+    query: SPI BSY stays high after disable
+    chip: STM32G431KB
+  expect:
+    include:
+    - st-stm32g4-431-bsy-stays-high-when-disabled
+    top: 3
+- id: tm4c123-adc-retrigger
+  ask: The TM4C123 ADC sample sequencer keeps sampling after I trigger it again while busy.
+  tool: search_errata
+  args:
+    query: sample sequencer retriggered while busy samples continuously
+    chip: TM4C123GH6PM
+  expect:
+    include:
+    - ti-tm4c123-adc-adc01
+    top: 3
+- id: nrf52832-easydma-first-byte
+  ask: nRF52832 SPIM sends a wrong first byte when the CPU sleeps.
+  tool: search_errata
+  args:
+    query: EasyDMA wrong first byte CPU idle
+    chip: nRF52832
+  expect:
+    include:
+    - nordic-nrf52-832-dma-first-byte-corrupted-entering-idle
+    top: 3
+- id: nrf52832-anomaly-109
+  ask: What is nRF52832 anomaly 109?
+  tool: search_errata
+  args:
+    query: Anomaly 109
+    chip: nRF52832
+  expect:
+    include:
+    - nordic-nrf52-832-dma-first-byte-corrupted-entering-idle
+    top: 1
+- id: rp2350-e9-by-ref
+  ask: What is RP2350-E9?
+  tool: search_errata
+  args:
+    query: RP2350-E9
+  expect:
+    include:
+    - raspberrypi-rp2350-gpio-e9
+    top: 1
+- id: rp2350-e9-gpio-check
+  ask: I am writing GPIO input code for an RP2350A rev A2.
+  tool: check_before_coding
+  args:
+    chip: RP2350A
+    peripheral: gpio
+    silicon_revision: A2
+  expect:
+    include:
+    - raspberrypi-rp2350-gpio-e9
+- id: rp2350-e9-fixed-a3
+  ask: Is RP2350-E9 still there on A3?
+  tool: get_errata
+  args:
+    chip: RP2350A
+    silicon_revision: A3
+    peripheral: gpio
+  expect:
+    exclude:
+    - raspberrypi-rp2350-gpio-e9
+- id: workaround-by-id
+  ask: Give me the workaround steps for the ESP32 PSRAM store/load errata.
+  tool: get_workaround
+  args:
+    errata_id: espressif-esp32-core-psram-store-load-sequence
+  expect:
+    include:
+    - espressif-esp32-core-psram-store-load-sequence
+- id: list-raspberrypi
+  ask: Which Raspberry Pi chips are covered?
+  tool: list_chips
+  args:
+    vendor: raspberrypi
+  expect:
+    chips:
+    - RP2040
+    - RP2350A
+- id: unknown-chip-errors
+  ask: Errata for a chip that does not exist.
+  tool: check_before_coding
+  args:
+    chip: NOPE1234
+    peripheral: adc
+  expect:
+    error: true
+- id: gen-ref-espressif-esp32c5-rmt-false-mem-empty-full-async-clock
+  ask: What is RMT-897 on ESP32-C5?
+  tool: search_errata
+  args:
+    query: RMT-897
+    chip: ESP32-C5
+  expect:
+    include:
+    - espressif-esp32c5-rmt-false-mem-empty-full-async-clock
+    top: 1
+- id: gen-check-espressif-esp32c5-rmt-false-mem-empty-full-async-clock
+  ask: I am writing rmt code for ESP32-C5; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: ESP32-C5
+    peripheral: rmt
+  expect:
+    include:
+    - espressif-esp32c5-rmt-false-mem-empty-full-async-clock
+- id: gen-ref-espressif-esp32-core-dport-repeated-write-lost
+  ask: What is CPU-3.3 on ESP32?
+  tool: search_errata
+  args:
+    query: CPU-3.3
+    chip: ESP32
+  expect:
+    include:
+    - espressif-esp32-core-dport-repeated-write-lost
+    top: 1
+- id: gen-check-espressif-esp32-core-dport-repeated-write-lost
+  ask: I am writing core code for ESP32; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: ESP32
+    peripheral: core
+  expect:
+    include:
+    - espressif-esp32-core-dport-repeated-write-lost
+- id: gen-fixed-espressif-esp32-core-dport-repeated-write-lost
+  ask: Does CPU-3.3 still apply to ESP32 revision v1.0?
+  tool: get_errata
+  args:
+    chip: ESP32
+    silicon_revision: v1.0
+    peripheral: core
+  expect:
+    exclude:
+    - espressif-esp32-core-dport-repeated-write-lost
+- id: gen-ref-espressif-esp32h2-crypto-ecc-point-multiplication-timing
+  ask: What is ECC-11400 on ESP32-H2?
+  tool: search_errata
+  args:
+    query: ECC-11400
+    chip: ESP32-H2
+  expect:
+    include:
+    - espressif-esp32h2-crypto-ecc-point-multiplication-timing
+    top: 1
+- id: gen-check-espressif-esp32h2-crypto-ecc-point-multiplication-timing
+  ask: I am writing crypto code for ESP32-H2; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: ESP32-H2
+    peripheral: crypto
+  expect:
+    include:
+    - espressif-esp32h2-crypto-ecc-point-multiplication-timing
+- id: gen-fixed-espressif-esp32h2-crypto-ecc-point-multiplication-timing
+  ask: Does ECC-11400 still apply to ESP32-H2 revision v1.2?
+  tool: get_errata
+  args:
+    chip: ESP32-H2
+    silicon_revision: v1.2
+    peripheral: crypto
+  expect:
+    exclude:
+    - espressif-esp32h2-crypto-ecc-point-multiplication-timing
+- id: gen-ref-espressif-esp32c2-core-misaligned-load-store-pmp-fault
+  ask: What is CPU-863 on ESP32-C2?
+  tool: search_errata
+  args:
+    query: CPU-863
+    chip: ESP32-C2
+  expect:
+    include:
+    - espressif-esp32c2-core-misaligned-load-store-pmp-fault
+    top: 1
+- id: gen-check-espressif-esp32c2-core-misaligned-load-store-pmp-fault
+  ask: I am writing core code for ESP32-C2; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: ESP32-C2
+    peripheral: core
+  expect:
+    include:
+    - espressif-esp32c2-core-misaligned-load-store-pmp-fault
+- id: gen-ref-nordic-nrf91-151-system-nonsecure-sees-secure-event
+  ask: What is Anomaly 33 on nRF9151?
+  tool: search_errata
+  args:
+    query: Anomaly 33
+    chip: nRF9151
+  expect:
+    include:
+    - nordic-nrf91-151-system-nonsecure-sees-secure-event
+    top: 1
+- id: gen-check-nordic-nrf91-151-system-nonsecure-sees-secure-event
+  ask: I am writing system code for nRF9151; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: nRF9151
+    peripheral: system
+  expect:
+    include:
+    - nordic-nrf91-151-system-nonsecure-sees-secure-event
+- id: gen-ref-nordic-nrf91-160-gpio-latch-set-on-pin-cnf
+  ask: What is Anomaly 4 on nRF9160?
+  tool: search_errata
+  args:
+    query: Anomaly 4
+    chip: nRF9160
+  expect:
+    include:
+    - nordic-nrf91-160-gpio-latch-set-on-pin-cnf
+    top: 1
+- id: gen-check-nordic-nrf91-160-gpio-latch-set-on-pin-cnf
+  ask: I am writing gpio code for nRF9160; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: nRF9160
+    peripheral: gpio
+  expect:
+    include:
+    - nordic-nrf91-160-gpio-latch-set-on-pin-cnf
+- id: gen-ref-nordic-nrf53-power-ldo-vregmain-malfunction
+  ask: What is Anomaly 166 on nRF5340?
+  tool: search_errata
+  args:
+    query: Anomaly 166
+    chip: nRF5340
+  expect:
+    include:
+    - nordic-nrf53-power-ldo-vregmain-malfunction
+    top: 1
+- id: gen-check-nordic-nrf53-power-ldo-vregmain-malfunction
+  ask: I am writing power code for nRF5340; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: nRF5340
+    peripheral: power
+  expect:
+    include:
+    - nordic-nrf53-power-ldo-vregmain-malfunction
+- id: gen-ref-nordic-nrf91-160-usart-tasks-resume-starts-uarte
+  ask: What is Anomaly 23 on nRF9160?
+  tool: search_errata
+  args:
+    query: Anomaly 23
+    chip: nRF9160
+  expect:
+    include:
+    - nordic-nrf91-160-usart-tasks-resume-starts-uarte
+    top: 1
+- id: gen-check-nordic-nrf91-160-usart-tasks-resume-starts-uarte
+  ask: I am writing usart code for nRF9160; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: nRF9160
+    peripheral: usart
+  expect:
+    include:
+    - nordic-nrf91-160-usart-tasks-resume-starts-uarte
+- id: gen-ref-nxp-lpc18flash-rom-usbrom-2
+  ask: What is USBROM.2 on LPC1857?
+  tool: search_errata
+  args:
+    query: USBROM.2
+    chip: LPC1857
+  expect:
+    include:
+    - nxp-lpc18flash-rom-usbrom-2
+    top: 1
+- id: gen-check-nxp-lpc18flash-rom-usbrom-2
+  ask: I am writing rom code for LPC1857; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: LPC1857
+    peripheral: rom
+  expect:
+    include:
+    - nxp-lpc18flash-rom-usbrom-2
+- id: gen-ref-nxp-lpc214x-adc-note-2
+  ask: What is Note.2 on LPC2144?
+  tool: search_errata
+  args:
+    query: Note.2
+    chip: LPC2144
+  expect:
+    include:
+    - nxp-lpc214x-adc-note-2
+    top: 1
+- id: gen-check-nxp-lpc214x-adc-note-2
+  ask: I am writing adc code for LPC2144; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: LPC2144
+    peripheral: adc
+  expect:
+    include:
+    - nxp-lpc214x-adc-note-2
+- id: gen-fixed-nxp-lpc214x-adc-note-2
+  ask: Does Note.2 still apply to LPC2144 revision B?
+  tool: get_errata
+  args:
+    chip: LPC2144
+    silicon_revision: B
+    peripheral: adc
+  expect:
+    exclude:
+    - nxp-lpc214x-adc-note-2
+- id: gen-ref-nxp-lpc11d14-adc-adc-2
+  ask: What is ADC.2 on LPC11D14?
+  tool: search_errata
+  args:
+    query: ADC.2
+    chip: LPC11D14
+  expect:
+    include:
+    - nxp-lpc11d14-adc-adc-2
+    top: 1
+- id: gen-check-nxp-lpc11d14-adc-adc-2
+  ask: I am writing adc code for LPC11D14; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: LPC11D14
+    peripheral: adc
+  expect:
+    include:
+    - nxp-lpc11d14-adc-adc-2
+- id: gen-ref-nxp-mcxa-core-a17x-err051728
+  ask: What is ERR051728 on MCXA174VLL?
+  tool: search_errata
+  args:
+    query: ERR051728
+    chip: MCXA174VLL
+  expect:
+    include:
+    - nxp-mcxa-core-a17x-err051728
+    top: 1
+- id: gen-check-nxp-mcxa-core-a17x-err051728
+  ask: I am writing core code for MCXA174VLL; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: MCXA174VLL
+    peripheral: core
+  expect:
+    include:
+    - nxp-mcxa-core-a17x-err051728
+- id: gen-ref-raspberrypi-rp2350-cache-e11
+  ask: What is RP2350-E11 on RP2350A?
+  tool: search_errata
+  args:
+    query: RP2350-E11
+    chip: RP2350A
+  expect:
+    include:
+    - raspberrypi-rp2350-cache-e11
+    top: 1
+- id: gen-check-raspberrypi-rp2350-cache-e11
+  ask: I am writing cache code for RP2350A; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: RP2350A
+    peripheral: cache
+  expect:
+    include:
+    - raspberrypi-rp2350-cache-e11
+- id: gen-ref-raspberrypi-rp2040-gpio-e6
+  ask: What is RP2040-E6 on RP2040?
+  tool: search_errata
+  args:
+    query: RP2040-E6
+    chip: RP2040
+  expect:
+    include:
+    - raspberrypi-rp2040-gpio-e6
+    top: 1
+- id: gen-check-raspberrypi-rp2040-gpio-e6
+  ask: I am writing gpio code for RP2040; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: RP2040
+    peripheral: gpio
+  expect:
+    include:
+    - raspberrypi-rp2040-gpio-e6
+- id: gen-fixed-raspberrypi-rp2040-gpio-e6
+  ask: Does RP2040-E6 still apply to RP2040 revision B2?
+  tool: get_errata
+  args:
+    chip: RP2040
+    silicon_revision: B2
+    peripheral: gpio
+  expect:
+    exclude:
+    - raspberrypi-rp2040-gpio-e6
+- id: gen-ref-raspberrypi-rp2350-rom-e19
+  ask: What is RP2350-E19 on RP2350A?
+  tool: search_errata
+  args:
+    query: RP2350-E19
+    chip: RP2350A
+  expect:
+    include:
+    - raspberrypi-rp2350-rom-e19
+    top: 1
+- id: gen-check-raspberrypi-rp2350-rom-e19
+  ask: I am writing rom code for RP2350A; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: RP2350A
+    peripheral: rom
+  expect:
+    include:
+    - raspberrypi-rp2350-rom-e19
+- id: gen-fixed-raspberrypi-rp2350-rom-e19
+  ask: Does RP2350-E19 still apply to RP2350A revision A3?
+  tool: get_errata
+  args:
+    chip: RP2350A
+    silicon_revision: A3
+    peripheral: rom
+  expect:
+    exclude:
+    - raspberrypi-rp2350-rom-e19
+- id: gen-ref-raspberrypi-rp2350-core-e29
+  ask: What is RP2350-E29 on RP2350A?
+  tool: search_errata
+  args:
+    query: RP2350-E29
+    chip: RP2350A
+  expect:
+    include:
+    - raspberrypi-rp2350-core-e29
+    top: 1
+- id: gen-check-raspberrypi-rp2350-core-e29
+  ask: I am writing core code for RP2350A; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: RP2350A
+    peripheral: core
+  expect:
+    include:
+    - raspberrypi-rp2350-core-e29
+- id: gen-ref-st-stm32f0-048-last-byte-lost-te-cleared
+  ask: What is ES0264 2.11.1 on STM32F048x6?
+  tool: search_errata
+  args:
+    query: ES0264 2.11.1
+    chip: STM32F048x6
+  expect:
+    include:
+    - st-stm32f0-048-last-byte-lost-te-cleared
+    top: 1
+- id: gen-check-st-stm32f0-048-last-byte-lost-te-cleared
+  ask: I am writing usart code for STM32F048x6; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: STM32F048x6
+    peripheral: usart
+  expect:
+    include:
+    - st-stm32f0-048-last-byte-lost-te-cleared
+- id: gen-ref-st-stm32f4-413-memory-mapped-timeout-hang
+  ask: What is ES0372 2.4.3 on STM32F413xG?
+  tool: search_errata
+  args:
+    query: ES0372 2.4.3
+    chip: STM32F413xG
+  expect:
+    include:
+    - st-stm32f4-413-memory-mapped-timeout-hang
+    top: 1
+- id: gen-check-st-stm32f4-413-memory-mapped-timeout-hang
+  ask: I am writing qspi code for STM32F413xG; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: STM32F413xG
+    peripheral: qspi
+  expect:
+    include:
+    - st-stm32f4-413-memory-mapped-timeout-hang
+- id: gen-ref-st-stm32mp1-151-boundary-scan-sample-acts-as-extest
+  ask: What is ES0438 2.3.15 on STM32MP151x?
+  tool: search_errata
+  args:
+    query: ES0438 2.3.15
+    chip: STM32MP151x
+  expect:
+    include:
+    - st-stm32mp1-151-boundary-scan-sample-acts-as-extest
+    top: 1
+- id: gen-check-st-stm32mp1-151-boundary-scan-sample-acts-as-extest
+  ask: I am writing debug code for STM32MP151x; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: STM32MP151x
+    peripheral: debug
+  expect:
+    include:
+    - st-stm32mp1-151-boundary-scan-sample-acts-as-extest
+- id: gen-ref-st-stm32l0-07x-bsy-high-when-disabled
+  ask: What is ES0292 2.15.1 on STM32L071xx?
+  tool: search_errata
+  args:
+    query: ES0292 2.15.1
+    chip: STM32L071xx
+  expect:
+    include:
+    - st-stm32l0-07x-bsy-high-when-disabled
+    top: 1
+- id: gen-check-st-stm32l0-07x-bsy-high-when-disabled
+  ask: I am writing spi code for STM32L071xx; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: STM32L071xx
+    peripheral: spi
+  expect:
+    include:
+    - st-stm32l0-07x-bsy-high-when-disabled
+- id: gen-ref-ti-msp430fr5994-spi-usci50
+  ask: What is USCI50 on MSP430FR5994?
+  tool: search_errata
+  args:
+    query: USCI50
+    chip: MSP430FR5994
+  expect:
+    include:
+    - ti-msp430fr5994-spi-usci50
+    top: 1
+- id: gen-check-ti-msp430fr5994-spi-usci50
+  ask: I am writing spi code for MSP430FR5994; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: MSP430FR5994
+    peripheral: spi
+  expect:
+    include:
+    - ti-msp430fr5994-spi-usci50
+- id: gen-ref-ti-msp430f5325-power-pmm17
+  ask: What is PMM17 on MSP430F5325?
+  tool: search_errata
+  args:
+    query: PMM17
+    chip: MSP430F5325
+  expect:
+    include:
+    - ti-msp430f5325-power-pmm17
+    top: 1
+- id: gen-check-ti-msp430f5325-power-pmm17
+  ask: I am writing power code for MSP430F5325; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: MSP430F5325
+    peripheral: power
+  expect:
+    include:
+    - ti-msp430f5325-power-pmm17
+- id: gen-fixed-ti-msp430f5325-power-pmm17
+  ask: Does PMM17 still apply to MSP430F5325 revision F?
+  tool: get_errata
+  args:
+    chip: MSP430F5325
+    silicon_revision: F
+    peripheral: power
+  expect:
+    exclude:
+    - ti-msp430f5325-power-pmm17
+- id: gen-ref-ti-msp430fr5848-power-pmm24
+  ask: What is PMM24 on MSP430FR5848?
+  tool: search_errata
+  args:
+    query: PMM24
+    chip: MSP430FR5848
+  expect:
+    include:
+    - ti-msp430fr5848-power-pmm24
+    top: 1
+- id: gen-check-ti-msp430fr5848-power-pmm24
+  ask: I am writing power code for MSP430FR5848; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: MSP430FR5848
+    peripheral: power
+  expect:
+    include:
+    - ti-msp430fr5848-power-pmm24
+- id: gen-fixed-ti-msp430fr5848-power-pmm24
+  ask: Does PMM24 still apply to MSP430FR5848 revision H?
+  tool: get_errata
+  args:
+    chip: MSP430FR5848
+    silicon_revision: H
+    peripheral: power
+  expect:
+    exclude:
+    - ti-msp430fr5848-power-pmm24
+- id: gen-ref-ti-msp430f6631-dma-dma7
+  ask: What is DMA7 on MSP430F6631?
+  tool: search_errata
+  args:
+    query: DMA7
+    chip: MSP430F6631
+  expect:
+    include:
+    - ti-msp430f6631-dma-dma7
+    top: 1
+- id: gen-check-ti-msp430f6631-dma-dma7
+  ask: I am writing dma code for MSP430F6631; what should I watch for?
+  tool: check_before_coding
+  args:
+    chip: MSP430F6631
+    peripheral: dma
+  expect:
+    include:
+    - ti-msp430f6631-dma-dma7
