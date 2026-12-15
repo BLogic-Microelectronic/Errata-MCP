@@ -24,6 +24,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
+      - name: Install pdftotext
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
       - name: Install
         run: uv sync --locked
       - name: Download and hash the source PDFs
@@ -35,6 +37,6 @@ jobs:
           set -e
           case "$code" in
             0) echo "Every source PDF matches sources/ (or has no SHA-256 recorded yet)." ;;
-            1) echo "::warning::a source PDF changed under the same URL; a person needs to read it."; exit 1 ;;
+            1) echo "::warning::a source PDF changed under the same URL, or does not name its own document id and revision; a person needs to read it."; exit 1 ;;
             *) echo "::error::Could not fetch a source PDF (exit $code)."; exit "$code" ;;
           esac

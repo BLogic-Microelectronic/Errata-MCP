@@ -64,7 +64,9 @@ def _clear_sha256(sources_dir: Path) -> None:
     for path in sources_dir.glob("*.yaml"):
         text = path.read_text(encoding="utf-8")
         text = re.sub(r"(?m)^  sha256: [0-9a-f]{64}$", "  sha256: null", text)
-        text = re.sub(r"(?m)^  sha256_checked: '[0-9-]+'$", "  sha256_checked: null", text)
+        text = re.sub(
+            r"(?m)^  sha256_checked: '[0-9-]+'$", "  sha256_checked: null", text
+        )
         path.write_text(text, encoding="utf-8")
 
 
@@ -131,12 +133,14 @@ def test_set_sha_fills_only_its_own_entry(copy):
 
 
 def test_fetch_compares_with_the_recorded_sha(copy, monkeypatch, capsys):
-    good = hashlib.sha256(b"same").hexdigest()
+    same = b"%PDF-1.7 same"
+    good = hashlib.sha256(same).hexdigest()
 
     def fake(url, timeout=60.0):
-        return good if "es0182" in url else hashlib.sha256(url.encode()).hexdigest()
+        return same if "es0182" in url else b"%PDF-1.7 " + url.encode()
 
-    monkeypatch.setattr(sources, "fetch_sha256", fake)
+    monkeypatch.setattr(sources, "fetch_pdf", fake)
+    monkeypatch.setattr(sources, "pdf_text", lambda data: None)
     _clear_sha256(copy)
     path = copy / "st.yaml"
     text = sources._set_sha(
@@ -155,6 +159,15 @@ def test_fetch_reports_a_download_that_fails(copy, monkeypatch, capsys):
     def fail(url, timeout=60.0):
         raise OSError("refused")
 
-    monkeypatch.setattr(sources, "fetch_sha256", fail)
+    monkeypatch.setattr(sources, "fetch_pdf", fail)
     assert sources.fetch(copy) == 2
     assert "could not fetch" in capsys.readouterr().out
+
+
+def test_fetch_reports_a_file_that_is_not_the_cited_document(copy, monkeypatch, capsys):
+    monkeypatch.setattr(sources, "fetch_pdf", lambda url, timeout=60.0: b"%PDF-1.7 x")
+    monkeypatch.setattr(sources, "pdf_text", lambda data: "Some other sheet Rev. 1")
+    assert sources.fetch(copy, only={"ES0182"}) == 1
+    out = capsys.readouterr().out
+    assert "ES0182: WRONG FILE?" in out
+    assert "ES0206" not in out
