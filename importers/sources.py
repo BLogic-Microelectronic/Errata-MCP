@@ -56,7 +56,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = REPO_ROOT / "data"
 SOURCES_DIR = REPO_ROOT / "sources"
 USER_AGENT = (
-    "errata-guard-sources (+https://github.com/BLogic-Microelectronic/errata-master)"
+    "errata-guard-sources (+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
 )
 KINDS = {"pdf", "git", "web"}
 _FIELDS = ("document_id", "document_revision", "date", "url")

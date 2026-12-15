@@ -44,7 +44,7 @@ from .loader import ErrataDataset, default_data_dir, load_dataset
 from .models import SourceRef
 
 USER_AGENT = (
-    "errata-guard-report (+https://github.com/BLogic-Microelectronic/errata-master)"
+    "errata-guard-report (+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
 )
 
 

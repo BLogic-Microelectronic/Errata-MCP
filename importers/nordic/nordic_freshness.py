@@ -45,7 +45,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 
 USER_AGENT = (
     "errata-guard-nordic-freshness "
-    "(+https://github.com/BLogic-Microelectronic/errata-master)"
+    "(+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
 )
 PAGE_RE = re.compile(r"anomaly_(\w+?)_(\d+)\.html")
 REF_RE = re.compile(r"^Anomaly (\d+)$")

@@ -803,7 +803,7 @@ Requires Python 3.10+ and [uv](https://docs.astral.sh/uv/). The package is not
 on PyPI yet, so run it from GitHub:
 
 ```sh
-uvx --from git+https://github.com/BLogic-Microelectronic/errata-master errata-guard --help
+uvx --from git+https://github.com/BLogic-Microelectronic/mcu-errata-mcp errata-guard --help
 ```
 
 The server speaks MCP over stdio. Options: `--data-dir DIR` to use another data
@@ -812,7 +812,7 @@ directory, `--no-extensions` to load only the core tools.
 ### Claude Code
 
 ```sh
-claude mcp add errata-guard -- uvx --from git+https://github.com/BLogic-Microelectronic/errata-master errata-guard
+claude mcp add errata-guard -- uvx --from git+https://github.com/BLogic-Microelectronic/mcu-errata-mcp errata-guard
 ```
 
 Or share it with your team in the project's `.mcp.json`:
@@ -822,7 +822,7 @@ Or share it with your team in the project's `.mcp.json`:
   "mcpServers": {
     "errata-guard": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/BLogic-Microelectronic/errata-master", "errata-guard"]
+      "args": ["--from", "git+https://github.com/BLogic-Microelectronic/mcu-errata-mcp", "errata-guard"]
     }
   }
 }
@@ -838,7 +838,7 @@ projects:
   "mcpServers": {
     "errata-guard": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/BLogic-Microelectronic/errata-master", "errata-guard"]
+      "args": ["--from", "git+https://github.com/BLogic-Microelectronic/mcu-errata-mcp", "errata-guard"]
     }
   }
 }
