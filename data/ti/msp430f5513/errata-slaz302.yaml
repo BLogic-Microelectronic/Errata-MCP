@@ -3089,10 +3089,8 @@ records:
   - Code executes PUSHX.A @SP+
   impact: hang_or_reset
   workaround:
-    status: available
-    summary: Do not use PUSHX.A @SP+ in assembly; compilers do not generate it.
-    steps:
-    - Avoid PUSHX.A with SP as an indirect auto-increment source in hand-written assembly.
+    status: none
+    summary: The document gives no workaround; compilers never generate a PUSHX.A instruction that involves SP.
     handled_by:
     - component: iar-ew430
       note: not affected (the document lists IAR as not affected)

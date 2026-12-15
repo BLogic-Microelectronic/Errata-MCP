@@ -18,4 +18,4 @@ in its own pull request.
 
 | Round | Records | Match | Mismatch |
 |---|---|---|---|
-| 2026-12-15 | 10 from 10 documents added since 2026-12-14 | 9 | 1 (TI CPU31 workaround status) |
+| 2026-12-15 | 10 from 10 documents added since 2026-12-14 | 9 | 1 (TI CPU31 workaround status; the 26 CPU31 records were fixed the same day) |
