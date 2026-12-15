@@ -1,0 +1,112 @@
+# NXP LPC1224/25/26/27 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC122X ("Errata sheet LPC1224/25/26/27"), Rev.
+# 1.3, 2013-09-13 (revision history "1.3 20130913"; first page "13 September
+# 2013"). Section 3 (functional problems, Table 2) has four entries; Tables 3
+# and 4 are empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Table 1 lists one device revision, 'A' (the initial one), and every row
+#   lists it; fixed_in_revision is null. Rev. 1.2 of the sheet renamed the
+#   initial revision from '-' to 'A'.
+# - part_numbers are the base part numbers of the document keywords.
+# - page is the page footer ("N of 8") where the section starts.
+# - Peripheral classes are ours: RTC.1 (wake-up from Deep-sleep by the RTC) is
+#   rtc.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc122x-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc122x
+  part_numbers:
+  - LPC1224
+  - LPC1225
+  - LPC1226
+  - LPC1227
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC122X
+    document_revision: '1.3'
+    date: '2013-09-13'
+    title: Errata sheet LPC1224/25/26/27
+    url: https://www.nxp.com/docs/en/errata/ES_LPC122X.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc122x-adc-adc-2
+  vendor_ref: ADC.2
+  reference_only: true
+  vendor: nxp
+  family: lpc122x
+  part_numbers:
+  - LPC1224
+  - LPC1225
+  - LPC1226
+  - LPC1227
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC122X
+    document_revision: '1.3'
+    date: '2013-09-13'
+    title: Errata sheet LPC1224/25/26/27
+    url: https://www.nxp.com/docs/en/errata/ES_LPC122X.pdf
+    section: '3.2'
+    page: 5
+- id: nxp-lpc122x-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc122x
+  part_numbers:
+  - LPC1224
+  - LPC1225
+  - LPC1226
+  - LPC1227
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC122X
+    document_revision: '1.3'
+    date: '2013-09-13'
+    title: Errata sheet LPC1224/25/26/27
+    url: https://www.nxp.com/docs/en/errata/ES_LPC122X.pdf
+    section: '3.3'
+    page: 6
+- id: nxp-lpc122x-rtc-rtc-1
+  vendor_ref: RTC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc122x
+  part_numbers:
+  - LPC1224
+  - LPC1225
+  - LPC1226
+  - LPC1227
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rtc
+  source:
+    document_id: ES_LPC122X
+    document_revision: '1.3'
+    date: '2013-09-13'
+    title: Errata sheet LPC1224/25/26/27
+    url: https://www.nxp.com/docs/en/errata/ES_LPC122X.pdf
+    section: '3.4'
+    page: 7

@@ -1,0 +1,171 @@
+# NXP LPC11U6x errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC11U6X ("Errata sheet LPC11U6x"), Rev. 1.5,
+# 2024-01-19 (revision history "v. 1.5, 19 January 2024"; first page "19
+# January 2024"). Section 3 (functional problems, Table 2) has seven entries;
+# Tables 3 and 4 are empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Table 1 lists one device revision, 'A' (the initial one), and every row
+#   lists it; fixed_in_revision is null.
+# - part_numbers are the base part numbers of the document keywords.
+# - page is the page footer ("N / 14") where the section starts.
+# - Peripheral classes are ours: the USB_ROM entries (USB driver in ROM) and
+#   ROM.1 (IAP status) are rom, USB.1 is usb_otg as for LPC176x, UART.1 is
+#   usart.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc11u6x-rom-usb-rom-1
+  vendor_ref: USB_ROM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u6x
+  part_numbers:
+  - LPC11U66
+  - LPC11U67
+  - LPC11U68
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC11U6X
+    document_revision: '1.5'
+    date: '2024-01-19'
+    title: Errata sheet LPC11U6x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U6X.pdf
+    section: '3.1'
+    page: 3
+- id: nxp-lpc11u6x-rom-usb-rom-2
+  vendor_ref: USB_ROM.2
+  reference_only: true
+  vendor: nxp
+  family: lpc11u6x
+  part_numbers:
+  - LPC11U66
+  - LPC11U67
+  - LPC11U68
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC11U6X
+    document_revision: '1.5'
+    date: '2024-01-19'
+    title: Errata sheet LPC11U6x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U6X.pdf
+    section: '3.2'
+    page: 5
+- id: nxp-lpc11u6x-rom-usb-rom-3
+  vendor_ref: USB_ROM.3
+  reference_only: true
+  vendor: nxp
+  family: lpc11u6x
+  part_numbers:
+  - LPC11U66
+  - LPC11U67
+  - LPC11U68
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC11U6X
+    document_revision: '1.5'
+    date: '2024-01-19'
+    title: Errata sheet LPC11U6x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U6X.pdf
+    section: '3.3'
+    page: 7
+- id: nxp-lpc11u6x-rom-usb-rom-4
+  vendor_ref: USB_ROM.4
+  reference_only: true
+  vendor: nxp
+  family: lpc11u6x
+  part_numbers:
+  - LPC11U66
+  - LPC11U67
+  - LPC11U68
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC11U6X
+    document_revision: '1.5'
+    date: '2024-01-19'
+    title: Errata sheet LPC11U6x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U6X.pdf
+    section: '3.4'
+    page: 8
+- id: nxp-lpc11u6x-usbotg-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u6x
+  part_numbers:
+  - LPC11U66
+  - LPC11U67
+  - LPC11U68
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC11U6X
+    document_revision: '1.5'
+    date: '2024-01-19'
+    title: Errata sheet LPC11U6x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U6X.pdf
+    section: '3.5'
+    page: 9
+- id: nxp-lpc11u6x-usart-uart-1
+  vendor_ref: UART.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u6x
+  part_numbers:
+  - LPC11U66
+  - LPC11U67
+  - LPC11U68
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: ES_LPC11U6X
+    document_revision: '1.5'
+    date: '2024-01-19'
+    title: Errata sheet LPC11U6x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U6X.pdf
+    section: '3.6'
+    page: 9
+- id: nxp-lpc11u6x-rom-rom-1
+  vendor_ref: ROM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u6x
+  part_numbers:
+  - LPC11U66
+  - LPC11U67
+  - LPC11U68
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC11U6X
+    document_revision: '1.5'
+    date: '2024-01-19'
+    title: Errata sheet LPC11U6x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U6X.pdf
+    section: '3.7'
+    page: 11

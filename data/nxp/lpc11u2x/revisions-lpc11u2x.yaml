@@ -1,0 +1,30 @@
+# Silicon revisions of the LPC11U2x, from NXP errata sheet ES_LPC11U2X ("Errata
+# sheet LPC11U2x"), Rev. 3.2, 2018-03-07.
+# Section 1 (Product identification, Table 1): field R, the last letter of the
+# last line of the top-side marking ("xxYYWWxR[x]"), gives the revision; only
+# 'B' (initial) is listed. The sheet gives no register value.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc11u2x
+part_numbers: [LPC11U23, LPC11U24]
+id_source:
+  location: Package marking, last line
+  field: Revision letter (field R)
+  notes: >-
+    The last letter of the last line of the top-side marking
+    ("xxYYWWxR[x]"). No register that holds the revision is given in the
+    errata sheet.
+revisions:
+  - name: B
+    id_value: B
+    notes: Initial device revision.
+source:
+  document_id: ES_LPC11U2X
+  document_revision: "3.2"
+  date: "2018-03-07"
+  title: Errata sheet LPC11U2x
+  url: https://www.nxp.com/docs/en/errata/ES_LPC11U2X.pdf
+  section: "1"
+  page: 4
