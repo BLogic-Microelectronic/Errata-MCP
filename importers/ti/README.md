@@ -662,8 +662,7 @@ both at the same literature number and revision.
 | SLAZ322, MSP430F5637 Microcontroller Errata | AD (2021-09-02) | 54 |
 
 - SLAZ297 lists the same advisories and marks as SLAZ298; SLAZ293 and SLAZ294
-  list those of SLAZ301 without the five ADC advisories (these parts have no
-  ADC). All three cover revisions C to F and reuse the SLAZ301AD and SLAZ314AD
+  list those of SLAZ301 without its five ADC advisories. All three cover revisions C to F and reuse the SLAZ301AD and SLAZ314AD
   summaries. SLAZ297 and SLAZ534 word ADC42 and ADC69 with ADC12 register
   names, as SLAZ301 does.
 - SLAZ543, SLAZ537 and SLAZ534 cover one revision each (C at TLV 12h, B at
