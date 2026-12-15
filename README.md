@@ -326,6 +326,11 @@ section), a count per peripheral and the source document once. Ask again with
 | LPC2104 | NXP ES_LPC2104_2104_00 (reference only) | Rev 2.0 (2009-03-12) | 10 |
 | LPC2210 | NXP ES_LPC2210 (reference only) | Rev 3 (2011-04-01) | 25 |
 | LPC2220 | NXP ES_LPC2220 (reference only) | Rev 2 (2011-04-01) | 7 |
+| LPC2132 | NXP ES_LPC2132 (reference only) | Rev 2 (2011-03-01) | 19 |
+| LPC2114, LPC2124 | NXP ES_LPC2114_24_00 (reference only) | Rev 3 (2011-04-01) | 24 |
+| LPC2194 | NXP ES_LPC2194_00 (reference only) | Rev 3 (2011-04-01) | 31 |
+| LPC2364, LPC2366, LPC2368 | NXP ES_LPC2364_66_68 (reference only) | Rev 9.1 (2012-07-01) | 23 |
+| LPC2470, LPC2478 | NXP ES_LPC2470_78 (reference only) | Rev 8.1 (2012-07-01) | 9 |
 | RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |

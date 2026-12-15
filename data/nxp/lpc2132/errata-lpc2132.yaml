@@ -1,0 +1,455 @@
+# NXP LPC2132 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC2132 ("Errata sheet LPC2132"), Rev. 2,
+# 2011-03-01 (revision history "2 20110301"; first page, footers and "Date of
+# release" "1 March 2011"). Sections 3 (functional problems, Table 2), 4
+# (AC/DC deviations, Table 3) and 5 (errata notes, Table 4) are covered:
+# 14 + 2 + 3 entries. The tables are those of ES_LPC2138.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revision identifiers each row lists
+#   ('-', 'A', 'B', 'C' and 'D', Table 1; '-' is the initial revision, P20).
+# - The sheet gives no "fixed" column. fixed_in_revision is the first later
+#   revision a row does not list; null where the row runs to 'D'. Section 4.1
+#   says ESD.1 is fixed from 'C' on, which matches. Power Down.1 lists 'A'
+#   only, so it is fixed in 'B'.
+# - Table 4 prints the note ids as "Note 1" to "Note 3"; the section headings
+#   print Note.1 to Note.3, the form vendor_ref uses. The heading of section
+#   3.6 spells out BOD.1 as "Brown-out Detection(BOD).1"; vendor_ref keeps the
+#   table's BOD.1.
+# - part_numbers: the sheet names the LPC2132 only. The LPC2132/01 parts have
+#   their own sheet (ES_LPC2132_01, not covered: a part number cannot hold the
+#   /01 suffix), so a query for them finds this sheet.
+# - The product page dates this revision 15 March 2011; the records use the
+#   sheet's own date.
+# - page is the page the contents list gives for the section.
+# - Peripheral classes are those of LPC2138.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc2132-core-core-1
+  vendor_ref: Core.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc2132-timer-timer-1
+  vendor_ref: Timer.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: timer
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc2132-pwm-pwm-1
+  vendor_ref: PWM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: pwm
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.3'
+    page: 7
+- id: nxp-lpc2132-timer-timer-2
+  vendor_ref: Timer.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: timer
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.4'
+    page: 8
+- id: nxp-lpc2132-power-power-down-1
+  vendor_ref: Power Down.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: power
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.5'
+    page: 9
+- id: nxp-lpc2132-power-bod-1
+  vendor_ref: BOD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: power
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.6'
+    page: 10
+- id: nxp-lpc2132-usart-uart-1
+  vendor_ref: UART.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: usart
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.7'
+    page: 11
+- id: nxp-lpc2132-flash-mam-1
+  vendor_ref: MAM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: flash
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.8'
+    page: 13
+- id: nxp-lpc2132-flash-mam-2
+  vendor_ref: MAM.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: flash
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.9'
+    page: 13
+- id: nxp-lpc2132-spi-spi-1
+  vendor_ref: SPI.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: spi
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.10'
+    page: 14
+- id: nxp-lpc2132-spi-ssp-1
+  vendor_ref: SSP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: spi
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.11'
+    page: 15
+- id: nxp-lpc2132-power-dc-dc-1
+  vendor_ref: DC/DC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  fixed_in_revision: D
+  peripheral: power
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.12'
+    page: 16
+- id: nxp-lpc2132-watchdog-wdt-1
+  vendor_ref: WDT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: watchdog
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.13'
+    page: 17
+- id: nxp-lpc2132-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '3.14'
+    page: 18
+- id: nxp-lpc2132-system-esd-1
+  vendor_ref: ESD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  fixed_in_revision: C
+  peripheral: system
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '4.1'
+    page: 19
+  tags:
+  - esd
+- id: nxp-lpc2132-system-esd-2
+  vendor_ref: ESD.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: system
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '4.2'
+    page: 19
+  tags:
+  - esd
+- id: nxp-lpc2132-rtc-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: rtc
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '5.1'
+    page: 20
+- id: nxp-lpc2132-gpio-note-2
+  vendor_ref: Note.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '5.2'
+    page: 20
+- id: nxp-lpc2132-gpio-note-3
+  vendor_ref: Note.3
+  reference_only: true
+  vendor: nxp
+  family: lpc2132
+  part_numbers:
+  - LPC2132
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC2132
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2132
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2132.pdf
+    section: '5.3'
+    page: 20
