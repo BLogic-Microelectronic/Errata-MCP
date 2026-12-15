@@ -222,8 +222,12 @@ class ErrataDataset:
         self._by_id = {r.id: r for r in self.records}
         # Records each revision map covers, keyed by the map object's id(): the
         # maps live as long as the data set, and every tool call needs this list.
+        covered: dict[int, list[ErrataRecord]] = {id(m): [] for m in self.revision_maps}
+        for r, maps in zip(self.records, _covering_maps(self.revision_maps, self.records)):
+            for m in maps:
+                covered[id(m)].append(r)
         self._covered: dict[int, tuple[RevisionMap, tuple[ErrataRecord, ...]]] = {
-            id(m): (m, tuple(r for r in self.records if _covers(m, r))) for m in self.revision_maps
+            id(m): (m, tuple(covered[id(m)])) for m in self.revision_maps
         }
         self._chips = tuple(
             ChipInfo(
@@ -363,6 +367,30 @@ def _covers(m: RevisionMap, r: ErrataRecord) -> bool:
             for b in r.part_numbers
         )
     )
+
+
+def _covering_maps(
+    maps: Iterable[RevisionMap], records: Iterable[ErrataRecord]
+) -> list[tuple[RevisionMap, ...]]:
+    """For each record, in order, the maps that cover it, in map order.
+
+    ``_covers`` only looks at maps of the record's own vendor and family, and
+    only at the record's vendor, family and part numbers, so maps are grouped
+    by family and the answer is reused for records with the same parts. This
+    keeps loading linear in the number of records instead of maps x records.
+    """
+    by_family: dict[tuple[str, str], list[RevisionMap]] = {}
+    for m in maps:
+        by_family.setdefault((m.vendor, m.family), []).append(m)
+    memo: dict[tuple[str, str, tuple[str, ...]], tuple[RevisionMap, ...]] = {}
+    out: list[tuple[RevisionMap, ...]] = []
+    for r in records:
+        key = (r.vendor, r.family, r.part_numbers)
+        hit = memo.get(key)
+        if hit is None:
+            hit = memo[key] = tuple(m for m in by_family.get(key[:2], ()) if _covers(m, r))
+        out.append(hit)
+    return out
 
 
 def _maps_overlap(a: RevisionMap, b: RevisionMap) -> bool:
@@ -559,20 +587,24 @@ def _check_cross_file(located: list[_Located], maps: list[RevisionMap]) -> list[
     out: list[ValidationProblem] = []
 
     # Revision maps of one family must not claim the same parts.
-    for i, a in enumerate(maps):
-        for b in maps[i + 1 :]:
-            if _maps_overlap(a, b):
-                out.append(
-                    ValidationProblem(
-                        Path(f"data/{a.vendor}/{a.family}"),
-                        "",
-                        f"revision maps for {list(a.part_numbers)} and {list(b.part_numbers)} overlap; list the narrower parts in excluded_part_prefixes of the wider map",
-                    )
+    family_maps: dict[tuple[str, str], list[RevisionMap]] = {}
+    for m in maps:
+        family_maps.setdefault((m.vendor, m.family), []).append(m)
+    pairs = [(a, b) for group in family_maps.values() for i, a in enumerate(group) for b in group[i + 1 :]]
+    for a, b in pairs:
+        if _maps_overlap(a, b):
+            out.append(
+                ValidationProblem(
+                    Path(f"data/{a.vendor}/{a.family}"),
+                    "",
+                    f"revision maps for {list(a.part_numbers)} and {list(b.part_numbers)} overlap; list the narrower parts in excluded_part_prefixes of the wider map",
                 )
+            )
 
     vocab = peripheral_vocabulary()
     seen_ids: dict[str, Path] = {}
-    for x in located:
+    coverage = _covering_maps(maps, (x.record for x in located))
+    for x, covering in zip(located, coverage):
         r, file, loc = x.record, x.file, x.loc
         if r.id in seen_ids:
             out.append(ValidationProblem(file, f"{loc}/id", f"duplicate id, also in {seen_ids[r.id]}"))
@@ -594,7 +626,6 @@ def _check_cross_file(located: list[_Located], maps: list[RevisionMap]) -> list[
             if rev_name not in r.affected_silicon_revisions:
                 out.append(ValidationProblem(file, f"{loc}/partially_affected_revisions", f"{rev_name!r} must also be in affected_silicon_revisions"))
 
-        covering = [m for m in maps if _covers(m, r)]
         if not covering:
             out.append(ValidationProblem(file, f"{loc}/part_numbers", "no revision map covers these parts"))
             continue
