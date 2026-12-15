@@ -22,7 +22,8 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 `tests/query/test_nxp_lpc55_data.py`; the ARM7/ARM9 sheets by
 `tests/query/test_nxp_lpc2_32_data.py`,
 `tests/query/test_nxp_lpc23_24_32_data.py`, `tests/query/test_nxp_lpc21_22_data.py`,
-`tests/query/test_nxp_lpc21_23_24_data.py` and `tests/query/test_nxp_lpc2109_2292_data.py`. A sheet that prints only a month (or
+`tests/query/test_nxp_lpc21_23_24_data.py`, `tests/query/test_nxp_lpc2109_2292_data.py` and
+`tests/query/test_nxp_lpc22_32_236x_data.py`. A sheet that prints only a month (or
 no date) is cited with `YYYY-MM` (or null) under schema v0.4 (P21); no day is
 filled in.
 
@@ -108,6 +109,11 @@ filled in.
 | LPC2470, LPC2478 | ES_LPC2470_78 | Rev. 8.1 (2012-07-01) | 9 |
 | LPC2109, LPC2119, LPC2129 | ES_LPC2109_19_29_00 | Rev. 3 (2011-04-01) | 31 |
 | LPC2292, LPC2294 | ES_LPC2292_94_00 | Rev. 3 (2011-04-01) | 31 |
+| LPC2212, LPC2214 | ES_LPC2212_14_00 | Rev. 3 (2011-04-01) | 24 |
+| LPC3220 | ES_LPC3220 | Rev. 9 (2011-06-01) | 10 |
+| LPC2365, LPC2367 | ES_LPC2365_67 | Rev. 6.1 (2012-07-01) | 10 |
+| LPC2361 | ES_LPC2361 | Rev. 8.1 (2012-07-01) | 9 |
+| LPC2362 | ES_LPC2362 | Rev. 7.1 (2012-07-01) | 10 |
 
 ## LPC55S6x
 
@@ -766,6 +772,29 @@ where the contents list sits. The contents list is used instead.
   gives 0424.
 - The /01 sheets ES_LPC2109_19_29_01 and ES_LPC2292_94_01 have the /01
   problem (see below).
+
+## LPC2212/14, LPC3220, LPC2365/67, LPC2361 and LPC2362
+
+- Errata sheets ES_LPC2212_14_00 Rev. 3 ("20110401", 1 April 2011; the
+  product page says 5 May 2011), ES_LPC3220 Rev. 9 ("20110601", 1 June 2011;
+  the product page says 7 June 2011), ES_LPC2365_67 Rev. 6.1, ES_LPC2361
+  Rev. 8.1 and ES_LPC2362 Rev. 7.1 ("20120701", 1 July 2012; the product
+  pages say 24, 23 and 24 July 2012), each date as printed on the first page
+  and as "Date of release"; the printed date is used. Each read twice on
+  www.nxp.com on 2026-12-15; the addresses are the ones NXP's product pages
+  (LPC2212FBD144, LPC3220FET296, LPC2365FBD100, LPC2361FBD100) list.
+- Data is in `data/nxp/lpc2212/`, `lpc3220/`, `lpc2365/`, `lpc2361/` and
+  `lpc2362/`, with the conventions of the sections above.
+- ES_LPC2212_14_00 has the tables of ES_LPC2114_24_00 (20 + 3 + 1 entries,
+  revisions `A` and `B`, IAP.1 date code 0424, Reset.1 fixed from `B` on);
+  the /00 parts are listed under LPC2212 and LPC2214. ES_LPC2212_14_01 (not
+  read) has the /01 problem and is left out.
+- ES_LPC3220 has the tables of ES_LPC3240 without Ethernet.1 (9 + 1 entries,
+  revisions `-` and `A`); its /01 parts are revision `A` and are listed
+  under LPC3220, as for LPC3250.
+- ES_LPC2365_67 has the tables of ES_LPC2377 (revisions `A`, `B` and `D`,
+  no `-`). ES_LPC2361 and ES_LPC2362 list revisions `B` and `D`; CAN.1,
+  Deep power-down.1 and VBAT.1 list `B` only. Table 3 says n/a in all three.
 
 ## Not covered
 
