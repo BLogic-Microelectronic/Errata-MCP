@@ -1,0 +1,184 @@
+# NXP LPC1342/43 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC134X ("Errata sheet LPC1342/43"), Rev. 6.2,
+# 2013-09-13 (revision history "6.2 20130913"; first page "13 September 2013").
+# Section 3 (functional problems, Table 2, seven entries) and section 5 (errata
+# notes, Table 4, one entry); Table 3 (AC/DC deviations) is empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Table 1 lists one device revision, 'A' (the initial one), and every row
+#   lists it; fixed_in_revision is null.
+# - part_numbers are the base part numbers of the document keywords.
+# - page is the page footer ("N of 12") where the section starts.
+# - Peripheral classes are ours: ISP.1 and ISP.2 (USB ISP mode) are rom, USB.1
+#   and Note.1 (supply range for USB) are usb_otg as for LPC176x, VDD.1 (supply
+#   ramp) is power.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc134x-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc134x
+  part_numbers:
+  - LPC1342
+  - LPC1343
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC134X
+    document_revision: '6.2'
+    date: '2013-09-13'
+    title: Errata sheet LPC1342/43
+    url: https://www.nxp.com/docs/en/errata/ES_LPC134X.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc134x-adc-adc-2
+  vendor_ref: ADC.2
+  reference_only: true
+  vendor: nxp
+  family: lpc134x
+  part_numbers:
+  - LPC1342
+  - LPC1343
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC134X
+    document_revision: '6.2'
+    date: '2013-09-13'
+    title: Errata sheet LPC1342/43
+    url: https://www.nxp.com/docs/en/errata/ES_LPC134X.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc134x-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc134x
+  part_numbers:
+  - LPC1342
+  - LPC1343
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC134X
+    document_revision: '6.2'
+    date: '2013-09-13'
+    title: Errata sheet LPC1342/43
+    url: https://www.nxp.com/docs/en/errata/ES_LPC134X.pdf
+    section: '3.3'
+    page: 7
+- id: nxp-lpc134x-rom-isp-1
+  vendor_ref: ISP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc134x
+  part_numbers:
+  - LPC1342
+  - LPC1343
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC134X
+    document_revision: '6.2'
+    date: '2013-09-13'
+    title: Errata sheet LPC1342/43
+    url: https://www.nxp.com/docs/en/errata/ES_LPC134X.pdf
+    section: '3.4'
+    page: 8
+- id: nxp-lpc134x-rom-isp-2
+  vendor_ref: ISP.2
+  reference_only: true
+  vendor: nxp
+  family: lpc134x
+  part_numbers:
+  - LPC1342
+  - LPC1343
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC134X
+    document_revision: '6.2'
+    date: '2013-09-13'
+    title: Errata sheet LPC1342/43
+    url: https://www.nxp.com/docs/en/errata/ES_LPC134X.pdf
+    section: '3.5'
+    page: 9
+- id: nxp-lpc134x-usbotg-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc134x
+  part_numbers:
+  - LPC1342
+  - LPC1343
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC134X
+    document_revision: '6.2'
+    date: '2013-09-13'
+    title: Errata sheet LPC1342/43
+    url: https://www.nxp.com/docs/en/errata/ES_LPC134X.pdf
+    section: '3.6'
+    page: 10
+- id: nxp-lpc134x-power-vdd-1
+  vendor_ref: VDD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc134x
+  part_numbers:
+  - LPC1342
+  - LPC1343
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC134X
+    document_revision: '6.2'
+    date: '2013-09-13'
+    title: Errata sheet LPC1342/43
+    url: https://www.nxp.com/docs/en/errata/ES_LPC134X.pdf
+    section: '3.7'
+    page: 11
+- id: nxp-lpc134x-usbotg-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc134x
+  part_numbers:
+  - LPC1342
+  - LPC1343
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC134X
+    document_revision: '6.2'
+    date: '2013-09-13'
+    title: Errata sheet LPC1342/43
+    url: https://www.nxp.com/docs/en/errata/ES_LPC134X.pdf
+    section: '5.1'
+    page: 11

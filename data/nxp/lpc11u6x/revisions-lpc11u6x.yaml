@@ -1,0 +1,30 @@
+# Silicon revisions of the LPC11U6x, from NXP errata sheet ES_LPC11U6X ("Errata
+# sheet LPC11U6x"), Rev. 1.5, 2024-01-19.
+# Section 1 (Product identification, Table 1): field R near the end of the
+# date-code line of the top-side marking ("xxxyywwxR[x]") gives the revision;
+# only 'A' (initial) is listed. The sheet gives no register value.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc11u6x
+part_numbers: [LPC11U66, LPC11U67, LPC11U68]
+id_source:
+  location: Package marking, date-code line
+  field: Revision letter (field R)
+  notes: >-
+    Field R near the end of the date-code line of the top-side marking
+    ("xxxyywwxR[x]"). No register that holds the revision is given in the
+    errata sheet.
+revisions:
+  - name: A
+    id_value: A
+    notes: Initial device revision.
+source:
+  document_id: ES_LPC11U6X
+  document_revision: "1.5"
+  date: "2024-01-19"
+  title: Errata sheet LPC11U6x
+  url: https://www.nxp.com/docs/en/errata/ES_LPC11U6X.pdf
+  section: "1"
+  page: 2

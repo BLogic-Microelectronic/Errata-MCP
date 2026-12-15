@@ -1,0 +1,158 @@
+# NXP LPC11U3x errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC11U3X ("Errata sheet LPC11U3x"), Rev. 3.2,
+# 2018-03-07 (revision history "3.2 20180307"; first page "7 March 2018").
+# Section 3 (functional problems, Table 2, five entries) and section 5 (errata
+# notes, Table 4, one entry); Table 3 (AC/DC deviations) is empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Table 1 lists one device revision, 'A' (the initial one), and every row
+#   lists it; fixed_in_revision is null.
+# - part_numbers are the base part numbers of the document keywords.
+#   LPC11U37HFBD64 is covered by LPC11U37.
+# - Table 2 prints the last id as USB.ROM.3; its section heading and the
+#   revision history say USB_ROM.3, which vendor_ref uses.
+# - page is the page footer ("N of 14") where the section starts.
+# - Peripheral classes are ours: the USB_ROM entries (USB driver in ROM) are
+#   rom, Note.1 (pin glitch at power-up) is gpio.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc11u3x-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u3x
+  part_numbers:
+  - LPC11U34
+  - LPC11U35
+  - LPC11U36
+  - LPC11U37
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC11U3X
+    document_revision: '3.2'
+    date: '2018-03-07'
+    title: Errata sheet LPC11U3x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U3X.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc11u3x-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u3x
+  part_numbers:
+  - LPC11U34
+  - LPC11U35
+  - LPC11U36
+  - LPC11U37
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC11U3X
+    document_revision: '3.2'
+    date: '2018-03-07'
+    title: Errata sheet LPC11U3x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U3X.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc11u3x-rom-usb-rom-1
+  vendor_ref: USB_ROM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u3x
+  part_numbers:
+  - LPC11U34
+  - LPC11U35
+  - LPC11U36
+  - LPC11U37
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC11U3X
+    document_revision: '3.2'
+    date: '2018-03-07'
+    title: Errata sheet LPC11U3x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U3X.pdf
+    section: '3.3'
+    page: 6
+- id: nxp-lpc11u3x-rom-usb-rom-2
+  vendor_ref: USB_ROM.2
+  reference_only: true
+  vendor: nxp
+  family: lpc11u3x
+  part_numbers:
+  - LPC11U34
+  - LPC11U35
+  - LPC11U36
+  - LPC11U37
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC11U3X
+    document_revision: '3.2'
+    date: '2018-03-07'
+    title: Errata sheet LPC11U3x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U3X.pdf
+    section: '3.4'
+    page: 10
+- id: nxp-lpc11u3x-rom-usb-rom-3
+  vendor_ref: USB_ROM.3
+  reference_only: true
+  vendor: nxp
+  family: lpc11u3x
+  part_numbers:
+  - LPC11U34
+  - LPC11U35
+  - LPC11U36
+  - LPC11U37
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC11U3X
+    document_revision: '3.2'
+    date: '2018-03-07'
+    title: Errata sheet LPC11U3x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U3X.pdf
+    section: '3.5'
+    page: 11
+- id: nxp-lpc11u3x-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11u3x
+  part_numbers:
+  - LPC11U34
+  - LPC11U35
+  - LPC11U36
+  - LPC11U37
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC11U3X
+    document_revision: '3.2'
+    date: '2018-03-07'
+    title: Errata sheet LPC11U3x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11U3X.pdf
+    section: '5.1'
+    page: 13

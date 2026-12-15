@@ -1,0 +1,63 @@
+# NXP LPC11E6x errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC11E6X ("Errata sheet LPC11E6x"), Rev. 1.2,
+# 2024-01-19 (revision history "v. 1.2, 19 January 2024"; first page "19
+# January 2024"). Section 3 (functional problems, Table 2) has two entries;
+# Tables 3 and 4 are empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Table 1 lists one device revision, 'A' (the initial one), and every row
+#   lists it; fixed_in_revision is null.
+# - part_numbers are the base part numbers of the document keywords.
+#   (LPC11E67JBD48, LPC11E68JBD64, LPC11E68JBD100)
+# - page is the page footer ("N / 8") where the section starts.
+# - Peripheral classes are ours: UART.1 is usart, ROM.1 (IAP status) is rom.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc11e6x-usart-uart-1
+  vendor_ref: UART.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11e6x
+  part_numbers:
+  - LPC11E67
+  - LPC11E68
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: ES_LPC11E6X
+    document_revision: '1.2'
+    date: '2024-01-19'
+    title: Errata sheet LPC11E6x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11E6X.pdf
+    section: '3.1'
+    page: 3
+- id: nxp-lpc11e6x-rom-rom-1
+  vendor_ref: ROM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc11e6x
+  part_numbers:
+  - LPC11E67
+  - LPC11E68
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC11E6X
+    document_revision: '1.2'
+    date: '2024-01-19'
+    title: Errata sheet LPC11E6x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC11E6X.pdf
+    section: '3.2'
+    page: 4
