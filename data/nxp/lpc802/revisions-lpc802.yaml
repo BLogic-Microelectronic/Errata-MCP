@@ -1,0 +1,45 @@
+# Silicon revisions of the LPC802, from NXP errata sheet ES_LPC802
+# ("Errata sheet LPC802"), Rev. 1.5, 2019-09-25.
+# Section 1 (Product identification) and Table 1: field "xR" at the end of
+# the date-code line of the top-side marking gives the boot code version and
+# device revision ('0A' to '1D'). The sheet gives no register value, so
+# id_value is null and the revisions are listed as unverified, as for LPC84x.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: '0.2'
+kind: revision_map
+vendor: nxp
+family: lpc802
+part_numbers:
+- LPC802
+id_source:
+  location: Package marking, last line
+  field: Boot code version and device revision (field xR)
+  notes: The last two characters of the date-code line (third line on HVQFN33 and WLCSP16, fourth line
+    on TSSOP20 and TSSOP16). No register that holds the revision is given in the errata sheet; all revisions
+    from 1A on report boot ROM 13.1.
+revisions:
+- name: 0A
+  id_value: null
+  notes: Initial device revision, boot ROM 13.0.
+- name: 1A
+  id_value: null
+  notes: Second device revision, boot ROM 13.1.
+- name: 1B
+  id_value: null
+  notes: Third device revision, boot ROM 13.1.
+- name: 1C
+  id_value: null
+  notes: Fourth device revision, boot ROM 13.1.
+- name: 1D
+  id_value: null
+  notes: Fifth device revision, boot ROM 13.1.
+source:
+  document_id: ES_LPC802
+  document_revision: '1.5'
+  date: '2019-09-25'
+  title: Errata sheet LPC802
+  url: https://www.nxp.com/docs/en/errata/ES_LPC802.pdf
+  section: '1'
+  page: 3
+unverified_fields:
+- revisions

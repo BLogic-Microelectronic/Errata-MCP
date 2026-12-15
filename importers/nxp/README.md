@@ -14,8 +14,9 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 `tests/query/test_nxp_lpc176x_data.py`, `tests/query/test_nxp_lpc177x8x_data.py`,
 `tests/query/test_nxp_lpc43x0_data.py`, `tests/query/test_nxp_lpc18x0_data.py`,
 `tests/query/test_nxp_lpc8xx_data.py`, `tests/query/test_nxp_mcxa_data.py`,
-`tests/query/test_nxp_kinetisk_data.py`, `tests/query/test_nxp_imxrt1060_data.py` and
-`tests/query/test_nxp_lpc11xx_data.py`. A sheet that prints only a month (or
+`tests/query/test_nxp_kinetisk_data.py`, `tests/query/test_nxp_imxrt1060_data.py`,
+`tests/query/test_nxp_lpc11xx_data.py`, `tests/query/test_nxp_lpc18_43_flash_data.py` and
+`tests/query/test_nxp_lpc80x_83x_data.py`. A sheet that prints only a month (or
 no date) is cited with `YYYY-MM` (or null) under schema v0.4 (P21); no day is
 filled in.
 
@@ -29,6 +30,14 @@ filled in.
 | LPC18x0 | ES_LPC18X0 | Rev. 7.2 (2019-09-20) | 28 |
 | LPC845/844 | ES_LPC84X | Rev. 1.3 (2019-11-05) | 1 |
 | LPC804 | ES_LPC804 | Rev. 1.3 (2019-12-12) | 2 |
+| LPC185x/3x/2x/1x (flash) | ES_LPC185X_3X_2X_1X_FLASH | Rev. 6.8 (2019-09-24) | 22 |
+| LPC435x/3x/2x/1x (flash) | ES_LPC435X_3X_2X_1X_FLASH | Rev. 6.8 (2019-09-24) | 22 |
+| LPC436x (flash) | ES_LPC436X_FLASH | Rev. 2.3 (2019-09-24) | 13 |
+| LPC43S70/S50/S30/S20 | ES_LPC43SX0 | Rev. 1.8 (2019-09-20) | 24 |
+| LPC802 | ES_LPC802 | Rev. 1.5 (2019-09-25) | 2 |
+| LPC810/811/812 | ES_LPC81XM | Rev. 3.2 (2018-04-03) | 7 |
+| LPC824/822 | ES_LPC82X | Rev. 1.4 (2022-04-13) | 6 |
+| LPC834/832 | ES_LPC83X | Rev. 1.2 (2022-04-13) | 5 |
 | MCX A17x (mask 0P25N) | MCXA174VLL_0P25N | Rev. 1.1 (2026-04-29) | 9 |
 | MCX A15x/A14x (mask 0P29K) | MCXA156VLL_0P29K | Rev. 2.0 (2025-11-24) | 13 |
 | MCX N94x/N54x (mask 1P02G) | MCXNx4x_1P02G | Rev. 2.0 (2025-01-23) | 33 |
@@ -176,6 +185,80 @@ filled in.
   for LPC55S6x.
 - Peripheral classes: ROM.1 is `rom`; DPD.1 and VDD.1 are `power`.
 - Each sheet read twice on nxp.com on 2026-12-13.
+
+## LPC18xx/LPC43xx flash-based, LPC436x and LPC43Sx0
+
+- Errata sheets ES_LPC185X_3X_2X_1X_FLASH Rev. 6.8 and
+  ES_LPC435X_3X_2X_1X_FLASH Rev. 6.8 (revision history "6.8 20190924", page
+  footers "24 September 2019"), ES_LPC436X_FLASH Rev. 2.3 ("2.3 20190924")
+  and ES_LPC43SX0 Rev. 1.8 ("1.8 20190920", footers "20 September 2019").
+  Each read two or three times on nxp.com on 2026-12-15.
+- Data is in `data/nxp/lpc18flash/`, `lpc43flash/`, `lpc436x/` and
+  `lpc43sx0/`, apart from the flashless LPC18x0 and LPC43x0, whose parts
+  (LPC1850, LPC4350, ...) do not overlap.
+- The two LPC18xx/LPC43xx flash sheets have the same tables: section 3
+  (Table 2, 21 functional problems) and section 4 (Table 3, IBAT.1). Table 1
+  lists revisions `-` (initial, P20), `A` and `B`. No section names a fix;
+  `fixed_in_revision` is the first later revision not listed (`A` for the
+  eight `-`-only rows), null where the row runs to `B`. ISP.1 lists `-` only
+  with boot ROM 11.2; the record keeps `-` as affected. The LPC435x sheet's
+  section 3.15 heading prints USB_ROM.3; Table 2 says USBROM.3.
+- LPC436x: 13 functional problems for revisions `A` (initial) and `B`; no
+  fix is named. PMC.1 lists revision `-`, which this sheet's Table 1 does not
+  have (its text speaks of "LPC43xx Rev '-'" parts). The record lists `A`
+  and `B`, the safe reading, with `affected_silicon_revisions` unverified.
+- LPC43Sx0: 23 functional problems and IBAT.1 for revisions `C`, `D` and
+  `F`. OTP.2 is fixed in `D` (section 3.12); SRAM.1 lists `C` only (date
+  codes up to 1315), so `fixed_in_revision` is `D`. The keywords name
+  LPC43S70 parts, though the title names S50, S30 and S20 only; the records
+  list all four.
+- `part_numbers` are the base part numbers of each sheet's keywords. Entries
+  about one package (EMC.1/EMC.2, RTC.1) or USB0 only (USB.1) cover all parts;
+  the sections say so.
+- Revision maps: field R of the last marking line, with the marking letter
+  as `id_value`, as for LPC18x0 and LPC43x0. No register value is given.
+- Peripheral classes follow LPC18x0/LPC43x0. EEPROM.2 is `flash` (there is
+  no eeprom class). USB.2 names no controller and is `usb_otg`; USB.1 (USB0)
+  is `usb_otg_hs`. AESROM is `rom`.
+
+## LPC802, LPC81xM, LPC82x and LPC83x
+
+- Errata sheets ES_LPC802 Rev. 1.5 (revision history "1.5 20190925", footers
+  "25 September 2019"), ES_LPC81XM Rev. 3.2 ("3.2 20180403", footers "3 April
+  2018"), ES_LPC82X Rev. 1.4 and ES_LPC83X Rev. 1.2. ES_LPC82X and ES_LPC83X
+  print 13 April 2022 on the first page, in the footers and as "Date of
+  release", but "20220104" in the revision history; the records use the
+  printed release date, as for LPC804. Each read two or three times on
+  nxp.com on 2026-12-15. ES_LPC82X is linked from NXP's LPC82x product page
+  (`/docs/en/errata/ES_LPC82X.pdf`); it was read at the www.nxp.com address.
+- Data is in `data/nxp/lpc802/`, `lpc81x/`, `lpc82x/` and `lpc83x/`.
+- LPC802: DPD.1 (`0A`, `1A`, fixed in `1B` per section 3.1) and VDD.1 (AC/DC
+  deviation; `0A` to `1C`, fixed in `1D` per section 4.1).
+- LPC81xM: seven functional problems for `1A`, `2A` and `4C`;
+  `fixed_in_revision` is `4C` where a row stops at `2A`. CMP.1 applies to
+  the LPC810M021FN8 only, so its `part_numbers` list LPC810 alone; section
+  3.1 says it is fixed on "revision C" (`4C`). Table 4 is empty although the
+  contents list a heading 5.1 Note.1.
+- LPC82x and LPC83x: functional problems for `1A` and `1B`; BOD.1 (errata
+  note) has no revision column in Table 4 and section 5.1 says it is fixed on
+  `1B`, so it lists `1A`. Table 2 names SYSOSC.2, while the heading of
+  section 3.2 says SYSOSC.1; the records keep the table's id with
+  `vendor_ref` unverified.
+- The sheets tell revisions apart by the package marking only (field xR,
+  boot code version and revision; on LPC81xM TSSOP16 parts the sheet says to
+  read the boot code version with the ISP command instead). The revision
+  maps have null id values and list `revisions` as unverified, as for LPC84x.
+- Peripheral classes: DPD, PD, VDD and BOD are `power`, SYSOSC is `clock`,
+  FLASHCFG is `flash`, UART is `usart`, CMP is `comparator`.
+
+## Page numbers of these sheets
+
+For the eight sheets above, `page` is the number the sheet's own contents
+list gives for the section, the printed page number counted from the cover
+page. Footer numbers read through a text extract of these PDFs came out one
+higher than the contents list for every section, which cannot be right: in
+ES_LPC802 (7 pages) that would put the legal section on page 7, where the
+contents list sits. The contents list is used instead.
 
 ## MCX A
 

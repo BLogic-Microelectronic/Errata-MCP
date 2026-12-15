@@ -1,0 +1,41 @@
+# Silicon revisions of the LPC81xM, from NXP errata sheet ES_LPC81XM
+# ("Errata sheet LPC81xM"), Rev. 3.2, 2018-04-03.
+# Section 1 (Product identification) and Table 1: field "xR" of the last
+# marking line gives the boot code version and device revision ('1A', '2A',
+# '4C'). The sheet gives no register value, so id_value is null and the
+# revisions are listed as unverified, as for LPC84x.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: '0.2'
+kind: revision_map
+vendor: nxp
+family: lpc81x
+part_numbers:
+- LPC810
+- LPC811
+- LPC812
+id_source:
+  location: Package marking, last line
+  field: Boot code version and device revision (field xR)
+  notes: The last two characters of the last marking line ("xxYWWxR[x]"). On TSSOP16 the line holds only
+    the date code; the sheet says to read the boot code version with the ISP command Read Boot code version
+    (13.1, 13.2 or 13.4). No register value is given.
+revisions:
+- name: 1A
+  id_value: null
+  notes: Initial device revision, boot code 13.1.
+- name: 2A
+  id_value: null
+  notes: Second device revision, boot code 13.2.
+- name: 4C
+  id_value: null
+  notes: Third device revision, boot code 13.4.
+source:
+  document_id: ES_LPC81XM
+  document_revision: '3.2'
+  date: '2018-04-03'
+  title: Errata sheet LPC81xM
+  url: https://www.nxp.com/docs/en/errata/ES_LPC81XM.pdf
+  section: '1'
+  page: 3
+unverified_fields:
+- revisions
