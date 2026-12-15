@@ -41,8 +41,10 @@ RECORD_BUDGET = {
     "st": (31, 33),
     # SPMZ637 (Arm's Cortex-M4F notice, under tm4c123 and tm4c129): the notice
     # gives core revisions (r0p0, r0p1), not TM4C silicon revisions, so the
-    # four records' revisions are unverified.
-    "ti": (20, 20),
+    # four records' revisions are unverified. SLAZ754 COMP_ERR_02: the table
+    # prints it as "COMP_EER_02", so the reader finds no row and its revisions
+    # are unverified.
+    "ti": (21, 21),
 }
 
 # vendor: revision maps with any unverified field
@@ -76,8 +78,10 @@ REVISION_MAP_BUDGET = {
     # were read from the reference manuals (A-025).
     "st": 13,
     # RM48x: the sheets show the package revision code in example markings
-    # without saying which code is which revision (B-116).
-    "ti": 8,
+    # without saying which code is which revision (B-116). MSPM0L130x-Q1
+    # (SLAZ754) and MSPM0C1105/C1106 (SLAZ761): the sheets do not name the
+    # factory-constants register, so id_source is unverified, as on SLAZ741.
+    "ti": 10,
 }
 
 

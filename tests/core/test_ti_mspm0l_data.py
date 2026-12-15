@@ -42,7 +42,14 @@ def test_slaz741_is_complete(real):
 
 def test_shared_version_value(real):
     chip = real.find_chip("MSPM0L1306")
-    assert list(chip.part_numbers) == ["MSPM0L110x", "MSPM0L13xx"]
+    assert list(chip.part_numbers) == [
+        "MSPM0L110x",
+        "MSPM0L1303",
+        "MSPM0L1304",
+        "MSPM0L1305",
+        "MSPM0L1306",
+        "MSPM0L13xx",
+    ]
     assert real.find_chip("MSPM0L1105").key == chip.key
     assert [r.name for r in chip.revisions] == ["C", "D"]
     # C and D both read 1, so the value alone is ambiguous.
