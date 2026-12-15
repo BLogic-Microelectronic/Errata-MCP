@@ -757,3 +757,30 @@ both at the same literature number and revision.
   F55xx one (MSB of the 32-bit word, vectors below 0x8000, application report
   SLAA470). The UCS advisories reuse the SLAZ301AD summaries; the rest reuse
   SLAZ314AD after both texts were read.
+
+### MSP430F5502, F5503, F5506, F5237, F5254, F5257, F5335, F5637
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ293, MSP430F5502 Microcontroller Errata | AC (2021-08-27) | 62 |
+| SLAZ294, MSP430F5503 Microcontroller Errata | AC (2021-08-27) | 62 |
+| SLAZ297, MSP430F5506 Microcontroller Errata | AC (2021-08-27) | 66 |
+| SLAZ534, MSP430F5257 Microcontroller Errata | U (2021-08-27) | 40 |
+| SLAZ537, MSP430F5254 Microcontroller Errata | U (2021-08-27) | 37 |
+| SLAZ543, MSP430F5237 Microcontroller Errata | T (2021-05-11) | 38 |
+| SLAZ275, MSP430F5335 Microcontroller Errata | AB (2021-09-02) | 49 |
+| SLAZ322, MSP430F5637 Microcontroller Errata | AD (2021-09-02) | 54 |
+
+- SLAZ297 lists the same advisories and marks as SLAZ298; SLAZ293 and SLAZ294
+  list those of SLAZ301 without its five ADC advisories. All three cover revisions C to F and reuse the SLAZ301AD and SLAZ314AD
+  summaries. SLAZ297 and SLAZ534 word ADC42 and ADC69 with ADC12 register
+  names, as SLAZ301 does.
+- SLAZ543, SLAZ537 and SLAZ534 cover one revision each (C at TLV 12h, B at
+  20h, B at 20h), so fixed_in_revision is empty for every record.
+- SLAZ275 and SLAZ322 cover revisions D (TLV 22h) and E (23h). The dates are
+  the end of the revision history range ("Changes from August 27, 2021 to
+  September 2, 2021").
+- New summaries: DAC5, PMM26, PORT17 and RTC16 (from SLAZ322, also checked
+  against SLAZ275 for the last three), LDO1 (SLAZ275) and PORT33 (SLAZ543).
+  BSL6 and BSL7 appear in the MSP430F5335 sheet although that part has no USB;
+  the records follow the sheet.
