@@ -1,0 +1,246 @@
+# NXP LPC2102 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC2102 ("Errata sheet LPC2102"), Rev. 2,
+# 2011-03-01 (revision history "2 20110301"; first page, footers and "Date of
+# release" "1 March 2011"). Sections 3 (functional problems, Table 2) and 4
+# (AC/DC deviations, Table 3) are covered: 9 + 2 entries. Table 4 (errata
+# notes) says n/a.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revision identifiers each row lists
+#   ('-', 'A' and 'B', Table 1; '-' is the initial revision, P20).
+# - The sheet gives no "fixed" column and no section names a fix.
+#   fixed_in_revision is the first later revision a row does not list; null
+#   where the row runs to 'B'.
+# - part_numbers: the sheet names the LPC2102 only (keywords).
+# - page is the page the contents list gives for the section.
+# - Peripheral classes are ours, as for LPC214x: Vdd.1 (supply to the core)
+#   is power, I2C1.1 is i2c, ESD.1 (RTCX1 pin) is system (tag esd), VBAT.1
+#   (battery current with the 1.8 V supply pin left open) is power.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc2102-core-core-1
+  vendor_ref: Core.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2102
+  part_numbers:
+  - LPC2102
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: ES_LPC2102
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2102
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2102.pdf
+    section: '3.1'
+    page: 4
+- id: nxp-lpc2102-flash-mam-1
+  vendor_ref: MAM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2102
+  part_numbers:
+  - LPC2102
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: flash
+  source:
+    document_id: ES_LPC2102
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2102
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2102.pdf
+    section: '3.2'
+    page: 5
+- id: nxp-lpc2102-flash-mam-2
+  vendor_ref: MAM.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2102
+  part_numbers:
+  - LPC2102
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: B
+  peripheral: flash
+  source:
+    document_id: ES_LPC2102
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2102
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2102.pdf
+    section: '3.3'
+    page: 5
+- id: nxp-lpc2102-spi-spi-1
+  vendor_ref: SPI.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2102
+  part_numbers:
+  - LPC2102
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: spi
+  source:
+    document_id: ES_LPC2102
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2102
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2102.pdf
+    section: '3.4'
+    page: 6
+- id: nxp-lpc2102-spi-ssp-1
+  vendor_ref: SSP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2102
+  part_numbers:
+  - LPC2102
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  source:
+    document_id: ES_LPC2102
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2102
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2102.pdf
+    section: '3.5'
+    page: 7
+- id: nxp-lpc2102-timer-timer-1
+  vendor_ref: Timer.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2102
+  part_numbers:
+  - LPC2102
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: timer
+  source:
+    document_id: ES_LPC2102
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2102
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2102.pdf
+    section: '3.6'
+    page: 8
+- id: nxp-lpc2102-power-vdd-1
+  vendor_ref: Vdd.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2102
+  part_numbers:
+  - LPC2102
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: power
+  source:
+    document_id: ES_LPC2102
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2102
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2102.pdf
+    section: '3.7'
+    page: 9
+- id: nxp-lpc2102-i2c-i2c1-1
+  vendor_ref: I2C1.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2102
+  part_numbers:
+  - LPC2102
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: i2c
+  source:
+    document_id: ES_LPC2102
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2102
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2102.pdf
+    section: '3.8'
+    page: 9
+- id: nxp-lpc2102-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2102
+  part_numbers:
+  - LPC2102
+  affected_silicon_revisions:
+  - '-'
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2102
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2102
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2102.pdf
+    section: '3.9'
+    page: 10
+- id: nxp-lpc2102-system-esd-1
+  vendor_ref: ESD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2102
+  part_numbers:
+  - LPC2102
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: system
+  source:
+    document_id: ES_LPC2102
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2102
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2102.pdf
+    section: '4.1'
+    page: 11
+  tags:
+  - esd
+- id: nxp-lpc2102-power-vbat-1
+  vendor_ref: VBAT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2102
+  part_numbers:
+  - LPC2102
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: power
+  source:
+    document_id: ES_LPC2102
+    document_revision: '2'
+    date: '2011-03-01'
+    title: Errata sheet LPC2102
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2102.pdf
+    section: '4.2'
+    page: 11

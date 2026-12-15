@@ -1,0 +1,175 @@
+# NXP LPC2220 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC2220 ("Errata sheet LPC2220"), Rev. 2,
+# 2011-04-01 (revision history "2 20110401"; first page, footers and "Date of
+# release" "1 April 2011"). Sections 3 (functional problems, Table 2) and 5
+# (errata notes, Table 4) are covered: 6 + 1 entries. Table 3 (AC/DC
+# deviations) says n/a.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revision identifiers each row lists
+#   ('-' initial, 'B' second and 'C' third, Table 1; '-' is P20; there is no
+#   'A').
+# - The sheet gives no "fixed" column and no section names a fix. SPI.1 and
+#   Timer0.1 list '-' and 'B', so they are fixed in 'C'; elsewhere null.
+# - Table 2 prints CORE.1, the heading Core.1; vendor_ref keeps the table's
+#   form.
+# - part_numbers: the sheet names the LPC2220 only (keywords).
+# - The product page dates this revision 5 May 2011; the records use the
+#   sheet's own date.
+# - page is the page the contents list gives for the section.
+# - Peripheral classes are those of LPC2210.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc2220-core-core-1
+  vendor_ref: CORE.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2220
+  part_numbers:
+  - LPC2220
+  affected_silicon_revisions:
+  - '-'
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: ES_LPC2220
+    document_revision: '2'
+    date: '2011-04-01'
+    title: Errata sheet LPC2220
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2220.pdf
+    section: '3.1'
+    page: 4
+- id: nxp-lpc2220-spi-spi-1
+  vendor_ref: SPI.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2220
+  part_numbers:
+  - LPC2220
+  affected_silicon_revisions:
+  - '-'
+  - B
+  fixed_in_revision: C
+  peripheral: spi
+  source:
+    document_id: ES_LPC2220
+    document_revision: '2'
+    date: '2011-04-01'
+    title: Errata sheet LPC2220
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2220.pdf
+    section: '3.2'
+    page: 5
+- id: nxp-lpc2220-spi-ssp-1
+  vendor_ref: SSP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2220
+  part_numbers:
+  - LPC2220
+  affected_silicon_revisions:
+  - '-'
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: spi
+  source:
+    document_id: ES_LPC2220
+    document_revision: '2'
+    date: '2011-04-01'
+    title: Errata sheet LPC2220
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2220.pdf
+    section: '3.3'
+    page: 6
+- id: nxp-lpc2220-timer-timer0-1
+  vendor_ref: Timer0.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2220
+  part_numbers:
+  - LPC2220
+  affected_silicon_revisions:
+  - '-'
+  - B
+  fixed_in_revision: C
+  peripheral: timer
+  source:
+    document_id: ES_LPC2220
+    document_revision: '2'
+    date: '2011-04-01'
+    title: Errata sheet LPC2220
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2220.pdf
+    section: '3.4'
+    page: 6
+- id: nxp-lpc2220-timer-timer-1
+  vendor_ref: Timer.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2220
+  part_numbers:
+  - LPC2220
+  affected_silicon_revisions:
+  - '-'
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: timer
+  source:
+    document_id: ES_LPC2220
+    document_revision: '2'
+    date: '2011-04-01'
+    title: Errata sheet LPC2220
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2220.pdf
+    section: '3.5'
+    page: 7
+- id: nxp-lpc2220-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2220
+  part_numbers:
+  - LPC2220
+  affected_silicon_revisions:
+  - '-'
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2220
+    document_revision: '2'
+    date: '2011-04-01'
+    title: Errata sheet LPC2220
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2220.pdf
+    section: '3.6'
+    page: 8
+- id: nxp-lpc2220-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2220
+  part_numbers:
+  - LPC2220
+  affected_silicon_revisions:
+  - '-'
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC2220
+    document_revision: '2'
+    date: '2011-04-01'
+    title: Errata sheet LPC2220
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2220.pdf
+    section: '5.1'
+    page: 9
