@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 
 import pytest
-from errata_guard.core import load_dataset
-from errata_guard.core.tools import (
+from mcu_errata_mcp.core import load_dataset
+from mcu_errata_mcp.core.tools import (
     LIST_CHIPS_FULL_PAGE,
     LIST_CHIPS_MAX_PAGE,
     LIST_CHIPS_SHORT_PAGE,

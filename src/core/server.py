@@ -1,7 +1,7 @@
-"""The errata-guard MCP server.
+"""The mcu-errata-mcp MCP server.
 
 The core registers list_chips, get_errata and get_workaround; extensions (such
-as the query layer) add their own tools through ``errata_guard.extensions``.
+as the query layer) add their own tools through ``mcu_errata_mcp.extensions``.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ CORE_OWNER = "core"
 CORE_TOOL_NAMES = ("list_chips", "get_errata", "get_workaround")
 
 INSTRUCTIONS = (
-    "errata-guard lists known silicon errata (vendor-acknowledged hardware bugs) for "
+    "mcu-errata-mcp lists known silicon errata (vendor-acknowledged hardware bugs) for "
     "microcontrollers. Before writing code for a peripheral, ask for the errata of the "
     "exact chip and, if known, its silicon revision, and apply the workarounds. Every "
     "answer cites its source document; values listed under unverified_fields are uncertain."
@@ -31,9 +31,9 @@ INSTRUCTIONS = (
 
 
 def _package_version() -> str:
-    """The installed errata-guard version, sent to clients as serverInfo.version."""
+    """The installed mcu-errata-mcp version, sent to clients as serverInfo.version."""
     try:
-        return version("errata-guard")
+        return version("mcu-errata-mcp")
     except PackageNotFoundError:  # running from a source tree that is not installed
         return "0+unknown"
 
@@ -45,11 +45,11 @@ def build_server(
 ) -> tuple[MCPServer, list[ExtensionResult]]:
     """Create the server with core tools and extensions registered.
 
-    ``extensions`` defaults to every entry point in the ``errata_guard.extensions``
+    ``extensions`` defaults to every entry point in the ``mcu_errata_mcp.extensions``
     group. Pass ``[]`` for none, or ``[("name", lambda: register)]`` in tests.
     """
     ds = dataset if dataset is not None else load_dataset()
-    server = MCPServer(name="errata-guard", version=_package_version(), instructions=INSTRUCTIONS)
+    server = MCPServer(name="mcu-errata-mcp", version=_package_version(), instructions=INSTRUCTIONS)
     registry = ToolRegistry(server)
     _register_core_tools(registry, ds)
     exts = discover_extensions() if extensions is None else list(extensions)
@@ -63,7 +63,7 @@ def _register_core_tools(registry: ToolRegistry, dataset: ErrataDataset) -> None
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="errata-guard", description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(prog="mcu-errata-mcp", description=__doc__.splitlines()[0])
     parser.add_argument("--data-dir", type=Path, help="data directory (default: bundled data)")
     parser.add_argument("--no-extensions", action="store_true", help="load core tools only")
     args = parser.parse_args(argv)

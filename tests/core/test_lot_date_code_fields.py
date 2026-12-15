@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 
 import pytest
-from errata_guard.core import load_dataset
+from mcu_errata_mcp.core import load_dataset
 
 LOT_TEXT = re.compile(r"lot trace code|date code|production lot|first lot", re.IGNORECASE)
 OPT_OUT = "lot-code-not-a-limit"

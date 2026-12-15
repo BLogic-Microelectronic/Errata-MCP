@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Run the coding tasks in tasks.yaml with and without errata-guard.
+"""Run the coding tasks in tasks.yaml with and without mcu-errata-mcp.
 
 For each task the same prompt goes to a coding agent twice per run: once with
-the errata-guard MCP server connected and once without any MCP server. Both
+the mcu-errata-mcp MCP server connected and once without any MCP server. Both
 conditions get the same hint line, so the only difference is access to the
 errata data. The C code in each answer is checked by checks.py; every answer is
 kept for a person to review.
@@ -14,7 +14,7 @@ Usage (from the repository root)::
 
     # Any other agent: give one command per condition. The prompt arrives on
     # stdin; {mcp_config} is replaced with the path of an MCP config file that
-    # starts this checkout's errata-guard server.
+    # starts this checkout's mcu-errata-mcp server.
     uv run python tests/query/eval/run_eval.py \\
         --cmd-with "my-agent --mcp {mcp_config}" --cmd-without "my-agent"
 
@@ -51,10 +51,10 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[2]
 HINT = "Take known silicon errata for this chip and revision into account."
 CLAUDE_TOOLS = (
-    "mcp__errata-guard__check_before_coding",
-    "mcp__errata-guard__search_errata",
-    "mcp__errata-guard__get_errata",
-    "mcp__errata-guard__get_workaround",
+    "mcp__mcu-errata-mcp__check_before_coding",
+    "mcp__mcu-errata-mcp__search_errata",
+    "mcp__mcu-errata-mcp__get_errata",
+    "mcp__mcu-errata-mcp__get_workaround",
 )
 
 
@@ -88,12 +88,12 @@ def load_tasks(path: Path = HERE / "tasks.yaml") -> list[Task]:
 
 
 def mcp_config(path: Path) -> Path:
-    """An MCP config that starts this checkout's errata-guard server over stdio."""
+    """An MCP config that starts this checkout's mcu-errata-mcp server over stdio."""
     config = {
         "mcpServers": {
-            "errata-guard": {
+            "mcu-errata-mcp": {
                 "command": "uv",
-                "args": ["run", "--project", str(REPO_ROOT), "errata-guard"],
+                "args": ["run", "--project", str(REPO_ROOT), "mcu-errata-mcp"],
             }
         }
     }
@@ -137,7 +137,7 @@ def run_agent(cmd: list[str], prompt: str, timeout: float) -> str:
 def summarize(results: list[Result], tasks: list[Task]) -> str:
     """Markdown table: passes / runs with usable code, per task and condition."""
     lines = [
-        "| Task | Erratum | With errata-guard | Without |",
+        "| Task | Erratum | With mcu-errata-mcp | Without |",
         "| --- | --- | ---: | ---: |",
     ]
     for t in tasks:
@@ -196,8 +196,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--out", type=Path, default=Path("eval-results"))
     parser.add_argument("--task", action="append", help="run only these task ids")
-    parser.add_argument("--cmd-with", help="agent command with errata-guard")
-    parser.add_argument("--cmd-without", help="agent command without errata-guard")
+    parser.add_argument("--cmd-with", help="agent command with mcu-errata-mcp")
+    parser.add_argument("--cmd-without", help="agent command without mcu-errata-mcp")
     parser.add_argument("--timeout", type=float, default=600.0)
     parser.add_argument(
         "--score-only",
@@ -212,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
 
     tasks = [t for t in load_tasks() if not args.task or t.id in args.task]
     (args.out / "answers").mkdir(parents=True, exist_ok=True)
-    config = mcp_config(args.out / "mcp-errata-guard.json")
+    config = mcp_config(args.out / "mcp-mcu-errata-mcp.json")
     empty = args.out / "mcp-none.json"
     empty.write_text('{"mcpServers": {}}', encoding="utf-8")
 

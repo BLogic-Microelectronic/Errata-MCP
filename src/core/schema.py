@@ -1,4 +1,4 @@
-"""JSON Schema loading and validation for errata-guard data files."""
+"""JSON Schema loading and validation for mcu-errata-mcp data files."""
 
 from __future__ import annotations
 
@@ -33,14 +33,14 @@ _SCHEMA_FILES: dict[str, str] = {
 
 def schema_dir() -> Path:
     """Directory holding the JSON Schema files (repo checkout or installed package)."""
-    return package_dir("errata_guard._schema")
+    return package_dir("mcu_errata_mcp._schema")
 
 
 def package_dir(package: str) -> Path:
     """Filesystem directory of a data-only package (works for editable and wheel installs)."""
     spec = importlib.util.find_spec(package)
     if spec is None or not spec.submodule_search_locations:
-        raise FileNotFoundError(f"package {package!r} not found; is errata-guard installed?")
+        raise FileNotFoundError(f"package {package!r} not found; is mcu-errata-mcp installed?")
     return Path(list(spec.submodule_search_locations)[0])
 
 

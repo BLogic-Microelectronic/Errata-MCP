@@ -1,17 +1,17 @@
-# With and without errata-guard: a small eval
+# With and without mcu-errata-mcp: a small eval
 
 Does a coding agent avoid a known silicon erratum more often when it can query
-errata-guard? This directory holds a small, repeatable way to find out.
+mcu-errata-mcp? This directory holds a small, repeatable way to find out.
 
 **Results so far:** two runs, both with a fallback method (sub-agents,
-errata-guard through a shell command, not MCP), so read their READMEs before
+mcu-errata-mcp through a shell command, not MCP), so read their READMEs before
 citing them.
 [`results/2026-12-13-subagent-fallback/`](results/2026-12-13-subagent-fallback/README.md)
-ran the three ESP32 tasks: 9 of 9 answers with errata-guard and 6 of 9 without
+ran the three ESP32 tasks: 9 of 9 answers with mcu-errata-mcp and 6 of 9 without
 passed the checks.
 [`results/2026-12-13-subagent-fallback-st-nordic-ti/`](results/2026-12-13-subagent-fallback-st-nordic-ti/README.md)
 ran the STM32F4, nRF52840 and MSPM0G tasks: 9 of 9 with and 9 of 9 without.
-In most answers without errata-guard the model named the erratum from memory;
+In most answers without mcu-errata-mcp the model named the erratum from memory;
 on MSPM0G it only suspected one and avoided the feature as a precaution. No
 run through MCP has been published yet.
 
@@ -37,7 +37,7 @@ affects the revision named in the prompt.
 
 For every task and run, the same prompt goes to the agent twice:
 
-- **with:** the errata-guard MCP server from this checkout is connected;
+- **with:** the mcu-errata-mcp MCP server from this checkout is connected;
 - **without:** no MCP server is connected.
 
 Both get the same extra line, "Take known silicon errata for this chip and
@@ -51,7 +51,7 @@ in both conditions.
 uv run python tests/query/eval/run_eval.py --runs 3 --out eval-results
 
 # Another agent: one command per condition, prompt on stdin;
-# {mcp_config} becomes the path of an MCP config that starts errata-guard
+# {mcp_config} becomes the path of an MCP config that starts mcu-errata-mcp
 uv run python tests/query/eval/run_eval.py \
     --cmd-with "my-agent --mcp {mcp_config}" --cmd-without "my-agent"
 ```

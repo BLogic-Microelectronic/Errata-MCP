@@ -31,7 +31,7 @@ uv run python importers/espressif/esp_errata_import.py --source /tmp/esp-chip-er
 uv run python importers/espressif/esp_errata_import.py --source /tmp/esp-chip-errata --write
 
 # Check the result like CI does
-uv run errata-guard-validate data
+uv run mcu-errata-mcp-validate data
 ```
 
 To check whether the data is current without keeping a checkout, `--fetch`

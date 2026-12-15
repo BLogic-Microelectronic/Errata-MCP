@@ -214,7 +214,7 @@ def online_problems(links: list[Link], timeout: float = 20.0) -> list[str]:
 def fetch_status(url: str, timeout: float) -> int | str:
     """HTTP status of ``url`` (redirects followed), or the error text."""
     req = urllib.request.Request(
-        url, method="HEAD", headers={"User-Agent": "errata-guard-link-check"}
+        url, method="HEAD", headers={"User-Agent": "mcu-errata-mcp-link-check"}
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:

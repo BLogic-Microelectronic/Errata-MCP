@@ -1,13 +1,13 @@
-"""errata-guard query layer: revision resolution, check_before_coding, search_errata.
+"""mcu-errata-mcp query layer: revision resolution, check_before_coding, search_errata.
 
-Loaded by the server through the ``errata_guard.extensions`` entry point
-(``query = "errata_guard.query:register"`` in pyproject.toml).
+Loaded by the server through the ``mcu_errata_mcp.extensions`` entry point
+(``query = "mcu_errata_mcp.query:register"`` in pyproject.toml).
 """
 
 from __future__ import annotations
 
-from errata_guard.core import ExtensionContext
-from errata_guard.core.resolve import (
+from mcu_errata_mcp.core import ExtensionContext
+from mcu_errata_mcp.core.resolve import (
     AmbiguousRevisionError,
     ChipNotCoveredError,
     resolve_chip,

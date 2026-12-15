@@ -7,8 +7,8 @@ import re
 from pathlib import Path
 
 import pytest
-from errata_guard.core import load_dataset, resolve_revision
-from errata_guard.query import make_query_tools
+from mcu_errata_mcp.core import load_dataset, resolve_revision
+from mcu_errata_mcp.query import make_query_tools
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"

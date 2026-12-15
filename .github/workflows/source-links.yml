@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          uv run errata-guard-report --online --format markdown data | tee -a "$GITHUB_STEP_SUMMARY"
+          uv run mcu-errata-mcp-report --online --format markdown data | tee -a "$GITHUB_STEP_SUMMARY"
           code=${PIPESTATUS[0]}
           set -e
           case "$code" in

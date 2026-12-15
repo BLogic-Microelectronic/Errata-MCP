@@ -7,7 +7,7 @@ depending on the package, while revisions 2 and 3 are D and E.
 from __future__ import annotations
 
 import pytest
-from errata_guard.core import load_dataset, resolve_revision
+from mcu_errata_mcp.core import load_dataset, resolve_revision
 
 from .test_v02 import SOURCE, errata_file, problems, record, write
 

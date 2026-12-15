@@ -1,4 +1,4 @@
-"""Index an ST errata sheet (ESxxxx) to help write errata-guard records.
+"""Index an ST errata sheet (ESxxxx) to help write mcu-errata-mcp records.
 
 This tool never writes finished records. It reads the text of an errata sheet
 and prints what a person needs to write records by hand: the document revision

@@ -15,10 +15,10 @@ import json
 from pathlib import Path
 
 import pytest
-from errata_guard.core import DataValidationError, build_server, load_dataset
-from errata_guard.core.loader import REFERENCE_ONLY_DESCRIPTION
-from errata_guard.core.models import Detectability, WorkaroundStatus
-from errata_guard.query import register
+from mcu_errata_mcp.core import DataValidationError, build_server, load_dataset
+from mcu_errata_mcp.core.loader import REFERENCE_ONLY_DESCRIPTION
+from mcu_errata_mcp.core.models import Detectability, WorkaroundStatus
+from mcu_errata_mcp.query import register
 
 REVMAP = """\
 schema_version: "0.2"

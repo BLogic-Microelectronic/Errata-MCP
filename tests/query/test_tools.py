@@ -4,10 +4,10 @@ import asyncio
 import re
 
 import pytest
-from errata_guard.core import build_server
-from errata_guard.core.extensions import discover_extensions
-from errata_guard.query.prompts import PROMPT_NAME
 from mcp.server.mcpserver.exceptions import ToolError
+from mcu_errata_mcp.core import build_server
+from mcu_errata_mcp.core.extensions import discover_extensions
+from mcu_errata_mcp.query.prompts import PROMPT_NAME
 
 from .conftest import call
 
@@ -54,7 +54,7 @@ def test_prompt_tells_agent_to_check_and_cite(server):
 
 
 def test_prompt_explains_v02_fields():
-    from errata_guard.query.prompts import errata_aware_coding
+    from mcu_errata_mcp.query.prompts import errata_aware_coding
 
     text = errata_aware_coding()
     for field in (
@@ -347,8 +347,8 @@ def test_unverified_revision_table_is_reported(server):
 def test_hardware_damage_ranks_above_every_other_impact():
     from types import SimpleNamespace
 
-    from errata_guard.core import Impact
-    from errata_guard.query.ranking import sort_key
+    from mcu_errata_mcp.core import Impact
+    from mcu_errata_mcp.query.ranking import sort_key
 
     def rec(rid, impact):
         return SimpleNamespace(
@@ -385,7 +385,7 @@ def test_search_with_chip_leaves_out_other_parts(tools):
 
 
 def test_search_peripheral_word_must_match(qdata):
-    from errata_guard.query.search import search
+    from mcu_errata_mcp.query.search import search
 
     records = list(qdata.records)
     assert [h.record.id for h in search(records, "fifo")]  # FIFO alone finds records
@@ -393,7 +393,7 @@ def test_search_peripheral_word_must_match(qdata):
 
 
 def test_search_drops_weak_partial_matches(qdata):
-    from errata_guard.query.search import search
+    from mcu_errata_mcp.query.search import search
 
     records = list(qdata.records)
     # "byte" alone would also match the old-silicon UART erratum; it matches one
@@ -423,7 +423,7 @@ def test_bare_section_needs_a_chip(tools):
 
 def test_revision_as_json_integer_through_the_server():
     """ESP-IDF reports the revision as an integer (301 = v3.1); an agent may send it as one."""
-    from errata_guard.core import load_dataset
+    from mcu_errata_mcp.core import load_dataset
 
     ds = load_dataset()
     if not any(c.vendor == "espressif" for c in ds.chips()):
@@ -460,8 +460,31 @@ def test_search_without_left_out_peripheral_errata_has_no_such_note(tools, query
     assert not any("did not match the other words" in n for n in out.get("notes", []))
 
 
-@pytest.mark.parametrize("query", ["FAKEDOCID-0009 2.5.1", "fakedocid-0009 section 2.5.1"])
+@pytest.mark.parametrize(
+    "query", ["FAKEDOCID-0009 2.5.1", "fakedocid-0009 section 2.5.1"]
+)
 def test_search_by_document_alias(tools, query):
     """A record is found by any id its document carries (P17: ES number or DocID)."""
     out = tools["search_errata"](query=query)
     assert [r["id"] for r in out["results"]] == ["fakest-fk4-can-fake-mailbox"]
+
+
+def test_extensions_in_the_old_group_still_load(monkeypatch):
+    from mcu_errata_mcp.core import extensions
+
+    class EP:
+        def __init__(self, name):
+            self.name = name
+
+        def load(self):
+            return self.name
+
+    groups = {
+        extensions.EXTENSION_GROUP: [EP("query")],
+        extensions.LEGACY_EXTENSION_GROUP: [EP("query"), EP("old_one")],
+    }
+    monkeypatch.setattr(extensions, "entry_points", lambda group: groups[group])
+    assert [name for name, _ in extensions.discover_extensions()] == [
+        "query",
+        "old_one",
+    ]

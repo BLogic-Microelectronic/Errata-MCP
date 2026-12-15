@@ -5,9 +5,9 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-from errata_guard.core import build_server, load_dataset, normalize_id_value
-from errata_guard.core.loader import build_code_letter
 from mcp.server.mcpserver.exceptions import ToolError
+from mcu_errata_mcp.core import build_server, load_dataset, normalize_id_value
+from mcu_errata_mcp.core.loader import build_code_letter
 
 from .test_v02 import errata_file, problems, record, revmap, write
 
@@ -73,7 +73,7 @@ def widget(tmp_path):
     ],
 )
 def test_revision_found_from_a_build_code(widget, value, name):
-    from errata_guard.core import resolve_revision
+    from mcu_errata_mcp.core import resolve_revision
 
     chip = widget.find_chip("GIZMO")
     assert resolve_revision(widget, chip, value).name == name
@@ -147,7 +147,7 @@ def test_shared_letter_asks_for_the_name(shared):
 
 
 def test_full_marking_as_alias_names_one_revision(tmp_path):
-    from errata_guard.core import resolve_revision
+    from mcu_errata_mcp.core import resolve_revision
 
     from .test_other_id_values import revmap as revmap_text
 

@@ -1,10 +1,10 @@
-"""Validate errata-guard data directories against the schema and cross-file rules.
+"""Validate mcu-errata-mcp data directories against the schema and cross-file rules.
 
 Usage::
 
-    errata-guard-validate                    # the repository's data/ directory
-    errata-guard-validate data tests/fixtures/data
-    errata-guard-validate --format github    # GitHub Actions error annotations
+    mcu-errata-mcp-validate                    # the repository's data/ directory
+    mcu-errata-mcp-validate data tests/fixtures/data
+    mcu-errata-mcp-validate --format github    # GitHub Actions error annotations
 
 Exit status: 0 when every directory is valid, 1 when any problem is found,
 2 for usage errors (e.g. a directory that does not exist).
@@ -42,13 +42,13 @@ def validate_dirs(dirs: Sequence[Path]) -> tuple[list[ValidationProblem], list[s
 def _github_line(p: ValidationProblem) -> str:
     message = f"{p.location or '/'}: {p.message}".replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
     file = str(p.file).replace(",", "%2C").replace(":", "%3A")
-    return f"::error file={file},title=errata-guard data::{message}"
+    return f"::error file={file},title=mcu-errata-mcp data::{message}"
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="errata-guard-validate",
-        description="Validate errata-guard YAML data against schema v0.1.",
+        prog="mcu-errata-mcp-validate",
+        description="Validate mcu-errata-mcp YAML data against schema v0.1.",
     )
     parser.add_argument(
         "dirs",

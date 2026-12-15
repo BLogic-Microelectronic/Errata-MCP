@@ -37,7 +37,7 @@ REPO_ROOT = HERE.parents[1]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 USER_AGENT = (
-    "errata-guard-st-freshness (+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
+    "mcu-errata-mcp-st-freshness (+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
 )
 
 
@@ -81,7 +81,7 @@ class Result:
 
 
 def cited_documents(data_dir: Path) -> dict[str, Cited]:
-    from errata_guard.core import load_dataset
+    from mcu_errata_mcp.core import load_dataset
 
     ds = load_dataset(data_dir)
     docs: dict[str, Cited] = defaultdict(lambda: Cited(""))

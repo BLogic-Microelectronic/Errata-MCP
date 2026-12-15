@@ -1,4 +1,4 @@
-"""MCP prompt that tells a coding agent how to use errata-guard while it writes code."""
+"""MCP prompt that tells a coding agent how to use mcu-errata-mcp while it writes code."""
 
 from __future__ import annotations
 
@@ -33,8 +33,8 @@ its source, for example:
 (detectability documentation_only or revision_check), tell the user about it \
 instead of staying silent.
 5. Treat values in unverified_fields as uncertain and say so. Never invent an \
-erratum or a workaround that errata-guard did not return.
-6. An erratum marked reference_only has no summary or workaround in errata-guard: \
+erratum or a workaround that mcu-errata-mcp did not return.
+6. An erratum marked reference_only has no summary or workaround in mcu-errata-mcp: \
 tell the user its id and source link, and that the cited section must be read; do not \
 guess what it says.
 Use search_errata to look up a symptom or an errata number, and get_workaround(id) \

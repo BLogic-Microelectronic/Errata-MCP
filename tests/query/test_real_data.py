@@ -7,13 +7,13 @@ how the query layer reads the core workstream's data/st files.
 """
 
 import pytest
-from errata_guard.core import load_dataset
-from errata_guard.query import (
+from mcp.server.mcpserver.exceptions import ToolError
+from mcu_errata_mcp.core import load_dataset
+from mcu_errata_mcp.query import (
     make_query_tools,
     resolve_chip,
     resolve_revision,
 )
-from mcp.server.mcpserver.exceptions import ToolError
 
 
 @pytest.fixture(scope="module")
@@ -465,7 +465,7 @@ def test_revision_read_from_esptool_output(real, chip, text, name):
 
 @pytest.mark.parametrize("text", ["v3.0 or v3.1", "Chip is ESP32 (revision v2.0)"])
 def test_revision_text_with_no_single_known_version_is_rejected(real, text):
-    from errata_guard.core import UnknownRevisionError
+    from mcu_errata_mcp.core import UnknownRevisionError
 
     with pytest.raises(UnknownRevisionError):
         resolve_revision(real, resolve_chip(real, "ESP32"), text)

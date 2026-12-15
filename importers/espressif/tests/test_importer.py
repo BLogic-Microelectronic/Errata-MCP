@@ -547,7 +547,7 @@ def test_editorial_vocabulary_is_checked(env, field, value, match):
 
 def test_written_fake_data_passes_core_validation(env):
     """The importer's output must load with the core loader (schema + cross-file rules)."""
-    from errata_guard.core import load_dataset
+    from mcu_errata_mcp.core import load_dataset
 
     src, data, sha, write_editorial = env
     write_editorial(_full_editorial(sha))

@@ -1,5 +1,5 @@
 [project]
-name = "errata-guard"
+name = "mcu-errata-mcp"
 version = "0.1.0.dev0"
 description = "Machine-readable MCU silicon errata, served to AI coding agents over MCP."
 readme = "README.md"
@@ -25,14 +25,17 @@ dependencies = [
 ]
 
 [project.scripts]
-errata-guard = "errata_guard.core.server:main"
-errata-guard-validate = "errata_guard.core.validate:main"
-errata-guard-report = "errata_guard.core.report:main"
+mcu-errata-mcp = "mcu_errata_mcp.core.server:main"
+mcu-errata-mcp-validate = "mcu_errata_mcp.core.validate:main"
+mcu-errata-mcp-report = "mcu_errata_mcp.core.report:main"
+# The command before the rename, kept so MCP client configs that start
+# "errata-guard" keep working.
+errata-guard = "mcu_errata_mcp.core.server:main"
 
 # Extensions that add MCP tools to the server. The core loads every entry in this
 # group at start-up; a missing or broken extension is logged and skipped.
-[project.entry-points."errata_guard.extensions"]
-query = "errata_guard.query:register"
+[project.entry-points."mcu_errata_mcp.extensions"]
+query = "mcu_errata_mcp.query:register"
 
 [dependency-groups]
 dev = ["pytest>=8"]

@@ -6,8 +6,8 @@ import re
 from pathlib import Path
 
 import pytest
-from errata_guard.core import load_dataset
-from errata_guard.query import make_query_tools
+from mcu_errata_mcp.core import load_dataset
+from mcu_errata_mcp.query import make_query_tools
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 ES0250_FILE = DATA_DIR / "st" / "stm32l4" / "errata-es0250.yaml"

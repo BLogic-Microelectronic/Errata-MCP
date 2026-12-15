@@ -1,4 +1,4 @@
-"""errata-guard core: data model, loader, schema validation and MCP server.
+"""mcu-errata-mcp core: data model, loader, schema validation and MCP server.
 
 Everything imported here is the public core interface (schema v0.2). After the
 interface is frozen it changes only through a reviewed and approved PR.
@@ -7,7 +7,7 @@ interface is frozen it changes only through a reviewed and approved PR.
 from .errors import (
     AmbiguousChipError,
     DataValidationError,
-    ErrataGuardError,
+    McuErrataMcpError,
     ToolConflictError,
     UnknownChipError,
     UnknownRevisionError,
@@ -71,7 +71,7 @@ __all__ = [
     "Detectability",
     "EXTENSION_GROUP",
     "ErrataDataset",
-    "ErrataGuardError",
+    "McuErrataMcpError",
     "ErrataRecord",
     "ExtensionContext",
     "ExtensionResult",

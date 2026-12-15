@@ -1,13 +1,13 @@
-"""How other modules add MCP tools to the errata-guard server.
+"""How other modules add MCP tools to the mcu-errata-mcp server.
 
 An extension is a function ``register(ctx: ExtensionContext) -> None``. It is
-found through the ``errata_guard.extensions`` entry-point group (the query layer
-is declared in pyproject.toml as ``query = "errata_guard.query:register"``) or
+found through the ``mcu_errata_mcp.extensions`` entry-point group (the query layer
+is declared in pyproject.toml as ``query = "mcu_errata_mcp.query:register"``) or
 passed to ``build_server(extensions=...)`` directly, e.g. in tests.
 
 Example (src/query/__init__.py)::
 
-    from errata_guard.core import ExtensionContext
+    from mcu_errata_mcp.core import ExtensionContext
 
     def register(ctx: ExtensionContext) -> None:
         @ctx.tool(description="Decode a DBGMCU_IDCODE value into chip and revision.")
@@ -51,7 +51,9 @@ from .loader import ErrataDataset
 
 log = logging.getLogger(__name__)
 
-EXTENSION_GROUP = "errata_guard.extensions"
+EXTENSION_GROUP = "mcu_errata_mcp.extensions"
+# The group name before the rename; extensions registered under it still load.
+LEGACY_EXTENSION_GROUP = "errata_guard.extensions"
 
 Extension = Callable[["ExtensionContext"], None]
 F = TypeVar("F", bound=Callable[..., Any])
@@ -234,8 +236,19 @@ class ExtensionResult:
 
 
 def discover_extensions() -> list[tuple[str, Callable[[], Extension]]]:
-    """Entry points in the ``errata_guard.extensions`` group, as (name, loader) pairs."""
-    return [(ep.name, ep.load) for ep in entry_points(group=EXTENSION_GROUP)]
+    """Entry points in the ``mcu_errata_mcp.extensions`` group, as (name, loader) pairs.
+
+    Entry points in the group used before the rename (``errata_guard.extensions``)
+    are loaded too, unless the new group has one with the same name.
+    """
+    found = [(ep.name, ep.load) for ep in entry_points(group=EXTENSION_GROUP)]
+    names = {name for name, _ in found}
+    found += [
+        (ep.name, ep.load)
+        for ep in entry_points(group=LEGACY_EXTENSION_GROUP)
+        if ep.name not in names
+    ]
+    return found
 
 
 def load_extensions(

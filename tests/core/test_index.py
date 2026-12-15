@@ -8,8 +8,8 @@ import shutil
 from pathlib import Path
 
 import pytest
-from errata_guard.core import index
-from errata_guard.core.loader import _load
+from mcu_errata_mcp.core import index
+from mcu_errata_mcp.core.loader import _load
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "data"

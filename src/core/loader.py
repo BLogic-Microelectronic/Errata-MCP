@@ -53,7 +53,9 @@ from .models import (
 from .schema import package_dir, validate_document
 from .vocabulary import peripheral_vocabulary
 
-DATA_DIR_ENV = "ERRATA_GUARD_DATA_DIR"
+DATA_DIR_ENV = "MCU_ERRATA_MCP_DATA_DIR"
+# The variable before the rename, still read when the new one is not set.
+LEGACY_DATA_DIR_ENV = "ERRATA_GUARD_DATA_DIR"
 
 
 # --------------------------------------------------------------------------- #
@@ -425,18 +427,23 @@ def _maps_overlap(a: RevisionMap, b: RevisionMap) -> bool:
 # --------------------------------------------------------------------------- #
 
 
+def _data_dir_env() -> str | None:
+    """$MCU_ERRATA_MCP_DATA_DIR, else the old $ERRATA_GUARD_DATA_DIR."""
+    return os.environ.get(DATA_DIR_ENV) or os.environ.get(LEGACY_DATA_DIR_ENV) or None
+
+
 def default_data_dir() -> Path:
-    """Data directory: $ERRATA_GUARD_DATA_DIR, else the packaged/checked-out data/."""
-    env = os.environ.get(DATA_DIR_ENV)
+    """Data directory: $MCU_ERRATA_MCP_DATA_DIR, else the packaged/checked-out data/."""
+    env = _data_dir_env()
     if env:
         return Path(env)
-    return package_dir("errata_guard._data")
+    return package_dir("mcu_errata_mcp._data")
 
 
 def is_bundled_data(data_dir: str | Path | None = None) -> bool:
     """True when ``data_dir`` resolves to the data shipped with the package
-    (no directory given and no $ERRATA_GUARD_DATA_DIR)."""
-    if data_dir is not None or os.environ.get(DATA_DIR_ENV):
+    (no directory given and no $MCU_ERRATA_MCP_DATA_DIR)."""
+    if data_dir is not None or _data_dir_env():
         return False
     return True
 
@@ -456,7 +463,7 @@ def load_bundled_or(data_dir: str | Path | None = None) -> ErrataDataset:
 
     CI checks the bundled data against the schema on every change; the
     cross-file rules still run here. A data directory of your own (argument
-    or $ERRATA_GUARD_DATA_DIR) is checked in full.
+    or $MCU_ERRATA_MCP_DATA_DIR) is checked in full.
     """
     return _load(data_dir, check_schema=not is_bundled_data(data_dir))
 
@@ -702,7 +709,7 @@ def _source_from_doc(d: dict[str, Any]) -> SourceRef:
 # that the source has to be read; nothing in it comes from the vendor document.
 REFERENCE_ONLY_TITLE = "{ref}: reference only, read the source document"
 REFERENCE_ONLY_DESCRIPTION = (
-    "Reference-only record: errata-guard keeps this erratum's identifier, affected "
+    "Reference-only record: mcu-errata-mcp keeps this erratum's identifier, affected "
     "revisions and a link, but no summary or workaround, because the document's terms "
     "do not allow one. Read the cited section of the source document."
 )

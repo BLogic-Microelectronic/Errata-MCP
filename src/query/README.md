@@ -1,8 +1,8 @@
-# Query layer (`errata_guard.query`)
+# Query layer (`mcu_errata_mcp.query`)
 
-Adds two MCP tools and one prompt to the errata-guard server, on top of the
+Adds two MCP tools and one prompt to the mcu-errata-mcp server, on top of the
 core interface (`INTERFACE.md`). The core loads it through the
-`errata_guard.extensions` entry point.
+`mcu_errata_mcp.extensions` entry point.
 
 | Name | Kind | What it is for |
 | --- | --- | --- |

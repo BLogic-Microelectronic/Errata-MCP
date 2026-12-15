@@ -24,12 +24,12 @@ jobs:
       - name: Install
         run: uv sync --locked
       - name: Validate data/ and test fixtures
-        run: uv run errata-guard-validate --format github data tests/fixtures/data
+        run: uv run mcu-errata-mcp-validate --format github data tests/fixtures/data
       - name: Check the source manifest (sources/) against data/
         run: uv run python importers/sources.py --check
       - name: Check source links and count unverified fields
         shell: bash
-        run: uv run errata-guard-report --format markdown data tests/fixtures/data | tee -a "$GITHUB_STEP_SUMMARY"
+        run: uv run mcu-errata-mcp-report --format markdown data tests/fixtures/data | tee -a "$GITHUB_STEP_SUMMARY"
 
   test:
     name: Tests (Python ${{ matrix.python-version }})

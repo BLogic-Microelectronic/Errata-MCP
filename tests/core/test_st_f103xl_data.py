@@ -6,8 +6,8 @@ import re
 from pathlib import Path
 
 import pytest
-from errata_guard.core import SharedRevisionValueError, load_dataset, resolve_revision
-from errata_guard.query import make_query_tools
+from mcu_errata_mcp.core import SharedRevisionValueError, load_dataset, resolve_revision
+from mcu_errata_mcp.query import make_query_tools
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 ES0346_FILE = DATA_DIR / "st" / "stm32f1" / "errata-es0346.yaml"

@@ -7,8 +7,8 @@ import importlib.util
 from pathlib import Path
 
 import pytest
-from errata_guard.core import load_dataset, resolve_revision
-from errata_guard.core.tools import make_core_tools
+from mcu_errata_mcp.core import load_dataset, resolve_revision
+from mcu_errata_mcp.core.tools import make_core_tools
 
 from .test_v02 import SOURCE, errata_file, problems, record, write
 

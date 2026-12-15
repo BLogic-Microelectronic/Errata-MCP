@@ -1,7 +1,7 @@
 """Chip and silicon-revision resolution, including the edge cases."""
 
 import pytest
-from errata_guard.core import (
+from mcu_errata_mcp.core import (
     AmbiguousChipError,
     ErrataDataset,
     IdSource,
@@ -11,13 +11,13 @@ from errata_guard.core import (
     UnknownChipError,
     UnknownRevisionError,
 )
-from errata_guard.query import (
+from mcu_errata_mcp.query import (
     AmbiguousRevisionError,
     ChipNotCoveredError,
     resolve_chip,
     resolve_revision,
 )
-from errata_guard.query.resolve import uses_version_ids
+from mcu_errata_mcp.query.resolve import uses_version_ids
 
 from .conftest import FAKE_SERIES
 
@@ -163,7 +163,7 @@ def test_uses_version_ids(qdata):
     [("FK407VGT6", True), ("FK407", True), ("FK405RG", False), ("FK405", False)],
 )
 def test_record_applies_to_part(qdata, query, expected):
-    from errata_guard.query.resolve import record_applies_to_part
+    from mcu_errata_mcp.query.resolve import record_applies_to_part
 
     record = next(
         r for r in qdata.records if r.id == "fakest-fk4-ethernet-fake-mac-pause"

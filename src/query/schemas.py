@@ -13,7 +13,7 @@ from typing import Literal, NotRequired
 
 from typing_extensions import TypedDict
 
-# The values of errata_guard.core.models.Detectability, WorkaroundStatus and
+# The values of mcu_errata_mcp.core.models.Detectability, WorkaroundStatus and
 # Impact (a test checks that they stay equal).
 Detectability = Literal["static", "revision_check", "documentation_only"]
 WorkaroundStatus = Literal["available", "partial", "none", "not_summarized"]

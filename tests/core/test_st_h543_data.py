@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
-from errata_guard.core import load_dataset
+from mcu_errata_mcp.core import load_dataset
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 ES0683_FILE = DATA_DIR / "st" / "stm32h5" / "errata-es0683.yaml"

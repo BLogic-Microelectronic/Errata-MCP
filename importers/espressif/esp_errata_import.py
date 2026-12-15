@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Import Espressif silicon errata from a checkout of espressif/esp-chip-errata.
 
-The importer turns the vendor's reStructuredText sources into errata-guard YAML
+The importer turns the vendor's reStructuredText sources into mcu-errata-mcp YAML
 (schema v0.1). It splits the work in two:
 
 * Facts are read from the source on every run: the vendor's errata number, the
@@ -46,7 +46,7 @@ from typing import Any
 from urllib.parse import quote
 
 import yaml
-from errata_guard.core import Impact, canonical_peripheral
+from mcu_errata_mcp.core import Impact, canonical_peripheral
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
@@ -1061,7 +1061,7 @@ def main(argv: list[str] | None = None) -> int:
         "--data-dir",
         type=Path,
         default=DEFAULT_DATA_DIR,
-        help="errata-guard data directory",
+        help="mcu-errata-mcp data directory",
     )
     parser.add_argument(
         "--target",

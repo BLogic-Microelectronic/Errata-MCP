@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""errata-guard's MCP tools as a shell command, for agents that cannot use MCP.
+"""mcu-errata-mcp's MCP tools as a shell command, for agents that cannot use MCP.
 
 The fallback eval (see README.md) gives a coding agent this command instead of
 the MCP server. It calls the same tool functions the server registers and
@@ -19,10 +19,10 @@ import json
 import sys
 from typing import Any
 
-from errata_guard.core import load_dataset
-from errata_guard.core.tools import make_core_tools
-from errata_guard.query import make_query_tools
 from mcp.server.mcpserver.exceptions import ToolError
+from mcu_errata_mcp.core import load_dataset
+from mcu_errata_mcp.core.tools import make_core_tools
+from mcu_errata_mcp.query import make_query_tools
 
 TOOLS = ("check_before_coding", "search_errata", "get_errata", "get_workaround")
 

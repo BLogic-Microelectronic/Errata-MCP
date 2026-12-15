@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 import yaml
-from errata_guard.core import load_dataset
-from errata_guard.core.tools import make_core_tools
-from errata_guard.query import make_query_tools
+from mcu_errata_mcp.core import load_dataset
+from mcu_errata_mcp.core.tools import make_core_tools
+from mcu_errata_mcp.query import make_query_tools
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 

@@ -43,7 +43,7 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 
 def _load_ti_table():
     path = Path(__file__).resolve().parent / "ti_table.py"
-    spec = importlib.util.spec_from_file_location("errata_guard_ti_table", path)
+    spec = importlib.util.spec_from_file_location("mcu_errata_mcp_ti_table", path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module  # dataclasses look the module up
     spec.loader.exec_module(module)
@@ -53,7 +53,7 @@ def _load_ti_table():
 ti_table = _load_ti_table()
 
 USER_AGENT = (
-    "errata-guard-ti-freshness (+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
+    "mcu-errata-mcp-ti-freshness (+https://github.com/BLogic-Microelectronic/mcu-errata-mcp)"
 )
 # Module names may hold underscores ("RTC_A_ERR_02").
 ADVISORY_RE = re.compile(r"\b([A-Z][A-Z0-9_]*?_ERR_\d+)\b")
@@ -87,7 +87,7 @@ class Result(NamedTuple):
 
 
 def cited_documents(data_dir: Path) -> dict[str, Cited]:
-    from errata_guard.core import load_dataset
+    from mcu_errata_mcp.core import load_dataset
 
     ds = load_dataset(data_dir)
     revs: dict[str, set[str]] = {}
