@@ -1,0 +1,109 @@
+# NXP LPC1311/13 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC1311_13 ("Errata sheet LPC1311/13"), Rev. 2.2,
+# 2013-09-13 (revision history "2.2 20130913"; first page "13 September 2013").
+# Section 3 (functional problems, Table 2) has four entries; Table 3 (AC/DC
+# deviations) is empty and the sheet has no errata notes table.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revisions each row lists ('A' and
+#   'B', Table 1). ADC.1 lists 'A' only, so it is fixed in 'B'; elsewhere
+#   fixed_in_revision is null.
+# - part_numbers are the base part numbers of the document keywords. The
+#   LPC1311/01 and LPC1313/01 parts have their own sheet (ES_LPC131X_01, not
+#   covered: a part number cannot hold the /01 suffix), so a query for them
+#   finds this sheet.
+# - page is the page footer ("N of 8") where the section starts.
+# - Peripheral classes are ours: VDD.1 (supply ramp) is power.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc1311-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc1311
+  part_numbers:
+  - LPC1311
+  - LPC1313
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: adc
+  source:
+    document_id: ES_LPC1311_13
+    document_revision: '2.2'
+    date: '2013-09-13'
+    title: Errata sheet LPC1311/13
+    url: https://www.nxp.com/docs/en/errata/ES_LPC1311_13.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc1311-adc-adc-2
+  vendor_ref: ADC.2
+  reference_only: true
+  vendor: nxp
+  family: lpc1311
+  part_numbers:
+  - LPC1311
+  - LPC1313
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC1311_13
+    document_revision: '2.2'
+    date: '2013-09-13'
+    title: Errata sheet LPC1311/13
+    url: https://www.nxp.com/docs/en/errata/ES_LPC1311_13.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc1311-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc1311
+  part_numbers:
+  - LPC1311
+  - LPC1313
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC1311_13
+    document_revision: '2.2'
+    date: '2013-09-13'
+    title: Errata sheet LPC1311/13
+    url: https://www.nxp.com/docs/en/errata/ES_LPC1311_13.pdf
+    section: '3.3'
+    page: 6
+- id: nxp-lpc1311-power-vdd-1
+  vendor_ref: VDD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc1311
+  part_numbers:
+  - LPC1311
+  - LPC1313
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC1311_13
+    document_revision: '2.2'
+    date: '2013-09-13'
+    title: Errata sheet LPC1311/13
+    url: https://www.nxp.com/docs/en/errata/ES_LPC1311_13.pdf
+    section: '3.4'
+    page: 7
