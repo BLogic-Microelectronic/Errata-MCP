@@ -16,6 +16,12 @@ the first run, so there is no weekly schedule. Offline: `python
 importers/nordic/nordic_freshness.py --only nRF52840-Rev3-Errata --html
 nRF52840-Rev3-Errata=err_840.html` with a saved copy of the page.
 
+Engineering-sample errata are not covered for any chip. Nordic also publishes
+errata for engineering samples of the nRF52810, nRF52811, nRF52820, nRF52832,
+nRF52833, nRF52840, nRF5340, nRF54L15, nRF54LM20A, nRF54LM20B, nRF54LS05A/B,
+nRF54LV10A, nRF9151, nRF9160 and nRF9161; the nRF54LS05A/B and nRF54LV10A have
+only engineering-sample errata so far, so they are not in the data.
+
 ## nRF52840
 
 | Revision | Build codes | Document | Version (date) |
@@ -384,17 +390,28 @@ every new or changed anomaly page. Summaries must stay in our own words.
 | Revision | Build codes | Document | Version (date) |
 | --- | --- | --- | --- |
 | 1 | LACA-A0A | nRF9151 Revision 1 Errata | v1.0 (2024-09-04) |
+| 2 | LACA-A1A | nRF9151 Revision 2 Errata | v1.0 (2025-07-01) |
 
 - The files are in `data/nordic/nrf91/`. Ids start with `nordic-nrf91-151-`;
-  `source.document_id` is `nRF9151-Rev1-Errata`, and each record links its
-  anomaly page (`.../errata_nrf9151_rev1/.../anomaly_151_NN.html`).
-- The document lists the same 18 anomalies as the nRF9161 document, all
-  inherited from Engineering B and all for LACA-A0A, and the anomaly pages
-  read the same, so the summaries match the nRF9161 records. The date is the
-  only row of its revision history page (`err_151_changelog.html`). Read
-  2026-12-13.
-- The build code LACA-A0A is the same as the nRF9161's; the revision maps are
-  told apart by part number.
+  `source.document_id` is `nRF9151-Rev2-Errata`, and each record links its
+  anomaly page (`.../errata_nrf9151_rev2/.../anomaly_151_NN.html`).
+- The Revision 1 document lists the same 18 anomalies as the nRF9161
+  document, all inherited from Engineering B and all for LACA-A0A, and the
+  anomaly pages read the same, so the summaries match the nRF9161 records.
+- The Revision 2 document lists the same 18 anomalies again, all marked as
+  inherited from Revision 1 and all for LACA-A1A ("New and inherited
+  anomalies" page), and has no configurations section. Every Revision 2
+  anomaly page was read against the record (read 2026-12-15): symptoms,
+  conditions, workarounds, register addresses and MDK versions are unchanged,
+  so the summaries stay. Following the nRF52 convention, every record now
+  cites the Revision 2 document and affects revisions "1" and "2"; none is
+  fixed and none is new.
+- Dates are the v1.0 rows of each document's revision history page
+  (`err_151_changelog.html`); Revision 2 reads 01.07.2025.
+- Both build codes have letter A (SCHEMA_PROPOSALS.md P19), as on the
+  nRF9160: the revision map lists the full markings as aliases, and the bare
+  letter is refused as naming both revisions. LACA-A0A is also the nRF9161's
+  build code; the revision maps are told apart by part number.
 - Not covered: engineering samples (Engineering B); the nRF9131 has no errata
   document in this data.
 

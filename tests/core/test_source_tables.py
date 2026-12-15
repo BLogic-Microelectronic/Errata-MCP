@@ -469,6 +469,24 @@ def test_ti_simplelink_matrix_keyed_by_advisory_id():
     }
 
 
+def test_ti_simplelink_matrix_with_numbered_advisories():
+    """CC2640R2F errata (SWRZ085): "Table 1.", numbered advisories, "F, G" column."""
+    lines = [
+        "                         Table 1. Advisories Matrix",
+        "                                                                     SILICON",
+        "                                                                    REVISION",
+        "    MODULE             DESCRIPTION                                 AFFECTED",
+        "                                                                      F, G",
+        "    SSI      Advisory 01 \u2014 Slave Mode Can Sample New TX Data        Yes",
+        "             From SYSBUS Clock Domain",
+        "    Clock    Advisory 03\u2014 Reading From Flash While Performing       Yes",
+        "             Clock Switching",
+    ]
+    table = ti_table.matrix("\n".join(lines))
+    assert table.problems == []
+    assert table.rows == {"Advisory 01": ["F", "G"], "Advisory 03": ["F", "G"]}
+
+
 def test_ti_am13_matrix_with_ids_and_yes_no_marks():
     """AM13E230x errata (SLAZ778): "YES"/"NO" marks, the id in the module column."""
     lines = [

@@ -1,0 +1,1018 @@
+# NXP MCX N94x/N54x errata, reference only (schema v0.3).
+# Source: NXP MCXNx4x_1P02G Mask Set Errata for mask 1P02G, Rev. 2.0,
+# 2025-01-23 (printed under the title and in the page footers; the revision
+# history gives only "1/2025"). All 33 errata of the summary table (Table 2)
+# are covered. Read from the PDF the maintainer supplied.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, the mask set, our own peripheral
+# class, the erratum id as the locator and its page. No title, description or
+# workaround is stored; read the entry (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - The sheet covers one mask set and names no fix for any erratum, so
+#   affected_silicon_revisions is that mask set and fixed_in_revision is null.
+#   Parts on the earlier mask 0P02G have their own sheet, not in the data yet.
+# - part_numbers are the 12 products the sheet lists under "This report
+#   applies to mask 1P02G for these products".
+# - page is the page footer ("N / 20") where the erratum's entry starts.
+# - Peripheral classes are ours, from the module prefix of each title: Core is
+#   core, the DWT/ETM and CoreSight AHB-AP entries are debug, CDOG (code
+#   watchdog) is watchdog, DCDC is power, ENC (quadrature encoder) is timer,
+#   ENET is ethernet, FlexCAN is can, LPSPI is spi, LPUART is usart, NPX (the
+#   on-the-fly flash decryption block) is crypto, SAI is sai, SRAM is ram and
+#   uSDHC is sdio.
+# License: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-mcxn-adc-nx4x-err051713
+  vendor_ref: ERR051713
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051713
+    page: 4
+- id: nxp-mcxn-watchdog-nx4x-err052241
+  vendor_ref: ERR052241
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: watchdog
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR052241
+    page: 4
+- id: nxp-mcxn-core-nx4x-err051051
+  vendor_ref: ERR051051
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051051
+    page: 4
+- id: nxp-mcxn-core-nx4x-err050505
+  vendor_ref: ERR050505
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR050505
+    page: 5
+- id: nxp-mcxn-core-nx4x-err050501
+  vendor_ref: ERR050501
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR050501
+    page: 6
+- id: nxp-mcxn-debug-nx4x-err052278
+  vendor_ref: ERR052278
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: debug
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR052278
+    page: 6
+- id: nxp-mcxn-core-nx4x-err050502
+  vendor_ref: ERR050502
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR050502
+    page: 6
+- id: nxp-mcxn-core-nx4x-err050500
+  vendor_ref: ERR050500
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR050500
+    page: 7
+- id: nxp-mcxn-core-nx4x-err050503
+  vendor_ref: ERR050503
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR050503
+    page: 7
+- id: nxp-mcxn-core-nx4x-err050504
+  vendor_ref: ERR050504
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR050504
+    page: 7
+- id: nxp-mcxn-debug-nx4x-err050875
+  vendor_ref: ERR050875
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: debug
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR050875
+    page: 8
+- id: nxp-mcxn-power-nx4x-err051704
+  vendor_ref: ERR051704
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051704
+    page: 8
+- id: nxp-mcxn-timer-nx4x-err051703
+  vendor_ref: ERR051703
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: timer
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051703
+    page: 9
+- id: nxp-mcxn-ethernet-nx4x-err051204
+  vendor_ref: ERR051204
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: ethernet
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051204
+    page: 10
+- id: nxp-mcxn-flash-nx4x-err051993
+  vendor_ref: ERR051993
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: flash
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051993
+    page: 10
+- id: nxp-mcxn-can-nx4x-err052651
+  vendor_ref: ERR052651
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR052651
+    page: 11
+- id: nxp-mcxn-can-nx4x-err052650
+  vendor_ref: ERR052650
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR052650
+    page: 11
+- id: nxp-mcxn-can-nx4x-err052558
+  vendor_ref: ERR052558
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR052558
+    page: 12
+- id: nxp-mcxn-i3c-nx4x-err052122
+  vendor_ref: ERR052122
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: i3c
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR052122
+    page: 12
+- id: nxp-mcxn-i3c-nx4x-err051617
+  vendor_ref: ERR051617
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: i3c
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051617
+    page: 12
+- id: nxp-mcxn-spi-nx4x-err051588
+  vendor_ref: ERR051588
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: spi
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051588
+    page: 12
+- id: nxp-mcxn-usart-nx4x-err051629
+  vendor_ref: ERR051629
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051629
+    page: 13
+- id: nxp-mcxn-crypto-nx4x-err051705
+  vendor_ref: ERR051705
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: crypto
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051705
+    page: 13
+- id: nxp-mcxn-pwm-nx4x-err051374
+  vendor_ref: ERR051374
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: pwm
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051374
+    page: 13
+- id: nxp-mcxn-pwm-nx4x-err051989
+  vendor_ref: ERR051989
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: pwm
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051989
+    page: 14
+- id: nxp-mcxn-pwm-nx4x-err051689
+  vendor_ref: ERR051689
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: pwm
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051689
+    page: 14
+- id: nxp-mcxn-rom-nx4x-err052476
+  vendor_ref: ERR052476
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR052476
+    page: 15
+- id: nxp-mcxn-rom-nx4x-err051998
+  vendor_ref: ERR051998
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051998
+    page: 15
+- id: nxp-mcxn-rom-nx4x-err052108
+  vendor_ref: ERR052108
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR052108
+    page: 15
+- id: nxp-mcxn-rom-nx4x-err052451
+  vendor_ref: ERR052451
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR052451
+    page: 16
+- id: nxp-mcxn-sai-nx4x-err051421
+  vendor_ref: ERR051421
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: sai
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051421
+    page: 16
+- id: nxp-mcxn-ram-nx4x-err051379
+  vendor_ref: ERR051379
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: ram
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR051379
+    page: 16
+- id: nxp-mcxn-sdio-nx4x-err050432
+  vendor_ref: ERR050432
+  reference_only: true
+  vendor: nxp
+  family: mcxn
+  part_numbers:
+  - MCXN547VPBT
+  - MCXN947VDFT
+  - MCXN546VPBT
+  - MCXN946VDFT
+  - MCXN546VDFT
+  - MCXN547VDFT
+  - MCXN947VKLT
+  - MCXN946VKLT
+  - MCXN547VKLT
+  - MCXN546VKLT
+  - MCXN947VPBT
+  - MCXN946VPBT
+  affected_silicon_revisions:
+  - 1P02G
+  fixed_in_revision: null
+  peripheral: sdio
+  source:
+    document_id: MCXNx4x_1P02G
+    document_revision: '2.0'
+    date: '2025-01-23'
+    title: Mask Set Errata for Mask 1P02G
+    url: https://www.nxp.com/docs/en/errata/MCXNx4x_1P02G.pdf
+    section: ERR050432
+    page: 17
