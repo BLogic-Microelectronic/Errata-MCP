@@ -1,0 +1,33 @@
+# Silicon revisions of the LPC2292, LPC2294, LPC2292/00 and LPC2294/00, from NXP errata sheet
+# ES_LPC2292_94_00 ("Errata sheet LPC2292, LPC2294, LPC2292/00, LPC2294/00"), Rev. 3, 2011-04-01.
+# Section 1 (Product identification, Table 1): field R, the last letter of the
+# last line of the top-side marking ("xxYYWW R"; /00 parts carry an extra
+# "/00" line), gives the revision: 'A' first, 'B' second. The sheet gives no
+# register value.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc2292
+part_numbers: [LPC2292, LPC2294]
+id_source:
+  location: Package marking, last line
+  field: Revision letter (field R)
+  notes: >-
+    The last letter of the last line of the top-side marking ("xxYYWW R");
+    /00 parts carry an extra "/00" line. No register that holds the revision
+    is given in the errata sheet.
+revisions:
+  - name: A
+    id_value: A
+    notes: Initial device revision.
+  - name: B
+    id_value: B
+source:
+  document_id: ES_LPC2292_94_00
+  document_revision: "3"
+  date: "2011-04-01"
+  title: Errata sheet LPC2292, LPC2294, LPC2292/00, LPC2294/00
+  url: https://www.nxp.com/docs/en/errata/ES_LPC2292_94_00.pdf
+  section: "1"
+  page: 3
