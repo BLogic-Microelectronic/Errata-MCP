@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
 from errata_guard.core import load_dataset
 from errata_guard.query import make_query_tools
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = ROOT / "data"
+sys.path.insert(0, str(ROOT / "importers" / "ti"))
+
+import ti_table
+
 G322X = DATA_DIR / "ti" / "mspm0g322x" / "errata-slaz796.yaml"
 G511X = DATA_DIR / "ti" / "mspm0g511x" / "errata-slvsjm6.yaml"
 
@@ -84,3 +90,21 @@ def test_g511x_lookup(real):
     )
     assert b["count"] == c["count"] + 1
     assert all(e["id"].startswith("ti-mspm0g511x-usbotg-") for e in b["errata"])
+
+
+SLVSJM6_LIKE_TABLE = """\
+1 Functional Advisories
+✓ The check mark indicates that the issue is present in the specified revision.
+                                          Rev B
+                                      (Prototype X-
+               Errata Number        Marked Products)        Rev C
+               AES_ERR_01                  ✓                  ✓
+               BSL_ERR_02                  ✓
+6 Advisory Descriptions
+"""
+
+
+def test_heading_lines_above_the_rev_line_are_read_in_order():
+    table = ti_table.matrix(SLVSJM6_LIKE_TABLE)
+    assert table.problems == []
+    assert table.rows == {"AES_ERR_01": ["B", "C"], "BSL_ERR_02": ["B"]}

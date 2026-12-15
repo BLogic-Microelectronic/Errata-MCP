@@ -278,6 +278,9 @@ below), in our own words.
   extract does not show its column, so it was read from TI's HTML view of
   the table, which puts it under Rev B. They are recorded for B and fixed in
   C. The other 64 are marked for both.
+- The CI table check first read only the Rev C marks: the reader put the
+  heading pieces above a "Rev" line after it, so "(Prototype X-" swallowed
+  "Rev B". `ti_table.py` now joins a heading's lines top to bottom.
 - New summaries: BSL_ERR_02 (USB DFU readback without the password),
   I2S_ERR_01, PMCU_ERR_16, UNICOMMI2CT_ERR_01 to _03, UNICOMMSPI_ERR_01,
   UNICOMMUART_ERR_08 and _11, and USB_ERR_01 to _04 (peripheral `usb_otg`,
