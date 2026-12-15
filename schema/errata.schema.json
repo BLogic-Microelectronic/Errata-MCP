@@ -150,6 +150,46 @@
             "hardware_damage"
           ]
         },
+        "date_code": {
+          "description": "Package date codes the erratum affects, only when the document limits it by date code. format: how the date code is written (ST: YWW, last digit of the year then the week). before: first date code that is not affected. through: last date code that is affected. from: first affected date code, with through, for a closed range. also: single date codes outside the range that are affected too. Exactly one of before and through. Agents are told to ask for the date code printed on the package.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "format"
+          ],
+          "properties": {
+            "format": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 20
+            },
+            "before": {
+              "type": "string",
+              "pattern": "^[0-9]{3,6}$"
+            },
+            "through": {
+              "type": "string",
+              "pattern": "^[0-9]{3,6}$"
+            },
+            "from": {
+              "type": "string",
+              "pattern": "^[0-9]{3,6}$"
+            },
+            "also": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9]{3,6}$"
+              },
+              "minItems": 1
+            },
+            "note": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 300
+            }
+          }
+        },
         "source": {
           "$ref": "common.schema.json#/$defs/source"
         },

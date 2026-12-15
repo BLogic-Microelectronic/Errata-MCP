@@ -488,3 +488,23 @@ kept `id_value: null` and `revisions` unverified.
   Revision 1") does not count.
 - Tests: `tests/core/test_id_value_source.py`.
 
+## P23. Package date codes as a field (schema, core, query) — done
+
+Raised in the maintainer's review of 2026-12-15: about 20 ST records say a
+limitation affects only parts with certain package date codes (the
+manufacturing year and week printed on the chip), but the limit was only in
+the record's prose, so an agent could miss that a newer part is fine (for
+example STM32L476 parts with date codes above 609 have a fixed HSI trim).
+Decided by the maintainer the same day: add a structured field for 1.0.
+
+- Schema: optional `date_code` on an errata record: `format` (`YWW`),
+  exactly one of `before` and `through`, optional `from` (needs `through`),
+  optional `also`, optional `note`. Codes are digit strings.
+- Core and query: `ErrataRecord.date_code`; `get_errata`, `get_workaround`,
+  `check_before_coding` and `search_errata` give it, and add a note telling
+  the agent to ask for the date code on the package and to treat the part as
+  affected when it is unknown.
+- Data: 18 ST records, each value copied from the record's own errata
+  sheet. The two STM32F0 WLCSP25 records about how the date code is printed
+  do not get the field, since they do not limit which parts are affected.
+- Tests: `tests/core/test_date_code.py`.

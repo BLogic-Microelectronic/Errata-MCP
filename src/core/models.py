@@ -105,6 +105,37 @@ class HandledBy:
 
 
 @dataclass(frozen=True, slots=True)
+class DateCode:
+    """Which package date codes an erratum affects, when the document says so.
+
+    A date code is the manufacturing week printed on the package (ST: YWW, the
+    last digit of the year and the week). ``before`` is the first date code
+    that is not affected; ``through`` is the last one that is. ``start`` (YAML
+    ``from``) is the first affected one, for a closed range. ``also`` lists
+    single date codes outside the range that are affected too.
+    """
+
+    format: str
+    before: str | None = None
+    through: str | None = None
+    start: str | None = None
+    also: tuple[str, ...] = ()
+    note: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _drop_none(
+            {
+                "format": self.format,
+                "from": self.start,
+                "before": self.before,
+                "through": self.through,
+                "also": list(self.also),
+                "note": self.note,
+            }
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class Workaround:
     status: WorkaroundStatus
     summary: str | None = None
@@ -145,6 +176,7 @@ class ErrataRecord:
     partially_affected_revisions: tuple[str, ...] = ()
     partially_affected_note: str | None = None
     impact: Impact | None = None
+    date_code: DateCode | None = None
     # Schema v0.3: only facts and a link are stored. title, description_summary,
     # trigger_conditions, workaround and detectability are then filled by the
     # loader with fixed text that points to the source (see REFERENCE_ONLY_*).
@@ -178,6 +210,8 @@ class ErrataRecord:
             out["partially_affected_note"] = self.partially_affected_note
         if self.impact is not None:
             out["impact"] = self.impact.value
+        if self.date_code is not None:
+            out["date_code"] = self.date_code.to_dict()
         if self.workaround.handled_by:
             out["handled_by"] = [h.to_dict() for h in self.workaround.handled_by]
         if self.unverified_fields:
@@ -224,6 +258,7 @@ class ErrataRecord:
                 "workaround": self.workaround.to_dict(),
                 "detectability": self.detectability.value,
                 "impact": self.impact.value if self.impact else None,
+                "date_code": self.date_code.to_dict() if self.date_code else None,
                 "source": self.source.to_dict(),
                 "unverified_fields": list(self.unverified_fields),
                 "tags": list(self.tags),

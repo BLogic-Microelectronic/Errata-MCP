@@ -9,7 +9,8 @@ reason can opt out with the tag ``lot-code-not-a-limit``.
 ST records are left out: for ST the fields mirror the "A/-", "P/-" and "N/-"
 cells of the sheet's Table 3 (fixed within the revision), and
 importers/source_tables.py checks them against that table. A date code that
-ST gives only in the limitation's text stays in the record's description.
+ST gives only in the limitation's text goes in the record's date_code field
+(tests/core/test_date_code.py).
 """
 
 from __future__ import annotations

@@ -37,6 +37,9 @@ planned yet").
   move to section 3.
 - [x] **Licence (P8).** Decided 2026-12-13: `data/` is CC BY 4.0 except
   `data/espressif/`, which is CC BY-SA 4.0 (README "License").
+- [x] **Package date codes (P23).** Decided 2026-12-15 by the maintainer:
+  1.0 carries the optional `date_code` field, filled for the 18 ST records
+  whose limitation depends on the package date code.
 - [x] **STM32MP1 and STM32MP2.** Decided 2026-12-15: out of 1.0, since they
   are Cortex-A MPUs. Their 350 records and maps are kept on branch
   `parked/stm32mp`.

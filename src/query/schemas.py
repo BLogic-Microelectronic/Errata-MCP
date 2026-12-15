@@ -28,6 +28,20 @@ Impact = Literal[
 ]
 
 
+# "from" is a Python keyword, so this TypedDict uses the functional form.
+DateCode = TypedDict(
+    "DateCode",
+    {
+        "format": str,
+        "from": NotRequired[str],
+        "before": NotRequired[str],
+        "through": NotRequired[str],
+        "also": NotRequired[list[str]],
+        "note": NotRequired[str],
+    },
+)
+
+
 class ChipRef(TypedDict):
     """The chip group an answer is about."""
 
@@ -80,6 +94,7 @@ class ErratumEntry(TypedDict):
     source: str
     source_url: str
     impact: NotRequired[Impact]
+    date_code: NotRequired[DateCode]
     partially_affected_revisions: NotRequired[list[str]]
     partially_affected_note: NotRequired[str | None]
     partially_affected_at_this_revision: NotRequired[bool]
@@ -123,6 +138,7 @@ class SearchResult(TypedDict):
     partially_affected_revisions: NotRequired[list[str]]
     partially_affected_note: NotRequired[str | None]
     impact: NotRequired[Impact]
+    date_code: NotRequired[DateCode]
     handled_by: NotRequired[list[HandledBy]]
     unverified_fields: NotRequired[list[str]]
     chip: ChipFamilyRef

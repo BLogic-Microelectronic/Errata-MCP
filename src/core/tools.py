@@ -34,6 +34,11 @@ UNVERIFIED_NOTE = (
     "Values named in unverified_fields could not be confirmed from the source "
     "document; check the cited section before relying on them."
 )
+DATE_CODE_NOTE = (
+    "Errata with date_code affect only parts with those package date codes (the "
+    "manufacturing week printed on the chip). Ask the user for the date code on "
+    "the package; if it is unknown, treat the part as affected."
+)
 REFERENCE_ONLY_NOTE = (
     "reference_only errata store only the erratum id, revisions and a link, with no "
     "summary or workaround; read the cited section of the source document before "
@@ -186,6 +191,8 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., Any]]:
             notes.append(UNVERIFIED_NOTE)
         if any(r.reference_only for r in records):
             notes.append(REFERENCE_ONLY_NOTE)
+        if any(r.date_code for r in records):
+            notes.append(DATE_CODE_NOTE)
         if short:
             out["by_peripheral"] = _count_by_peripheral(records)
             out["documents"] = _documents(records)
@@ -237,6 +244,9 @@ def make_core_tools(dataset: ErrataDataset) -> dict[str, Callable[..., Any]]:
             notes.append(PARTIAL_NOTE)
         if record.impact is not None:
             out["impact"] = record.impact.value
+        if record.date_code is not None:
+            out["date_code"] = record.date_code.to_dict()
+            notes.append(DATE_CODE_NOTE)
         if record.workaround.handled_by:
             notes.append(HANDLED_BY_NOTE)
         if record.vendor_ref:
@@ -333,6 +343,7 @@ _SHORT_KEYS = (
     "workaround_status",
     "handled_by",
     "impact",
+    "date_code",
     "unverified_fields",
     "reference_only",
 )

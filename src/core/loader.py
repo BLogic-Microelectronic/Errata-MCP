@@ -37,6 +37,7 @@ from .errors import (
 )
 from .models import (
     ChipInfo,
+    DateCode,
     Detectability,
     ErrataRecord,
     HandledBy,
@@ -660,6 +661,12 @@ def _check_cross_file(located: list[_Located], maps: list[RevisionMap]) -> list[
             out.append(ValidationProblem(file, f"{loc}/unverified_fields", "lists source.page but there is no page"))
         if "vendor_ref" in r.unverified_fields and r.vendor_ref is None:
             out.append(ValidationProblem(file, f"{loc}/unverified_fields", "lists vendor_ref but there is no vendor_ref"))
+        if r.date_code is not None:
+            dc = r.date_code
+            if (dc.before is None) == (dc.through is None):
+                out.append(ValidationProblem(file, f"{loc}/date_code", "needs exactly one of before and through"))
+            if dc.start is not None and dc.through is None:
+                out.append(ValidationProblem(file, f"{loc}/date_code", "from needs through (a closed range)"))
         for name, present in (
             ("impact", r.impact is not None),
             ("partially_affected_revisions", bool(r.partially_affected_revisions)),
@@ -755,6 +762,18 @@ def _record_from_doc(d: dict[str, Any]) -> ErrataRecord:
         partially_affected_revisions=tuple(d.get("partially_affected_revisions", ())),
         partially_affected_note=d.get("partially_affected_note"),
         impact=Impact(d["impact"]) if "impact" in d else None,
+        date_code=_date_code_from_doc(d["date_code"]) if "date_code" in d else None,
+    )
+
+
+def _date_code_from_doc(d: dict[str, Any]) -> DateCode:
+    return DateCode(
+        format=d["format"],
+        before=d.get("before"),
+        through=d.get("through"),
+        start=d.get("from"),
+        also=tuple(d.get("also", ())),
+        note=d.get("note"),
     )
 
 
