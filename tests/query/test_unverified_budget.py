@@ -50,8 +50,10 @@ RECORD_BUDGET = {
     # prints it as "COMP_EER_02", so the reader finds no row and its revisions
     # are unverified. SLAZ279, SLAZ281, SLAZ285 and SLAZ287 FLASH28 and SYS8:
     # the sheets do not say whether Rev N or Rev L is newer, so the fixed
-    # revision N is unverified.
-    "ti": (29, 29),
+    # revision N is unverified. SLAZ354 MPY2: the HTML table marks Rev H and
+    # Rev E but not Rev G, and the PDF text did not show which columns hold
+    # the two marks, so its revisions and fixed revision are unverified.
+    "ti": (30, 31),
 }
 
 # vendor: revision maps with any unverified field
