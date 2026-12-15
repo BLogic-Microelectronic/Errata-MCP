@@ -1,16 +1,18 @@
-# Silicon revisions of the nRF9151, from Nordic Semiconductor's errata document.
-# The document's front page (err_151.html) says it covers the nRF9151 SiP,
-# Revision 1, build code LACA-A0A:
+# Silicon revisions of the nRF9151, from Nordic Semiconductor's errata documents.
+# Their front pages (err_151.html) name the build codes of the nRF9151 SiP:
 #   Revision 1 Errata v1.0 (2024-09-04): LACA-A0A
+#   Revision 2 Errata v1.0 (2025-07-01): LACA-A1A
 # No later nRF9151 errata document was found on docs.nordicsemi.com.
 # Engineering samples (Engineering B) are not covered; their build code was not
 # checked, so it is not known whether it also starts with A.
 #
-# The revision is the first letter of the build code (hardware version), the part
-# after the package and function variant codes (LACA-A0A). Where the build code is
-# printed on the package and how software reads it come from the Product
-# Specification, which was not read for this map, so id_source is listed in
-# unverified_fields and no device_id is given.
+# The revision is named by the build code (the part after the package and
+# function variant codes). Both revisions have hardware version letter A, so
+# the letter alone names both (SCHEMA_PROPOSALS.md P19) and the tools ask for
+# the revision name; the full markings are listed as aliases and name one
+# revision. Where the build code is printed on the package and how software
+# reads it come from the Product Specification, which was not read for this
+# map, so id_source is listed in unverified_fields and no device_id is given.
 schema_version: "0.2"
 kind: revision_map
 vendor: nordic
@@ -20,19 +22,24 @@ id_source:
   location: Package marking (build code)
   field: Build code, first letter (hardware version)
   notes: >-
-    The errata document gives the build code LACA-A0A. Where the code appears
-    on the package and in FICR is not taken from the Product Specification
-    here.
+    The errata documents give build codes LACA-A0A (revision 1) and LACA-A1A
+    (revision 2); both have letter A. Where the code appears on the package
+    and in FICR is not taken from the Product Specification here.
 id_encoding: build_code_letter
 revisions:
   - name: "1"
     id_value: A
+    aliases: [LACA-A0A]
     notes: Build code A0A; LACA (Revision 1 Errata v1.0).
+  - name: "2"
+    id_value: A
+    aliases: [LACA-A1A]
+    notes: Build code A1A; LACA (Revision 2 Errata v1.0).
 source:
-  document_id: nRF9151-Rev1-Errata
+  document_id: nRF9151-Rev2-Errata
   document_revision: v1.0
-  date: "2024-09-04"
-  title: nRF9151 Revision 1 Errata
-  url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/err_151.html
+  date: "2025-07-01"
+  title: nRF9151 Revision 2 Errata
+  url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/err_151.html
   section: Front page
 unverified_fields: [id_source]
