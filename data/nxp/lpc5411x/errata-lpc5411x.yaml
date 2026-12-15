@@ -1,0 +1,334 @@
+# NXP LPC5411x errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC5411X ("Errata sheet LPC5411x"), Rev. 1.9,
+# 2024-01-25 (first page, page footers, "Date of release" and revision
+# history "25 January 2024"). Table 2 lists 15 entries: 14 functional
+# problems (section 3) and VREFP.1, whose section is 4.1 (AC/DC deviations);
+# Tables 3 and 4 are empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Table 1 has one device revision, 'A'; every entry lists 'A' and no
+#   section names a fix, so fixed_in_revision is null.
+# - I2S.2: Table 2 says I2S.2, the heading of section 3.6 says I2S.1 (as
+#   does section 3.5). The record keeps the table's id and lists vendor_ref
+#   as unverified.
+# - USB_ROM.2: Table 2 prints USB.ROM.2, the heading of section 3.13
+#   USB_ROM.2; the record uses USB_ROM.2, like USB_ROM.1.
+# - part_numbers: LPC54114 and LPC54113, the bases of the five keyword
+#   parts. No entry is narrowed to some parts.
+# - page is the page number of the sheet's contents list where the section
+#   starts (the printed page number; page 1 is the cover page).
+# - Peripheral classes are ours: ISP, CRP and USB_ROM are rom, USB (full-speed
+#   device) is usbd, I2S is i2s, USART is usart, PLL is clock, VREFP.1
+#   (deep power-down current) is power.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc5411x-rom-isp-1
+  vendor_ref: ISP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.1'
+    page: 3
+- id: nxp-lpc5411x-rom-isp-2
+  vendor_ref: ISP.2
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.2'
+    page: 4
+- id: nxp-lpc5411x-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.3'
+    page: 4
+- id: nxp-lpc5411x-usbd-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usbd
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.4'
+    page: 5
+- id: nxp-lpc5411x-i2s-i2s-1
+  vendor_ref: I2S.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2s
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.5'
+    page: 5
+- id: nxp-lpc5411x-i2s-i2s-2
+  vendor_ref: I2S.2
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2s
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.6'
+    page: 5
+  unverified_fields:
+  - vendor_ref
+- id: nxp-lpc5411x-i2s-i2s-3
+  vendor_ref: I2S.3
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2s
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.7'
+    page: 6
+- id: nxp-lpc5411x-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.8'
+    page: 6
+- id: nxp-lpc5411x-usart-usart-1
+  vendor_ref: USART.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.9'
+    page: 7
+- id: nxp-lpc5411x-usart-usart-2
+  vendor_ref: USART.2
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.10'
+    page: 7
+- id: nxp-lpc5411x-rom-crp-1
+  vendor_ref: CRP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.11'
+    page: 7
+- id: nxp-lpc5411x-rom-usb-rom-1
+  vendor_ref: USB_ROM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.12'
+    page: 8
+- id: nxp-lpc5411x-rom-usb-rom-2
+  vendor_ref: USB_ROM.2
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.13'
+    page: 8
+- id: nxp-lpc5411x-clock-pll-1
+  vendor_ref: PLL.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '3.14'
+    page: 9
+- id: nxp-lpc5411x-power-vrefp-1
+  vendor_ref: VREFP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc5411x
+  part_numbers:
+  - LPC54114
+  - LPC54113
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC5411X
+    document_revision: '1.9'
+    date: '2024-01-25'
+    title: Errata sheet LPC5411x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC5411X.pdf
+    section: '4.1'
+    page: 9

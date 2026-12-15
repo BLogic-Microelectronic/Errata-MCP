@@ -1,0 +1,38 @@
+# Silicon revisions of the LPC54018JxM/LPC54S018JxM, from NXP errata sheet LPC54018JxM_LPC54S018JxM
+# ("Errata sheet LPC54018JxM_LPC54S018JxM"), Rev. 1.3, 2024-01-27.
+# Section 1 (Product identification) and Table 1: field "xR" of the
+# date-code line of the top-side marking gives the boot code version and
+# device revision. The sheet gives no register value, so id_value is null
+# and the revisions are listed as unverified, as for LPC84x.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: '0.2'
+kind: revision_map
+vendor: nxp
+family: lpc54018jxm
+part_numbers:
+- LPC54018J2M
+- LPC54018J4M
+- LPC54S018J2M
+- LPC54S018J4M
+id_source:
+  location: Package marking, last line
+  field: Boot code version and device revision (field xR)
+  notes: Fourth line of the TFBGA180 marking ("xxxyywwx[R]x"). No register that holds the revision is
+    given in the errata sheet.
+revisions:
+- name: 1B
+  id_value: null
+  notes: Initial device revision, boot ROM 21.1.
+- name: 1C
+  id_value: null
+  notes: Second device revision, boot ROM 21.1.
+source:
+  document_id: LPC54018JxM_LPC54S018JxM
+  document_revision: '1.3'
+  date: '2024-01-27'
+  title: Errata sheet LPC54018JxM_LPC54S018JxM
+  url: https://www.nxp.com/docs/en/errata/LPC54018JxM_LPC54S018JxM.pdf
+  section: '1'
+  page: 2
+unverified_fields:
+- revisions

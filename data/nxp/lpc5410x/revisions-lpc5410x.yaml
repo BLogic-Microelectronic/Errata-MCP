@@ -1,0 +1,36 @@
+# Silicon revisions of the LPC5410x, from NXP errata sheet ES_LPC5410X
+# ("Errata sheet LPC5410x"), Rev. 2.4, 2024-01-19.
+# Section 1 (Product identification) and Table 1: field "xR" of the
+# date-code line of the top-side marking gives the boot code version and
+# device revision. The sheet gives no register value, so id_value is null
+# and the revisions are listed as unverified, as for LPC84x.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: '0.2'
+kind: revision_map
+vendor: nxp
+family: lpc5410x
+part_numbers:
+- LPC54102
+- LPC54101
+id_source:
+  location: Package marking, last line
+  field: Boot code version and device revision (field xR)
+  notes: Fourth line on LQFP64 ("xxxyywwx[R]z"), sixth line on WLCSP49 ("NXP x[R]z"). No register that
+    holds the revision is given in the errata sheet.
+revisions:
+- name: 1B
+  id_value: null
+  notes: Initial device revision, boot code 17.1.
+- name: 1C
+  id_value: null
+  notes: Second device revision, boot code 17.1.
+source:
+  document_id: ES_LPC5410X
+  document_revision: '2.4'
+  date: '2024-01-19'
+  title: Errata sheet LPC5410x
+  url: https://www.nxp.com/docs/en/errata/ES_LPC5410X.pdf
+  section: '1'
+  page: 2
+unverified_fields:
+- revisions

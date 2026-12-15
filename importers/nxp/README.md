@@ -16,8 +16,9 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 `tests/query/test_nxp_lpc8xx_data.py`, `tests/query/test_nxp_mcxa_data.py`,
 `tests/query/test_nxp_kinetisk_data.py`, `tests/query/test_nxp_imxrt1060_data.py`,
 `tests/query/test_nxp_lpc11xx_data.py`, `tests/query/test_nxp_lpc11e_u_data.py`,
-`tests/query/test_nxp_lpc18_43_flash_data.py` and
-`tests/query/test_nxp_lpc80x_83x_data.py`. A sheet that prints only a month (or
+`tests/query/test_nxp_lpc18_43_flash_data.py`,
+`tests/query/test_nxp_lpc80x_83x_data.py` and
+`tests/query/test_nxp_lpc54_51_data.py`. A sheet that prints only a month (or
 no date) is cited with `YYYY-MM` (or null) under schema v0.4 (P21); no day is
 filled in.
 
@@ -39,6 +40,12 @@ filled in.
 | LPC810/811/812 | ES_LPC81XM | Rev. 3.2 (2018-04-03) | 7 |
 | LPC824/822 | ES_LPC82X | Rev. 1.4 (2022-04-13) | 6 |
 | LPC834/832 | ES_LPC83X | Rev. 1.2 (2022-04-13) | 5 |
+| LPC54102/54101 | ES_LPC5410X | Rev. 2.4 (2024-01-19) | 7 |
+| LPC54114/54113 | ES_LPC5411X | Rev. 1.9 (2024-01-25) | 15 |
+| LPC540xx/LPC54S0xx | ES_LPC540XX_LPC54S0XX | Rev. 2.0 (2024-01-25) | 18 |
+| LPC54018JxM/LPC54S018JxM | LPC54018JxM_LPC54S018JxM | Rev. 1.3 (2024-01-27) | 7 |
+| LPC546xx | ES_LPC546XX | Rev. 2.4 (2024-01-25) | 30 |
+| LPC51U68 | ES_LPC51U68 | Rev. 1.4 (2024-06-11) | 14 |
 | MCX A17x (mask 0P25N) | MCXA174VLL_0P25N | Rev. 1.1 (2026-04-29) | 9 |
 | MCX A15x/A14x (mask 0P29K) | MCXA156VLL_0P29K | Rev. 2.0 (2025-11-24) | 13 |
 | MCX N94x/N54x (mask 1P02G) | MCXNx4x_1P02G | Rev. 2.0 (2025-01-23) | 33 |
@@ -258,14 +265,61 @@ filled in.
 - Peripheral classes: DPD, PD, VDD and BOD are `power`, SYSOSC is `clock`,
   FLASHCFG is `flash`, UART is `usart`, CMP is `comparator`.
 
+## LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx and LPC51U68
+
+- Errata sheets ES_LPC5410X Rev. 2.4 (19 January 2024), ES_LPC5411X Rev. 1.9
+  (25 January 2024), ES_LPC540XX_LPC54S0XX Rev. 2.0 (25 January 2024),
+  LPC54018JxM_LPC54S018JxM Rev. 1.3 (27 January 2024), ES_LPC546XX Rev. 2.4
+  (25 January 2024) and ES_LPC51U68 Rev. 1.4 (11 June 2024). Each prints the
+  date on the first page, in the footers, as "Date of release" and in its
+  revision history (where NXP's product page lists a later upload date, the
+  printed one is used). Each read two or three times on nxp.com on
+  2026-12-15; the ES_LPC540XX_LPC54S0XX and LPC54018JxM_LPC54S018JxM
+  addresses are the ones NXP's LPC540xx product page links.
+- Data is in `data/nxp/lpc5410x/`, `lpc5411x/`, `lpc540xx/`, `lpc54018jxm/`,
+  `lpc546xx/` and `lpc51u68/`. These newer sheets keep the revision history
+  near the end and start section 1 on page 2.
+- Revisions: LPC5410x `1B` and `1C`, LPC540xx `0A` (LPC540xx only) and `1B`,
+  LPC54018JxM `1B` and `1C`, LPC546xx `1A`, LPC51U68 `0A`: field xR of the
+  marking (boot code version and revision), so those maps have null id
+  values and list `revisions` as unverified, as for LPC84x. LPC5411x has a
+  single revision letter `A` (field R), used as the id value as for LPC18x0.
+- LPC546xx and LPC51U68 print 'A' in every Table 2 row while Table 1 (and
+  the LPC546xx Table 4) names the only revision `1A` or `0A`; with one
+  revision both mean the same, and the records use the Table 1 name.
+- Fixes: LPC5410x IRC.1 is fixed in revision C (`1C`, section 3.6); LPC540xx
+  sections 3.1 to 3.3 and 3.7 to 3.9 say the next revision (`1B`) fixes the
+  `0A`-only rows. Elsewhere `fixed_in_revision` is the first later revision
+  not listed, null where the row runs to the last revision.
+- Narrowed parts: LPC5410x IRC.1 is WLCSP49 only, so it lists the four UK49
+  keyword parts. LPC540xx CONFIG.1 and PART_ID.1 affect LPC54S018JET180
+  revision `1B` parts with date code 1812 only (their headings print
+  LPC54S108JET180); they list that part and carry the tag `date-code`.
+- Ids: LPC5411x and LPC51U68 print I2S.2 in Table 2 but "I2S.1" in the
+  heading of section 3.6; the records keep I2S.2 with `vendor_ref`
+  unverified. Where the table prints USB.ROM.x and the heading USB_ROM.x
+  (LPC5411x USB_ROM.2, LPC540xx USB_ROM.1), the records use USB_ROM.x, the
+  form of the other ids. LPC5411x VREFP.1 sits in Table 2 but its section is
+  4.1. LPC546xx IAP EEPROM.1 keeps the space of the printed id.
+- The LPC54018JxM parts (LPC54018J2M, ...) are a group of their own; a query
+  for LPC54018J4MET180 matches it rather than the LPC540xx group's LPC54018,
+  being the longer pattern.
+- Peripheral classes: ISP, CRP, ROM and USB_ROM are `rom`; full-speed-only
+  USB device controllers (LPC5411x, LPC51U68) are `usbd`; USB errata of the
+  LPC540xx, LPC54018JxM and LPC546xx are `usb_otg_hs` where the sheet names
+  high speed and `usb_otg` otherwise; Frequency, IRC and PLL are `clock`;
+  POWER_API and VREFP are `power`; OTP is `efuse`; IOCON is `gpio`; SHA is
+  `crypto`; CONFIG and PART_ID are `system`; IAP EEPROM is `flash`.
+
 ## Page numbers of these sheets
 
-For the eight sheets above, `page` is the number the sheet's own contents
-list gives for the section, the printed page number counted from the cover
-page. Footer numbers read through a text extract of these PDFs came out one
-higher than the contents list for every section, which cannot be right: in
-ES_LPC802 (7 pages) that would put the legal section on page 7, where the
-contents list sits. The contents list is used instead.
+For the LPC18xx/LPC43xx flash, LPC436x, LPC43Sx0, LPC80x to LPC83x and
+LPC54xxx/LPC51U68 sheets above, `page` is the number the sheet's own
+contents list gives for the section, the printed page number counted from
+the cover page. Footer numbers read through a text extract of these PDFs
+came out one higher than the contents list for every section, which cannot
+be right: in ES_LPC802 (7 pages) that would put the legal section on page 7,
+where the contents list sits. The contents list is used instead.
 
 ## MCX A
 

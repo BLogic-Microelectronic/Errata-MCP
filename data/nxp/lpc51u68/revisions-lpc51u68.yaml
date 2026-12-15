@@ -1,0 +1,32 @@
+# Silicon revisions of the LPC51U68, from NXP errata sheet ES_LPC51U68
+# ("Errata sheet LPC51U68"), Rev. 1.4, 2024-06-11.
+# Section 1 (Product identification) and Table 1: field "xR" of the
+# date-code line of the top-side marking gives the boot code version and
+# device revision. The sheet gives no register value, so id_value is null
+# and the revisions are listed as unverified, as for LPC84x.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: '0.2'
+kind: revision_map
+vendor: nxp
+family: lpc51u68
+part_numbers:
+- LPC51U68
+id_source:
+  location: Package marking, last line
+  field: Boot code version and device revision (field xR)
+  notes: Fifth line on LQFP48 ("wwxR[x]"), fourth line on LQFP64 ("xxxyywwx[R]x"). No register that holds
+    the revision is given in the errata sheet.
+revisions:
+- name: 0A
+  id_value: null
+  notes: Initial device revision, boot code 18.0.
+source:
+  document_id: ES_LPC51U68
+  document_revision: '1.4'
+  date: '2024-06-11'
+  title: Errata sheet LPC51U68
+  url: https://www.nxp.com/docs/en/errata/ES_LPC51U68.pdf
+  section: '1'
+  page: 2
+unverified_fields:
+- revisions

@@ -1,0 +1,473 @@
+# NXP LPC540xx/LPC54S0xx errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC540XX_LPC54S0XX ("Errata sheet
+# LPC540xx_LPC54S0xx"), Rev. 2.0, 2024-01-25 (first page, page footers,
+# "Date of release" and revision history "25 January 2024"; NXP's product
+# page lists the file as of 31 January 2024). Section 3 (functional
+# problems, Table 2) has 18 entries; Tables 3 and 4 are empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies Table 2 for device revisions '0A'
+#   (LPC540xx only, boot ROM 21.0) and '1B' (LPC540xx and LPC54S0xx, boot
+#   ROM 21.1), Table 1.
+# - Where a row lists '0A' only, fixed_in_revision is '1B': sections 3.1 to
+#   3.3 say a later silicon revision fixes it, 3.7 to 3.9 name '1B', and for
+#   the others '1B' is the next revision the table does not list. Null where
+#   the row runs to '1B'.
+# - CONFIG.1 and PART_ID.1 apply to LPC54S018JET180 revision '1B' parts with
+#   date code 1812 only (sections 3.13 and 3.14; their headings print
+#   LPC54S108JET180), so part_numbers list that part and the records carry
+#   the tag date-code; other date codes are not affected.
+# - USB_ROM.1: Table 2 prints USB.ROM.1, the heading of section 3.10
+#   USB_ROM.1; the record uses USB_ROM.1.
+# - part_numbers: the bases of the keyword parts, LPC54018, LPC54016,
+#   LPC54005 and their LPC54S secure variants.
+# - page is the page number of the sheet's contents list where the section
+#   starts (the printed page number; page 1 is the cover page).
+# - Peripheral classes are ours: ISP, ROM and USB_ROM are rom, OTP is efuse,
+#   IOCON is gpio, ADC is adc, SHA is crypto, CONFIG and PART_ID are system,
+#   PLL is clock. USB.1 (no speed named) and USB.2 (full-speed device) are
+#   usb_otg, USB.3 to
+#   USB.6 (high-speed device or host) are usb_otg_hs.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc540xx-rom-isp-1
+  vendor_ref: ISP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  fixed_in_revision: 1B
+  peripheral: rom
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.1'
+    page: 3
+- id: nxp-lpc540xx-efuse-otp-1
+  vendor_ref: OTP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  fixed_in_revision: 1B
+  peripheral: efuse
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.2'
+    page: 4
+- id: nxp-lpc540xx-efuse-otp-2
+  vendor_ref: OTP.2
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  fixed_in_revision: 1B
+  peripheral: efuse
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.3'
+    page: 4
+- id: nxp-lpc540xx-usbotg-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  fixed_in_revision: 1B
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.4'
+    page: 4
+- id: nxp-lpc540xx-usbotg-usb-2
+  vendor_ref: USB.2
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  - 1B
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.5'
+    page: 5
+- id: nxp-lpc540xx-usbotghs-usb-3
+  vendor_ref: USB.3
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  fixed_in_revision: 1B
+  peripheral: usb_otg_hs
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.6'
+    page: 5
+- id: nxp-lpc540xx-gpio-iocon-1
+  vendor_ref: IOCON.1
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  fixed_in_revision: 1B
+  peripheral: gpio
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.7'
+    page: 5
+- id: nxp-lpc540xx-rom-rom-1
+  vendor_ref: ROM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  fixed_in_revision: 1B
+  peripheral: rom
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.8'
+    page: 6
+- id: nxp-lpc540xx-rom-rom-2
+  vendor_ref: ROM.2
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  fixed_in_revision: 1B
+  peripheral: rom
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.9'
+    page: 7
+- id: nxp-lpc540xx-rom-usb-rom-1
+  vendor_ref: USB_ROM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  fixed_in_revision: 1B
+  peripheral: rom
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.10'
+    page: 7
+- id: nxp-lpc540xx-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  - 1B
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.11'
+    page: 8
+- id: nxp-lpc540xx-crypto-sha-1
+  vendor_ref: SHA.1
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  - 1B
+  fixed_in_revision: null
+  peripheral: crypto
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.12'
+    page: 9
+- id: nxp-lpc540xx-system-config-1
+  vendor_ref: CONFIG.1
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54S018JET180
+  affected_silicon_revisions:
+  - 1B
+  fixed_in_revision: null
+  peripheral: system
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.13'
+    page: 9
+  tags:
+  - date-code
+- id: nxp-lpc540xx-system-part-id-1
+  vendor_ref: PART_ID.1
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54S018JET180
+  affected_silicon_revisions:
+  - 1B
+  fixed_in_revision: null
+  peripheral: system
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.14'
+    page: 10
+  tags:
+  - date-code
+- id: nxp-lpc540xx-usbotghs-usb-4
+  vendor_ref: USB.4
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  - 1B
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.15'
+    page: 10
+- id: nxp-lpc540xx-usbotghs-usb-5
+  vendor_ref: USB.5
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  - 1B
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.16'
+    page: 10
+- id: nxp-lpc540xx-usbotghs-usb-6
+  vendor_ref: USB.6
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  - 1B
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.17'
+    page: 11
+- id: nxp-lpc540xx-clock-pll-1
+  vendor_ref: PLL.1
+  reference_only: true
+  vendor: nxp
+  family: lpc540xx
+  part_numbers:
+  - LPC54018
+  - LPC54016
+  - LPC54005
+  - LPC54S018
+  - LPC54S016
+  - LPC54S005
+  affected_silicon_revisions:
+  - 0A
+  - 1B
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: ES_LPC540XX_LPC54S0XX
+    document_revision: '2.0'
+    date: '2024-01-25'
+    title: Errata sheet LPC540xx_LPC54S0xx
+    url: https://www.nxp.com/docs/en/errata/ES_LPC540XX_LPC54S0XX.pdf
+    section: '3.18'
+    page: 11
