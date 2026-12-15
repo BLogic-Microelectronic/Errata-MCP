@@ -1,0 +1,31 @@
+# Silicon revisions of the LPC1342/43, from NXP errata sheet ES_LPC134X
+# ("Errata sheet LPC1342/43"), Rev. 6.2, 2013-09-13.
+# Section 1 (Product identification, Table 1): field R, the last or
+# second-to-last letter of the third line of the top-side marking
+# ("xxYYWWxR[x]"), gives the revision; only 'A' (initial) is listed. The sheet
+# gives no register value.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc134x
+part_numbers: [LPC1342, LPC1343]
+id_source:
+  location: Package marking, third line
+  field: Revision letter (field R)
+  notes: >-
+    The last or second-to-last letter of the third line of the top-side
+    marking ("xxYYWWxR[x]"). No register that holds the revision is given in
+    the errata sheet.
+revisions:
+  - name: A
+    id_value: A
+    notes: Initial device revision.
+source:
+  document_id: ES_LPC134X
+  document_revision: "6.2"
+  date: "2013-09-13"
+  title: Errata sheet LPC1342/43
+  url: https://www.nxp.com/docs/en/errata/ES_LPC134X.pdf
+  section: "1"
+  page: 4
