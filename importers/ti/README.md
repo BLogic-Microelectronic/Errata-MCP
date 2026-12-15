@@ -1005,6 +1005,32 @@ both at the same literature number and revision.
   May 19, 2021" (SLAZ664) and "Changes from October 9, 2019 to May 11,
   2021" (SLAZ550).
 
+### MSP430FR2676, FR2675, FR2673, FR2672, FR2476, FR2475
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ724, MSP430FR2676 Microcontroller Errata | B (2021-08-27) | 9 |
+| SLAZ725, MSP430FR2675 Microcontroller Errata | B (2021-08-27) | 9 |
+| SLAZ735, MSP430FR2673 Microcontroller Errata | B (2021-08-27) | 9 |
+| SLAZ736, MSP430FR2672 Microcontroller Errata | B (2021-08-27) | 9 |
+| SLAZ726, MSP430FR2476 Microcontroller Errata | B (2021-08-27) | 9 |
+| SLAZ727, MSP430FR2475 Microcontroller Errata | B (2021-08-27) | 9 |
+
+- Found through web searches or the product pages (MSP430FR2673,
+  MSP430FR2672). The tables, revision histories and sample advisory texts
+  were read from the PDFs.
+- Every sheet lists the same nine advisories (COMP12, CPU46, TB25, USCI42,
+  USCI50, EEM23, CPU21, CPU22, CPU40) for revision A, the only one. Section
+  5.3 says the devices do not support reading the hardware revision from
+  memory, so the maps use the package marking.
+- The records reuse the SLAZ695J summaries, except EEM23, which reuses
+  SLAZ601Z because these sheets' text lacks the clause on consecutive
+  software breakpoints. COMP12 (eCOMP0 output not selectable as the
+  Timer0_B7 CCI1B input) is a new summary.
+- The revision histories end on August 27, 2021 (SLAZ724: "Changes from May
+  17, 2021 to August 27, 2021", the others "Changes from July 14, 2021 to
+  August 27, 2021").
+
 ### MSP430FR5857/FR5867/FR58471/FR58671 and MSP430FR5888/FR5889/FR58891/FR6887
 
 | Document | Revision (date) | Records |
