@@ -245,8 +245,10 @@ section), a count per peripheral and the source document once. Ask again with
 | nRF9151 | Nordic nRF9151 Revision 1 and 2 Errata | v1.0 (2024-09-04), v1.0 (2025-07-01) | 18 |
 | nRF9160 | Nordic nRF9160 Revision 1 and 2 Errata | v1.3 (2020-03-03), v1.0 (2020-09-21) | 18 |
 | MSPM0G3x0x, MSPM0G1x0x | TI SLAZ742 | Rev H (2026-08-31) | 87 |
-| MSPM0L110x, MSPM0L13xx | TI SLAZ741 | Rev E (2026-07-30) | 80 |
+| MSPM0L110x, MSPM0L1303, MSPM0L1304, MSPM0L1305, MSPM0L1306, MSPM0L13xx | TI SLAZ741 | Rev E (2026-07-30) | 80 |
+| MSPM0L1304-Q1, MSPM0L1305-Q1, MSPM0L1306-Q1, MSPM0L130x-Q1 | TI SLAZ754 | Rev B (2025-08) | 56 |
 | MSPM0C110x, MSPS003Fx | TI SLAZ753 | Rev D (2026-07-30) | 55 |
+| MSPM0C1105, MSPM0C1106 | TI SLAZ761 | Rev D (2026-11) | 52 |
 | MSPM0G351x, MSPM0G151x, MSPM0G3529 | TI SLAZ758 | Rev E (2026-07-28) | 71 |
 | MSPM0H3215, MSPM0H3216 | TI SLAZ763 | Rev B (2026-02-28) | 41 |
 | MSPM0L222x, MSPM0L122x | TI SLAZ755 | Rev D (2026-07-30) | 75 |
@@ -391,11 +393,12 @@ Fields we could not confirm from the source are listed in the record's
 - MSPM0L110x and MSPM0L13xx: revisions C and D both read 1 in the factory
   constants (SLAZ741E Table 6-1), so that value alone is refused as
   ambiguous; the package marking tells them apart.
-- MSPM0L130x-Q1 has its own errata sheet (SLAZ754), which is not in the data
-  because it gives no day for its revision date. SLAZ741 does not name the
-  -Q1 parts, but a lookup for one still matches the `MSPM0L13xx` pattern and
-  answers from SLAZ741; SLAZ754 names no single part numbers that could be
-  excluded from that pattern.
+- MSPM0L130x-Q1 (SLAZ754): revisions C and D both read 1 (SLAZ754B Table
+  5-1), as on SLAZ741. A lookup for a -Q1 part such as MSPM0L1306-Q1 finds
+  this group; a bare MSPM0L1306 finds SLAZ741. The sheet prints COMP_ERR_02
+  as "COMP_EER_02" in its table, so that record's revisions are unverified.
+- MSPM0C1105 and MSPM0C1106 (SLAZ761, which also covers their -Q1 parts):
+  only revision B. The SLAZ753 map excludes these two part numbers.
 - MSPM0G351x, MSPM0G151x and MSPM0G3529: revisions A (prototypes) and C both
   read 0 (SLAZ758E Table 5-1), so 0 alone is refused as ambiguous.
 - MSPM0H3215 and MSPM0H3216: SLAZ763 lists only revision A and does not cover

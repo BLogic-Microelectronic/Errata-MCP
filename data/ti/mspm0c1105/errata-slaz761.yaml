@@ -1,0 +1,1803 @@
+# MSPM0C1105 and MSPM0C1106 errata (and the -Q1 parts) from TI SLAZ761D. The
+# sheet prints "JULY 2025 - REVISED NOVEMBER 2026" and a revision history line
+# "Changes from Revision C (October 2025) to Revision D (November 2026)", with
+# no day, so the date is 2026-11 and the file declares schema 0.4.
+# Summaries are our own words; read the cited advisory before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# The functional table has one column, Rev B, and marks 52 of its 56 rows. The
+# errata notes say FLASH_ERR_04, SYSCTL_ERR_02, SYSCTL_ERR_03 and UART_ERR_02
+# do not affect this device; their rows have no mark and they have no record.
+schema_version: '0.4'
+kind: errata
+records:
+- id: ti-mspm0c1105-comparator-comp-err-06
+  vendor_ref: COMP_ERR_06
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: comparator
+  title: Comparator output-ready flag is delayed when SYSOSC is off
+  description_summary: OUTRDYIFG, which gates all comparator interrupts after the comparator is enabled or its inputs
+    change, needs SYSOSC at 4 MHz or more; with SYSOSC disabled it sets about 2 LFCLK cycles (about 60 us) late.
+  trigger_conditions:
+  - Comparator enabled or IPSEL/IMSEL changed
+  - SYSOSC disabled by a low-power mode, or the clock moved to LFCLK
+  impact: functional
+  workaround:
+    status: available
+    summary: Enable and configure the comparator, wait for the OUTRDYIFG interrupt, and only then enter a low-power
+      mode that turns SYSOSC off or switch to LFCLK.
+    steps:
+    - Enable the comparator.
+    - Configure IPSEL and IMSEL as required.
+    - Wait for the OUTRDYIFG interrupt.
+    - Only then enter a low-power mode that turns off SYSOSC, or switch to LFCLK, to avoid the 2 LFCLK cycle delay.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: COMP_ERR_06
+  tags:
+  - outrdyifg
+  - low-power
+- id: ti-mspm0c1105-cache-cpu-err-02
+  vendor_ref: CPU_ERR_02
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: cache
+  title: Disabling prefetch or cache does not take effect with a flash access pending
+  description_summary: Clearing the prefetch or cache enable in CPUSS.CTL does not take effect while a flash access
+    is still pending.
+  trigger_conditions:
+  - Prefetcher or cache disabled through CPUSS.CTL during flash activity
+  impact: functional
+  workaround:
+    status: available
+    summary: After disabling, read or write SHUTDNSTORE in SYSCTL so the change completes.
+    steps:
+    - Disable the instruction cache and the prefetcher, in either order.
+    - Then do one access to the shutdown memory (SHUTDNSTORE in SYSCTL); once it completes, the cache and prefetcher
+      are really off.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: CPU_ERR_02
+  tags:
+  - prefetch
+- id: ti-mspm0c1105-cache-cpu-err-03
+  vendor_ref: CPU_ERR_03
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: cache
+  title: Prefetcher can fetch wrong instructions on low-power entry
+  description_summary: A prefetch still pending when the device enters a low-power mode can fetch all zeros; if
+    the wake-up path does not overwrite the prefetcher and cache, corrupted instructions can run.
+  trigger_conditions:
+  - Low-power mode entry with the prefetcher enabled
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Clear bit 0 of CPUSS.CTL before low-power entry, read SHUTDNSTORE0, run WFI/WFE, and set the bit again
+      after wake-up.
+    steps:
+    - Before entering a low-power mode, disable the prefetcher and read SHUTDNSTORE0 in the shutdown memory.
+    - Enter the low-power mode with WFI or WFE.
+    - Enable the prefetcher again after wake-up.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: CPU_ERR_03
+  tags:
+  - prefetch
+  - low-power
+- id: ti-mspm0c1105-cache-cpu-err-04
+  vendor_ref: CPU_ERR_04
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: cache
+  title: Cache returns zero for a flash address that caused a HardFault
+  description_summary: After a HardFault caused by a flash address, the cache returns zero for that address and
+    further accesses to it do not fault again.
+  trigger_conditions:
+  - HardFault on a flash access, followed by recovery and a new access
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Turn CPUSS.CTL.ICACHE off and on again after the fault.
+    steps:
+    - Disable the instruction cache by clearing CPUSS.CTL.ICACHE, then set the bit again to re-enable it.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: CPU_ERR_04
+  tags:
+  - hardfault
+- id: ti-mspm0c1105-clock-fcc-err-01
+  vendor_ref: FCC_ERR_01
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  title: Frequency clock counter misbehaves when BUSCLK comes from LFCLK
+  description_summary: With BUSCLK sourced from LFCLK, the FCC done signal may not assert, or the count it reports
+    may be wrong.
+  trigger_conditions:
+  - FCC used
+  - BUSCLK sourced from LFCLK
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: FCC_ERR_01
+  tags:
+  - fcc
+  - lfclk
+- id: ti-mspm0c1105-flash-flash-err-02
+  vendor_ref: FLASH_ERR_02
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: flash
+  title: Disabled debug access can still be opened with the password
+  description_summary: With DEBUGACCESS = 0x5566 in NONMAIN (debug disabled), the programmed debug password, or
+    the default one if none was set, still grants debug access.
+  trigger_conditions:
+  - NONMAIN DEBUGACCESS = 0x5566
+  impact: security
+  workaround:
+    status: available
+    summary: Use DEBUGACCESS = 0xCCDD with a unique random PWDDEBUGLOCK password, or disable the SW debug port through
+      SWDP_MODE (this can hinder failure analysis).
+    steps:
+    - Set DEBUGACCESS to debug enabled with password (0xCCDD) and put a unique, ideally cryptographically random
+      per-device password in PWDDEBUGLOCK; some debug commands and the CFG-AP and SEC-AP stay reachable.
+    - Or disable the SW debug port entirely through SWDP_MODE, which blocks all debug access but can affect failure
+      analysis and returns.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: FLASH_ERR_02
+  tags:
+  - debug
+  - nonmain
+  - password
+- id: ti-mspm0c1105-flash-flash-err-03
+  vendor_ref: FLASH_ERR_03
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: flash
+  title: Bootcode access after a 2-wait-state flash access makes the next access fault too
+  description_summary: After a flash access with 2 wait states, an invalid access to the boot code region also makes
+    the next valid flash access report a violation.
+  trigger_conditions:
+  - Flash at 2 wait states
+  - Access to the boot code region after boot
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not access the boot code region after boot, or allow 4 clock cycles before the next valid flash
+      access.
+    steps:
+    - Do not access the boot-code region after boot has finished.
+    - If such an access happens anyway, leave 4 clock cycles before the next valid flash access.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: FLASH_ERR_03
+  tags:
+  - wait-states
+  - bootcode
+- id: ti-mspm0c1105-flash-flash-err-05
+  vendor_ref: FLASH_ERR_05
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: flash
+  title: DEDERRADDR can read 0x00C4013C after reset
+  description_summary: The reset value of DEDERRADDR can read 0x00C4013C instead of 0, an address in the factory
+    trim region; this is not a failure and tends to change once NONMAIN is programmed.
+  trigger_conditions:
+  - Software checks DEDERRADDR after reset
+  impact: cosmetic
+  workaround:
+    status: available
+    summary: Treat both 0x00000000 and 0x00C4013C as valid reset values.
+    steps:
+    - Treat 0x00C4013C as a valid reset value besides 0x00000000; it lies outside MAIN flash, so it cannot be a
+      real DED error address.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: FLASH_ERR_05
+  tags:
+  - dederraddr
+- id: ti-mspm0c1105-flash-flash-err-08
+  vendor_ref: FLASH_ERR_08
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: flash
+  title: No HardFault for some illegal address ranges
+  description_summary: Accesses to 0x010053FF-0x20000000, 0x40BFFFFF-0x41C00000 and 0x41C007FF-0x41C40000 do not
+    raise a HardFault.
+  trigger_conditions:
+  - Access to one of the listed reserved ranges
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: FLASH_ERR_08
+  tags:
+  - hardfault
+  - memory-map
+- id: ti-mspm0c1105-i2c-i2c-err-04
+  vendor_ref: I2C_ERR_04
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Target can hold SCL low indefinitely
+  description_summary: If SCL is held low, by a short or by a clock stretch followed by a timeout, and then released,
+    the target can keep SCL low indefinitely.
+  trigger_conditions:
+  - Target wake-up enabled (SWUEN = 1)
+  - SCL held low
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Keep SWUEN cleared unless low-power reception is needed, and then set it only while in the low-power
+      mode; to recover, reset and reinitialize the I2C from the low-timeout interrupt.
+    steps:
+    - If the I2C target need not receive data in low power through the asynchronous fast clock request, keep SWUEN
+      cleared, including after reset or power cycle.
+    - If it must, set SWUEN just before entering low power and clear it after waking.
+    - To recover from an SCL line held low, enable the low timeout interrupt on the target and reset and re-initialize
+      the I2C module in that interrupt.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: I2C_ERR_04
+  tags:
+  - clock-stretching
+  - wake-up
+- id: ti-mspm0c1105-i2c-i2c-err-05
+  vendor_ref: I2C_ERR_05
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA can stay low after ACTIVE is toggled during a transfer
+  description_summary: Toggling the ACTIVE bit during a transaction resets the state machine but not the SDA/SCL
+    drive, so SDA can stay low with the controller idle and BUSBUSY set.
+  trigger_conditions:
+  - ACTIVE toggled while a transfer is in progress
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Do not toggle ACTIVE during a transaction.
+    steps:
+    - Do not toggle the ACTIVE bit while a transaction is in progress.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: I2C_ERR_05
+- id: ti-mspm0c1105-i2c-i2c-err-06
+  vendor_ref: I2C_ERR_06
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: False SMBus high timeout below 24 kHz
+  description_summary: At SCL rates of 24 kHz and below, the 60 us from the START write to SCL low exceeds the 50
+    us SMBus high-timeout limit, so a valid transaction reports a timeout.
+  trigger_conditions:
+  - SMBus high timeout enabled
+  - I2C clock below 24 kHz
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not use the SMBus high timeout below 24 kHz.
+    steps:
+    - Do not use the SMBus high timeout feature when the I2C clock is below 24 kHz.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: I2C_ERR_06
+  tags:
+  - smbus
+  - timeout
+- id: ti-mspm0c1105-i2c-i2c-err-07
+  vendor_ref: I2C_ERR_07
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Back-to-back CTR writes prevent the START condition
+  description_summary: A write to the CTR register right before the write that sets CTR.START stops the START condition
+    from being generated.
+  trigger_conditions:
+  - Two CTR writes in a row, the second setting START
+  impact: functional
+  workaround:
+    status: available
+    summary: Write all CTR bits including START in one write, or wait between the two writes.
+    steps:
+    - Write all CTR bits, CTR.START included, in one write, or wait one clock cycle between writing the other CTR
+      bits and writing CTR.START.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: I2C_ERR_07
+  tags:
+  - start-condition
+- id: ti-mspm0c1105-i2c-i2c-err-08
+  vendor_ref: I2C_ERR_08
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: FIFO read right after RXDONE can return stale data
+  description_summary: When RXDONE fires the FIFO may not yet hold the last byte, so reading it at once returns
+    old data.
+  trigger_conditions:
+  - FIFO read immediately on RXDONE
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Wait two I2C clock cycles (as set by CLKSEL) after RXDONE before reading the FIFO.
+    steps:
+    - Wait 2 I2C clock cycles (clock set by the I2C CLKSEL register) before reading the FIFO, so it holds the latest
+      data.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: I2C_ERR_08
+  tags:
+  - fifo
+  - rxdone
+- id: ti-mspm0c1105-i2c-i2c-err-09
+  vendor_ref: I2C_ERR_09
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: ADDRMATCH may be late below 100 kHz
+  description_summary: At speeds under 100 kHz, ADDRMATCH in TSR may not be set yet when the interrupt handler reads
+    it.
+  trigger_conditions:
+  - I2C below 100 kHz
+  - Handler reads ADDRMATCH
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait at least one I2C clock cycle before reading ADDRMATCH.
+    steps:
+    - Below 100 kHz, wait at least 1 I2C clock cycle before reading the ADDRMATCH bit.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: I2C_ERR_09
+  tags:
+  - addrmatch
+- id: ti-mspm0c1105-i2c-i2c-err-10
+  vendor_ref: I2C_ERR_10
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Target BUSY stays set without a STOP and blocks low-power entry
+  description_summary: In target mode, BUSY remains set after a transaction that ends without a STOP, which keeps
+    the device from going back into a low-power mode.
+  trigger_conditions:
+  - Target mode
+  - Transaction ends without STOP
+  impact: functional
+  workaround:
+    status: available
+    summary: Have the controller always end transfers with a STOP and not NACK the last byte.
+    steps:
+    - Have the controller send a STOP bit instead of a NACK after the last byte.
+    - End every transfer with a STOP condition so BUSY status and the asynchronous clock request stay correct for
+      re-entering low power.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: I2C_ERR_10
+  tags:
+  - low-power
+  - busy
+- id: ti-mspm0c1105-i2c-i2c-err-13
+  vendor_ref: I2C_ERR_13
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Polling BUSY right after BURSTRUN can miss the transfer start
+  description_summary: BUSY takes about three I2C functional clocks to assert after CCTR.BURSTRUN is set, so polling
+    it immediately can read it as clear; high CLKDIV values or aggressive compiler optimization make this more likely.
+  trigger_conditions:
+  - Controller mode
+  - BUSY polled right after setting BURSTRUN
+  impact: functional
+  workaround:
+    status: available
+    summary: Delay about 3 x CPU clock / (I2C clock source / CLKDIV) CPU cycles before polling BUSY.
+    steps:
+    - Before polling BUSY, add a software delay of 3 x CPU clock / I2C functional clock (CLKSEL / CLKDIV) CPU cycles;
+      for example 192 cycles at a 32 MHz CPU clock, 4 MHz MFCLK and CLKDIV 8.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: I2C_ERR_13
+  tags:
+  - busy
+  - polling
+- id: ti-mspm0c1105-i2c-i2c-err-15
+  vendor_ref: I2C_ERR_15
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA glitch wakes the I2C and keeps it active
+  description_summary: A glitch shorter than 4 us on SDA in STOP or STANDBY switches the I2C to active, and it does
+    not return to low power.
+  trigger_conditions:
+  - STOP or STANDBY
+  - Short glitch on SDA
+  impact: performance
+  workaround:
+    status: available
+    summary: Reduce noise on the lines (capacitance, voltage, routing), or wake periodically to check the I2C state
+      and reinitialize it if it is not idle.
+    steps:
+    - Raise the I2C bus capacitance, keeping the total within what the I2C standard allows.
+    - Raise the I2C bus voltage.
+    - Route the I2C lines away from the noise source.
+    - Wake the device periodically to check the I2C status; if it is not idle, reset and re-initialize the I2C module.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: I2C_ERR_15
+  tags:
+  - low-power
+  - glitch
+- id: ti-mspm0c1105-i2c-i2c-err-16
+  vendor_ref: I2C_ERR_16
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Data NACK in a controller write always ends with a STOP
+  description_summary: When the target NACKs a data byte during a controller write, the I2C always sends a STOP,
+    so the transfer cannot go on with a repeated START.
+  trigger_conditions:
+  - Controller mode write
+  - Target NACKs a data byte
+  - Application wants to continue with a repeated START
+  impact: functional
+  workaround:
+    status: available
+    summary: Let the STOP finish, then start a new transfer by writing BURSTRUN with START = 1.
+    steps:
+    - After the NACK, wait for the STOP to complete.
+    - Start a new transfer by writing BURSTRUN with START set to 1.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: I2C_ERR_16
+  tags:
+  - nack
+  - repeated-start
+- id: ti-mspm0c1105-power-pmcu-err-13
+  vendor_ref: PMCU_ERR_13
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  title: Device can hang on wake-up from STOP2 or STANDBY0
+  description_summary: A prefetch still pending on entry to STOP2 or STANDBY can keep the device from resuming on
+    wake-up when the WFI instruction is not word-aligned and flash runs at 2 wait states; DMA and pending interrupts
+    are then not serviced either.
+  trigger_conditions:
+  - Entry to STOP2 or STANDBY with the prefetcher enabled
+  - WFI not word-aligned
+  - Flash at 2 wait states
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Disable the prefetcher and read a shutdown store register before low-power entry, which blocks new
+      prefetches and lets the pending one finish.
+    steps:
+    - Disable prefetch and do a read of the shutdown store memory, so no new prefetch starts and any pending prefetch
+      completes.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: PMCU_ERR_13
+  tags:
+  - prefetch
+  - low-power
+  - wake-up
+- id: ti-mspm0c1105-dma-pmcu-err-14
+  vendor_ref: PMCU_ERR_14
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: dma
+  title: GPIO-triggered DMA waits for a wake-up in low-power modes with FCL on
+  description_summary: With FCL enabled in STOP2, STANDBY0 or STANDBY1, a DMA transfer triggered by a GPIO event
+    does not start until some event or interrupt wakes the device, which raises power use.
+  trigger_conditions:
+  - FCL enabled
+  - STOP2, STANDBY0 or STANDBY1
+  - DMA triggered by a GPIO event
+  impact: functional
+  workaround:
+    status: available
+    summary: Start the DMA transfer in software from a GPIO interrupt and go back to low power after the ISR.
+    steps:
+    - Start the DMA transfer in software from a GPIO interrupt instead of a GPIO event trigger.
+    - Re-enter the low-power mode after leaving the interrupt.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: PMCU_ERR_14
+  tags:
+  - gpio-event
+  - fcl
+  - low-power
+- id: ti-mspm0c1105-reset-rst-err-01
+  vendor_ref: RST_ERR_01
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: reset
+  title: Device can stay in reset when NRST release meets LFOSCGOOD after LFXT loss
+  description_summary: After LFCLK falls back to LFOSC, LFOSCGOOD asserts 250 us to 1.5 ms after re-enable; if NRST
+    is released within 50 ns of that edge the device stays in reset.
+  trigger_conditions:
+  - Loss of LFXT or LFCLK_IN
+  - NRST released near the LFOSCGOOD rising edge
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Hold NRST low for more than 2 ms.
+    steps:
+    - Hold NRST low for longer than 2 ms.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: RST_ERR_01
+  tags:
+  - nrst
+  - lfosc
+- id: ti-mspm0c1105-reset-rst-err-02
+  vendor_ref: RST_ERR_02
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: reset
+  title: Device can fail to boot when NRST deasserts with the first LFOSCGOOD
+  description_summary: At power-up, an NRST release within 200 ns of the first LFOSCGOOD rising edge can leave the
+    device stuck in reset.
+  trigger_conditions:
+  - Power-up
+  - Second NRST pulse ending near the first LFOSCGOOD edge
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Let NRST rise fast enough (the sheet suggests a 1 kOhm pull-up with 10 nF) to reach 90 % of VDD at
+      least 50 us before LFOSCGOOD can first assert, or hold NRST low for at least 2.0 ms from the start of the
+      VDD ramp with an external reset controller.
+    steps:
+    - Use a pull-up in the NRST RC filter small enough that NRST reaches 90% of VDD at least 50 us before the earliest
+      LFOSCGOOD assertion (250 us); 1 kOhm with 10 nF is known to work.
+    - Or use an external reset controller that holds NRST low for at least 2.0 ms from the start of the VDD ramp,
+      past the latest LFOSCGOOD assertion (1.5 ms).
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: RST_ERR_02
+  tags:
+  - nrst
+  - power-up
+- id: ti-mspm0c1105-rtc-rtc-err-01
+  vendor_ref: RTC_ERR_01
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTCRDY and PRESCALER1 interrupts cannot wake the device from STANDBY1
+  description_summary: In STANDBY1 the RTCRDY and RTC_PRESCALER1 interrupts do not wake the device.
+  trigger_conditions:
+  - STANDBY1
+  - Wake-up expected from RTCRDY or RTC_PRESCALER1
+  impact: functional
+  workaround:
+    status: available
+    summary: Wake from STANDBY1 with RTC_ALARM or RTC_PRESCALER0.
+    steps:
+    - To wake from STANDBY1 with the RTC, use other RTC interrupts such as RTC_ALARM or RTC_PRESCALER0.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: RTC_ERR_01
+  tags:
+  - standby1
+  - wake-up
+- id: ti-mspm0c1105-spi-spi-err-04
+  vendor_ref: SPI_ERR_04
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: IDLE/BUSY toggle every frame in peripheral receive-only mode
+  description_summary: In peripheral receive-only mode with SPI_PHASE = 1, the IDLE interrupt and BUSY status toggle
+    after each frame of a continuous reception although the TX FIFO is empty.
+  trigger_conditions:
+  - Peripheral receive-only mode
+  - PHASE = 1
+  - Continuous reception
+  impact: functional
+  workaround:
+    status: available
+    summary: Use transmit-and-receive mode without loading TX data instead of receive-only.
+    steps:
+    - Do not use the SPI peripheral in receive-only mode; configure it for transmit and receive. The TX FIFO does
+      not need to be filled.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SPI_ERR_04
+  tags:
+  - busy
+  - receive-only
+- id: ti-mspm0c1105-spi-spi-err-05
+  vendor_ref: SPI_ERR_05
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: Peripheral receive timeout fires regardless of RX FIFO contents
+  description_summary: The RXTIMEOUT counter keeps running after the last SPI clock, so a receive-timeout interrupt
+    can occur with nothing new in the FIFO.
+  trigger_conditions:
+  - Peripheral mode with RXTIMEOUT enabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable RXTIMEOUT after the last packet and enable it again when the next transfer starts.
+    steps:
+    - After the last packet arrives (for example in the ISR), disable RXTIMEOUT.
+    - Enable it again when SPI communication restarts.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SPI_ERR_05
+  tags:
+  - timeout
+- id: ti-mspm0c1105-spi-spi-err-06
+  vendor_ref: SPI_ERR_06
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: IDLE/BUSY wrong while the debugger halts the core
+  description_summary: During a debug halt, IDLE/BUSY only gates the FIFO strobes, so BUSY can set while sent data
+    is never latched, and POCI repeats earlier data.
+  trigger_conditions:
+  - Debug halt during SPI traffic
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not rely on IDLE/BUSY while the SPI is halted by the debugger.
+    steps:
+    - Do not rely on the IDLE or BUSY status while the SPI module is halted.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SPI_ERR_06
+  tags:
+  - debug
+  - busy
+- id: ti-mspm0c1105-spi-spi-err-07
+  vendor_ref: SPI_ERR_07
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: Underflow event can be missed when TX FIFO write and read coincide
+  description_summary: In peripheral mode with SPH = 0, a TX FIFO write at the same moment as a controller read
+    request can suppress the underflow event.
+  trigger_conditions:
+  - Peripheral mode
+  - SPH = 0
+  - TX FIFO nearly empty
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep the TX FIFO from running empty, or use a CRC to detect bad frames and resend them.
+    steps:
+    - Keep the TX FIFO from running empty while the controller addresses the device, for example by preloading data.
+    - Or check packets with CRC or a similar method and resend when the check fails.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SPI_ERR_07
+  tags:
+  - underflow
+- id: ti-mspm0c1105-spi-spi-err-10
+  vendor_ref: SPI_ERR_10
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: spi
+  title: DMA on an RX timeout trigger misses bytes received before the acknowledge
+  description_summary: When the SPI triggers DMA on RTOUT and the DMA channel is busy, bytes received before the
+    DMA acknowledges are left unread in the RX FIFO.
+  trigger_conditions:
+  - DMA triggered by the SPI RX timeout
+  - DMA channel busy
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use the RX threshold trigger together with RTOUT so the whole expected count is in the FIFO before
+      DMA starts.
+    steps:
+    - Set DMA_TRIG_RX to use the RX FIFO threshold trigger together with RTOUT, so DMA starts only when the expected
+      bytes are in the FIFO and the transfer count stays right even if the DMA answers late.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SPI_ERR_10
+  tags:
+  - dma
+  - timeout
+- id: ti-mspm0c1105-system-sysctl-err-01
+  vendor_ref: SYSCTL_ERR_01
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: system
+  title: Software POR reports the NRST POR cause
+  description_summary: A software POR started by writing the key to LFSSRST sets RSTCAUSE to 0x2 (NRST-triggered
+    POR) instead of 0x3.
+  trigger_conditions:
+  - Software POR through LFSSRST
+  - Software checks RSTCAUSE
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SYSCTL_ERR_01
+  tags:
+  - reset-cause
+- id: ti-mspm0c1105-clock-sysctl-err-05
+  vendor_ref: SYSCTL_ERR_05
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  title: LFCLK stuck on exit from Shutdown with LFCLK_IN as input
+  description_summary: If LFCLK_IN is configured as a general input, or as LFCLK_IN with a pull-up, LFCLK stops
+    working after the device leaves Shutdown.
+  trigger_conditions:
+  - Shutdown exit
+  - LFCLK_IN pin configured as input or with a pull-up
+  impact: functional
+  workaround:
+    status: available
+    summary: Use a pull-down on LFCLK_IN, or do not configure the pin as an input.
+    steps:
+    - Enable a pull-down rather than a pull-up on the LFCLK_IN pin.
+    - Or do not configure that pin as an input.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SYSCTL_ERR_05
+  tags:
+  - lfclk
+  - shutdown
+- id: ti-mspm0c1105-clock-sysctl-err-06
+  vendor_ref: SYSCTL_ERR_06
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  title: CLK_OUT glitches when disabled with an asynchronous source
+  description_summary: When the CLK_OUT source is asynchronous to the bus clock (for example LFCLK on CLK_OUT with
+    a SYSOSC bus clock), disabling CLK_OUT after it has run can glitch the pin.
+  trigger_conditions:
+  - CLK_OUT from a source asynchronous to the bus clock
+  - CLK_OUT disabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Configure CLK_OUT before IOMUX when enabling, and change IOMUX before disabling CLK_OUT.
+    steps:
+    - When enabling CLK_OUT, configure CLK_OUT first and enable the IOMUX function afterwards.
+    - When disabling CLK_OUT, disable the IOMUX function first and CLK_OUT afterwards.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SYSCTL_ERR_06
+  tags:
+  - clk-out
+  - glitch
+- id: ti-mspm0c1105-power-sysctl-err-10
+  vendor_ref: SYSCTL_ERR_10
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  title: Wake-up takes about 10 us longer after low-power entry with a 4 MHz ULPCLK
+  description_summary: When a mode such as STOP0 is entered with ULPCLK at 4 MHz, the wake-up takes about 10 us
+    longer than typical.
+  trigger_conditions:
+  - Low-power entry (for example STOP0) with ULPCLK at 4 MHz
+  impact: performance
+  workaround:
+    status: available
+    summary: Wake to RUN0 first, then enter the low-power mode.
+    steps:
+    - Do not enter a low-power mode directly while ULPCLK is 4 MHz; wake to RUN0 first, then enter the low-power
+      mode.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SYSCTL_ERR_10
+  tags:
+  - wake-up
+  - latency
+- id: ti-mspm0c1105-power-sysctl-err-11
+  vendor_ref: SYSCTL_ERR_11
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  title: Unexpected BOR and NMI with FCL on in RUN2 or SLEEP2
+  description_summary: With the frequency correction loop enabled and the device in RUN2 or SLEEP2, an unexpected
+    brown-out event is reported, followed by an NMI, when the BOR1, BOR2 or BOR3 monitor is used.
+  trigger_conditions:
+  - BOR1, BOR2 or BOR3 monitor in use
+  - FCL enabled
+  - RUN2 or SLEEP2
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: When the BOR1/2/3 monitor is used, do not enable FCL together with RUN2 or SLEEP2.
+    steps:
+    - With BOR1, BOR2 or BOR3 monitoring in use, do not enable FCL and run the device in RUN2 or SLEEP2 mode.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SYSCTL_ERR_11
+  tags:
+  - bor
+  - fcl
+  - nmi
+- id: ti-mspm0c1105-power-sysctl-err-12
+  vendor_ref: SYSCTL_ERR_12
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: power
+  title: BOR mask is not cleared with FCL on in RUN2 or SLEEP2
+  description_summary: With FCL enabled in RUN2 or SLEEP2, the BOR mask logic stays set after the first brown-out
+    event until software enables SYSOSC again, so later BOR events are not detected.
+  trigger_conditions:
+  - BOR1, BOR2 or BOR3 detection needed
+  - FCL enabled
+  - RUN2 or SLEEP2
+  impact: functional
+  workaround:
+    status: available
+    summary: Avoid FCL with RUN2 or SLEEP2 when BOR detection is needed, clear the BOR mask flag in the BOR or NMI
+      handler after the masking period, or toggle the SYSOSC enable periodically to clear the mask.
+    steps:
+    - When BOR1, BOR2 or BOR3 detection is needed, do not enable FCL and run the device in RUN2 or SLEEP2 mode.
+    - Or clear the BOR mask flag by hand in the BOR/NMI handler once the initial masking period has passed.
+    - Or refresh it in software by periodically disabling and re-enabling SYSOSC to clear the BOR mask flag.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SYSCTL_ERR_12
+  tags:
+  - bor
+  - fcl
+- id: ti-mspm0c1105-clock-sysosc-err-02
+  vendor_ref: SYSOSC_ERR_02
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  title: MFCLK stays gated after an async clock request in FCL mode
+  description_summary: With FCL and MFCLK on, entering SLEEP2, STOP2, STANDBY0 or STANDBY1 turns SYSOSC off; an
+    async request turns it back on but MFCLK stays gated.
+  trigger_conditions:
+  - FCL mode with MFCLK enabled
+  - Low-power mode that turns SYSOSC off
+  - Async fast-clock request
+  impact: functional
+  workaround:
+    status: available
+    summary: In FCL mode, do not enable MFCLK for a peripheral when entering a mode that turns SYSOSC off.
+    steps:
+    - When SYSOSC runs in FCL mode, do not leave MFCLK enabled for a peripheral while entering a low-power mode
+      that normally turns SYSOSC off.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SYSOSC_ERR_02
+  tags:
+  - mfclk
+  - fcl
+- id: ti-mspm0c1105-clock-sysosc-err-04
+  vendor_ref: SYSOSC_ERR_04
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  title: SYSOSC accuracy degrades in FCL mode with SYSPLL at multiples of 4 MHz
+  description_summary: In FCL ON mode, SYSOSC accuracy can drop by up to +/-3 % when SYSPLL runs at a multiple of
+    4 MHz, because the 4 MHz FCL sampling interacts with system noise.
+  trigger_conditions:
+  - SYSOSC FCL ON
+  - SYSPLL at a multiple of 4 MHz (16, 32, 40, 48, 64, 80 MHz)
+  impact: functional
+  workaround:
+    status: available
+    summary: Run SYSPLL at a frequency that is not a multiple of 4 MHz, such as 78 or 79 MHz.
+    steps:
+    - With SYSPLL in FCL ON mode, pick a SYSPLL frequency that is not a multiple of 4 MHz (for example 78 or 79
+      MHz, not 16, 32, 40, 48, 64 or 80 MHz).
+    - For 78 MHz, set SYSPLLCFG1.PDIV = 0x3 and SYSPLLCFG1.QDIV = 38.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SYSOSC_ERR_04
+  tags:
+  - fcl
+  - accuracy
+  - syspll
+- id: ti-mspm0c1105-clock-sysosc-err-05
+  vendor_ref: SYSOSC_ERR_05
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  title: SYSOSC can run up to 10 % slow during async fast wake-up with FCL on
+  description_summary: With FCL enabled, SYSOSC can run up to 10 % below its base frequency in low-power modes while
+    an async fast-clock request is active, because the FCL-disabled trim is applied; this shifts the UART baud rate
+    until the device is fully awake.
+  trigger_conditions:
+  - FCL enabled
+  - Async fast-clock request from a low-power mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep FCL disabled, or disable async fast-clock requests when FCL is needed.
+    steps:
+    - Keep FCL disabled.
+    - If FCL must be enabled, disable asynchronous fast clock requests.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: SYSOSC_ERR_05
+  tags:
+  - fcl
+  - uart
+  - baud-rate
+- id: ti-mspm0c1105-timer-timer-err-04
+  vendor_ref: TIMER_ERR_04
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-shot re-enable can be missed near a zero event
+  description_summary: In one-shot mode the hardware update of the enable bit takes one functional clock, so a re-enable
+    close to a zero event can be lost (about 100 us with a 32.768 kHz clock divided by 3).
+  trigger_conditions:
+  - One-shot mode
+  - Timer re-enabled close to the zero event
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait one functional clock before re-enabling, or clear and set CTRCTL.EN again.
+    steps:
+    - Wait 1 functional clock cycle before re-enabling the timer.
+    - Or first disable the counter (CTRCTL.EN = 0) and then enable it again (CTRCTL.EN = 1).
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: TIMER_ERR_04
+  tags:
+  - one-shot
+- id: ti-mspm0c1105-timer-timer-err-06
+  vendor_ref: TIMER_ERR_06
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: Clearing CLKEN does not stop the counter
+  description_summary: Writing 0 to CLKEN in CCLKCTL does not stop the timer.
+  trigger_conditions:
+  - Timer stopped through CCLKCTL.CLKEN
+  impact: functional
+  workaround:
+    status: available
+    summary: Stop the timer by clearing CTRCTL.EN.
+    steps:
+    - Stop the timer by writing 0 to the CTRCTL.EN bit.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: TIMER_ERR_06
+- id: ti-mspm0c1105-timer-timer-err-07
+  vendor_ref: TIMER_ERR_07
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: First repeat-counter period is one zero event short
+  description_summary: In repeat counter mode, the first repeat has one zero event fewer than the following ones
+    (RCLD = 3 gives 3 events first, then 4).
+  trigger_conditions:
+  - Repeat counter mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Load RCLD one higher for the first repeat and set the intended value in the first REPC zero-event interrupt.
+    steps:
+    - Load RCLD with one more than the intended repeat count.
+    - In the repeat counter zero (REPC) interrupt, write the intended value to RCLD; for 4 repeats, start with 0x5
+      and write 0x4 in the ISR.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: TIMER_ERR_07
+  tags:
+  - repeat-counter
+- id: ti-mspm0c1105-usart-uart-err-01
+  vendor_ref: UART_ERR_01
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: UART start bit missed while returning to STANDBY1
+  description_summary: After a UART fast-clock request is served in STANDBY1 the device goes back to STANDBY1, and
+    a new frame that starts during that transition is not received correctly.
+  trigger_conditions:
+  - STANDBY1
+  - Repeated UART start conditions
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use STANDBY0 or a higher-power mode when repeated start conditions are expected.
+    steps:
+    - Use STANDBY0 or a higher-power mode when repeated UART start conditions are expected.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: UART_ERR_01
+  tags:
+  - standby1
+  - wake-up
+- id: ti-mspm0c1105-usart-uart-err-04
+  vendor_ref: UART_ERR_04
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: Wrong bit received when ULPCLK switches from SYSOSC to LFOSC
+  description_summary: With LFCLK clocking the UART at 9600 baud (3x oversampling) and the fast-clock request disabled,
+    a switch of ULPCLK from SYSOSC to LFOSC during reception can misread one bit.
+  trigger_conditions:
+  - UART clocked from LFCLK
+  - Fast-clock request disabled
+  - ULPCLK switch during reception
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Enable the UART fast-clock request when the UART is used in low-power modes.
+    steps:
+    - Enable the UART fast clock request when the UART is used in low-power modes.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: UART_ERR_04
+  tags:
+  - low-power
+  - lfclk
+- id: ti-mspm0c1105-usart-uart-err-05
+  vendor_ref: UART_ERR_05
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: Debug halt sends the whole TX FIFO
+  description_summary: When a debug halt is asserted, the UART sends every element in the TX FIFO instead of stopping
+    after the current frame.
+  trigger_conditions:
+  - Debug halt with data in the TX FIFO
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not write the TX FIFO after a debug halt is asserted.
+    steps:
+    - Do not write data into the TX FIFO after a debug halt has been asserted.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: UART_ERR_05
+  tags:
+  - debug
+- id: ti-mspm0c1105-usart-uart-err-06
+  vendor_ref: UART_ERR_06
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: RTOUT, BUSY and async request misbehave in 9-bit multi-node mode
+  description_summary: In multi-node 9-bit mode, a node's RTOUT counter restarts while the controller talks to another
+    node, delaying its timeout, and BUSY and the async request assert even on address mismatch.
+  trigger_conditions:
+  - 9-bit multi-node mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not rely on RTOUT, BUSY or the async clock request in multi-node setups.
+    steps:
+    - Do not use RTOUT, BUSY or the asynchronous clock request in multi-node UART setups where one controller is
+      wired to several peripherals.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: UART_ERR_06
+  tags:
+  - 9-bit
+  - multi-node
+  - timeout
+- id: ti-mspm0c1105-usart-uart-err-07
+  vendor_ref: UART_ERR_07
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: RTOUT counter stalls in idle-line mode
+  description_summary: In idle-line mode the receive-timeout counter can stall while the line is idle with data
+    in the FIFO, so RTOUT interrupts do not fire; on address mismatch line activity keeps reloading it.
+  trigger_conditions:
+  - Idle-line mode or multi-node use
+  - RTOUT enabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not enable RTOUT in idle-line mode or in multi-node applications.
+    steps:
+    - Do not enable RTOUT when the UART runs in IDLELINE mode or in a multi-node application.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: UART_ERR_07
+  tags:
+  - idle-line
+  - timeout
+- id: ti-mspm0c1105-usart-uart-err-08
+  vendor_ref: UART_ERR_08
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: STAT.BUSY stays high when the UART is disabled with TX data left
+  description_summary: STAT.BUSY remains set when the UART is disabled and data is still in the TX FIFO, so it does
+    not show the real state.
+  trigger_conditions:
+  - UART disabled with data in the TX FIFO
+  impact: functional
+  workaround:
+    status: available
+    summary: Use the TX FIFO status and CTL0.ENABLE to judge whether the UART is busy.
+    steps:
+    - Judge whether the UART is busy by polling the TX FIFO status and the CTL0.ENABLE bit.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: UART_ERR_08
+  tags:
+  - busy
+- id: ti-mspm0c1105-usart-uart-err-10
+  vendor_ref: UART_ERR_10
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: BUSY set late in IrDA mode
+  description_summary: In IrDA mode STAT.BUSY is set on the second edge of the start pulse, so for up to a bit time
+    a poll can wrongly report the UART as idle.
+  trigger_conditions:
+  - IrDA mode
+  - Software polls BUSY right after starting a transmission
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait one bit time before checking BUSY, or wait for BUSY to go 0 and then 1.
+    steps:
+    - Wait one bit time before checking BUSY.
+    - Or wait for STAT.BUSY to read 0 and then 1, which gives a delay independent of baud rate and other interrupts.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: UART_ERR_10
+  tags:
+  - irda
+  - busy
+- id: ti-mspm0c1105-usart-uart-err-11
+  vendor_ref: UART_ERR_11
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: Receive timeout starts counting during the STOP bit
+  description_summary: The receive timeout starts in the middle of the STOP bit, so with RXTOSEL = 1 at 1 Mbps RTOUT
+    fires after 0.5 us instead of 1 us and can trigger early.
+  trigger_conditions:
+  - Receive timeout enabled with a small RXTOSEL
+  impact: functional
+  workaround:
+    status: available
+    summary: Use RXTOSEL greater than 1; the timeout equals (RXTOSEL - 0.5) bit times.
+    steps:
+    - Set IFLS.RXTOSEL greater than 1 so RTOUT does not fire early; the timeout is (RXTOSEL - 0.5) / baud rate.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: UART_ERR_11
+  tags:
+  - timeout
+- id: ti-mspm0c1105-usart-uart-err-12
+  vendor_ref: UART_ERR_12
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing TXE mid-frame holds TX low and BUSY set
+  description_summary: 'If CTL0.TXE is cleared in the middle of a frame, the frame is not finished: TX is held low
+    and BUSY stays 1 until TXE is set again.'
+  trigger_conditions:
+  - CTL0.TXE cleared while a frame is being sent
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait until BUSY reads 0 before clearing CTL0.TXE.
+    steps:
+    - Poll BUSY until it is low before disabling the transmitter.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: UART_ERR_12
+  tags:
+  - tx-disable
+- id: ti-mspm0c1105-usart-uart-err-13
+  vendor_ref: UART_ERR_13
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: RX timeout interrupt comes one functional clock early
+  description_summary: The RTOUT interrupt fires one functional clock cycle before the configured time.
+  trigger_conditions:
+  - RX timeout used
+  impact: functional
+  workaround:
+    status: available
+    summary: Allow for RTOUT arriving one functional clock early.
+    steps:
+    - Expect the RTOUT interrupt one functional clock cycle early.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: UART_ERR_13
+  tags:
+  - timeout
+- id: ti-mspm0c1105-usart-uart-err-14
+  vendor_ref: UART_ERR_14
+  vendor: ti
+  family: mspm0c1105
+  part_numbers:
+  - MSPM0C1105
+  - MSPM0C1106
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: CTS interrupt fires on both edges of CTS
+  description_summary: The CTS interrupt is raised on the rising edge of the CTS line as well as on the falling
+    edge, where only the falling edge is intended.
+  trigger_conditions:
+  - CTS interrupt used for flow control
+  impact: functional
+  workaround:
+    status: available
+    summary: Watch STAT.CTS going to 1, which marks the falling edge, instead of the raw interrupt bit.
+    steps:
+    - Watch for STAT.CTS changing to 1 instead of the RIS bit; that change shows a falling edge on the CTS line.
+  detectability: static
+  source:
+    document_id: SLAZ761
+    document_revision: D
+    date: 2026-11
+    title: MSPM0C1105, MSPM0C1106, MSPM0C1105-Q1, MSPM0C1106-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ761
+    section: UART_ERR_14
+  tags:
+  - cts
+  - flow-control

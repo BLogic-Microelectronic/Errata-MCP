@@ -1,0 +1,1944 @@
+# MSPM0L130x-Q1 errata from TI SLAZ754B. The sheet prints "DECEMBER 2023 -
+# REVISED AUGUST 2025" and a revision history line "Changes from Revision A
+# (July 2025) to Revision B (August 2025)", with no day, so the date is 2025-08
+# and the file declares schema 0.4.
+# Summaries are our own words; read the cited advisory before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# Table 1 (functional advisories) has columns Rev C and Rev D and marks all 56
+# advisories for both; revision B of the sheet added revision D "with the same
+# errata as revision C". The table prints COMP_ERR_02 as "COMP_EER_02", so the
+# table reader finds no row for it and its revisions are marked unverified.
+# ADC_ERR_02 and ADC_ERR_04 have the same text in this sheet.
+schema_version: '0.4'
+kind: errata
+records:
+- id: ti-mspm0l130xq1-adc-adc-err-01
+  vendor_ref: ADC_ERR_01
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC cannot request its fast clock from STANDBY1 on an event trigger
+  description_summary: In STANDBY1 the ADC may fail to raise its asynchronous fast-clock request when a conversion
+    is triggered through the event system, for example by a timer event.
+  trigger_conditions:
+  - Device in STANDBY1
+  - ADC triggered through the event fabric
+  impact: functional
+  workaround:
+    status: available
+    summary: Trigger ADC conversions through the event fabric only from STANDBY0 or a higher-power mode.
+    steps:
+    - Trigger ADC conversions through the event fabric only from STANDBY0 or a higher-power mode.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: ADC_ERR_01
+  tags:
+  - standby1
+  - event-fabric
+- id: ti-mspm0l130xq1-adc-adc-err-02
+  vendor_ref: ADC_ERR_02
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC in repeat mode draws extra current in low-power modes
+  description_summary: In a low-power mode, with the ADC in repeat-single or repeat-sequence mode and an event trigger,
+    the ADC keeps drawing extra current until it is disabled.
+  trigger_conditions:
+  - ADC repeat mode
+  - Event trigger while in a low-power mode
+  impact: performance
+  workaround:
+    status: available
+    summary: Use single or sequence mode and re-enable the ADC from an interrupt after each conversion.
+    steps:
+    - Use single or sequence mode instead of a repeat mode.
+    - Enable an interrupt that fires after each conversion and re-enable the ADC in it, ready for the next trigger.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: ADC_ERR_02
+  tags:
+  - low-power
+  - repeat-mode
+- id: ti-mspm0l130xq1-adc-adc-err-03
+  vendor_ref: ADC_ERR_03
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  title: Worse SNR and DNL with VSSA as the ADC ground reference
+  description_summary: Noise on VSS lowers ADC SNR and DNL when VSSA is used as the reference ground.
+  trigger_conditions:
+  - ADC referenced to VSSA
+  impact: performance
+  workaround:
+    status: available
+    summary: Use the VREF+ and VREF- pins as the reference, or reduce the noise on VSS.
+    steps:
+    - Use the VREF+ and VREF- pins as ADC reference, so the ADC has its own analog ground reference.
+    - Or reduce noise on VSS, typically from CPU or digital switching.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: ADC_ERR_03
+  tags:
+  - accuracy
+  - reference
+- id: ti-mspm0l130xq1-adc-adc-err-04
+  vendor_ref: ADC_ERR_04
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC in repeat mode draws extra current in low-power modes (same text as ADC_ERR_02)
+  description_summary: 'SLAZ754B gives this advisory the same text as ADC_ERR_02: in a low-power mode, repeat-single
+    or repeat-sequence mode with an event trigger leaves the ADC drawing extra current until it is disabled.'
+  trigger_conditions:
+  - ADC repeat mode
+  - Event trigger while in a low-power mode
+  impact: performance
+  workaround:
+    status: available
+    summary: Use single or sequence mode and re-enable the ADC from an interrupt after each conversion.
+    steps:
+    - Use single or sequence mode instead of a repeat mode, and re-enable the ADC from an interrupt after each conversion.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: ADC_ERR_04
+  tags:
+  - low-power
+  - repeat-mode
+- id: ti-mspm0l130xq1-adc-adc-err-05
+  vendor_ref: ADC_ERR_05
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  title: Hardware trigger received before the ADC is enabled stays queued
+  description_summary: In hardware trigger mode, a trigger that arrives before the ADC is enabled is kept, and a
+    conversion starts as soon as the ADC is enabled.
+  trigger_conditions:
+  - Hardware trigger mode
+  - Trigger arrives while the ADC is disabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Enable the ADC before the external trigger can arrive.
+    steps:
+    - In hardware trigger mode, enable the ADC before the external trigger arrives.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: ADC_ERR_05
+  tags:
+  - trigger
+- id: ti-mspm0l130xq1-adc-adc-err-06
+  vendor_ref: ADC_ERR_06
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  title: Rare +/-64 LSB jumps in ADC output codes
+  description_summary: In 12-bit mode the output code can jump at random by +/-64 LSB without any change at the
+    input, at most about once in 2 million conversions, which degrades DNL and INL.
+  trigger_conditions:
+  - ADC conversions in 12-bit mode
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Take another sample before acting on an out-of-range result, discard outliers in post-processing, or
+      average samples.
+    steps:
+    - When a result falls outside the application's limits (window comparator or software check), take or wait for
+      another result before acting on it.
+    - Or, in post-processing, drop values that lie too far from the median or expected value, with the limit based
+      on measured system noise.
+    - Or average several samples so one bad conversion has little effect.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: ADC_ERR_06
+  tags:
+  - accuracy
+  - outlier
+- id: ti-mspm0l130xq1-comparator-comp-err-01
+  vendor_ref: COMP_ERR_01
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: comparator
+  title: Comparator output toggles in STANDBY0 with IMSEL = 0
+  description_summary: With the negative input set to COMP0_IN0- (IMSEL = 0) in STANDBY0, the comparator output
+    can toggle whatever the input voltages are.
+  trigger_conditions:
+  - STANDBY0
+  - IMSEL = 0
+  impact: functional
+  workaround:
+    status: available
+    summary: Use IMSEL = 1 for an external negative input, or any IMSEL other than 0 for an internal reference.
+    steps:
+    - In STANDBY0 with an external voltage on the negative input, use comparator channel 1 (IMSEL = 1).
+    - In STANDBY0 with an internal reference (DAC8, VREF and so on), set IMSEL to a value other than 0.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: COMP_ERR_01
+  tags:
+  - standby0
+  - imsel
+- id: ti-mspm0l130xq1-comparator-comp-err-02
+  vendor_ref: COMP_ERR_02
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: comparator
+  title: Comparator output toggles when DACCODE switching is used for hysteresis
+  description_summary: When the 8-bit DAC feeds the comparator and switches between DACCODE values, the output toggles
+    as if the input had crossed the new reference, whatever CTL2.DACCTL says.
+  trigger_conditions:
+  - 8-bit DAC as comparator reference
+  - Switching between DACCODE values for hysteresis
+  impact: functional
+  workaround:
+    status: available
+    summary: Use the built-in hysteresis settings in COMPx.CTL1.HYST instead.
+    steps:
+    - Use only the hysteresis values provided by the COMPx.CTL1.HYST bits.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: COMP_ERR_02
+  unverified_fields:
+  - affected_silicon_revisions
+  tags:
+  - hysteresis
+  - dac
+- id: ti-mspm0l130xq1-comparator-comp-err-03
+  vendor_ref: COMP_ERR_03
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: comparator
+  title: Comparator hysteresis does not work with input exchange
+  description_summary: Using internal hysteresis together with input exchange (COMPx.CTL1.EXCH = 1) makes the comparator
+    unstable.
+  trigger_conditions:
+  - Internal hysteresis enabled
+  - EXCH = 1
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not use internal hysteresis while input exchange is enabled.
+    steps:
+    - Do not use internal hysteresis when the comparator's input exchange feature is in use.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: COMP_ERR_03
+  tags:
+  - hysteresis
+- id: ti-mspm0l130xq1-comparator-comp-err-05
+  vendor_ref: COMP_ERR_05
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: comparator
+  title: Rising and falling interrupts set when the comparator is enabled
+  description_summary: Enabling the comparator sets both its rising-edge and falling-edge interrupt flags.
+  trigger_conditions:
+  - Comparator enabled with edge interrupts in use
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear the events after enabling (the sheet describes a dummy publisher sequence in DriverLib), or ignore
+      the first interrupt.
+    steps:
+    - Clear CPU interrupts with ICLR; ICLR does not clear generic events.
+    - To clear generic events, before enabling the comparator set a dummy publisher ID, enable the output edge event
+      in IMASK, enable the comparator, disable the event, set the real publisher ID and enable the event again.
+    - Or read the interrupt after enabling the comparator and treat the first one as caused by the enable.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: COMP_ERR_05
+  tags:
+  - interrupt
+- id: ti-mspm0l130xq1-cache-cpu-err-01
+  vendor_ref: CPU_ERR_01
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: cache
+  title: Cache corruption when alternating between main flash and NONMAIN or factory regions
+  description_summary: Switching between accesses to main flash and to other non-volatile regions (NONMAIN or calibration
+    data) can corrupt the CPU cache contents.
+  trigger_conditions:
+  - Code that reads NONMAIN or the factory region and main flash in turn
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Clear CTL.ICACHE, access the other region, then set CTL.ICACHE again.
+    steps:
+    - Disable the cache (CTL.ICACHE = 0).
+    - Access the NONMAIN or calibration region.
+    - Enable the cache again (CTL.ICACHE = 1).
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: CPU_ERR_01
+  tags:
+  - nonmain
+  - icache
+- id: ti-mspm0l130xq1-cache-cpu-err-02
+  vendor_ref: CPU_ERR_02
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: cache
+  title: Disabling prefetch or cache does not take effect with a flash access pending
+  description_summary: Clearing the prefetch or cache enable in CPUSS.CTL does not take effect while a flash access
+    is still pending.
+  trigger_conditions:
+  - Prefetcher or cache disabled through CPUSS.CTL during flash activity
+  impact: functional
+  workaround:
+    status: available
+    summary: After disabling, read or write SHUTDNSTORE in SYSCTL so the change completes.
+    steps:
+    - Disable the instruction cache and the prefetcher, in either order.
+    - Then do one access to the shutdown memory (SHUTDNSTORE in SYSCTL); once it completes, the cache and prefetcher
+      are really off.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: CPU_ERR_02
+  tags:
+  - prefetch
+- id: ti-mspm0l130xq1-cache-cpu-err-03
+  vendor_ref: CPU_ERR_03
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: cache
+  title: Prefetcher can fetch wrong instructions on low-power entry
+  description_summary: On entry to SLEEP0 a pending prefetch can fetch all zeros; if the wake-up handler (for example
+    one running from SRAM) does not overwrite the prefetcher and cache, the flash code can run corrupted instructions
+    after the return.
+  trigger_conditions:
+  - SLEEP0 entry with the prefetcher enabled
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Disable the prefetcher before entering SLEEP.
+    steps:
+    - Disable the prefetcher before entering a SLEEP mode.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: CPU_ERR_03
+  tags:
+  - prefetch
+  - low-power
+- id: ti-mspm0l130xq1-flash-flash-err-02
+  vendor_ref: FLASH_ERR_02
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: flash
+  title: Disabled debug access can still be opened with the password
+  description_summary: With DEBUGACCESS = 0x5566 in NONMAIN (debug disabled), the programmed debug password, or
+    the default one if none was set, still grants debug access.
+  trigger_conditions:
+  - NONMAIN DEBUGACCESS = 0x5566
+  impact: security
+  workaround:
+    status: available
+    summary: Use DEBUGACCESS = 0xCCDD with a unique random PWDDEBUGLOCK password, or disable the SW debug port through
+      SWDP_MODE (this can hinder failure analysis).
+    steps:
+    - Set DEBUGACCESS to debug enabled with password (0xCCDD) and put a unique, ideally cryptographically random
+      per-device password in PWDDEBUGLOCK; some debug commands and the CFG-AP and SEC-AP stay reachable.
+    - Or disable the SW debug port entirely through SWDP_MODE, which blocks all debug access but can affect failure
+      analysis and returns.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: FLASH_ERR_02
+  tags:
+  - debug
+  - nonmain
+  - password
+- id: ti-mspm0l130xq1-flash-flash-err-04
+  vendor_ref: FLASH_ERR_04
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: flash
+  title: DEDERRADDR reports an incomplete address outside main flash
+  description_summary: For double-bit errors outside main flash, SYSCTL_DEDERRADDR returns an incomplete address
+    that has to be corrected by software.
+  trigger_conditions:
+  - Flash DED error outside main flash
+  impact: functional
+  workaround:
+    status: available
+    summary: For values of the form 0x00Cxxxxx, OR the value with 0x41000000 to get the NONMAIN or factory address.
+    steps:
+    - If SYSCTL_DEDERRADDR reads 0x00Cxxxxx, OR it with 0x41000000 to get the real NONMAIN or factory region address
+      (0x00C4013C becomes 0x41C4013C).
+    - For a 0x00Dxxxxx (data bank) value, the document's text says to OR with 0x41000000 but its example keeps the
+      address unchanged; check before relying on either.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: FLASH_ERR_04
+  tags:
+  - dederraddr
+  - ecc
+- id: ti-mspm0l130xq1-flash-flash-err-05
+  vendor_ref: FLASH_ERR_05
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: flash
+  title: DEDERRADDR can read 0x00C4013C after reset
+  description_summary: The reset value of DEDERRADDR can read 0x00C4013C instead of 0, an address in the factory
+    trim region; this is not a failure and tends to change once NONMAIN is programmed.
+  trigger_conditions:
+  - Software checks DEDERRADDR after reset
+  impact: cosmetic
+  workaround:
+    status: available
+    summary: Treat both 0x00000000 and 0x00C4013C as valid reset values.
+    steps:
+    - Treat 0x00C4013C as a valid reset value besides 0x00000000; it lies outside MAIN flash, so it cannot be a
+      real DED error address.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: FLASH_ERR_05
+  tags:
+  - dederraddr
+- id: ti-mspm0l130xq1-flash-flash-err-06
+  vendor_ref: FLASH_ERR_06
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: flash
+  title: CPU and DMA cannot read flash at the same time
+  description_summary: Simultaneous CPU and DMA flash accesses return wrong data.
+  trigger_conditions:
+  - CPU and DMA access flash concurrently
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Do not let both access flash at once; run code from SRAM during program, erase or verify, and copy
+      DMA source data into SRAM.
+    steps:
+    - Do not let the CPU and DMA access flash at the same time.
+    - While flash is busy (program, erase, read or blank verify, or DMA reads), run code from SRAM, or copy the
+      data the DMA needs into SRAM first.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: FLASH_ERR_06
+  tags:
+  - dma
+- id: ti-mspm0l130xq1-gpio-gpio-err-01
+  vendor_ref: GPIO_ERR_01
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: gpio
+  title: GPIO wake-up edges can be lost in low-power modes
+  description_summary: 'After one GPIO edge wakes the device, later wake edges can be missed: when a pin returns
+    to its non-wake level for under 3 LFCLK cycles, or when the wake pulse is still active as the device goes back
+    into STANDBY1.'
+  trigger_conditions:
+  - GPIO wake-up from STANDBY, STOP or SLEEP
+  - Short wake pulses or a pulse still active on STANDBY1 re-entry
+  impact: functional
+  workaround:
+    status: available
+    summary: Make wake pulses longer than 3 LFCLK cycles, and for STANDBY1 wake on both edges or make sure the pulse
+      has ended before entering it.
+    steps:
+    - 'Case 1: make sure the GPIO is released while the device is active, or make the wake-up pulse longer than
+      3 LFCLK cycles.'
+    - 'Case 2: set the GPIO wake-up edge to both rising and falling, or make sure the wake-up pulse is not active
+      before entering STANDBY1.'
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: GPIO_ERR_01
+  tags:
+  - wake-up
+  - standby1
+- id: ti-mspm0l130xq1-gpio-gpio-err-02
+  vendor_ref: GPIO_ERR_02
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: gpio
+  title: High current after negative current injection on PA2
+  description_summary: Negative current injected into PA2 can leave the device drawing a high current. It does not
+    happen in ROSC mode with a 100 kohm resistor to VSS.
+  trigger_conditions:
+  - Negative current injection on PA2
+  impact: functional
+  workaround:
+    status: available
+    summary: Add a series resistor of about 100 ohm close to PA2, or use another pin.
+    steps:
+    - Put a series resistor of about 100 ohm between PA2 and the connected circuit, close to the pin.
+    - Or use another pin instead of PA2.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: GPIO_ERR_02
+  tags:
+  - pa2
+  - injection
+- id: ti-mspm0l130xq1-gpio-gpio-err-03
+  vendor_ref: GPIO_ERR_03
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Debugger read of GPIO EVENT0 IIDX clears the interrupt
+  description_summary: A debugger read of the GPIO EVENT0 IIDX register counts as a CPU read and clears the pending
+    interrupt.
+  trigger_conditions:
+  - Debugger reads EVENT0 IIDX, for example in a register view
+  impact: functional
+  workaround:
+    status: available
+    summary: While debugging, look at EVENT0 RIS instead of IIDX.
+    steps:
+    - While debugging, read the event 0 IIDX through the RIS register in software.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: GPIO_ERR_03
+  tags:
+  - debug
+  - interrupt
+- id: ti-mspm0l130xq1-i2c-i2c-err-01
+  vendor_ref: I2C_ERR_01
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA held low during an SMBus quick command read in target mode
+  description_summary: In target mode with SMBus enabled, a quick command read addressed to the device can make
+    the I2C drive SDA low while the controller tries to send STOP, so the STOP cannot complete.
+  trigger_conditions:
+  - Target mode with SMBus
+  - Quick command read addressed to the device
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Put a byte with its MSB set in the transmit FIFO before the address ACK completes.
+    steps:
+    - Before the address ACK completes, load the TX FIFO with data whose MSB is 1, so the target does not hold SDA
+      low and the controller can issue STOP to finish the SMBus quick command.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: I2C_ERR_01
+  tags:
+  - smbus
+  - quick-command
+- id: ti-mspm0l130xq1-i2c-i2c-err-02
+  vendor_ref: I2C_ERR_02
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SMBus quick command read works only with MSB-set TX data and no clock stretching
+  description_summary: A quick command read works only when the TX FIFO holds data whose MSB is 1 and clock stretching
+    is disabled (CLKSTRETCH = 0).
+  trigger_conditions:
+  - SMBus quick command read in target mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Preload a dummy byte with MSB = 1 and set CLKSTRETCH = 0.
+    steps:
+    - Put dummy data with the MSB set to 1 in the TX FIFO.
+    - Disable clock stretching (CLKSTRETCH = 0).
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: I2C_ERR_02
+  tags:
+  - smbus
+  - quick-command
+- id: ti-mspm0l130xq1-i2c-i2c-err-03
+  vendor_ref: I2C_ERR_03
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Target clocked from MFCLK cannot wake the device
+  description_summary: With the I2C in target mode clocked from MFCLK, incoming data does not wake the device from
+    STOP2, STANDBY0 or STANDBY1.
+  trigger_conditions:
+  - Target mode
+  - I2C clocked from MFCLK
+  - STOP2, STANDBY0 or STANDBY1
+  impact: functional
+  workaround:
+    status: available
+    summary: Clock the I2C from BUSCLK when it must wake the device on receive.
+    steps:
+    - If the I2C target must wake the device from low power on received data, clock the I2C from BUSCLK instead
+      of MFCLK.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: I2C_ERR_03
+  tags:
+  - wake-up
+  - mfclk
+- id: ti-mspm0l130xq1-i2c-i2c-err-04
+  vendor_ref: I2C_ERR_04
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Target can hold SCL low indefinitely
+  description_summary: If SCL is held low, by a short or by a clock stretch followed by a timeout, and then released,
+    the target can keep SCL low indefinitely.
+  trigger_conditions:
+  - Target wake-up enabled (SWUEN = 1)
+  - SCL held low
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Keep SWUEN cleared unless low-power reception is needed, and then set it only while in the low-power
+      mode; to recover, reset and reinitialize the I2C from the low-timeout interrupt.
+    steps:
+    - If the I2C target need not receive data in low power through the asynchronous fast clock request, keep SWUEN
+      cleared, including after reset or power cycle.
+    - If it must, set SWUEN just before entering low power and clear it after waking.
+    - To recover from an SCL line held low, enable the low timeout interrupt on the target and reset and re-initialize
+      the I2C module in that interrupt.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: I2C_ERR_04
+  tags:
+  - clock-stretching
+  - wake-up
+- id: ti-mspm0l130xq1-i2c-i2c-err-05
+  vendor_ref: I2C_ERR_05
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SDA can stay low after ACTIVE is toggled during a transfer
+  description_summary: Toggling the ACTIVE bit during a transaction resets the state machine but not the SDA/SCL
+    drive, so SDA can stay low with the controller idle and BUSBUSY set.
+  trigger_conditions:
+  - ACTIVE toggled while a transfer is in progress
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Do not toggle ACTIVE during a transaction.
+    steps:
+    - Do not toggle the ACTIVE bit while a transaction is in progress.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: I2C_ERR_05
+- id: ti-mspm0l130xq1-i2c-i2c-err-06
+  vendor_ref: I2C_ERR_06
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: i2c
+  title: False SMBus high timeout below 24 kHz
+  description_summary: At SCL rates of 24 kHz and below, the 60 us from the START write to SCL low exceeds the 50
+    us SMBus high-timeout limit, so a valid transaction reports a timeout.
+  trigger_conditions:
+  - SMBus high timeout enabled
+  - I2C clock below 24 kHz
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not use the SMBus high timeout below 24 kHz.
+    steps:
+    - Do not use the SMBus high timeout feature when the I2C clock is below 24 kHz.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: I2C_ERR_06
+  tags:
+  - smbus
+  - timeout
+- id: ti-mspm0l130xq1-i2c-i2c-err-07
+  vendor_ref: I2C_ERR_07
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Back-to-back CTR writes prevent the START condition
+  description_summary: A write to the CTR register right before the write that sets CTR.START stops the START condition
+    from being generated.
+  trigger_conditions:
+  - Two CTR writes in a row, the second setting START
+  impact: functional
+  workaround:
+    status: available
+    summary: Write all CTR bits including START in one write, or wait between the two writes.
+    steps:
+    - Write all CTR bits, CTR.START included, in one write, or wait between writing the other CTR bits and writing
+      CTR.START.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: I2C_ERR_07
+  tags:
+  - start-condition
+- id: ti-mspm0l130xq1-i2c-i2c-err-08
+  vendor_ref: I2C_ERR_08
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: i2c
+  title: FIFO read right after RXDONE can return stale data
+  description_summary: When RXDONE fires the FIFO may not yet hold the last byte, so reading it at once returns
+    old data.
+  trigger_conditions:
+  - FIFO read immediately on RXDONE
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Wait two I2C clock cycles (as set by CLKSEL) after RXDONE before reading the FIFO.
+    steps:
+    - Wait 2 I2C clock cycles (clock set by the I2C CLKSEL register) before reading the FIFO, so it holds the latest
+      data.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: I2C_ERR_08
+  tags:
+  - fifo
+  - rxdone
+- id: ti-mspm0l130xq1-i2c-i2c-err-09
+  vendor_ref: I2C_ERR_09
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: i2c
+  title: ADDRMATCH may be late below 100 kHz
+  description_summary: At speeds under 100 kHz, ADDRMATCH in TSR may not be set yet when the interrupt handler reads
+    it.
+  trigger_conditions:
+  - I2C below 100 kHz
+  - Handler reads ADDRMATCH
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait at least one I2C clock cycle before reading ADDRMATCH.
+    steps:
+    - Below 100 kHz, wait at least 1 I2C clock cycle before reading the ADDRMATCH bit.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: I2C_ERR_09
+  tags:
+  - addrmatch
+- id: ti-mspm0l130xq1-i2c-i2c-err-10
+  vendor_ref: I2C_ERR_10
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Target BUSY stays set without a STOP and blocks low-power entry
+  description_summary: In target mode, BUSY remains set after a transaction that ends without a STOP, which keeps
+    the device from going back into a low-power mode.
+  trigger_conditions:
+  - Target mode
+  - Transaction ends without STOP
+  impact: functional
+  workaround:
+    status: available
+    summary: Have the controller always end transfers with a STOP and not NACK the last byte.
+    steps:
+    - Have the controller send a STOP bit instead of a NACK after the last byte.
+    - End every transfer with a STOP condition so BUSY status and the asynchronous clock request stay correct for
+      re-entering low power.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: I2C_ERR_10
+  tags:
+  - low-power
+  - busy
+- id: ti-mspm0l130xq1-gpio-pmcu-err-01
+  vendor_ref: PMCU_ERR_01
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Leakage current on PA2/ROSC
+  description_summary: When PA2 is driven high in a function other than ROSC, a large leakage current flows to ground
+    through about 17 kohm; with an external pull-up the pin voltage drops because of the divider.
+  trigger_conditions:
+  - PA2 driven high or pulled up, not used as ROSC
+  impact: performance
+  workaround:
+    status: available
+    summary: Include the leakage in the power budget and allow for the lower voltage with a pull-up.
+    steps:
+    - If PA2/ROSC is used for another function, budget for the extra leakage current when the pin is driven high.
+    - If the pin is pulled up externally, expect a lower voltage, because the leakage forms a voltage divider with
+      the resistor.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: PMCU_ERR_01
+  tags:
+  - pa2
+  - rosc
+  - leakage
+- id: ti-mspm0l130xq1-gpio-pmcu-err-02
+  vendor_ref: PMCU_ERR_02
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Transient pulses on PA2/ROSC at start-up
+  description_summary: Transient pulses can appear on PA2/ROSC during device start-up when the pin is not used for
+    ROSC.
+  trigger_conditions:
+  - PA2 used for a function other than ROSC
+  - Device start-up
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: PMCU_ERR_02
+  tags:
+  - pa2
+  - rosc
+  - power-up
+- id: ti-mspm0l130xq1-power-pmcu-err-03
+  vendor_ref: PMCU_ERR_03
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: power
+  title: BOR1, BOR2 and BOR3 do not work in STANDBY
+  description_summary: The alternate brown-out thresholds BOR1 to BOR3 do not produce a proper reset in STANDBY
+    mode.
+  trigger_conditions:
+  - BOR threshold set to BOR1, BOR2 or BOR3
+  - STANDBY mode
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Select BOR0 before entering STANDBY and restore the alternate level after exit.
+    steps:
+    - Switch to the default BOR0 level before entering STANDBY; do not use BOR1, BOR2 or BOR3 in STANDBY.
+    - Re-enable the other BOR level after leaving STANDBY.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: PMCU_ERR_03
+  tags:
+  - bor
+  - standby
+- id: ti-mspm0l130xq1-power-pmcu-err-13
+  vendor_ref: PMCU_ERR_13
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: power
+  title: Device can hang on wake-up from STOP2 or STANDBY0
+  description_summary: A prefetch still pending on entry to STOP2 or STANDBY can keep the device from resuming on
+    wake-up when the WFI instruction is not word-aligned and flash runs at 2 wait states; DMA and pending interrupts
+    are then not serviced either.
+  trigger_conditions:
+  - Entry to STOP2 or STANDBY with the prefetcher enabled
+  - WFI not word-aligned
+  - Flash at 2 wait states
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Disable the prefetcher and read a shutdown store register before low-power entry, which blocks new
+      prefetches and lets the pending one finish.
+    steps:
+    - Disable prefetch and do a read of the shutdown store memory, so no new prefetch starts and any pending prefetch
+      completes.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: PMCU_ERR_13
+  tags:
+  - prefetch
+  - low-power
+  - wake-up
+- id: ti-mspm0l130xq1-power-pwren-err-01
+  vendor_ref: PWREN_ERR_01
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: power
+  title: Peripheral registers stay readable after PWREN is cleared
+  description_summary: With PWREN = 0, the registers of COMP, OPA, TimerA, TimerG, GPIO and WWDT can still read
+    their old values, although reads and writes have no effect.
+  trigger_conditions:
+  - Peripheral power disabled through PWREN
+  - Software reads its registers
+  impact: cosmetic
+  workaround:
+    status: available
+    summary: Ignore those register values while the peripheral's PWREN is 0.
+    steps:
+    - Ignore the values of a peripheral's registers while its PWREN register is 0; treat them as invalid.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: PWREN_ERR_01
+  tags:
+  - pwren
+- id: ti-mspm0l130xq1-reset-rst-err-01
+  vendor_ref: RST_ERR_01
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: reset
+  title: Short NRST pulse can be missed after LFCLK_IN is disabled
+  description_summary: With LFCLK sourced from LFCLK_IN and LFCLK_IN then disabled, an NRST pulse shorter than 608
+    us can go undetected and leave the device stuck in reset.
+  trigger_conditions:
+  - LFCLK sourced from LFCLK_IN
+  - LFCLK_IN disabled
+  - NRST pulse shorter than 608 us
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Keep NRST pulses longer than 608 us.
+    steps:
+    - Hold the NRST pulse for longer than 608 us.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: RST_ERR_01
+  tags:
+  - nrst
+  - lfclk-in
+- id: ti-mspm0l130xq1-spi-spi-err-01
+  vendor_ref: SPI_ERR_01
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI hardware parity does not work
+  description_summary: The SPI parity modes controlled by PTEN and PREN in CTL1 are not functional.
+  trigger_conditions:
+  - PTEN or PREN set
+  impact: functional
+  workaround:
+    status: available
+    summary: Leave PTEN and PREN clear and compute and check parity in software.
+    steps:
+    - Do not enable hardware parity (PTEN or PREN in SPI CTL1); compute and check parity in software if needed.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: SPI_ERR_01
+  tags:
+  - parity
+- id: ti-mspm0l130xq1-spi-spi-err-03
+  vendor_ref: SPI_ERR_03
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: spi
+  title: First frame after reselection is shifted right by one bit
+  description_summary: With several SPI peripherals on one bus, when the controller comes back to a peripheral after
+    talking to another one, the first frame that peripheral receives is shifted right by one bit (0x76 sent arrives
+    as 0x3B).
+  trigger_conditions:
+  - Peripheral mode
+  - Several peripherals sharing the bus
+  - Controller returns to this peripheral after addressing another
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Enable CSCLR on each peripheral so its bit counters are reset while it is not selected.
+    steps:
+    - On every SPI peripheral, enable CSCLR so the RX and TX bit counters are cleared whenever its chip select is
+      inactive.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: SPI_ERR_03
+  tags:
+  - cs
+  - multi-peripheral
+- id: ti-mspm0l130xq1-spi-spi-err-04
+  vendor_ref: SPI_ERR_04
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: spi
+  title: IDLE/BUSY toggle every frame in peripheral receive-only mode
+  description_summary: In peripheral receive-only mode with SPI_PHASE = 1, the IDLE interrupt and BUSY status toggle
+    after each frame of a continuous reception although the TX FIFO is empty.
+  trigger_conditions:
+  - Peripheral receive-only mode
+  - PHASE = 1
+  - Continuous reception
+  impact: functional
+  workaround:
+    status: available
+    summary: Use transmit-and-receive mode without loading TX data instead of receive-only.
+    steps:
+    - Do not use the SPI peripheral in receive-only mode; configure it for transmit and receive. The TX FIFO does
+      not need to be filled.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: SPI_ERR_04
+  tags:
+  - busy
+  - receive-only
+- id: ti-mspm0l130xq1-spi-spi-err-05
+  vendor_ref: SPI_ERR_05
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: spi
+  title: Peripheral receive timeout fires regardless of RX FIFO contents
+  description_summary: The RXTIMEOUT counter keeps running after the last SPI clock, so a receive-timeout interrupt
+    can occur with nothing new in the FIFO.
+  trigger_conditions:
+  - Peripheral mode with RXTIMEOUT enabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable RXTIMEOUT after the last packet and enable it again when the next transfer starts.
+    steps:
+    - After the last packet arrives (for example in the ISR), disable RXTIMEOUT.
+    - Enable it again when SPI communication restarts.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: SPI_ERR_05
+  tags:
+  - timeout
+- id: ti-mspm0l130xq1-spi-spi-err-06
+  vendor_ref: SPI_ERR_06
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: spi
+  title: IDLE/BUSY wrong while the debugger halts the core
+  description_summary: During a debug halt, IDLE/BUSY only gates the FIFO strobes, so BUSY can set while sent data
+    is never latched, and POCI repeats earlier data.
+  trigger_conditions:
+  - Debug halt during SPI traffic
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not rely on IDLE/BUSY while the SPI is halted by the debugger.
+    steps:
+    - Do not rely on the IDLE or BUSY status while the SPI module is halted.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: SPI_ERR_06
+  tags:
+  - debug
+  - busy
+- id: ti-mspm0l130xq1-spi-spi-err-07
+  vendor_ref: SPI_ERR_07
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: spi
+  title: Underflow event can be missed when TX FIFO write and read coincide
+  description_summary: In peripheral mode with SPH = 0, a TX FIFO write at the same moment as a controller read
+    request can suppress the underflow event.
+  trigger_conditions:
+  - Peripheral mode
+  - SPH = 0
+  - TX FIFO nearly empty
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep the TX FIFO from running empty, or use a CRC to detect bad frames and resend them.
+    steps:
+    - Keep the TX FIFO from running empty while the controller addresses the device, for example by preloading data.
+    - Or check packets with CRC or a similar method and resend when the check fails.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: SPI_ERR_07
+  tags:
+  - underflow
+- id: ti-mspm0l130xq1-clock-sysosc-err-01
+  vendor_ref: SYSOSC_ERR_01
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: clock
+  title: MFCLK drift with SYSOSC FCL and STOP1
+  description_summary: With MFCLK on, SYSOSC in FCL mode and STOP1 used, MFCLK can drift by two cycles when SYSOSC
+    goes from 4 MHz back to 32 MHz on STOP1 exit or an async fast-clock request.
+  trigger_conditions:
+  - MFCLK enabled
+  - SYSOSC FCL mode
+  - STOP1
+  impact: functional
+  workaround:
+    status: available
+    summary: Use STOP0 instead of STOP1, or keep FCL off when using STOP1.
+    steps:
+    - Use STOP0 instead of STOP1; MFCLK does not drift in STOP0.
+    - Or leave SYSOSC FCL mode disabled when using STOP1.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: SYSOSC_ERR_01
+  tags:
+  - mfclk
+  - fcl
+  - stop1
+- id: ti-mspm0l130xq1-clock-sysosc-err-02
+  vendor_ref: SYSOSC_ERR_02
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: clock
+  title: MFCLK stays gated after an async clock request in FCL mode
+  description_summary: With FCL and MFCLK on, entering SLEEP2, STOP2, STANDBY0 or STANDBY1 turns SYSOSC off; an
+    async request turns it back on but MFCLK stays gated.
+  trigger_conditions:
+  - FCL mode with MFCLK enabled
+  - Low-power mode that turns SYSOSC off
+  - Async fast-clock request
+  impact: functional
+  workaround:
+    status: available
+    summary: In FCL mode, do not enable MFCLK for a peripheral when entering a mode that turns SYSOSC off.
+    steps:
+    - When SYSOSC runs in FCL mode, do not leave MFCLK enabled for a peripheral while entering a low-power mode
+      that normally turns SYSOSC off.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: SYSOSC_ERR_02
+  tags:
+  - mfclk
+  - fcl
+- id: ti-mspm0l130xq1-timer-timer-err-01
+  vendor_ref: TIMER_ERR_01
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: timer
+  title: Capture records the zero or load value when a hardware event starts the timer
+  description_summary: If a capture-mode timer is started by a ZCOND or LCOND condition, it captures the zero or
+    load value instead of the counter, breaking period and pulse-width capture.
+  trigger_conditions:
+  - Capture mode
+  - Timer started by ZCOND or LCOND
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Set ZCOND/LCOND to 0, read TIMx.CC on each capture, and restart the timer by writing the reload value
+      to CTR.
+    steps:
+    - Disable ZCOND or LCOND (set to 0).
+    - On each capture, read the captured value from TIMx.CC.
+    - Restart the timer by writing its reload value (load or 0) to TIMx.CTR. The MSPM0 SDK example timx_timer_mode_capture_duty_and_period
+      shows this flow.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: TIMER_ERR_01
+  tags:
+  - capture
+- id: ti-mspm0l130xq1-timer-timer-err-04
+  vendor_ref: TIMER_ERR_04
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-shot re-enable can be missed near a zero event
+  description_summary: With a general-purpose timer in one-shot mode and CLKDIV.RATIO not 0, re-enabling the timer
+    close to a zero event can be missed.
+  trigger_conditions:
+  - One-shot mode
+  - CLKDIV.RATIO not 0
+  - Timer re-enabled close to the zero event
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable the timer before enabling it again.
+    steps:
+    - Disable the timer first, then enable it again.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: TIMER_ERR_04
+  tags:
+  - one-shot
+- id: ti-mspm0l130xq1-timer-timer-err-06
+  vendor_ref: TIMER_ERR_06
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: timer
+  title: Clearing CLKEN does not stop the counter
+  description_summary: Writing 0 to CLKEN in CCLKCTL does not stop the timer.
+  trigger_conditions:
+  - Timer stopped through CCLKCTL.CLKEN
+  impact: functional
+  workaround:
+    status: available
+    summary: Stop the timer by clearing CTRCTL.EN.
+    steps:
+    - Stop the timer by writing 0 to the CTRCTL.EN bit.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: TIMER_ERR_06
+- id: ti-mspm0l130xq1-usart-uart-err-01
+  vendor_ref: UART_ERR_01
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: usart
+  title: UART start bit missed while returning to STANDBY1
+  description_summary: After a UART fast-clock request is served in STANDBY1 the device goes back to STANDBY1, and
+    a new frame that starts during that transition is not received correctly.
+  trigger_conditions:
+  - STANDBY1
+  - Repeated UART start conditions
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use STANDBY0 or a higher-power mode when repeated start conditions are expected.
+    steps:
+    - Use STANDBY0 or a higher-power mode when repeated UART start conditions are expected.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: UART_ERR_01
+  tags:
+  - standby1
+  - wake-up
+- id: ti-mspm0l130xq1-usart-uart-err-02
+  vendor_ref: UART_ERR_02
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: usart
+  title: End-of-transmission interrupt not set with only TXE enabled
+  description_summary: The EOT interrupt does not fire when CTL0.TXE = 1 and CTL0.RXE = 0.
+  trigger_conditions:
+  - EOT interrupt used
+  - Receiver disabled (RXE = 0)
+  impact: functional
+  workaround:
+    status: available
+    summary: Set both TXE and RXE; the RX pin does not need to be assigned.
+    steps:
+    - Set both CTL0.TXE and CTL0.RXE when using the UART end-of-transmission interrupt; no pin needs to be assigned
+      to UART receive.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: UART_ERR_02
+  tags:
+  - eot
+  - interrupt
+- id: ti-mspm0l130xq1-usart-uart-err-04
+  vendor_ref: UART_ERR_04
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: usart
+  title: Wrong bit received when ULPCLK switches from SYSOSC to LFOSC
+  description_summary: With LFCLK clocking the UART at 9600 baud (3x oversampling) and the fast-clock request disabled,
+    a switch of ULPCLK from SYSOSC to LFOSC during reception can misread one bit.
+  trigger_conditions:
+  - UART clocked from LFCLK
+  - Fast-clock request disabled
+  - ULPCLK switch during reception
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Enable the UART fast-clock request when the UART is used in low-power modes.
+    steps:
+    - Enable the UART fast clock request when the UART is used in low-power modes.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: UART_ERR_04
+  tags:
+  - low-power
+  - lfclk
+- id: ti-mspm0l130xq1-usart-uart-err-05
+  vendor_ref: UART_ERR_05
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: usart
+  title: Debug halt sends the whole TX FIFO
+  description_summary: When a debug halt is asserted, the UART sends every element in the TX FIFO instead of stopping
+    after the current frame.
+  trigger_conditions:
+  - Debug halt with data in the TX FIFO
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not write the TX FIFO after a debug halt is asserted.
+    steps:
+    - Do not write data into the TX FIFO after a debug halt has been asserted.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: UART_ERR_05
+  tags:
+  - debug
+- id: ti-mspm0l130xq1-usart-uart-err-06
+  vendor_ref: UART_ERR_06
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: usart
+  title: RTOUT, BUSY and async request misbehave in 9-bit multi-node mode
+  description_summary: In multi-node 9-bit mode, a node's RTOUT counter restarts while the controller talks to another
+    node, delaying its timeout, and BUSY and the async request assert even on address mismatch.
+  trigger_conditions:
+  - 9-bit multi-node mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not rely on RTOUT, BUSY or the async clock request in multi-node setups.
+    steps:
+    - Do not use RTOUT, BUSY or the asynchronous clock request in multi-node UART setups where one controller is
+      wired to several peripherals.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: UART_ERR_06
+  tags:
+  - 9-bit
+  - multi-node
+  - timeout
+- id: ti-mspm0l130xq1-usart-uart-err-07
+  vendor_ref: UART_ERR_07
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: usart
+  title: RTOUT counter stalls in idle-line mode
+  description_summary: In idle-line mode the receive-timeout counter can stall while the line is idle with data
+    in the FIFO, so RTOUT interrupts do not fire; on address mismatch line activity keeps reloading it.
+  trigger_conditions:
+  - Idle-line mode or multi-node use
+  - RTOUT enabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not enable RTOUT in idle-line mode or in multi-node applications.
+    steps:
+    - Do not enable RTOUT when the UART runs in IDLELINE mode or in a multi-node application.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: UART_ERR_07
+  tags:
+  - idle-line
+  - timeout
+- id: ti-mspm0l130xq1-usart-uart-err-08
+  vendor_ref: UART_ERR_08
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: usart
+  title: STAT.BUSY stays high when the UART is disabled with TX data left
+  description_summary: STAT.BUSY remains set when the UART is disabled and data is still in the TX FIFO, so it does
+    not show the real state.
+  trigger_conditions:
+  - UART disabled with data in the TX FIFO
+  impact: functional
+  workaround:
+    status: available
+    summary: Use the TX FIFO status and CTL0.ENABLE to judge whether the UART is busy.
+    steps:
+    - Judge whether the UART is busy by polling the TX FIFO status and the CTL0.ENABLE bit.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: UART_ERR_08
+  tags:
+  - busy
+- id: ti-mspm0l130xq1-usart-uart-err-09
+  vendor_ref: UART_ERR_09
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: usart
+  title: ADDR_MATCH can be late at slow baud rates
+  description_summary: At slow speeds the address-match interrupt fires before the STOP bit, so if the handler reads
+    the FIFO at once the address byte can be missed.
+  trigger_conditions:
+  - Address detection at a slow baud rate
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait one UART clock before reading the data.
+    steps:
+    - Wait 1 UART clock cycle before reading the data, so ADDR_MATCH has time to be set.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: UART_ERR_09
+  tags:
+  - address-match
+- id: ti-mspm0l130xq1-vrefbuf-vref-err-01
+  vendor_ref: VREF_ERR_01
+  vendor: ti
+  family: mspm0l130xq1
+  part_numbers:
+  - MSPM0L130x-Q1
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: vrefbuf
+  title: VREF READY bit is not cleared when VREF is disabled
+  description_summary: READY works only for the first enable after a SYSRST; disabling VREF does not clear it, so
+    it cannot confirm stability on later enables.
+  trigger_conditions:
+  - VREF disabled and enabled again
+  impact: functional
+  workaround:
+    status: available
+    summary: On re-enable, wait the maximum VREF start-up time from the datasheet with a timer before using VREF.
+    steps:
+    - After re-enabling VREF, use a timer to wait the maximum VREF startup time from the datasheet before using
+      it.
+  detectability: static
+  source:
+    document_id: SLAZ754
+    document_revision: B
+    date: 2025-08
+    title: MSPM0L130x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ754
+    section: VREF_ERR_01
+  tags:
+  - vref
+  - ready

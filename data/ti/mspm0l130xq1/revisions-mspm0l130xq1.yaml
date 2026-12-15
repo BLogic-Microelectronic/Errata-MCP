@@ -1,0 +1,43 @@
+# Silicon revisions of the MSPM0L130x-Q1, from TI SLAZ754B section 5.1
+# ("Device Symbolization and Revision Identification"), Table 5-1 ("Die
+# Revisions"). The revision letter maps to an integer in the device factory
+# constants memory that software or a debug probe can read.
+#
+# Table 5-1 gives the value 1 to both revisions C and D, so the value read from
+# the chip cannot tell them apart; the revision letter on the package can.
+# SLAZ754B does not name the register; DEVICEID.VERSION is the name SLAZ742
+# uses for the same factory value on MSPM0G, so id_source is unverified.
+# The non-Q1 MSPM0L130x parts are covered by SLAZ741 (family mspm0l).
+# MSPM0L1304-Q1, MSPM0L1305-Q1 and MSPM0L1306-Q1 are the parts the
+# MSPM0L130x-Q1 data sheet (SLASF59A) names; they are listed on their own so
+# that a lookup for one of them picks this map over SLAZ741's MSPM0L1306.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.4'
+kind: revision_map
+vendor: ti
+family: mspm0l130xq1
+part_numbers:
+- MSPM0L1304-Q1
+- MSPM0L1305-Q1
+- MSPM0L1306-Q1
+- MSPM0L130x-Q1
+id_source:
+  location: DEVICEID
+  field: VERSION
+  notes: Factory constants memory (SLAZ754B Table 5-1); register name taken from SLAZ742.
+revisions:
+- name: C
+  id_value: '1'
+  notes: Same value as revision D (SLAZ754B Table 5-1); the package marking tells them apart.
+- name: D
+  id_value: '1'
+  notes: Same value as revision C (SLAZ754B Table 5-1); the package marking tells them apart.
+source:
+  document_id: SLAZ754
+  document_revision: B
+  date: '2025-08'
+  title: MSPM0L130x-Q1 Microcontrollers Errata
+  url: https://www.ti.com/lit/pdf/SLAZ754
+  section: 5.1, Table 5-1
+unverified_fields:
+- id_source
