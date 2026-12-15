@@ -4,13 +4,11 @@
 # The advisory tables (sections 1 to 4) were read from TI's HTML version of
 # SLAZ354J and the advisory text from the PDF of the same revision. 17
 # advisories are listed for silicon revisions E, G, H, I, K.
-# Summaries reuse the records of the same advisory id in SLAZ363, SLAZ440K
+# Summaries reuse the records of the same advisory id in SLAZ363L, SLAZ440K
 # after both texts were read; 8 are new.
-# MPY2 is marked for revisions E and H only in the HTML table, so
-# fixed_in_revision is I; its affected revisions and fix are marked unverified
-# because a text extraction of the PDF table did not show which columns hold
-# the two marks. The CPU4 marks (all five revisions) were counted in the PDF
-# because the HTML copy lost them.
+# MPY2 is marked for revisions E and H only (not G), so fixed_in_revision is
+# I; the CI table check against the PDF agrees. The CPU4 marks (all five
+# revisions) were counted in the PDF because the HTML copy lost them.
 # fixed_in_revision is the next revision after the last one an advisory marks.
 # License: CC BY 4.0 (see data/LICENSE).
 schema_version: '0.2'
@@ -271,9 +269,6 @@ records:
     section: MPY2
   tags:
   - mpy
-  unverified_fields:
-  - affected_silicon_revisions
-  - fixed_in_revision
 - id: ti-msp430fe425-adc-sd1
   vendor_ref: SD1
   vendor: ti

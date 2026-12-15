@@ -547,8 +547,8 @@ Fields we could not confirm from the source are listed in the record's
   (SLAZ363, SLAZ364, SLAZ210, SLAZ354, SLAZ112): older parts with no
   memory-mapped hardware revision, so the revision is the letter on the
   package marking. XOSC5 is marked for revision E only and DAC4 and US14 for
-  revision B only, as printed. SLAZ354 MPY2 marks revisions E and H but not
-  G; its revisions and fixed revision are unverified. MSP430AFE251 has a
+  revision B only, as printed, and SLAZ354 MPY2 marks revisions E and H but
+  not G. MSP430AFE251 has a
   single revision A, so no advisory has a `fixed_in_revision`.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).

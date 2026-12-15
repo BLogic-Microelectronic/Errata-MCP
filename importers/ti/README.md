@@ -889,10 +889,12 @@ both at the same literature number and revision.
   reuses SLAZ279AA. SLAZ364 and SLAZ210 list the same advisories as SLAZ363
   (SLAZ210 without OA1) with the same text and reuse its new summaries.
 - XOSC5 is marked for revision E only and DAC4 and US14 for revision B only
-  in SLAZ363, SLAZ364 and SLAZ210; the records follow the tables.
-- SLAZ354 MPY2: the HTML table marks revisions H and E but not G, I or K. A
-  text extraction of the PDF table shows two marks but not their columns, so
-  `affected_silicon_revisions` and `fixed_in_revision` (I) are marked
+  in SLAZ363, SLAZ364 and SLAZ210; the records follow the tables. The CI
+  table check reported all seven sheets as matching their summary tables.
+- SLAZ354 MPY2: the HTML table marks revisions H and E but not G, I or K,
+  so its fixed revision is I. A text extraction of the PDF did not show the
+  mark columns, but the CI table check (source_tables.py --fetch) read the
+  PDF table and reported SLAZ354 as matching, so no field is marked
   unverified. The ESP430CE1 advisories (ESP1 to ESP5) use the peripheral
   class dsp and MPY2 mathacl, as MPY1 elsewhere.
 - SLAZ112 FLASH27 prints the register as FLCTL1; the record keeps the
