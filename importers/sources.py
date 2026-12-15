@@ -9,6 +9,8 @@ date and link, and how the document can be checked byte for byte:
   ``null`` until a run of ``--fetch`` records them.
 * ``kind: git`` (Espressif): the document is built from a git repository;
   ``commit`` is the commit the data was imported from.
+* ``printed_as`` (optional, pdf only): the name a PDF prints for itself where
+  it never prints ``document_id``, for the identity check of ``--fetch``.
 * ``kind: web`` (Nordic): the document is a set of web pages with no single
   file to hash; the revision and date are what can be compared.
 
@@ -164,6 +166,13 @@ def check(data_dir: Path = DATA_DIR, sources_dir: Path = SOURCES_DIR) -> list[st
             kind = e.get("kind")
             if kind not in KINDS:
                 problems.append(f"{where}: kind must be one of {sorted(KINDS)}")
+            printed = e.get("printed_as")
+            if printed is not None and (
+                not isinstance(printed, list)
+                or not printed
+                or not all(isinstance(n, str) and n.strip() for n in printed)
+            ):
+                problems.append(f"{where}: printed_as must be a list of names")
             if kind == "pdf":
                 sha = e.get("sha256")
                 if sha is not None and (
@@ -220,19 +229,24 @@ def _squash(text: str) -> str:
     return re.sub(r"[^0-9A-Z]", "", text.upper())
 
 
-def identity_problem(text: str, document_id: str, revision: str) -> str | None:
+def identity_problem(
+    text: str, document_id: str, revision: str, printed_as: tuple[str, ...] = ()
+) -> str | None:
     """Why ``text`` (a PDF's text) does not read as ``document_id`` at ``revision``.
 
     A link that answers can still serve the wrong file, so the fetched PDF must
     name its own document id and revision. Spacing, case and punctuation are
     ignored ("ES_LPC804" matches "ES LPC804"). The revision counts when it
     follows "Rev", "Rev." or "Revision", or when it is glued to the id as TI
-    prints it ("SLAZ268AB"). A row of a revision history table does not count,
+    prints it ("SLAZ268AB"). Where the file never prints the id the manifest
+    uses (NXP's "LPC55S0x/LPC550x" for LPC55S0x_LPC550x_ES), the entry's
+    ``printed_as`` gives the name it does print. A row of a revision history table does not count,
     since a newer file keeps the older rows.
     """
     flat = _squash(text)
     doc = _squash(document_id)
-    if doc not in flat:
+    names = [doc, *(_squash(n) for n in printed_as)]
+    if not any(n and n in flat for n in names):
         return f"the PDF does not name {document_id}"
     rev = re.escape(revision.strip())
     if re.search(
@@ -293,7 +307,12 @@ def fetch(
             sha = hashlib.sha256(data).hexdigest()
             body = pdf_text(data)
             if body is not None:
-                why = identity_problem(body, name, str(e["document_revision"]))
+                why = identity_problem(
+                    body,
+                    name,
+                    str(e["document_revision"]),
+                    tuple(e.get("printed_as") or ()),
+                )
                 if why:
                     head = " | ".join(
                         ln.strip() for ln in body.splitlines() if ln.strip()

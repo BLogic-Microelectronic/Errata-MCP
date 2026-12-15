@@ -43,3 +43,20 @@ def test_revision_prefix_does_not_match_a_longer_number():
 
 def test_revision_does_not_match_a_longer_dotted_number():
     assert sources.identity_problem("ES0182 Rev 9.1", "ES0182", "9") is not None
+
+
+def test_printed_name_stands_in_for_the_id():
+    text = (
+        "LPC55S0x/LPC550x\nErrata sheet LPC55S0x/LPC550x\nRev. 1.7 - 19 December 2023"
+    )
+    assert sources.identity_problem(text, "LPC55S0x_LPC550x_ES", "1.7") is not None
+    assert (
+        sources.identity_problem(
+            text, "LPC55S0x_LPC550x_ES", "1.7", ("LPC55S0x/LPC550x",)
+        )
+        is None
+    )
+
+
+def test_manifest_printed_names_are_lists():
+    assert sources.check() == []
