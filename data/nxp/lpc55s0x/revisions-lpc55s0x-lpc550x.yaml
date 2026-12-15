@@ -1,0 +1,37 @@
+# Silicon revisions of the LPC55S0x/LPC550x, from NXP errata sheet LPC55S0x_LPC550x_ES
+# ("Errata sheet LPC55S0x/LPC550x"), Rev. 1.7, 2023-12-19.
+# Section 1 (Product identification): field "xR" at the end of the last
+# line of the top-side marking ("zzzyywwxR") gives the device revision.
+# The sheet names revision A only and has no revision table.
+# The sheet gives no register value, so id_value is null and the revisions
+# are listed as unverified, as for LPC55S6x.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: '0.2'
+kind: revision_map
+vendor: nxp
+family: lpc55s0x
+part_numbers:
+- LPC55S06
+- LPC55S04
+- LPC5506
+- LPC5504
+- LPC5502
+id_source:
+  location: Package marking, last line
+  field: Device revision (field xR)
+  notes: Fifth line on HTQFP64 and HVQFN48 ("zzzyywwxR"). No register that holds the revision is given
+    in the errata sheet.
+revisions:
+- name: A
+  id_value: null
+  notes: The only revision the sheet names.
+source:
+  document_id: LPC55S0x_LPC550x_ES
+  document_revision: '1.7'
+  date: '2023-12-19'
+  title: Errata sheet LPC55S0x/LPC550x
+  url: https://www.nxp.com/docs/en/nxp/errata/LPC55S0x_LPC550x_ES.pdf
+  section: '1'
+  page: 2
+unverified_fields:
+- revisions
