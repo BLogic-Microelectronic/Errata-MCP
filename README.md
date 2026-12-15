@@ -242,7 +242,7 @@ section), a count per peripheral and the source document once. Ask again with
 | nRF54LM20A | Nordic nRF54LM20A Revision 1 Errata | v1.0 (2026-05-12) | 20 |
 | nRF54LM20B | Nordic nRF54LM20B Revision 1 Errata | v1.0 (2026-05-12) | 20 |
 | nRF9161 | Nordic nRF9161 Revision 1 Errata | v1.0 (2024-02-20) | 18 |
-| nRF9151 | Nordic nRF9151 Revision 1 Errata | v1.0 (2024-09-04) | 18 |
+| nRF9151 | Nordic nRF9151 Revision 1 and 2 Errata | v1.0 (2024-09-04), v1.0 (2025-07-01) | 18 |
 | nRF9160 | Nordic nRF9160 Revision 1 and 2 Errata | v1.3 (2020-03-03), v1.0 (2020-09-21) | 18 |
 | MSPM0G3x0x, MSPM0G1x0x | TI SLAZ742 | Rev H (2026-08-31) | 87 |
 | MSPM0L110x, MSPM0L13xx | TI SLAZ741 | Rev E (2026-07-30) | 80 |
@@ -319,9 +319,11 @@ Fields we could not confirm from the source are listed in the record's
 - nRF9161: revision 1 (`LACA-A0A`) is the only revision with an errata
   document; `id_source` is unverified. The LTE modem firmware has its own
   release notes, which are not covered.
-- nRF9151: revision 1 (`LACA-A0A`) is the only revision with an errata
-  document; `id_source` is unverified. Its build code is the same as the
-  nRF9161's, so the part number decides which data applies.
+- nRF9151: revisions 1 (`LACA-A0A`) and 2 (`LACA-A1A`) share build-code
+  letter A, so the letter alone is refused as ambiguous; the full marking or
+  the revision name tells them apart. `id_source` is unverified. `LACA-A0A` is
+  also the nRF9161's build code, so the part number decides which data
+  applies.
 - nRF9160: revisions 1 (`SICA-B0A`) and 2 (`SICA-B1A`, `SIBA-B1A`,
   `SIAA-B1A`) share build-code letter B, so the letter alone is refused as
   ambiguous; the full marking or the revision name tells them apart.
