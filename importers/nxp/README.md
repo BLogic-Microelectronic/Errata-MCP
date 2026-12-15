@@ -21,8 +21,8 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 `tests/query/test_nxp_lpc80x_83x_data.py`, `tests/query/test_nxp_lpc54_51_data.py` and
 `tests/query/test_nxp_lpc55_data.py`; the ARM7/ARM9 sheets by
 `tests/query/test_nxp_lpc2_32_data.py`,
-`tests/query/test_nxp_lpc23_24_32_data.py`, `tests/query/test_nxp_lpc21_22_data.py` and
-`tests/query/test_nxp_lpc21_23_24_data.py`. A sheet that prints only a month (or
+`tests/query/test_nxp_lpc23_24_32_data.py`, `tests/query/test_nxp_lpc21_22_data.py`,
+`tests/query/test_nxp_lpc21_23_24_data.py` and `tests/query/test_nxp_lpc2109_2292_data.py`. A sheet that prints only a month (or
 no date) is cited with `YYYY-MM` (or null) under schema v0.4 (P21); no day is
 filled in.
 
@@ -106,6 +106,8 @@ filled in.
 | LPC2194 | ES_LPC2194_00 | Rev. 3 (2011-04-01) | 31 |
 | LPC2364, LPC2366, LPC2368 | ES_LPC2364_66_68 | Rev. 9.1 (2012-07-01) | 23 |
 | LPC2470, LPC2478 | ES_LPC2470_78 | Rev. 8.1 (2012-07-01) | 9 |
+| LPC2109, LPC2119, LPC2129 | ES_LPC2109_19_29_00 | Rev. 3 (2011-04-01) | 31 |
+| LPC2292, LPC2294 | ES_LPC2292_94_00 | Rev. 3 (2011-04-01) | 31 |
 
 ## LPC55S6x
 
@@ -746,6 +748,25 @@ where the contents list sits. The contents list is used instead.
   only, so it is fixed in `D` by the rule; IRC.2 lists `D` parts with date
   codes up to 0949 (tag `date-code`), as for LPC2460 and LPC2420.
 
+## LPC2109/19/29 and LPC2292/94
+
+- Errata sheets ES_LPC2109_19_29_00 and ES_LPC2292_94_00, Rev. 3
+  ("20110401", 1 April 2011, as printed on the first page and as "Date of
+  release"; the product pages say 3 May 2011 and 5 May 2011, and the printed
+  date is used). Each read twice on www.nxp.com on 2026-12-15; the addresses
+  are the ones NXP's product pages (LPC2129FBD64, LPC2294HBD144) list.
+- Data is in `data/nxp/lpc2109/` and `lpc2292/`, with the tables and
+  conventions of ES_LPC2194_00 (27 + 3 + 1 entries, revisions `A` and `B`,
+  CAN.1 to CAN.7 `can`, Reset.1 fixed from `B` on, Note.1 on the TD1 pin
+  `gpio`).
+- ES_LPC2109_19_29_00 names the LPC2119 and LPC2129 with and without /00,
+  and the LPC2109 only as LPC2109/00; the three are listed as LPC2109,
+  LPC2119 and LPC2129. IAP.1 does not affect LPC2119 parts from date code
+  0423 or LPC2129 parts from 0425 on (tag `date-code`); ES_LPC2292_94_00
+  gives 0424.
+- The /01 sheets ES_LPC2109_19_29_01 and ES_LPC2292_94_01 have the /01
+  problem (see below).
+
 ## Not covered
 
 - i.MX RT1050 (IMXRT1050CE Rev. 3), RT1024 (IMXRT1024CE Rev. 2), RT1020
@@ -768,9 +789,10 @@ where the contents list sits. The contents list is used instead.
   search lists it; not read further): the same /01 problem; its records
   could not be told apart from those of ES_LPC2138. Left out.
 - ES_LPC2131_01, ES_LPC2132_01, ES_LPC2136_01, ES_LPC2210_01,
-  ES_LPC2114_24_01 and ES_LPC2194_01 (not read; by their names and NXP's
-  listings, sheets for /01 parts): the same /01 problem; the plain LPC2131,
-  LPC2132, LPC2136, LPC2210, LPC2114, LPC2124 and LPC2194 sheets are in the
+  ES_LPC2114_24_01, ES_LPC2194_01, ES_LPC2109_19_29_01 and ES_LPC2292_94_01
+  (not read; by their names and NXP's listings, sheets for /01 parts): the
+  same /01 problem; the plain LPC2131, LPC2132, LPC2136, LPC2210, LPC2114,
+  LPC2124, LPC2194, LPC2119, LPC2129, LPC2292 and LPC2294 sheets are in the
   data, and records for the /01 parts under the base number would claim
   those parts. Left out.
 - LPC29xx (ES_LPC2921_23_25 Version 4.0, 2009-04-09; ES_LPC2939 Version
