@@ -358,6 +358,7 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430F5237 | TI SLAZ543 | Rev T (2021-05-11) | 38 |
 | MSP430F5335 | TI SLAZ275 | Rev AB (2021-09-02) | 49 |
 | MSP430F5637 | TI SLAZ322 | Rev AD (2021-09-02) | 54 |
+| MSP430F5304 | TI SLAZ264 | Rev AB (2021-08-27) | 62 |
 | MSP430F5308 | TI SLAZ265 | Rev AC (2021-08-27) | 63 |
 | MSP430F5324 | TI SLAZ268 | Rev AB (2021-05-19) | 77 |
 | MSP430F5325 | TI SLAZ269 | Rev AB (2021-05-19) | 77 |
@@ -524,8 +525,9 @@ Fields we could not confirm from the source are listed in the record's
   their revisions unverified, and the fixed revision of FLASH28 and SYS8 (N)
   is unverified.
 - MSP430F5324 and MSP430F5325 (SLAZ268, SLAZ269): revisions C to K (TLV
-  `0x12` to `0x19`), the same 77 advisories as each other. MSP430F5308
-  (SLAZ265): revisions C to F, as SLAZ301 without its USB advisories.
+  `0x12` to `0x19`), the same 77 advisories as each other. MSP430F5304 and
+  MSP430F5308 (SLAZ264, SLAZ265): revisions C to F, as SLAZ301 without its
+  USB advisories.
 - MSP430F5338, MSP430F5635 and MSP430F6438 (SLAZ447, SLAZ320, SLAZ327):
   revisions D and E (TLV `0x22` and `0x23`), as SLAZ275 and SLAZ322.
 

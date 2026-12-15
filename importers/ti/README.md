@@ -822,10 +822,11 @@ both at the same literature number and revision.
 - RTC2 gives the RTC base as 0x04A0 and then points to a datasheet base of
   0x049F, the top of the mirrored range; the record states only the mirroring.
 
-### MSP430F5308, F5324, F5325, F5338, F5635, F6438
+### MSP430F5304, F5308, F5324, F5325, F5338, F5635, F6438
 
 | Document | Revision (date) | Records |
 | --- | --- | --- |
+| SLAZ264, MSP430F5304 Microcontroller Errata | AB (2021-08-27) | 62 |
 | SLAZ265, MSP430F5308 Microcontroller Errata | AC (2021-08-27) | 63 |
 | SLAZ268, MSP430F5324 Microcontroller Errata | AB (2021-05-19) | 77 |
 | SLAZ269, MSP430F5325 Microcontroller Errata | AB (2021-05-19) | 77 |
@@ -839,7 +840,8 @@ both at the same literature number and revision.
   fixed_in_revision F, as the table shows; BSL6 marks F to H.
 - SLAZ265 (revisions C to F, TLV 12h to 15h) lists the SLAZ301 advisories
   without SYS18 and the USB ones, plus LDO1, and reuses the SLAZ301AD
-  summaries.
+  summaries. SLAZ264 (MSP430F5304, same revisions) lists those of SLAZ265
+  without COMP10.
 - SLAZ320, SLAZ327 and SLAZ447 cover revisions D (TLV 22h) and E (23h) and
   reuse the SLAZ322AD summaries (LDO1 the SLAZ275AB one). SLAZ320 lists the
   SLAZ322 advisories without DAC5, SLAZ447 those of SLAZ275 plus DAC5, and
