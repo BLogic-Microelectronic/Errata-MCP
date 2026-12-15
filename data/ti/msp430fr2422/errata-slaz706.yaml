@@ -1,0 +1,473 @@
+# MSP430FR2422 errata from TI SLAZ706H (revision history "Changes from May 12,
+# 2021 to May 17, 2021", so 2021-05-17).
+# Summaries are our own words; read the cited advisory before relying on them.
+# The advisory tables, the TLV section, the revision history and sample
+# advisory texts were read from the PDF of SLAZ706H. 12 advisories are listed
+# for silicon revision A.
+# Summaries reuse the records of the same advisory id in SLAZ664S
+# (MSP430FR2433) after sample texts (EEM23) were compared. Its EEM23 text
+# lacks the clause on consecutive software breakpoints, like SLAZ664S.
+# fixed_in_revision is null: the sheet lists one revision.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: ti-msp430fr2422-adc-adc50
+  vendor_ref: ADC50
+  vendor: ti
+  family: msp430fr2422
+  part_numbers:
+  - MSP430FR2422
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  title: Temperature sensor conversions can be wrong in LPM3 when ACLK clocks the ADC
+  description_summary: If ACLK is the ADC clock and the internal temperature sensor is sampled while the device is in LPM3,
+    the conversion result can be wrong.
+  trigger_conditions:
+  - ACLK is the ADC clock source
+  - The internal temperature sensor is converted
+  - The device is in LPM3 during the conversion
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Clock the ADC from SMCLK or MODCLK with a 100 µs sample time when converting from LPM3, or do the conversion
+      in LPM0 or active mode.
+    steps:
+    - 'Option 1: use SMCLK or MODCLK as the ADC clock and a 100 µs sample time for conversions triggered in LPM3.'
+    - 'Option 2: convert the temperature sensor in LPM0 or active mode.'
+  detectability: static
+  source:
+    document_id: SLAZ706
+    document_revision: H
+    date: '2021-05-17'
+    title: MSP430FR2422 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ706
+    section: ADC50
+  tags:
+  - adc
+  - temperature-sensor
+  - lpm3
+- id: ti-msp430fr2422-core-cpu46
+  vendor_ref: CPU46
+  vendor: ti
+  family: msp430fr2422
+  part_numbers:
+  - MSP430FR2422
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: core
+  title: POPM reads past its last word and can set VMAIFG at the top of the stack
+  description_summary: After the last stack pointer increment, POPM makes an extra read of memory. If POPM restores up to
+    the top of the stack and that address is vacant memory, VMAIFG is set and its interrupt fires if VMAIE is enabled. C code
+    and the TI, IAR and GCC libraries are not affected.
+  trigger_conditions:
+  - Hand-written assembly uses POPM
+  - POPM pops up to the top of the stack
+  - The address after the stack is vacant memory
+  impact: functional
+  workaround:
+    status: available
+    summary: In assembly, start the stack 4 bytes (POPM.A) or 2 bytes (POPM.W) below its top, or end every restore with a
+      POP instead of POPM.
+    steps:
+    - 'Option 1: initialize SP to the top of the stack minus 4 bytes if POPM.A is used, or minus 2 bytes if POPM.W is used.'
+    - 'Option 2: restore all but the last register with POPM and the last one with POP (for example POPM.W #4,R12 then POP.W
+      R13 instead of POPM.W #5,R13).'
+  detectability: static
+  source:
+    document_id: SLAZ706
+    document_revision: H
+    date: '2021-05-17'
+    title: MSP430FR2422 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ706
+    section: CPU46
+  tags:
+  - popm
+  - stack
+  - vmaifg
+- id: ti-msp430fr2422-clock-cs13
+  vendor_ref: CS13
+  vendor: ti
+  family: msp430fr2422
+  part_numbers:
+  - MSP430FR2422
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: Entering LPM3 or LPM4 with the DCO above 2 MHz and an interrupt at the same time can lock up the device
+  description_summary: With the DCO above 2 MHz, the device can lock up if it moves from active mode to LPM3 or LPM4 (on ISR
+    exit or an SR write) at the same moment an interrupt is requested. A BOR or power cycle recovers it.
+  trigger_conditions:
+  - DCOCLK is above 2 MHz
+  - The device enters LPM3 or LPM4 from active mode
+  - An interrupt is requested at the same moment
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Keep DCOCLK at 2 MHz or below, use LPM0 or LPMx.5 instead, use an external high-frequency crystal, or drop the
+      DCO to 2 MHz before LPM3/4 and restore it after waking.
+    steps:
+    - 'Option 1: run DCOCLK at 2 MHz or lower.'
+    - 'Option 2: use LPM0 or LPMx.5 instead of LPM3 and LPM4.'
+    - 'Option 3: use an external high-frequency crystal if the device has one.'
+    - 'Option 4: set DCOCLK to 2 MHz or lower before entering LPM3 or LPM4 and restore it after wake-up; peripherals clocked
+      from DCOCLK see the lower clock meanwhile.'
+  detectability: static
+  source:
+    document_id: SLAZ706
+    document_revision: H
+    date: '2021-05-17'
+    title: MSP430FR2422 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ706
+    section: CS13
+  tags:
+  - dco
+  - lpm3
+  - lockup
+- id: ti-msp430fr2422-power-pmm32
+  vendor_ref: PMM32
+  vendor: ti
+  family: msp430fr2422
+  part_numbers:
+  - MSP430FR2422
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  title: Entering LPM3 or LPM4 can lock up the device or run unintended code
+  description_summary: Moving from active mode to LPM3 or LPM4 can lock up the device or make it execute unintended code when,
+    at the same moment, an interrupt is requested and either MODCLK is requested or released asynchronously (by the ADC, eUSCI
+    or CapTIvate), or neither MODCLK nor SMCLK is running while SMCLK's frequency differs from MCLK's. Recovery takes a PUC,
+    BOR or power cycle depending on the case.
+  trigger_conditions:
+  - The device enters LPM3 or LPM4 from active mode
+  - An interrupt is requested at the same moment
+  - MODCLK is requested or released asynchronously at that moment, or neither MODCLK nor SMCLK runs and SMCLK's frequency
+    differs from MCLK's
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Use LPM0, LPM1 or LPMx.5 instead, or put the FRAM in inactive mode from RAM (clear FRPWR and FRLPMPWR in GCCTL0)
+      before every LPM3/4 entry.
+    steps:
+    - 'Option 1: use LPM0, LPM1 or LPMx.5 instead of LPM3 and LPM4.'
+    - 'Option 2: before every LPM3 or LPM4 entry, run a function from RAM that unlocks FRCTL0 with FRCTLPW, clears FRPWR and
+      FRLPMPWR in GCCTL0, relocks FRCTL0 and then sets the low-power mode bits in SR.'
+  detectability: static
+  source:
+    document_id: SLAZ706
+    document_revision: H
+    date: '2021-05-17'
+    title: MSP430FR2422 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ706
+    section: PMM32
+  tags:
+  - lpm3
+  - lockup
+  - fram
+- id: ti-msp430fr2422-rtc-rtc15
+  vendor_ref: RTC15
+  vendor: ti
+  family: msp430fr2422
+  part_numbers:
+  - MSP430FR2422
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Switching the RTC counter clock away from a stopped XT1CLK hangs the RTC
+  description_summary: If XT1CLK drives the RTC counter and stops (for example an oscillator fault), changing the RTC counter
+    clock source in software while XT1CLK is stopped hangs the counter. Only a RST pin reset, a power cycle or XT1 restarting
+    recovers it.
+  trigger_conditions:
+  - XT1CLK is the RTC counter clock
+  - XT1CLK has stopped (oscillator fault)
+  - Software changes the RTC counter clock source while XT1CLK is stopped
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: In the OFIFG handler, switch the RTC source as usual, then make XIN a GPIO output and toggle it to give at least
+      two edges.
+    steps:
+    - In the OFIFG fault handler, change the RTC counter clock source away from XT1CLK.
+    - Reconfigure the XIN pin as a GPIO output and toggle it twice, giving at least two rising or falling edges.
+    - The RTC counter can then run again.
+  detectability: static
+  source:
+    document_id: SLAZ706
+    document_revision: H
+    date: '2021-05-17'
+    title: MSP430FR2422 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ706
+    section: RTC15
+  tags:
+  - xt1
+  - oscillator-fault
+- id: ti-msp430fr2422-usart-usci42
+  vendor_ref: USCI42
+  vendor: ti
+  family: msp430fr2422
+  part_numbers:
+  - MSP430FR2422
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: UART sets UCTXCPTIFG after every byte of a multi-byte transmission
+  description_summary: When sending several bytes, the UART sets UCTXCPTIFG at the last stop bit of every byte, whether or
+    not the buffer is empty, with or without DMA.
+  trigger_conditions:
+  - The eUSCI UART transmits several bytes in a row
+  - UCTXCPTIFG is used
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ706
+    document_revision: H
+    date: '2021-05-17'
+    title: MSP430FR2422 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ706
+    section: USCI42
+  tags:
+  - uart
+  - txcpt
+- id: ti-msp430fr2422-spi-usci47
+  vendor_ref: USCI47
+  vendor: ti
+  family: msp430fr2422
+  part_numbers:
+  - MSP430FR2422
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  title: eUSCI SPI slave with UCCKPH = 1 fails if the clock is not idle when it leaves reset
+  description_summary: 'A SPI slave with UCCKPH = 1 misbehaves if the clock pin is not at its idle level when UCSWRST is cleared:
+    eUSCI_A receives nothing and sends shifted data with the first bit lost; eUSCI_B receives correctly but sends the first
+    byte duplicated or replaced by the second.'
+  trigger_conditions:
+  - eUSCI_A or eUSCI_B is a SPI slave with UCCKPH = 1
+  - The clock pin is not at its idle level (per UCCKPL) when UCSWRST is cleared
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use UCCKPH = 0, or have the master hold the clock idle before the slave leaves reset, or on eUSCI_A detect the
+      failure and reset the slave.
+    steps:
+    - 'Option 1: use UCCKPH = 0 for the slave if the application allows.'
+    - 'Option 2: have the SPI master put the clock pin at its idle level before the slave''s UCSWRST is cleared.'
+    - 'Option 3 (eUSCI_A): if UCTXIFG is set twice without UCRXIFG, set and clear UCSWRST to reset the slave and ask the master
+      to resend.'
+  detectability: static
+  source:
+    document_id: SLAZ706
+    document_revision: H
+    date: '2021-05-17'
+    title: MSP430FR2422 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ706
+    section: USCI47
+  tags:
+  - slave
+  - clock-phase
+- id: ti-msp430fr2422-spi-usci50
+  vendor_ref: USCI50
+  vendor: ti
+  family: msp430fr2422
+  part_numbers:
+  - MSP430FR2422
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI 4-pin master with UCSTEM = 0 can send wrong data written while STE is inactive
+  description_summary: In 4-pin SPI master mode with UCSTEM = 0 (STE as an input against bus conflicts), data written to UCxTXBUF
+    while STE is inactive may not be sent correctly. UCSTEM = 1 is not affected.
+  trigger_conditions:
+  - The eUSCI is a 4-pin SPI master with UCSTEM = 0
+  - Data is written to UCxTXBUF while the STE input is inactive
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Write UCxTXBUF only while STE is active, and rewrite the data if STE aborts a transfer.
+    steps:
+    - With UCSTEM = 0, write UCxTXBUF only while UCxSTE is in its active state.
+    - If STE going inactive aborts a transfer, write the data to UCxTXBUF again once STE is active.
+  detectability: static
+  source:
+    document_id: SLAZ706
+    document_revision: H
+    date: '2021-05-17'
+    title: MSP430FR2422 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ706
+    section: USCI50
+  tags:
+  - master
+  - ste
+- id: ti-msp430fr2422-debug-eem23
+  vendor_ref: EEM23
+  vendor: ti
+  family: msp430fr2422
+  part_numbers:
+  - MSP430FR2422
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: debug
+  title: EEM triggers misfire when modules using wait states are enabled
+  description_summary: With modules that use wait states enabled (USB, MPY, CRC, FRAM controller in manual mode), the EEM
+    can trigger wrongly, giving wrong profile counts or broken data watchpoints, state storage and breakpoints. This erratum
+    applies to debug mode only.
+  trigger_conditions:
+  - A debugger uses the EEM
+  - Modules using wait states (USB, MPY, CRC) are enabled
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ706
+    document_revision: H
+    date: '2021-05-17'
+    title: MSP430FR2422 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ706
+    section: EEM23
+  tags:
+  - debugger
+  - breakpoint
+- id: ti-msp430fr2422-core-cpu21
+  vendor_ref: CPU21
+  vendor: ti
+  family: msp430fr2422
+  part_numbers:
+  - MSP430FR2422
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: core
+  title: POPM to the status register with an interrupt pending can hang the device
+  description_summary: If an interrupt request is pending and POPM is used to load the status register and enter a low-power
+    mode, the device may hang.
+  trigger_conditions:
+  - POPM writes the status register (SR) to enter a low-power mode
+  - An interrupt request is pending
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Do not use POPM on the status register; the TI compiler avoids it with --silicon_errata=CPU21 and MSP430-GCC
+      from 4.9 build 167; IAR is not affected.
+    steps:
+    - In hand-written assembly, do not use POPM to restore SR.
+    - With the TI MSP430 compiler v4.0.x or later, add --silicon_errata=CPU21 to the compiler and assembler options.
+    handled_by:
+    - component: iar-ew430
+      note: not affected (the document lists IAR as not affected)
+    - component: ti-msp430-compiler
+      since: v4.0.x
+      note: only with the compiler or assembler option --silicon_errata=CPU21
+    - component: msp430-gcc
+      since: 4.9 build 167
+  detectability: static
+  source:
+    document_id: SLAZ706
+    document_revision: H
+    date: '2021-05-17'
+    title: MSP430FR2422 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ706
+    section: CPU21
+  tags:
+  - popm
+  - low-power
+  - compiler
+- id: ti-msp430fr2422-core-cpu22
+  vendor_ref: CPU22
+  vendor: ti
+  family: msp430fr2422
+  part_numbers:
+  - MSP430FR2422
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: core
+  title: Indirect addressing with PC as source skips the next instruction
+  description_summary: An instruction that uses indirect addressing with the program counter as source (for example MOV @PC,
+    R7) causes the instruction right after it not to execute.
+  trigger_conditions:
+  - An instruction uses @PC (indirect, PC as source operand)
+  impact: functional
+  workaround:
+    status: available
+    summary: Handled by the TI compiler with --silicon_errata=CPU22 and by MSP430-GCC from 4.9 build 167; IAR is not affected.
+    steps:
+    - Avoid @PC source operands in hand-written assembly.
+    - With the TI MSP430 compiler v4.0.x or later, add --silicon_errata=CPU22 to the compiler and assembler options.
+    handled_by:
+    - component: iar-ew430
+      note: not affected (the document lists IAR as not affected)
+    - component: ti-msp430-compiler
+      since: v4.0.x
+      note: only with the compiler or assembler option --silicon_errata=CPU22
+    - component: msp430-gcc
+      since: 4.9 build 167
+  detectability: static
+  source:
+    document_id: SLAZ706
+    document_revision: H
+    date: '2021-05-17'
+    title: MSP430FR2422 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ706
+    section: CPU22
+  tags:
+  - addressing-mode
+  - compiler
+- id: ti-msp430fr2422-core-cpu40
+  vendor_ref: CPU40
+  vendor: ti
+  family: msp430fr2422
+  part_numbers:
+  - MSP430FR2422
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: core
+  title: A jump followed by a word 0x40h or 0x50h corrupts the PC
+  description_summary: If the word right after a jump or conditional jump has the form 0X40h or 0X50h (X any digit), whether
+    an instruction such as RRCM, RRAM, RLAM or RRUM with PC as destination or constant data, the PC is advanced by 2 after
+    the jump and execution continues at the wrong address.
+  trigger_conditions:
+  - A jump or conditional jump is immediately followed by a word of the form 0X40h or 0X50h (an instruction with PC as destination,
+    or data)
+  impact: functional
+  workaround:
+    status: available
+    summary: Put a NOP after the jump in assembly; IAR EW430 from v5.51 with --hw_workaround=CPU40 and the TI compiler with
+      --silicon_errata=CPU40 handle it; MSP430-GCC is not affected.
+    steps:
+    - In assembly, insert a NOP between the jump and a following instruction with PC as destination or a data section.
+    - With IAR EW430 v5.51 or later from the command line, add --hw_workaround=CPU40 to the compiler and -v1 to the assembler.
+    - With the TI MSP430 compiler v4.0.x or later, add --silicon_errata=CPU40.
+    handled_by:
+    - component: iar-ew430
+      since: v5.51
+      note: with --hw_workaround=CPU40
+    - component: ti-msp430-compiler
+      since: v4.0.x
+      note: only with the compiler or assembler option --silicon_errata=CPU40
+    - component: msp430-gcc
+      note: not affected (the document lists MSP430-GCC as not affected)
+  detectability: static
+  source:
+    document_id: SLAZ706
+    document_revision: H
+    date: '2021-05-17'
+    title: MSP430FR2422 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ706
+    section: CPU40
+  tags:
+  - jump
+  - compiler

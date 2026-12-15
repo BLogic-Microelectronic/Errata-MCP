@@ -1,0 +1,30 @@
+# Silicon revisions of the MSP430FR2532, from TI SLAZ663T section 5. The
+# revision is the letter on the package marking, or the hardware revision in
+# the device's TLV structure (section 5.3: Rev A reads 10h, Rev B reads 11h,
+# Rev C reads 11h). Revisions B and C both read 11h, so a value read from the
+# chip names both; the package marking tells them apart.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: msp430fr2532
+part_numbers:
+- MSP430FR2532
+id_source:
+  location: TLV structure
+  field: Hardware revision (HW_ID)
+  notes: The revision letter is also on the package marking (SLAZ663T section 5).
+revisions:
+- name: A
+  id_value: '0x10'
+- name: B
+  id_value: '0x11'
+- name: C
+  id_value: '0x11'
+source:
+  document_id: SLAZ663
+  document_revision: T
+  date: '2021-05-19'
+  title: MSP430FR2532 Microcontroller Errata
+  url: https://www.ti.com/lit/pdf/SLAZ663
+  section: '5.3'
