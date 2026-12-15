@@ -1,0 +1,257 @@
+# NXP LPC2104 and LPC2104/00 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC2104_2104_00 ("LPC2104, LPC2104/00
+# Erratasheet"), document release Version 2.0, 2009-03-12 (first page and
+# footers "2009 March 12"; revision history "2.0, 2009 March 12"). The
+# functional problems overview (9 entries) and the AC/DC deviations overview
+# (Ipu.1) are covered; the sheet lists no errata notes.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - This older sheet has no section numbers: source.section is the erratum id
+#   (as for i.MX RT1170) and page the printed page its detail starts on.
+# - affected_silicon_revisions copies the revisions each overview row lists
+#   ('A' initial to 'E' fifth, identification section).
+# - The sheet gives no "fixed" column. fixed_in_revision is the first later
+#   revision a row does not list; null where the row runs to 'E'. Reset.1
+#   says it is fixed from revision 'D' on, which matches. IAP.1 lists 'A' to
+#   'C'; its text says parts from date code 0426 on are not affected (tag
+#   date-code).
+# - The overview prints CORE.1 and Timer.1, the detail headings Core.1 and
+#   TIMER.1; vendor_ref keeps the overview's form.
+# - part_numbers: LPC2104, covering the LPC2104 and LPC2104/00 parts the
+#   sheet names (a part number cannot hold the /00 suffix; both share this
+#   sheet).
+# - Peripheral classes are ours: IAP is flash, VPBDIV (peripheral bus clock
+#   divider) is clock, Reset.1 (power-on reset) is reset, Ipu.1 (pull-up
+#   current of port pins) is gpio.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc2104-flash-iap-1
+  vendor_ref: IAP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2104
+  part_numbers:
+  - LPC2104
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: D
+  peripheral: flash
+  source:
+    document_id: ES_LPC2104_2104_00
+    document_revision: '2.0'
+    date: '2009-03-12'
+    title: 'LPC2104, LPC2104/00 Erratasheet'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2104_2104_00.pdf
+    section: 'IAP.1'
+    page: 6
+  tags:
+  - date-code
+- id: nxp-lpc2104-spi-spi-1
+  vendor_ref: SPI.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2104
+  part_numbers:
+  - LPC2104
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: spi
+  source:
+    document_id: ES_LPC2104_2104_00
+    document_revision: '2.0'
+    date: '2009-03-12'
+    title: 'LPC2104, LPC2104/00 Erratasheet'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2104_2104_00.pdf
+    section: 'SPI.1'
+    page: 6
+- id: nxp-lpc2104-spi-spi-2
+  vendor_ref: SPI.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2104
+  part_numbers:
+  - LPC2104
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: spi
+  source:
+    document_id: ES_LPC2104_2104_00
+    document_revision: '2.0'
+    date: '2009-03-12'
+    title: 'LPC2104, LPC2104/00 Erratasheet'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2104_2104_00.pdf
+    section: 'SPI.2'
+    page: 7
+- id: nxp-lpc2104-clock-vpbdiv-1
+  vendor_ref: VPBDIV.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2104
+  part_numbers:
+  - LPC2104
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: clock
+  source:
+    document_id: ES_LPC2104_2104_00
+    document_revision: '2.0'
+    date: '2009-03-12'
+    title: 'LPC2104, LPC2104/00 Erratasheet'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2104_2104_00.pdf
+    section: 'VPBDIV.1'
+    page: 7
+- id: nxp-lpc2104-core-core-1
+  vendor_ref: CORE.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2104
+  part_numbers:
+  - LPC2104
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  - D
+  - E
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: ES_LPC2104_2104_00
+    document_revision: '2.0'
+    date: '2009-03-12'
+    title: 'LPC2104, LPC2104/00 Erratasheet'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2104_2104_00.pdf
+    section: 'CORE.1'
+    page: 8
+- id: nxp-lpc2104-timer-timer-1
+  vendor_ref: Timer.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2104
+  part_numbers:
+  - LPC2104
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: timer
+  source:
+    document_id: ES_LPC2104_2104_00
+    document_revision: '2.0'
+    date: '2009-03-12'
+    title: 'LPC2104, LPC2104/00 Erratasheet'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2104_2104_00.pdf
+    section: 'Timer.1'
+    page: 7
+- id: nxp-lpc2104-pwm-pwm-1
+  vendor_ref: PWM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2104
+  part_numbers:
+  - LPC2104
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: pwm
+  source:
+    document_id: ES_LPC2104_2104_00
+    document_revision: '2.0'
+    date: '2009-03-12'
+    title: 'LPC2104, LPC2104/00 Erratasheet'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2104_2104_00.pdf
+    section: 'PWM.1'
+    page: 8
+- id: nxp-lpc2104-usart-uart-1
+  vendor_ref: UART.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2104
+  part_numbers:
+  - LPC2104
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: usart
+  source:
+    document_id: ES_LPC2104_2104_00
+    document_revision: '2.0'
+    date: '2009-03-12'
+    title: 'LPC2104, LPC2104/00 Erratasheet'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2104_2104_00.pdf
+    section: 'UART.1'
+    page: 9
+- id: nxp-lpc2104-reset-reset-1
+  vendor_ref: Reset.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2104
+  part_numbers:
+  - LPC2104
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  fixed_in_revision: D
+  peripheral: reset
+  source:
+    document_id: ES_LPC2104_2104_00
+    document_revision: '2.0'
+    date: '2009-03-12'
+    title: 'LPC2104, LPC2104/00 Erratasheet'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2104_2104_00.pdf
+    section: 'Reset.1'
+    page: 10
+- id: nxp-lpc2104-gpio-ipu-1
+  vendor_ref: Ipu.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2104
+  part_numbers:
+  - LPC2104
+  affected_silicon_revisions:
+  - A
+  - B
+  - C
+  - D
+  - E
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC2104_2104_00
+    document_revision: '2.0'
+    date: '2009-03-12'
+    title: 'LPC2104, LPC2104/00 Erratasheet'
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2104_2104_00.pdf
+    section: 'Ipu.1'
+    page: 11

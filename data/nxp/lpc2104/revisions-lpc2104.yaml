@@ -1,0 +1,39 @@
+# Silicon revisions of the LPC2104 and LPC2104/00, from NXP errata sheet
+# ES_LPC2104_2104_00 ("LPC2104, LPC2104/00 Erratasheet"), Version 2.0,
+# 2009-03-12. Identification section (page 4): field R, the last letter of the
+# last line of the top-side marking ("xxYYWW R"; LPC2104/00 parts carry an
+# extra "/00" line), gives the revision: 'A' initial to 'E' fifth. The sheet
+# gives no register value.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc2104
+part_numbers: [LPC2104]
+id_source:
+  location: Package marking, last line
+  field: Revision letter (field R)
+  notes: >-
+    The last letter of the last line of the top-side marking ("xxYYWW R");
+    LPC2104/00 parts carry an extra "/00" line. No register that holds the
+    revision is given in the errata sheet.
+revisions:
+  - name: A
+    id_value: A
+    notes: Initial device revision.
+  - name: B
+    id_value: B
+  - name: C
+    id_value: C
+  - name: D
+    id_value: D
+  - name: E
+    id_value: E
+source:
+  document_id: ES_LPC2104_2104_00
+  document_revision: "2.0"
+  date: "2009-03-12"
+  title: LPC2104, LPC2104/00 Erratasheet
+  url: https://www.nxp.com/docs/en/errata/ES_LPC2104_2104_00.pdf
+  section: "1"
+  page: 4

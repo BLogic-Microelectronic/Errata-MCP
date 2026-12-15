@@ -962,6 +962,270 @@ both at the same literature number and revision.
 - The MSP430FR6889 product page lists its errata (revision AA) without the
   document number in the fetched copy, so it is not included.
 
+### MSP430FR2353, FR2155, FR2153, FR2433, FR2311, FR2111, FR4133
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ696, MSP430FR2353 Microcontroller Errata | H (2021-08-27) | 13 |
+| SLAZ722, MSP430FR2155 Microcontroller Errata | H (2021-08-27) | 13 |
+| SLAZ723, MSP430FR2153 Microcontroller Errata | H (2021-08-27) | 13 |
+| SLAZ664, MSP430FR2433 Microcontroller Errata | S (2021-05-19) | 18 |
+| SLAZ679, MSP430FR2311 Microcontroller Errata | R (2021-08-27) | 16 |
+| SLAZ687, MSP430FR2111 Microcontroller Errata | Q (2021-08-27) | 15 |
+| SLAZ550, MSP430FR4133 Microcontroller Errata | AA (2021-05-11) | 24 |
+
+- Found through each part's product page or a web search that returned the
+  sheet. The tables, advisory texts, TLV tables and revision histories were
+  read from the PDFs; TI's document viewer served SLAZ679, SLAZ687 and
+  SLAZ550 tables without their check marks.
+- SLAZ696, SLAZ722 and SLAZ723 list the same 13 advisories as SLAZ695J, all
+  for revision B (TLV 20h), and reuse its records.
+- SLAZ664 (MSP430FR2433): revisions A (10h), B and C (both 11h). SLAZ679
+  (MSP430FR2311): revisions A and B (both 10h). Every advisory marks all
+  revisions except BSL18, which has a single mark. In the HTML viewer's
+  SLAZ664 table that mark is under revision A; the text extract of the PDFs
+  does not show its column, so A is also taken for SLAZ679, and the CI table
+  check compares both with the PDFs. With no later revision listed, BSL18 is
+  fixed in B.
+- SLAZ687 (MSP430FR2111): revision B only (TLV 11h). SLAZ550
+  (MSP430FR4133): revision B only (TLV 20h).
+- Records reuse SLAZ695J and, for the GC, PORT28, USCI41, EEM28 and EEM30
+  advisories, SLAZ601Z summaries after the texts were compared. EEM23 on
+  SLAZ664, SLAZ679, SLAZ687 and SLAZ550 also reuses SLAZ601Z: their text
+  lacks the clause on consecutive software breakpoints that SLAZ695J (and
+  SLAZ696, SLAZ722, SLAZ723) has. New
+  summaries: ADC50 and ADC63 (all four sheets with an ADC), BSL18 (SLAZ664,
+  SLAZ679), CS14 (SLAZ687), CS11 and SYS23 (SLAZ550). The SLAZ550 ADC39
+  record rewords the SLAZ297AC one for the ADC module (ADCSHP), and the
+  SLAZ664 GC4 record drops the SLAZ601Z note on GC1, which that sheet does
+  not list.
+- Dates come from the revision histories: "Changes from July 14, 2021 to
+  August 27, 2021" (SLAZ696, SLAZ722, SLAZ723), "Changes from May 19, 2021
+  to August 27, 2021" (SLAZ679, SLAZ687), "Changes from October 9, 2019 to
+  May 19, 2021" (SLAZ664) and "Changes from October 9, 2019 to May 11,
+  2021" (SLAZ550).
+
+### MSP430FR2310, FR2110, FR2100, FR2000, FR4132, FR4131
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ678, MSP430FR2310 Microcontroller Errata | R (2021-08-27) | 16 |
+| SLAZ688, MSP430FR2110 Microcontroller Errata | P (2021-08-27) | 15 |
+| SLAZ703, MSP430FR2100 Microcontroller Errata | M (2021-08-27) | 15 |
+| SLAZ704, MSP430FR2000 Microcontroller Errata | M (2021-08-27) | 13 |
+| SLAZ551, MSP430FR4132 Microcontroller Errata | W (2021-05-11) | 24 |
+| SLAZ552, MSP430FR4131 Microcontroller Errata | W (2021-05-11) | 24 |
+
+- Found through web searches that returned each sheet. The tables, TLV
+  tables, revision histories and sample advisory texts were read from the
+  PDFs.
+- SLAZ678 (MSP430FR2310) has the SLAZ679 advisories and marks: revisions A
+  and B, both TLV 10h, every advisory on both except BSL18, whose single
+  mark is taken as A as on SLAZ679 (the text extract does not show its
+  column; the CI table check compares it with the PDF).
+- SLAZ688 (MSP430FR2110) and SLAZ703 (MSP430FR2100) list the 15 SLAZ687
+  advisories, and SLAZ704 (MSP430FR2000) the same without ADC50 and ADC63,
+  all for revision B only (TLV 11h). Their revision histories end "Changes
+  from July 14, 2021 to August 27, 2021", so 2021-08-27 is used, while the
+  page footers say "Revised October 2021".
+- SLAZ551 (MSP430FR4132) and SLAZ552 (MSP430FR4131) list the 24 SLAZ550
+  advisories for revision B only (TLV 20h); their revision histories end
+  "Changes from October 9, 2019 to May 11, 2021".
+- The records reuse the SLAZ679R, SLAZ687Q and SLAZ550AA records, including
+  their EEM23 summary without the breakpoint clause, after sample texts
+  (ADC50, ADC63, BSL18, CS11, CS14, SYS23, ADC39, TB25) were compared.
+
+### MSP430FR2676, FR2675, FR2673, FR2672, FR2476, FR2475
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ724, MSP430FR2676 Microcontroller Errata | B (2021-08-27) | 9 |
+| SLAZ725, MSP430FR2675 Microcontroller Errata | B (2021-08-27) | 9 |
+| SLAZ735, MSP430FR2673 Microcontroller Errata | B (2021-08-27) | 9 |
+| SLAZ736, MSP430FR2672 Microcontroller Errata | B (2021-08-27) | 9 |
+| SLAZ726, MSP430FR2476 Microcontroller Errata | B (2021-08-27) | 9 |
+| SLAZ727, MSP430FR2475 Microcontroller Errata | B (2021-08-27) | 9 |
+
+- Found through web searches or the product pages (MSP430FR2673,
+  MSP430FR2672). The tables, revision histories and sample advisory texts
+  were read from the PDFs.
+- Every sheet lists the same nine advisories (COMP12, CPU46, TB25, USCI42,
+  USCI50, EEM23, CPU21, CPU22, CPU40) for revision A, the only one. Section
+  5.3 says the devices do not support reading the hardware revision from
+  memory, so the maps use the package marking.
+- The records reuse the SLAZ695J summaries, except EEM23, which reuses
+  SLAZ601Z because these sheets' text lacks the clause on consecutive
+  software breakpoints. COMP12 (eCOMP0 output not selectable as the
+  Timer0_B7 CCI1B input) is a new summary.
+- The revision histories end on August 27, 2021 (SLAZ724: "Changes from May
+  17, 2021 to August 27, 2021", the others "Changes from July 14, 2021 to
+  August 27, 2021").
+
+### MSP430FR2533, FR2532, FR2633, FR2632, FR2522, FR2512, FR2422
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ661, MSP430FR2533 Microcontroller Errata | T (2021-05-19) | 18 |
+| SLAZ663, MSP430FR2532 Microcontroller Errata | T (2021-05-19) | 18 |
+| SLAZ660, MSP430FR2633 Microcontroller Errata | S (2021-05-19) | 18 |
+| SLAZ662, MSP430FR2632 Microcontroller Errata | S (2021-05-19) | 18 |
+| SLAZ705, MSP430FR2522 Microcontroller Errata | H (2021-05-17) | 12 |
+| SLAZ708, MSP430FR2512 Microcontroller Errata | H (2021-05-17) | 12 |
+| SLAZ706, MSP430FR2422 Microcontroller Errata | H (2021-05-17) | 12 |
+
+- Found through web searches or the product page (MSP430FR2512). The
+  tables, TLV sections, revision histories and sample advisory texts
+  (EEM23, GC4) were read from the PDFs, and the SLAZ661 table also from the
+  HTML viewer.
+- SLAZ661, SLAZ663, SLAZ660 and SLAZ662 list the 18 SLAZ664S advisories
+  with the same marks: revisions A (10h), B and C (both 11h), every
+  advisory on all three except BSL18, whose single mark is under revision A
+  in the SLAZ661 HTML table and is taken as A on all four (the CI table
+  check compares each with its PDF). Their GC4 text has no note on GC1, as
+  on SLAZ664.
+- SLAZ705, SLAZ708 and SLAZ706 list 12 advisories (ADC50, CPU46, CS13,
+  PMM32, RTC15, USCI42, USCI47, USCI50, EEM23, CPU21, CPU22, CPU40) for
+  revision A only; section 5.3 says the devices do not support reading the
+  hardware revision from memory, so the maps use the package marking.
+- The records reuse the SLAZ664S records, whose EEM23 text (no clause on
+  consecutive software breakpoints) matches these sheets.
+- Dates come from the revision histories: "Changes from October 9, 2019 to
+  May 19, 2021" (SLAZ660 to SLAZ663), "Changes from April 24, 2019 to May
+  17, 2021" (SLAZ705) and "Changes from May 12, 2021 to May 17, 2021"
+  (SLAZ706, SLAZ708).
+
+### MSP430G2213, G2313, G2403, G2413, G2433, G2453, G2513, G2533
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ415, MSP430G2213 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ425, MSP430G2313 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ431, MSP430G2403 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ433, MSP430G2413 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ435, MSP430G2433 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ437, MSP430G2453 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ438, MSP430G2513 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ439, MSP430G2533 Microcontroller Errata | K (2021-05-17) | 20 |
+
+- Found through web searches that returned each sheet. The tables,
+  section 5.3, the revision histories and sample advisory texts (BCL12,
+  SYS15, USCI40, XOSC5 on SLAZ425) were read from the PDFs.
+- Every sheet lists the same 20 advisories as SLAZ440K (MSP430G2553): 18
+  functional, EEM20 debug only and CPU4 fixed by compiler, each marked for
+  revisions A, B and C, so none is fixed. Section 5.3 says the devices do
+  not support reading the hardware revision from memory, so the maps use
+  the package marking. The records reuse the SLAZ440K summaries.
+- Every revision history ends "Changes from May 12, 2021 to May 17, 2021",
+  so 2021-05-17 is used. The HTML viewer titles of SLAZ437 name an
+  MSP430G2453-Q1 as well; the PDF names only the MSP430G2453, so the record
+  lists that part alone.
+
+### MSP430G2153, G2203, G2233, G2253, G2303, G2333, G2353
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ409, MSP430G2153 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ412, MSP430G2203 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ419, MSP430G2233 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ421, MSP430G2253 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ423, MSP430G2303 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ427, MSP430G2333 Microcontroller Errata | K (2021-05-17) | 20 |
+| SLAZ429, MSP430G2353 Microcontroller Errata | K (2021-05-17) | 20 |
+
+- Found through web searches or the product pages (MSP430G2203,
+  MSP430G2303, MSP430G2333). The tables, section 5.3 and the revision
+  histories were read from the PDFs, and sample advisory texts (BCL12, TA21,
+  USCI35, XOSC5) from SLAZ429.
+- Every sheet lists the same 20 advisories as SLAZ440K (MSP430G2553): 18
+  functional, EEM20 debug only and CPU4 fixed by compiler, each marked for
+  revisions A, B and C, so none is fixed. Section 5.3 says the devices do
+  not support reading the hardware revision from memory, so the maps use
+  the package marking. The records reuse the SLAZ440K summaries.
+- Every revision history ends "Changes from May 12, 2021 to May 17, 2021",
+  so 2021-05-17 is used; the MSP430G2203, MSP430G2303 and MSP430G2333
+  product pages date their sheets Jun 28, 2021.
+
+### MSP430G2102, G2112, G2152, G2202, G2252, G2302, G2332, G2352
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ401, MSP430G2102 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ403, MSP430G2112 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ408, MSP430G2152 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ411, MSP430G2202 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ420, MSP430G2252 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ422, MSP430G2302 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ426, MSP430G2332 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ428, MSP430G2352 Microcontroller Errata | J (2021-05-17) | 12 |
+
+- Found through web searches. The tables, section 5.3 and the revision
+  histories were read from the PDFs, and the advisory texts from SLAZ422.
+- Every sheet lists the same 12 advisories (BCL12, BCL14, SYS15, TA12,
+  TA16, TA21, TAB22, USI4, USI5, XOSC5, EEM20 debug only, CPU4 fixed by
+  compiler), each marked for revisions B and A, so none is fixed. Section
+  5.3 says the devices do not support reading the hardware revision from
+  memory, so the maps use the package marking.
+- BCL14 (LFXT1 bypass with P2SEL.7 clear), USI4 (USI I2C slave SCL glitch)
+  and USI5 (extra SCLK after a USI reset) are new summaries; the other nine
+  reuse the SLAZ440K records, whose texts match.
+- Every revision history ends "Changes from May 12, 2021 to May 17, 2021",
+  so 2021-05-17 is used.
+
+### MSP430G2212, G2232, G2231, G2131, G2121
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ414, MSP430G2212 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ418, MSP430G2232 Microcontroller Errata | J (2021-05-17) | 12 |
+| SLAZ417, MSP430G2231 Microcontroller Errata | I (2021-05-17) | 14 |
+| SLAZ406, MSP430G2131 Microcontroller Errata | I (2021-05-17) | 14 |
+| SLAZ405, MSP430G2121 Microcontroller Errata | I (2021-05-17) | 14 |
+
+- Found through web searches. The tables, section 5.3 and the revision
+  histories were read from the PDFs, and the FLASH16, XOSC8 and BCL14
+  texts from SLAZ417 and SLAZ406.
+- SLAZ414 and SLAZ418 list the 12 SLAZ422J advisories, each marked for
+  revisions B and A, and use the same records.
+- SLAZ417, SLAZ406 and SLAZ405 list 14 advisories for revisions G, F, E
+  and D: the 12 of SLAZ422J plus FLASH16 (INFOA write with LOCKA set hits
+  main flash at 0xFC40-0xFC7F) and XOSC8 (ACLK failure with a crystal ESR
+  below 40 kOhm), both new summaries. Every advisory is marked for all four
+  revisions except XOSC8, which has one mark. The PDF text does not show
+  its column; the SLAZ417 HTML table puts it under revision D, so the
+  records give D with fixed_in_revision E, and the CI table check compares
+  each sheet with its PDF. The SLAZ406 and SLAZ405 HTML tables have lost
+  their marks.
+- Section 5.3 of each says the device does not support reading the
+  hardware revision from memory, so the maps use the package marking.
+- Dates come from the revision histories, which end on May 17, 2021
+  ("Changes from May 29, 2018 to May 17, 2021" on SLAZ417, "Changes from
+  May 12, 2021 to May 17, 2021" on the others).
+
+### MSP430G2001, G2101, G2111, G2201, G2211
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ399, MSP430G2001 Microcontroller Errata | H (2021-05-17) | 12 |
+| SLAZ400, MSP430G2101 Microcontroller Errata | H (2021-05-17) | 12 |
+| SLAZ402, MSP430G2111 Microcontroller Errata | H (2021-05-17) | 12 |
+| SLAZ410, MSP430G2201 Microcontroller Errata | H (2021-05-17) | 12 |
+| SLAZ413, MSP430G2211 Microcontroller Errata | H (2021-05-17) | 14 |
+
+- Found through web searches. The tables, section 5.3 and the revision
+  histories were read from the PDFs.
+- SLAZ399, SLAZ400, SLAZ402 and SLAZ410 list 12 advisories (the 14 of
+  SLAZ417I without USI4 and USI5); SLAZ413 lists the same 14 as SLAZ417I.
+  Every advisory is marked for revisions G, F, E and D except XOSC8, which
+  has one mark, taken as revision D as on SLAZ417I (the CI table check
+  compares each sheet with its PDF).
+- The records reuse the SLAZ440K summaries and the FLASH16, XOSC8, BCL14,
+  USI4 and USI5 summaries of SLAZ417I and SLAZ422J. Section 5.3 says the
+  devices do not support reading the hardware revision from memory, so
+  the maps use the package marking.
+- Every revision history ends "Changes from May 12, 2021 to May 17, 2021",
+  so 2021-05-17 is used. The HTML title of SLAZ410 also names
+  MSP430G2201-Q1, which the PDF does not; only MSP430G2201 is recorded.
+
 ### MSP430FR5857/FR5867/FR58471/FR58671 and MSP430FR5888/FR5889/FR58891/FR6887
 
 | Document | Revision (date) | Records |
@@ -1022,3 +1286,94 @@ both at the same literature number and revision.
   ids and revision history were compared) now say so in the file header.
   This also corrects the headers of SLAZ604, SLAZ603, SLAZ527, SLAZ528,
   SLAZ529 and SLAZ522 from the previous batch, which claimed a PDF reading.
+
+### MSP430F5333, F5336, F5340, F5341, F5342, F5500, F5504, F5505
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ274, MSP430F5333 Microcontroller Errata | AB (2021-09-02) | 49 |
+| SLAZ446, MSP430F5336 Microcontroller Errata | AB (2021-09-02) | 50 |
+| SLAZ276, MSP430F5340 Microcontroller Errata | AC (2021-05-19) | 76 |
+| SLAZ277, MSP430F5341 Microcontroller Errata | AC (2021-05-19) | 76 |
+| SLAZ278, MSP430F5342 Microcontroller Errata | AC (2021-05-19) | 76 |
+| SLAZ291, MSP430F5500 Microcontroller Errata | AC (2021-08-27) | 62 |
+| SLAZ295, MSP430F5504 Microcontroller Errata | AC (2021-08-27) | 66 |
+| SLAZ296, MSP430F5505 Microcontroller Errata | AC (2021-08-27) | 66 |
+
+- Found through each part's product page, or, where the page did not show
+  the link (MSP430F5336, MSP430F5342, MSP430F5500), through a web search
+  that returned the sheet. The section 1 to 4 tables were read from the
+  HTML viewer, and each sheet's advisory list, TLV table, revision history
+  and sample advisory texts from its PDF.
+- SLAZ274 and SLAZ446 have the same advisories and marks as SLAZ275AB
+  (MSP430F5335) and SLAZ447AB (MSP430F5338), revisions D and E (22h, 23h).
+  SLAZ276 to SLAZ278 list the SLAZ268AB (MSP430F5324) advisories and marks
+  without LDO1, revisions C to K (12h to 19h, no J). SLAZ295 and SLAZ296
+  match SLAZ297AC (MSP430F5506) and SLAZ291 matches SLAZ293AC
+  (MSP430F5502), revisions C to F (12h to 15h). The records reuse the
+  summaries of those sheets.
+- Dates come from the revision histories: "Changes from August 27, 2021 to
+  September 2, 2021" (SLAZ274, SLAZ446), "Changes from April 24, 2019 to
+  May 19, 2021" (SLAZ276 to SLAZ278) and "Changes from July 14, 2021 to
+  August 27, 2021" (SLAZ291, SLAZ295, SLAZ296). The product pages date the
+  MSP430F534x sheets Jun 9, 2021; the history date is used.
+
+### MSP430F5636, MSP430F5638 and MSP430F6634 to MSP430F6638
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ321, MSP430F5636 Microcontroller Errata | AD (2021-09-02) | 54 |
+| SLAZ323, MSP430F5638 Microcontroller Errata | AD (2021-09-02) | 54 |
+| SLAZ332, MSP430F6634 Microcontroller Errata | AC (2021-09-02) | 55 |
+| SLAZ333, MSP430F6635 Microcontroller Errata | AC (2021-09-02) | 55 |
+| SLAZ334, MSP430F6636 Microcontroller Errata | AD (2021-09-02) | 56 |
+| SLAZ335, MSP430F6637 Microcontroller Errata | AD (2021-09-02) | 56 |
+| SLAZ336, MSP430F6638 Microcontroller Errata | AD (2021-09-02) | 56 |
+
+- Found through each part's product page (www.ti.com/product/<part>). The
+  section 1 to 4 tables, the TLV table (D 22h, E 23h) and the revision
+  history were read from the HTML viewer, and each sheet's advisory list
+  from its PDF, with two to six sample advisory texts per sheet (SLAZ334:
+  the list only).
+- SLAZ321 and SLAZ323 list the same 54 advisories with the same marks as
+  SLAZ322AD (MSP430F5637). The MSP430F663x sheets add LCDB5 and LCDB6 after
+  DMA10; SLAZ332 and SLAZ333 (MSP430F6634, MSP430F6635) also lack DAC5.
+  ADC25, USB11, BSL6 and BSL7 mark revision D only, so they are fixed in E.
+  The records reuse the SLAZ322AD summaries, and the SLAZ327AC ones for
+  LCDB5 and LCDB6.
+- TI's document viewer served a copy of SLAZ334AD whose tables had lost
+  their check marks, so its tables were read from the PDF. Every row there
+  has two marks except ADC25, USB11, BSL6 and BSL7, which have one whose
+  column the extracted text does not show; it is taken as D, as in the HTML
+  tables of SLAZ335AD and SLAZ336AD, and the CI table check compares it with
+  the PDF.
+- Every sheet's revision history ends on September 2, 2021 (SLAZ336:
+  "Changes from May 19, 2021 to September 2, 2021", the others "Changes from
+  August 27, 2021 to September 2, 2021"), so 2021-09-02 is used; the product
+  pages date the sheets Oct 21, 2021.
+
+### MSP430F5632 to MSP430F5634 and MSP430F6630 to MSP430F6633
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ317, MSP430F5632 Microcontroller Errata | AC (2021-09-02) | 50 |
+| SLAZ318, MSP430F5633 Microcontroller Errata | AC (2021-09-02) | 53 |
+| SLAZ319, MSP430F5634 Microcontroller Errata | AC (2021-09-02) | 53 |
+| SLAZ328, MSP430F6630 Microcontroller Errata | AC (2021-09-02) | 52 |
+| SLAZ329, MSP430F6631 Microcontroller Errata | AC (2021-09-02) | 52 |
+| SLAZ330, MSP430F6632 Microcontroller Errata | AC (2021-09-02) | 52 |
+| SLAZ331, MSP430F6633 Microcontroller Errata | AC (2021-09-02) | 55 |
+
+- Found through each part's product page, or, where the page did not show
+  the link (MSP430F5633, MSP430F6630, MSP430F6633), through a web search
+  that returned the sheet. The section 1 to 4 tables were read from the
+  HTML viewer, and each sheet's advisory list, TLV table (D 22h, E 23h),
+  revision history and sample advisory texts from its PDF.
+- All seven lack DAC5. MSP430F5632 and MSP430F6630 to MSP430F6632 have no
+  ADC, and their sheets also drop ADC25, ADC42 and ADC69. The MSP430F663x
+  sheets add LCDB5 and LCDB6 after DMA10, so SLAZ331 has the SLAZ332 table.
+  USB11, BSL6 and BSL7 (and ADC25 where listed) mark revision D only, so
+  they are fixed in E. The records reuse the SLAZ322AD summaries, and the
+  SLAZ327AC ones for LCDB5 and LCDB6.
+- Every revision history ends "Changes from August 27, 2021 to September
+  2, 2021", so 2021-09-02 is used.

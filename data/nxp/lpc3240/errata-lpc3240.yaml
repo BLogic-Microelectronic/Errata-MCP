@@ -1,0 +1,248 @@
+# NXP LPC3240 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC3240 ("Errata sheet LPC3240"), Rev. 9,
+# 2011-06-01 (revision history "9 20110601"; first page, footers and "Date of
+# release" "1 June 2011"). Sections 3 (functional problems, Table 2) and 4
+# (AC/DC deviations, Table 3) are covered: 10 + 1 entries. The sheet has no
+# errata notes table.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revision identifiers each row lists
+#   ('-' and 'A', Table 1; '-' is the initial revision, P20).
+# - No section names a fix. fixed_in_revision is 'A' for the '-'-only rows
+#   (INT.1 and ESD.1), null elsewhere.
+# - part_numbers: LPC3240, the base of LPC3240FET296 and LPC3240FET296/01
+#   named in section 1 (the keywords name no part). Table 1 says revision 'A'
+#   parts with and without /01 are the same and that '-' does not apply to
+#   /01 parts, as for LPC3250.
+# - page is the page the contents list gives for the section.
+# - Peripheral classes are those of LPC3250.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc3240-dma-dma-1
+  vendor_ref: DMA.1
+  reference_only: true
+  vendor: nxp
+  family: lpc3240
+  part_numbers:
+  - LPC3240
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: null
+  peripheral: dma
+  source:
+    document_id: ES_LPC3240
+    document_revision: '9'
+    date: '2011-06-01'
+    title: Errata sheet LPC3240
+    url: https://www.nxp.com/docs/en/errata/ES_LPC3240.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc3240-fsmc-nor-1
+  vendor_ref: NOR.1
+  reference_only: true
+  vendor: nxp
+  family: lpc3240
+  part_numbers:
+  - LPC3240
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: null
+  peripheral: fsmc
+  source:
+    document_id: ES_LPC3240
+    document_revision: '9'
+    date: '2011-06-01'
+    title: Errata sheet LPC3240
+    url: https://www.nxp.com/docs/en/errata/ES_LPC3240.pdf
+    section: '3.2'
+    page: 7
+- id: nxp-lpc3240-ethernet-ethernet-1
+  vendor_ref: Ethernet.1
+  reference_only: true
+  vendor: nxp
+  family: lpc3240
+  part_numbers:
+  - LPC3240
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: null
+  peripheral: ethernet
+  source:
+    document_id: ES_LPC3240
+    document_revision: '9'
+    date: '2011-06-01'
+    title: Errata sheet LPC3240
+    url: https://www.nxp.com/docs/en/errata/ES_LPC3240.pdf
+    section: '3.3'
+    page: 8
+- id: nxp-lpc3240-ddr-ddr-2
+  vendor_ref: DDR.2
+  reference_only: true
+  vendor: nxp
+  family: lpc3240
+  part_numbers:
+  - LPC3240
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: null
+  peripheral: ddr
+  source:
+    document_id: ES_LPC3240
+    document_revision: '9'
+    date: '2011-06-01'
+    title: Errata sheet LPC3240
+    url: https://www.nxp.com/docs/en/errata/ES_LPC3240.pdf
+    section: '3.4'
+    page: 8
+- id: nxp-lpc3240-ddr-ddr-1
+  vendor_ref: DDR.1
+  reference_only: true
+  vendor: nxp
+  family: lpc3240
+  part_numbers:
+  - LPC3240
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: null
+  peripheral: ddr
+  source:
+    document_id: ES_LPC3240
+    document_revision: '9'
+    date: '2011-06-01'
+    title: Errata sheet LPC3240
+    url: https://www.nxp.com/docs/en/errata/ES_LPC3240.pdf
+    section: '3.5'
+    page: 11
+- id: nxp-lpc3240-rtc-rtc-1
+  vendor_ref: RTC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc3240
+  part_numbers:
+  - LPC3240
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: null
+  peripheral: rtc
+  source:
+    document_id: ES_LPC3240
+    document_revision: '9'
+    date: '2011-06-01'
+    title: Errata sheet LPC3240
+    url: https://www.nxp.com/docs/en/errata/ES_LPC3240.pdf
+    section: '3.6'
+    page: 12
+- id: nxp-lpc3240-interrupt-int-1
+  vendor_ref: INT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc3240
+  part_numbers:
+  - LPC3240
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: interrupt
+  source:
+    document_id: ES_LPC3240
+    document_revision: '9'
+    date: '2011-06-01'
+    title: Errata sheet LPC3240
+    url: https://www.nxp.com/docs/en/errata/ES_LPC3240.pdf
+    section: '3.7'
+    page: 12
+- id: nxp-lpc3240-pwm-mcpwm-1
+  vendor_ref: MCPWM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc3240
+  part_numbers:
+  - LPC3240
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: null
+  peripheral: pwm
+  source:
+    document_id: ES_LPC3240
+    document_revision: '9'
+    date: '2011-06-01'
+    title: Errata sheet LPC3240
+    url: https://www.nxp.com/docs/en/errata/ES_LPC3240.pdf
+    section: '3.8'
+    page: 13
+- id: nxp-lpc3240-usart-hsuart-1
+  vendor_ref: HSUART.1
+  reference_only: true
+  vendor: nxp
+  family: lpc3240
+  part_numbers:
+  - LPC3240
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  source:
+    document_id: ES_LPC3240
+    document_revision: '9'
+    date: '2011-06-01'
+    title: Errata sheet LPC3240
+    url: https://www.nxp.com/docs/en/errata/ES_LPC3240.pdf
+    section: '3.9'
+    page: 14
+- id: nxp-lpc3240-usbotg-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc3240
+  part_numbers:
+  - LPC3240
+  affected_silicon_revisions:
+  - '-'
+  - A
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC3240
+    document_revision: '9'
+    date: '2011-06-01'
+    title: Errata sheet LPC3240
+    url: https://www.nxp.com/docs/en/errata/ES_LPC3240.pdf
+    section: '3.10'
+    page: 15
+- id: nxp-lpc3240-system-esd-1
+  vendor_ref: ESD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc3240
+  part_numbers:
+  - LPC3240
+  affected_silicon_revisions:
+  - '-'
+  fixed_in_revision: A
+  peripheral: system
+  source:
+    document_id: ES_LPC3240
+    document_revision: '9'
+    date: '2011-06-01'
+    title: Errata sheet LPC3240
+    url: https://www.nxp.com/docs/en/errata/ES_LPC3240.pdf
+    section: '4.1'
+    page: 15
+  tags:
+  - esd

@@ -105,7 +105,7 @@ def test_rt1170_ids(dataset):
 
 def test_every_nxp_record_is_reference_only(dataset):
     recs = [r for r in dataset.records if r.vendor == "nxp"]
-    assert len(recs) == 655  # LPC55S6x 35, i.MX RT1170 31, LPC176x 18, LPC177x/8x 16,
+    assert len(recs) == 1168  # LPC55S6x 35, i.MX RT1170 31, LPC176x 18, LPC177x/8x 16,
     # LPC43x0 28, LPC18x0 28, LPC84x 1, LPC804 2, MCX A17x 9, MCX A15x/A14x 13,
     # MCX N 1P02G 33, Kinetis K 1N83J 34, i.MX RT1060 A 22 and B 20,
     # LPC1110/11/12/14 5, LPC111x 6, LPC111xLV 1, LPC112x 5, LPC11Axx 4,
@@ -115,7 +115,13 @@ def test_every_nxp_record_is_reference_only(dataset):
     # LPC11D14 5, LPC11E1x 4, LPC11E3x 3, LPC11E6x 2, LPC11U1x 8, LPC11U2x 6,
     # LPC11U3x 6, LPC11U6x 7, LPC122x 4, LPC1311/13 4, LPC131x/4x 6, LPC134x 8,
     # LPC15xx 7, LPC175x 20, LPC407x/8x 4,
-    # LPC55S0x 7, LPC55S1x 13, LPC55S2x 19, LPC55S3x 6, LPC553x 7
+    # LPC55S0x 7, LPC55S1x 13, LPC55S2x 19, LPC55S3x 6, LPC553x 7,
+    # LPC214x 15, LPC2378/88 25, LPC2468 24, LPC2138 19, LPC3250 12,
+    # LPC2377 10, LPC2387 25, LPC2458 9, LPC2460 11, LPC2420 8, LPC3240 11,
+    # LPC3230 11, LPC2131 19, LPC2136 19, LPC2102 11, LPC2103 11, LPC2104 10,
+    # LPC2210 25, LPC2220 7, LPC2132 19, LPC2114/24 24, LPC2194 31,
+    # LPC2364/66/68 23, LPC2470/78 9, LPC2109/19/29 31, LPC2292/94 31
+    # LPC2212/14 24, LPC3220 10, LPC2365/67 10, LPC2361 9, LPC2362 10
     assert all(r.reference_only for r in recs)
 
 

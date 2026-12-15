@@ -1,0 +1,37 @@
+# Silicon revisions of the LPC2387, from NXP errata sheet ES_LPC2387
+# ("Errata sheet LPC2387"), Rev. 7.1, 2012-07-01.
+# Section 1 (Product identification, Table 1): field R, the last or
+# second-to-last letter of the third line of the top-side marking
+# ("xxYYWWR[x]"), gives the revision: '-' initial (P20), 'A' second, 'B' third and 'D' fourth. The sheet gives no
+# register value.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: "0.2"
+kind: revision_map
+vendor: nxp
+family: lpc2387
+part_numbers: [LPC2387]
+id_source:
+  location: Package marking, third line
+  field: Revision letter (field R)
+  notes: >-
+    The last or second-to-last letter of the third line of the top-side
+    marking ("xxYYWWR[x]"). No register that holds the revision is given in
+    the errata sheet.
+revisions:
+  - name: "-"
+    id_value: "-"
+    notes: Initial device revision.
+  - name: A
+    id_value: A
+  - name: B
+    id_value: B
+  - name: D
+    id_value: D
+source:
+  document_id: ES_LPC2387
+  document_revision: "7.1"
+  date: "2012-07-01"
+  title: Errata sheet LPC2387
+  url: https://www.nxp.com/docs/en/errata/ES_LPC2387.pdf
+  section: "1"
+  page: 3

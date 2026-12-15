@@ -307,12 +307,76 @@ section), a count per peripheral and the source document once. Ask again with
 | LPC1549, LPC1548, LPC1547, LPC1519, LPC1518, LPC1517 | NXP ES_LPC15XX (reference only) | Rev 2.4 (2018-03-07) | 7 |
 | LPC1759, LPC1758, LPC1756, LPC1754, LPC1752, LPC1751 | NXP ES_LPC175X (reference only) | Rev 8.7 (2022-01-11) | 20 |
 | LPC4088, LPC4078, LPC4076, LPC4074, LPC4072 | NXP ES_LPC407X_8X (reference only) | Rev 2.1 (2022-01-11) | 4 |
+| LPC2141, LPC2142, LPC2144, LPC2146, LPC2148 | NXP ES_LPC214X (reference only) | Rev 2.1 (2012-11-30) | 15 |
+| LPC2378, LPC2388 | NXP ES_LPC2378_88 (reference only) | Rev 6.1 (2012-07-01) | 25 |
+| LPC2468 | NXP ES_LPC2468 (reference only) | Rev 11.1 (2012-07-01) | 24 |
+| LPC2138 | NXP ES_LPC2138 (reference only) | Rev 2 (2011-03-01) | 19 |
+| LPC3250 | NXP ES_LPC3250 (reference only) | Rev 9 (2011-06-01) | 12 |
+| LPC2377 | NXP ES_LPC2377 (reference only) | Rev 6.1 (2012-07-01) | 10 |
+| LPC2387 | NXP ES_LPC2387 (reference only) | Rev 7.1 (2012-07-01) | 25 |
+| LPC2458 | NXP ES_LPC2458 (reference only) | Rev 6.1 (2012-07-01) | 9 |
+| LPC2460 | NXP ES_LPC2460 (reference only) | Rev 9.1 (2012-07-01) | 11 |
+| LPC2420 | NXP ES_LPC2420 (reference only) | Rev 7.1 (2012-07-01) | 8 |
+| LPC3240 | NXP ES_LPC3240 (reference only) | Rev 9 (2011-06-01) | 11 |
+| LPC3230 | NXP ES_LPC3230 (reference only) | Rev 9 (2011-06-01) | 11 |
+| LPC2131 | NXP ES_LPC2131 (reference only) | Rev 2 (2011-03-01) | 19 |
+| LPC2136 | NXP ES_LPC2136 (reference only) | Rev 2 (2011-03-01) | 19 |
+| LPC2102 | NXP ES_LPC2102 (reference only) | Rev 2 (2011-03-01) | 11 |
+| LPC2103 | NXP ES_LPC2103 (reference only) | Rev 2 (2011-03-01) | 11 |
+| LPC2104 | NXP ES_LPC2104_2104_00 (reference only) | Rev 2.0 (2009-03-12) | 10 |
+| LPC2210 | NXP ES_LPC2210 (reference only) | Rev 3 (2011-04-01) | 25 |
+| LPC2220 | NXP ES_LPC2220 (reference only) | Rev 2 (2011-04-01) | 7 |
+| LPC2132 | NXP ES_LPC2132 (reference only) | Rev 2 (2011-03-01) | 19 |
+| LPC2114, LPC2124 | NXP ES_LPC2114_24_00 (reference only) | Rev 3 (2011-04-01) | 24 |
+| LPC2194 | NXP ES_LPC2194_00 (reference only) | Rev 3 (2011-04-01) | 31 |
+| LPC2364, LPC2366, LPC2368 | NXP ES_LPC2364_66_68 (reference only) | Rev 9.1 (2012-07-01) | 23 |
+| LPC2470, LPC2478 | NXP ES_LPC2470_78 (reference only) | Rev 8.1 (2012-07-01) | 9 |
+| LPC2109, LPC2119, LPC2129 | NXP ES_LPC2109_19_29_00 (reference only) | Rev 3 (2011-04-01) | 31 |
+| LPC2292, LPC2294 | NXP ES_LPC2292_94_00 (reference only) | Rev 3 (2011-04-01) | 31 |
+| LPC2212, LPC2214 | NXP ES_LPC2212_14_00 (reference only) | Rev 3 (2011-04-01) | 24 |
+| LPC3220 | NXP ES_LPC3220 (reference only) | Rev 9 (2011-06-01) | 10 |
+| LPC2365, LPC2367 | NXP ES_LPC2365_67 (reference only) | Rev 6.1 (2012-07-01) | 10 |
+| LPC2361 | NXP ES_LPC2361 (reference only) | Rev 8.1 (2012-07-01) | 9 |
+| LPC2362 | NXP ES_LPC2362 (reference only) | Rev 7.1 (2012-07-01) | 10 |
 | RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
 | MSPM0G322x, MSPM0G122x | TI SLAZ796 | Rev - (first edition, 2026-12) | 38 |
 | MSPM0G511x, MSPM0G5187 | TI SLVSJM6 | Rev A (2026-09) | 67 |
 | MSP430G2553 | TI SLAZ440 | Rev K (2021-05-17) | 20 |
+| MSP430G2001 | TI SLAZ399 | Rev H (2021-05-17) | 12 |
+| MSP430G2101 | TI SLAZ400 | Rev H (2021-05-17) | 12 |
+| MSP430G2111 | TI SLAZ402 | Rev H (2021-05-17) | 12 |
+| MSP430G2201 | TI SLAZ410 | Rev H (2021-05-17) | 12 |
+| MSP430G2211 | TI SLAZ413 | Rev H (2021-05-17) | 14 |
+| MSP430G2212 | TI SLAZ414 | Rev J (2021-05-17) | 12 |
+| MSP430G2232 | TI SLAZ418 | Rev J (2021-05-17) | 12 |
+| MSP430G2231 | TI SLAZ417 | Rev I (2021-05-17) | 14 |
+| MSP430G2131 | TI SLAZ406 | Rev I (2021-05-17) | 14 |
+| MSP430G2121 | TI SLAZ405 | Rev I (2021-05-17) | 14 |
+| MSP430G2102 | TI SLAZ401 | Rev J (2021-05-17) | 12 |
+| MSP430G2112 | TI SLAZ403 | Rev J (2021-05-17) | 12 |
+| MSP430G2152 | TI SLAZ408 | Rev J (2021-05-17) | 12 |
+| MSP430G2202 | TI SLAZ411 | Rev J (2021-05-17) | 12 |
+| MSP430G2252 | TI SLAZ420 | Rev J (2021-05-17) | 12 |
+| MSP430G2302 | TI SLAZ422 | Rev J (2021-05-17) | 12 |
+| MSP430G2332 | TI SLAZ426 | Rev J (2021-05-17) | 12 |
+| MSP430G2352 | TI SLAZ428 | Rev J (2021-05-17) | 12 |
+| MSP430G2153 | TI SLAZ409 | Rev K (2021-05-17) | 20 |
+| MSP430G2203 | TI SLAZ412 | Rev K (2021-05-17) | 20 |
+| MSP430G2233 | TI SLAZ419 | Rev K (2021-05-17) | 20 |
+| MSP430G2253 | TI SLAZ421 | Rev K (2021-05-17) | 20 |
+| MSP430G2303 | TI SLAZ423 | Rev K (2021-05-17) | 20 |
+| MSP430G2333 | TI SLAZ427 | Rev K (2021-05-17) | 20 |
+| MSP430G2353 | TI SLAZ429 | Rev K (2021-05-17) | 20 |
+| MSP430G2213 | TI SLAZ415 | Rev K (2021-05-17) | 20 |
+| MSP430G2313 | TI SLAZ425 | Rev K (2021-05-17) | 20 |
+| MSP430G2403 | TI SLAZ431 | Rev K (2021-05-17) | 20 |
+| MSP430G2413 | TI SLAZ433 | Rev K (2021-05-17) | 20 |
+| MSP430G2433 | TI SLAZ435 | Rev K (2021-05-17) | 20 |
+| MSP430G2453 | TI SLAZ437 | Rev K (2021-05-17) | 20 |
+| MSP430G2513 | TI SLAZ438 | Rev K (2021-05-17) | 20 |
+| MSP430G2533 | TI SLAZ439 | Rev K (2021-05-17) | 20 |
 | TM4C123x | TI SPMZ849 and SPMZ637 (Arm Cortex-M4F notice) | Rev F (2016-04-30) and Rev 3.0 (2011-01-14) | 75 |
 | TM4C129x | TI SPMZ850 and SPMZ637 (Arm Cortex-M4F notice) | Rev G (2017-03) and Rev 3.0 (2011-01-14) | 85 |
 | RM48x | TI SPNZ196 (silicon C) and SPNZ223 (silicon D) | Rev G and Rev B (2016-05) | 97 |
@@ -324,6 +388,32 @@ section), a count per peripheral and the source document once. Ask again with
 | CC2640R2F | TI SWRZ085 | Rev A (2020-01) | 9 |
 | AM13E23019, AM13E23018, AM13E23017 | TI SLAZ778 | Rev A (2026-11-13) | 24 |
 | MSP430FR2355 | TI SLAZ695 | Rev J (2021-08-27) | 13 |
+| MSP430FR2676 | TI SLAZ724 | Rev B (2021-08-27) | 9 |
+| MSP430FR2675 | TI SLAZ725 | Rev B (2021-08-27) | 9 |
+| MSP430FR2673 | TI SLAZ735 | Rev B (2021-08-27) | 9 |
+| MSP430FR2672 | TI SLAZ736 | Rev B (2021-08-27) | 9 |
+| MSP430FR2476 | TI SLAZ726 | Rev B (2021-08-27) | 9 |
+| MSP430FR2475 | TI SLAZ727 | Rev B (2021-08-27) | 9 |
+| MSP430FR2353 | TI SLAZ696 | Rev H (2021-08-27) | 13 |
+| MSP430FR2155 | TI SLAZ722 | Rev H (2021-08-27) | 13 |
+| MSP430FR2153 | TI SLAZ723 | Rev H (2021-08-27) | 13 |
+| MSP430FR2433 | TI SLAZ664 | Rev S (2021-05-19) | 18 |
+| MSP430FR2533 | TI SLAZ661 | Rev T (2021-05-19) | 18 |
+| MSP430FR2532 | TI SLAZ663 | Rev T (2021-05-19) | 18 |
+| MSP430FR2633 | TI SLAZ660 | Rev S (2021-05-19) | 18 |
+| MSP430FR2632 | TI SLAZ662 | Rev S (2021-05-19) | 18 |
+| MSP430FR2522 | TI SLAZ705 | Rev H (2021-05-17) | 12 |
+| MSP430FR2512 | TI SLAZ708 | Rev H (2021-05-17) | 12 |
+| MSP430FR2422 | TI SLAZ706 | Rev H (2021-05-17) | 12 |
+| MSP430FR2311 | TI SLAZ679 | Rev R (2021-08-27) | 16 |
+| MSP430FR2111 | TI SLAZ687 | Rev Q (2021-08-27) | 15 |
+| MSP430FR4133 | TI SLAZ550 | Rev AA (2021-05-11) | 24 |
+| MSP430FR2310 | TI SLAZ678 | Rev R (2021-08-27) | 16 |
+| MSP430FR2110 | TI SLAZ688 | Rev P (2021-08-27) | 15 |
+| MSP430FR2100 | TI SLAZ703 | Rev M (2021-08-27) | 15 |
+| MSP430FR2000 | TI SLAZ704 | Rev M (2021-08-27) | 13 |
+| MSP430FR4132 | TI SLAZ551 | Rev W (2021-05-11) | 24 |
+| MSP430FR4131 | TI SLAZ552 | Rev W (2021-05-11) | 24 |
 | MSP430FR5994 | TI SLAZ681 | Rev O (2021-08-25) | 20 |
 | MSP430F5529 | TI SLAZ314 | Rev AD (2021-05-19) | 85 |
 | MSP430F5519 | TI SLAZ306 | Rev AC (2021-05-19) | 80 |
@@ -403,6 +493,28 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430FR5888 | TI SLAZ528 | Rev AA (2021-08-27) | 46 |
 | MSP430FR58891 | TI SLAZ529 | Rev AA (2021-08-27) | 46 |
 | MSP430FR6887 | TI SLAZ522 | Rev AA (2021-08-27) | 46 |
+| MSP430F5636 | TI SLAZ321 | Rev AD (2021-09-02) | 54 |
+| MSP430F5638 | TI SLAZ323 | Rev AD (2021-09-02) | 54 |
+| MSP430F6634 | TI SLAZ332 | Rev AC (2021-09-02) | 55 |
+| MSP430F6635 | TI SLAZ333 | Rev AC (2021-09-02) | 55 |
+| MSP430F6636 | TI SLAZ334 | Rev AD (2021-09-02) | 56 |
+| MSP430F6637 | TI SLAZ335 | Rev AD (2021-09-02) | 56 |
+| MSP430F6638 | TI SLAZ336 | Rev AD (2021-09-02) | 56 |
+| MSP430F5333 | TI SLAZ274 | Rev AB (2021-09-02) | 49 |
+| MSP430F5336 | TI SLAZ446 | Rev AB (2021-09-02) | 50 |
+| MSP430F5340 | TI SLAZ276 | Rev AC (2021-05-19) | 76 |
+| MSP430F5341 | TI SLAZ277 | Rev AC (2021-05-19) | 76 |
+| MSP430F5342 | TI SLAZ278 | Rev AC (2021-05-19) | 76 |
+| MSP430F5505 | TI SLAZ296 | Rev AC (2021-08-27) | 66 |
+| MSP430F5504 | TI SLAZ295 | Rev AC (2021-08-27) | 66 |
+| MSP430F5500 | TI SLAZ291 | Rev AC (2021-08-27) | 62 |
+| MSP430F5632 | TI SLAZ317 | Rev AC (2021-09-02) | 50 |
+| MSP430F5633 | TI SLAZ318 | Rev AC (2021-09-02) | 53 |
+| MSP430F5634 | TI SLAZ319 | Rev AC (2021-09-02) | 53 |
+| MSP430F6630 | TI SLAZ328 | Rev AC (2021-09-02) | 52 |
+| MSP430F6631 | TI SLAZ329 | Rev AC (2021-09-02) | 52 |
+| MSP430F6632 | TI SLAZ330 | Rev AC (2021-09-02) | 52 |
+| MSP430F6633 | TI SLAZ331 | Rev AC (2021-09-02) | 55 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -572,6 +684,62 @@ Fields we could not confirm from the source are listed in the record's
   USB advisories.
 - MSP430F5338, MSP430F5635 and MSP430F6438 (SLAZ447, SLAZ320, SLAZ327):
   revisions D and E (TLV `0x22` and `0x23`), as SLAZ275 and SLAZ322.
+- MSP430F5333 and MSP430F5336 (SLAZ274, SLAZ446): revisions D and E, the
+  SLAZ275 and SLAZ447 tables. MSP430F5340, MSP430F5341 and MSP430F5342
+  (SLAZ276 to SLAZ278): revisions C to K (TLV `0x12` to `0x19`), the SLAZ268
+  advisories without LDO1. MSP430F5500, MSP430F5504 and MSP430F5505
+  (SLAZ291, SLAZ295, SLAZ296): revisions C to F, the SLAZ293 and SLAZ297
+  tables.
+- MSP430F5636, MSP430F5638 and MSP430F6634 to MSP430F6638 (SLAZ321,
+  SLAZ323, SLAZ332 to SLAZ336): revisions D and E (TLV `0x22` and `0x23`),
+  the SLAZ322 advisories, plus LCDB5 and LCDB6 on the MSP430F663x parts and
+  without DAC5 on the MSP430F6634 and MSP430F6635.
+- MSP430F5632 to MSP430F5634 and MSP430F6630 to MSP430F6633 (SLAZ317 to
+  SLAZ319, SLAZ328 to SLAZ331): revisions D and E (TLV `0x22` and `0x23`),
+  the SLAZ322 advisories without DAC5, and also without the ADC advisories
+  on the parts that have no ADC (MSP430F5632, MSP430F6630 to MSP430F6632);
+  the MSP430F663x parts add LCDB5 and LCDB6.
+- MSP430FR2353, MSP430FR2155 and MSP430FR2153 (SLAZ696, SLAZ722, SLAZ723):
+  revision B only (TLV `0x20`), the 13 SLAZ695 advisories. MSP430FR2111
+  (SLAZ687, revision B, TLV `0x11`) and MSP430FR4133 (SLAZ550, revision B,
+  TLV `0x20`) list a single revision, so no advisory has a
+  `fixed_in_revision`.
+- MSP430FR2433 (SLAZ664): revisions A, B and C, where B and C both read TLV
+  `0x11`. MSP430FR2311 (SLAZ679): revisions A and B, which both read TLV
+  `0x10`. A value read from the chip names both revisions; the package
+  marking tells them apart. BSL18 marks revision A only on both sheets.
+- MSP430FR2310 (SLAZ678): as SLAZ679, revisions A and B both at TLV `0x10`.
+  MSP430FR2110, MSP430FR2100 and MSP430FR2000 (SLAZ688, SLAZ703, SLAZ704):
+  revision B only (TLV `0x11`), the SLAZ687 advisories (without ADC50 and
+  ADC63 on the MSP430FR2000). MSP430FR4132 and MSP430FR4131 (SLAZ551,
+  SLAZ552): revision B only (TLV `0x20`), the SLAZ550 advisories.
+- MSP430FR2676, MSP430FR2675, MSP430FR2673, MSP430FR2672, MSP430FR2476 and
+  MSP430FR2475 (SLAZ724 to SLAZ727, SLAZ735, SLAZ736): revision A only, read
+  from the package marking; the devices have no memory-mapped hardware
+  revision.
+- MSP430FR2533, MSP430FR2532, MSP430FR2633 and MSP430FR2632 (SLAZ661,
+  SLAZ663, SLAZ660, SLAZ662): as SLAZ664, revisions A to C with B and C both
+  at TLV `0x11`. MSP430FR2522, MSP430FR2512 and MSP430FR2422 (SLAZ705,
+  SLAZ708, SLAZ706): revision A only, read from the package marking.
+- MSP430G2213, MSP430G2313, MSP430G2403, MSP430G2413, MSP430G2433,
+  MSP430G2453, MSP430G2513 and MSP430G2533 (SLAZ415, SLAZ425, SLAZ431,
+  SLAZ433, SLAZ435, SLAZ437 to SLAZ439): the 20 SLAZ440 advisories for
+  revisions A, B and C, read from the package marking.
+- MSP430G2153, MSP430G2203, MSP430G2233, MSP430G2253, MSP430G2303,
+  MSP430G2333 and MSP430G2353 (SLAZ409, SLAZ412, SLAZ419, SLAZ421, SLAZ423,
+  SLAZ427, SLAZ429): the 20 SLAZ440 advisories for revisions A, B and C,
+  read from the package marking.
+- MSP430G2102, MSP430G2112, MSP430G2152, MSP430G2202, MSP430G2252,
+  MSP430G2302, MSP430G2332 and MSP430G2352 (SLAZ401, SLAZ403, SLAZ408,
+  SLAZ411, SLAZ420, SLAZ422, SLAZ426, SLAZ428): 12 advisories for revisions
+  A and B, read from the package marking.
+- MSP430G2212 and MSP430G2232 (SLAZ414, SLAZ418): 12 advisories for
+  revisions A and B. MSP430G2231, MSP430G2131 and MSP430G2121 (SLAZ417,
+  SLAZ406, SLAZ405): 14 advisories for revisions D to G, XOSC8 on D only.
+  All read from the package marking.
+- MSP430G2001, MSP430G2101, MSP430G2111, MSP430G2201 and MSP430G2211
+  (SLAZ399, SLAZ400, SLAZ402, SLAZ410, SLAZ413): revisions D to G from the
+  package marking, XOSC8 on D only.
 - MSP430FR59691 (SLAZ601): revisions F, G and H (TLV `0x30`, `0x31`,
   `0x40`). ADC67 (temperature sensor calibration) depends on the lot trace
   code, which the records say but cannot check.
