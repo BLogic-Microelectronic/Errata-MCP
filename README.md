@@ -343,6 +343,13 @@ section), a count per peripheral and the source document once. Ask again with
 | CC2640R2F | TI SWRZ085 | Rev A (2020-01) | 9 |
 | AM13E23019, AM13E23018, AM13E23017 | TI SLAZ778 | Rev A (2026-11-13) | 24 |
 | MSP430FR2355 | TI SLAZ695 | Rev J (2021-08-27) | 13 |
+| MSP430FR2353 | TI SLAZ696 | Rev H (2021-08-27) | 13 |
+| MSP430FR2155 | TI SLAZ722 | Rev H (2021-08-27) | 13 |
+| MSP430FR2153 | TI SLAZ723 | Rev H (2021-08-27) | 13 |
+| MSP430FR2433 | TI SLAZ664 | Rev S (2021-05-19) | 18 |
+| MSP430FR2311 | TI SLAZ679 | Rev R (2021-08-27) | 16 |
+| MSP430FR2111 | TI SLAZ687 | Rev Q (2021-08-27) | 15 |
+| MSP430FR4133 | TI SLAZ550 | Rev AA (2021-05-11) | 24 |
 | MSP430FR5994 | TI SLAZ681 | Rev O (2021-08-25) | 20 |
 | MSP430F5529 | TI SLAZ314 | Rev AD (2021-05-19) | 85 |
 | MSP430F5519 | TI SLAZ306 | Rev AC (2021-05-19) | 80 |
@@ -616,6 +623,15 @@ Fields we could not confirm from the source are listed in the record's
   the SLAZ322 advisories without DAC5, and also without the ADC advisories
   on the parts that have no ADC (MSP430F5632, MSP430F6630 to MSP430F6632);
   the MSP430F663x parts add LCDB5 and LCDB6.
+- MSP430FR2353, MSP430FR2155 and MSP430FR2153 (SLAZ696, SLAZ722, SLAZ723):
+  revision B only (TLV `0x20`), the 13 SLAZ695 advisories. MSP430FR2111
+  (SLAZ687, revision B, TLV `0x11`) and MSP430FR4133 (SLAZ550, revision B,
+  TLV `0x20`) list a single revision, so no advisory has a
+  `fixed_in_revision`.
+- MSP430FR2433 (SLAZ664): revisions A, B and C, where B and C both read TLV
+  `0x11`. MSP430FR2311 (SLAZ679): revisions A and B, which both read TLV
+  `0x10`. A value read from the chip names both revisions; the package
+  marking tells them apart. BSL18 marks revision A only on both sheets.
 - MSP430FR59691 (SLAZ601): revisions F, G and H (TLV `0x30`, `0x31`,
   `0x40`). ADC67 (temperature sensor calibration) depends on the lot trace
   code, which the records say but cannot check.
