@@ -269,6 +269,12 @@ section), a count per peripheral and the source document once. Ask again with
 | LPC810, LPC811, LPC812 | NXP ES_LPC81XM (reference only) | Rev 3.2 (2018-04-03) | 7 |
 | LPC824, LPC822 | NXP ES_LPC82X (reference only) | Rev 1.4 (2022-04-13) | 6 |
 | LPC834, LPC832 | NXP ES_LPC83X (reference only) | Rev 1.2 (2022-04-13) | 5 |
+| LPC54102, LPC54101 | NXP ES_LPC5410X (reference only) | Rev 2.4 (2024-01-19) | 7 |
+| LPC54114, LPC54113 | NXP ES_LPC5411X (reference only) | Rev 1.9 (2024-01-25) | 15 |
+| LPC54018, LPC54016, LPC54005, LPC54S018, LPC54S016, LPC54S005 | NXP ES_LPC540XX_LPC54S0XX (reference only) | Rev 2.0 (2024-01-25) | 18 |
+| LPC54018J2M, LPC54018J4M, LPC54S018J2M, LPC54S018J4M | NXP LPC54018JxM_LPC54S018JxM (reference only) | Rev 1.3 (2024-01-27) | 7 |
+| LPC54605, LPC54606, LPC54607, LPC54608, LPC54616, LPC54618, LPC54628 | NXP ES_LPC546XX (reference only) | Rev 2.4 (2024-01-25) | 30 |
+| LPC51U68 | NXP ES_LPC51U68 (reference only) | Rev 1.4 (2024-06-11) | 14 |
 | MCXA174VLL, MCXA174VLH, MCXA174VLF, MCXA174VFM, MCXA173VLL, MCXA173VLH, MCXA173VLF, MCXA173VFM | NXP MCXA174VLL_0P25N (reference only) | Rev 1.1 (2026-04-29) | 9 |
 | MCXA154VMP, MCXA156VPJ, MCXA155VPJ, MCXA154VPJ, MCXA146VPJ, MCXA145VPJ, MCXA144VPJ, MCXA146VLL, MCXA146VMP, MCXA145VLL, MCXA145VMP, MCXA144VLL, MCXA144VMP, MCXA156VMP, MCXA155VLL, MCXA155VMP, MCXA154VLL | NXP MCXA156VLL_0P29K (reference only) | Rev 2.0 (2025-11-24) | 13 |
 | MCXN547VPBT, MCXN947VDFT, MCXN546VPBT, MCXN946VDFT, MCXN546VDFT, MCXN547VDFT, MCXN947VKLT, MCXN946VKLT, MCXN547VKLT, MCXN546VKLT, MCXN947VPBT, MCXN946VPBT | NXP MCXNx4x_1P02G (reference only) | Rev 2.0 (2025-01-23) | 33 |
@@ -418,7 +424,7 @@ Fields we could not confirm from the source are listed in the record's
   MSP430F534x, SYS14 on MSP430F53xx); the records say so but cannot check it.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
-- LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC84x, LPC804, LPC11xx, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
+- LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx, LPC51U68, LPC84x, LPC804, LPC11xx, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
   terms allow its documents to be reproduced only unmodified, so these records
   keep the erratum id, revisions, our peripheral class and the section, with
   no summary or workaround; the tools say to read the cited section. The
