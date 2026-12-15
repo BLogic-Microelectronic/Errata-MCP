@@ -414,6 +414,14 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430F6636 | TI SLAZ334 | Rev AD (2021-09-02) | 56 |
 | MSP430F6637 | TI SLAZ335 | Rev AD (2021-09-02) | 56 |
 | MSP430F6638 | TI SLAZ336 | Rev AD (2021-09-02) | 56 |
+| MSP430F5333 | TI SLAZ274 | Rev AB (2021-09-02) | 49 |
+| MSP430F5336 | TI SLAZ446 | Rev AB (2021-09-02) | 50 |
+| MSP430F5340 | TI SLAZ276 | Rev AC (2021-05-19) | 76 |
+| MSP430F5341 | TI SLAZ277 | Rev AC (2021-05-19) | 76 |
+| MSP430F5342 | TI SLAZ278 | Rev AC (2021-05-19) | 76 |
+| MSP430F5505 | TI SLAZ296 | Rev AC (2021-08-27) | 66 |
+| MSP430F5504 | TI SLAZ295 | Rev AC (2021-08-27) | 66 |
+| MSP430F5500 | TI SLAZ291 | Rev AC (2021-08-27) | 62 |
 | MSP430F5632 | TI SLAZ317 | Rev AC (2021-09-02) | 50 |
 | MSP430F5633 | TI SLAZ318 | Rev AC (2021-09-02) | 53 |
 | MSP430F5634 | TI SLAZ319 | Rev AC (2021-09-02) | 53 |
@@ -586,6 +594,12 @@ Fields we could not confirm from the source are listed in the record's
   USB advisories.
 - MSP430F5338, MSP430F5635 and MSP430F6438 (SLAZ447, SLAZ320, SLAZ327):
   revisions D and E (TLV `0x22` and `0x23`), as SLAZ275 and SLAZ322.
+- MSP430F5333 and MSP430F5336 (SLAZ274, SLAZ446): revisions D and E, the
+  SLAZ275 and SLAZ447 tables. MSP430F5340, MSP430F5341 and MSP430F5342
+  (SLAZ276 to SLAZ278): revisions C to K (TLV `0x12` to `0x19`), the SLAZ268
+  advisories without LDO1. MSP430F5500, MSP430F5504 and MSP430F5505
+  (SLAZ291, SLAZ295, SLAZ296): revisions C to F, the SLAZ293 and SLAZ297
+  tables.
 - MSP430F5636, MSP430F5638 and MSP430F6634 to MSP430F6638 (SLAZ321,
   SLAZ323, SLAZ332 to SLAZ336): revisions D and E (TLV `0x22` and `0x23`),
   the SLAZ322 advisories, plus LCDB5 and LCDB6 on the MSP430F663x parts and
