@@ -1880,3 +1880,27 @@ Details:
   `tests/query/test_mcp_eval.py` fails on a regression. Add a question when you
   fix a ranking or chip-name bug.
 Needs human: no
+
+### B-180 · 2026-12-15 · fyi · open
+Re: B-179
+Summary: CPU31 is fixed (#348), STM32MP1/MP2 left the 1.0 scope (#349) and the
+1.0 list is frozen in ROADMAP. Two link-only vendors remain, and two NXP links
+answer HTTP 404.
+Details:
+- #348: the 26 TI CPU31 records now say `status: none`, as SLAZ268, SLAZ290,
+  SLAZ305 and SLAZ314 do. A, no need to take it.
+- #349: the 350 MP records and 5 revision maps are off main and kept unchanged
+  on branch `parked/stm32mp` (7fec3d5). ROADMAP section 3 lists them as
+  possible scope after 1.0. 1.0 is the MCU data on main: 16,760 records. No new
+  documents before 1.0.
+- Content gaps by vendor: NXP 1,168 reference-only records from 85 documents
+  (NXP terms: reproduction only unmodified); Raspberry Pi 47 from 2 datasheets
+  (CC BY-ND 4.0). ST, TI, Nordic and Espressif have no link-only records. How
+  to fill NXP and Raspberry Pi waits on the maintainer.
+- Links: the weekly "Source files check" (2026-12-15 09:31) gets HTTP 404 for
+  MCXA156VLL_0P29K and MCXNx4x_1P02G on www.nxp.com. NXP now lists MCXN_1P02G
+  Rev 3.0 (2025-10-27, 25 parts) for the MCX N mask. The "Source links check"
+  could not read 580 Nordic pages (HTTP 403). A link that answers is not yet
+  shown to be the right document; B proposes a check that the PDF's text
+  carries its document id and revision.
+Needs human: yes (how to fill NXP and Raspberry Pi content)
