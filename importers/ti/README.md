@@ -930,3 +930,34 @@ both at the same literature number and revision.
 - The MSP430FR5958, MSP430FR5967 and MSP430FR5968 product pages list their
   errata sheets (revision Z) but the fetched copies did not show the
   document numbers, so those sheets are not included.
+
+### MSP430FR6989 and MSP430FR584x/FR585x/FR586x
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ517, MSP430FR6989 Microcontroller Errata | AG (2021-08-27) | 47 |
+| SLAZ451, MSP430FR5847 Microcontroller Errata | Z (2021-08-27) | 46 |
+| SLAZ452, MSP430FR5848 Microcontroller Errata | Z (2021-08-27) | 46 |
+| SLAZ453, MSP430FR5849 Microcontroller Errata | Z (2021-08-27) | 46 |
+| SLAZ456, MSP430FR5858 Microcontroller Errata | Z (2021-08-27) | 46 |
+| SLAZ457, MSP430FR5859 Microcontroller Errata | Z (2021-08-27) | 46 |
+| SLAZ460, MSP430FR5868 Microcontroller Errata | Z (2021-08-27) | 46 |
+| SLAZ461, MSP430FR5869 Microcontroller Errata | Z (2021-08-27) | 46 |
+
+- Found through the product pages linked from the MSP-TS430RGZ48C page
+  (SLAZ517 also from the MSP430FR6989 page itself). Tables, TLV values and
+  revision histories come from the HTML viewer, advisory lists and sample
+  texts from each PDF.
+- The FR58xx sheets list the SLAZ601Z advisories without AES1, with the same
+  revisions (F, G, H = TLV 30h, 31h, 40h) and marks, and reuse its
+  summaries.
+- SLAZ517 has revisions C (21h), D (22h) and E (30h). It lacks ADC41, ADC67,
+  CS3, DMA11, PMM33, WDG5 and EEM23 and adds ESI2, PMM21, PMM27, PMM29,
+  RTC12, TA22 and EEM29. PMM24 and EEM29 mark revision C only (fixed in D)
+  and PMM27 C and D (fixed in E). RTC12 reuses the SLAZ681O summary and the
+  rest of the shared advisories the SLAZ601Z ones, after comparing the
+  texts. New summaries: ESI2 (Extended Scan Interface, filed under the
+  peripheral class adc, as the closest one), PMM21, PMM27, PMM29, TA22 and
+  EEM29.
+- The MSP430FR6889 product page lists its errata (revision AA) without the
+  document number in the fetched copy, so it is not included.
