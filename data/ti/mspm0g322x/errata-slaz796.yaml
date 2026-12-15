@@ -1,0 +1,1325 @@
+# MSPM0G322x and MSPM0G122x errata (and the -Q1 parts) from TI SLAZ796, the
+# first edition: the literature number has no revision letter (written "-")
+# and the sheet prints "DECEMBER 2026" with no day, so the date is 2026-12 and
+# the file declares schema 0.4.
+# Summaries are our own words; read the cited advisory before relying on them.
+# The document's text was read through a web text extractor, not the PDF itself.
+# The functional table has one column, Rev A, and marks all 38 advisories.
+schema_version: '0.4'
+kind: errata
+records:
+- id: ti-mspm0g322x-system-bsl-err-01
+  vendor_ref: BSL_ERR_01
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: system
+  title: Bootloader started from software can fail
+  description_summary: When the bootstrap loader is invoked from application software, an SRAM error code can stop
+    it from starting and the device returns to the application after reset. Hardware invoke methods are not affected.
+  trigger_conditions:
+  - BSL invoked from application software
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear all of SRAM in assembly before the reset that starts the BSL; the bsl_software_invoke example
+      in MSPM0 SDK 1.20.01 or later does this.
+    steps:
+    - For a software invocation of the BSL, clear all of SRAM in assembly code before resetting the device; the
+      bsl_software_invoke example in MSPM0 SDK v1.20.01.xx or later shows this.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: BSL_ERR_01
+  tags:
+  - bsl
+  - bootloader
+- id: ti-mspm0g322x-comparator-comp-err-06
+  vendor_ref: COMP_ERR_06
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: comparator
+  title: Comparator output-ready flag is delayed when SYSOSC is off
+  description_summary: OUTRDYIFG, which gates all comparator interrupts after the comparator is enabled or its inputs
+    change, needs SYSOSC at 4 MHz or more; with SYSOSC disabled it sets about 2 LFCLK cycles (about 60 us) late.
+  trigger_conditions:
+  - Comparator enabled or IPSEL/IMSEL changed
+  - SYSOSC disabled by a low-power mode, or the clock moved to LFCLK
+  impact: functional
+  workaround:
+    status: available
+    summary: Enable and configure the comparator, wait for the OUTRDYIFG interrupt, and only then enter a low-power
+      mode that turns SYSOSC off or switch to LFCLK.
+    steps:
+    - Enable the comparator.
+    - Configure IPSEL and IMSEL as required.
+    - Wait for the OUTRDYIFG interrupt.
+    - Only then enter a low-power mode that turns off SYSOSC, or switch to LFCLK, to avoid the 2 LFCLK cycle delay.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: COMP_ERR_06
+  tags:
+  - outrdyifg
+  - low-power
+- id: ti-mspm0g322x-cache-cpu-err-02
+  vendor_ref: CPU_ERR_02
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: cache
+  title: Disabling prefetch or cache does not take effect with a flash access pending
+  description_summary: Clearing the prefetch or cache enable in CPUSS.CTL does not take effect while a flash access
+    is still pending.
+  trigger_conditions:
+  - Prefetcher or cache disabled through CPUSS.CTL during flash activity
+  impact: functional
+  workaround:
+    status: available
+    summary: After disabling, perform a memory access to SHUTDNSTORE so the change completes.
+    steps:
+    - Disable the instruction cache and the prefetcher, in either order.
+    - Then do one access to the shutdown memory (SHUTDNSTORE in SYSCTL); once it completes, the cache and prefetcher
+      are really off.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: CPU_ERR_02
+  tags:
+  - prefetch
+- id: ti-mspm0g322x-cache-cpu-err-03
+  vendor_ref: CPU_ERR_03
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: cache
+  title: Prefetcher can fetch wrong instructions on low-power entry
+  description_summary: A prefetch still pending when the device enters a low-power mode can fetch all zeros; if
+    the wake-up path does not overwrite the prefetcher and cache, corrupted instructions can run.
+  trigger_conditions:
+  - Low-power mode entry with the prefetcher enabled
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Clear bit 0 of CPUSS.CTL before low-power entry, read SHUTDNSTORE0, run WFI/WFE, and set the bit again
+      after wake-up.
+    steps:
+    - Before entering a low-power mode, disable the prefetcher and read SHUTDNSTORE0 in the shutdown memory.
+    - Enter the low-power mode with WFI or WFE.
+    - Enable the prefetcher again after wake-up.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: CPU_ERR_03
+  tags:
+  - prefetch
+  - low-power
+- id: ti-mspm0g322x-clock-fcc-err-01
+  vendor_ref: FCC_ERR_01
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: Frequency clock counter misbehaves when BUSCLK comes from LFCLK
+  description_summary: With BUSCLK sourced from LFCLK, the FCC done signal may not assert, or the count it reports
+    may be wrong.
+  trigger_conditions:
+  - FCC used
+  - BUSCLK sourced from LFCLK
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: FCC_ERR_01
+  tags:
+  - fcc
+  - lfclk
+- id: ti-mspm0g322x-flash-flash-err-03
+  vendor_ref: FLASH_ERR_03
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: flash
+  title: Bootcode access after a 2-wait-state flash access makes the next access fault too
+  description_summary: After a flash access with 2 wait states, an invalid access to the boot code region also makes
+    the next valid flash access report a violation.
+  trigger_conditions:
+  - Flash at 2 wait states
+  - Access to the boot code region after boot
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not access the boot code region after boot, or allow 4 clock cycles before the next valid flash
+      access.
+    steps:
+    - Do not access the boot-code region after boot has finished.
+    - If such an access happens anyway, leave 4 clock cycles before the next valid flash access.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: FLASH_ERR_03
+  tags:
+  - wait-states
+  - bootcode
+- id: ti-mspm0g322x-flash-flash-err-04
+  vendor_ref: FLASH_ERR_04
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: flash
+  title: DEDERRADDR reports an incomplete address outside main flash
+  description_summary: For double-bit errors outside main flash, SYSCTL_DEDERRADDR returns an incomplete address
+    that has to be corrected by software.
+  trigger_conditions:
+  - Flash DED error outside main flash
+  impact: functional
+  workaround:
+    status: available
+    summary: For values of the form 0x00Cxxxxx (NONMAIN or factory) or 0x00Dxxxxx (data bank), OR the value with
+      0x41000000 to get the real address.
+    steps:
+    - Read SYSCTL_DEDERRADDR.
+    - If it starts with 0x00C, or 0x00D for the data bank, OR it with 0x41000000 (0x00C4013C becomes 0x41C4013C).
+    - Addresses in main flash are correct as read.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: FLASH_ERR_04
+  tags:
+  - dederraddr
+  - ecc
+- id: ti-mspm0g322x-flash-flash-err-05
+  vendor_ref: FLASH_ERR_05
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: flash
+  title: DEDERRADDR can read 0x00C4013C after reset
+  description_summary: The reset value of DEDERRADDR can read 0x00C4013C instead of 0, pointing at a factory trim
+    location; this is not a failure and changes once NONMAIN is programmed.
+  trigger_conditions:
+  - Software checks DEDERRADDR after reset
+  impact: cosmetic
+  workaround:
+    status: available
+    summary: Treat both 0x00000000 and 0x00C4013C as valid reset values.
+    steps:
+    - Treat 0x00C4013C as a valid reset value besides 0x00000000; it lies outside MAIN flash, so it cannot be a
+      real DED error address.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: FLASH_ERR_05
+  tags:
+  - dederraddr
+- id: ti-mspm0g322x-flash-flash-err-08
+  vendor_ref: FLASH_ERR_08
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: flash
+  title: No HardFault for some illegal address ranges
+  description_summary: Accesses to 0x010053FF-0x20000000, 0x40BFFFFF-0x41C00000 and 0x41C007FF-0x41C40000 do not
+    raise a HardFault.
+  trigger_conditions:
+  - Access to one of the listed reserved ranges
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: FLASH_ERR_08
+  tags:
+  - hardfault
+  - memory-map
+- id: ti-mspm0g322x-flash-flash-err-10
+  vendor_ref: FLASH_ERR_10
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: flash
+  title: Stalled DMA read of NONMAIN or factory region resumes from MAIN
+  description_summary: If a DMA read from the NONMAIN or factory region is stalled by a CPU flash program or erase,
+    the DMA resumes reading from the MAIN region instead of the address where it stopped.
+  trigger_conditions:
+  - DMA reads from the NONMAIN or factory region
+  - CPU programs or erases flash at the same time
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Do not read the NONMAIN or factory region with DMA while the CPU programs or erases flash.
+    steps:
+    - Do not start or run DMA reads from NONMAIN or factory memory during CPU flash program or erase operations.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: FLASH_ERR_10
+  tags:
+  - dma
+  - nonmain
+- id: ti-mspm0g322x-reset-rst-err-03
+  vendor_ref: RST_ERR_03
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: reset
+  title: Reset cause is not updated after an NRST pulse following an LFCLK monitor failure
+  description_summary: After an LFCLK monitor failure, an NRST pulse shorter than 1 s resets the device correctly
+    but RESETCAUSE keeps its previous value of 0.
+  trigger_conditions:
+  - LFCLK monitor failure
+  - NRST pulse shorter than 1 s
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: RST_ERR_03
+  tags:
+  - reset-cause
+  - lfclk-monitor
+  - nrst
+- id: ti-mspm0g322x-spi-spi-err-10
+  vendor_ref: SPI_ERR_10
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  title: DMA on an RX timeout trigger misses bytes received before the acknowledge
+  description_summary: When the SPI triggers DMA on RTOUT and the DMA channel is busy, bytes received before the
+    DMA acknowledges are not counted and stay unread in the RX FIFO.
+  trigger_conditions:
+  - DMA triggered by the SPI RX timeout
+  - DMA channel busy
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use the RX threshold trigger together with RTOUT so the whole expected count is in the FIFO before
+      DMA starts.
+    steps:
+    - Set DMA_TRIG_RX to use the RX FIFO threshold trigger together with RTOUT, so DMA starts only when the expected
+      bytes are in the FIFO and the transfer count stays right even if the DMA answers late.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: SPI_ERR_10
+  tags:
+  - dma
+  - timeout
+- id: ti-mspm0g322x-system-sysctl-err-02
+  vendor_ref: SYSCTL_ERR_02
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: system
+  title: SYSSTATUS.FLASHSEC non-zero after BOOTRST
+  description_summary: After a BOOTRST and the end of the boot code, SYSSTATUS.FLASHSEC reads a non-zero value.
+  trigger_conditions:
+  - BOOTRST
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: SYSCTL_ERR_02
+  tags:
+  - flashsec
+  - sysstatus
+- id: ti-mspm0g322x-system-sysctl-err-03
+  vendor_ref: SYSCTL_ERR_03
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: system
+  title: DEDERRADDR keeps its value after SYSRESET or SYSSTATUSCLR
+  description_summary: DEDERRADDR is not cleared by a SYSRESET or a SYSSTATUSCLR write and changes only on the next
+    flash DED error, unlike the zero reset value in the reference manual.
+  trigger_conditions:
+  - Software reads DEDERRADDR after SYSRESET or SYSSTATUSCLR
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: SYSCTL_ERR_03
+  tags:
+  - dederraddr
+- id: ti-mspm0g322x-system-sysctl-err-04
+  vendor_ref: SYSCTL_ERR_04
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: system
+  title: SYSSTATUS.FLASHSEC not cleared by SYSRESET
+  description_summary: FLASHSEC survives a SYSRESET and is cleared only by a write to SYSSTATUSCLR.
+  trigger_conditions:
+  - Software checks FLASHSEC after SYSRESET
+  impact: cosmetic
+  workaround:
+    status: available
+    summary: After SYSRESET write SYSSTATUSCLR = 0xCE000001 to clear FLASHSEC.
+    steps:
+    - After a SYSRESET, clear the FLASHSEC status by writing 0xCE000001 to SYSSTATUSCLR.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: SYSCTL_ERR_04
+  tags:
+  - flashsec
+- id: ti-mspm0g322x-power-sysctl-err-11
+  vendor_ref: SYSCTL_ERR_11
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  title: Unexpected BOR and NMI with FCL on in RUN2 or SLEEP2
+  description_summary: With the frequency correction loop enabled and the device in RUN2 or SLEEP2, an unexpected
+    brown-out event is reported, followed by an NMI, when the BOR1, BOR2 or BOR3 monitor is used.
+  trigger_conditions:
+  - BOR1, BOR2 or BOR3 monitor in use
+  - FCL enabled
+  - RUN2 or SLEEP2
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: When the BOR1/2/3 monitor is used, do not enable FCL together with RUN2 or SLEEP2.
+    steps:
+    - With BOR1, BOR2 or BOR3 monitoring in use, do not enable FCL and run the device in RUN2 or SLEEP2 mode.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: SYSCTL_ERR_11
+  tags:
+  - bor
+  - fcl
+  - nmi
+- id: ti-mspm0g322x-power-sysctl-err-12
+  vendor_ref: SYSCTL_ERR_12
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  title: BOR mask is not cleared with FCL on in RUN2 or SLEEP2
+  description_summary: With FCL enabled in RUN2 or SLEEP2, the BOR mask logic stays set after the first brown-out
+    event until software enables SYSOSC again, so later BOR events are not detected.
+  trigger_conditions:
+  - BOR1, BOR2 or BOR3 detection needed
+  - FCL enabled
+  - RUN2 or SLEEP2
+  impact: functional
+  workaround:
+    status: available
+    summary: Avoid FCL with RUN2 or SLEEP2 when BOR detection is needed, clear the BOR mask flag in the BOR or NMI
+      handler after the masking period, or toggle the SYSOSC enable periodically to clear the mask.
+    steps:
+    - When BOR1, BOR2 or BOR3 detection is needed, do not enable FCL and run the device in RUN2 or SLEEP2 mode.
+    - Or clear the BOR mask flag by hand in the BOR/NMI handler once the initial masking period has passed.
+    - Or refresh it in software by periodically disabling and re-enabling SYSOSC to clear the BOR mask flag.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: SYSCTL_ERR_12
+  tags:
+  - bor
+  - fcl
+- id: ti-mspm0g322x-clock-sysosc-err-01
+  vendor_ref: SYSOSC_ERR_01
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: MFCLK drift with SYSOSC FCL and STOP1
+  description_summary: With MFCLK on, SYSOSC in FCL mode and STOP1 used, MFCLK can drift by two cycles when SYSOSC
+    goes from 4 MHz back to 32 MHz on STOP1 exit or an async fast-clock request.
+  trigger_conditions:
+  - MFCLK enabled
+  - SYSOSC FCL mode
+  - STOP1
+  impact: functional
+  workaround:
+    status: available
+    summary: Use STOP0 instead of STOP1, or keep FCL off when using STOP1.
+    steps:
+    - Use STOP0 instead of STOP1; MFCLK does not drift in STOP0.
+    - Or leave SYSOSC FCL mode disabled when using STOP1.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: SYSOSC_ERR_01
+  tags:
+  - mfclk
+  - fcl
+  - stop1
+- id: ti-mspm0g322x-clock-sysosc-err-02
+  vendor_ref: SYSOSC_ERR_02
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: MFCLK stays gated after an async clock request in FCL mode
+  description_summary: With FCL and MFCLK on, entering SLEEP2, STOP2, STANDBY0 or STANDBY1 turns SYSOSC off; an
+    async request turns it back on but MFCLK stays gated.
+  trigger_conditions:
+  - FCL mode with MFCLK enabled
+  - Low-power mode that turns SYSOSC off
+  - Async fast-clock request
+  impact: functional
+  workaround:
+    status: available
+    summary: In FCL mode, do not enable MFCLK for a peripheral when entering a mode that turns SYSOSC off.
+    steps:
+    - When SYSOSC runs in FCL mode, do not leave MFCLK enabled for a peripheral while entering a low-power mode
+      that normally turns SYSOSC off.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: SYSOSC_ERR_02
+  tags:
+  - mfclk
+  - fcl
+- id: ti-mspm0g322x-clock-sysosc-err-05
+  vendor_ref: SYSOSC_ERR_05
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: SYSOSC can run up to 10 % slow during async fast wake-up with FCL on
+  description_summary: With FCL enabled, SYSOSC can run up to 10 % below its base frequency in low-power modes while
+    an async fast-clock request is active, because the FCL-disabled trim is applied; this shifts the UART baud rate
+    until the device is fully awake.
+  trigger_conditions:
+  - FCL enabled
+  - Async fast-clock request from a low-power mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep FCL disabled, or disable async fast-clock requests when FCL is needed.
+    steps:
+    - Keep FCL disabled.
+    - If FCL must be enabled, disable asynchronous fast clock requests.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: SYSOSC_ERR_05
+  tags:
+  - fcl
+  - uart
+  - baud-rate
+- id: ti-mspm0g322x-clock-sysosc-err-06
+  vendor_ref: SYSOSC_ERR_06
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: MFCLK runs at 32 MHz instead of 4 MHz after an async request in FCL mode
+  description_summary: Under the same conditions as SYSOSC_ERR_02, once SYSOSC wakes and ULPCLK is 32 MHz, MFCLK
+    is wrongly set to 32 MHz rather than 4 MHz.
+  trigger_conditions:
+  - FCL mode with MFCLK enabled
+  - Low-power mode that turns SYSOSC off
+  - Async fast-clock request
+  impact: functional
+  workaround:
+    status: available
+    summary: In FCL mode, do not enable MFCLK for a peripheral when entering a mode that turns SYSOSC off.
+    steps:
+    - When SYSOSC runs in FCL mode, do not leave MFCLK enabled for a peripheral while entering a low-power mode
+      that normally turns SYSOSC off.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: SYSOSC_ERR_06
+  tags:
+  - mfclk
+  - fcl
+- id: ti-mspm0g322x-timer-timer-err-04
+  vendor_ref: TIMER_ERR_04
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-shot re-enable can be missed near a zero event
+  description_summary: In one-shot mode the hardware update of the enable bit takes one functional clock, so a re-enable
+    close to a zero event can be lost (about 100 us with a 32.768 kHz clock divided by 3).
+  trigger_conditions:
+  - One-shot mode
+  - Timer re-enabled close to the zero event
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait one functional clock before re-enabling, or clear and set CTRCTL.EN again.
+    steps:
+    - Wait 1 functional clock cycle before re-enabling the timer.
+    - Or first disable the counter (CTRCTL.EN = 0) and then enable it again (CTRCTL.EN = 1).
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: TIMER_ERR_04
+  tags:
+  - one-shot
+- id: ti-mspm0g322x-timer-timer-err-06
+  vendor_ref: TIMER_ERR_06
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: Clearing CLKEN does not stop the counter
+  description_summary: Writing 0 to CLKEN in CCLKCTL does not stop the timer.
+  trigger_conditions:
+  - Timer stopped through CCLKCTL.CLKEN
+  impact: functional
+  workaround:
+    status: available
+    summary: Stop the timer by clearing CTRCTL.EN.
+    steps:
+    - Stop the timer by writing 0 to the CTRCTL.EN bit.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: TIMER_ERR_06
+- id: ti-mspm0g322x-timer-timer-err-07
+  vendor_ref: TIMER_ERR_07
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: First repeat-counter period is one zero event short
+  description_summary: In repeat counter mode, the first repeat has one zero event fewer than the following ones
+    (RCLD = 3 gives 3 events first, then 4).
+  trigger_conditions:
+  - Repeat counter mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Load RCLD one higher for the first repeat and set the intended value in the first REPC zero-event interrupt.
+    steps:
+    - Load RCLD with one more than the intended repeat count.
+    - In the repeat counter zero (REPC) interrupt, write the intended value to RCLD; for 4 repeats, start with 0x5
+      and write 0x4 in the ISR.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: TIMER_ERR_07
+  tags:
+  - repeat-counter
+- id: ti-mspm0g322x-i2c-unicommi2cc-err-01
+  vendor_ref: UNICOMMI2CC_ERR_01
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Controller BUSY status sets 2 to 3 functional clocks after a transfer starts
+  description_summary: After BUSRUN or FRAME_START starts a controller transfer, BUSY asserts only about 2 to 3
+    I2C functional clock cycles later, so polling it at once can read it clear; slow functional clocks make this
+    more likely.
+  trigger_conditions:
+  - UNICOMM I2C controller
+  - BUSY polled right after starting a transfer
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait 3 I2C functional clock cycles before polling BUSY (3 x clock divider x CPU clock / functional
+      clock source frequency, in CPU cycles).
+    steps:
+    - 'Before polling BUSY, wait 3 I2C functional clocks: 3 x clock divider x (CPU clock / I2C clock source) CPU
+      cycles; for example 120 cycles at 80 MHz CPU, 4 MHz MFCLK and divider 2.'
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMI2CC_ERR_01
+  tags:
+  - unicomm
+  - busy-flag
+- id: ti-mspm0g322x-i2c-unicommi2cc-err-02
+  vendor_ref: UNICOMMI2CC_ERR_02
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Extra RXDONE interrupt at stop after a manual ACK with ACK control enabled
+  description_summary: With ACK control enabled, writing CTR.ACK in the RXDONE handler before the stop condition
+    puts the right ACK or NACK on the bus but raises an extra RXDONE interrupt at the following stop.
+  trigger_conditions:
+  - UNICOMM I2C controller
+  - ACK control enabled
+  - CTR.ACK written before the stop condition
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable the RXDONE interrupt before writing CTR.ACK and enable it again before the next transfer.
+    steps:
+    - Disable the RXDONE interrupt before writing the CTR.ACK bit.
+    - Enable it again before the next transfer.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMI2CC_ERR_02
+  tags:
+  - unicomm
+  - ack-control
+  - interrupt
+- id: ti-mspm0g322x-i2c-unicommi2cc-err-03
+  vendor_ref: UNICOMMI2CC_ERR_03
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SCL runs below the set speed with clock stretching enabled
+  description_summary: With clock stretching enabled (CR.CLKSTRETCH = 1), SCL runs slower than configured, for example
+    about 360 to 390 kHz for a 400 kHz setting; 100 kHz and 1 MHz are affected the same way.
+  trigger_conditions:
+  - UNICOMM I2C controller
+  - Clock stretching enabled
+  impact: performance
+  workaround:
+    status: partial
+    summary: Disabling clock stretching gives the configured SCL speed, but the sheet does not recommend it and
+      says the lower speed has little effect on communication.
+    steps:
+    - Keep clock stretching enabled, since its effect on I2C communication is small; with clock stretching disabled
+      the bus runs at the expected clock speed.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMI2CC_ERR_03
+  tags:
+  - unicomm
+  - clock-stretching
+  - scl-frequency
+- id: ti-mspm0g322x-spi-unicommspi-err-02
+  vendor_ref: UNICOMMSPI_ERR_02
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BUSY does not reflect TX FIFO contents
+  description_summary: BUSY does not depend on the TX FIFO, so after the FIFO is loaded it may stay low until the
+    transfer starts, mainly with a slow clock such as LFCLK or a clock divider above 1.
+  trigger_conditions:
+  - UNICOMM SPI
+  - Slow CLKSEL source or CLKDIV greater than 1
+  - BUSY read after loading the TX FIFO
+  impact: functional
+  workaround:
+    status: available
+    summary: Check the TX FIFO empty status bit instead of BUSY.
+    steps:
+    - Check the TX FIFO empty status bit in the application code.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMSPI_ERR_02
+  tags:
+  - unicomm
+  - busy-flag
+  - fifo
+- id: ti-mspm0g322x-spi-unicommspi-err-03
+  vendor_ref: UNICOMMSPI_ERR_03
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  title: RX timeout flag is not set on a repeated transfer after CPU reads
+  description_summary: With the RX timeout enabled, RTOUT sets after the first transfer, but if the CPU then reads
+    the RX FIFO and clears the interrupt through IIDX without resetting or disabling the module, RTOUT does not
+    set on a second identical transfer.
+  trigger_conditions:
+  - UNICOMM SPI
+  - RX timeout enabled
+  - RX FIFO read by the CPU and interrupt cleared through IIDX
+  impact: functional
+  workaround:
+    status: available
+    summary: Read the RX FIFO with DMA, or reset the UNICOMM SPI module after the CPU reads the RX FIFO.
+    steps:
+    - Read the RX FIFO with DMA instead of the CPU.
+    - Or, after the CPU has read the RX FIFO, reset the UNICOMM SPI.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMSPI_ERR_03
+  tags:
+  - unicomm
+  - timeout
+  - fifo
+- id: ti-mspm0g322x-spi-unicommspi-err-04
+  vendor_ref: UNICOMMSPI_ERR_04
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: spi
+  title: Old data appears on the first clock after a data size mismatch and RXCLR
+  description_summary: If controller and peripheral use different data sizes (DSS), exchange data and then clear
+    the FIFO with RXCLR, a later transfer with matching sizes still shifts in old data on the first SCLK edge.
+  trigger_conditions:
+  - UNICOMM SPI
+  - Controller and peripheral DSS differ
+  - FIFO cleared with RXCLR
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use the same DSS setting on the controller and the peripheral.
+    steps:
+    - Use the same data size setting (DSS) on the controller and the peripheral side.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMSPI_ERR_04
+  tags:
+  - unicomm
+  - data-size
+  - fifo
+- id: ti-mspm0g322x-usart-unicommuart-err-06
+  vendor_ref: UNICOMMUART_ERR_06
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: RX and line timeouts fire half a bit early because idle starts mid stop bit
+  description_summary: The receiver moves from the stop bit to idle in the middle of the stop bit, so the RTOUT
+    and LTOUT counters start half a baud period early and their events come too soon.
+  trigger_conditions:
+  - UNICOMM UART
+  - RX timeout used
+  impact: functional
+  workaround:
+    status: available
+    summary: Add half a stop bit period to the RTOUT count.
+    steps:
+    - Add half a stop bit period of compensation to the RTOUT counter.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMUART_ERR_06
+  tags:
+  - unicomm
+  - timeout
+  - stop-bit
+- id: ti-mspm0g322x-usart-unicommuart-err-07
+  vendor_ref: UNICOMMUART_ERR_07
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: RTS stays low after the UART is disabled in RS-232 mode
+  description_summary: When the UART is disabled, RTS stays low instead of returning to its idle high level.
+  trigger_conditions:
+  - UNICOMM UART with RTS flow control
+  - UART disabled
+  impact: functional
+  workaround:
+    status: available
+    summary: In software, enable the internal pull-up and put the RTS pin in Hi-Z.
+    steps:
+    - In software, enable the internal pull-up and set the RTS pin to high impedance.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMUART_ERR_07
+  tags:
+  - unicomm
+  - rts
+  - flow-control
+- id: ti-mspm0g322x-usart-unicommuart-err-09
+  vendor_ref: UNICOMMUART_ERR_09
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: ISO-7816 at 9600 baud needs a UART clock above 57 MHz
+  description_summary: Smartcard mode uses 372 clocks per bit with a fixed 16x oversampling, so 9600 baud needs
+    a UART clock of at least about 57.1 MHz.
+  trigger_conditions:
+  - UNICOMM UART in ISO-7816 smartcard mode
+  - 9600 baud
+  - UART clock below about 57.1 MHz
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMUART_ERR_09
+  tags:
+  - unicomm
+  - smartcard
+  - baud-rate
+- id: ti-mspm0g322x-usart-unicommuart-err-10
+  vendor_ref: UNICOMMUART_ERR_10
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: LIN counter registers ignore writes unless CLKDIV is 0
+  description_summary: With CLKDIV set to anything other than 0, writes to LINC0 and LINC1 have no effect.
+  trigger_conditions:
+  - UNICOMM UART with LIN
+  - CLKDIV other than 0
+  - LINC0 or LINC1 written
+  impact: functional
+  workaround:
+    status: available
+    summary: Set CLKDIV to 0, write LINC0/LINC1, then restore CLKDIV.
+    steps:
+    - Set CLKDIV to 0.
+    - Write the wanted LINC0 and LINC1 settings.
+    - Set CLKDIV back to its operating value.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMUART_ERR_10
+  tags:
+  - unicomm
+  - lin
+  - clock-divider
+- id: ti-mspm0g322x-usart-unicommuart-err-12
+  vendor_ref: UNICOMMUART_ERR_12
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing TXE mid-frame holds TX low and BUSY set
+  description_summary: If CTL0.TXE is cleared during a transmission, the frame does not finish, TX is held low and
+    BUSY stays 1 until TXE is set again.
+  trigger_conditions:
+  - UNICOMM UART transmitting
+  - CTL0.TXE cleared mid-frame
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait for BUSY to go low before clearing CTL0.TXE.
+    steps:
+    - Poll until BUSY is low and CTL0.TXE is 0.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMUART_ERR_12
+  tags:
+  - unicomm
+  - busy-flag
+  - transmit-enable
+- id: ti-mspm0g322x-usart-unicommuart-err-13
+  vendor_ref: UNICOMMUART_ERR_13
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: RX timeout interrupt comes one functional clock early
+  description_summary: The RTOUT interrupt fires one functional clock cycle before the configured time.
+  trigger_conditions:
+  - UNICOMM UART
+  - RX timeout used
+  impact: functional
+  workaround:
+    status: available
+    summary: Allow for RTOUT arriving one functional clock early.
+    steps:
+    - Expect the RTOUT interrupt one functional clock cycle early.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMUART_ERR_13
+  tags:
+  - unicomm
+  - timeout
+- id: ti-mspm0g322x-usart-unicommuart-err-14
+  vendor_ref: UNICOMMUART_ERR_14
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: CTS interrupt fires on both edges of CTS
+  description_summary: The CTS interrupt is raised on the rising edge of the CTS line as well as on the falling
+    edge, where only the falling edge is intended.
+  trigger_conditions:
+  - UNICOMM UART with CTS flow control
+  - CTS interrupt used
+  impact: functional
+  workaround:
+    status: available
+    summary: Watch STAT.CTS going to 1, which marks the falling edge, instead of the raw interrupt bit.
+    steps:
+    - Watch for STAT.CTS changing to 1 instead of the RIS bit; that change shows a falling edge on the CTS line.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMUART_ERR_14
+  tags:
+  - unicomm
+  - cts
+  - flow-control
+  - interrupt
+- id: ti-mspm0g322x-usart-unicommuart-err-15
+  vendor_ref: UNICOMMUART_ERR_15
+  vendor: ti
+  family: mspm0g322x
+  part_numbers:
+  - MSPM0G322x
+  - MSPM0G122x
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usart
+  title: A SENDIDLE toggle within one functional clock is missed
+  description_summary: LCRH.SENDIDLE is sampled on the functional clock, so toggling it and restoring it between
+    two clock edges is missed and no IDLELINE frame is sent.
+  trigger_conditions:
+  - UNICOMM UART in IDLELINE mode
+  - LCRH.SENDIDLE toggled and restored within one functional clock
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep LCRH.SENDIDLE at its new value for more than one functional clock period before changing it back.
+    steps:
+    - After changing LCRH.SENDIDLE, wait more than one functional clock period before changing it back.
+  detectability: static
+  source:
+    document_id: SLAZ796
+    document_revision: '-'
+    date: 2026-12
+    title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLAZ796
+    section: UNICOMMUART_ERR_15
+  tags:
+  - unicomm
+  - idle-line

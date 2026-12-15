@@ -238,6 +238,57 @@ below), in our own words.
   (4), SLAZ758E (3), SLAZ759B (2), SLAZ763B (PMCU_ERR_13) and SLAZ766A (10)
   summaries after both texts were read.
 
+## MSPM0G322x and MSPM0G122x (SLAZ796)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ796, MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata | - (2026-12) | 38 |
+
+- Family `mspm0g322x`, part patterns `MSPM0G322x` and `MSPM0G122x`; the -Q1
+  parts match by prefix. Neither pattern overlaps the SLAZ742 or SLAZ771
+  patterns.
+- First edition: the literature number has no revision letter, so the
+  revision is written "-", and the sheet prints "DECEMBER 2026" with no day,
+  so the date is 2026-12 and the files declare schema 0.4.
+- One revision, A (prototype X-marked and RTM), reading DEVICEID.VERSION 0
+  (section 5.1, Table 5-1). The functional table marks all 38 advisories.
+- FLASH_ERR_10 (a stalled DMA read of NONMAIN or factory memory resumes from
+  MAIN) is new. FLASH_ERR_04 also names the data bank (0x00D addresses), so
+  its workaround says so. The other 36 reuse SLAZ771A summaries after both
+  texts were read.
+
+## MSPM0G511x and MSPM0G5187 (SLVSJM6)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLVSJM6, MSPM0G511x, MSPM0G5187 Microcontrollers Errata | A (2026-09) | 67 |
+
+- Family `mspm0g511x`, part patterns `MSPM0G511x` and `MSPM0G5187`. The
+  literature number starts with SLVS, but the document is the silicon errata
+  sheet for these parts.
+- The sheet prints "NOVEMBER 2025 - REVISED SEPTEMBER 2026"; the revision
+  history names "September 31, 2026", which does not exist, so the date is
+  2026-09 and the files declare schema 0.4.
+- Revision letters: the functional table has the columns "Rev B (Prototype
+  X-Marked Products)" and "Rev C", but Table 5-1 lists A (prototype) and B
+  (RTM), both reading DEVICEID.VERSION 0. The records follow the advisory
+  table; the map pairs B and C with Table 5-1 by status and marks
+  `revisions` unverified (revision-map budget +1).
+- BSL_ERR_02, SYSPLL_ERR_01 and USB_ERR_03 have one mark each; the text
+  extract does not show its column, so it was read from TI's HTML view of
+  the table, which puts it under Rev B. They are recorded for B and fixed in
+  C. The other 64 are marked for both.
+- New summaries: BSL_ERR_02 (USB DFU readback without the password),
+  I2S_ERR_01, PMCU_ERR_16, UNICOMMI2CT_ERR_01 to _03, UNICOMMSPI_ERR_01,
+  UNICOMMUART_ERR_08 and _11, and USB_ERR_01 to _04 (peripheral `usb_otg`,
+  id key `usbotg` as on TM4C). Own wording where the text differs:
+  UNICOMMUART_ERR_01 and _05, FLASH_ERR_04 (also 0x00D values), RST_ERR_02
+  (4.7 kOhm with 10 nF is the compliant example), SYSOSC_ERR_04 (78 MHz with
+  PDIV 0x3 and QDIV 38) and VREF_ERR_04 (COMP.CTL2.REFMODE = 0). The rest
+  reuse SLAZ771A (42), SLAZ742H (COMP_ERR_06), SLAZ758E (FLASH_ERR_09),
+  SLAZ759B (PMCU_ERR_14) and SLAZ766A (UNICOMMUART_ERR_02 to _04)
+  summaries after both texts were read.
+
 ## MSPM0L130x-Q1 (SLAZ754)
 
 | Document | Revision (date) | Records |

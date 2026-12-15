@@ -1,0 +1,29 @@
+# Silicon revisions of the MSPM0G322x and MSPM0G122x (and their -Q1 parts),
+# from TI SLAZ796 section 5.1 ("Device Symbolization and Revision
+# Identification"), Table 5-1 ("Die Revisions"): one revision, A (prototype
+# X-marked and RTM), which reads DEVICEID.VERSION 0. The sheet says the value
+# goes up with hardware revisions after release to market, and that an X on
+# the package marks prototypes that share a value.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.4'
+kind: revision_map
+vendor: ti
+family: mspm0g322x
+part_numbers:
+- MSPM0G322x
+- MSPM0G122x
+id_source:
+  location: DEVICEID
+  field: VERSION
+  notes: Factory constants memory (SLAZ796 Table 5-1).
+revisions:
+- name: A
+  id_value: '0'
+  notes: Prototype (X-marked) and RTM parts share this value; the X on the package tells them apart.
+source:
+  document_id: SLAZ796
+  document_revision: '-'
+  date: '2026-12'
+  title: MSPM0G322x, MSPM0G122x, MSPM0G322x-Q1, MSPM0G122x-Q1 Microcontrollers Errata
+  url: https://www.ti.com/lit/pdf/SLAZ796
+  section: 5.1, Table 5-1

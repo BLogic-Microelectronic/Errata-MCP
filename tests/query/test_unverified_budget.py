@@ -87,7 +87,9 @@ REVISION_MAP_BUDGET = {
     # without saying which code is which revision (B-116). MSPM0L130x-Q1
     # (SLAZ754) and MSPM0C1105/C1106 (SLAZ761): the sheets do not name the
     # factory-constants register, so id_source is unverified, as on SLAZ741.
-    "ti": 10,
+    # MSPM0G511x/G5187 (SLVSJM6A): the advisory table's revision letters (B, C)
+    # differ from Table 5-1's (A, B), so the map's revisions are unverified.
+    "ti": 11,
 }
 
 

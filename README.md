@@ -290,6 +290,8 @@ section), a count per peripheral and the source document once. Ask again with
 | RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
 | MSPM0G321x, MSPM0G320x, MSPM0G121x, MSPM0G120x | TI SLAZ771 | Rev A (2026-10-05) | 50 |
+| MSPM0G322x, MSPM0G122x | TI SLAZ796 | Rev - (first edition, 2026-12) | 38 |
+| MSPM0G511x, MSPM0G5187 | TI SLVSJM6 | Rev A (2026-09) | 67 |
 | MSP430G2553 | TI SLAZ440 | Rev K (2021-05-17) | 20 |
 | TM4C123x | TI SPMZ849 and SPMZ637 (Arm Cortex-M4F notice) | Rev F (2016-04-30) and Rev 3.0 (2011-01-14) | 75 |
 | TM4C129x | TI SPMZ850 and SPMZ637 (Arm Cortex-M4F notice) | Rev G (2017-03) and Rev 3.0 (2011-01-14) | 85 |
@@ -394,6 +396,13 @@ Fields we could not confirm from the source are listed in the record's
   Nine advisories the sheet says no longer affect the device are recorded
   for A only, and SYSOSC_ERR_01 and SYSOSC_ERR_04 for A and B; all eleven have
   revisions marked unverified.
+- MSPM0G322x and MSPM0G122x (SLAZ796, first edition, also covering the -Q1
+  parts): only revision A, which reads 0.
+- MSPM0G511x and MSPM0G5187 (SLVSJM6A): the advisory table calls the
+  revisions B (prototype) and C, while Table 5-1 calls them A and B; the data
+  follows the advisory table and the map's revisions are unverified. Both
+  read 0, so 0 alone is refused as ambiguous. BSL_ERR_02, SYSPLL_ERR_01 and
+  USB_ERR_03 affect B only.
 - MSP430G2553: the revision is the letter on the package marking (SLAZ440K
   section 5); the device has no memory-mapped hardware revision. SLAZ440 covers
   the G2553 only, so other MSP430G2xx parts find no chip.

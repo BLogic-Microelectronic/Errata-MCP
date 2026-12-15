@@ -1,0 +1,2399 @@
+# MSPM0G511x and MSPM0G5187 errata from TI SLVSJM6A. The sheet prints
+# "NOVEMBER 2025 - REVISED SEPTEMBER 2026"; its revision history line names
+# "September 31, 2026", which is not a date, so the date is 2026-09 and the
+# file declares schema 0.4.
+# Summaries are our own words; read the cited advisory before relying on them.
+# The document's text was read through a web text extractor and TI's HTML view.
+# The functional table has columns "Rev B (Prototype X-Marked Products)" and
+# "Rev C" and marks 67 advisories; BSL_ERR_02, SYSPLL_ERR_01 and USB_ERR_03 are
+# marked for B only (read from the HTML table) and are recorded as fixed in C.
+# Table 5-1 names the same two revisions A (prototype) and B (RTM); the records
+# follow the advisory table (see revisions-mspm0g511x.yaml).
+schema_version: '0.4'
+kind: errata
+records:
+- id: ti-mspm0g511x-crypto-aes-err-01
+  vendor_ref: AES_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: crypto
+  title: AES Saved Context Ready interrupt is not generated
+  description_summary: The AES Saved Context Ready interrupt does not fire, although it should after any AES register
+    read or write.
+  trigger_conditions:
+  - Software waits for the AES Saved Context Ready interrupt
+  impact: functional
+  workaround:
+    status: available
+    summary: Poll the Saved Context Ready status bit in the AES CTRL register instead of using the interrupt.
+    steps:
+    - Poll the Saved Context Ready status bit in the AES CTRL register instead of using the interrupt.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: AES_ERR_01
+  tags:
+  - aes
+  - interrupt
+- id: ti-mspm0g511x-system-bsl-err-01
+  vendor_ref: BSL_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: system
+  title: Bootloader started from software can fail
+  description_summary: When the bootstrap loader is invoked from application software, an SRAM error code can stop
+    it from starting and the device returns to the application after reset. Hardware invoke methods are not affected.
+  trigger_conditions:
+  - BSL invoked from application software
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear all of SRAM in assembly before the reset that starts the BSL; the bsl_software_invoke example
+      in MSPM0 SDK 1.20.01 or later does this.
+    steps:
+    - For a software invocation of the BSL, clear all of SRAM in assembly code before resetting the device; the
+      bsl_software_invoke example in MSPM0 SDK v1.20.01.xx or later shows this.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: BSL_ERR_01
+  tags:
+  - bsl
+  - bootloader
+- id: ti-mspm0g511x-system-bsl-err-02
+  vendor_ref: BSL_ERR_02
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: C
+  peripheral: system
+  title: USB DFU bootloader reads memory without the password
+  description_summary: In the USB BSL (DFU) mode, memory readback succeeds even without the right password or when
+    readout is disabled in NONMAIN, and the address range is not checked, so peripheral, main flash, NONMAIN and
+    SRAM contents can all be read.
+  trigger_conditions:
+  - USB BSL (DFU) mode used
+  impact: security
+  workaround:
+    status: available
+    summary: Use a secondary BSL that applies the security settings.
+    steps:
+    - Install a secondary BSL to override the default USB BSL security behaviour.
+  detectability: revision_check
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: BSL_ERR_02
+  tags:
+  - bsl
+  - dfu
+  - readout-protection
+- id: ti-mspm0g511x-comparator-comp-err-06
+  vendor_ref: COMP_ERR_06
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: comparator
+  title: OUTRDYIFG never sets if SYSOSC is turned off too early
+  description_summary: OUTRDYIFG needs SYSOSC at 4 MHz or more to be set. If SYSOSC is disabled first, the flag
+    never sets and all comparator interrupts stay blocked.
+  trigger_conditions:
+  - Comparator enabled
+  - Low-power mode that disables SYSOSC, or switch to LFCLK, before OUTRDYIFG
+  impact: functional
+  workaround:
+    status: available
+    summary: Enable the comparator, set IPSEL/IMSEL, wait for the OUTRDYIFG interrupt, and only then enter a mode
+      that turns SYSOSC off or switch to LFCLK.
+    steps:
+    - Enable the comparator.
+    - Configure IPSEL and IMSEL as required.
+    - Keep SYSOSC running and wait for the OUTRDYIFG interrupt.
+    - Only then enter a low-power mode that turns off SYSOSC, or switch to LFCLK. Repeat the wait after every enable
+      or IPSEL/IMSEL change.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: COMP_ERR_06
+  tags:
+  - low-power
+  - sysosc
+- id: ti-mspm0g511x-cache-cpu-err-02
+  vendor_ref: CPU_ERR_02
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: cache
+  title: Disabling prefetch or cache does not take effect with a flash access pending
+  description_summary: Clearing the prefetch or cache enable in CPUSS.CTL does not take effect while a flash access
+    is still pending.
+  trigger_conditions:
+  - Prefetcher or cache disabled through CPUSS.CTL during flash activity
+  impact: functional
+  workaround:
+    status: available
+    summary: After disabling, perform a memory access to SHUTDNSTORE so the change completes.
+    steps:
+    - Disable the instruction cache and the prefetcher, in either order.
+    - Then do one access to the shutdown memory (SHUTDNSTORE in SYSCTL); once it completes, the cache and prefetcher
+      are really off.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: CPU_ERR_02
+  tags:
+  - prefetch
+- id: ti-mspm0g511x-cache-cpu-err-03
+  vendor_ref: CPU_ERR_03
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: cache
+  title: Prefetcher can fetch wrong instructions on low-power entry
+  description_summary: A prefetch still pending when the device enters a low-power mode can fetch all zeros; if
+    the wake-up path does not overwrite the prefetcher and cache, corrupted instructions can run.
+  trigger_conditions:
+  - Low-power mode entry with the prefetcher enabled
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Clear bit 0 of CPUSS.CTL before low-power entry, read SHUTDNSTORE0, run WFI/WFE, and set the bit again
+      after wake-up.
+    steps:
+    - Before entering a low-power mode, disable the prefetcher and read SHUTDNSTORE0 in the shutdown memory.
+    - Enter the low-power mode with WFI or WFE.
+    - Enable the prefetcher again after wake-up.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: CPU_ERR_03
+  tags:
+  - prefetch
+  - low-power
+- id: ti-mspm0g511x-clock-fcc-err-01
+  vendor_ref: FCC_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: Frequency clock counter misbehaves when BUSCLK comes from LFCLK
+  description_summary: With BUSCLK sourced from LFCLK, the FCC done signal may not assert, or the count it reports
+    may be wrong.
+  trigger_conditions:
+  - FCC used
+  - BUSCLK sourced from LFCLK
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: FCC_ERR_01
+  tags:
+  - fcc
+  - lfclk
+- id: ti-mspm0g511x-flash-flash-err-03
+  vendor_ref: FLASH_ERR_03
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: flash
+  title: Bootcode access after a 2-wait-state flash access makes the next access fault too
+  description_summary: After a flash access with 2 wait states, an invalid access to the boot code region also makes
+    the next valid flash access report a violation.
+  trigger_conditions:
+  - Flash at 2 wait states
+  - Access to the boot code region after boot
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not access the boot code region after boot, or allow 4 clock cycles before the next valid flash
+      access.
+    steps:
+    - Do not access the boot-code region after boot has finished.
+    - If such an access happens anyway, leave 4 clock cycles before the next valid flash access.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: FLASH_ERR_03
+  tags:
+  - wait-states
+  - bootcode
+- id: ti-mspm0g511x-flash-flash-err-04
+  vendor_ref: FLASH_ERR_04
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: flash
+  title: DEDERRADDR reports an incomplete address outside main flash
+  description_summary: For double-bit errors outside main flash, SYSCTL_DEDERRADDR returns an incomplete address
+    that has to be corrected by software.
+  trigger_conditions:
+  - Flash DED error outside main flash
+  impact: functional
+  workaround:
+    status: available
+    summary: For values of the form 0x00Cxxxxx (or 0x00Dxxxxx), OR the value with 0x41000000 to get the real address.
+    steps:
+    - Read SYSCTL_DEDERRADDR.
+    - If it starts with 0x00C or 0x00D, OR it with 0x41000000 (0x00C4013C becomes 0x41C4013C).
+    - Addresses in main flash are correct as read.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: FLASH_ERR_04
+  tags:
+  - dederraddr
+  - ecc
+- id: ti-mspm0g511x-flash-flash-err-05
+  vendor_ref: FLASH_ERR_05
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: flash
+  title: DEDERRADDR can read 0x00C4013C after reset
+  description_summary: The reset value of DEDERRADDR can read 0x00C4013C instead of 0, pointing at a factory trim
+    location; this is not a failure and changes once NONMAIN is programmed.
+  trigger_conditions:
+  - Software checks DEDERRADDR after reset
+  impact: cosmetic
+  workaround:
+    status: available
+    summary: Treat both 0x00000000 and 0x00C4013C as valid reset values.
+    steps:
+    - Treat 0x00C4013C as a valid reset value besides 0x00000000; it lies outside MAIN flash, so it cannot be a
+      real DED error address.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: FLASH_ERR_05
+  tags:
+  - dederraddr
+- id: ti-mspm0g511x-flash-flash-err-08
+  vendor_ref: FLASH_ERR_08
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: flash
+  title: No HardFault for some illegal address ranges
+  description_summary: Accesses to 0x010053FF-0x20000000, 0x40BFFFFF-0x41C00000 and 0x41C007FF-0x41C40000 do not
+    raise a HardFault.
+  trigger_conditions:
+  - Access to one of the listed reserved ranges
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: FLASH_ERR_08
+  tags:
+  - hardfault
+  - memory-map
+- id: ti-mspm0g511x-flash-flash-err-09
+  vendor_ref: FLASH_ERR_09
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: flash
+  title: BANK1 static write protection does not stop a bank erase under some swap settings
+  description_summary: On parts smaller than the largest flash size, a bank erase can erase BANK1 despite static
+    write protection, with the swap policy disabled and USEUPPER (SECCFG FLBANKSWP) at 0 or 1, or with the swap
+    policy enabled and USEUPPER at 0.
+  trigger_conditions:
+  - Device below the maximum flash size
+  - BANK1 static write protection
+  - Bank erase of BANK1
+  - Listed swap policy and USEUPPER settings
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Erase BANK1 sector by sector instead of with a bank erase, or use the largest flash device of the family.
+    steps:
+    - Erase Bank1 sector by sector instead of with a bank erase.
+    - Or use the largest flash device of the same family.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: FLASH_ERR_09
+  tags:
+  - write-protection
+  - bank-erase
+- id: ti-mspm0g511x-gpio-gpio-err-05
+  vendor_ref: GPIO_ERR_05
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: gpio
+  title: CPU writes to DOUTTGL can be lost during a DMA transfer
+  description_summary: The DMAMASK setting is wrongly applied to CPU writes to DOUTTGL while a DMA transfer runs,
+    so those writes can be missed.
+  trigger_conditions:
+  - CPU writes GPIO DOUTTGL
+  - Concurrent DMA transfer
+  impact: functional
+  workaround:
+    status: available
+    summary: Set the DMAMASK bit for the target DOUTTGL bit before CPU writes, set DMAMASK to 0xFFFFFFFF at init
+      when no DMA writes the GPIO, and do not let DMA and the CPU both write DOUTTGL of the same GPIO module.
+    steps:
+    - Before the CPU writes DOUTTGL, make sure the matching DMAMASK bits are set to 1.
+    - If no DMA writes to GPIO registers are needed, set DMAMASK to 0xFFFFFFFF during IO initialization.
+    - If DMA does write GPIO registers, do not let DMA and CPU both write DOUTTGL of the same GPIO module; different
+      GPIO modules are fine, with DMAMASK set for the one the CPU writes.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: GPIO_ERR_05
+  tags:
+  - dma
+  - dmamask
+  - douttgl
+- id: ti-mspm0g511x-gpio-gpio-err-06
+  vendor_ref: GPIO_ERR_06
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: gpio
+  title: CPU writes to DOUT, DOUTSET and DOUTCLR can be lost during a DMA transfer
+  description_summary: CPU accesses to DOUT, DOUTSET and DOUTCLR are blocked while a DMA transfer runs, so the CPU's
+    changes can be missed.
+  trigger_conditions:
+  - CPU writes GPIO DOUT, DOUTSET or DOUTCLR
+  - Concurrent DMA transfer
+  impact: functional
+  workaround:
+    status: available
+    summary: Do the same set, clear and write operations through DOUTTGL31_0 instead, following the GPIO_ERR_05
+      restrictions.
+    steps:
+    - Instead of writing DOUT, DOUTSET or DOUTCLR, do the equivalent writes to DOUTTGL.
+    - To set pins, toggle the selected pins that are currently low; to clear pins, toggle the selected pins that
+      are currently high.
+    - The document points to workaround GPIO_ERR_05 for limits on CPU writes to DOUTTGL.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: GPIO_ERR_06
+  tags:
+  - dma
+  - dmamask
+- id: ti-mspm0g511x-i2s-i2s-err-01
+  vendor_ref: I2S_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2s
+  title: First TXIFG interrupt missing after I2S enable
+  description_summary: The first TXIFG interrupt is not raised after the I2S/TDM module is enabled.
+  trigger_conditions:
+  - I2S/TDM module enabled
+  - Transmit driven by the TXIFG interrupt
+  impact: functional
+  workaround:
+    status: available
+    summary: Write 1 to INTCTL.INTEVAL to raise the first TXIFG interrupt.
+    steps:
+    - After enabling the module, write 1 to INTCTL.INTEVAL.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: I2S_ERR_01
+  tags:
+  - txifg
+  - interrupt
+- id: ti-mspm0g511x-crypto-keystore-err-01
+  vendor_ref: KEYSTORE_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: crypto
+  title: KEYSTORE STATUS.STAT reads 0 or 1 without any key access
+  description_summary: 'STATUS.STAT resets to 1 but reads 0 in several cases: debugger reads after reset, CPU reads
+    after the first one, and reads that follow a read of another KEYSTORE register.'
+  trigger_conditions:
+  - Software or a debugger reads KEYSTORE STATUS.STAT
+  impact: cosmetic
+  workaround:
+    status: available
+    summary: Treat STATUS.STAT = 0 as no error, and read STATUS.VALID to see whether a slot holds a key.
+    steps:
+    - Treat STATUS.STAT = 0x0 as no error, and check STATUS.VALID to see whether a key slot holds a valid key.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: KEYSTORE_ERR_01
+  tags:
+  - keystore
+  - status
+- id: ti-mspm0g511x-dma-pmcu-err-14
+  vendor_ref: PMCU_ERR_14
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: dma
+  title: GPIO-triggered DMA waits for a wake-up in low-power modes with FCL on
+  description_summary: With FCL enabled in STOP2, STANDBY0 or STANDBY1, a DMA transfer triggered by a GPIO event
+    does not start until some event or interrupt wakes the device, which raises power use.
+  trigger_conditions:
+  - FCL enabled
+  - STOP2, STANDBY0 or STANDBY1
+  - DMA triggered by a GPIO event
+  impact: functional
+  workaround:
+    status: available
+    summary: Start the DMA transfer in software from a GPIO interrupt and go back to low power after the ISR.
+    steps:
+    - Start the DMA transfer in software from a GPIO interrupt instead of a GPIO event trigger.
+    - Re-enter the low-power mode after leaving the interrupt.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: PMCU_ERR_14
+  tags:
+  - gpio-event
+  - fcl
+  - low-power
+- id: ti-mspm0g511x-power-pmcu-err-16
+  vendor_ref: PMCU_ERR_16
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: power
+  title: Shutdown current above data sheet limits at 3.6 V
+  description_summary: At VDD = 3.6 V the shutdown current can exceed the data sheet limits; at -40 C IVDD can be
+    above 200 nA and IVUSB above 2 uA.
+  trigger_conditions:
+  - SHUTDOWN mode
+  - VDD = 3.6 V
+  impact: performance
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: PMCU_ERR_16
+  tags:
+  - shutdown
+  - current
+- id: ti-mspm0g511x-reset-rst-err-01
+  vendor_ref: RST_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: reset
+  title: Device can stay in reset when NRST release meets LFOSCGOOD after LFXT loss
+  description_summary: After LFCLK falls back to LFOSC, LFOSCGOOD asserts 250 us to 1.5 ms after re-enable; if NRST
+    is released within 50 ns of that edge the release is ignored and the device stays in reset.
+  trigger_conditions:
+  - Loss of LFXT or LFCLK_IN
+  - NRST released near the LFOSCGOOD rising edge
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Hold NRST low for more than 2 ms.
+    steps:
+    - Hold NRST low for longer than 2 ms.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: RST_ERR_01
+  tags:
+  - nrst
+  - lfosc
+- id: ti-mspm0g511x-reset-rst-err-02
+  vendor_ref: RST_ERR_02
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: reset
+  title: Device can fail to boot when NRST deasserts with the first LFOSCGOOD
+  description_summary: At power-up, an NRST release within 200 ns of the first LFOSCGOOD rising edge can leave the
+    device stuck in reset.
+  trigger_conditions:
+  - Power-up
+  - Second NRST pulse ending near the first LFOSCGOOD edge
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Let NRST rise fast enough (the sheet names 4.7 kOhm with 10 nF as compliant and 47 kOhm with 10 nF
+      as susceptible) to reach 90 % of VDD at least 50 us before LFOSCGOOD can first assert, or hold NRST low for
+      at least 2.0 ms from the start of the VDD ramp with an external reset controller.
+    steps:
+    - Size the NRST pull-up so NRST reaches 90 % of VDD at least 50 us before the 250 us minimum LFOSCGOOD time;
+      4.7 kOhm with 10 nF meets this.
+    - Or use an external reset controller that holds NRST low for at least 2.0 ms from the start of the VDD ramp.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: RST_ERR_02
+  tags:
+  - nrst
+  - power-up
+- id: ti-mspm0g511x-spi-spi-err-10
+  vendor_ref: SPI_ERR_10
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: spi
+  title: DMA on an RX timeout trigger misses bytes received before the acknowledge
+  description_summary: When the SPI triggers DMA on RTOUT and the DMA channel is busy, bytes received before the
+    DMA acknowledges are not counted and stay unread in the RX FIFO.
+  trigger_conditions:
+  - DMA triggered by the SPI RX timeout
+  - DMA channel busy
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use the RX threshold trigger together with RTOUT so the whole expected count is in the FIFO before
+      DMA starts.
+    steps:
+    - Set DMA_TRIG_RX to use the RX FIFO threshold trigger together with RTOUT, so DMA starts only when the expected
+      bytes are in the FIFO and the transfer count stays right even if the DMA answers late.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SPI_ERR_10
+  tags:
+  - dma
+  - timeout
+- id: ti-mspm0g511x-system-sysctl-err-01
+  vendor_ref: SYSCTL_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: system
+  title: Software POR reports the NRST POR cause
+  description_summary: A software POR started by writing the key to LFSSRST sets RSTCAUSE to 0x2 (NRST-triggered
+    POR) instead of 0x3.
+  trigger_conditions:
+  - Software POR through LFSSRST
+  - Software checks RSTCAUSE
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SYSCTL_ERR_01
+  tags:
+  - reset-cause
+- id: ti-mspm0g511x-system-sysctl-err-02
+  vendor_ref: SYSCTL_ERR_02
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: system
+  title: SYSSTATUS.FLASHSEC non-zero after BOOTRST
+  description_summary: After a BOOTRST and the end of the boot code, SYSSTATUS.FLASHSEC reads a non-zero value.
+  trigger_conditions:
+  - BOOTRST
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SYSCTL_ERR_02
+  tags:
+  - flashsec
+  - sysstatus
+- id: ti-mspm0g511x-system-sysctl-err-03
+  vendor_ref: SYSCTL_ERR_03
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: system
+  title: DEDERRADDR keeps its value after SYSRESET or SYSSTATUSCLR
+  description_summary: DEDERRADDR is not cleared by a SYSRESET or a SYSSTATUSCLR write and changes only on the next
+    flash DED error, unlike the zero reset value in the reference manual.
+  trigger_conditions:
+  - Software reads DEDERRADDR after SYSRESET or SYSSTATUSCLR
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SYSCTL_ERR_03
+  tags:
+  - dederraddr
+- id: ti-mspm0g511x-system-sysctl-err-04
+  vendor_ref: SYSCTL_ERR_04
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: system
+  title: SYSSTATUS.FLASHSEC not cleared by SYSRESET
+  description_summary: FLASHSEC survives a SYSRESET and is cleared only by a write to SYSSTATUSCLR.
+  trigger_conditions:
+  - Software checks FLASHSEC after SYSRESET
+  impact: cosmetic
+  workaround:
+    status: available
+    summary: After SYSRESET write SYSSTATUSCLR = 0xCE000001 to clear FLASHSEC.
+    steps:
+    - After a SYSRESET, clear the FLASHSEC status by writing 0xCE000001 to SYSSTATUSCLR.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SYSCTL_ERR_04
+  tags:
+  - flashsec
+- id: ti-mspm0g511x-clock-sysctl-err-05
+  vendor_ref: SYSCTL_ERR_05
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: LFCLK stuck on exit from Shutdown with LFCLK_IN as input
+  description_summary: If LFCLK_IN is configured as a general input, or as LFCLK_IN with a pull-up, LFCLK stops
+    working after the device leaves Shutdown.
+  trigger_conditions:
+  - Shutdown exit
+  - LFCLK_IN pin configured as input or with a pull-up
+  impact: functional
+  workaround:
+    status: available
+    summary: Use a pull-down on LFCLK_IN, or do not configure the pin as an input.
+    steps:
+    - Enable a pull-down rather than a pull-up on the LFCLK_IN pin.
+    - Or do not configure that pin as an input.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SYSCTL_ERR_05
+  tags:
+  - lfclk
+  - shutdown
+- id: ti-mspm0g511x-clock-sysctl-err-06
+  vendor_ref: SYSCTL_ERR_06
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: CLK_OUT glitches when disabled with an asynchronous source
+  description_summary: When the CLK_OUT source is asynchronous to the bus clock (for example LFCLK on CLK_OUT with
+    a SYSOSC bus clock), disabling CLK_OUT after it has run can glitch the pin.
+  trigger_conditions:
+  - CLK_OUT from a source asynchronous to the bus clock
+  - CLK_OUT disabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Configure IOMUX after CLK_OUT when enabling, and change IOMUX before disabling CLK_OUT.
+    steps:
+    - When enabling CLK_OUT, configure CLK_OUT first and enable the IOMUX function afterwards.
+    - When disabling CLK_OUT, disable the IOMUX function first and CLK_OUT afterwards.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SYSCTL_ERR_06
+  tags:
+  - clk-out
+  - glitch
+- id: ti-mspm0g511x-power-sysctl-err-11
+  vendor_ref: SYSCTL_ERR_11
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: power
+  title: Unexpected BOR and NMI with FCL on in RUN2 or SLEEP2
+  description_summary: With the frequency correction loop enabled and the device in RUN2 or SLEEP2, an unexpected
+    brown-out event is reported, followed by an NMI, when the BOR1, BOR2 or BOR3 monitor is used.
+  trigger_conditions:
+  - BOR1, BOR2 or BOR3 monitor in use
+  - FCL enabled
+  - RUN2 or SLEEP2
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: When the BOR1/2/3 monitor is used, do not enable FCL together with RUN2 or SLEEP2.
+    steps:
+    - With BOR1, BOR2 or BOR3 monitoring in use, do not enable FCL and run the device in RUN2 or SLEEP2 mode.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SYSCTL_ERR_11
+  tags:
+  - bor
+  - fcl
+  - nmi
+- id: ti-mspm0g511x-power-sysctl-err-12
+  vendor_ref: SYSCTL_ERR_12
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: power
+  title: BOR mask is not cleared with FCL on in RUN2 or SLEEP2
+  description_summary: With FCL enabled in RUN2 or SLEEP2, the BOR mask logic stays set after the first brown-out
+    event until software enables SYSOSC again, so later BOR events are not detected.
+  trigger_conditions:
+  - BOR1, BOR2 or BOR3 detection needed
+  - FCL enabled
+  - RUN2 or SLEEP2
+  impact: functional
+  workaround:
+    status: available
+    summary: Avoid FCL with RUN2 or SLEEP2 when BOR detection is needed, clear the BOR mask flag in the BOR or NMI
+      handler after the masking period, or toggle the SYSOSC enable periodically to clear the mask.
+    steps:
+    - When BOR1, BOR2 or BOR3 detection is needed, do not enable FCL and run the device in RUN2 or SLEEP2 mode.
+    - Or clear the BOR mask flag by hand in the BOR/NMI handler once the initial masking period has passed.
+    - Or refresh it in software by periodically disabling and re-enabling SYSOSC to clear the BOR mask flag.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SYSCTL_ERR_12
+  tags:
+  - bor
+  - fcl
+- id: ti-mspm0g511x-clock-sysosc-err-01
+  vendor_ref: SYSOSC_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: MFCLK drift with SYSOSC FCL and STOP1
+  description_summary: With MFCLK on, SYSOSC in FCL mode and STOP1 used, MFCLK can drift by two cycles when SYSOSC
+    goes from 4 MHz back to 32 MHz on STOP1 exit or an async fast-clock request.
+  trigger_conditions:
+  - MFCLK enabled
+  - SYSOSC FCL mode
+  - STOP1
+  impact: functional
+  workaround:
+    status: available
+    summary: Use STOP0 instead of STOP1, or keep FCL off when using STOP1.
+    steps:
+    - Use STOP0 instead of STOP1; MFCLK does not drift in STOP0.
+    - Or leave SYSOSC FCL mode disabled when using STOP1.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SYSOSC_ERR_01
+  tags:
+  - mfclk
+  - fcl
+  - stop1
+- id: ti-mspm0g511x-clock-sysosc-err-02
+  vendor_ref: SYSOSC_ERR_02
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: MFCLK stays gated after an async clock request in FCL mode
+  description_summary: With FCL and MFCLK on, entering SLEEP2, STOP2, STANDBY0 or STANDBY1 turns SYSOSC off; an
+    async request turns it back on but MFCLK stays gated.
+  trigger_conditions:
+  - FCL mode with MFCLK enabled
+  - Low-power mode that turns SYSOSC off
+  - Async fast-clock request
+  impact: functional
+  workaround:
+    status: available
+    summary: In FCL mode, do not enable MFCLK for a peripheral when entering a mode that turns SYSOSC off.
+    steps:
+    - When SYSOSC runs in FCL mode, do not leave MFCLK enabled for a peripheral while entering a low-power mode
+      that normally turns SYSOSC off.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SYSOSC_ERR_02
+  tags:
+  - mfclk
+  - fcl
+- id: ti-mspm0g511x-clock-sysosc-err-04
+  vendor_ref: SYSOSC_ERR_04
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: SYSOSC accuracy degrades in FCL mode with SYSPLL at multiples of 4 MHz
+  description_summary: In FCL ON mode, SYSOSC accuracy can drop by up to +/-3 % when SYSPLL runs at a multiple of
+    4 MHz, because the 4 MHz FCL sampling interacts with system noise.
+  trigger_conditions:
+  - SYSOSC FCL ON
+  - SYSPLL at a multiple of 4 MHz (16, 32, 40, 48, 64, 80 MHz)
+  impact: functional
+  workaround:
+    status: available
+    summary: With FCL on, run SYSPLL at a frequency that is not a multiple of 4 MHz, for example 78 MHz (SYSPLLCFG1.PDIV
+      = 0x3, QDIV = 38).
+    steps:
+    - Avoid SYSPLL frequencies that are multiples of 4 MHz (16, 32, 40, 48, 64, 80 MHz) while FCL is on.
+    - For 78 MHz, set SYSPLLCFG1.PDIV to 0x3 and SYSPLLCFG1.QDIV to 38.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SYSOSC_ERR_04
+  tags:
+  - fcl
+  - accuracy
+  - syspll
+- id: ti-mspm0g511x-clock-sysosc-err-05
+  vendor_ref: SYSOSC_ERR_05
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: SYSOSC can run up to 10 % slow during async fast wake-up with FCL on
+  description_summary: With FCL enabled, SYSOSC can run up to 10 % below its base frequency in low-power modes while
+    an async fast-clock request is active, because the FCL-disabled trim is applied; this shifts the UART baud rate
+    until the device is fully awake.
+  trigger_conditions:
+  - FCL enabled
+  - Async fast-clock request from a low-power mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep FCL disabled, or disable async fast-clock requests when FCL is needed.
+    steps:
+    - Keep FCL disabled.
+    - If FCL must be enabled, disable asynchronous fast clock requests.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SYSOSC_ERR_05
+  tags:
+  - fcl
+  - uart
+  - baud-rate
+- id: ti-mspm0g511x-clock-syspll-err-01
+  vendor_ref: SYSPLL_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: C
+  peripheral: clock
+  title: SYSPLL may lock to a wrong frequency
+  description_summary: Setting SYSPLLEN in HSCLKEN starts a search that can fail, leaving the PLL output far from
+    the configured frequency.
+  trigger_conditions:
+  - SYSPLL enabled
+  impact: functional
+  workaround:
+    status: available
+    summary: Check the PLL output with the FCC against LFCLK (for 80 MHz the sheet accepts counts of about 2318
+      to 2563) and, if it is out of range, toggle SYSPLLEN from 0 to 1 and check again.
+    steps:
+    - Each time SYSPLLEN is set, measure the SYSPLL output with the frequency clock counter (FCC), triggered by
+      LFCLK; once correct it stays correct until the PLL is re-enabled.
+    - 'Count check: compare the FCC count with the expected count (for example 2441 for 80 MHz against 32.768 kHz
+      LFCLK), allowing about 5 to 10% tolerance.'
+    - 'Or ratio check: measure both the PLL output and its input clock and compare their ratio with the expected
+      one, which allows a tight tolerance such as 0.3%.'
+    - Guard the wait for FCCDONE with a software timeout.
+    - If the result is out of range, clear and set SYSPLLEN again and repeat the check.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: SYSPLL_ERR_01
+  tags:
+  - syspll
+  - fcc
+- id: ti-mspm0g511x-timer-timer-err-04
+  vendor_ref: TIMER_ERR_04
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: timer
+  title: One-shot re-enable can be missed near a zero event
+  description_summary: In one-shot mode the hardware update of the enable bit takes one functional clock, so a re-enable
+    close to a zero event can be lost (about 100 us with a 32.768 kHz clock divided by 3).
+  trigger_conditions:
+  - One-shot mode
+  - Timer re-enabled close to the zero event
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait one functional clock before re-enabling, or clear and set CTRCTL.EN again.
+    steps:
+    - Wait 1 functional clock cycle before re-enabling the timer.
+    - Or first disable the counter (CTRCTL.EN = 0) and then enable it again (CTRCTL.EN = 1).
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: TIMER_ERR_04
+  tags:
+  - one-shot
+- id: ti-mspm0g511x-timer-timer-err-06
+  vendor_ref: TIMER_ERR_06
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: timer
+  title: Clearing CLKEN does not stop the counter
+  description_summary: Writing 0 to CLKEN in CCLKCTL does not stop the timer.
+  trigger_conditions:
+  - Timer stopped through CCLKCTL.CLKEN
+  impact: functional
+  workaround:
+    status: available
+    summary: Stop the timer by clearing CTRCTL.EN.
+    steps:
+    - Stop the timer by writing 0 to the CTRCTL.EN bit.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: TIMER_ERR_06
+- id: ti-mspm0g511x-timer-timer-err-07
+  vendor_ref: TIMER_ERR_07
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: timer
+  title: First repeat-counter period is one zero event short
+  description_summary: In repeat counter mode, the first repeat has one zero event fewer than the following ones
+    (RCLD = 3 gives 3 events first, then 4).
+  trigger_conditions:
+  - Repeat counter mode
+  impact: functional
+  workaround:
+    status: available
+    summary: Load RCLD one higher for the first repeat and set the intended value in the first REPC zero-event interrupt.
+    steps:
+    - Load RCLD with one more than the intended repeat count.
+    - In the repeat counter zero (REPC) interrupt, write the intended value to RCLD; for 4 repeats, start with 0x5
+      and write 0x4 in the ISR.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: TIMER_ERR_07
+  tags:
+  - repeat-counter
+- id: ti-mspm0g511x-i2c-unicommi2cc-err-01
+  vendor_ref: UNICOMMI2CC_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Controller BUSY status sets 2 to 3 functional clocks after a transfer starts
+  description_summary: After BUSRUN or FRAME_START starts a controller transfer, BUSY asserts only about 2 to 3
+    I2C functional clock cycles later, so polling it at once can read it clear; slow functional clocks make this
+    more likely.
+  trigger_conditions:
+  - UNICOMM I2C controller
+  - BUSY polled right after starting a transfer
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait 3 I2C functional clock cycles before polling BUSY (3 x clock divider x CPU clock / functional
+      clock source frequency, in CPU cycles).
+    steps:
+    - 'Before polling BUSY, wait 3 I2C functional clocks: 3 x clock divider x (CPU clock / I2C clock source) CPU
+      cycles; for example 120 cycles at 80 MHz CPU, 4 MHz MFCLK and divider 2.'
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMI2CC_ERR_01
+  tags:
+  - unicomm
+  - busy-flag
+- id: ti-mspm0g511x-i2c-unicommi2cc-err-02
+  vendor_ref: UNICOMMI2CC_ERR_02
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Extra RXDONE interrupt at stop after a manual ACK with ACK control enabled
+  description_summary: With ACK control enabled, writing CTR.ACK in the RXDONE handler before the stop condition
+    puts the right ACK or NACK on the bus but raises an extra RXDONE interrupt at the following stop.
+  trigger_conditions:
+  - UNICOMM I2C controller
+  - ACK control enabled
+  - CTR.ACK written before the stop condition
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable the RXDONE interrupt before writing CTR.ACK and enable it again before the next transfer.
+    steps:
+    - Disable the RXDONE interrupt before writing the CTR.ACK bit.
+    - Enable it again before the next transfer.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMI2CC_ERR_02
+  tags:
+  - unicomm
+  - ack-control
+  - interrupt
+- id: ti-mspm0g511x-i2c-unicommi2cc-err-03
+  vendor_ref: UNICOMMI2CC_ERR_03
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: SCL runs below the set speed with clock stretching enabled
+  description_summary: With clock stretching enabled (CR.CLKSTRETCH = 1), SCL runs slower than configured, for example
+    about 360 to 390 kHz for a 400 kHz setting; 100 kHz and 1 MHz are affected the same way.
+  trigger_conditions:
+  - UNICOMM I2C controller
+  - Clock stretching enabled
+  impact: performance
+  workaround:
+    status: partial
+    summary: Disabling clock stretching gives the configured SCL speed, but the sheet does not recommend it and
+      says the lower speed has little effect on communication.
+    steps:
+    - Keep clock stretching enabled, since its effect on I2C communication is small; with clock stretching disabled
+      the bus runs at the expected clock speed.
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMI2CC_ERR_03
+  tags:
+  - unicomm
+  - clock-stretching
+  - scl-frequency
+- id: ti-mspm0g511x-i2c-unicommi2ct-err-01
+  vendor_ref: UNICOMMI2CT_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C target stuck in IDLE when FRM_START is written separately
+  description_summary: With MFCLK as the clock source and CLKDIV = 0, writing START, STOP and BLEN in one CTR write
+    and FRM_START in a later write leaves the target state machine stuck in IDLE.
+  trigger_conditions:
+  - UNICOMM I2C target
+  - MFCLK clock source with CLKDIV = 0
+  - FRM_START written separately from START, STOP and BLEN
+  impact: functional
+  workaround:
+    status: available
+    summary: Set START, STOP, BLEN and FRM_START in a single write to CTR.
+    steps:
+    - Write START, STOP, BLEN and FRM_START together in one CTR register write.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMI2CT_ERR_01
+  tags:
+  - unicomm
+  - target
+- id: ti-mspm0g511x-i2c-unicommi2ct-err-02
+  vendor_ref: UNICOMMI2CT_ERR_02
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C target RX FIFO updates one clock after RXDONE
+  description_summary: The RX FIFO content is updated one I2C functional clock cycle after RXDONE, so a read straight
+    after RXDONE can return old data.
+  trigger_conditions:
+  - UNICOMM I2C target
+  - RX FIFO read immediately on RXDONE
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Wait one I2C functional clock cycle after RXDONE before reading the RX FIFO.
+    steps:
+    - After RXDONE, delay at least one I2C functional clock cycle (40 CPU cycles in the document's example) before
+      reading the RX FIFO.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMI2CT_ERR_02
+  tags:
+  - unicomm
+  - target
+  - rxfifo
+- id: ti-mspm0g511x-i2c-unicommi2ct-err-03
+  vendor_ref: UNICOMMI2CT_ERR_03
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: ADDRMATCH updates after RIS.TSTART
+  description_summary: RIS.TSTART sets 2 to 3 I2C functional clock cycles before SR.ADDRMATCH is updated, so reading
+    ADDRMATCH as soon as TSTART is seen can return a stale value.
+  trigger_conditions:
+  - UNICOMM I2C target
+  - SR.ADDRMATCH read on RIS.TSTART
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait 3 I2C functional clock cycles after TSTART before reading SR.ADDRMATCH.
+    steps:
+    - After RIS.TSTART, delay 3 I2C functional clock cycles (120 CPU cycles in the document's example) before reading
+      SR.ADDRMATCH.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMI2CT_ERR_03
+  tags:
+  - unicomm
+  - target
+  - address-match
+- id: ti-mspm0g511x-spi-unicommspi-err-01
+  vendor_ref: UNICOMMSPI_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: spi
+  title: Wrong SPI peripheral status when TX FIFO empties during a CPU or DMA write
+  description_summary: In peripheral mode, if the TX FIFO runs empty and a controller request coincides with a CPU
+    or DMA write to the FIFO, status flags can be wrong, giving data errors or missed interrupts.
+  trigger_conditions:
+  - UNICOMM SPI peripheral mode
+  - TX FIFO empty
+  - Controller transfer coinciding with a CPU or DMA TX FIFO write
+  impact: data_corruption
+  workaround:
+    status: partial
+    summary: Pace CPU or DMA writes to the TX FIFO against the SPI traffic and give the DMA TX channel a higher
+      priority.
+    steps:
+    - Keep the TX FIFO from running empty by pacing CPU or DMA writes against the SPI traffic.
+    - Give the DMA channel that feeds the TX FIFO a higher priority.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMSPI_ERR_01
+  tags:
+  - unicomm
+  - peripheral-mode
+  - txfifo
+- id: ti-mspm0g511x-spi-unicommspi-err-02
+  vendor_ref: UNICOMMSPI_ERR_02
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: spi
+  title: SPI BUSY does not reflect TX FIFO contents
+  description_summary: BUSY does not depend on the TX FIFO, so after the FIFO is loaded it may stay low until the
+    transfer starts, mainly with a slow clock such as LFCLK or a clock divider above 1.
+  trigger_conditions:
+  - UNICOMM SPI
+  - Slow CLKSEL source or CLKDIV greater than 1
+  - BUSY read after loading the TX FIFO
+  impact: functional
+  workaround:
+    status: available
+    summary: Check the TX FIFO empty status bit instead of BUSY.
+    steps:
+    - Check the TX FIFO empty status bit in the application code.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMSPI_ERR_02
+  tags:
+  - unicomm
+  - busy-flag
+  - fifo
+- id: ti-mspm0g511x-spi-unicommspi-err-03
+  vendor_ref: UNICOMMSPI_ERR_03
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: spi
+  title: RX timeout flag is not set on a repeated transfer after CPU reads
+  description_summary: With the RX timeout enabled, RTOUT sets after the first transfer, but if the CPU then reads
+    the RX FIFO and clears the interrupt through IIDX without resetting or disabling the module, RTOUT does not
+    set on a second identical transfer.
+  trigger_conditions:
+  - UNICOMM SPI
+  - RX timeout enabled
+  - RX FIFO read by the CPU and interrupt cleared through IIDX
+  impact: functional
+  workaround:
+    status: available
+    summary: Read the RX FIFO with DMA, or reset the UNICOMM SPI module after the CPU reads the RX FIFO.
+    steps:
+    - Read the RX FIFO with DMA instead of the CPU.
+    - Or, after the CPU has read the RX FIFO, reset the UNICOMM SPI.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMSPI_ERR_03
+  tags:
+  - unicomm
+  - timeout
+  - fifo
+- id: ti-mspm0g511x-spi-unicommspi-err-04
+  vendor_ref: UNICOMMSPI_ERR_04
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: spi
+  title: Old data appears on the first clock after a data size mismatch and RXCLR
+  description_summary: If controller and peripheral use different data sizes (DSS), exchange data and then clear
+    the FIFO with RXCLR, a later transfer with matching sizes still shifts in old data on the first SCLK edge.
+  trigger_conditions:
+  - UNICOMM SPI
+  - Controller and peripheral DSS differ
+  - FIFO cleared with RXCLR
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use the same DSS setting on the controller and the peripheral.
+    steps:
+    - Use the same data size setting (DSS) on the controller and the peripheral side.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMSPI_ERR_04
+  tags:
+  - unicomm
+  - data-size
+  - fifo
+- id: ti-mspm0g511x-usart-unicommuart-err-01
+  vendor_ref: UNICOMMUART_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: IrDA receive has no glitch filter
+  description_summary: In IrDA mode there is no glitch filter, so glitches on the data line are taken as valid edges
+    and put wrong data in the FIFO.
+  trigger_conditions:
+  - UNICOMM UART in IrDA mode
+  - Glitches on the receive line
+  impact: data_corruption
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_01
+  tags:
+  - unicomm
+  - irda
+  - glitch
+- id: ti-mspm0g511x-usart-unicommuart-err-02
+  vendor_ref: UNICOMMUART_ERR_02
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: A glitch in the idle period can drop the next address byte in IDLELINE mode
+  description_summary: In IDLELINE mode, a glitch at a particular point of the idle period can corrupt idle detection
+    so the receiver drops the following address byte; not every glitch does this.
+  trigger_conditions:
+  - UNICOMM UART in IDLELINE multiprocessor mode
+  - Glitch during the idle period
+  impact: data_corruption
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_02
+  tags:
+  - unicomm
+  - idle-line
+  - glitch
+- id: ti-mspm0g511x-usart-unicommuart-err-03
+  vendor_ref: UNICOMMUART_ERR_03
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: Glitches corrupt received data in Manchester mode
+  description_summary: Glitches in a Manchester-encoded stream disturb the edge timing and give wrong received data.
+  trigger_conditions:
+  - UNICOMM UART in Manchester mode
+  - Glitches on the receive line
+  impact: data_corruption
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_03
+  tags:
+  - unicomm
+  - manchester
+  - glitch
+- id: ti-mspm0g511x-usart-unicommuart-err-04
+  vendor_ref: UNICOMMUART_ERR_04
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: Glitches in the LIN break or sync field lose the frame
+  description_summary: In LIN mode, a glitch during the break field resets the counter and breaks break detection,
+    and a glitch during the sync field raises false LINC0/LINC1 interrupts and fails sync validation; either way
+    data is lost.
+  trigger_conditions:
+  - UNICOMM UART in LIN mode
+  - Glitch during the break or sync field
+  impact: data_corruption
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_04
+  tags:
+  - unicomm
+  - lin
+  - glitch
+- id: ti-mspm0g511x-usart-unicommuart-err-05
+  vendor_ref: UNICOMMUART_ERR_05
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: No glitch filter on the UART receive path
+  description_summary: The UART has no glitch filter, which affects IrDA, IDLELINE, Manchester sampling, the LIN
+    break and sync fields, and the LTOUT and RTOUT timers, where a glitch resets the timeout count to zero.
+  trigger_conditions:
+  - UNICOMM UART
+  - Glitch while the line is idle
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_05
+  tags:
+  - unicomm
+  - timeout
+  - glitch
+- id: ti-mspm0g511x-usart-unicommuart-err-06
+  vendor_ref: UNICOMMUART_ERR_06
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: RX and line timeouts fire half a bit early because idle starts mid stop bit
+  description_summary: The receiver moves from the stop bit to idle in the middle of the stop bit, so the RTOUT
+    and LTOUT counters start half a baud period early and their events come too soon.
+  trigger_conditions:
+  - UNICOMM UART
+  - RX timeout used
+  impact: functional
+  workaround:
+    status: available
+    summary: Add half a stop bit period to the RTOUT count.
+    steps:
+    - Add half a stop bit period of compensation to the RTOUT counter.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_06
+  tags:
+  - unicomm
+  - timeout
+  - stop-bit
+- id: ti-mspm0g511x-usart-unicommuart-err-07
+  vendor_ref: UNICOMMUART_ERR_07
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: RTS stays low after the UART is disabled in RS-232 mode
+  description_summary: When the UART is disabled, RTS stays low instead of returning to its idle high level.
+  trigger_conditions:
+  - UNICOMM UART with RTS flow control
+  - UART disabled
+  impact: functional
+  workaround:
+    status: available
+    summary: In software, enable the internal pull-up and put the RTS pin in Hi-Z.
+    steps:
+    - In software, enable the internal pull-up and set the RTS pin to high impedance.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_07
+  tags:
+  - unicomm
+  - rts
+  - flow-control
+- id: ti-mspm0g511x-usart-unicommuart-err-08
+  vendor_ref: UNICOMMUART_ERR_08
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: LTOUT and RTOUT keep firing after the first timeout
+  description_summary: After an LTOUT or RTOUT interrupt the timeout counter keeps running, so the interrupt fires
+    again at every interval while the line stays idle.
+  trigger_conditions:
+  - UNICOMM UART with LTOUT or RTOUT detection enabled
+  - Line stays idle after a timeout
+  impact: functional
+  workaround:
+    status: available
+    summary: Disable timeout detection in its interrupt handler and enable it again after the next character arrives.
+    steps:
+    - In the LTOUT (or RTOUT) handler, disable that timeout detection.
+    - Enable it again once the next character has been received.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_08
+  tags:
+  - unicomm
+  - timeout
+- id: ti-mspm0g511x-usart-unicommuart-err-09
+  vendor_ref: UNICOMMUART_ERR_09
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: ISO-7816 at 9600 baud needs a UART clock above 57 MHz
+  description_summary: Smartcard mode uses 372 clocks per bit with a fixed 16x oversampling, so 9600 baud needs
+    a UART clock of at least about 57.1 MHz.
+  trigger_conditions:
+  - UNICOMM UART in ISO-7816 smartcard mode
+  - 9600 baud
+  - UART clock below about 57.1 MHz
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_09
+  tags:
+  - unicomm
+  - smartcard
+  - baud-rate
+- id: ti-mspm0g511x-usart-unicommuart-err-10
+  vendor_ref: UNICOMMUART_ERR_10
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: LIN counter registers ignore writes unless CLKDIV is 0
+  description_summary: With CLKDIV set to anything other than 0, writes to LINC0 and LINC1 have no effect.
+  trigger_conditions:
+  - UNICOMM UART with LIN
+  - CLKDIV other than 0
+  - LINC0 or LINC1 written
+  impact: functional
+  workaround:
+    status: available
+    summary: Set CLKDIV to 0, write LINC0/LINC1, then restore CLKDIV.
+    steps:
+    - Set CLKDIV to 0.
+    - Write the wanted LINC0 and LINC1 settings.
+    - Set CLKDIV back to its operating value.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_10
+  tags:
+  - unicomm
+  - lin
+  - clock-divider
+- id: ti-mspm0g511x-usart-unicommuart-err-11
+  vendor_ref: UNICOMMUART_ERR_11
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: BUSY stays set after disable while data is left in the FIFO
+  description_summary: If the UART is disabled while data is still in the TX FIFO, STAT.BUSY stays set.
+  trigger_conditions:
+  - UNICOMM UART disabled with data left in the TX FIFO
+  impact: functional
+  workaround:
+    status: available
+    summary: Flush the TX FIFO with IFLS.TXCLR before disabling the UART.
+    steps:
+    - Set IFLS.TXCLR to clear the TX FIFO.
+    - Then disable the UART.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_11
+  tags:
+  - unicomm
+  - busy
+  - txfifo
+- id: ti-mspm0g511x-usart-unicommuart-err-12
+  vendor_ref: UNICOMMUART_ERR_12
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: Clearing TXE mid-frame holds TX low and BUSY set
+  description_summary: If CTL0.TXE is cleared during a transmission, the frame does not finish, TX is held low and
+    BUSY stays 1 until TXE is set again.
+  trigger_conditions:
+  - UNICOMM UART transmitting
+  - CTL0.TXE cleared mid-frame
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait for BUSY to go low before clearing CTL0.TXE.
+    steps:
+    - Poll until BUSY is low and CTL0.TXE is 0.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_12
+  tags:
+  - unicomm
+  - busy-flag
+  - transmit-enable
+- id: ti-mspm0g511x-usart-unicommuart-err-13
+  vendor_ref: UNICOMMUART_ERR_13
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: RX timeout interrupt comes one functional clock early
+  description_summary: The RTOUT interrupt fires one functional clock cycle before the configured time.
+  trigger_conditions:
+  - UNICOMM UART
+  - RX timeout used
+  impact: functional
+  workaround:
+    status: available
+    summary: Allow for RTOUT arriving one functional clock early.
+    steps:
+    - Expect the RTOUT interrupt one functional clock cycle early.
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_13
+  tags:
+  - unicomm
+  - timeout
+- id: ti-mspm0g511x-usart-unicommuart-err-14
+  vendor_ref: UNICOMMUART_ERR_14
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: CTS interrupt fires on both edges of CTS
+  description_summary: The CTS interrupt is raised on the rising edge of the CTS line as well as on the falling
+    edge, where only the falling edge is intended.
+  trigger_conditions:
+  - UNICOMM UART with CTS flow control
+  - CTS interrupt used
+  impact: functional
+  workaround:
+    status: available
+    summary: Watch STAT.CTS going to 1, which marks the falling edge, instead of the raw interrupt bit.
+    steps:
+    - Watch for STAT.CTS changing to 1 instead of the RIS bit; that change shows a falling edge on the CTS line.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_14
+  tags:
+  - unicomm
+  - cts
+  - flow-control
+  - interrupt
+- id: ti-mspm0g511x-usart-unicommuart-err-15
+  vendor_ref: UNICOMMUART_ERR_15
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usart
+  title: A SENDIDLE toggle within one functional clock is missed
+  description_summary: LCRH.SENDIDLE is sampled on the functional clock, so toggling it and restoring it between
+    two clock edges is missed and no IDLELINE frame is sent.
+  trigger_conditions:
+  - UNICOMM UART in IDLELINE mode
+  - LCRH.SENDIDLE toggled and restored within one functional clock
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep LCRH.SENDIDLE at its new value for more than one functional clock period before changing it back.
+    steps:
+    - After changing LCRH.SENDIDLE, wait more than one functional clock period before changing it back.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: UNICOMMUART_ERR_15
+  tags:
+  - unicomm
+  - idle-line
+- id: ti-mspm0g511x-usbotg-usb-err-01
+  vendor_ref: USB_ERR_01
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usb_otg
+  title: USB FLL keeps running when CLKEN is cleared with FLLEN set
+  description_summary: Clearing CLKEN while FLLEN is still set leaves the USB FLL locked and running.
+  trigger_conditions:
+  - USB clock disabled (CLKEN cleared) while FLLEN is set
+  impact: performance
+  workaround:
+    status: available
+    summary: Clear FLLEN before clearing CLKEN.
+    steps:
+    - Clear FLLEN first.
+    - Then clear CLKEN.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: USB_ERR_01
+  tags:
+  - usbfll
+  - clock
+- id: ti-mspm0g511x-usbotg-usb-err-02
+  vendor_ref: USB_ERR_02
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usb_otg
+  title: DMADONE and DMAPREIRQ bits swapped in USB interrupt registers
+  description_summary: The DMADONE and DMAPREIRQ bit fields are swapped in IMASK, RIS, MIS and IIDX; for example
+    bit 4 reports DMAPREARX instead of DMADONEARX.
+  trigger_conditions:
+  - USB DMA interrupts used
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: USB_ERR_02
+  tags:
+  - dma
+  - interrupt
+- id: ti-mspm0g511x-usbotg-usb-err-03
+  vendor_ref: USB_ERR_03
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: C
+  peripheral: usb_otg
+  title: USB FLL lock can take about 30 ms with SOF as reference
+  description_summary: With the USB start-of-frame (SOF) as the USB FLL reference, locking can take about 30 ms.
+  trigger_conditions:
+  - USB FLL referenced to SOF
+  impact: performance
+  workaround:
+    status: available
+    summary: Use LFXT as the USB FLL reference and SYSPLL as the USB clock.
+    steps:
+    - Set USBFLLCTL.REFSEL to 1h (LFXT reference).
+    - Set GENCLKCFG.USBCLKSRC to 1h (SYSPLL as USB clock source).
+  detectability: revision_check
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: USB_ERR_03
+  tags:
+  - usbfll
+  - sof
+- id: ti-mspm0g511x-usbotg-usb-err-04
+  vendor_ref: USB_ERR_04
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: usb_otg
+  title: Endpoint interrupt flag can be lost during INTRTX/INTRRX auto-clear
+  description_summary: With several endpoints active, a new endpoint interrupt that arrives during the three-cycle
+    auto-clear of INTRTX or INTRRX leaves its flag set without raising a new interrupt.
+  trigger_conditions:
+  - Several USB endpoints in use
+  - Endpoint interrupt arriving while INTRTX/INTRRX is read
+  impact: functional
+  workaround:
+    status: available
+    summary: Read INTRTX (or INTRRX) repeatedly, OR-ing the values, until it reads zero, then handle all collected
+      endpoints.
+    steps:
+    - Read INTRTX (or INTRRX) in a loop until it reads 0, OR-ing each value into a local copy.
+    - Process every endpoint flagged in that copy.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: USB_ERR_04
+  tags:
+  - endpoint
+  - interrupt
+- id: ti-mspm0g511x-vrefbuf-vref-err-04
+  vendor_ref: VREF_ERR_04
+  vendor: ti
+  family: mspm0g511x
+  part_numbers:
+  - MSPM0G511x
+  - MSPM0G5187
+  affected_silicon_revisions:
+  - B
+  - C
+  fixed_in_revision: null
+  peripheral: vrefbuf
+  title: ADC cannot use VREF while the comparator holds it in sample-and-hold
+  description_summary: When the comparator runs in sampled (ultra-low-power) mode, its VREF request puts VREF into
+    sample-and-hold, so the ADC cannot use VREF.
+  trigger_conditions:
+  - Comparator in sampled mode with a VREF request
+  - ADC using VREF
+  impact: functional
+  workaround:
+    status: available
+    summary: Set COMP.CTL2.REFMODE to 0 before enabling ADC sampling.
+    steps:
+    - Write 0 to the comparator CTL2.REFMODE field before the ADC starts sampling.
+  detectability: static
+  source:
+    document_id: SLVSJM6
+    document_revision: A
+    date: 2026-09
+    title: MSPM0G511x, MSPM0G5187 Microcontrollers Errata
+    url: https://www.ti.com/lit/pdf/SLVSJM6
+    section: VREF_ERR_04
+  tags:
+  - vref
+  - adc
+  - comparator
