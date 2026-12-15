@@ -1,0 +1,359 @@
+# CC2640R2F errata from TI SWRZ085A (September 2018, revised January 2020).
+# Summaries are our own words; read the cited advisory before relying on them.
+# The document's text was read from the PDF supplied by the maintainer. Table 1
+# (Advisory Matrix) lists 9 advisories and marks all of them for silicon
+# revisions F and G; G is the latest revision the document covers, so
+# fixed_in_revision is null. vendor_ref and source.section are the advisory
+# titles' numbers (Advisory 01 and so on).
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.4'
+kind: errata
+records:
+- id: ti-cc2640r2f-spi-advisory-01
+  vendor_ref: Advisory 01
+  vendor: ti
+  family: cc2640r2f
+  part_numbers:
+  - CC2640R2F
+  affected_silicon_revisions:
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: spi
+  title: 'SSI slave mode: a write to the data register can be sampled without clock-domain synchronization'
+  description_summary: In SSI slave mode, data written to SSIn:DR in the SYSBUS clock domain can be sampled in the SSPCLK
+    domain with no synchronization, and the written data is lost.
+  trigger_conditions:
+  - The SSI runs in slave mode
+  - The transmit FIFO is empty
+  - SSIn:DR is written just as a new SPI master transfer starts, while the slave state machine samples data to transmit
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use TI's Unified Network Processor Interface (NPI).
+    steps:
+    - Use TI's Unified Network Processor Interface (NPI) instead of driving the SSI slave directly.
+  detectability: static
+  source:
+    document_id: SWRZ085
+    document_revision: A
+    date: 2020-01
+    title: CC2640R2F SimpleLink Bluetooth 5.1 Low Energy Wireless MCU Silicon Revisions F, G
+    url: https://www.ti.com/lit/pdf/SWRZ085
+    section: Advisory 01
+    page: 5
+  tags:
+  - ssi
+  - slave-mode
+  - data-loss
+- id: ti-cc2640r2f-spi-advisory-02
+  vendor_ref: Advisory 02
+  vendor: ti
+  family: cc2640r2f
+  part_numbers:
+  - CC2640R2F
+  affected_silicon_revisions:
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: spi
+  title: 'SSI Motorola SPI slave mode: writes to the transmit FIFO can lose data'
+  description_summary: In Motorola SPI slave mode, a write to SSIn:DR can be lost if it lands between the start of a new master
+    transfer and the end of the first incoming bit, or during the first bit of new data in a back-to-back transfer.
+  trigger_conditions:
+  - The SSI runs in Motorola SPI format slave mode
+  - SSIn:DR is written between the start of a new master transfer and the end of the first incoming bit, or during the first
+    bit of a back-to-back transfer
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use TI's Unified Network Processor Interface (NPI).
+    steps:
+    - Use TI's Unified Network Processor Interface (NPI) instead of driving the SSI slave directly.
+  detectability: static
+  source:
+    document_id: SWRZ085
+    document_revision: A
+    date: 2020-01
+    title: CC2640R2F SimpleLink Bluetooth 5.1 Low Energy Wireless MCU Silicon Revisions F, G
+    url: https://www.ti.com/lit/pdf/SWRZ085
+    section: Advisory 02
+    page: 5
+  tags:
+  - ssi
+  - slave-mode
+  - data-loss
+- id: ti-cc2640r2f-clock-advisory-03
+  vendor_ref: Advisory 03
+  vendor: ti
+  family: cc2640r2f
+  part_numbers:
+  - CC2640R2F
+  affected_silicon_revisions:
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: clock
+  title: Flash reads during a switch between XOSC_HF and RCOSC_HF hang the system
+  description_summary: Only the Cortex-M3 can switch between XOSC_HF and RCOSC_HF. If the RF core, I2S, uDMA or the crypto
+    module reads flash while the switch is in progress, the system hangs.
+  trigger_conditions:
+  - The Cortex-M3 switches the high-speed clock between XOSC_HF and RCOSC_HF
+  - The RF core, I2S, uDMA or crypto module reads flash during the switch
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Make sure no other module reads flash while the Cortex-M3 switches the high-speed clock.
+    steps:
+    - Do not switch between XOSC_HF and RCOSC_HF while the RF core, I2S, uDMA or crypto module reads flash.
+    - 'TI-RTOS: switch to XOSC_HF with Power_setDependency(XOSC_HF) and register a notification; flash reads are safe again
+      once the power driver calls it.'
+    - 'TI-RTOS: switch back to RCOSC_HF with Power_releaseDependency(XOSC_HF); flash reads are safe once it returns.'
+    - 'No OS: switch with the DriverLib function OSCHfSourceSwitch(); flash reads are safe once it returns.'
+  detectability: static
+  source:
+    document_id: SWRZ085
+    document_revision: A
+    date: 2020-01
+    title: CC2640R2F SimpleLink Bluetooth 5.1 Low Energy Wireless MCU Silicon Revisions F, G
+    url: https://www.ti.com/lit/pdf/SWRZ085
+    section: Advisory 03
+    page: 6
+  tags:
+  - xosc-hf
+  - rcosc-hf
+  - flash
+- id: ti-cc2640r2f-power-advisory-04
+  vendor_ref: Advisory 04
+  vendor: ti
+  family: cc2640r2f
+  part_numbers:
+  - CC2640R2F
+  affected_silicon_revisions:
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: power
+  title: 'Sensor Controller: VDDR recharge period can be too long, so the device hangs or needs a pin reset'
+  description_summary: If the Sensor Controller wakes and puts the device back in standby without waking the Cortex-M3, the
+    initial VDDR recharge period set earlier is reused. If the temperature has risen enough meanwhile, VDDR can drop below
+    its minimum, leaving the device in an inconsistent state or hung until a pin reset.
+  trigger_conditions:
+  - The Sensor Controller is used and the device enters standby
+  - The Sensor Controller re-enters standby without waking the Cortex-M3
+  - The temperature rises between the two standby entries
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Program a more conservative initial recharge period and limit how long the Cortex-M3 may sleep, so it recalculates
+      the period in time.
+    steps:
+    - Choose a margin in SCLK_LF periods to subtract from the initial recharge period at the top of the expected operating
+      temperature range.
+    - From the table of converged recharge periods, find the temperature where the period equals the converged period at the
+      top of the range plus the margin.
+    - Divide the difference between that temperature and the top of the range by the maximum expected temperature gradient
+      (degrees C per second); the result is the longest time the device may stay in standby before a Cortex-M3 wakeup.
+    - With SIMPLELINK-CC2640R2-SDK 1.50.00.58 or later, set PowerCC26XX_Config.maxStandbyDuration to that time in system ticks,
+      set PowerCC26XX_Config.enableMaxStandbyDuration to true and set PowerCC26XX_Config.vddrRechargeMargin to the chosen
+      margin.
+  detectability: documentation_only
+  source:
+    document_id: SWRZ085
+    document_revision: A
+    date: 2020-01
+    title: CC2640R2F SimpleLink Bluetooth 5.1 Low Energy Wireless MCU Silicon Revisions F, G
+    url: https://www.ti.com/lit/pdf/SWRZ085
+    section: Advisory 04
+    page: 7
+  tags:
+  - sensor-controller
+  - vddr
+  - standby
+- id: ti-cc2640r2f-radio-advisory-05
+  vendor_ref: Advisory 05
+  vendor: ti
+  family: cc2640r2f
+  part_numbers:
+  - CC2640R2F
+  affected_silicon_revisions:
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: radio
+  title: RF core CPU can hang in the BLE master command with high throughput from slave to master
+  description_summary: In the BLE master command, if the master sent a packet with MD=0, then received a packet with MD=1
+    and CRC OK that is ignored (a retransmission or an empty packet with auto-flush) while all receive entries are still full,
+    the transmitter is not enabled but the firmware state machine enters transmitter states; the RF core hangs until the radio
+    is power-cycled.
+  trigger_conditions:
+  - A central device runs the BLE master command
+  - More payload packets arrive in one connection event than receive buffers were allocated
+  - The sequence of MD header values and an ignored packet described in the advisory occurs
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Make sure the transmitter is enabled before the state machine enters the transmitter states when all the listed
+      conditions hold.
+    steps:
+    - Make sure the transmitter is enabled before the state machine goes into the transmitter states when all the conditions
+      in the advisory are met.
+  detectability: documentation_only
+  source:
+    document_id: SWRZ085
+    document_revision: A
+    date: 2020-01
+    title: CC2640R2F SimpleLink Bluetooth 5.1 Low Energy Wireless MCU Silicon Revisions F, G
+    url: https://www.ti.com/lit/pdf/SWRZ085
+    section: Advisory 05
+    page: 8
+  tags:
+  - ble
+  - central
+  - rf-core
+- id: ti-cc2640r2f-reset-advisory-06
+  vendor_ref: Advisory 06
+  vendor: ti
+  family: cc2640r2f
+  part_numbers:
+  - CC2640R2F
+  affected_silicon_revisions:
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: reset
+  title: RESET_SRC can show power-on reset instead of the real reset source
+  description_summary: AON_SYSCTL:RESETCTL RESET_SRC reports the root cause of the last reset, but if a new reset source triggers
+    within four 32-kHz periods after the previous one is released, the field can read power-on reset whatever the real source
+    was.
+  trigger_conditions:
+  - A second reset source triggers within four 32-kHz periods after the previous reset source is released
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SWRZ085
+    document_revision: A
+    date: 2020-01
+    title: CC2640R2F SimpleLink Bluetooth 5.1 Low Energy Wireless MCU Silicon Revisions F, G
+    url: https://www.ti.com/lit/pdf/SWRZ085
+    section: Advisory 06
+    page: 8
+  tags:
+  - reset-source
+  - resetctl
+- id: ti-cc2640r2f-radio-advisory-07
+  vendor_ref: Advisory 07
+  vendor: ti
+  family: cc2640r2f
+  part_numbers:
+  - CC2640R2F
+  affected_silicon_revisions:
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: radio
+  title: Temporary loss of reception during long continuous receive
+  description_summary: A data-rate mismatch between two BLE modem modules causes a temporary loss of RF reception on some
+    frequencies when the receiver runs continuously for a long time without receiving packets. In BLE this is only the scanning
+    state on an advertising channel, at 1 Mbps or Coded PHY, after at least 5.0 seconds. TI says SDK 2.20 fixes it.
+  trigger_conditions:
+  - The receiver runs continuously for a long time without receiving packets
+  - BLE scanning on an advertising channel with 1 Mbps or Coded PHY for 5 seconds or more
+  impact: functional
+  workaround:
+    status: available
+    summary: Use CC2640R2F SDK 2.20 or later; with an older SDK, limit the scan window to 5 seconds or less.
+    steps:
+    - Use CC2640R2F SDK 2.20 or later.
+    - With an SDK older than 2.20, limit the scan window to 5 seconds or less to avoid packet loss.
+  detectability: documentation_only
+  source:
+    document_id: SWRZ085
+    document_revision: A
+    date: 2020-01
+    title: CC2640R2F SimpleLink Bluetooth 5.1 Low Energy Wireless MCU Silicon Revisions F, G
+    url: https://www.ti.com/lit/pdf/SWRZ085
+    section: Advisory 07
+    page: 9
+  tags:
+  - ble
+  - scanning
+  - rx
+- id: ti-cc2640r2f-radio-advisory-08
+  vendor_ref: Advisory 08
+  vendor: ti
+  family: cc2640r2f
+  part_numbers:
+  - CC2640R2F
+  affected_silicon_revisions:
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: radio
+  title: Frequency error glitch when the device goes from IDLE to ACTIVE while the radio transmits or receives
+  description_summary: If the device switches from IDLE to ACTIVE mode (for example the CPU starts running code) while the
+    radio is in TX or RX, the modulated signal can get a frequency deviation error or reception can be wrong.
+  trigger_conditions:
+  - The device switches from IDLE to ACTIVE mode while the radio is transmitting or receiving
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep the flash on in IDLE with the TI Power driver.
+    steps:
+    - Call Power_setConstraint(PowerCC26XX_NEED_FLASH_IN_IDLE) to keep the flash on in IDLE.
+  detectability: documentation_only
+  source:
+    document_id: SWRZ085
+    document_revision: A
+    date: 2020-01
+    title: CC2640R2F SimpleLink Bluetooth 5.1 Low Energy Wireless MCU Silicon Revisions F, G
+    url: https://www.ti.com/lit/pdf/SWRZ085
+    section: Advisory 08
+    page: 9
+  tags:
+  - idle
+  - tx
+  - rx
+  - flash
+- id: ti-cc2640r2f-power-advisory-09
+  vendor_ref: Advisory 09
+  vendor: ti
+  family: cc2640r2f
+  part_numbers:
+  - CC2640R2F
+  affected_silicon_revisions:
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: power
+  title: Slow VDDS transition across the brown-out threshold can hang the device
+  description_summary: If VDDS stays near the BOD threshold (about 1.78 V), a BOD event in one of two narrow windows of boot
+    code can lock the device up, drawing about 2.25 mA. Raising VDDS does not recover it; a pin reset or dropping VDDS below
+    the 1.0 V POR threshold does. Mostly a concern with rechargeable batteries.
+  trigger_conditions:
+  - VDDS ramps slowly across the brown-out detect threshold
+  - A BOD event happens during the critical boot code windows
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: With rechargeable batteries, keep VDDS at or above 1.8 V once powered, or reset the device when the supply is
+      recharged above 1.8 V.
+    steps:
+    - Make the battery protection keep the device supply at or above 1.8 V once powered on.
+    - Or, if the supply falls below 1.8 V, reset the device (pin or power-on reset) when it is charged above 1.8 V again.
+  detectability: documentation_only
+  source:
+    document_id: SWRZ085
+    document_revision: A
+    date: 2020-01
+    title: CC2640R2F SimpleLink Bluetooth 5.1 Low Energy Wireless MCU Silicon Revisions F, G
+    url: https://www.ti.com/lit/pdf/SWRZ085
+    section: Advisory 09
+    page: 10
+  tags:
+  - bod
+  - brown-out
+  - boot
+  - battery

@@ -242,7 +242,7 @@ section), a count per peripheral and the source document once. Ask again with
 | nRF54LM20A | Nordic nRF54LM20A Revision 1 Errata | v1.0 (2026-05-12) | 20 |
 | nRF54LM20B | Nordic nRF54LM20B Revision 1 Errata | v1.0 (2026-05-12) | 20 |
 | nRF9161 | Nordic nRF9161 Revision 1 Errata | v1.0 (2024-02-20) | 18 |
-| nRF9151 | Nordic nRF9151 Revision 1 Errata | v1.0 (2024-09-04) | 18 |
+| nRF9151 | Nordic nRF9151 Revision 1 and 2 Errata | v1.0 (2024-09-04), v1.0 (2025-07-01) | 18 |
 | nRF9160 | Nordic nRF9160 Revision 1 and 2 Errata | v1.3 (2020-03-03), v1.0 (2020-09-21) | 18 |
 | MSPM0G3x0x, MSPM0G1x0x | TI SLAZ742 | Rev H (2026-08-31) | 87 |
 | MSPM0L110x, MSPM0L13xx | TI SLAZ741 | Rev E (2026-07-30) | 80 |
@@ -271,6 +271,7 @@ section), a count per peripheral and the source document once. Ask again with
 | LPC834, LPC832 | NXP ES_LPC83X (reference only) | Rev 1.2 (2022-04-13) | 5 |
 | MCXA174VLL, MCXA174VLH, MCXA174VLF, MCXA174VFM, MCXA173VLL, MCXA173VLH, MCXA173VLF, MCXA173VFM | NXP MCXA174VLL_0P25N (reference only) | Rev 1.1 (2026-04-29) | 9 |
 | MCXA154VMP, MCXA156VPJ, MCXA155VPJ, MCXA154VPJ, MCXA146VPJ, MCXA145VPJ, MCXA144VPJ, MCXA146VLL, MCXA146VMP, MCXA145VLL, MCXA145VMP, MCXA144VLL, MCXA144VMP, MCXA156VMP, MCXA155VLL, MCXA155VMP, MCXA154VLL | NXP MCXA156VLL_0P29K (reference only) | Rev 2.0 (2025-11-24) | 13 |
+| MCXN547VPBT, MCXN947VDFT, MCXN546VPBT, MCXN946VDFT, MCXN546VDFT, MCXN547VDFT, MCXN947VKLT, MCXN946VKLT, MCXN547VKLT, MCXN546VKLT, MCXN947VPBT, MCXN946VPBT | NXP MCXNx4x_1P02G (reference only) | Rev 2.0 (2025-01-23) | 33 |
 | MK64FN1M0VMD12, MK64FN1M0VLQ12, MK64FN1M0VDC12, MK64FN1M0VLL12, MK64FN1M0CAJ12, MK64FX512VMD12, MK64FX512VLQ12, MK64FX512VDC12, MK64FX512VLL12, MK63FN1M0VMD12, MK63FN1M0VLQ12, MK24FN1M0VLQ12, MK24FN1M0VDC12, MK24FN1M0VLL12, MK24FN1M0CAJ12 | NXP Kinetis_K_1N83J (reference only) | Rev 1 (2017-09) | 34 |
 | RP2040 | Raspberry Pi RP2040 Datasheet, Appendix B (reference only) | Release 13 (2026-11-19) | 16 |
 | RP2350A, RP2350B, RP2354A, RP2354B | Raspberry Pi RP2350 Datasheet, Appendix D (reference only) | Release 9 (2026-11-19) | 31 |
@@ -284,6 +285,7 @@ section), a count per peripheral and the source document once. Ask again with
 | TMS320F280049, TMS320F280049-Q1, TMS320F280049C, TMS320F280049C-Q1, TMS320F280048-Q1, TMS320F280048C-Q1, TMS320F280045, TMS320F280041, TMS320F280041-Q1, TMS320F280041C, TMS320F280041C-Q1, TMS320F280040-Q1, TMS320F280040C-Q1 | TI SPRZ439 | Rev I (2026-08-31) | 44 |
 | CC1352R | TI SWRZ077 | Rev C (2020-12-02) | 20 |
 | CC2652R | TI SWRZ080 | Rev D (2023-06-12) | 20 |
+| CC2640R2F | TI SWRZ085 | Rev A (2020-01) | 9 |
 | AM13E23019, AM13E23018, AM13E23017 | TI SLAZ778 | Rev A (2026-11-13) | 24 |
 | MSP430FR2355 | TI SLAZ695 | Rev J (2021-08-27) | 13 |
 | MSP430FR5994 | TI SLAZ681 | Rev O (2021-08-25) | 20 |
@@ -327,9 +329,11 @@ Fields we could not confirm from the source are listed in the record's
 - nRF9161: revision 1 (`LACA-A0A`) is the only revision with an errata
   document; `id_source` is unverified. The LTE modem firmware has its own
   release notes, which are not covered.
-- nRF9151: revision 1 (`LACA-A0A`) is the only revision with an errata
-  document; `id_source` is unverified. Its build code is the same as the
-  nRF9161's, so the part number decides which data applies.
+- nRF9151: revisions 1 (`LACA-A0A`) and 2 (`LACA-A1A`) share build-code
+  letter A, so the letter alone is refused as ambiguous; the full marking or
+  the revision name tells them apart. `id_source` is unverified. `LACA-A0A` is
+  also the nRF9161's build code, so the part number decides which data
+  applies.
 - nRF9160: revisions 1 (`SICA-B0A`) and 2 (`SICA-B1A`, `SIBA-B1A`,
   `SIAA-B1A`) share build-code letter B, so the letter alone is refused as
   ambiguous; the full marking or the revision name tells them apart.
@@ -405,7 +409,7 @@ Fields we could not confirm from the source are listed in the record's
   MSP430F534x, SYS14 on MSP430F53xx); the records say so but cannot check it.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
-- LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC84x, LPC804, MCX A, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
+- LPC55S6x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC84x, LPC804, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's
   terms allow its documents to be reproduced only unmodified, so these records
   keep the erratum id, revisions, our peripheral class and the section, with
   no summary or workaround; the tools say to read the cited section. The

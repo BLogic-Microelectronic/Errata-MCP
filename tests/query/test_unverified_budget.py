@@ -32,16 +32,14 @@ RECORD_BUDGET = {
     # unverified (A-013). ES0644 2.2.9: the extracted workaround drops the
     # name of the RTC clock to use, so the workaround is unverified (B-141).
     # ES0506 2.8.2: printed in the body with no Table 3 row, so its revisions
-    # are unverified (B-146). ES0557 2.1.2: the table reader finds no row for
-    # it, so its revisions are unverified (B-147); the same for ES0556 2.1.2
-    # (B-148). ES0673 2.2.1: described in the body with no Table 3 row, so its
-    # revisions and workaround status are unverified (B-157). ES0261 2.3: a
-    # section with no 2.x.y number, so the table reader finds no row and its
-    # revisions are unverified (B-169). ES0005 2.7.1: described in section 2
-    # with no row in Table 4, so its revisions are unverified (A-018). ES0284
+    # are unverified (B-146). ES0673 2.2.1: described in the body with no
+    # Table 3 row, so its revisions and workaround status are unverified
+    # (B-157). ES0261 2.3: a section with no 2.x.y number, so the table reader
+    # finds no row and its revisions are unverified (B-169). ES0005 2.7.1:
+    # described in section 2 with no row in Table 4, so its revisions are unverified (A-018). ES0284
     # 2.3 and ES0297 2.3: a section with no 2.x.y number, so the table reader
     # finds no row and its revisions are unverified, as for ES0261 (A-023).
-    "st": (33, 35),
+    "st": (31, 33),
     "ti": (16, 16),
 }
 
@@ -53,9 +51,10 @@ REVISION_MAP_BUDGET = {
     # package marking only, with no register value. MCX A17x and A15x/A14x:
     # the sheets name a mask set and say nothing about how to read it. Kinetis
     # K (mask 1N83J): the same (B-114). i.MX RT1060: revisions A and B come
-    # from the sheet titles only (B-115). LPC802, LPC81xM, LPC82x and LPC83x:
-    # package marking only, as for LPC84x.
-    "nxp": 12,
+    # from the sheet titles only (B-115). MCX N (mask 1P02G): as for MCX A
+    # (B-176). LPC802, LPC81xM, LPC82x and LPC83x: package marking only, as
+    # for LPC84x.
+    "nxp": 13,
     # STM32F030 (ES0219): note 2 on the REV_ID source does not fit the part,
     # so the three maps mark id_source unverified. STM32H7P4/H7P5 (ES0678):
     # Table 2 names no register for REV_ID. STM32F410 (ES0325): Table 3 has a

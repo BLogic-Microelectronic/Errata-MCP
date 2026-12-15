@@ -105,11 +105,11 @@ def test_rt1170_ids(dataset):
 
 def test_every_nxp_record_is_reference_only(dataset):
     recs = [r for r in dataset.records if r.vendor == "nxp"]
-    assert len(recs) == 358  # LPC55S6x 35, i.MX RT1170 31, LPC176x 18, LPC177x/8x 16,
+    assert len(recs) == 391  # LPC55S6x 35, i.MX RT1170 31, LPC176x 18, LPC177x/8x 16,
     # LPC43x0 28, LPC18x0 28, LPC84x 1, LPC804 2, MCX A17x 9, MCX A15x/A14x 13,
-    # Kinetis K 1N83J 34, i.MX RT1060 A 22 and B 20, LPC185x/3x/2x/1x flash 22,
-    # LPC435x/3x/2x/1x flash 22, LPC436x 13, LPC43Sx0 24, LPC802 2, LPC81xM 7,
-    # LPC82x 6, LPC83x 5
+    # MCX N 1P02G 33, Kinetis K 1N83J 34, i.MX RT1060 A 22 and B 20,
+    # LPC185x/3x/2x/1x flash 22, LPC435x/3x/2x/1x flash 22, LPC436x 13,
+    # LPC43Sx0 24, LPC802 2, LPC81xM 7, LPC82x 6, LPC83x 5
     assert all(r.reference_only for r in recs)
 
 
