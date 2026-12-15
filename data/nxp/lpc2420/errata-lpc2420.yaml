@@ -1,0 +1,195 @@
+# NXP LPC2420 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC2420 ("Errata sheet LPC2420"), Rev. 7.1,
+# 2012-07-01 (revision history "7.1 20120701"; first page, footers and "Date
+# of release" "1 July 2012"). Sections 3
+# (functional problems, Table 2), 4 (AC/DC deviations, Table 3) and 5 (errata
+# notes, Table 4) are covered: 4 + 2 + 2 entries.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revision identifiers each row lists
+#   ('C' (second device revision) and 'D' third, Table 1).
+# - The sheet gives no "fixed" column and no section names a fix.
+#   fixed_in_revision is the first later revision a row does not list; null
+#   where the row runs to 'D'.
+# - Table 1 lists 'C' (second device revision) and 'D' (third) only.
+# - IRC.1 lists 'C' only, so by the rule above it is fixed in 'D'; IRC.2 lists
+#   'D' parts with date codes up to 0949 (tag date-code). Note.2 lists 'D'
+#   only.
+# - part_numbers: LPC2420, the base of the keywords LPC2420FBD208 and
+#   LPC2420FET208.
+# - The product page dates this revision 23 July 2012; the records use the
+#   sheet's own date.
+# - page is the page the contents list gives for the section.
+# - Peripheral classes are ours, as for LPC2378/88 and LPC2468: Core.1 is
+#   core, Deep power-down and VBAT are power, Flash and MAM are flash, IRC is
+#   clock, USB is usb_otg, ESD is system (tag esd), Note.1 (pin input current)
+#   is gpio and the revision 'D' memory accelerator note is flash.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc2420-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2420
+  part_numbers:
+  - LPC2420
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2420
+    document_revision: '7.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2420
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2420.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc2420-core-core-1
+  vendor_ref: Core.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2420
+  part_numbers:
+  - LPC2420
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: ES_LPC2420
+    document_revision: '7.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2420
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2420.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc2420-usbotg-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2420
+  part_numbers:
+  - LPC2420
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: ES_LPC2420
+    document_revision: '7.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2420
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2420.pdf
+    section: '3.3'
+    page: 7
+- id: nxp-lpc2420-power-vbat-1
+  vendor_ref: VBAT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2420
+  part_numbers:
+  - LPC2420
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC2420
+    document_revision: '7.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2420
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2420.pdf
+    section: '3.4'
+    page: 7
+- id: nxp-lpc2420-clock-irc-1
+  vendor_ref: IRC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2420
+  part_numbers:
+  - LPC2420
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: D
+  peripheral: clock
+  source:
+    document_id: ES_LPC2420
+    document_revision: '7.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2420
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2420.pdf
+    section: '4.1'
+    page: 8
+- id: nxp-lpc2420-clock-irc-2
+  vendor_ref: IRC.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2420
+  part_numbers:
+  - LPC2420
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: ES_LPC2420
+    document_revision: '7.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2420
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2420.pdf
+    section: '4.2'
+    page: 9
+  tags:
+  - date-code
+- id: nxp-lpc2420-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2420
+  part_numbers:
+  - LPC2420
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC2420
+    document_revision: '7.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2420
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2420.pdf
+    section: '5.1'
+    page: 9
+- id: nxp-lpc2420-flash-note-2
+  vendor_ref: Note.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2420
+  part_numbers:
+  - LPC2420
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: flash
+  source:
+    document_id: ES_LPC2420
+    document_revision: '7.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2420
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2420.pdf
+    section: '5.2'
+    page: 9

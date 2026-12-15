@@ -1,0 +1,235 @@
+# NXP LPC2377 errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC2377 ("Errata sheet LPC2377"), Rev. 6.1,
+# 2012-07-01 (revision history "6.1 20120701"; first page, footers and "Date
+# of release" "1 July 2012"). Sections 3
+# (functional problems, Table 2) and 5 (errata notes, Table 4) are covered:
+# 8 + 2 entries. Table 3 (AC/DC deviations) says n/a.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - affected_silicon_revisions copies the revision identifiers each row lists
+#   ('A' (second device revision), 'B' third and 'D' fourth, Table 1).
+# - The sheet gives no "fixed" column and no section names a fix.
+#   fixed_in_revision is the first later revision a row does not list; null
+#   where the row runs to 'D'.
+# - Table 1 starts at 'A' (second device revision) and has no 'C'; the sheet
+#   lists no '-' revision for the LPC2377.
+# - part_numbers: LPC2377, the base of the keyword LPC2377FBD144.
+# - The product page dates this revision 23 July 2012; the records use the
+#   sheet's own date.
+# - page is the page the contents list gives for the section.
+# - Peripheral classes are ours, as for LPC2378/88 and LPC2468: Core.1 is
+#   core, Deep power-down and VBAT are power, Flash and MAM are flash, IRC is
+#   clock, USB is usb_otg, ESD is system (tag esd), Note.1 (pin input current)
+#   is gpio and the revision 'D' memory accelerator note is flash.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc2377-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2377
+  part_numbers:
+  - LPC2377
+  affected_silicon_revisions:
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC2377
+    document_revision: '6.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2377
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2377.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc2377-core-core-1
+  vendor_ref: Core.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2377
+  part_numbers:
+  - LPC2377
+  affected_silicon_revisions:
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: core
+  source:
+    document_id: ES_LPC2377
+    document_revision: '6.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2377
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2377.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc2377-power-deep-power-down-1
+  vendor_ref: Deep power-down.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2377
+  part_numbers:
+  - LPC2377
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: D
+  peripheral: power
+  source:
+    document_id: ES_LPC2377
+    document_revision: '6.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2377
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2377.pdf
+    section: '3.3'
+    page: 6
+- id: nxp-lpc2377-ethernet-ethernet-1
+  vendor_ref: Ethernet.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2377
+  part_numbers:
+  - LPC2377
+  affected_silicon_revisions:
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: ethernet
+  source:
+    document_id: ES_LPC2377
+    document_revision: '6.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2377
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2377.pdf
+    section: '3.4'
+    page: 7
+- id: nxp-lpc2377-flash-flash-1
+  vendor_ref: Flash.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2377
+  part_numbers:
+  - LPC2377
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: flash
+  source:
+    document_id: ES_LPC2377
+    document_revision: '6.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2377
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2377.pdf
+    section: '3.5'
+    page: 7
+- id: nxp-lpc2377-flash-mam-1
+  vendor_ref: MAM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2377
+  part_numbers:
+  - LPC2377
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: flash
+  source:
+    document_id: ES_LPC2377
+    document_revision: '6.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2377
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2377.pdf
+    section: '3.6'
+    page: 8
+- id: nxp-lpc2377-power-vbat-1
+  vendor_ref: VBAT.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2377
+  part_numbers:
+  - LPC2377
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: D
+  peripheral: power
+  source:
+    document_id: ES_LPC2377
+    document_revision: '6.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2377
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2377.pdf
+    section: '3.7'
+    page: 8
+- id: nxp-lpc2377-power-vbat-2
+  vendor_ref: VBAT.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2377
+  part_numbers:
+  - LPC2377
+  affected_silicon_revisions:
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC2377
+    document_revision: '6.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2377
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2377.pdf
+    section: '3.8'
+    page: 9
+- id: nxp-lpc2377-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc2377
+  part_numbers:
+  - LPC2377
+  affected_silicon_revisions:
+  - A
+  - B
+  - D
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC2377
+    document_revision: '6.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2377
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2377.pdf
+    section: '5.1'
+    page: 9
+- id: nxp-lpc2377-flash-note-2
+  vendor_ref: Note.2
+  reference_only: true
+  vendor: nxp
+  family: lpc2377
+  part_numbers:
+  - LPC2377
+  affected_silicon_revisions:
+  - D
+  fixed_in_revision: null
+  peripheral: flash
+  source:
+    document_id: ES_LPC2377
+    document_revision: '6.1'
+    date: '2012-07-01'
+    title: Errata sheet LPC2377
+    url: https://www.nxp.com/docs/en/errata/ES_LPC2377.pdf
+    section: '5.2'
+    page: 9
