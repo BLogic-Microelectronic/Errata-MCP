@@ -5,6 +5,11 @@ and partially_affected_note, not from prose. When a record's own text says
 the problem depends on a lot trace code, a date code or a production lot, the
 fields must be there. A record whose text mentions such a code for another
 reason can opt out with the tag ``lot-code-not-a-limit``.
+
+ST records are left out: for ST the fields mirror the "A/-", "P/-" and "N/-"
+cells of the sheet's Table 3 (fixed within the revision), and
+importers/source_tables.py checks them against that table. A date code that
+ST gives only in the limitation's text stays in the record's description.
 """
 
 from __future__ import annotations
@@ -36,6 +41,7 @@ def test_records_limited_by_lot_or_date_code_say_so_in_the_fields(dataset):
         r.id
         for r in dataset.records
         if not r.reference_only
+        and r.vendor != "st"
         and OPT_OUT not in r.tags
         and not r.partially_affected_revisions
         and LOT_TEXT.search(_text(r))
@@ -54,8 +60,8 @@ def test_the_opt_out_tag_is_used_only_where_needed(dataset):
 
 def test_the_check_finds_a_known_case(dataset):
     ids = {r.id for r in dataset.records}
-    if "st-stm32l1-151-adc-partially-tested-old-date-code" not in ids:
+    if "ti-msp430f5304-power-pmm17" not in ids:
         pytest.skip("record not on this branch")
-    rec = next(r for r in dataset.records if r.id == "st-stm32l1-151-adc-partially-tested-old-date-code")
+    rec = next(r for r in dataset.records if r.id == "ti-msp430f5304-power-pmm17")
     assert LOT_TEXT.search(_text(rec))
     assert rec.partially_affected_revisions and rec.partially_affected_note
