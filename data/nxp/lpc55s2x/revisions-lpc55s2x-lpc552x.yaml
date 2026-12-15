@@ -1,0 +1,39 @@
+# Silicon revisions of the LPC55S2x/LPC552x, from NXP errata sheet LPC55S2x_LPC552x_ES
+# ("Errata sheet LPC55S2x/LPC552x"), Rev. 2.6, 2024-07-25.
+# Section 1 (Product identification): field "xR" at the end of the last
+# line of the top-side marking ("zzzyywwxR") gives the device revision.
+# Section 1 names revision 1B; Table 1 also names 0A.
+# The sheet gives no register value, so id_value is null and the revisions
+# are listed as unverified, as for LPC55S6x.
+# License of this map: CC BY 4.0 (see data/LICENSE); no sheet text is copied.
+schema_version: '0.2'
+kind: revision_map
+vendor: nxp
+family: lpc55s2x
+part_numbers:
+- LPC55S28
+- LPC55S26
+- LPC5528
+- LPC5526
+id_source:
+  location: Package marking, last line
+  field: Device revision (field xR)
+  notes: Last line on VFBGA98, HLQFP100 and HTQFP64 ("zzzyywwxR"), VFBGA59 ("zzywwxR"). No register that
+    holds the revision is given in the errata sheet.
+revisions:
+- name: 0A
+  id_value: null
+  notes: Named only in Table 1 (ROM.2) and section 3.1.
+- name: 1B
+  id_value: null
+  notes: The revision section 1 gives for field xR.
+source:
+  document_id: LPC55S2x_LPC552x_ES
+  document_revision: '2.6'
+  date: '2024-07-25'
+  title: Errata sheet LPC55S2x/LPC552x
+  url: https://www.nxp.com/docs/en/nxp/errata/LPC55S2x_LPC552x_ES.pdf
+  section: '1'
+  page: 2
+unverified_fields:
+- revisions

@@ -1,0 +1,174 @@
+# NXP LPC553x errata, reference only (schema v0.3).
+# Source: NXP errata sheet LPC553x_ES ("Errata sheet LPC553x", footer id
+# LPC553x), Rev. 1.7, 2025-10-13 (first page, page footers, "Date of
+# release" and revision history "13 October 2025"; NXP's product page lists
+# the file as of 15 October 2025). Section 3 (functional problems: six
+# entries) and section 5 (errata notes: ROM.1); the AC/DC deviations table is
+# empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - The sheet has no device revision table; section 1 says field xR gives
+#   revision 0A or 1B. No section names a fix; fixed_in_revision is the first
+#   later revision the table does not list ('1B' after '0A' for ADC.1 and
+#   CRP.1), null where the row runs to 1B. ROM.1 lists 1B only.
+# - part_numbers: LPC5536 and LPC5534 (the keywords).
+# - The address is on www.nxp.com, as NXP's LPC553x/S3x product page links
+#   it (search results showed only the nxp.jp copy).
+# - page is the page number of the sheet's contents list where the section
+#   starts (the printed page number; page 1 is the cover page).
+# - Peripheral classes are ours: ADC is adc, I3C is i3c, CRP and ROM are rom,
+#   PLL is clock, CDOG (code watchdog) is watchdog.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc553x-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc553x
+  part_numbers:
+  - LPC5536
+  - LPC5534
+  affected_silicon_revisions:
+  - 0A
+  fixed_in_revision: 1B
+  peripheral: adc
+  source:
+    document_id: LPC553x_ES
+    document_revision: '1.7'
+    date: '2025-10-13'
+    title: Errata sheet LPC553x
+    url: https://www.nxp.com/docs/en/errata/LPC553x_ES.pdf
+    section: '3.1'
+    page: 3
+- id: nxp-lpc553x-i3c-i3c-1
+  vendor_ref: I3C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc553x
+  part_numbers:
+  - LPC5536
+  - LPC5534
+  affected_silicon_revisions:
+  - 0A
+  - 1B
+  fixed_in_revision: null
+  peripheral: i3c
+  source:
+    document_id: LPC553x_ES
+    document_revision: '1.7'
+    date: '2025-10-13'
+    title: Errata sheet LPC553x
+    url: https://www.nxp.com/docs/en/errata/LPC553x_ES.pdf
+    section: '3.2'
+    page: 3
+- id: nxp-lpc553x-rom-crp-1
+  vendor_ref: CRP.1
+  reference_only: true
+  vendor: nxp
+  family: lpc553x
+  part_numbers:
+  - LPC5536
+  - LPC5534
+  affected_silicon_revisions:
+  - 0A
+  fixed_in_revision: 1B
+  peripheral: rom
+  source:
+    document_id: LPC553x_ES
+    document_revision: '1.7'
+    date: '2025-10-13'
+    title: Errata sheet LPC553x
+    url: https://www.nxp.com/docs/en/errata/LPC553x_ES.pdf
+    section: '3.3'
+    page: 4
+- id: nxp-lpc553x-i3c-i3c-2
+  vendor_ref: I3C.2
+  reference_only: true
+  vendor: nxp
+  family: lpc553x
+  part_numbers:
+  - LPC5536
+  - LPC5534
+  affected_silicon_revisions:
+  - 0A
+  - 1B
+  fixed_in_revision: null
+  peripheral: i3c
+  source:
+    document_id: LPC553x_ES
+    document_revision: '1.7'
+    date: '2025-10-13'
+    title: Errata sheet LPC553x
+    url: https://www.nxp.com/docs/en/errata/LPC553x_ES.pdf
+    section: '3.4'
+    page: 4
+- id: nxp-lpc553x-clock-pll-1
+  vendor_ref: PLL.1
+  reference_only: true
+  vendor: nxp
+  family: lpc553x
+  part_numbers:
+  - LPC5536
+  - LPC5534
+  affected_silicon_revisions:
+  - 0A
+  - 1B
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: LPC553x_ES
+    document_revision: '1.7'
+    date: '2025-10-13'
+    title: Errata sheet LPC553x
+    url: https://www.nxp.com/docs/en/errata/LPC553x_ES.pdf
+    section: '3.5'
+    page: 5
+- id: nxp-lpc553x-watchdog-cdog-1
+  vendor_ref: CDOG.1
+  reference_only: true
+  vendor: nxp
+  family: lpc553x
+  part_numbers:
+  - LPC5536
+  - LPC5534
+  affected_silicon_revisions:
+  - 0A
+  - 1B
+  fixed_in_revision: null
+  peripheral: watchdog
+  source:
+    document_id: LPC553x_ES
+    document_revision: '1.7'
+    date: '2025-10-13'
+    title: Errata sheet LPC553x
+    url: https://www.nxp.com/docs/en/errata/LPC553x_ES.pdf
+    section: '3.6'
+    page: 5
+- id: nxp-lpc553x-rom-rom-1
+  vendor_ref: ROM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc553x
+  part_numbers:
+  - LPC5536
+  - LPC5534
+  affected_silicon_revisions:
+  - 1B
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: LPC553x_ES
+    document_revision: '1.7'
+    date: '2025-10-13'
+    title: Errata sheet LPC553x
+    url: https://www.nxp.com/docs/en/errata/LPC553x_ES.pdf
+    section: '5.1'
+    page: 6

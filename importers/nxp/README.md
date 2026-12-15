@@ -18,14 +18,19 @@ on nxp.com; the values are checked by `tests/query/test_nxp_reference_data.py` a
 `tests/query/test_nxp_lpc11xx_data.py`, `tests/query/test_nxp_lpc11e_u_data.py`,
 `tests/query/test_nxp_lpc11u_12_13_data.py`, `tests/query/test_nxp_lpc15_175_407_data.py`,
 `tests/query/test_nxp_lpc18_43_flash_data.py`,
-`tests/query/test_nxp_lpc80x_83x_data.py` and
-`tests/query/test_nxp_lpc54_51_data.py`. A sheet that prints only a month (or
+`tests/query/test_nxp_lpc80x_83x_data.py`, `tests/query/test_nxp_lpc54_51_data.py` and
+`tests/query/test_nxp_lpc55_data.py`. A sheet that prints only a month (or
 no date) is cited with `YYYY-MM` (or null) under schema v0.4 (P21); no day is
 filled in.
 
 | Chips | Document | Revision (date) | Records |
 | --- | --- | --- | --- |
 | LPC55S6x | ES_LPC55S6x | Rev. 2.8 (2023-12-19) | 35 |
+| LPC55S0x/LPC550x | LPC55S0x_LPC550x_ES | Rev. 1.7 (2023-12-19) | 7 |
+| LPC55S1x/LPC551x | LPC55S1x_LPC551x_ES | Rev. 2.0 (2023-12-19) | 13 |
+| LPC55S2x/LPC552x | LPC55S2x_LPC552x_ES | Rev. 2.6 (2024-07-25) | 19 |
+| LPC55S3x | LPC55S3x_ES | Rev. 1.1 (2024-07-18) | 6 |
+| LPC553x | LPC553x_ES | Rev. 1.7 (2025-10-13) | 7 |
 | i.MX RT1170 (silicon A) | IMXRT1170ACE | Rev. 1.6 (2024-10-24) | 31 |
 | LPC1769/68/67/66/65/64/63 | ES_LPC176X | Rev. 10.6 (2022-01-11) | 18 |
 | LPC177x/8x | ES_LPC177X_8X | Rev. 4.2 (2022-01-11) | 16 |
@@ -321,10 +326,54 @@ filled in.
   POWER_API and VREFP are `power`; OTP is `efuse`; IOCON is `gpio`; SHA is
   `crypto`; CONFIG and PART_ID are `system`; IAP EEPROM is `flash`.
 
+## LPC55S0x, LPC55S1x, LPC55S2x, LPC55S3x and LPC553x
+
+- Errata sheets LPC55S0x_LPC550x_ES Rev. 1.7 and LPC55S1x_LPC551x_ES Rev. 2.0
+  (19 December 2023; revision history "20231219"), LPC55S2x_LPC552x_ES Rev.
+  2.6 (25 July 2024), LPC55S3x_ES Rev. 1.1 (18 July 2024) and LPC553x_ES
+  Rev. 1.7 (13 October 2025), each date as printed on the first page, in the
+  footers and as "Date of release". Each read two or three times on
+  www.nxp.com on 2026-12-15. The first three are under
+  `/docs/en/nxp/errata/`, as LPC55S6x. LPC55S3x_ES and LPC553x_ES turned up
+  in searches only on nxp.com.cn and nxp.jp, but NXP's LPC553x/S3x product
+  page links them at `https://www.nxp.com/docs/en/errata/`, which is the
+  address read and cited.
+- Data is in `data/nxp/lpc55s0x/`, `lpc55s1x/`, `lpc55s2x/`, `lpc55s3x/` and
+  `lpc553x/`, apart from `lpc55/` (LPC55S6x), whose pattern `LPC55S6x` none
+  of these parts match.
+- None of the sheets has a device revision table: section 1 says what the
+  marking field xR denotes (A on LPC55S0x and LPC55S1x, 1B on LPC55S2x and
+  LPC55S3x, 0A or 1B on LPC553x). LPC55S2x (ROM.2, and ADC.1's text) and
+  LPC55S3x (CDOG.1) also name 0A in the tables, so their maps list 0A and
+  1B. No register value is given: the maps have null id values and list
+  `revisions` as unverified, as for LPC55S6x.
+- LPC55S2x ADC.1: Table 1 lists 1B only, section 3.1 says 0A and 1B. The
+  record lists both (the safe reading) with `affected_silicon_revisions`
+  unverified.
+- No section names a silicon fix. LPC553x ADC.1 and CRP.1 list 0A only, so
+  `fixed_in_revision` is 1B, the next revision; elsewhere it is null.
+  LPC55S2x ROM.3 is fixed by ROM bootloader T1.1.4 (from date code 1935),
+  not a silicon revision. The PLL.1 entries point to an SDK clock driver
+  workaround.
+- LPC55S2x ISP.1, ROM.5, ROM.10 and ROM.11 (errata notes) apply from or to
+  some date codes only (tag `date-code`); all of 1B is listed as affected,
+  as for LPC55S6x ROM.10 to ROM.12.
+- PUF SRAM.1 concerns the secure LPC55S0x and LPC55S1x parts only (sections
+  3.5 and 3.11), so those records list LPC55S06/LPC55S04 and
+  LPC55S16/LPC55S14.
+- `part_numbers` are the base parts of each sheet's keywords.
+- Peripheral classes follow LPC55S6x: ROM, ISP and CRP are `rom`,
+  VBAT_DCDC and WAKEIO are `power`, CAN-FD is `can`, PUF SRAM and PKC are
+  `crypto`, PLL is `clock`, DM-AP (debug mailbox) is `debug`, I3C is `i3c`,
+  CDOG (code watchdog) is `watchdog`, ADC is `adc`. USB entries that name
+  high-speed host or device mode are `usb_otg_hs`; USB.2 (rate adjustment
+  with hubs) is `usb_otg`.
+- `page` is the contents-list page, as for the other LPC sheets above.
+
 ## Page numbers of these sheets
 
 For the LPC18xx/LPC43xx flash, LPC436x, LPC43Sx0, LPC80x to LPC83x and
-LPC54xxx/LPC51U68 sheets above, `page` is the number the sheet's own
+LPC54xxx/LPC51U68 and LPC55xx sheets above, `page` is the number the sheet's own
 contents list gives for the section, the printed page number counted from
 the cover page. Footer numbers read through a text extract of these PDFs
 came out one higher than the contents list for every section, which cannot

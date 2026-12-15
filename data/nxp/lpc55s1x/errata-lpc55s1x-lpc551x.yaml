@@ -1,0 +1,327 @@
+# NXP LPC55S1x/LPC551x errata, reference only (schema v0.3).
+# Source: NXP errata sheet LPC55S1x_LPC551x_ES ("Errata sheet
+# LPC55S1x/LPC551x", footer id ES_LPC55S1x/LPC551x), Rev. 2.0, 2023-12-19
+# (first page, page footers and "Date of release" "19 December 2023";
+# revision history "2.0 20231219"). Section 3 (functional problems, Table 1)
+# has 13 entries; Tables 2 (AC/DC deviations) and 3 (errata notes) are
+# empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - The sheet has no device revision table; section 1 says the marking field
+#   xR denotes revision A, and every Table 1 row lists A. No section names a
+#   silicon fix, so fixed_in_revision is null.
+# - PUF SRAM.1 concerns the LPC55S1x only (section 3.11), so its part_numbers
+#   list LPC55S16 and LPC55S14. The other records list the five base parts of
+#   the keywords.
+# - page is the page number of the sheet's contents list where the section
+#   starts (the printed page number; page 1 is the cover page).
+# - Peripheral classes are ours: ROM is rom, USB.1 and USB.3 to USB.6
+#   (high-speed host or device) are usb_otg_hs, USB.2 (rate adjustment with
+#   hubs, no speed named) is usb_otg, VBAT_DCDC is power, CAN-FD is can, PUF
+#   SRAM is crypto, PLL is clock.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc55s1x-rom-rom-1
+  vendor_ref: ROM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc55s1x
+  part_numbers:
+  - LPC55S16
+  - LPC55S14
+  - LPC5516
+  - LPC5514
+  - LPC5512
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: LPC55S1x_LPC551x_ES
+    document_revision: '2.0'
+    date: '2023-12-19'
+    title: Errata sheet LPC55S1x/LPC551x
+    url: https://www.nxp.com/docs/en/nxp/errata/LPC55S1x_LPC551x_ES.pdf
+    section: '3.1'
+    page: 3
+- id: nxp-lpc55s1x-usbotghs-usb-1
+  vendor_ref: USB.1
+  reference_only: true
+  vendor: nxp
+  family: lpc55s1x
+  part_numbers:
+  - LPC55S16
+  - LPC55S14
+  - LPC5516
+  - LPC5514
+  - LPC5512
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: LPC55S1x_LPC551x_ES
+    document_revision: '2.0'
+    date: '2023-12-19'
+    title: Errata sheet LPC55S1x/LPC551x
+    url: https://www.nxp.com/docs/en/nxp/errata/LPC55S1x_LPC551x_ES.pdf
+    section: '3.2'
+    page: 4
+- id: nxp-lpc55s1x-usbotg-usb-2
+  vendor_ref: USB.2
+  reference_only: true
+  vendor: nxp
+  family: lpc55s1x
+  part_numbers:
+  - LPC55S16
+  - LPC55S14
+  - LPC5516
+  - LPC5514
+  - LPC5512
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usb_otg
+  source:
+    document_id: LPC55S1x_LPC551x_ES
+    document_revision: '2.0'
+    date: '2023-12-19'
+    title: Errata sheet LPC55S1x/LPC551x
+    url: https://www.nxp.com/docs/en/nxp/errata/LPC55S1x_LPC551x_ES.pdf
+    section: '3.3'
+    page: 4
+- id: nxp-lpc55s1x-usbotghs-usb-3
+  vendor_ref: USB.3
+  reference_only: true
+  vendor: nxp
+  family: lpc55s1x
+  part_numbers:
+  - LPC55S16
+  - LPC55S14
+  - LPC5516
+  - LPC5514
+  - LPC5512
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: LPC55S1x_LPC551x_ES
+    document_revision: '2.0'
+    date: '2023-12-19'
+    title: Errata sheet LPC55S1x/LPC551x
+    url: https://www.nxp.com/docs/en/nxp/errata/LPC55S1x_LPC551x_ES.pdf
+    section: '3.4'
+    page: 5
+- id: nxp-lpc55s1x-usbotghs-usb-4
+  vendor_ref: USB.4
+  reference_only: true
+  vendor: nxp
+  family: lpc55s1x
+  part_numbers:
+  - LPC55S16
+  - LPC55S14
+  - LPC5516
+  - LPC5514
+  - LPC5512
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: LPC55S1x_LPC551x_ES
+    document_revision: '2.0'
+    date: '2023-12-19'
+    title: Errata sheet LPC55S1x/LPC551x
+    url: https://www.nxp.com/docs/en/nxp/errata/LPC55S1x_LPC551x_ES.pdf
+    section: '3.5'
+    page: 6
+- id: nxp-lpc55s1x-usbotghs-usb-5
+  vendor_ref: USB.5
+  reference_only: true
+  vendor: nxp
+  family: lpc55s1x
+  part_numbers:
+  - LPC55S16
+  - LPC55S14
+  - LPC5516
+  - LPC5514
+  - LPC5512
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: LPC55S1x_LPC551x_ES
+    document_revision: '2.0'
+    date: '2023-12-19'
+    title: Errata sheet LPC55S1x/LPC551x
+    url: https://www.nxp.com/docs/en/nxp/errata/LPC55S1x_LPC551x_ES.pdf
+    section: '3.6'
+    page: 6
+- id: nxp-lpc55s1x-usbotghs-usb-6
+  vendor_ref: USB.6
+  reference_only: true
+  vendor: nxp
+  family: lpc55s1x
+  part_numbers:
+  - LPC55S16
+  - LPC55S14
+  - LPC5516
+  - LPC5514
+  - LPC5512
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: usb_otg_hs
+  source:
+    document_id: LPC55S1x_LPC551x_ES
+    document_revision: '2.0'
+    date: '2023-12-19'
+    title: Errata sheet LPC55S1x/LPC551x
+    url: https://www.nxp.com/docs/en/nxp/errata/LPC55S1x_LPC551x_ES.pdf
+    section: '3.7'
+    page: 6
+- id: nxp-lpc55s1x-power-vbat-dcdc-1
+  vendor_ref: VBAT_DCDC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc55s1x
+  part_numbers:
+  - LPC55S16
+  - LPC55S14
+  - LPC5516
+  - LPC5514
+  - LPC5512
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: LPC55S1x_LPC551x_ES
+    document_revision: '2.0'
+    date: '2023-12-19'
+    title: Errata sheet LPC55S1x/LPC551x
+    url: https://www.nxp.com/docs/en/nxp/errata/LPC55S1x_LPC551x_ES.pdf
+    section: '3.8'
+    page: 7
+- id: nxp-lpc55s1x-can-can-fd-1
+  vendor_ref: CAN-FD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc55s1x
+  part_numbers:
+  - LPC55S16
+  - LPC55S14
+  - LPC5516
+  - LPC5514
+  - LPC5512
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: can
+  source:
+    document_id: LPC55S1x_LPC551x_ES
+    document_revision: '2.0'
+    date: '2023-12-19'
+    title: Errata sheet LPC55S1x/LPC551x
+    url: https://www.nxp.com/docs/en/nxp/errata/LPC55S1x_LPC551x_ES.pdf
+    section: '3.9'
+    page: 7
+- id: nxp-lpc55s1x-rom-rom-2
+  vendor_ref: ROM.2
+  reference_only: true
+  vendor: nxp
+  family: lpc55s1x
+  part_numbers:
+  - LPC55S16
+  - LPC55S14
+  - LPC5516
+  - LPC5514
+  - LPC5512
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: LPC55S1x_LPC551x_ES
+    document_revision: '2.0'
+    date: '2023-12-19'
+    title: Errata sheet LPC55S1x/LPC551x
+    url: https://www.nxp.com/docs/en/nxp/errata/LPC55S1x_LPC551x_ES.pdf
+    section: '3.10'
+    page: 8
+- id: nxp-lpc55s1x-crypto-puf-sram-1
+  vendor_ref: PUF SRAM.1
+  reference_only: true
+  vendor: nxp
+  family: lpc55s1x
+  part_numbers:
+  - LPC55S16
+  - LPC55S14
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: crypto
+  source:
+    document_id: LPC55S1x_LPC551x_ES
+    document_revision: '2.0'
+    date: '2023-12-19'
+    title: Errata sheet LPC55S1x/LPC551x
+    url: https://www.nxp.com/docs/en/nxp/errata/LPC55S1x_LPC551x_ES.pdf
+    section: '3.11'
+    page: 8
+- id: nxp-lpc55s1x-clock-pll-1
+  vendor_ref: PLL.1
+  reference_only: true
+  vendor: nxp
+  family: lpc55s1x
+  part_numbers:
+  - LPC55S16
+  - LPC55S14
+  - LPC5516
+  - LPC5514
+  - LPC5512
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  source:
+    document_id: LPC55S1x_LPC551x_ES
+    document_revision: '2.0'
+    date: '2023-12-19'
+    title: Errata sheet LPC55S1x/LPC551x
+    url: https://www.nxp.com/docs/en/nxp/errata/LPC55S1x_LPC551x_ES.pdf
+    section: '3.12'
+    page: 9
+- id: nxp-lpc55s1x-rom-rom-3
+  vendor_ref: ROM.3
+  reference_only: true
+  vendor: nxp
+  family: lpc55s1x
+  part_numbers:
+  - LPC55S16
+  - LPC55S14
+  - LPC5516
+  - LPC5514
+  - LPC5512
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: rom
+  source:
+    document_id: LPC55S1x_LPC551x_ES
+    document_revision: '2.0'
+    date: '2023-12-19'
+    title: Errata sheet LPC55S1x/LPC551x
+    url: https://www.nxp.com/docs/en/nxp/errata/LPC55S1x_LPC551x_ES.pdf
+    section: '3.13'
+    page: 10
