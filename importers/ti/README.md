@@ -990,3 +990,37 @@ both at the same literature number and revision.
 - The product pages date these sheets Oct 21, 2021; their revision
   histories end with "Changes from July 14, 2021 to August 27, 2021", so
   2021-08-27 is used.
+
+### MSP430F5636, MSP430F5638 and MSP430F6634 to MSP430F6638
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ321, MSP430F5636 Microcontroller Errata | AD (2021-09-02) | 54 |
+| SLAZ323, MSP430F5638 Microcontroller Errata | AD (2021-09-02) | 54 |
+| SLAZ332, MSP430F6634 Microcontroller Errata | AC (2021-09-02) | 55 |
+| SLAZ333, MSP430F6635 Microcontroller Errata | AC (2021-09-02) | 55 |
+| SLAZ334, MSP430F6636 Microcontroller Errata | AD (2021-09-02) | 56 |
+| SLAZ335, MSP430F6637 Microcontroller Errata | AD (2021-09-02) | 56 |
+| SLAZ336, MSP430F6638 Microcontroller Errata | AD (2021-09-02) | 56 |
+
+- Found through each part's product page (www.ti.com/product/<part>). The
+  section 1 to 4 tables, the TLV table (D 22h, E 23h) and the revision
+  history were read from the HTML viewer, and each sheet's advisory list
+  from its PDF, with two to six sample advisory texts per sheet (SLAZ334:
+  the list only).
+- SLAZ321 and SLAZ323 list the same 54 advisories with the same marks as
+  SLAZ322AD (MSP430F5637). The MSP430F663x sheets add LCDB5 and LCDB6 after
+  DMA10; SLAZ332 and SLAZ333 (MSP430F6634, MSP430F6635) also lack DAC5.
+  ADC25, USB11, BSL6 and BSL7 mark revision D only, so they are fixed in E.
+  The records reuse the SLAZ322AD summaries, and the SLAZ327AC ones for
+  LCDB5 and LCDB6.
+- TI's document viewer served a copy of SLAZ334AD whose tables had lost
+  their check marks, so its tables were read from the PDF. Every row there
+  has two marks except ADC25, USB11, BSL6 and BSL7, which have one whose
+  column the extracted text does not show; it is taken as D, as in the HTML
+  tables of SLAZ335AD and SLAZ336AD, and the CI table check compares it with
+  the PDF.
+- Every sheet's revision history ends on September 2, 2021 (SLAZ336:
+  "Changes from May 19, 2021 to September 2, 2021", the others "Changes from
+  August 27, 2021 to September 2, 2021"), so 2021-09-02 is used; the product
+  pages date the sheets Oct 21, 2021.
