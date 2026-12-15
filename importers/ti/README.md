@@ -899,3 +899,34 @@ both at the same literature number and revision.
   class dsp and MPY2 mathacl, as MPY1 elsewhere.
 - SLAZ112 FLASH27 prints the register as FLCTL1; the record keeps the
   printed name.
+
+### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5959)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ473, MSP430FR5969 Microcontroller Errata (also MSP430FR5969-SP) | AG (2021-08-27) | 47 |
+| SLAZ463, MSP430FR5947 Microcontroller Errata | Z (2021-08-27) | 47 |
+| SLAZ464, MSP430FR5948 Microcontroller Errata | Z (2021-08-27) | 47 |
+| SLAZ465, MSP430FR5949 Microcontroller Errata | Z (2021-08-27) | 47 |
+| SLAZ467, MSP430FR5957 Microcontroller Errata | Z (2021-08-27) | 47 |
+| SLAZ469, MSP430FR5959 Microcontroller Errata | Z (2021-08-27) | 47 |
+| SLAZ602, MSP430FR59471 Microcontroller Errata | Z (2021-08-27) | 47 |
+
+- The sheets were found through TI's product pages for each part, which the
+  MSP-TS430RGZ48C target board page links to. Each sheet's four tables, TLV
+  table (F 30h, G 31h, H 40h) and revision history were read from the HTML
+  viewer, and the advisory list and a sample of advisory texts (ADC67's lot
+  trace code limit of 88XXXXX among them) from the PDF. They match SLAZ601Z
+  row for row (PMM24 marks G and F only), so the records reuse the SLAZ601Z
+  summaries.
+- TI's product pages date these sheets October 21, 2021, but every sheet's
+  own revision history ends "Changes from ... to August 27, 2021"; the
+  records use 2021-08-27.
+- AES1 is reworded in SLAZ601 and SLAZ597 as well: the advisory's title says
+  an ongoing AES operation cannot be aborted by writing AESAXIN, while its
+  description says such a write aborts it or sets AESERRFG. The summary now
+  says only that the write is not a reliable way to abort and the result
+  cannot be relied on, which both readings support.
+- The MSP430FR5958, MSP430FR5967 and MSP430FR5968 product pages list their
+  errata sheets (revision Z) but the fetched copies did not show the
+  document numbers, so those sheets are not included.

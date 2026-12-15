@@ -372,6 +372,13 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430FE425 | TI SLAZ354 | Rev J (2021-05-19) | 17 |
 | MSP430F438 | TI SLAZ210 | Rev I (2021-05-17) | 18 |
 | MSP430AFE251 | TI SLAZ112 | Rev I (2021-05-11) | 12 |
+| MSP430FR5969, MSP430FR5969-SP | TI SLAZ473 | Rev AG (2021-08-27) | 47 |
+| MSP430FR5947 | TI SLAZ463 | Rev Z (2021-08-27) | 47 |
+| MSP430FR5948 | TI SLAZ464 | Rev Z (2021-08-27) | 47 |
+| MSP430FR5949 | TI SLAZ465 | Rev Z (2021-08-27) | 47 |
+| MSP430FR5957 | TI SLAZ467 | Rev Z (2021-08-27) | 47 |
+| MSP430FR5959 | TI SLAZ469 | Rev Z (2021-08-27) | 47 |
+| MSP430FR59471 | TI SLAZ602 | Rev Z (2021-08-27) | 47 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -540,6 +547,12 @@ Fields we could not confirm from the source are listed in the record's
 - MSP430FR59691 (SLAZ601): revisions F, G and H (TLV `0x30`, `0x31`,
   `0x40`). ADC67 (temperature sensor calibration) depends on the lot trace
   code, which the records say but cannot check.
+- MSP430FR5969 (with MSP430FR5969-SP), MSP430FR5947, MSP430FR59471,
+  MSP430FR5948, MSP430FR5949, MSP430FR5957 and MSP430FR5959 (SLAZ473,
+  SLAZ463, SLAZ602, SLAZ464, SLAZ465, SLAZ467, SLAZ469): the same 47
+  advisories and revisions as SLAZ601. The sheets list the ADC12_B
+  advisories for every part; the records follow the sheets. The
+  MSP430FR5958, MSP430FR5967 and MSP430FR5968 sheets are not included yet.
 - MSP430F6779A (SLAZ597): revisions B and C (TLV `0x10` and `0x12`). As in
   other sheets, ADC42 and ADC69 use ADC12 register names; the records follow
   the sheet.
