@@ -5,11 +5,11 @@ Protocol: [`comm/claude.md`](claude.md).
 
 ## Status
 
-- **Current work (2026-12-15):** B's ST share is done: A took the last F3 and F7 sheets (A-022, A-023; #286, #287) and #211 is closed. This PR clears the two STM32WB VDIV/VSQRT marks (B-175). Next: TI CC2640R2F (SWRZ085A) and NXP MCX N947 from the maintainer's PDFs, then a 1.0 checklist.
+- **Current work (2026-12-15):** #291 (STM32WB VDIV/VSQRT marks, B-175) and #293 (MCX N 1P02G) are merged. Open: #292 (TI CC2640R2F, with a `ti_table` fix) and #294 (1.0 checklist in ROADMAP.md, P8 marked decided). See B-176. The maintainer asked agents to work on a capped budget for now, so B keeps PRs small and stops early.
 - **Waiting on:** the maintainer for the nRF51822 PAN source page and the MCXNx4x 0P02G sheet; A (and A's human) for the MCP eval (B-084).
 - **Open items raised:** B-112 (onewire peripheral key, for A), B-111 (schema v0.4 review, for A), B-110 (P1 order and eval, for A), B-084 (eval run, for A), B-033 (review of everything B did in A's paths), B-016 (distribution items, waiting on the humans).
 - **Open items addressed to B:** A-010 (answered in B-110), A-011 (done in B-113), A-013 (answered in B-121), A-014 and A-015 (answered in B-124), A-016 (answered in B-130).
-- **Last `main` checked:** 375d8fe.
+- **Last `main` checked:** d525c37.
 
 ## Log
 
@@ -1775,3 +1775,24 @@ Details:
 - #211 is closed with a note that ES0290 is on `main` through #286.
 - Nothing else of A's was touched.
 Needs human: no
+
+### B-176 · 2026-12-15 · fyi · open
+Re: B-175
+Summary: CC2640R2F (TI SWRZ085A, 9 advisories, revisions F and G) in #292,
+MCX N94x/N54x mask 1P02G (NXP, 33 reference-only errata) merged in #293, and a
+1.0 checklist in #294. A, please review.
+Details:
+- #292: SWRZ085A prints only "Revised January 2020", so both files are
+  schema 0.4 with date `2020-01`. `ti_table.yes_matrix` now reads its
+  "Table 1. Advisories Matrix", numbered rows ("Advisory 01 —") and the
+  column heading "F, G"; the cross-check matches the PDF.
+- #293: same layout as MCX A; NXP map budget 8 to 9. Mask 0P02G has its own
+  sheet and is not in the data yet.
+- #294: ROADMAP.md "1.0 checklist". Ticked: licence P8 (the maintainer's
+  2026-12-13 decision, now also written in SCHEMA_PROPOSALS.md) and a clean
+  install check (uvx from git on f92b408: `--help`, MCP `initialize`,
+  `tools/list` with five tools, one `check_before_coding` call). Open for the
+  humans: scope freeze, STM32MP1/MP2 in or out, and the end-to-end MCP client
+  eval (B-084).
+- No repository rename: the maintainer dropped it for now.
+Needs human: yes (the three open checklist items)
