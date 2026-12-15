@@ -337,6 +337,13 @@ section), a count per peripheral and the source document once. Ask again with
 | MSPM0G322x, MSPM0G122x | TI SLAZ796 | Rev - (first edition, 2026-12) | 38 |
 | MSPM0G511x, MSPM0G5187 | TI SLVSJM6 | Rev A (2026-09) | 67 |
 | MSP430G2553 | TI SLAZ440 | Rev K (2021-05-17) | 20 |
+| MSP430G2153 | TI SLAZ409 | Rev K (2021-05-17) | 20 |
+| MSP430G2203 | TI SLAZ412 | Rev K (2021-05-17) | 20 |
+| MSP430G2233 | TI SLAZ419 | Rev K (2021-05-17) | 20 |
+| MSP430G2253 | TI SLAZ421 | Rev K (2021-05-17) | 20 |
+| MSP430G2303 | TI SLAZ423 | Rev K (2021-05-17) | 20 |
+| MSP430G2333 | TI SLAZ427 | Rev K (2021-05-17) | 20 |
+| MSP430G2353 | TI SLAZ429 | Rev K (2021-05-17) | 20 |
 | TM4C123x | TI SPMZ849 and SPMZ637 (Arm Cortex-M4F notice) | Rev F (2016-04-30) and Rev 3.0 (2011-01-14) | 75 |
 | TM4C129x | TI SPMZ850 and SPMZ637 (Arm Cortex-M4F notice) | Rev G (2017-03) and Rev 3.0 (2011-01-14) | 85 |
 | RM48x | TI SPNZ196 (silicon C) and SPNZ223 (silicon D) | Rev G and Rev B (2016-05) | 97 |
@@ -648,6 +655,10 @@ Fields we could not confirm from the source are listed in the record's
   revision B only (TLV `0x11`), the SLAZ687 advisories (without ADC50 and
   ADC63 on the MSP430FR2000). MSP430FR4132 and MSP430FR4131 (SLAZ551,
   SLAZ552): revision B only (TLV `0x20`), the SLAZ550 advisories.
+- MSP430G2153, MSP430G2203, MSP430G2233, MSP430G2253, MSP430G2303,
+  MSP430G2333 and MSP430G2353 (SLAZ409, SLAZ412, SLAZ419, SLAZ421, SLAZ423,
+  SLAZ427, SLAZ429): the 20 SLAZ440 advisories for revisions A, B and C,
+  read from the package marking.
 - MSP430FR59691 (SLAZ601): revisions F, G and H (TLV `0x30`, `0x31`,
   `0x40`). ADC67 (temperature sensor calibration) depends on the lot trace
   code, which the records say but cannot check.
