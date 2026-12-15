@@ -59,7 +59,7 @@ REPO_ROOT = HERE.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 USER_AGENT = (
-    "errata-guard-source-tables (+https://github.com/BLogic-Microelectronic/Errata-MCP)"
+    "errata-guard-source-tables (+https://github.com/BLogic-Microelectronic/errata-master)"
 )
 VENDORS = ("st", "ti")
 CHECKER_FILES = {

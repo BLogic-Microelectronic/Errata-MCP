@@ -53,7 +53,7 @@ def _load_ti_table():
 ti_table = _load_ti_table()
 
 USER_AGENT = (
-    "errata-guard-ti-freshness (+https://github.com/BLogic-Microelectronic/Errata-MCP)"
+    "errata-guard-ti-freshness (+https://github.com/BLogic-Microelectronic/errata-master)"
 )
 # Module names may hold underscores ("RTC_A_ERR_02").
 ADVISORY_RE = re.compile(r"\b([A-Z][A-Z0-9_]*?_ERR_\d+)\b")
