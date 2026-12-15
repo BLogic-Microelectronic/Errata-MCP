@@ -358,6 +358,12 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430F5237 | TI SLAZ543 | Rev T (2021-05-11) | 38 |
 | MSP430F5335 | TI SLAZ275 | Rev AB (2021-09-02) | 49 |
 | MSP430F5637 | TI SLAZ322 | Rev AD (2021-09-02) | 54 |
+| MSP430F5308 | TI SLAZ265 | Rev AC (2021-08-27) | 63 |
+| MSP430F5324 | TI SLAZ268 | Rev AB (2021-05-19) | 77 |
+| MSP430F5325 | TI SLAZ269 | Rev AB (2021-05-19) | 77 |
+| MSP430F5635 | TI SLAZ320 | Rev AC (2021-09-02) | 53 |
+| MSP430F6438 | TI SLAZ327 | Rev AC (2021-09-02) | 52 |
+| MSP430F5338 | TI SLAZ447 | Rev AB (2021-09-02) | 50 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -517,6 +523,11 @@ Fields we could not confirm from the source are listed in the record's
   and do not say which is newer; the maps take L as the older one and mark
   their revisions unverified, and the fixed revision of FLASH28 and SYS8 (N)
   is unverified.
+- MSP430F5324 and MSP430F5325 (SLAZ268, SLAZ269): revisions C to K (TLV
+  `0x12` to `0x19`), the same 77 advisories as each other. MSP430F5308
+  (SLAZ265): revisions C to F, as SLAZ301 without its USB advisories.
+- MSP430F5338, MSP430F5635 and MSP430F6438 (SLAZ447, SLAZ320, SLAZ327):
+  revisions D and E (TLV `0x22` and `0x23`), as SLAZ275 and SLAZ322.
 
 Planned families and the order they come in are in [ROADMAP.md](ROADMAP.md).
 - LPC55S6x, LPC55S0x, LPC55S1x, LPC55S2x, LPC55S3x, LPC553x, LPC176x, LPC177x/8x, LPC43x0, LPC18x0, the LPC18xx/LPC43xx flash parts, LPC436x, LPC43Sx0, LPC802, LPC81xM, LPC82x, LPC83x, LPC5410x, LPC5411x, LPC540xx, LPC54018JxM, LPC546xx, LPC51U68, LPC84x, LPC804, LPC11xx, LPC122x, LPC13xx, LPC15xx, LPC175x, LPC407x/8x, MCX A, MCX N, Kinetis K, i.MX RT1170 and i.MX RT1060 (NXP): reference-only records (schema v0.3, or v0.4 for a month-only or undated sheet). NXP's

@@ -810,7 +810,8 @@ both at the same literature number and revision.
   the PDF), so their tables were read from the PDF: every row has two check
   marks except FLASH28 and SYS8, which have one whose column the extracted
   text does not show. It is taken as L, as in the HTML tables of SLAZ279AA and
-  SLAZ281AA, and the CI table check compares it with the PDF.
+  SLAZ281AA, and the CI table check reported both sheets as matching their
+  summary tables.
 - 70 summaries reuse the SLAZ290AC records after both texts were read (the
   revision history entry is the same, "Changes from April 24, 2019 to May 11,
   2021"). 48 are new, written from SLAZ279AA: ADC20, ADC21, ADC24, CPU15,
@@ -820,3 +821,34 @@ both at the same literature number and revision.
   three sheets reuse the SLAZ279AA records after their texts were read.
 - RTC2 gives the RTC base as 0x04A0 and then points to a datasheet base of
   0x049F, the top of the mirrored range; the record states only the mirroring.
+
+### MSP430F5308, F5324, F5325, F5338, F5635, F6438
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ265, MSP430F5308 Microcontroller Errata | AC (2021-08-27) | 63 |
+| SLAZ268, MSP430F5324 Microcontroller Errata | AB (2021-05-19) | 77 |
+| SLAZ269, MSP430F5325 Microcontroller Errata | AB (2021-05-19) | 77 |
+| SLAZ320, MSP430F5635 Microcontroller Errata | AC (2021-09-02) | 53 |
+| SLAZ327, MSP430F6438 Microcontroller Errata | AC (2021-09-02) | 52 |
+| SLAZ447, MSP430F5338 Microcontroller Errata | AB (2021-09-02) | 50 |
+
+- SLAZ268 and SLAZ269 cover revisions C to K (TLV 12h to 19h) and reuse the
+  SLAZ314AD summaries (LDO1 the SLAZ275AB one) after both texts were read.
+  ADC29 marks revision E only, so its records name E alone with
+  fixed_in_revision F, as the table shows; BSL6 marks F to H.
+- SLAZ265 (revisions C to F, TLV 12h to 15h) lists the SLAZ301 advisories
+  without SYS18 and the USB ones, plus LDO1, and reuses the SLAZ301AD
+  summaries.
+- SLAZ320, SLAZ327 and SLAZ447 cover revisions D (TLV 22h) and E (23h) and
+  reuse the SLAZ322AD summaries (LDO1 the SLAZ275AB one). SLAZ320 lists the
+  SLAZ322 advisories without DAC5, SLAZ447 those of SLAZ275 plus DAC5, and
+  SLAZ327 those of SLAZ447 plus LCDB5 and LCDB6.
+- TI's document viewer has no HTML version of SLAZ327AC (it serves the PDF),
+  so its tables were read from the PDF. Every row has two check marks except
+  ADC25, BSL6 and BSL7, which have one whose column the extracted text does
+  not show. It is taken as D, as in the HTML tables of SLAZ320AC, SLAZ322AD
+  and SLAZ447AB, and the CI table check compares it with the PDF.
+- New summaries: LCDB5 and LCDB6 (SLAZ327). The sheet names the LCD_B
+  registers in LCDB6 LCDCVCTL and LCDCCTL0; the record keeps those names as
+  printed.
