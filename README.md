@@ -421,6 +421,13 @@ section), a count per peripheral and the source document once. Ask again with
 | MSP430F6636 | TI SLAZ334 | Rev AD (2021-09-02) | 56 |
 | MSP430F6637 | TI SLAZ335 | Rev AD (2021-09-02) | 56 |
 | MSP430F6638 | TI SLAZ336 | Rev AD (2021-09-02) | 56 |
+| MSP430F5632 | TI SLAZ317 | Rev AC (2021-09-02) | 50 |
+| MSP430F5633 | TI SLAZ318 | Rev AC (2021-09-02) | 53 |
+| MSP430F5634 | TI SLAZ319 | Rev AC (2021-09-02) | 53 |
+| MSP430F6630 | TI SLAZ328 | Rev AC (2021-09-02) | 52 |
+| MSP430F6631 | TI SLAZ329 | Rev AC (2021-09-02) | 52 |
+| MSP430F6632 | TI SLAZ330 | Rev AC (2021-09-02) | 52 |
+| MSP430F6633 | TI SLAZ331 | Rev AC (2021-09-02) | 55 |
 
 Every record cites the document revision and section it was taken from.
 Fields we could not confirm from the source are listed in the record's
@@ -590,6 +597,11 @@ Fields we could not confirm from the source are listed in the record's
   SLAZ323, SLAZ332 to SLAZ336): revisions D and E (TLV `0x22` and `0x23`),
   the SLAZ322 advisories, plus LCDB5 and LCDB6 on the MSP430F663x parts and
   without DAC5 on the MSP430F6634 and MSP430F6635.
+- MSP430F5632 to MSP430F5634 and MSP430F6630 to MSP430F6633 (SLAZ317 to
+  SLAZ319, SLAZ328 to SLAZ331): revisions D and E (TLV `0x22` and `0x23`),
+  the SLAZ322 advisories without DAC5, and also without the ADC advisories
+  on the parts that have no ADC (MSP430F5632, MSP430F6630 to MSP430F6632);
+  the MSP430F663x parts add LCDB5 and LCDB6.
 - MSP430FR59691 (SLAZ601): revisions F, G and H (TLV `0x30`, `0x31`,
   `0x40`). ADC67 (temperature sensor calibration) depends on the lot trace
   code, which the records say but cannot check.

@@ -1024,3 +1024,29 @@ both at the same literature number and revision.
   "Changes from May 19, 2021 to September 2, 2021", the others "Changes from
   August 27, 2021 to September 2, 2021"), so 2021-09-02 is used; the product
   pages date the sheets Oct 21, 2021.
+
+### MSP430F5632 to MSP430F5634 and MSP430F6630 to MSP430F6633
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ317, MSP430F5632 Microcontroller Errata | AC (2021-09-02) | 50 |
+| SLAZ318, MSP430F5633 Microcontroller Errata | AC (2021-09-02) | 53 |
+| SLAZ319, MSP430F5634 Microcontroller Errata | AC (2021-09-02) | 53 |
+| SLAZ328, MSP430F6630 Microcontroller Errata | AC (2021-09-02) | 52 |
+| SLAZ329, MSP430F6631 Microcontroller Errata | AC (2021-09-02) | 52 |
+| SLAZ330, MSP430F6632 Microcontroller Errata | AC (2021-09-02) | 52 |
+| SLAZ331, MSP430F6633 Microcontroller Errata | AC (2021-09-02) | 55 |
+
+- Found through each part's product page, or, where the page did not show
+  the link (MSP430F5633, MSP430F6630, MSP430F6633), through a web search
+  that returned the sheet. The section 1 to 4 tables were read from the
+  HTML viewer, and each sheet's advisory list, TLV table (D 22h, E 23h),
+  revision history and sample advisory texts from its PDF.
+- All seven lack DAC5. MSP430F5632 and MSP430F6630 to MSP430F6632 have no
+  ADC, and their sheets also drop ADC25, ADC42 and ADC69. The MSP430F663x
+  sheets add LCDB5 and LCDB6 after DMA10, so SLAZ331 has the SLAZ332 table.
+  USB11, BSL6 and BSL7 (and ADC25 where listed) mark revision D only, so
+  they are fixed in E. The records reuse the SLAZ322AD summaries, and the
+  SLAZ327AC ones for LCDB5 and LCDB6.
+- Every revision history ends "Changes from August 27, 2021 to September
+  2, 2021", so 2021-09-02 is used.
