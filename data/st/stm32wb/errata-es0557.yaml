@@ -4,9 +4,8 @@
 # The limitation table has two status columns, Rev. B and Rev. Z. Rows marked
 # only for B list Z as fixed-in.
 # The documentation erratum 2.12.4 (I2C START bit and ADDRCF) has no record.
-# The repository's table reader finds no limitation-table row for 2.1.2
-# (FPU VDIV/VSQRT), although the extracted text lists it as A for both
-# revisions, so its revisions are marked unverified.
+# Row 2.1.2 (FPU VDIV/VSQRT) reads A for both revisions; the table reader
+# finds it since it accepts a hyphen in the function name ("Arm Cortex-M4").
 # Where ES0557 prints the same section as another ST sheet already in this
 # repository (ES0394, ES0500 or ES0549), that sheet's summary was reused after
 # reading both; each record cites ES0557. 2.3.7, 2.3.12, 2.3.13 and 2.3.19 are
@@ -77,8 +76,6 @@ records:
     title: STM32WB15CC device errata
     url: https://www.st.com/resource/en/errata_sheet/es0557-stm32wb15cc-device-errata-stmicroelectronics.pdf
     section: 2.1.2
-  unverified_fields:
-  - affected_silicon_revisions
 - id: st-stm32wb-15-store-overlapping-exception-return
   vendor_ref: Arm 838869
   vendor: st

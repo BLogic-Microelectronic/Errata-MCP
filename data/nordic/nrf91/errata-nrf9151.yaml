@@ -1,11 +1,14 @@
-# nRF9151 anomalies from Nordic Semiconductor's errata document:
+# nRF9151 anomalies from Nordic Semiconductor's errata documents:
+#   nRF9151 Revision 2 Errata v1.0 (2025-07-01), build code LACA-A1A
 #   nRF9151 Revision 1 Errata v1.0 (2024-09-04), build code LACA-A0A
-# Every record cites that document on docs.nordicsemi.com; the date is the v1.0
-# row of its revision history page (err_151_changelog.html). Summaries are our
+# Each record cites the newest document that lists the anomaly. The Revision 2
+# document lists the same 18 anomalies as Revision 1, all marked as inherited
+# from Revision 1 and all for LACA-A1A ("New and inherited anomalies" page), and
+# has no configurations section; its anomaly pages read the same as the
+# Revision 1 pages. So every record cites Revision 2, names revisions 1 and 2,
+# and none is fixed. Dates are the v1.0 rows of each document's revision history
+# page (err_151_changelog.html; Revision 2 reads 01.07.2025). Summaries are our
 # own words; read the cited anomaly page before relying on them.
-# The document lists 18 anomalies, all inherited from Engineering B, all for
-# LACA-A0A, and has no configurations section. No later nRF9151 revision has an
-# errata document on docs.nordicsemi.com, so none is fixed.
 # Anomalies 1, 9 and 31 write registers the pages give by address only.
 # Not covered: engineering samples (Engineering B).
 # License: CC BY 4.0 (see data/LICENSE).
@@ -20,6 +23,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: i2s
   title: I2S draws about 900 uA after the STOP task
@@ -37,11 +41,11 @@ records:
   detectability: static
   impact: performance
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_1.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_1.html
     section: Anomaly 1
 - id: nordic-nrf91-151-flash-ram-code-stalls-during-erase
   vendor_ref: Anomaly 2
@@ -51,6 +55,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: flash
   title: Code running from RAM stalls while the NVMC erases a flash page
@@ -65,11 +70,11 @@ records:
   detectability: documentation_only
   impact: performance
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_2.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_2.html
     section: Anomaly 2
 - id: nordic-nrf91-151-gpio-latch-set-on-pin-cnf
   vendor_ref: Anomaly 4
@@ -79,6 +84,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: gpio
   title: GPIO LATCH bit is set when INPUT and SENSE are written together
@@ -95,11 +101,11 @@ records:
   detectability: static
   impact: functional
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_4.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_4.html
     section: Anomaly 4
 - id: nordic-nrf91-151-power-sleepenter-sleepexit-after-reset
   vendor_ref: Anomaly 6
@@ -109,6 +115,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: power
   title: POWER SLEEPENTER and SLEEPEXIT events are set after reset
@@ -126,11 +133,11 @@ records:
   detectability: static
   impact: functional
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_6.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_6.html
     section: Anomaly 6
 - id: nordic-nrf91-151-uicr-code-access-after-uicr-wrong
   vendor_ref: Anomaly 7
@@ -140,6 +147,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: uicr
   title: A code memory access right after a UICR access returns the UICR data
@@ -160,11 +168,11 @@ records:
   detectability: static
   impact: data_corruption
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_7.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_7.html
     section: Anomaly 7
 - id: nordic-nrf91-151-adc-reduced-sfdr-dcdc-refresh
   vendor_ref: Anomaly 9
@@ -174,6 +182,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: adc
   title: SAADC SFDR drops to 60 dBc in DC/DC refresh mode
@@ -191,11 +200,11 @@ records:
   detectability: revision_check
   impact: performance
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_9.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_9.html
     section: Anomaly 9
 - id: nordic-nrf91-151-power-regulators-default-ldo
   vendor_ref: Anomaly 15
@@ -205,6 +214,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: power
   title: Supply regulators start in LDO mode instead of DC/DC after reset
@@ -221,11 +231,11 @@ records:
   detectability: revision_check
   impact: performance
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_15.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_15.html
     section: Anomaly 15
 - id: nordic-nrf91-151-flash-icache-disable-skips-instruction
   vendor_ref: Anomaly 21
@@ -235,6 +245,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: flash
   title: Turning off the NVMC instruction cache skips the next instruction
@@ -254,11 +265,11 @@ records:
   detectability: static
   impact: functional
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_21.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_21.html
     section: Anomaly 21
 - id: nordic-nrf91-151-usart-tasks-resume-starts-uarte
   vendor_ref: Anomaly 23
@@ -268,6 +279,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: usart
   title: UARTE transmits as soon as it is enabled after TASKS_RESUME or STARTRX/STARTTX
@@ -290,11 +302,11 @@ records:
   detectability: static
   impact: functional
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_23.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_23.html
     section: Anomaly 23
 - id: nordic-nrf91-151-flash-page-erase-crash-single-step
   vendor_ref: Anomaly 24
@@ -304,6 +316,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: flash
   title: Single-stepping a page erase in a debug session crashes the CPU
@@ -319,11 +332,11 @@ records:
   detectability: documentation_only
   impact: hang_or_reset
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_24.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_24.html
     section: Anomaly 24
 - id: nordic-nrf91-151-clock-lfxo-start-idle-lockup
   vendor_ref: Anomaly 26
@@ -333,6 +346,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: clock
   title: System locks up in System ON IDLE while waiting for LFCLKSTARTED
@@ -351,11 +365,11 @@ records:
   detectability: static
   impact: hang_or_reset
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_26.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_26.html
     section: Anomaly 26
 - id: nordic-nrf91-151-adc-scan-to-single-channel-lockup
   vendor_ref: Anomaly 28
@@ -365,6 +379,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: adc
   title: SAADC locks up when switching from scan mode to one channel
@@ -382,11 +397,11 @@ records:
   detectability: static
   impact: hang_or_reset
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_28.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_28.html
     section: Anomaly 28
 - id: nordic-nrf91-151-debug-sysresetreq-ignored-nonsecure
   vendor_ref: Anomaly 29
@@ -396,6 +411,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: debug
   title: A debugger cannot reset the system through SYSRESETREQ from non-secure code
@@ -414,11 +430,11 @@ records:
   detectability: documentation_only
   impact: functional
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_29.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_29.html
     section: Anomaly 29
 - id: nordic-nrf91-151-pwm-false-seqend-loopsdone-shortcut
   vendor_ref: Anomaly 30
@@ -428,6 +444,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: pwm
   title: PWM raises false SEQEND[0] and SEQEND[1] events
@@ -443,11 +460,11 @@ records:
   detectability: static
   impact: functional
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_30.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_30.html
     section: Anomaly 30
 - id: nordic-nrf91-151-clock-lfxo-startup-fails
   vendor_ref: Anomaly 31
@@ -457,6 +474,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: clock
   title: LFXO does not start, so the LTE modem does not work
@@ -473,11 +491,11 @@ records:
   detectability: revision_check
   impact: functional
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_31.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_31.html
     section: Anomaly 31
 - id: nordic-nrf91-151-debug-debug-powerup-not-acknowledged
   vendor_ref: Anomaly 32
@@ -487,6 +505,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: debug
   title: Debug power-up request is not acknowledged
@@ -500,11 +519,11 @@ records:
   detectability: documentation_only
   impact: functional
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_32.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_32.html
     section: Anomaly 32
 - id: nordic-nrf91-151-system-nonsecure-sees-secure-event
   vendor_ref: Anomaly 33
@@ -514,6 +533,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: system
   title: Non-secure code can see that a secure DPPI event was published
@@ -528,11 +548,11 @@ records:
   detectability: documentation_only
   impact: security
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_33.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_33.html
     section: Anomaly 33
 - id: nordic-nrf91-151-debug-approtect-lost-in-idle
   vendor_ref: Anomaly 36
@@ -542,6 +562,7 @@ records:
   - nRF9151
   affected_silicon_revisions:
   - '1'
+  - '2'
   fixed_in_revision: null
   peripheral: debug
   title: Access port closes after System ON IDLE
@@ -561,9 +582,9 @@ records:
   detectability: documentation_only
   impact: functional
   source:
-    document_id: nRF9151-Rev1-Errata
+    document_id: nRF9151-Rev2-Errata
     document_revision: v1.0
-    date: '2024-09-04'
-    title: nRF9151 Revision 1 Errata
-    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev1/page/err/nrf9151/rev1/latest/anomaly_151_36.html
+    date: '2025-07-01'
+    title: nRF9151 Revision 2 Errata
+    url: https://docs.nordicsemi.com/r/bundle/errata_nrf9151_rev2/page/err/nrf9151/rev2/latest/anomaly_151_36.html
     section: Anomaly 36

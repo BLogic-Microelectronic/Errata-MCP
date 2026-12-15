@@ -1,0 +1,29 @@
+# Silicon revisions of the CC2640R2F, from TI SWRZ085A section 2.2
+# ("Package Symbolization and Revision Identification", Table 2).
+# CC2640R2L and the older CC2640 are other devices with their own errata.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.4'
+kind: revision_map
+vendor: ti
+family: cc2640r2f
+part_numbers:
+- CC2640R2F
+id_source:
+  location: Package marking
+  field: Device revision code
+  notes: The device revision code letter in the package marking (Figure 1, Table 2). The errata also say that the DriverLib
+    function ChipInfo_GetHwRevision() returns HWREV_2_5 for revision F and HWREV_3_1 for revision G.
+revisions:
+- name: F
+  id_value: F
+  notes: Silicon revision 2.5
+- name: G
+  id_value: G
+  notes: Silicon revision 3.1
+source:
+  document_id: SWRZ085
+  document_revision: A
+  date: '2020-01'
+  title: CC2640R2F SimpleLink Bluetooth 5.1 Low Energy Wireless MCU Silicon Revisions F, G
+  url: https://www.ti.com/lit/pdf/SWRZ085
+  section: '2.2'
