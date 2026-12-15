@@ -34,7 +34,11 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -199,17 +203,73 @@ def check(data_dir: Path = DATA_DIR, sources_dir: Path = SOURCES_DIR) -> list[st
     return problems
 
 
-def fetch_sha256(url: str, timeout: float = 60.0) -> str:
+def fetch_pdf(url: str, timeout: float = 60.0) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = resp.read()
     if not data.startswith(b"%PDF-"):
         raise ValueError("the response is not a PDF file")
-    return hashlib.sha256(data).hexdigest()
+    return data
 
 
-def fetch(sources_dir: Path = SOURCES_DIR, write: bool = False) -> int:
-    """Download every pdf source, compare (and with ``write`` record) its SHA-256."""
+def fetch_sha256(url: str, timeout: float = 60.0) -> str:
+    return hashlib.sha256(fetch_pdf(url, timeout)).hexdigest()
+
+
+def _squash(text: str) -> str:
+    return re.sub(r"[^0-9A-Z]", "", text.upper())
+
+
+def identity_problem(text: str, document_id: str, revision: str) -> str | None:
+    """Why ``text`` (a PDF's text) does not read as ``document_id`` at ``revision``.
+
+    A link that answers can still serve the wrong file, so the fetched PDF must
+    name its own document id and revision. Spacing, case and punctuation are
+    ignored ("ES_LPC804" matches "ES LPC804"). The revision counts when it
+    follows "Rev", "Rev." or "Revision", or when it is glued to the id as TI
+    prints it ("SLAZ268AB"). A row of a revision history table does not count,
+    since a newer file keeps the older rows.
+    """
+    flat = _squash(text)
+    doc = _squash(document_id)
+    if doc not in flat:
+        return f"the PDF does not name {document_id}"
+    rev = re.escape(revision.strip())
+    if re.search(rf"\bRev(?:ision)?\.?\s*{rev}(?![0-9A-Za-z]|\.\d)", text, re.I):
+        return None
+    if doc + _squash(revision) in flat:
+        return None
+    return f"the PDF does not show revision {revision}"
+
+
+def pdf_text(data: bytes) -> str | None:
+    """The PDF's text by pdftotext, or None where pdftotext is not installed."""
+    exe = shutil.which("pdftotext")
+    if exe is None:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "doc.pdf"
+        src.write_bytes(data)
+        out = subprocess.run(
+            [exe, "-layout", str(src), "-"],
+            capture_output=True,
+            timeout=120,
+            check=False,
+        )
+    return out.stdout.decode("utf-8", "replace") if out.returncode == 0 else None
+
+
+def fetch(
+    sources_dir: Path = SOURCES_DIR,
+    write: bool = False,
+    only: set[str] | None = None,
+) -> int:
+    """Download every pdf source, compare (and with ``write`` record) its SHA-256.
+
+    Where pdftotext is installed, each file must also name its own document id
+    and revision (``identity_problem``); one that does not is reported as
+    WRONG FILE and makes the run fail, like a changed checksum.
+    """
     status = 0
     today = dt.datetime.now(dt.timezone.utc).date().isoformat()
     for file in sorted(sources_dir.glob("*.yaml")):
@@ -220,12 +280,21 @@ def fetch(sources_dir: Path = SOURCES_DIR, write: bool = False) -> int:
             if e.get("kind") != "pdf":
                 continue
             name = e["document_id"]
+            if only and name not in only:
+                continue
             try:
-                sha = fetch_sha256(e["url"])
+                data = fetch_pdf(e["url"])
             except (OSError, urllib.error.URLError, ValueError) as exc:
                 print(f"{name}: could not fetch {e['url']}: {exc}")
                 status = max(status, 2)
                 continue
+            sha = hashlib.sha256(data).hexdigest()
+            body = pdf_text(data)
+            if body is not None:
+                why = identity_problem(body, name, str(e["document_revision"]))
+                if why:
+                    print(f"{name}: WRONG FILE? {e['url']}: {why}")
+                    status = max(status, 1)
             recorded = e.get("sha256")
             if recorded is None:
                 print(f"{name}: sha256 {sha} (not recorded yet)")
@@ -266,6 +335,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="with --fetch: record missing sha256 values",
     )
+    p.add_argument(
+        "--only",
+        action="append",
+        metavar="DOCUMENT_ID",
+        help="with --fetch: only these documents (repeatable)",
+    )
     p.add_argument("--data", type=Path, default=DATA_DIR)
     p.add_argument("--sources", type=Path, default=SOURCES_DIR)
     args = p.parse_args(argv)
@@ -281,7 +356,7 @@ def main(argv: list[str] | None = None) -> int:
             n = sum(len(v) for v in load_manifest(args.sources).values())
             print(f"sources/: {n} documents, consistent with {args.data}")
         return 1 if problems else 0
-    return fetch(args.sources, write=args.write)
+    return fetch(args.sources, write=args.write, only=set(args.only or ()))
 
 
 if __name__ == "__main__":
