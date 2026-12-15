@@ -6,7 +6,9 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("sources", ROOT / "importers" / "sources.py")
+spec = importlib.util.spec_from_file_location(
+    "sources", ROOT / "importers" / "sources.py"
+)
 sources = importlib.util.module_from_spec(spec)
 assert spec.loader is not None
 spec.loader.exec_module(sources)

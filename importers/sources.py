@@ -235,7 +235,9 @@ def identity_problem(text: str, document_id: str, revision: str) -> str | None:
     if doc not in flat:
         return f"the PDF does not name {document_id}"
     rev = re.escape(revision.strip())
-    if re.search(rf"\bRev(?:ision)?\.?\s*{rev}(?![0-9A-Za-z]|\.\d)", text, re.I):
+    if re.search(
+        rf"\bRev(?:ision)?\.?\s*{rev}(?![0-9A-Za-z]|\.\d)", text, re.IGNORECASE
+    ):
         return None
     if doc + _squash(revision) in flat:
         return None
