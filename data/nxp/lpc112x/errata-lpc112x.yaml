@@ -1,0 +1,131 @@
+# NXP LPC112x errata, reference only (schema v0.3).
+# Source: NXP errata sheet ES_LPC1125 ("Errata sheet LPC112x"), Rev. 1,
+# 2015-02-11 (revision history "1 20150211"; first page "11 February 2015").
+# Section 3 (functional problems, Table 2, four entries) and section 5.1
+# (Note.1); Table 3 (AC/DC deviations) is empty.
+#
+# NXP's terms allow the document to be reproduced only unmodified, so these
+# records keep facts only: the erratum id, affected revisions, our own
+# peripheral class, and the section and page. No title, description or
+# workaround is stored; read the cited section (SCHEMA_PROPOSALS.md P18).
+#
+# Notes on the facts:
+# - Table 1 lists one device revision, 'A'; fixed_in_revision is null.
+# - Table 4 (errata notes) says n/a, but section 5.1 holds Note.1. It names no
+#   revision, so the record lists 'A', the sheet's only revision, and marks
+#   affected_silicon_revisions unverified.
+# - The document identifier printed in the sheet is ES_LPC112x; the file is
+#   ES_LPC1125.pdf, which is the id used here.
+# - part_numbers are the base part numbers of the document keywords
+#   (LPC1125JBD48/303 and LPC1124JBD48/303).
+# - page is the page footer ("N of 9") where the section starts; the contents
+#   list is one lower.
+# - Peripheral classes are ours: DPD.1 (deep power-down) is power, Note.1 (pin
+#   glitch at power-up) is gpio.
+# License of these records: CC BY 4.0 (see data/LICENSE); no sheet text is
+# copied.
+schema_version: '0.3'
+kind: errata
+records:
+- id: nxp-lpc112x-adc-adc-1
+  vendor_ref: ADC.1
+  reference_only: true
+  vendor: nxp
+  family: lpc112x
+  part_numbers:
+  - LPC1125
+  - LPC1124
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC1125
+    document_revision: '1'
+    date: '2015-02-11'
+    title: Errata sheet LPC112x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC1125.pdf
+    section: '3.1'
+    page: 5
+- id: nxp-lpc112x-adc-adc-2
+  vendor_ref: ADC.2
+  reference_only: true
+  vendor: nxp
+  family: lpc112x
+  part_numbers:
+  - LPC1125
+  - LPC1124
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  source:
+    document_id: ES_LPC1125
+    document_revision: '1'
+    date: '2015-02-11'
+    title: Errata sheet LPC112x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC1125.pdf
+    section: '3.2'
+    page: 6
+- id: nxp-lpc112x-i2c-i2c-1
+  vendor_ref: I2C.1
+  reference_only: true
+  vendor: nxp
+  family: lpc112x
+  part_numbers:
+  - LPC1125
+  - LPC1124
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: i2c
+  source:
+    document_id: ES_LPC1125
+    document_revision: '1'
+    date: '2015-02-11'
+    title: Errata sheet LPC112x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC1125.pdf
+    section: '3.3'
+    page: 6
+- id: nxp-lpc112x-power-dpd-1
+  vendor_ref: DPD.1
+  reference_only: true
+  vendor: nxp
+  family: lpc112x
+  part_numbers:
+  - LPC1125
+  - LPC1124
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: power
+  source:
+    document_id: ES_LPC1125
+    document_revision: '1'
+    date: '2015-02-11'
+    title: Errata sheet LPC112x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC1125.pdf
+    section: '3.4'
+    page: 7
+- id: nxp-lpc112x-gpio-note-1
+  vendor_ref: Note.1
+  reference_only: true
+  vendor: nxp
+  family: lpc112x
+  part_numbers:
+  - LPC1125
+  - LPC1124
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: gpio
+  source:
+    document_id: ES_LPC1125
+    document_revision: '1'
+    date: '2015-02-11'
+    title: Errata sheet LPC112x
+    url: https://www.nxp.com/docs/en/errata/ES_LPC1125.pdf
+    section: '5.1'
+    page: 8
+  unverified_fields:
+  - affected_silicon_revisions

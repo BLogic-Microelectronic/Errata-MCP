@@ -24,7 +24,9 @@ RECORD_BUDGET = {
     # 31 i.MX RT1170 reference-only records: the sheet names the "i.MX RT1170A",
     # not part numbers, so part_numbers is unverified (B-081). 42 i.MX RT1060
     # records (silicon A 22, B 20): the same, the sheets name no parts (B-115).
-    "nxp": (74, 75),
+    # ES_LPC1125 Note.1: in section 5.1 but not in Table 4, which names its
+    # revisions, so its revisions are unverified.
+    "nxp": (75, 76),
     # ES0596 2.21.2: Table 3 prints that row as 2.20.3, so its revisions are
     # unverified (A-013). ES0644 2.2.9: the extracted workaround drops the
     # name of the RTC clock to use, so the workaround is unverified (B-141).
