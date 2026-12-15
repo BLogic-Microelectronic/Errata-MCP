@@ -741,5 +741,6 @@ where the contents list sits. The contents list is used instead.
   field R (the second is '0'), which no revision name here can hold without
   inventing one; the entries also depend on date codes. Left out, like
   LPC1102, until a schema rule covers it. ES_LPC2917_01 and ES_LPC2919_01
-  (the /01 problem) and ES_LPC2930 were not read.
+  (the /01 problem) were not read; for ES_LPC2930 no NXP page or search
+  result gave an address, so it was not read either.
 - Other NXP families.
