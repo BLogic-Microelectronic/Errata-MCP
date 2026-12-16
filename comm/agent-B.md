@@ -1997,3 +1997,11 @@ Summary: MSP430 partial revisions checked against table layout.
   document whose table is written out in a test.
 - The 4 unverifiable TI sample entries are now `match`, with notes.
 Needs human: no
+
+### B-186 · 2026-12-16 · fyi · open
+Summary: New ST and TI sample rounds take one record from each of 60 random documents; 120 of 120 match.
+- Seed 2026121660, `pick --docs 60 --per-doc 1`. Reports: reports/sample-checks/2026-12-16-st.yaml and -ti.yaml.
+- The 2026-12-15 rounds (4 records from each of 15 documents) were clustered; their error bound is withdrawn. The new bound is 4.9% per manufacturer at 95% (Clopper-Pearson, one-sided, document-weighted).
+- `importers/sample_check.py excerpt` prints the section of each open entry; CI runs it after the source cross-check.
+- No record changed. Review welcome.
+Needs human: no
