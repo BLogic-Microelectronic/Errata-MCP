@@ -14,6 +14,10 @@ reads a few records of a document against the document itself.
     uv run python importers/sample_check.py pick --since 2026-12-14 \\
         --docs 12 --per-doc 1 --seed 20261215 -o reports/sample-checks/2026-12-15.yaml
 
+    # print each open entry's section from its ST or TI PDF (CI does this)
+    uv run python importers/sample_check.py excerpt --pdf-dir .cache/source-pdfs \\
+        --fetch reports/sample-checks/2026-12-16-st.yaml
+
     # after filling in each entry's verdict (match or mismatch) and note
     uv run python importers/sample_check.py summary reports/sample-checks/2026-12-15.yaml
 
@@ -26,7 +30,9 @@ checked as a match still has the values that were checked.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import random
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -171,6 +177,79 @@ def problems(
     return out
 
 
+EXCERPT_LINES = 40
+
+
+def _source_tables():
+    spec = importlib.util.spec_from_file_location(
+        "source_tables", ROOT / "importers" / "source_tables.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["source_tables"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def excerpt(text: str, where: str, page: int | None) -> list[str]:
+    """The lines of a PDF's layout text where the entry's section starts.
+
+    A heading that starts with the section or erratum id and is not a contents
+    line (no dot leaders) is taken; when several are, the first one followed
+    by a description or workaround. With no such heading, the entry's page.
+    """
+    lines = text.splitlines()
+    key = re.compile(rf"^\s*{re.escape(where)}(?![\w.])")
+    found = [
+        i for i, line in enumerate(lines) if key.match(line) and "....." not in line
+    ]
+
+    def body(i: int) -> bool:
+        near = " ".join(lines[i : i + 12])
+        return bool(re.search(r"Description|Workaround|Category|Function", near))
+
+    start = next((i for i in found if body(i)), found[-1] if found else None)
+    if start is not None:
+        out = lines[start : start + EXCERPT_LINES]
+    elif page:
+        pages = text.split("\f")
+        out = pages[page - 1].splitlines()[:EXCERPT_LINES] if page <= len(pages) else []
+    else:
+        out = []
+    return [re.sub(r" {3,}", "  ", line.rstrip()) for line in out if line.strip()]
+
+
+def print_excerpts(reports: list[Path], pdf_dir: Path, fetch: bool) -> int:
+    st = _source_tables()
+    manifest = st.sources.load_manifest(ROOT / "sources")
+    docs = {d["document_id"]: d for v in st.VENDORS for d in manifest.get(v, [])}
+    for report_path in reports:
+        report = yaml.load(report_path.read_text(encoding="utf-8"), Loader=_loader())
+        for e in report.get("entries") or []:
+            if e.get("verdict") is not None:
+                continue
+            c = e["checked"]
+            print(
+                f"=== {e['record']} | {e['document_id']} rev {e['document_revision']}"
+            )
+            print(
+                f"record: {c['title']} | revs {' '.join(c['affected_silicon_revisions'])}"
+                f" fixed {c['fixed_in_revision']} | workaround {c['workaround_status']},"
+                f" {c['steps']} step(s)"
+            )
+            doc = docs.get(e["document_id"])
+            if doc is None:
+                print("(not an ST or TI PDF in sources/)")
+                continue
+            try:
+                text = st.pdf_to_text(st.cached_pdf(doc, pdf_dir, fetch))
+            except Exception as exc:  # noqa: BLE001 - report and go on
+                print(f"(could not read the PDF: {exc})")
+                continue
+            lines = excerpt(text, str(e["where"]), e.get("page"))
+            print("\n".join(lines) if lines else f"(section {e['where']} not found)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -190,7 +269,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("-o", "--out", required=True)
     s = sub.add_parser("summary", help="counts and mismatches of a report")
     s.add_argument("report")
+    x = sub.add_parser(
+        "excerpt", help="print each open entry's section from its ST or TI PDF"
+    )
+    x.add_argument("reports", nargs="+", type=Path)
+    x.add_argument("--pdf-dir", type=Path, required=True)
+    x.add_argument("--fetch", action="store_true", help="download missing PDFs")
     args = ap.parse_args(argv)
+    if args.cmd == "excerpt":
+        return print_excerpts(args.reports, args.pdf_dir, args.fetch)
 
     files = records_by_file()
     if args.cmd == "pick":

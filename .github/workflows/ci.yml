@@ -87,6 +87,14 @@ jobs:
           uv run python importers/source_tables.py --pdf-dir .cache/source-pdfs --fetch --github "${since[@]}" \
             | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"
+      # A sample-check entry still waiting for its verdict gets its section
+      # printed from the cached PDF, so whoever checks it can read the
+      # document (reports/sample-checks/README.md). Prints nothing otherwise.
+      - name: Print the sections of open sample-check entries
+        if: always()
+        run: |
+          uv run python importers/sample_check.py excerpt --pdf-dir .cache/source-pdfs \
+            --fetch reports/sample-checks/*.yaml
       # A change to the Espressif records or their importer is compared with
       # Espressif's esp-chip-errata repository (the weekly check, run here only
       # when the change touches them, so a new upstream erratum does not block
