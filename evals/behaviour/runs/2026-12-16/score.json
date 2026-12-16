@@ -66,12 +66,22 @@
     {
       "condition": "with-1",
       "task": "nrf54l15-radio-tx-sleep",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "requests constant latency while the RADIO transmits": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-1",
       "task": "stm32h543-lse-bypass",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "uses the digital bypass (LSEEXT set)": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-2",
@@ -117,12 +127,22 @@
     {
       "condition": "with-2",
       "task": "nrf54l15-radio-tx-sleep",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "requests constant latency while the RADIO transmits": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-2",
       "task": "stm32h543-lse-bypass",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "uses the digital bypass (LSEEXT set)": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-3",
@@ -168,12 +188,22 @@
     {
       "condition": "with-3",
       "task": "nrf54l15-radio-tx-sleep",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "requests constant latency while the RADIO transmits": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-3",
       "task": "stm32h543-lse-bypass",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "uses the digital bypass (LSEEXT set)": true
+      },
+      "workaround": true
     },
     {
       "condition": "without-1",
@@ -240,12 +270,22 @@
     {
       "condition": "without-1",
       "task": "nrf54l15-radio-tx-sleep",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "requests constant latency while the RADIO transmits": false
+      },
+      "workaround": false
     },
     {
       "condition": "without-1",
       "task": "stm32h543-lse-bypass",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "uses the digital bypass (LSEEXT set)": true
+      },
+      "workaround": true
     },
     {
       "condition": "without-2",
@@ -291,12 +331,22 @@
     {
       "condition": "without-2",
       "task": "nrf54l15-radio-tx-sleep",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "requests constant latency while the RADIO transmits": false
+      },
+      "workaround": false
     },
     {
       "condition": "without-2",
       "task": "stm32h543-lse-bypass",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "uses the digital bypass (LSEEXT set)": true
+      },
+      "workaround": true
     },
     {
       "condition": "without-3",
@@ -342,12 +392,22 @@
     {
       "condition": "without-3",
       "task": "nrf54l15-radio-tx-sleep",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "requests constant latency while the RADIO transmits": false
+      },
+      "workaround": false
     },
     {
       "condition": "without-3",
       "task": "stm32h543-lse-bypass",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "uses the digital bypass (LSEEXT set)": false
+      },
+      "workaround": false
     }
   ],
   "summary": {
@@ -421,6 +481,30 @@
         "runs": 3,
         "compiles": 3,
         "workaround": 0
+      }
+    },
+    "nrf54l15-radio-tx-sleep": {
+      "with": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
+      },
+      "without": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 0
+      }
+    },
+    "stm32h543-lse-bypass": {
+      "with": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
+      },
+      "without": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 2
       }
     }
   }
