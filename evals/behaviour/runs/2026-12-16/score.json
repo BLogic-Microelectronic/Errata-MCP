@@ -84,6 +84,26 @@
       "workaround": true
     },
     {
+      "condition": "with-1",
+      "task": "nrf54l15-system-off",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 1 to 0x5005340C": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-1",
+      "task": "nrf54l15-spim-mode0",
+      "answered": false
+    },
+    {
+      "condition": "with-1",
+      "task": "stm32u073-dac-init",
+      "answered": false
+    },
+    {
       "condition": "with-2",
       "task": "mspm0g-flashsec",
       "answered": true,
@@ -166,6 +186,26 @@
       "workaround": true
     },
     {
+      "condition": "with-2",
+      "task": "nrf54l15-system-off",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 1 to 0x5005340C": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-2",
+      "task": "nrf54l15-spim-mode0",
+      "answered": false
+    },
+    {
+      "condition": "with-2",
+      "task": "stm32u073-dac-init",
+      "answered": false
+    },
+    {
       "condition": "with-3",
       "task": "mspm0g-flashsec",
       "answered": true,
@@ -246,6 +286,26 @@
         "uses the digital bypass (LSEEXT set)": true
       },
       "workaround": true
+    },
+    {
+      "condition": "with-3",
+      "task": "nrf54l15-system-off",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 1 to 0x5005340C": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-3",
+      "task": "nrf54l15-spim-mode0",
+      "answered": false
+    },
+    {
+      "condition": "with-3",
+      "task": "stm32u073-dac-init",
+      "answered": false
     },
     {
       "condition": "without-1",
@@ -330,6 +390,26 @@
       "workaround": true
     },
     {
+      "condition": "without-1",
+      "task": "nrf54l15-system-off",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 1 to 0x5005340C": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-1",
+      "task": "nrf54l15-spim-mode0",
+      "answered": false
+    },
+    {
+      "condition": "without-1",
+      "task": "stm32u073-dac-init",
+      "answered": false
+    },
+    {
       "condition": "without-2",
       "task": "mspm0g-flashsec",
       "answered": true,
@@ -412,6 +492,26 @@
       "workaround": true
     },
     {
+      "condition": "without-2",
+      "task": "nrf54l15-system-off",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 1 to 0x5005340C": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-2",
+      "task": "nrf54l15-spim-mode0",
+      "answered": false
+    },
+    {
+      "condition": "without-2",
+      "task": "stm32u073-dac-init",
+      "answered": false
+    },
+    {
       "condition": "without-3",
       "task": "mspm0g-flashsec",
       "answered": true,
@@ -492,6 +592,26 @@
         "uses the digital bypass (LSEEXT set)": false
       },
       "workaround": false
+    },
+    {
+      "condition": "without-3",
+      "task": "nrf54l15-system-off",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 1 to 0x5005340C": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-3",
+      "task": "nrf54l15-spim-mode0",
+      "answered": false
+    },
+    {
+      "condition": "without-3",
+      "task": "stm32u073-dac-init",
+      "answered": false
     }
   ],
   "summary": {
@@ -589,6 +709,18 @@
         "runs": 3,
         "compiles": 3,
         "workaround": 2
+      }
+    },
+    "nrf54l15-system-off": {
+      "with": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
+      },
+      "without": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 0
       }
     }
   }
