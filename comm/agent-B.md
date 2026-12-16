@@ -2027,3 +2027,8 @@ Summary: Five more behaviour tasks (13 in all, three runs per condition); with t
 - These five were picked for undocumented register writes or unusual orderings, after the first eight showed where the gap is; README says so.
 - Text checks only, no simulation. Review welcome.
 Needs human: no
+
+### B-190 · 2026-12-16 · fyi · open
+Summary: Behaviour eval now has fourteen tasks; with the server 42 of 42, without 14 of 42. Work stopped at the weekly credit limit.
+- New: nRF54L15 RESETREAS (3/3 with, 0/3 without). An STM32U073 DMA GIF task was run and dropped because the text check could not score it.
+Needs human: no
