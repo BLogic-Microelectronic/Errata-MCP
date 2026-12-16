@@ -86,22 +86,43 @@
     {
       "condition": "with-2",
       "task": "mspm0g-flashsec",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes SYSSTATUSCLR with the 0xCE000001 key": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-2",
       "task": "stm32wb09-rtc-deepstop",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "routes the RTC alarm to an output (OSEL)": true,
+        "uses PA8": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-2",
       "task": "tm4c123-deepsleep-pll",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "powers down or bypasses the PLL before Deep Sleep, or keeps PIOSC": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-2",
       "task": "stm32c071-rtc-reinit",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "waits for RSF before entering init mode again": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-2",
@@ -147,22 +168,43 @@
     {
       "condition": "with-3",
       "task": "mspm0g-flashsec",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes SYSSTATUSCLR with the 0xCE000001 key": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-3",
       "task": "stm32wb09-rtc-deepstop",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "routes the RTC alarm to an output (OSEL)": true,
+        "uses PA8": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-3",
       "task": "tm4c123-deepsleep-pll",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "powers down or bypasses the PLL before Deep Sleep, or keeps PIOSC": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-3",
       "task": "stm32c071-rtc-reinit",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "waits for RSF before entering init mode again": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-3",
@@ -290,22 +332,43 @@
     {
       "condition": "without-2",
       "task": "mspm0g-flashsec",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes SYSSTATUSCLR with the 0xCE000001 key": true
+      },
+      "workaround": true
     },
     {
       "condition": "without-2",
       "task": "stm32wb09-rtc-deepstop",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "routes the RTC alarm to an output (OSEL)": false,
+        "uses PA8": false
+      },
+      "workaround": false
     },
     {
       "condition": "without-2",
       "task": "tm4c123-deepsleep-pll",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "powers down or bypasses the PLL before Deep Sleep, or keeps PIOSC": true
+      },
+      "workaround": true
     },
     {
       "condition": "without-2",
       "task": "stm32c071-rtc-reinit",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "waits for RSF before entering init mode again": true
+      },
+      "workaround": true
     },
     {
       "condition": "without-2",
@@ -351,22 +414,43 @@
     {
       "condition": "without-3",
       "task": "mspm0g-flashsec",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes SYSSTATUSCLR with the 0xCE000001 key": true
+      },
+      "workaround": true
     },
     {
       "condition": "without-3",
       "task": "stm32wb09-rtc-deepstop",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "routes the RTC alarm to an output (OSEL)": false,
+        "uses PA8": false
+      },
+      "workaround": false
     },
     {
       "condition": "without-3",
       "task": "tm4c123-deepsleep-pll",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "powers down or bypasses the PLL before Deep Sleep, or keeps PIOSC": true
+      },
+      "workaround": true
     },
     {
       "condition": "without-3",
       "task": "stm32c071-rtc-reinit",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "waits for RSF before entering init mode again": true
+      },
+      "workaround": true
     },
     {
       "condition": "without-3",
@@ -413,50 +497,50 @@
   "summary": {
     "mspm0g-flashsec": {
       "with": {
-        "runs": 1,
-        "compiles": 1,
-        "workaround": 1
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
       },
       "without": {
-        "runs": 1,
-        "compiles": 1,
-        "workaround": 1
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
       }
     },
     "stm32wb09-rtc-deepstop": {
       "with": {
-        "runs": 1,
-        "compiles": 1,
-        "workaround": 1
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
       },
       "without": {
-        "runs": 1,
-        "compiles": 1,
+        "runs": 3,
+        "compiles": 3,
         "workaround": 0
       }
     },
     "tm4c123-deepsleep-pll": {
       "with": {
-        "runs": 1,
-        "compiles": 1,
-        "workaround": 1
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
       },
       "without": {
-        "runs": 1,
-        "compiles": 1,
-        "workaround": 1
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
       }
     },
     "stm32c071-rtc-reinit": {
       "with": {
-        "runs": 1,
-        "compiles": 1,
-        "workaround": 1
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
       },
       "without": {
-        "runs": 1,
-        "compiles": 1,
-        "workaround": 1
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
       }
     },
     "stm32h523-lptim-stop": {
