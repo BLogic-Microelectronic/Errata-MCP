@@ -166,11 +166,12 @@ UNICOMMUART_ERR_11 without listing them as affecting the device.
 Agent behaviour eval: give a coding agent tasks where a known erratum matters
 (for example an I2C driver on an affected STM32 revision), once with the MCP
 server and once without, and score whether the code avoids or works around the
-erratum. The 1.0 eval only checks that the right records come back. A pilot
-of four tasks ran on 2026-12-16 (`evals/behaviour/`): 4 of 4 answers applied
-the workaround with the server and 3 of 4 without. It shows the method works,
-not the size of the effect; a real set needs errata the model does not know
-from training and many more tasks.
+erratum. The 1.0 eval only checks that the right records come back. Eight
+tasks ran on 2026-12-16 with three runs per condition (`evals/behaviour/`):
+24 of 24 answers applied the workaround with the server and 13 of 24 without.
+The gap comes from three errata the model did not know. It is still a small,
+hand-picked set scored by text patterns; a fuller eval needs more tasks and
+checks that do not depend on how the code is written.
 
 Distribution work (PyPI package, git tags, GitHub releases, Dockerfile, Glama
 configuration) waits until the maintainers ask for it.

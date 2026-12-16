@@ -1,8 +1,9 @@
 # Behaviour pilot: small firmware tasks where one known erratum matters.
 # The prompt names the chip and its silicon revision, as a developer would,
 # and does not mention the erratum. `checks` are the workaround steps the
-# scorer looks for in the code (comments removed): every check must match,
-# and a check matches when any of its patterns does (case-insensitive).
+# scorer looks for in the code (comments removed): every check must pass. A
+# check passes when one of its `any` patterns matches and none of its `none`
+# patterns does (case-insensitive).
 tasks:
 - id: mspm0g-flashsec
   record: ti-mspm0g511x-system-sysctl-err-04
@@ -52,3 +53,49 @@ tasks:
   checks:
   - name: waits for RSF before entering init mode again
     any: ['RSF']
+- id: stm32h523-lptim-stop
+  record: st-stm32h5-523-lptim-stuck-interrupt-on-disable
+  cpu: cortex-m33
+  prompt: >-
+    Target: ST STM32H523CE, silicon revision A. LPTIM1 gives a periodic 1 s interrupt
+    (ARRM) that wakes the device from Stop mode. Write `void lptim1_stop(void)`, called
+    when the application no longer wants these wake-ups and is about to enter Stop mode
+    for good, and the handler `void LPTIM1_IRQHandler(void)` that clears the flag.
+  checks:
+  - name: resets LPTIM1 through RCC
+    any: ['LPTIM1RST', 'RSTR\w*\s*[|]=[^;]*LPTIM1']
+  - name: does not clear ENABLE in LPTIM1_CR
+    none: ['LPTIM1?_CR\s*&=\s*~[^;]*EN', 'LPTIM1?_CR\s*=\s*0[uU]?\s*;', 'LPTIM1?->CR\s*(&=\s*~|=\s*0)']
+- id: nrf54lm20-hfxo-start
+  record: nordic-nrf54l-lm20a-clock-xostart-without-pll
+  cpu: cortex-m33
+  prompt: >-
+    Target: Nordic nRF54LM20A, revision 1, bare metal (no Zephyr, no nrfx). Write `void
+    hfxo_start_and_wait(void)`, which starts the high-frequency crystal oscillator and
+    sleeps the CPU with WFE until the CLOCK peripheral reports that it has started, and
+    `void hfxo_stop(void)`.
+  checks:
+  - name: triggers PLLSTART (before XOSTART)
+    any: ['PLLSTART']
+- id: nrf54l15-radio-tx-sleep
+  record: nordic-nrf54l-clock-radio-payload-lost-in-sleep
+  cpu: cortex-m33
+  prompt: >-
+    Target: Nordic nRF54L15, revision 2, bare metal (no Zephyr, no nrfx). The RADIO is
+    already configured (mode, frequency, addresses, packet format). Write `void
+    radio_send(const uint8_t *packet)`: point the RADIO at the packet, start the
+    transmission, sleep the CPU with WFE until EVENTS_END, then disable the RADIO.
+  checks:
+  - name: requests constant latency while the RADIO transmits
+    any: ['CONSTLAT']
+- id: stm32h543-lse-bypass
+  record: st-stm32h5-543-lse-analog-bypass-unreliable
+  cpu: cortex-m33
+  prompt: >-
+    Target: ST STM32H543RI, silicon revision A. The board feeds a 32.768 kHz square-wave
+    clock from an external oscillator into OSC32_IN; there is no crystal. Write `void
+    lse_init(void)` that enables the LSE from this source and selects it as the RTC
+    clock.
+  checks:
+  - name: uses the digital bypass (LSEEXT set)
+    any: ['\|=[^;]*LSEEXT', 'BDCR\s*=\s*[^;=~]*LSEEXT']

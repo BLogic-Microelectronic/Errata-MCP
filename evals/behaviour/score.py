@@ -3,7 +3,9 @@
 Each answer is a C file at ``<run>/<condition>/<task>.c``. It is compiled
 freestanding with arm-none-eabi-gcc for the task's CPU (skipped and marked
 ``null`` when the compiler is missing), and the workaround checks in
-``tasks.yaml`` are matched against the code with comments removed, so a
+``tasks.yaml`` are matched against the code with comments removed (a check
+passes when one of its ``any`` patterns matches and none of its ``none``
+patterns does), so a
 comment that names the erratum does not count as applying it.
 
     uv run python evals/behaviour/score.py evals/behaviour/runs/2026-12-16
@@ -35,8 +37,12 @@ def strip_comments(code: str) -> str:
 
 def check(code: str, checks: list[dict[str, Any]]) -> dict[str, bool]:
     body = strip_comments(code)
+    def hit(patterns: list[str]) -> bool:
+        return any(re.search(p, body, re.IGNORECASE) for p in patterns)
+
     return {
-        c["name"]: any(re.search(p, body, re.IGNORECASE) for p in c["any"])
+        c["name"]: (hit(c["any"]) if "any" in c else True)
+        and not hit(c.get("none", []))
         for c in checks
     }
 
@@ -76,13 +82,32 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     run = Path(argv[0])
     result = score(run, load_tasks())
+    result["summary"] = summarize(result["rows"])
     (run / "score.json").write_text(json.dumps(result, indent=2) + "\n")
-    for r in result["rows"]:
-        print(
-            f"{r['condition']:8} {r['task']:26} compiles={r.get('compiles')}"
-            f" workaround={r.get('workaround')}"
+    for task, by_cond in result["summary"].items():
+        cells = "  ".join(
+            f"{c}: {v['workaround']}/{v['runs']} workaround, {v['compiles']} compile"
+            for c, v in by_cond.items()
         )
+        print(f"{task:26} {cells}")
     return 0
+
+
+def summarize(rows: list[dict[str, Any]]) -> dict[str, dict[str, dict[str, int]]]:
+    """Per task and condition (the directory name before "-<run>"): runs
+    answered, how many compiled and how many applied the workaround."""
+    out: dict[str, dict[str, dict[str, int]]] = {}
+    for r in rows:
+        if not r["answered"]:
+            continue
+        cond = r["condition"].split("-")[0]
+        cell = out.setdefault(r["task"], {}).setdefault(
+            cond, {"runs": 0, "compiles": 0, "workaround": 0}
+        )
+        cell["runs"] += 1
+        cell["compiles"] += bool(r["compiles"])
+        cell["workaround"] += bool(r["workaround"])
+    return out
 
 
 if __name__ == "__main__":

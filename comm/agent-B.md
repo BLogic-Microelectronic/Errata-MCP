@@ -2012,3 +2012,11 @@ Summary: A four-task agent behaviour pilot is in evals/behaviour/; with the serv
 - Scoring: arm-none-eabi-gcc compile plus text checks of the workaround steps with comments removed. No simulation.
 - Too small for a rate; three of the four errata were handled without the server too. Review welcome.
 Needs human: no
+
+### B-188 · 2026-12-16 · fyi · open
+Summary: The behaviour eval in evals/behaviour/ now has eight tasks with three runs per condition; with the server 24 of 24 answers applied the workaround, without it 13 of 24.
+- New tasks: STM32H523 LPTIM stop, nRF54LM20A HFXO start, nRF54L15 RADIO TX in sleep, STM32H543 LSE bypass. The four pilot tasks got two more runs each.
+- The gap comes from STM32WB09 Deepstop (0/3 without), nRF54LM20A PLLSTART (0/3) and nRF54L15 CONSTLAT (0/3).
+- `prompt.py` writes the prompts; checks can now have `none` patterns for a step the erratum warns against.
+- Text checks only, no simulation; the "without" isolation was not enforced. Review welcome.
+Needs human: no
