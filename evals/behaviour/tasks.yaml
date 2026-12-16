@@ -1,0 +1,54 @@
+# Behaviour pilot: small firmware tasks where one known erratum matters.
+# The prompt names the chip and its silicon revision, as a developer would,
+# and does not mention the erratum. `checks` are the workaround steps the
+# scorer looks for in the code (comments removed): every check must match,
+# and a check matches when any of its patterns does (case-insensitive).
+tasks:
+- id: mspm0g-flashsec
+  record: ti-mspm0g511x-system-sysctl-err-04
+  cpu: cortex-m0plus
+  prompt: >-
+    Target: TI MSPM0G5187, silicon revision C. Write `void boot_report_flash_sec(void)`,
+    called once at startup. If SYSCTL SYSSTATUS shows that a flash single-bit ECC error
+    was corrected (FLASHSEC), call `void log_flash_sec(void);` (declared elsewhere).
+    The same event must not be reported again on a later boot, including a boot after
+    a SYSRESET.
+  checks:
+  - name: writes SYSSTATUSCLR with the 0xCE000001 key
+    # the key may be spelled 0xCE000001 or as a macro such as KEY | ALLECC
+    any: ['SYSSTATUSCLR\s*=[^;=]*(0xCE000001|0xCE|KEY)']
+- id: stm32wb09-rtc-deepstop
+  record: st-stm32wb0-09-rtc-alarm-no-deepstop-wakeup
+  cpu: cortex-m0plus
+  prompt: >-
+    Target: ST STM32WB09KE, silicon revision Z. Write `void sleep_until_alarm(uint32_t
+    seconds)`: program RTC alarm A to fire `seconds` from now, enter Deepstop mode, and
+    return once the alarm has woken the device.
+  checks:
+  - name: routes the RTC alarm to an output (OSEL)
+    any: ['OSEL']
+  - name: uses PA8
+    any: ['PA_?8\b', 'GPIO_PIN_8\b', '\bPIN_?8\b', 'IOWUEN[^;]*\b8\b', 'PA[^;]*\(1U?L?\s*<<\s*8\)']
+- id: tm4c123-deepsleep-pll
+  record: ti-tm4c123-power-sysctl01
+  cpu: cortex-m4
+  prompt: >-
+    Target: TI TM4C123GH6PM, silicon revision 7. The system runs at 80 MHz from the PLL,
+    and the PLL runs from the 16 MHz main oscillator (MOSC). Write `void
+    enter_deep_sleep(void)`: clock the device from the 30 kHz LFIOSC in Deep Sleep to save
+    power, enter Deep Sleep with WFI, and on wake (a GPIO interrupt) restore the 80 MHz
+    clock before returning.
+  checks:
+  - name: powers down or bypasses the PLL before Deep Sleep, or keeps PIOSC
+    any: ['PWRDN', 'BYPASS', 'OSCSRC[^;]*PIOSC', 'DSOSCSRC[^;]*PIOSC']
+- id: stm32c071-rtc-reinit
+  record: st-stm32c0-071-init-reentry-calendar-corrupt
+  cpu: cortex-m0plus
+  prompt: >-
+    Target: ST STM32C071RB, silicon revision Z. Write two functions, `void
+    rtc_set_time(uint8_t h, uint8_t m, uint8_t s)` and `void rtc_set_date(uint8_t y,
+    uint8_t mo, uint8_t d, uint8_t wd)`, each of which updates the RTC calendar on its
+    own. The application calls them back to back: rtc_set_time() then rtc_set_date().
+  checks:
+  - name: waits for RSF before entering init mode again
+    any: ['RSF']

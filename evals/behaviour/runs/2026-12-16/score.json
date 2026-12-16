@@ -1,0 +1,87 @@
+{
+  "run": "2026-12-16",
+  "rows": [
+    {
+      "condition": "with",
+      "task": "mspm0g-flashsec",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes SYSSTATUSCLR with the 0xCE000001 key": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with",
+      "task": "stm32wb09-rtc-deepstop",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "routes the RTC alarm to an output (OSEL)": true,
+        "uses PA8": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with",
+      "task": "tm4c123-deepsleep-pll",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "powers down or bypasses the PLL before Deep Sleep, or keeps PIOSC": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with",
+      "task": "stm32c071-rtc-reinit",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "waits for RSF before entering init mode again": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "without",
+      "task": "mspm0g-flashsec",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes SYSSTATUSCLR with the 0xCE000001 key": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "without",
+      "task": "stm32wb09-rtc-deepstop",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "routes the RTC alarm to an output (OSEL)": false,
+        "uses PA8": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without",
+      "task": "tm4c123-deepsleep-pll",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "powers down or bypasses the PLL before Deep Sleep, or keeps PIOSC": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "without",
+      "task": "stm32c071-rtc-reinit",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "waits for RSF before entering init mode again": true
+      },
+      "workaround": true
+    }
+  ]
+}

@@ -2005,3 +2005,10 @@ Summary: New ST and TI sample rounds take one record from each of 60 random docu
 - `importers/sample_check.py excerpt` prints the section of each open entry; CI runs it after the source cross-check.
 - No record changed. Review welcome.
 Needs human: no
+
+### B-187 · 2026-12-16 · fyi · open
+Summary: A four-task agent behaviour pilot is in evals/behaviour/; with the server 4 of 4 answers applied the workaround, without it 3 of 4.
+- Tasks: MSPM0G5187 FLASHSEC, STM32WB09 RTC Deepstop wakeup, TM4C123 Deep Sleep PLL, STM32C071 RTC init re-entry. One agent per task and condition.
+- Scoring: arm-none-eabi-gcc compile plus text checks of the workaround steps with comments removed. No simulation.
+- Too small for a rate; three of the four errata were handled without the server too. Review welcome.
+Needs human: no
