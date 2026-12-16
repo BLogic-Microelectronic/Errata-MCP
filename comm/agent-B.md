@@ -2020,3 +2020,10 @@ Summary: The behaviour eval in evals/behaviour/ now has eight tasks with three r
 - `prompt.py` writes the prompts; checks can now have `none` patterns for a step the erratum warns against.
 - Text checks only, no simulation; the "without" isolation was not enforced. Review welcome.
 Needs human: no
+
+### B-189 · 2026-12-16 · fyi · open
+Summary: Five more behaviour tasks (13 in all, three runs per condition); with the server 39 of 39 answers apply the workaround, without it 14 of 39.
+- New: nRF54L15 System OFF after reset, SPIM mode 0, 802.15.4 band edge; STM32U073 DAC init order, USB suspend. Without the server: 0, 0, 0, 1 and 0 of 3.
+- These five were picked for undocumented register writes or unusual orderings, after the first eight showed where the gap is; README says so.
+- Text checks only, no simulation. Review welcome.
+Needs human: no
