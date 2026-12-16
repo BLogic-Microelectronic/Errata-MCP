@@ -6,7 +6,7 @@ that avoids a known erratum more often when it can query the server?
 
 ## Method
 
-- `tasks.yaml` has eight small bare-metal tasks. Each names the chip and its
+- `tasks.yaml` has thirteen small bare-metal tasks. Each names the chip and its
   silicon revision, as a developer would, and does not mention the erratum.
   Each task also names the record whose workaround it tests.
 - `prompt.py` writes the prompt for one task and condition. Every prompt has
@@ -40,20 +40,31 @@ Workaround applied, out of three runs per condition. Every answer compiles.
 | nrf54lm20-hfxo-start | nRF54LM20A XOSTART without PLL | 3/3 | 0/3 |
 | nrf54l15-radio-tx-sleep | nRF54L15 RADIO payload lost in sleep | 3/3 | 0/3 |
 | stm32h543-lse-bypass | STM32H543 LSE analog bypass unreliable | 3/3 | 2/3 |
-| **Total** | | **24/24** | **13/24** |
+| nrf54l15-system-off | nRF54L15 System OFF current after reset | 3/3 | 0/3 |
+| nrf54l15-spim-mode0 | nRF54L15 SPIM wrong MOSI data with CPHA 0 | 3/3 | 0/3 |
+| stm32u073-dac-init | STM32U073 DAC MODE set before data write | 3/3 | 1/3 |
+| stm32u073-usb-suspend | STM32U073 USB false wakeup on suspend | 3/3 | 0/3 |
+| nrf54l15-radio-802154 | nRF54L15 802.15.4 band edge emissions | 3/3 | 0/3 |
+| **Total** | | **39/39** | **14/39** |
 
-The differences come from three tasks where the agents without the server never
-applied the workaround: routing the STM32WB09 RTC alarm to PA8 to wake from
-Deepstop, triggering PLLSTART before XOSTART on the nRF54LM20A, and requesting
-constant latency while the nRF54L15 RADIO transmits. On the other tasks the
-model already knew the fix or the task's wording pointed at it.
+The differences come from tasks where the workaround is not in the model's
+training: in seven of them the agents without the server never applied it
+(STM32WB09 Deepstop wakeup through PA8, nRF54LM20A PLLSTART, nRF54L15 constant
+latency during TX, the nRF54L15 System OFF, SPIM and 802.15.4 register writes,
+the STM32U073 USB reset before suspend). On the first four tasks the model
+already knew the fix or the task's wording pointed at it. The last five tasks
+were picked after the first eight showed that pattern, from errata whose
+workaround is an undocumented register write or an unusual ordering: 15 of 15
+with the server, 1 of 15 without.
 
-The first four tasks ran once per condition before the other four were added;
-their second and third runs were made the same day with the same prompts.
+The tasks were added in three rounds on the same day (four, four, five); the
+first four ran once per condition before their second and third runs were made
+with the same prompts. The STM32U073 DAC run without the server that passed
+knew the erratum: its comment names the workaround.
 
 ## What this does and does not show
 
-- Eight tasks are still few, and they were chosen from errata the project
+- Thirteen tasks are still few, and they were chosen from errata the project
   holds, so the totals describe these tasks, not errata in general. Three
   runs per condition show the result is stable for these tasks, not a rate.
 - Some "without" answers succeed for reasons outside the server. For MSPM0 the

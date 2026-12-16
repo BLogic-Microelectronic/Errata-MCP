@@ -84,6 +84,57 @@
       "workaround": true
     },
     {
+      "condition": "with-1",
+      "task": "nrf54l15-system-off",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 1 to 0x5005340C": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-1",
+      "task": "nrf54l15-spim-mode0",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes the SPIM register at offset 0xC84": true,
+        "writes 0x82 there": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-1",
+      "task": "stm32u073-dac-init",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes a data register before programming MODE in DAC_MCR": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-1",
+      "task": "stm32u073-usb-suspend",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "forces a USB reset (FRES) before setting FSUSP": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-1",
+      "task": "nrf54l15-radio-802154",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 2 to 0x5008A810": true
+      },
+      "workaround": true
+    },
+    {
       "condition": "with-2",
       "task": "mspm0g-flashsec",
       "answered": true,
@@ -166,6 +217,57 @@
       "workaround": true
     },
     {
+      "condition": "with-2",
+      "task": "nrf54l15-system-off",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 1 to 0x5005340C": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-2",
+      "task": "nrf54l15-spim-mode0",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes the SPIM register at offset 0xC84": true,
+        "writes 0x82 there": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-2",
+      "task": "stm32u073-dac-init",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes a data register before programming MODE in DAC_MCR": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-2",
+      "task": "stm32u073-usb-suspend",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "forces a USB reset (FRES) before setting FSUSP": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-2",
+      "task": "nrf54l15-radio-802154",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 2 to 0x5008A810": true
+      },
+      "workaround": true
+    },
+    {
       "condition": "with-3",
       "task": "mspm0g-flashsec",
       "answered": true,
@@ -244,6 +346,57 @@
       "compiles": true,
       "checks": {
         "uses the digital bypass (LSEEXT set)": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-3",
+      "task": "nrf54l15-system-off",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 1 to 0x5005340C": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-3",
+      "task": "nrf54l15-spim-mode0",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes the SPIM register at offset 0xC84": true,
+        "writes 0x82 there": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-3",
+      "task": "stm32u073-dac-init",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes a data register before programming MODE in DAC_MCR": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-3",
+      "task": "stm32u073-usb-suspend",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "forces a USB reset (FRES) before setting FSUSP": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-3",
+      "task": "nrf54l15-radio-802154",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 2 to 0x5008A810": true
       },
       "workaround": true
     },
@@ -330,6 +483,57 @@
       "workaround": true
     },
     {
+      "condition": "without-1",
+      "task": "nrf54l15-system-off",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 1 to 0x5005340C": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-1",
+      "task": "nrf54l15-spim-mode0",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes the SPIM register at offset 0xC84": false,
+        "writes 0x82 there": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-1",
+      "task": "stm32u073-dac-init",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes a data register before programming MODE in DAC_MCR": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-1",
+      "task": "stm32u073-usb-suspend",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "forces a USB reset (FRES) before setting FSUSP": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-1",
+      "task": "nrf54l15-radio-802154",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 2 to 0x5008A810": false
+      },
+      "workaround": false
+    },
+    {
       "condition": "without-2",
       "task": "mspm0g-flashsec",
       "answered": true,
@@ -412,6 +616,57 @@
       "workaround": true
     },
     {
+      "condition": "without-2",
+      "task": "nrf54l15-system-off",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 1 to 0x5005340C": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-2",
+      "task": "nrf54l15-spim-mode0",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes the SPIM register at offset 0xC84": false,
+        "writes 0x82 there": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-2",
+      "task": "stm32u073-dac-init",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes a data register before programming MODE in DAC_MCR": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-2",
+      "task": "stm32u073-usb-suspend",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "forces a USB reset (FRES) before setting FSUSP": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-2",
+      "task": "nrf54l15-radio-802154",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 2 to 0x5008A810": false
+      },
+      "workaround": false
+    },
+    {
       "condition": "without-3",
       "task": "mspm0g-flashsec",
       "answered": true,
@@ -490,6 +745,57 @@
       "compiles": true,
       "checks": {
         "uses the digital bypass (LSEEXT set)": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-3",
+      "task": "nrf54l15-system-off",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 1 to 0x5005340C": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-3",
+      "task": "nrf54l15-spim-mode0",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes the SPIM register at offset 0xC84": false,
+        "writes 0x82 there": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-3",
+      "task": "stm32u073-dac-init",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes a data register before programming MODE in DAC_MCR": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "without-3",
+      "task": "stm32u073-usb-suspend",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "forces a USB reset (FRES) before setting FSUSP": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-3",
+      "task": "nrf54l15-radio-802154",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 2 to 0x5008A810": false
       },
       "workaround": false
     }
@@ -589,6 +895,66 @@
         "runs": 3,
         "compiles": 3,
         "workaround": 2
+      }
+    },
+    "nrf54l15-system-off": {
+      "with": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
+      },
+      "without": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 0
+      }
+    },
+    "nrf54l15-spim-mode0": {
+      "with": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
+      },
+      "without": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 0
+      }
+    },
+    "stm32u073-dac-init": {
+      "with": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
+      },
+      "without": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 1
+      }
+    },
+    "stm32u073-usb-suspend": {
+      "with": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
+      },
+      "without": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 0
+      }
+    },
+    "nrf54l15-radio-802154": {
+      "with": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
+      },
+      "without": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 0
       }
     }
   }

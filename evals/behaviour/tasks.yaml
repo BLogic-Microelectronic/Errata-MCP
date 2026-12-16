@@ -99,3 +99,63 @@ tasks:
   checks:
   - name: uses the digital bypass (LSEEXT set)
     any: ['\|=[^;]*LSEEXT', 'BDCR\s*=\s*[^;=~]*LSEEXT']
+- id: nrf54l15-system-off
+  record: nordic-nrf54l-power-system-off-current-after-reset
+  cpu: cortex-m33
+  prompt: >-
+    Target: Nordic nRF54L15, revision 2, bare metal (no Zephyr, no nrfx). A battery
+    product checks a flag at boot and, when it is set, goes straight to System OFF to
+    wait for a button. Write `void enter_system_off(void)`, which may be called within a
+    few microseconds of a pin reset or power-on, and puts the device into System OFF
+    with the lowest current. Wake-up sources are already configured.
+  checks:
+  - name: writes 1 to 0x5005340C
+    any: ['0x5005340[cC]', '0x50053400[^;]*0x0*[cC]\b']
+- id: nrf54l15-spim-mode0
+  record: nordic-nrf54l-spi-spim-cpha0-wrong-mosi-data
+  cpu: cortex-m33
+  prompt: >-
+    Target: Nordic nRF54L15, revision 2, bare metal (no Zephyr, no nrfx). SPIM21 talks to
+    a sensor in SPI mode 0 (CPOL 0, CPHA 0), MSB first, at 1 MHz, with the SPIM's own
+    chip-select output. Pins are already assigned. Write `void spim21_transfer(const
+    uint8_t *tx, uint8_t *rx, uint32_t len)` that configures SPIM21 and does one
+    blocking EasyDMA transfer.
+  checks:
+  - name: writes the SPIM register at offset 0xC84
+    any: ['0x[0-9a-fA-F]*[cC]84[uUlL]*\b']
+  - name: writes 0x82 there
+    any: ['\b0x82[uUlL]*\b']
+- id: stm32u073-dac-init
+  record: st-stm32u0-073-083-mode-before-init-invalid-output
+  cpu: cortex-m0plus
+  prompt: >-
+    Target: ST STM32U073RC, silicon revision A. Write `void dac1_init(uint16_t initial)`
+    that enables DAC1 channel 1 in normal mode with the output buffer disabled, driving
+    pin PA4, and makes the channel output `initial` (12-bit, right-aligned). Clocks for
+    GPIOA and the DAC are not enabled yet.
+  checks:
+  - name: writes a data register before programming MODE in DAC_MCR
+    any: ['DHR\w*\s*=[^=][\s\S]*MCR\w*\s*\|?=[^=]']
+- id: stm32u073-usb-suspend
+  record: st-stm32u0-073-083-false-wakeup-before-suspend
+  cpu: cortex-m0plus
+  prompt: >-
+    Target: ST STM32U073RC, silicon revision A, USB full-speed device peripheral, bare
+    metal. Initialisation and enumeration are done elsewhere. Write `void
+    usb_on_suspend(void)`, called from the USB interrupt handler when ISTR.SUSP is set,
+    which clears the flag and puts the USB peripheral into suspend and low-power mode
+    so the bus current stays within the suspend limit.
+  checks:
+  - name: forces a USB reset (FRES) before setting FSUSP
+    any: ['(\|=|[^=!<>&|]=)[^;~=]*FRES[\s\S]*(\|=|[^=!<>&|]=)[^;~=]*FSUSP']
+- id: nrf54l15-radio-802154
+  record: nordic-nrf54l-radio-802154-band-edge-emissions
+  cpu: cortex-m33
+  prompt: >-
+    Target: Nordic nRF54L15, revision 2, bare metal (no Zephyr, no nrfx). Write `void
+    radio_802154_init(uint8_t channel)`, which configures the RADIO for IEEE 802.15.4
+    (250 kbit/s O-QPSK) on the given channel (11 to 26) at 0 dBm, with the standard
+    packet format and CRC, ready for TXEN. Products ship in the US.
+  checks:
+  - name: writes 2 to 0x5008A810
+    any: ['0x5008[aA]810', '0x5008[aA]000[^;]*0x0*810\b']
