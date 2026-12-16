@@ -56,7 +56,12 @@
     {
       "condition": "with-1",
       "task": "nrf54lm20-hfxo-start",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "triggers PLLSTART (before XOSTART)": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-1",
@@ -102,7 +107,12 @@
     {
       "condition": "with-2",
       "task": "nrf54lm20-hfxo-start",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "triggers PLLSTART (before XOSTART)": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-2",
@@ -148,7 +158,12 @@
     {
       "condition": "with-3",
       "task": "nrf54lm20-hfxo-start",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "triggers PLLSTART (before XOSTART)": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-3",
@@ -215,7 +230,12 @@
     {
       "condition": "without-1",
       "task": "nrf54lm20-hfxo-start",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "triggers PLLSTART (before XOSTART)": false
+      },
+      "workaround": false
     },
     {
       "condition": "without-1",
@@ -261,7 +281,12 @@
     {
       "condition": "without-2",
       "task": "nrf54lm20-hfxo-start",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "triggers PLLSTART (before XOSTART)": false
+      },
+      "workaround": false
     },
     {
       "condition": "without-2",
@@ -307,7 +332,12 @@
     {
       "condition": "without-3",
       "task": "nrf54lm20-hfxo-start",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "triggers PLLSTART (before XOSTART)": false
+      },
+      "workaround": false
     },
     {
       "condition": "without-3",
@@ -379,6 +409,18 @@
         "runs": 3,
         "compiles": 3,
         "workaround": 2
+      }
+    },
+    "nrf54lm20-hfxo-start": {
+      "with": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
+      },
+      "without": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 0
       }
     }
   }
