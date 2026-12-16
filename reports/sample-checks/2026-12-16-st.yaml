@@ -443,8 +443,8 @@ entries:
     title: Cortex-M7 data cache in write-through mode can return stale data to a load
     workaround_status: none
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: 'ES0334 rev 9, Arm 1259864: "no direct workaround", then two recommendations (MPU write-back, or disable the cache), kept as 2 steps under status none.'
 - record: st-stm32g0-081-ne-set-with-onebit
   file: data/st/stm32g0/errata-es0412.yaml
   document_id: ES0412
@@ -608,8 +608,8 @@ entries:
     title: I3C controller does not stall SCL on the address ACK after a frame start
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: 'ES0565 rev 9, 2.15.2: two workaround paragraphs (NOARBH = 0, then a longer SCLL_OD) across a page break.'
 - record: st-stm32h5-5ef-sram2-ecc-address-missing-bit14
   file: data/st/stm32h5/errata-es0639.yaml
   document_id: ES0639
@@ -1034,8 +1034,8 @@ entries:
     title: RTC alarm cannot wake the device from Deepstop internally
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: 'ES0584 rev 3, 2.5.1: one workaround sentence (output the alarm on PA8 and use it as the Deepstop wakeup pin), kept as 2 steps.'
 - record: st-stm32wb0-05z-smps-bom1-4mhz
   file: data/st/stm32wb0/errata-es0631.yaml
   document_id: ES0631

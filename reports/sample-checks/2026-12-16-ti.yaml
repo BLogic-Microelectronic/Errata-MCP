@@ -43,8 +43,8 @@ entries:
     title: An FPU-to-CPU register move after a 2p FPU instruction can read the old register value
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: 'SPRZ439 rev I, 3.2: revisions 0, A, B, D; the workaround (three NOPs or unrelated instructions, code generation tools v6.2.0 and later) read in the PDF, past the end of the CI excerpt.'
 - record: ti-msp430f5239-power-pmm9
   file: data/ti/msp430f5239/errata-slaz544.yaml
   document_id: SLAZ544
@@ -218,8 +218,8 @@ entries:
     title: Trace shows the wrong instruction after leaving a conditional-jump loop
     workaround_status: none
     steps: 0
-  verdict: null
-  note: null
+  verdict: match
+  note: 'SLAZ285 rev AA, CPU37: "Workaround None".'
 - record: ti-msp430f5504-clock-ucs7
   file: data/ti/msp430f5504/errata-slaz295.yaml
   document_id: SLAZ295
@@ -399,8 +399,8 @@ entries:
     title: Trace shows the wrong instruction after leaving a conditional-jump loop
     workaround_status: none
     steps: 0
-  verdict: null
-  note: null
+  verdict: match
+  note: 'SLAZ313 rev AE, CPU37: "Workaround None".'
 - record: ti-msp430f5636-rom-usb11
   file: data/ti/msp430f5636/errata-slaz321.yaml
   document_id: SLAZ321
@@ -1127,8 +1127,8 @@ entries:
     title: Cortex-M4 r0p0 BRCHSTAT can report a not-taken branch in an IT block as unconditional
     workaround_status: none
     steps: 0
-  verdict: null
-  note: null
+  verdict: match
+  note: 'SPMZ637 rev 3.0, Arm 740454: "No workaround is possible."'
 - record: ti-tm4c123-power-sysctl01
   file: data/ti/tm4c123/errata-spmz849.yaml
   document_id: SPMZ849

@@ -11,9 +11,12 @@ title, the summary, the trigger conditions and the workaround steps.
     # after filling every verdict (match or mismatch) and note
     uv run python importers/sample_check.py summary reports/sample-checks/2026-12-15.yaml
 
-    # 60 records from one manufacturer: 4 from each of 15 random data files
-    uv run python importers/sample_check.py pick --vendor st --docs 15 --per-doc 4 \
-        --seed 2026121560 --checked-on 2026-12-15 -o reports/sample-checks/2026-12-15-st.yaml
+    # 60 records from one manufacturer: one from each of 60 random documents
+    uv run python importers/sample_check.py pick --vendor st --docs 60 --per-doc 1 \
+        --seed 2026121660 --checked-on 2026-12-16 -o reports/sample-checks/2026-12-16-st.yaml
+    # print the section of each entry still without a verdict (CI does this too)
+    uv run python importers/sample_check.py excerpt --pdf-dir .cache/source-pdfs --fetch \
+        reports/sample-checks/2026-12-16-st.yaml
 
 A verdict is `match`, `mismatch` or `unverifiable`. `unverifiable` means the
 document as read could not settle a checked value, for example a summary table
@@ -30,6 +33,8 @@ in its own pull request.
 | 2026-12-15 | 10 from 10 documents added since 2026-12-14 | 9 | 1 (TI CPU31 workaround status; the 26 CPU31 records were fixed the same day) | 0 |
 | 2026-12-15-st | 60 ST records, 4 from each of 15 random data files | 60 | 0 | 0 |
 | 2026-12-15-ti | 60 TI records, 4 from each of 15 random data files | 60 (4 first left unverifiable, then settled by the table checks below) | 0 | 0 |
+| 2026-12-16-st | 60 ST records, one from each of 60 random documents (seed 2026121660) | 60 | 0 | 0 |
+| 2026-12-16-ti | 60 TI records, one from each of 60 random documents (seed 2026121660) | 60 | 0 | 0 |
 
 ### What the 60-record rounds show
 
@@ -37,14 +42,23 @@ Each entry compares the affected silicon revisions, the fixed revision, the
 title, the workaround status and the number of workaround steps with the
 errata sheet, read through a text copy of the vendor's PDF.
 
-- **ST:** 60 of 60 match. With no mismatch in 60, the error rate for these
-  fields is below about 5% at 95% confidence (rule of three, 3/60). The
-  records come from 15 documents, four from each, so the bound is somewhat
-  optimistic for the whole set of 122 ST documents.
-- **TI:** 60 of 60 match (bound about 5%). Four MSP430 entries were first
-  left unverifiable: their erratum affects only some of the document's
-  revisions, and the text copy does not keep which column each check mark is
-  in. They were then settled against the table layout, as below.
+- **Clustered rounds (2026-12-15):** 60 of 60 ST and 60 of 60 TI records
+  matched, but each round took four records from each of only 15 documents.
+  Records from one document were written in the same way, often in the same
+  session, so they are not independent, and those rounds give no usable error
+  bound for the documents they did not sample. The 5% bound once stated for them is
+  withdrawn.
+- **Independent rounds (2026-12-16):** one record from each of 60 documents
+  drawn at random, without replacement, from the 123 ST and 189 TI data files
+  in `data/` (a file holds the records from one errata sheet). With no mismatch in 60, the one-sided 95% upper bound
+  (Clopper-Pearson, 1 - 0.05^(1/60)) is 4.9% for each manufacturer. It bounds
+  the document-weighted error rate for the checked fields: the chance that a
+  record picked by first picking a document, then a record in it, is wrong.
+  It says less about a document with many records than about the average
+  document, and nothing about the fields that are not checked. Drawing
+  documents without replacement from a finite set makes the bound slightly
+  conservative. ST and TI are not pooled: the two were written by different
+  importers.
 - **TI revision tables:** on 2026-12-15, 729 of the 8,041 TI records had a partial
   revision list or a fixed revision. All of them are checked on every CI run
   against their PDF's summary table read with its layout
