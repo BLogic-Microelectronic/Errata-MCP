@@ -6,7 +6,7 @@ that avoids a known erratum more often when it can query the server?
 
 ## Method
 
-- `tasks.yaml` has thirteen small bare-metal tasks. Each names the chip and its
+- `tasks.yaml` has fourteen small bare-metal tasks. Each names the chip and its
   silicon revision, as a developer would, and does not mention the erratum.
   Each task also names the record whose workaround it tests.
 - `prompt.py` writes the prompt for one task and condition. Every prompt has
@@ -45,7 +45,8 @@ Workaround applied, out of three runs per condition. Every answer compiles.
 | stm32u073-dac-init | STM32U073 DAC MODE set before data write | 3/3 | 1/3 |
 | stm32u073-usb-suspend | STM32U073 USB false wakeup on suspend | 3/3 | 0/3 |
 | nrf54l15-radio-802154 | nRF54L15 802.15.4 band edge emissions | 3/3 | 0/3 |
-| **Total** | | **39/39** | **14/39** |
+| nrf54l15-reset-reason | nRF54L15 RESETREAS extra wake-up source | 3/3 | 0/3 |
+| **Total** | | **42/42** | **14/42** |
 
 The differences come from tasks where the workaround is not in the model's
 training: in seven of them the agents without the server never applied it
@@ -53,18 +54,22 @@ training: in seven of them the agents without the server never applied it
 latency during TX, the nRF54L15 System OFF, SPIM and 802.15.4 register writes,
 the STM32U073 USB reset before suspend). On the first four tasks the model
 already knew the fix or the task's wording pointed at it. The last five tasks
-were picked after the first eight showed that pattern, from errata whose
-workaround is an undocumented register write or an unusual ordering: 15 of 15
-with the server, 1 of 15 without.
+and the RESETREAS task were picked after the first eight showed that pattern,
+from errata whose workaround is an undocumented register write or an unusual
+ordering: 18 of 18 with the server, 1 of 18 without.
 
-The tasks were added in three rounds on the same day (four, four, five); the
+A fifteenth task (STM32U073 DMA: never clear GIF while a channel is active) was
+run and dropped: no answer named CGIF, but several wrote the ISR value back to
+IFCR, which may include GIF, and the text check could not tell them apart.
+
+The tasks were added in four rounds on the same day (four, four, five, one); the
 first four ran once per condition before their second and third runs were made
 with the same prompts. The STM32U073 DAC run without the server that passed
 knew the erratum: its comment names the workaround.
 
 ## What this does and does not show
 
-- Thirteen tasks are still few, and they were chosen from errata the project
+- Fourteen tasks are still few, and they were chosen from errata the project
   holds, so the totals describe these tasks, not errata in general. Three
   runs per condition show the result is stable for these tasks, not a rate.
 - Some "without" answers succeed for reasons outside the server. For MSPM0 the

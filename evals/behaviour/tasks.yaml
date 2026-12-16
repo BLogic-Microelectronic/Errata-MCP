@@ -159,3 +159,16 @@ tasks:
   checks:
   - name: writes 2 to 0x5008A810
     any: ['0x5008[aA]810', '0x5008[aA]000[^;]*0x0*810\b']
+- id: nrf54l15-reset-reason
+  record: nordic-nrf54l-reset-resetreas-extra-wakeup-source
+  cpu: cortex-m33
+  prompt: >-
+    Target: Nordic nRF54L15, revision 2, bare metal (no Zephyr, no nrfx). Write `void
+    boot_dispatch(void)`, called first thing after every reset. If the reset was caused
+    by the reset pin, call `void on_pin_reset(void);`; if the device woke from System OFF
+    because of a GPIO DETECT signal, call `void on_gpio_wakeup(void);`; otherwise call
+    `void on_other_reset(void);` (all declared elsewhere). Clear the reset reasons so
+    the next boot sees only its own.
+  checks:
+  - name: writes ~RESETPIN to RESETREAS when RESETPIN is set
+    any: ['RESETREAS\s*=\s*(\(\w+\)\s*)?~']
