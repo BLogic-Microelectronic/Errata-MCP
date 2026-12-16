@@ -177,7 +177,7 @@ def problems(
     return out
 
 
-EXCERPT_LINES = 40
+EXCERPT_LINES = 60
 
 
 def _source_tables():
@@ -207,7 +207,13 @@ def excerpt(text: str, where: str, page: int | None) -> list[str]:
         near = " ".join(lines[i : i + 12])
         return bool(re.search(r"Description|Workaround|Category|Function", near))
 
-    start = next((i for i in found if body(i)), found[-1] if found else None)
+    start = next((i for i in reversed(found) if body(i)), found[-1] if found else None)
+    number = re.search(r"\d{5,}", where)
+    if start is None and number:
+        start = next(
+            (i for i, line in enumerate(lines) if number.group() in line and body(i)),
+            None,
+        )
     if start is not None:
         out = lines[start : start + EXCERPT_LINES]
     elif page:
