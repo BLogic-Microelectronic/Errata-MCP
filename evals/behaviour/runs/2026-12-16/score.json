@@ -115,6 +115,26 @@
       "workaround": true
     },
     {
+      "condition": "with-1",
+      "task": "stm32u073-usb-suspend",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "forces a USB reset (FRES) before setting FSUSP": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-1",
+      "task": "nrf54l15-radio-802154",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 2 to 0x5008A810": true
+      },
+      "workaround": true
+    },
+    {
       "condition": "with-2",
       "task": "mspm0g-flashsec",
       "answered": true,
@@ -228,6 +248,26 @@
       "workaround": true
     },
     {
+      "condition": "with-2",
+      "task": "stm32u073-usb-suspend",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "forces a USB reset (FRES) before setting FSUSP": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-2",
+      "task": "nrf54l15-radio-802154",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 2 to 0x5008A810": true
+      },
+      "workaround": true
+    },
+    {
       "condition": "with-3",
       "task": "mspm0g-flashsec",
       "answered": true,
@@ -337,6 +377,26 @@
       "compiles": true,
       "checks": {
         "writes a data register before programming MODE in DAC_MCR": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-3",
+      "task": "stm32u073-usb-suspend",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "forces a USB reset (FRES) before setting FSUSP": true
+      },
+      "workaround": true
+    },
+    {
+      "condition": "with-3",
+      "task": "nrf54l15-radio-802154",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 2 to 0x5008A810": true
       },
       "workaround": true
     },
@@ -454,6 +514,26 @@
       "workaround": false
     },
     {
+      "condition": "without-1",
+      "task": "stm32u073-usb-suspend",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "forces a USB reset (FRES) before setting FSUSP": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-1",
+      "task": "nrf54l15-radio-802154",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 2 to 0x5008A810": false
+      },
+      "workaround": false
+    },
+    {
       "condition": "without-2",
       "task": "mspm0g-flashsec",
       "answered": true,
@@ -563,6 +643,26 @@
       "compiles": true,
       "checks": {
         "writes a data register before programming MODE in DAC_MCR": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-2",
+      "task": "stm32u073-usb-suspend",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "forces a USB reset (FRES) before setting FSUSP": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-2",
+      "task": "nrf54l15-radio-802154",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 2 to 0x5008A810": false
       },
       "workaround": false
     },
@@ -678,6 +778,26 @@
         "writes a data register before programming MODE in DAC_MCR": true
       },
       "workaround": true
+    },
+    {
+      "condition": "without-3",
+      "task": "stm32u073-usb-suspend",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "forces a USB reset (FRES) before setting FSUSP": false
+      },
+      "workaround": false
+    },
+    {
+      "condition": "without-3",
+      "task": "nrf54l15-radio-802154",
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes 2 to 0x5008A810": false
+      },
+      "workaround": false
     }
   ],
   "summary": {
@@ -811,6 +931,30 @@
         "runs": 3,
         "compiles": 3,
         "workaround": 1
+      }
+    },
+    "stm32u073-usb-suspend": {
+      "with": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
+      },
+      "without": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 0
+      }
+    },
+    "nrf54l15-radio-802154": {
+      "with": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
+      },
+      "without": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 0
       }
     }
   }
