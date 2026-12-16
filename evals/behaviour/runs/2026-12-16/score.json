@@ -107,7 +107,12 @@
     {
       "condition": "with-1",
       "task": "stm32u073-dac-init",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes a data register before programming MODE in DAC_MCR": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-2",
@@ -215,7 +220,12 @@
     {
       "condition": "with-2",
       "task": "stm32u073-dac-init",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes a data register before programming MODE in DAC_MCR": true
+      },
+      "workaround": true
     },
     {
       "condition": "with-3",
@@ -323,7 +333,12 @@
     {
       "condition": "with-3",
       "task": "stm32u073-dac-init",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes a data register before programming MODE in DAC_MCR": true
+      },
+      "workaround": true
     },
     {
       "condition": "without-1",
@@ -431,7 +446,12 @@
     {
       "condition": "without-1",
       "task": "stm32u073-dac-init",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes a data register before programming MODE in DAC_MCR": false
+      },
+      "workaround": false
     },
     {
       "condition": "without-2",
@@ -539,7 +559,12 @@
     {
       "condition": "without-2",
       "task": "stm32u073-dac-init",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes a data register before programming MODE in DAC_MCR": false
+      },
+      "workaround": false
     },
     {
       "condition": "without-3",
@@ -647,7 +672,12 @@
     {
       "condition": "without-3",
       "task": "stm32u073-dac-init",
-      "answered": false
+      "answered": true,
+      "compiles": true,
+      "checks": {
+        "writes a data register before programming MODE in DAC_MCR": true
+      },
+      "workaround": true
     }
   ],
   "summary": {
@@ -769,6 +799,18 @@
         "runs": 3,
         "compiles": 3,
         "workaround": 0
+      }
+    },
+    "stm32u073-dac-init": {
+      "with": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 3
+      },
+      "without": {
+        "runs": 3,
+        "compiles": 3,
+        "workaround": 1
       }
     }
   }
