@@ -122,9 +122,9 @@ tasks:
     blocking EasyDMA transfer.
   checks:
   - name: writes the SPIM register at offset 0xC84
-    any: ['0x[0-9a-fA-F]*[cC]84[uU]?\b']
+    any: ['0x[0-9a-fA-F]*[cC]84[uUlL]*\b']
   - name: writes 0x82 there
-    any: ['\b0x82[uU]?\b']
+    any: ['\b0x82[uUlL]*\b']
 - id: stm32u073-dac-init
   record: st-stm32u0-073-083-mode-before-init-invalid-output
   cpu: cortex-m0plus
