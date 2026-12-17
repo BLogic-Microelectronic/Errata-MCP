@@ -933,6 +933,42 @@ both at the same literature number and revision.
 - Every revision history ends "Changes from May 29, 2018 to May 11, 2021",
   so 2021-05-11 is used.
 
+### MSP430F15x, F16x, F161x (SLAZ142 to SLAZ150)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ142, MSP430F155 Microcontroller Errata | I (2021-05-11) | 26 |
+| SLAZ143, MSP430F156 Microcontroller Errata | I (2021-05-11) | 26 |
+| SLAZ144, MSP430F157 Microcontroller Errata | I (2021-05-11) | 26 |
+| SLAZ145, MSP430F1610 Microcontroller Errata | I (2021-05-17) | 27 |
+| SLAZ146, MSP430F1611 Microcontroller Errata | I (2021-05-17) | 27 |
+| SLAZ147, MSP430F1612 Microcontroller Errata | I (2021-05-17) | 27 |
+| SLAZ148, MSP430F167 Microcontroller Errata | I (2021-05-11) | 26 |
+| SLAZ149, MSP430F168 Microcontroller Errata | I (2021-05-11) | 26 |
+| SLAZ150, MSP430F169 Microcontroller Errata | I (2021-05-11) | 26 |
+
+- Found through each part's product page (or the search result that gave
+  the sheet). The tables, section 5.3 and the revision histories were read
+  from the PDFs, and for SLAZ142, SLAZ143, SLAZ145 and SLAZ146 also from
+  TI's HTML version, where each mark is in its own table cell.
+- The PDF text does not show the column of a partial row. The HTML tables
+  mark DAC4 and US14 for revisions B and C and XOSC4 for revision B only
+  (SLAZ142, SLAZ143), and DAC4 and US14 for revision A only (SLAZ145,
+  SLAZ146). SLAZ144, SLAZ148, SLAZ149, SLAZ150 and SLAZ147 have the same
+  advisories with the same mark counts and were given the same columns;
+  the CI table check (source_tables.py) compares every sheet with its PDF.
+- Section 5.3 of each sheet says the device does not support reading the
+  hardware revision from memory, so the maps use the package-marking
+  letter: revisions B to E (F15x, F16x) and A, B (F161x).
+- TA12, TA16, TA21, TAB22 and CPU4 reuse the SLAZ440K summaries; ADC18,
+  ADC25, DAC4, TB2, TB16, TB24, US14, US15 and WDG2 the SLAZ363L ones; MPY2
+  the SLAZ354J one and BCL5 the SLAZ125F one. I2C7 to I2C16 (the USART's
+  I2C mode), XOSC4 and CPU41 are new summaries written from SLAZ142I and
+  SLAZ145I.
+- Revision histories: the F15x and F16x sheets and SLAZ147 end "Changes
+  from October 9, 2019 to May 11, 2021" (SLAZ147: "... to May 17, 2021");
+  SLAZ145 and SLAZ146 end "Changes from May 12, 2021 to May 17, 2021".
+
 ### MSP430F677x, MSP430F676x and MSP430F67791 (parts without the A suffix)
 
 | Document | Revision (date) | Records |
