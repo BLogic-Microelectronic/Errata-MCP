@@ -1785,6 +1785,45 @@ both at the same literature number and revision.
   The HTML title of SLAZ184 also names MSP430F249-EP; only the base part is
   recorded.
 
+### MSP430F2416 to F2419, MSP430F2616 to F2619, MSP430F2481 and F2491 (SLAZ176 to SLAZ179, SLAZ183, SLAZ185, SLAZ186 to SLAZ189)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ176, MSP430F2416 Microcontroller Errata | T (2021-05-19) | 36 |
+| SLAZ177, MSP430F2417 Microcontroller Errata | T (2021-05-19) | 36 |
+| SLAZ178, MSP430F2418 Microcontroller Errata | T (2021-05-19) | 36 |
+| SLAZ179, MSP430F2419 Microcontroller Errata | S (2021-05-19) | 36 |
+| SLAZ186, MSP430F2616 Microcontroller Errata | T (2021-05-19) | 40 |
+| SLAZ187, MSP430F2617 Microcontroller Errata | T (2021-05-19) | 40 |
+| SLAZ188, MSP430F2618 Microcontroller Errata | T (2021-05-19) | 40 |
+| SLAZ189, MSP430F2619 Microcontroller Errata | T (2021-05-19) | 40 |
+| SLAZ183, MSP430F2481 Microcontroller Errata | P (2021-05-11) | 35 |
+| SLAZ185, MSP430F2491 Microcontroller Errata | P (2021-05-11) | 35 |
+
+- Found through web searches that returned each sheet's HTML pages. The
+  advisory tables (sections 1 to 4), section 5.3 and the revision histories
+  were read from TI's HTML document viewer; the new advisory texts from
+  SLAZ176T (CPU8) and SLAZ186T (DMA3, DMA13).
+- The MSP430F241x sheets list the same 36 advisories and the MSP430F261x
+  sheets the same 40 (the F241x set plus DAC4, DMA3, DMA4 and DMA13), all
+  for revisions H, F and E; the tables have no revision G column, so the
+  maps have none either. Section 4 holds CPU8, CPU16 and CPU19, section 3
+  JTAG23, section 2 nothing.
+- New summaries: CPU8 (odd SP value has its LSB cleared on first use; IAR
+  and the TI compiler are listed as not affected, MSP430-GCC needs
+  -msilicon-errata=cpu8), DMA3 (16-bit read-modify-write corrupts DMAxSA or
+  DMAxDA) and DMA13 (DMAONFETCH = 0 can upset code execution). CPU16 reuses
+  SLAZ281, DMA4 SLAZ281 and DAC4 SLAZ363 after the texts were compared; the
+  rest reuse the MSP430F233 (SLAZ170P) and MSP430F2274 (SLAZ169O) records.
+- Section 5.3 says the devices do not support reading the hardware revision
+  from memory, so the maps use the package marking. The revision histories
+  end "Changes from April 21, 2020 to May 19, 2021" (SLAZ179S: from February
+  20, 2020), so 2021-05-19 is used.
+- SLAZ183P (MSP430F2481) and SLAZ185P (MSP430F2491) list the same 35
+  advisories as SLAZ181P (MSP430F2471) for revisions A to E and reuse its
+  records; their histories end "Changes from October 9, 2019 to May 11,
+  2021", so 2021-05-11 is used.
+
 ### MSP430FR5857/FR5867/FR58471/FR58671 and MSP430FR5888/FR5889/FR58891/FR6887/FR6889
 
 | Document | Revision (date) | Records |
