@@ -933,6 +933,43 @@ both at the same literature number and revision.
 - Every revision history ends "Changes from May 29, 2018 to May 11, 2021",
   so 2021-05-11 is used.
 
+### MSP430F13x, F14x, F14x1 (SLAZ134 to SLAZ141)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ134, MSP430F133 Microcontroller Errata | J (2021-05-11) | 33 |
+| SLAZ135, MSP430F135 Microcontroller Errata | J (2021-05-11) | 33 |
+| SLAZ136, MSP430F147 Microcontroller Errata | J (2021-05-11) | 34 |
+| SLAZ137, MSP430F1471 Microcontroller Errata | J (2021-05-11) | 25 |
+| SLAZ138, MSP430F148 Microcontroller Errata | J (2021-05-11) | 34 |
+| SLAZ139, MSP430F1481 Microcontroller Errata | J (2021-05-11) | 25 |
+| SLAZ140, MSP430F149 Microcontroller Errata | J (2021-05-11) | 34 |
+| SLAZ141, MSP430F1491 Microcontroller Errata | J (2021-05-11) | 25 |
+
+- Found through each part's product page (or the search result that gave
+  the sheet). The tables, section 5.3, the revision histories and the
+  advisory texts were read from the PDFs; every sheet's revision history
+  ends "Changes from October 9, 2019 to May 11, 2021", so 2021-05-11 is
+  used.
+- Section 5.3 says the devices do not support reading the hardware
+  revision from memory, so the maps use the package-marking letter. The
+  tables have ten revision columns: AE, AD, AB, AA, S, Q, O, N, M and L.
+- ADC11 (ADC12 leakage after a conversion) has a single mark in the five
+  sheets with an ADC12. Neither the PDF text nor TI's HTML version, as read
+  here, shows which column it is in; the column (L) was taken from the CI
+  table check (source_tables.py), which places marks by their position in
+  `pdftotext -layout` output. Every other advisory is marked for all ten
+  revisions. The MSP430F1471, F1481 and F1491 sheets list no ADC
+  advisories.
+- TA12, TA16, TA21, TAB22, EEM20 and CPU4 reuse the SLAZ440K summaries;
+  ADC18, ADC25, TB2, TB16, TB24, US14, US15 and WDG2 the SLAZ363L ones;
+  MPY2 the SLAZ354J one; BCL5, PORT3, RES4, BSL5 and US13 the SLAZ125F and
+  SLAZ128H ones. ADC1, ADC5, ADC7 to ADC11, RES3, TB1, TB3, TB4, TB14, BSL3
+  and BSL4 are new summaries written from SLAZ135J and SLAZ136J.
+- The revision names AA, AB, AD and AE are kept as printed on the package;
+  the revision map schema was widened to take two upper-case letters for
+  them (SCHEMA_PROPOSALS.md P24).
+
 ### MSP430F15x, F16x, F161x (SLAZ142 to SLAZ150)
 
 | Document | Revision (date) | Records |
