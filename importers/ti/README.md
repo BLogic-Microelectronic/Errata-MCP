@@ -944,6 +944,41 @@ both at the same literature number and revision.
   (written from SLAZ190G) and FLASH19, LCDA3, LCDA5, LCDA7 and USCI28
   (written from SLAZ192L) are new summaries.
 
+### MSP430F43x, F43x1, F44x, F44x1 (SLAZ204 to SLAZ216)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ204, MSP430F435 Microcontroller Errata | H (2021-05-11) | 22 |
+| SLAZ206, MSP430F436 Microcontroller Errata | H (2021-05-11) | 22 |
+| SLAZ207, MSP430F4361 Microcontroller Errata | H (2021-05-11) | 17 |
+| SLAZ208, MSP430F437 Microcontroller Errata | H (2021-05-11) | 22 |
+| SLAZ209, MSP430F4371 Microcontroller Errata | H (2021-05-11) | 17 |
+| SLAZ212, MSP430F447 Microcontroller Errata | H (2021-05-11) | 22 |
+| SLAZ213, MSP430F4491 Microcontroller Errata | H (2021-05-11) | 17 |
+| SLAZ214, MSP430F448 Microcontroller Errata | H (2021-05-11) | 22 |
+| SLAZ215, MSP430F4481 Microcontroller Errata | H (2021-05-11) | 17 |
+| SLAZ216, MSP430F449 Microcontroller Errata | H (2021-05-11) | 22 |
+
+- Found through each part's product page or a search for the part's
+  errata. The tables, section 5.3 and the revision histories were read from
+  each PDF; every revision history ends "Changes from October 9, 2019 to
+  May 11, 2021", so 2021-05-11 is used. The advisory texts were read on
+  SLAZ206H (MSP430F436) and compared with the records reused.
+- Section 5.3 says the devices do not support reading the hardware
+  revision from memory, so the maps use the package-marking letter. The
+  F43x and F43x1 sheets have three revision columns (J, I, H); the F44x and
+  F44x1 sheets one (G).
+- XOSC5 has a single mark in the F43x and F43x1 tables; TI's HTML version
+  of each table puts it under revision J, as in the MSP430F438 sheet
+  (SLAZ210I), where it is marked for the newest revision only. Every other
+  advisory is marked for every revision. The sheets list no debug-only
+  advisories.
+- ADC13 is a new summary written from SLAZ206H; the other advisories reuse
+  existing records (ADC9, ADC10 and TB14 from SLAZ135J; US13 from
+  SLAZ128H; ADC18, ADC25, TB2, TB16, TB24, US14 and XOSC9 from SLAZ363L;
+  MPY2, FLL3, US15 and WDG2 from SLAZ354J; PORT3 from SLAZ125F; TA12,
+  TA16, TA21, TAB22, CPU4 and XOSC5 from SLAZ440K).
+
 ### MSP430F11x1A, F112x, F113x, F12x, F12x2 (SLAZ125 to SLAZ133)
 
 | Document | Revision (date) | Records |
