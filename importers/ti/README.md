@@ -1296,6 +1296,11 @@ both at the same literature number and revision.
   no dates, so `2019-09` from the cover is used. They carry the SLAZ627W
   table without ADC70, ADC71 and TB25 (added to SLAZ627 in 2021), and
   SLAZ628 also without AES1. Same revisions and TLV values.
+- The 2019 sheets use an older layout: the tables are headed "1 Functional
+  Errata Revision History" to "4 Fixed by Compiler Errata Revision History",
+  section 5 is "Package Markings" and the TLV structure is section 6, so the
+  revision maps cite section 6. `ti_table.py` accepts these headings as the
+  start and end of the advisory tables, so the Cross-check reads them too.
 - In SLAZ633S and SLAZ628S, PMM24 and PMM27 carry one check mark each and
   the PDF text does not show which column (Rev B or Rev A) it sits in.
   The records give revision A only, as the SLAZ627W HTML table does for

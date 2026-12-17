@@ -613,6 +613,27 @@ def test_main_with_text_and_unreadable_documents(tmp_path, manifest, records, ca
     assert reports[0].error and not reports[0].required
 
 
+def test_ti_msp430_2019_erratasheet_headings():
+    """Older MSP430 "Device Erratasheet" documents (SLAZ633S): "Errata Revision
+    History" tables, ended by "5 Package Markings"."""
+    lines = [
+        "1 Functional Errata Revision History",
+        "                                     Rev B    Rev A",
+        "     Errata Number",
+        "    ADC38                              \u2713        \u2713",
+        "    PMM24                                       \u2713",
+        "3 Debug only Errata Revision History",
+        "                                     Rev B    Rev A",
+        "     Errata Number",
+        "    EEM19                              \u2713        \u2713",
+        "5 Package Markings",
+        "    XOSC9                              \u2713        \u2713",
+    ]
+    table = ti_table.matrix("\n".join(lines))
+    assert table.problems == []
+    assert table.rows == {"ADC38": ["B", "A"], "PMM24": ["A"], "EEM19": ["B", "A"]}
+
+
 def test_ti_msp430_heading_far_above_errata_number():
     # SLAZ314AD prints its eight "Rev X" headings over 16 lines, some blank.
     head = [
