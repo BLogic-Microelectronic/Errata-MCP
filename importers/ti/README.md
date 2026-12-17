@@ -1457,6 +1457,33 @@ both at the same literature number and revision.
   (Timer_D up/down mode fails in high-resolution mode, no workaround); the
   Timer_D advisories use peripheral `timer` and the tag `timer_d`.
 
+### MSP430F521x and F522x (SLAZ252 to SLAZ263)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ252, MSP430F5212 Microcontroller Errata | AB (2021-08-27) | 40 |
+| SLAZ254, MSP430F5214 Microcontroller Errata | AB (2021-08-27) | 40 |
+| SLAZ255, MSP430F5217 Microcontroller Errata | AB (2021-08-27) | 40 |
+| SLAZ257, MSP430F5219 Microcontroller Errata | AB (2021-08-27) | 40 |
+| SLAZ258, MSP430F5222 Microcontroller Errata | AB (2021-08-27) | 43 |
+| SLAZ260, MSP430F5224 Microcontroller Errata | AB (2021-08-27) | 43 |
+| SLAZ261, MSP430F5227 Microcontroller Errata | AB (2021-08-27) | 43 |
+| SLAZ263, MSP430F5229 Microcontroller Errata | AB (2021-08-27) | 43 |
+
+- Found through the errata links in the documentation support section of
+  the MSP430F522x/F521x datasheet in TI's document viewer.
+- The section 1 to 4 tables (a single revision column, every row marked),
+  the TLV table (Rev B = 11h) and the revision history were read from each
+  PDF; the SLAZ263 section 1 table was also read in the HTML viewer. The
+  histories read "Changes from July 14, 2021 to August 27, 2021" (SLAZ263:
+  from May 11, 2021), with TB25 added, so 2021-08-27 is used.
+- The F522x parts (with ADC10_A) list 43 advisories; the F521x parts the
+  same without ADC39, ADC42 and ADC69.
+- The records reuse the SLAZ548T (MSP430F5249) summaries, and SLAZ336AD
+  for TB25; the SLAZ263AB texts of TB25 and PORT33 were compared with them.
+- New summary: BSL11 (the BSL drives P1.0 high as an output when invoked;
+  peripheral `rom`, as BSL7), read from SLAZ263AB.
+
 ### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5959)
 
 | Document | Revision (date) | Records |
