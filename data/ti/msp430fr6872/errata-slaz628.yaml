@@ -4,11 +4,11 @@
 # The advisory tables (sections 1 to 4), the TLV table (section 6), the revision
 # list and the ADC67 and GC4 texts were read from the PDF of SLAZ628S (revised
 # September 2019; TI publishes no HTML version). In section 1, PMM24 and PMM27
-# carry one check mark each, and the PDF text does not show under which of the
-# two columns (Rev B, Rev A); the records give revision A, as SLAZ627W does
-# for the same advisories (PMM24 was added in document revision B, before
-# silicon revision B was added in revision F), and mark the revisions
-# unverified. 38 advisories are listed for silicon revisions A, B.
+# carry one check mark each; the PDF text read here does not show its column,
+# but the repository's table reader (importers/ti/ti_table.py), which places
+# marks by their position in the PDF's layout text, puts both under Rev A,
+# as SLAZ627W does for the same advisories.
+# 38 advisories are listed for silicon revisions A, B.
 # Summaries reuse the records of the same advisory id in SLAZ602Z (PMM27 and
 # RTC12: SLAZ517AG) and GC4 the SLAZ664S record (no GC1 note), as for
 # SLAZ627W; these 2021 texts were not compared with the 2019 ones except for
@@ -601,9 +601,6 @@ records:
   tags:
   - lpm3
   - lockup
-  unverified_fields:
-  - affected_silicon_revisions
-  - fixed_in_revision
 - id: ti-msp430fr6872-power-pmm27
   vendor_ref: PMM27
   vendor: ti
@@ -641,9 +638,6 @@ records:
   - lpm3
   - bor
   - uart
-  unverified_fields:
-  - affected_silicon_revisions
-  - fixed_in_revision
 - id: ti-msp430fr6872-power-pmm31
   vendor_ref: PMM31
   vendor: ti
