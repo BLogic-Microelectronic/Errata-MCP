@@ -908,6 +908,37 @@ both at the same literature number and revision.
 - SLAZ112 FLASH27 prints the register as FLCTL1; the record keeps the
   printed name.
 
+### MSP430FE42x, FE42x2 and FE42xA (SLAZ351 to SLAZ359, SLAZ449)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ351, MSP430FE423 Microcontroller Errata | K (2021-05-19) | 17 |
+| SLAZ352, MSP430FE4232 Microcontroller Errata | G (2021-05-19) | 11 |
+| SLAZ353, MSP430FE4242 Microcontroller Errata | G (2021-05-19) | 11 |
+| SLAZ355, MSP430FE4252 Microcontroller Errata | G (2021-05-19) | 11 |
+| SLAZ357, MSP430FE427 Microcontroller Errata | J (2021-05-19) | 17 |
+| SLAZ358, MSP430FE4272 Microcontroller Errata | G (2021-05-19) | 11 |
+| SLAZ449, MSP430FE423A Microcontroller Errata | G (2021-05-11) | 11 |
+| SLAZ356, MSP430FE425A Microcontroller Errata | G (2021-05-11) | 11 |
+| SLAZ359, MSP430FE427A Microcontroller Errata | G (2021-05-11) | 11 |
+
+- Found through each part's product page or a search for the part's
+  errata. The tables, section 5.3 and the revision histories were read from
+  each PDF. The advisory texts were compared on SLAZ196I (MSP430F423, same
+  advisories). The date is the end date of the newest revision-history
+  entry ("Changes from May 29, 2018 to May 11, 2021" or "... to May 19,
+  2021").
+- Section 5.3 says the devices do not support reading the hardware
+  revision from memory, so the maps use the package-marking letter. The
+  FE4232, FE4242, FE4252 and FE4272 sheets have one revision column (C), the
+  FE423A, FE425A and FE427A sheets one (B), and the FE423 and FE427 sheets
+  five (K, I, H, G, E), as the MSP430FE425 sheet (SLAZ354J).
+- MPY2 has two marks in the FE423 and FE427 tables; TI's HTML version of
+  both tables puts them under revisions H and E, as in SLAZ354J. Every
+  other advisory is marked for every revision.
+- All summaries are reused: ESP1 to ESP5, SD1, SD2, MPY2, FLL3, US15 and
+  WDG2 from SLAZ354J; TA12, TA16, TA21, TAB22, EEM20 and CPU4 from SLAZ440K.
+
 ### MSP430F41x, F4132, F42x, F42xA (SLAZ190 to SLAZ203, SLAZ448)
 
 | Document | Revision (date) | Records |
