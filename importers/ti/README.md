@@ -1019,7 +1019,7 @@ both at the same literature number and revision.
   summaries. Every revision history is "Changes from April 24, 2019 to
   May 19, 2021", so 2021-05-19 is used.
 
-### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5959)
+### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5958, FR5959, FR5967, FR5968)
 
 | Document | Revision (date) | Records |
 | --- | --- | --- |
@@ -1030,6 +1030,9 @@ both at the same literature number and revision.
 | SLAZ467, MSP430FR5957 Microcontroller Errata | Z (2021-08-27) | 47 |
 | SLAZ469, MSP430FR5959 Microcontroller Errata | Z (2021-08-27) | 47 |
 | SLAZ602, MSP430FR59471 Microcontroller Errata | Z (2021-08-27) | 47 |
+| SLAZ468, MSP430FR5958 Microcontroller Errata | Z (2021-08-27) | 47 |
+| SLAZ471, MSP430FR5967 Microcontroller Errata | Z (2021-08-27) | 47 |
+| SLAZ472, MSP430FR5968 Microcontroller Errata | Z (2021-08-27) | 47 |
 
 - The sheets were found through TI's product pages for each part, which the
   MSP-TS430RGZ48C target board page links to. Each sheet's four tables, TLV
@@ -1046,9 +1049,12 @@ both at the same literature number and revision.
   description says such a write aborts it or sets AESERRFG. The summary now
   says only that the write is not a reliable way to abort and the result
   cannot be relied on, which both readings support.
-- The MSP430FR5958, MSP430FR5967 and MSP430FR5968 product pages list their
-  errata sheets (revision Z) but the fetched copies did not show the
-  document numbers, so those sheets are not included.
+- The MSP430FR5958, MSP430FR5967 and MSP430FR5968 sheets (SLAZ468Z,
+  SLAZ471Z, SLAZ472Z) were added later, found through web searches that
+  returned their HTML versions. Their four tables, TLV table and revision
+  history were read from the HTML viewer, with the ADC67 text (lot trace
+  code limit 88XXXXX). They match SLAZ601Z row for row and reuse its
+  summaries.
 
 ### MSP430FR6989 and MSP430FR584x/FR585x/FR586x
 
@@ -1078,8 +1084,29 @@ both at the same literature number and revision.
   texts. New summaries: ESI2 (Extended Scan Interface, filed under the
   peripheral class adc, as the closest one), PMM21, PMM27, PMM29, TA22 and
   EEM29.
-- The MSP430FR6889 product page lists its errata (revision AA) without the
-  document number in the fetched copy, so it is not included.
+- The MSP430FR6889 sheet (SLAZ521AA) was added later, found through a web
+  search that returned its HTML version; it is listed with SLAZ522 below.
+
+### MSP430FR6988, FR69891, FR5988 and FR6987 (SLAZ518, SLAZ519, SLAZ524, SLAZ623)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ518, MSP430FR6988 Microcontroller Errata | AA (2021-08-27) | 47 |
+| SLAZ519, MSP430FR69891 Microcontroller Errata | AA (2021-08-27) | 47 |
+| SLAZ524, MSP430FR5988 Microcontroller Errata | AA (2021-08-27) | 47 |
+| SLAZ623, MSP430FR6987 Microcontroller Errata | AA (2021-08-27) | 47 |
+
+- Found through web searches that returned each sheet's HTML version.
+  SLAZ518, SLAZ519 and SLAZ524 were read entirely from the HTML viewer
+  (all four tables, TLV table and revision history). For SLAZ623 the
+  section 1 and 3 tables come from the HTML viewer and the section 2 and 4
+  tables, TLV table, revision history and GC4 text from the PDF.
+- All four carry exactly the SLAZ517AG tables (47 advisories, revisions C,
+  D, E = TLV 21h, 22h, 30h; PMM24 and EEM29 on C only, PMM27 on C and D;
+  empty preprogrammed-software table), so the records reuse the SLAZ517AG
+  summaries. The GC4 text on SLAZ623 refers to GC1, as on SLAZ517.
+- Revision histories end "Changes from July 14, 2021 to August 27, 2021",
+  so 2021-08-27 is used.
 
 ### MSP430FR2353, FR2155, FR2153, FR2433, FR2311, FR2111, FR4133
 
@@ -1381,7 +1408,7 @@ both at the same literature number and revision.
   SLAZ169 also name MSP430F2252-Q1, MSP430F2272-Q1 and MSP430F2274-EP; as on
   the MSP430G2xx sheets, only the base part is recorded.
 
-### MSP430FR5857/FR5867/FR58471/FR58671 and MSP430FR5888/FR5889/FR58891/FR6887
+### MSP430FR5857/FR5867/FR58471/FR58671 and MSP430FR5888/FR5889/FR58891/FR6887/FR6889
 
 | Document | Revision (date) | Records |
 | --- | --- | --- |
@@ -1393,6 +1420,7 @@ both at the same literature number and revision.
 | SLAZ528, MSP430FR5888 Microcontroller Errata | AA (2021-08-27) | 46 |
 | SLAZ529, MSP430FR58891 Microcontroller Errata | AA (2021-08-27) | 46 |
 | SLAZ522, MSP430FR6887 Microcontroller Errata | AA (2021-08-27) | 46 |
+| SLAZ521, MSP430FR6889 Microcontroller Errata | AA (2021-08-27) | 46 |
 
 - SLAZ528, SLAZ527, SLAZ529 and SLAZ522 were found through the product pages
   of their parts, linked from the MSP-TS430RGZ48C page. All four tables, TLV
@@ -1402,6 +1430,9 @@ both at the same literature number and revision.
   (F, G, H = TLV 30h, 31h, 40h) and marks as SLAZ453Z, so they reuse the
   SLAZ601Z summaries. The PDF text of SLAZ459 loses one PMM24 check mark;
   the HTML table shows PMM24 on G and F only, as in the other FR58xx sheets.
+- SLAZ521AA (MSP430FR6889), added later, was read from the HTML viewer in
+  the same way and matches SLAZ522AA row for row; its records reuse the
+  SLAZ522AA ones.
 - SLAZ528, SLAZ527, SLAZ529 and SLAZ522 carry the SLAZ517AG tables without
   AES1, with revisions C, D, E (TLV 21h, 22h, 30h), PMM24 and EEM29 on C
   only and PMM27 on C and D. They reuse the SLAZ601Z and SLAZ517AG
@@ -1424,6 +1455,8 @@ both at the same literature number and revision.
 | SLAZ380, MSP430FR5727 Microcontroller Errata | AH (2021-08-27) | 36 |
 | SLAZ381, MSP430FR5728 Microcontroller Errata | AG (2021-08-27) | 43 |
 | SLAZ382, MSP430FR5729 Microcontroller Errata | AH (2021-08-27) | 43 |
+| SLAZ383, MSP430FR5730 Microcontroller Errata | AG (2021-08-27) | 43 |
+| SLAZ384, MSP430FR5731 Microcontroller Errata | AH (2021-08-27) | 43 |
 | SLAZ385, MSP430FR5732 Microcontroller Errata | AG (2021-08-27) | 36 |
 | SLAZ386, MSP430FR5733 Microcontroller Errata | AH (2021-08-27) | 36 |
 | SLAZ387, MSP430FR5734 Microcontroller Errata | AG (2021-08-27) | 43 |
