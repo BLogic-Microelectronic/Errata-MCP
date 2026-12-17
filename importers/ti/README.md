@@ -1634,6 +1634,37 @@ both at the same literature number and revision.
   layout text and places each mark by its position, must match that
   before the records are merged, so they carry no unverified marks.
 
+### MSP430FR59221, FR69721, FR69221, FR6920, FR68721, FR6870, FR6822, FR68221, FR6820
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ666, MSP430FR59221 Microcontroller Errata | T (2021-08-27) | 42 |
+| SLAZ639, MSP430FR69721 Device Erratasheet | S (2019-09) | 39 |
+| SLAZ641, MSP430FR69221 Device Erratasheet | S (2019-09) | 39 |
+| SLAZ635, MSP430FR6920 Device Erratasheet | S (2019-09) | 39 |
+| SLAZ640, MSP430FR68721 Device Erratasheet | S (2019-09) | 38 |
+| SLAZ634, MSP430FR6870 Device Erratasheet | S (2019-09) | 38 |
+| SLAZ630, MSP430FR6822 Device Erratasheet | S (2019-09) | 38 |
+| SLAZ642, MSP430FR68221 Device Erratasheet | S (2019-09) | 38 |
+| SLAZ636, MSP430FR6820 Device Erratasheet | S (2019-09) | 38 |
+
+- Found through the errata lists in the MSP430FR5870 datasheet (SLAZ666)
+  and the MSP430FR6822 datasheet (the eight 2019 sheets).
+- SLAZ666T (revised August 2021) was read from the PDF. TI's HTML viewer
+  for SLAZ666 still serves an older revision (dated May 2021, without
+  ADC70, ADC71 and TB25, PMM24 and PMM27 on Rev A only), so it was not
+  used for the tables. The PDF carries exactly the SLAZ627W table (42).
+- SLAZ639S, SLAZ641S and SLAZ635S carry exactly the SLAZ633S table (39)
+  and SLAZ640S, SLAZ634S, SLAZ630S, SLAZ642S and SLAZ636S exactly the
+  SLAZ628S table (38, no AES1): same revisions (A 10h, B 20h, TLV in
+  section 6), last revision history entry "Revision R to Revision S"
+  (GC5 workaround), ADC67 lot trace code limit 88XXXXX, no GC1. Their
+  files are the SLAZ633/SLAZ628 files with the document and device
+  changed, so they carry the same summaries and the same `2019-09` date.
+- In all nine PDFs PMM24 and PMM27 carry one check mark each; the records
+  give Rev A, and the Cross-check (which places each mark by its position
+  in the PDF's layout text) must match that before merging.
+
 ### MSP430FR2353, FR2155, FR2153, FR2433, FR2311, FR2111, FR4133
 
 | Document | Revision (date) | Records |

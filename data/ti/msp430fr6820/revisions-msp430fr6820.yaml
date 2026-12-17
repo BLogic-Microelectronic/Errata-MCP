@@ -1,0 +1,26 @@
+# Silicon revisions of the MSP430FR6820, from TI SLAZ636S sections 5 and 6. The
+# revision is the letter on the package marking, or the hardware revision in
+# the device's TLV structure (section 6: Rev A reads 10h, Rev B reads 20h).
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.4'
+kind: revision_map
+vendor: ti
+family: msp430fr6820
+part_numbers:
+- MSP430FR6820
+id_source:
+  location: TLV structure
+  field: Hardware revision (HW_ID)
+  notes: The revision letter is also on the package marking (SLAZ636S section 5).
+revisions:
+- name: A
+  id_value: '0x10'
+- name: B
+  id_value: '0x20'
+source:
+  document_id: SLAZ636
+  document_revision: S
+  date: 2019-09
+  title: MSP430FR6820 Device Erratasheet
+  url: https://www.ti.com/lit/pdf/SLAZ636
+  section: '6'
