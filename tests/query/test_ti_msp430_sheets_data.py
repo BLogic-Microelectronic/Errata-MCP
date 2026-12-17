@@ -2629,6 +2629,7 @@ TABLE_SLAZ141 = {
     "BSL5": "L M N O Q S AA AB AD AE",
     "EEM20": "L M N O Q S AA AB AD AE",
     "CPU4": "L M N O Q S AA AB AD AE",
+}  # fmt: skip
 TABLE_SLAZ142 = {
     "ADC18": "B C D E",
     "ADC25": "B C D E",
@@ -5607,6 +5608,8 @@ SHEETS = {
             ("AE", "AE"),
         ],
         TABLE_SLAZ141,
+        [],
+    ),
     "SLAZ142": Sheet(
         "I",
         "2021-05-11",
