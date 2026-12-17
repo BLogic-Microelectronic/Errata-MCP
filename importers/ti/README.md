@@ -1382,6 +1382,47 @@ both at the same literature number and revision.
   histories end with "Changes from July 14, 2021 to August 27, 2021", so
   2021-08-27 is used.
 
+### MSP430FR57xx (SLAZ373 to SLAZ392)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ385, MSP430FR5732 Microcontroller Errata | AG (2021-08-27) | 36 |
+| SLAZ386, MSP430FR5733 Microcontroller Errata | AH (2021-08-27) | 36 |
+| SLAZ387, MSP430FR5734 Microcontroller Errata | AG (2021-08-27) | 43 |
+| SLAZ388, MSP430FR5735 Microcontroller Errata | AH (2021-08-27) | 43 |
+| SLAZ389, MSP430FR5736 Microcontroller Errata | AG (2021-08-27) | 36 |
+| SLAZ390, MSP430FR5737 Microcontroller Errata | AH (2021-08-27) | 36 |
+| SLAZ391, MSP430FR5738 Microcontroller Errata | AG (2021-08-27) | 43 |
+| SLAZ392, MSP430FR5739 Microcontroller Errata | AH (2021-08-27) | 43 |
+
+- One sheet per device, SLAZ373 (MSP430FR5720) to SLAZ392 (MSP430FR5739).
+  Found through web searches that returned each sheet's HTML version and
+  through the product pages, which link the PDFs. The section 1 table was
+  read from the HTML viewer and the section 2 to 4 tables, TLV table (Rev H
+  24h, Rev J 26h) and revision history from the PDF; SLAZ386 was read from
+  the HTML viewer only. Every advisory marks both revisions, so no record
+  has a `fixed_in_revision`.
+- Two tables: 43 advisories on the parts whose sheet lists the ADC
+  advisories (ADC38, ADC39, ADC42, ADC66, ADC69, ADC71 and the
+  preprogrammed-software ADC67), 36 on the others. The ADC advisories use
+  ADC12 register names although the MSP430FR57xx has an ADC10_B; the
+  records follow the sheets, as for SLAZ597.
+- All advisory texts were read on SLAZ392AH, and the PORT26, GC4 and ADC67
+  texts on each other sheet read from its PDF (SLAZ386: none). Records reuse the SLAZ601Z,
+  SLAZ597V and SLAZ314AD summaries of the same ids, and the SLAZ664S GC4
+  record, whose workaround has no GC1 note (these sheets do not list GC1).
+  New summaries: COMP11, DMA14, GC3, RTC14, TA23, USCI44, WDG6, XOSC13 and
+  EEM25; PORT26 names P1.3 and P1.4 (P1.1 and P1.2 on SLAZ597), and ADC67
+  gives no lot trace code limit, so it has no `partially_affected_*`
+  fields. COMP11, RTC14 and TA23 (polling an interrupt flag can miss an
+  interrupt) have a `partial` workaround: TI says an ISR makes the problem
+  much less likely, not that it removes it.
+- The GC3 workaround lists LPM2, LPM3, LPM4 and LPM4.5 while its description
+  also names LPM3.5; the record keeps both lists as printed.
+- Revision histories end on August 27, 2021 ("Changes from July 14, 2021" on
+  most sheets, "Changes from May 11, 2021" on SLAZ392), so 2021-08-27 is
+  used; the product pages date the sheets Oct 21, 2021.
+
 ### MSP430F5252/53/55/56/58/59, MSP430F5239 and MSP430F5249
 
 | Document | Revision (date) | Records |
