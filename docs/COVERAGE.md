@@ -17,12 +17,12 @@ and their order are in [ROADMAP.md](../ROADMAP.md).
 | Manufacturer | Product lines | Chip groups | Records | Source documents | Record type | Data licence |
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | STMicroelectronics (STM32) | STM32 MCUs | 132 | 6,828 | 122 | Full | CC BY 4.0 |
-| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 220 | 9,298 | 223 | Full | CC BY 4.0 |
+| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 227 | 9,537 | 230 | Full | CC BY 4.0 |
 | NXP | LPC, MCX, Kinetis K, i.MX RT | 84 | 1,170 | 85 | Reference-only | CC BY 4.0 |
 | Nordic Semiconductor | nRF52, nRF53, nRF54L, nRF91 | 16 | 564 | 23 | Full | CC BY 4.0 |
 | Espressif (ESP32) | ESP32 series | 11 | 112 | 11 | Full | CC BY-SA 4.0 |
 | Raspberry Pi | RP2040, RP2350 | 2 | 47 | 2 | Reference-only | CC BY 4.0 |
-| **Total** | | **465** | **18,019** | **466** | | |
+| **Total** | | **472** | **18,258** | **473** | | |
 
 ## Chip groups
 
@@ -187,7 +187,7 @@ Notes:
 ### Texas Instruments
 
 <details>
-<summary>All 220 Texas Instruments chip groups</summary>
+<summary>All 227 Texas Instruments chip groups</summary>
 
 | Chips | Source document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -216,6 +216,13 @@ Notes:
 | MSP430F2254 | TI SLAZ167 | Rev O (2021-05-11) | 39 |
 | MSP430F2272 | TI SLAZ168 | Rev O (2021-05-11) | 39 |
 | MSP430F2274 | TI SLAZ169 | Rev O (2021-05-11) | 39 |
+| MSP430F2112 | TI SLAZ159 | Rev N (2021-05-11) | 29 |
+| MSP430F2122 | TI SLAZ161 | Rev N (2021-05-11) | 29 |
+| MSP430F2132 | TI SLAZ163 | Rev N (2021-05-11) | 29 |
+| MSP430F2101 | TI SLAZ157 | Rev J (2021-05-11) | 38 |
+| MSP430F2111 | TI SLAZ158 | Rev J (2021-05-11) | 38 |
+| MSP430F2121 | TI SLAZ160 | Rev J (2021-05-11) | 38 |
+| MSP430F2131 | TI SLAZ162 | Rev J (2021-05-11) | 38 |
 | MSP430G2212 | TI SLAZ414 | Rev J (2021-05-17) | 12 |
 | MSP430G2232 | TI SLAZ418 | Rev J (2021-05-17) | 12 |
 | MSP430G2231 | TI SLAZ417 | Rev I (2021-05-17) | 14 |
@@ -597,6 +604,11 @@ Notes:
   MSP430F2274 (SLAZ164 to SLAZ169): the same 39 advisories for revisions D
   to J, read from the package marking; nine advisories affect D to G or
   fewer only.
+- MSP430F2112, MSP430F2122 and MSP430F2132 (SLAZ159, SLAZ161, SLAZ163):
+  29 advisories for revisions A and B. MSP430F2101, MSP430F2111,
+  MSP430F2121 and MSP430F2131 (SLAZ157, SLAZ158, SLAZ160, SLAZ162): 38
+  advisories for revisions C, D, E and G to L (no F). All read from the
+  package marking; BCL6 affects revision D only for some lot trace codes.
 - MSP430FR59691 (SLAZ601): revisions F, G and H (TLV `0x30`, `0x31`,
   `0x40`). ADC67 (temperature sensor calibration) depends on the lot trace
   code, which the records say but cannot check.
