@@ -966,6 +966,9 @@ both at the same literature number and revision.
   MPY2 the SLAZ354J one; BCL5, PORT3, RES4, BSL5 and US13 the SLAZ125F and
   SLAZ128H ones. ADC1, ADC5, ADC7 to ADC11, RES3, TB1, TB3, TB4, TB14, BSL3
   and BSL4 are new summaries written from SLAZ135J and SLAZ136J.
+- The revision names AA, AB, AD and AE are kept as printed on the package;
+  the revision map schema was widened to take two upper-case letters for
+  them (SCHEMA_PROPOSALS.md P24).
 
 ### MSP430F677x, MSP430F676x and MSP430F67791 (parts without the A suffix)
 
