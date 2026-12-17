@@ -1352,6 +1352,48 @@ both at the same literature number and revision.
   data, but the PDF title names only the MSP430F6459, so the records list
   only that part.
 
+### MSP430F672xA (SLAZ652 to SLAZ657)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ652, MSP430F6726A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ653, MSP430F6725A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ654, MSP430F6724A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ655, MSP430F6723A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ656, MSP430F6721A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ657, MSP430F6720A Microcontroller Errata | S (2021-05-11) | 42 |
+
+- Found through the errata links in the documentation support section of
+  the MSP430F673xA/F672xA datasheet in TI's document viewer.
+- The section 1 to 4 tables (a single revision column, every row marked),
+  the TLV table (Rev B = 11h) and the revision history ("Changes from
+  April 24, 2019 to May 11, 2021", so 2021-05-11) were read from each PDF;
+  SLAZ646 was also read in the HTML viewer.
+- Every sheet lists the same 42 advisories (the MSP430F672x/F673x list
+  without AUXPMM1) and reuses the same summaries; the SLAZ646S texts of
+  PMM7, PMM11, PMM12, PORT15 and DMA9 were compared with them.
+
+### MSP430F6433, F6435 and F6436 (SLAZ324 to SLAZ326)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ324, MSP430F6433 Microcontroller Errata | AC (2021-05-19) | 50 |
+| SLAZ325, MSP430F6435 Microcontroller Errata | AC (2021-05-19) | 50 |
+| SLAZ326, MSP430F6436 Microcontroller Errata | AC (2021-09-02) | 52 |
+
+- Found through the errata links on TI's MSP430F6433, MSP430F6435 and
+  MSP430F6436 product pages.
+- TI's document viewer serves the PDF for these sheets, so the tables, the
+  TLV table (Rev D = 22h, Rev E = 23h) and the revision history were read
+  from the PDF. As in SLAZ327AC, every row has two check marks except
+  ADC25, BSL6 and BSL7, whose single mark is taken as D, as in SLAZ327 and
+  the HTML tables of SLAZ320AC, SLAZ322AD and SLAZ447AB; the CI table check
+  reads the PDF tables.
+- SLAZ326AC (history "Changes from August 27, 2021 to September 2, 2021",
+  TB25 added) lists exactly the SLAZ327AC advisories. SLAZ324AC and
+  SLAZ325AC (history "Changes from April 24, 2019 to May 19, 2021") lack
+  DAC5 and TB25. All records reuse the SLAZ327AC summaries.
+
 ### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5959)
 
 | Document | Revision (date) | Records |
