@@ -1010,6 +1010,39 @@ both at the same literature number and revision.
   MPY2, FLL3, US15 and WDG2 from SLAZ354J; PORT3 from SLAZ125F; TA12,
   TA16, TA21, TAB22, CPU4 and XOSC5 from SLAZ440K).
 
+### MSP430F42x0, FG42x0, FW428 and FW429 (older-format sheets)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ198, MSP430F4250 Microcontroller Errata | F (2018-05) | 19 |
+| SLAZ200, MSP430F4260 Microcontroller Errata | F (2018-05) | 19 |
+| SLAZ202, MSP430F4270 Microcontroller Errata | F (2018-05) | 19 |
+| SLAZ360, MSP430FG4250 Microcontroller Errata | F (2018-05) | 19 |
+| SLAZ361, MSP430FG4260 Microcontroller Errata | F (2018-05) | 19 |
+| SLAZ362, MSP430FG4270 Microcontroller Errata | F (2018-05) | 19 |
+| SLAZ397, MSP430FW428 Microcontroller Errata | G (2018-05) | 13 |
+| SLAZ398, MSP430FW429 Microcontroller Errata | G (2018-05) | 13 |
+
+- Found through each part's product page or a search for the part's
+  errata. These sheets keep TI's older layout ("Device Erratasheet"): the
+  first page says "October 2012 - Revised May 2018" and the revision
+  history entries carry no dates, so the date is 2018-05 and the files use
+  schema 0.4 (P21). The tables were read from each PDF and the advisory
+  texts on SLAZ202F (MSP430F4270) and SLAZ397G (MSP430FW428).
+- The sheets have no hardware revision section; section 5 shows only the
+  package markings. The tables have one revision column (A for the
+  F42x0/FG42x0, E for the FW428/FW429), so the maps use the package-marking
+  letter as for the newer MSP430F4xx sheets. Every advisory is marked for
+  that revision.
+- DAC2, DAC3, LCDA1, LCDA2, PORT6, SDA6 and SDA7 are new summaries written
+  from SLAZ202F, and SIF1 to SIF4 (Scan Interface; new peripheral name
+  `scanif` in schema/peripherals.yaml) from SLAZ397G. LCDA1's impact is
+  hardware_damage because the sheet says the static-mode charge pump can
+  permanently damage the device or the LCD. SDA3 reuses the SLAZ153I
+  record, LCDA3, LCDA5 and LCDA7 the SLAZ192L ones, FLL3 and WDG2 the
+  SLAZ354J ones, XOSC9 the SLAZ363L one and TA12, TA16, TA21, TAB22, EEM20
+  and CPU4 the SLAZ440K ones.
+
 ### MSP430F11x1A, F112x, F113x, F12x, F12x2 (SLAZ125 to SLAZ133)
 
 | Document | Revision (date) | Records |

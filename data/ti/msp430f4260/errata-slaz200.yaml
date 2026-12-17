@@ -1,0 +1,621 @@
+# MSP430F4260 errata from TI SLAZ200F (first page: "October 2012 - Revised May
+# 2018"; no day is printed, so the date is 2018-05, schema 0.4).
+# Summaries are our own words; read the cited advisory before relying on them.
+# The advisory tables, section 5 (package markings) and the revision history
+# were read from the PDF of SLAZ200F. 19 advisories are listed for silicon
+# revision A. The advisory texts of this sheet series were read on SLAZ202F.
+# Every advisory is marked for the one revision (A) the tables list.
+# fixed_in_revision is the next revision after the last one an advisory marks.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.4'
+kind: errata
+records:
+- id: ti-msp430f4260-dac-dac2
+  vendor_ref: DAC2
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: dac
+  title: The DAC12OPS bit works inverted, so P1.4 port logic stays on with the DAC0 output there
+  description_summary: 'DAC12OPS, which should switch off the P1.4 I/O logic when the DAC12 output is routed to the pin, acts
+    the wrong way round: with the DAC12 on and DAC12OPS = 0 the P1.4 port logic is disabled, and setting DAC12OPS = 1 to put
+    the DAC0 output on P1.4 turns the port logic on.'
+  trigger_conditions:
+  - The DAC12 is enabled (DAC12AMPx > 0)
+  - DAC12OPS = 1 to route the DAC12 output to P1.4
+  impact: functional
+  workaround:
+    status: available
+    summary: Set SD16AE.4 to switch off the P1.4 port logic; analog input A3 is then not available.
+    steps:
+    - Set the SD16AE.4 analog enable bit, which switches off the P1.4 I/O logic, while the DAC12 drives P1.4.
+    - The SD16_A analog input A3 cannot be used then.
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: DAC2
+  tags:
+  - dac12
+  - p1-4
+  - pin-mux
+- id: ti-msp430f4260-dac-dac3
+  vendor_ref: DAC3
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: dac
+  title: P1.4 cannot be used as digital I/O while the DAC12 is enabled for internal use
+  description_summary: With the DAC12 enabled (DAC12AMPx > 0) and its output selected for internal use (DAC12OPS = 0), the
+    digital I/O function of P1.4 is disabled. This follows from the inverted DAC12OPS behaviour described in DAC2.
+  trigger_conditions:
+  - The DAC12 is enabled (DAC12AMPx > 0)
+  - DAC12OPS = 0 (output used internally)
+  - P1.4 is wanted as digital I/O
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: DAC3
+  tags:
+  - dac12
+  - p1-4
+  - pin-mux
+- id: ti-msp430f4260-clock-fll3
+  vendor_ref: FLL3
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: clock
+  title: An FLL divider of 8 can give an unstable MCLK frequency
+  description_summary: With FLLDx = 11 (divide by 8), the FLL output varies more than expected even when averaged over about
+    two seconds, and its average can be lower than with other FLLDx settings.
+  trigger_conditions:
+  - FLLDx = 11 (FLL loop divider of 8)
+  impact: performance
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: FLL3
+  tags:
+  - fll
+- id: ti-msp430f4260-lcd-lcda1
+  vendor_ref: LCDA1
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: lcd
+  title: The LCD_A charge pump in static mode can put high voltage on the LCD pins
+  description_summary: In static LCD mode the charge pump feedback loop is switched off, so the charge pump does not regulate
+    and high voltages can appear on the segment and common pins. The sheet warns that this can permanently damage the device
+    or the LCD.
+  trigger_conditions:
+  - The LCD_A runs in static mode
+  - The LCD_A charge pump is used
+  impact: hardware_damage
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: LCDA1
+  tags:
+  - lcd_a
+  - charge-pump
+  - static-mode
+- id: ti-msp430f4260-lcd-lcda2
+  vendor_ref: LCDA2
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: lcd
+  title: LCD segment pin S5 floats while LCD_A is off
+  description_summary: The dedicated LCD segment pin S5 is left floating when the LCD_A module is disabled (LCDON = 0).
+  trigger_conditions:
+  - LCD_A is disabled (LCDON = 0)
+  impact: functional
+  workaround:
+    status: available
+    summary: Tie S5 to ground while LCD_A is off.
+    steps:
+    - Connect S5 to ground when LCD_A is disabled.
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: LCDA2
+  tags:
+  - lcd_a
+  - floating-pin
+- id: ti-msp430f4260-lcd-lcda3
+  vendor_ref: LCDA3
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: lcd
+  title: The LCD_A charge pump output is about 200 mV low
+  description_summary: The LCD_A charge pump gives about 200 mV less than expected, so the LCD voltage levels are below the
+    data sheet values; the offset has to be allowed for when the charge pump voltage is chosen.
+  trigger_conditions:
+  - The LCD_A charge pump generates the LCD voltage
+  impact: performance
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: LCDA3
+  tags:
+  - lcd_a
+  - charge-pump
+- id: ti-msp430f4260-lcd-lcda5
+  vendor_ref: LCDA5
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: lcd
+  title: The first COMx/Sx cycle after LCD_A is enabled is half as long
+  description_summary: Right after the LCD_A module is switched on, the first cycle of the COMx and Sx signals lasts half
+    of the selected time; the following cycles are correct. The sheet says this does not affect the LCD function.
+  trigger_conditions:
+  - The LCD_A module is enabled
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: LCDA5
+  tags:
+  - lcd_a
+  - timing
+- id: ti-msp430f4260-lcd-lcda7
+  vendor_ref: LCDA7
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: lcd
+  title: Shared LCD pins toggled fast as digital outputs raise current consumption
+  description_summary: When a pin shared with the LCD is used as a digital output that toggles faster than about 10 kHz while
+    VLCD is above 0 V (bias generator on), the supply current rises with the toggle rate.
+  trigger_conditions:
+  - A shared LCD pin is used as a digital output
+  - It toggles faster than about 10 kHz
+  - VLCD is above 0 V (LCD bias generator enabled)
+  impact: performance
+  workaround:
+    status: available
+    summary: Avoid fast toggling on shared LCD pins while the LCD is in use, or keep it under 10 kHz.
+    steps:
+    - Do not use shared LCD pins as fast-toggling outputs while an LCD is driven, or
+    - Keep their toggle rate below 10 kHz.
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: LCDA7
+  tags:
+  - lcd_a
+  - current-consumption
+  - port
+- id: ti-msp430f4260-gpio-port6
+  vendor_ref: PORT6
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: gpio
+  title: P2.0 also has an undocumented Timer_A3 TA2 output function
+  description_summary: Besides its GPIO and LCD functions, P2.0 becomes a Timer_A3 TA2 output when P2SEL.0 = 1 and P2DIR.0
+    = 1.
+  trigger_conditions:
+  - P2SEL.0 = 1
+  - P2DIR.0 = 1
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: PORT6
+  tags:
+  - p2-0
+  - pin-mux
+  - timer_a
+- id: ti-msp430f4260-adc-sda3
+  vendor_ref: SDA3
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  title: SD16_A interrupt delay settings other than 00 can give wrong conversion results
+  description_summary: Programming SD16INTDLYx to 01, 10 or 11 can make the SD16_A return incorrect conversion data.
+  trigger_conditions:
+  - SD16INTDLYx set to 01, 10 or 11
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Keep SD16INTDLYx at 00, so the interrupt comes after the fourth conversion (first conversion in continuous mode,
+      every conversion in single mode).
+    steps:
+    - Leave SD16INTDLYx at 00 in every SD16_A channel configuration.
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: SDA3
+  tags:
+  - sd16a
+  - interrupt-delay
+- id: ti-msp430f4260-adc-sda6
+  vendor_ref: SDA6
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  title: Writing address 0x00B8 or bit 0 or 15 of SD16CCTL0 can make the SD16_A misbehave
+  description_summary: A write to register address 0x00B8 can make the SD16_A malfunction, and setting bit 0 or bit 15 of
+    SD16CCTL0 can give unexpected SD16_A results.
+  trigger_conditions:
+  - Software writes address 0x00B8, or sets bit 0 or bit 15 of SD16CCTL0
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: SDA6
+  tags:
+  - sd16_a
+  - reserved-bits
+- id: ti-msp430f4260-adc-sda7
+  vendor_ref: SDA7
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: adc
+  title: SD16_A performance drops with the input buffer on and the input near AVSS
+  description_summary: With the high-impedance input buffer enabled (SD16BUFx > 0), conversion performance degrades when the
+    analog input is between AVSS and AVSS + 0.2 V. The sheet gives no workaround beyond avoiding that range.
+  trigger_conditions:
+  - The SD16_A input buffer is enabled (SD16BUFx > 0)
+  - The analog input is between AVSS and AVSS + 0.2 V
+  impact: performance
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: SDA7
+  tags:
+  - sd16_a
+  - input-buffer
+- id: ti-msp430f4260-timer-ta12
+  vendor_ref: TA12
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer_A compare interrupt is lost when CCRx is bumped by one with a slow timer clock
+  description_summary: With Timer_A clocked much slower than MCLK (TACLK or ACLK) and a channel in compare mode, incrementing
+    CCRx by one in the compare interrupt happens before TAR moves on, so the compare at TAR = CCRx + 1 does not raise its
+    interrupt.
+  trigger_conditions:
+  - Timer_A runs from a clock much slower than MCLK (external TACLK or ACLK)
+  - A capture/compare channel is in compare mode
+  - CCRx is incremented by one when its compare interrupt occurs
+  impact: functional
+  workaround:
+    status: available
+    summary: Switch the channel to capture mode before incrementing CCRx and back to compare mode afterwards.
+    steps:
+    - Set the channel to capture mode.
+    - Increment CCRx.
+    - Set the channel back to compare mode.
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: TA12
+  tags:
+  - timer_a
+  - compare
+- id: ti-msp430f4260-timer-ta16
+  vendor_ref: TA16
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: First TAR increment after a clear ignores the input divider
+  description_summary: After TAR is cleared (POR or TACLR), its first increment happens on the first rising edge of the selected
+    clock whatever ID0 and ID1 are set to; later increments follow the divider.
+  trigger_conditions:
+  - Timer_A input divider IDx is not 00
+  - TAR has just been cleared by POR or TACLR
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: TA16
+  tags:
+  - timer_a
+  - divider
+- id: ti-msp430f4260-timer-ta21
+  vendor_ref: TA21
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: TAIFG is set wrongly after Timer_A is cleared at TACCR0 and restarted in Up mode
+  description_summary: In Up mode TAIFG should only be set when the timer counts from TACCR0 to zero, but if the timer is
+    stopped at TAR = TACCR0, cleared with TACLR and restarted in Up mode, the next TACLK rising edge sets TAIFG.
+  trigger_conditions:
+  - Timer_A is stopped with TAR equal to TACCR0
+  - TAR is cleared by setting TACLR
+  - The timer is restarted in Up mode
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: TA21
+  tags:
+  - timer_a
+  - up-mode
+- id: ti-msp430f4260-timer-tab22
+  vendor_ref: TAB22
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: timer
+  title: A watchdog reset can corrupt TACTL/TBCTL and TAIV/TBIV
+  description_summary: When the watchdog in watchdog mode causes a PUC while a Timer_A or Timer_B capture/compare register
+    is being incremented or decremented, TACTL/TBCTL and TAIV/TBIV can be changed unintentionally, even if the timer is not
+    running.
+  trigger_conditions:
+  - The Watchdog Timer in watchdog mode generates a PUC
+  - A TACCRx or TBCCRx register is being incremented or decremented at that time
+  impact: functional
+  workaround:
+    status: available
+    summary: After reset, initialise TACTL/TBCTL with a MOV instruction (not BIS or BIC); that also clears TAIV/TBIV.
+    steps:
+    - 'After a reset, write TACTL (or TBCTL) with MOV.W #VAL, using 0 if the timer is unused.'
+    - Do not rely on BIS or BIC to initialise the register.
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: TAB22
+  tags:
+  - timer_a
+  - timer_b
+  - watchdog
+- id: ti-msp430f4260-watchdog-wdg2
+  vendor_ref: WDG2
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: A flash controller key violation also sets the watchdog interrupt flag
+  description_summary: A wrong access to a flash control register causes the expected key-violation PUC and, in addition,
+    sets the watchdog interrupt flag.
+  trigger_conditions:
+  - A flash control register is written with a wrong key
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: WDG2
+  tags:
+  - key-violation
+  - reset-source
+- id: ti-msp430f4260-debug-eem20
+  vendor_ref: EEM20
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: debug
+  title: The debugger can clear read-sensitive interrupt flags
+  description_summary: When the debugger stops the device, in single-step or free-run mode, interrupt flags that clear on
+    read can be cleared.
+  trigger_conditions:
+  - A debugger halts the CPU (single-stepping or free run)
+  - Interrupt flags that are cleared by a read are pending
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: EEM20
+  tags:
+  - debugger
+- id: ti-msp430f4260-core-cpu4
+  vendor_ref: CPU4
+  vendor: ti
+  family: msp430f4260
+  part_numbers:
+  - MSP430F4260
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: null
+  peripheral: core
+  title: PUSH cannot use the constant generator values 4 and 8
+  description_summary: 'The PUSH instruction cannot take the constant generator values 4 and 8 (0, 1, 2 and -1 work). PUSH
+    #4 and PUSH #8 are encoded with immediate addressing instead, which takes two words and five cycles rather than one word
+    and three cycles.'
+  trigger_conditions:
+  - 'Code uses PUSH #4 or PUSH #8'
+  impact: functional
+  workaround:
+    status: available
+    summary: 'The compilers avoid it: IAR EW430 from v6.20 by default (earlier versions with --hw_workaround=CPU4), the TI
+      MSP430 compiler from v1.1 and MSP430-GCC from 4.9 build 167.'
+    steps:
+    - With IAR EW430 v2.x to before v6.20, add the compiler option --hw_workaround=CPU4.
+    - 'In hand-written assembly, account for PUSH #4 and PUSH #8 taking two words and five cycles.'
+    handled_by:
+    - component: iar-ew430
+      since: v6.20
+    - component: ti-msp430-compiler
+      since: v1.1
+    - component: msp430-gcc
+      since: 4.9 build 167
+  detectability: static
+  source:
+    document_id: SLAZ200
+    document_revision: F
+    date: 2018-05
+    title: MSP430F4260 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ200
+    section: CPU4
+  tags:
+  - push
+  - compiler
