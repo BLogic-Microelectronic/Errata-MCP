@@ -1,0 +1,25 @@
+# Silicon revisions of the MSP430F123, from TI SLAZ132G section 5. The
+# revision is the letter on the package marking; section 5.3 says the device
+# does not support reading the hardware revision from memory. The advisory
+# tables have columns for revision A.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: msp430f123
+part_numbers:
+- MSP430F123
+id_source:
+  location: Package marking
+  field: Revision letter
+  notes: The device has no memory-mapped hardware revision (SLAZ132G section 5.3).
+revisions:
+- name: A
+  id_value: A
+source:
+  document_id: SLAZ132
+  document_revision: G
+  date: '2021-05-11'
+  title: MSP430F123 Microcontroller Errata
+  url: https://www.ti.com/lit/pdf/SLAZ132
+  section: '5'
