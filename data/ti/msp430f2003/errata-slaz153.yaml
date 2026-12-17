@@ -1,0 +1,979 @@
+# MSP430F2003 errata from TI SLAZ153I (revision history "Changes from May 29,
+# 2018 to May 11, 2021", so 2021-05-11).
+# Summaries are our own words; read the cited advisory before relying on them.
+# The advisory tables (sections 1 to 4), section 5.3 and the revision history
+# were read from TI's HTML version of SLAZ153I. 26 advisories (24 functional,
+# EEM20 debug only, CPU4 fixed by compiler) are listed for silicon revisions
+# G, F, E, D, C and B; section 2 lists none.
+# SDA2, SDA3, TA17, USI1, USI2 and USI3 are new summaries, written from the
+# SLAZ156I texts. The others reuse the SLAZ157J (MSP430F2101) and SLAZ169O
+# (MSP430F2274) records or, through them, the SLAZ440K, SLAZ417I and SLAZ112I
+# ones; USI4 and USI5 reuse SLAZ417I (MSP430G2231) after the texts were
+# compared on SLAZ156I.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: ti-msp430f2003-clock-bcl9
+  vendor_ref: BCL9
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: clock
+  title: A DIVAx change followed at once by LPM3 entry can be ignored
+  description_summary: If the ACLK divider bits DIVAx are changed and LPM3 is entered immediately, the new divider may not
+    take effect, although reading DIVAx back shows the new value.
+  trigger_conditions:
+  - DIVAx in BCSCTL1 is changed
+  - LPM3 is entered immediately afterwards
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait one full ACLK period after changing DIVAx before the first LPM3 entry.
+    steps:
+    - After changing DIVAx, wait one complete ACLK period (VLO or LFXT1CLK) before entering LPM3.
+    - The delay is needed only for the first LPM3 entry after the change.
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: BCL9
+  tags:
+  - aclk
+  - diva
+  - lpm3
+- id: ti-msp430f2003-clock-bcl10
+  vendor_ref: BCL10
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: clock
+  title: With MCLK from an LFXT1 ACLK, clearing P2SEL6 or P2SEL7 halts the CPU
+  description_summary: When MCLK comes from ACLK driven by LFXT1, clearing P2SEL6 or P2SEL7 does not make the oscillator failsafe
+    switch MCLK to the DCO, so MCLK stops and the CPU halts.
+  trigger_conditions:
+  - MCLK sourced from ACLK
+  - ACLK from LFXT1
+  - P2SEL6 or P2SEL7 is cleared
+  impact: hang_or_reset
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: BCL10
+  tags:
+  - mclk
+  - failsafe
+  - p2sel
+- id: ti-msp430f2003-watchdog-bcl11
+  vendor_ref: BCL11
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: watchdog
+  title: With WDT+ on an LFXT1 ACLK, clearing P2SEL6 or P2SEL7 stops the watchdog
+  description_summary: When the WDT+ is clocked from ACLK driven by LFXT1, clearing P2SEL6 or P2SEL7 does not make the oscillator
+    failsafe switch the watchdog clock to the DCO, so the WDT+ gets no clock and stops.
+  trigger_conditions:
+  - WDT+ clocked from ACLK
+  - ACLK from LFXT1
+  - P2SEL6 or P2SEL7 is cleared
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: BCL11
+  tags:
+  - wdt
+  - failsafe
+  - p2sel
+- id: ti-msp430f2003-clock-bcl12
+  vendor_ref: BCL12
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: clock
+  title: Changing RSEL across 12/13 or DCOCTL at RSEL 15 can pause or stop the DCO
+  description_summary: Switching the BCSCTL1 RSELx value from above 13 to below 12, or from below 12 to above 13, can stop
+    the DCO clock for about 20 us before the new frequency starts, and in some cases the DCO stops for good until a power
+    cycle. With RSELx at 15, changing the DCOx or MODx bits in DCOCTL can do the same.
+  trigger_conditions:
+  - RSELx changes from above 13 to below 12, or from below 12 to above 13
+  - Or DCOCTL (DCOx, MODx) is changed while RSELx is 15
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Go through an intermediate RSEL value (13 when going down, the default 7 when going up or before touching DCOCTL
+      at RSEL 15); stepping RSEL one value at a time is the most reliable.
+    steps:
+    - 'Going from RSEL above 13 to below 12: set RSEL to 13 first, then to the target.'
+    - 'Going from RSEL below 12 to above 13: set RSEL to its default 7 first, then to the target.'
+    - 'With RSEL at 15: set RSEL to 7 before changing DCOx or MODx in DCOCTL, then set RSEL again in a separate step.'
+    - For the most reliable result, change RSEL one step at a time.
+    - The three-step startup (clear DCOCTL, load BCSCTL1, load DCOCTL) is safe only right after a reset, while RSEL is still
+      7.
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: BCL12
+  tags:
+  - dco
+  - rsel
+- id: ti-msp430f2003-clock-bcl13
+  vendor_ref: BCL13
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: clock
+  title: DCO may not start when VCC rises very slowly, leaving the device stuck in reset
+  description_summary: 'With a very slow VCC ramp at power-up, the DCO can fail to start. The device then stays in reset:
+    it runs no code and cannot be reached over JTAG until the supply is removed.'
+  trigger_conditions:
+  - VCC rises very slowly at power-on or after a power cycle
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Make VCC ramp at 10 V/s or faster at every power-up.
+    steps:
+    - Design the supply so that VCC rises at least 10 V/s on every power-on and power cycle.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: BCL13
+  tags:
+  - dco
+  - power-up
+  - vcc-ramp
+- id: ti-msp430f2003-clock-bcl14
+  vendor_ref: BCL14
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: clock
+  title: In LFXT1 bypass mode with P2SEL.7 clear, the oscillator fault flag is stuck set
+  description_summary: When LFXT1 takes an external clock in bypass mode and P2SEL.7 is cleared, the oscillator fault flag
+    OFIFG is forced on and cannot be cleared. The clock itself works, but the fault logic treats LFXT1 as failed, so the failsafe
+    keeps it from sourcing MCLK.
+  trigger_conditions:
+  - LFXT1 in bypass mode with an external clock on XIN
+  - P2SEL.7 is cleared
+  impact: functional
+  workaround:
+    status: available
+    summary: 'Needed only when the application relies on the fault flag, such as the MCLK failsafe: set both P2SEL.6 and P2SEL.7
+      in bypass mode; P2.7 then cannot be used as GPIO, so tie that pin to VCC or GND.'
+    steps:
+    - In LFXT1 bypass mode, set P2SEL.6 and P2SEL.7.
+    - 'P2.7 loses its GPIO function: connect it to VCC or GND.'
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: BCL14
+  tags:
+  - lfxt1
+  - bypass
+  - oscillator-fault
+- id: ti-msp430f2003-flash-flash16
+  vendor_ref: FLASH16
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: flash
+  title: Writing or erasing INFOA with LOCKA set changes main flash at 0xFC40-0xFC7F instead
+  description_summary: If software writes to an INFOA address or erases the INFOA segment while LOCKA is set, the 64 bytes
+    of main flash at 0xFC40 to 0xFC7F are modified in place of the INFOA location.
+  trigger_conditions:
+  - LOCKA = 1
+  - Software writes an INFOA address or erases the INFOA segment
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Clear LOCKA (as SLAU144 describes) before writing or erasing INFOA, and set it again afterwards.
+    steps:
+    - Clear LOCKA with the procedure in the MSP430x2xx Family User's Guide (SLAU144).
+    - Write or erase INFOA.
+    - Set LOCKA again.
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: FLASH16
+  tags:
+  - flash
+  - infoa
+  - locka
+- id: ti-msp430f2003-flash-flash22
+  vendor_ref: FLASH22
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: flash
+  title: Entering an LPM during a flash write or erase from RAM can keep the flash clock on
+  description_summary: If ACLK or SMCLK clocks the flash controller and an LPM that stops that clock is entered while an erase
+    or write is pending, the controller keeps the clock running after the operation, so the LPM is not entered properly and
+    current rises. It happens only when both the flash operation and the LPM entry are started from RAM.
+  trigger_conditions:
+  - Flash controller clocked from ACLK or SMCLK
+  - Flash write or erase and LPM entry both run from RAM
+  - An LPM that stops that clock is entered during the flash operation
+  impact: performance
+  workaround:
+    status: available
+    summary: Wait for the flash operation to finish before entering a low-power mode.
+    steps:
+    - Do not enter an LPM while a flash erase or write is active.
+    - Wait until the flash operation has completed, then enter the LPM.
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: FLASH22
+  tags:
+  - lpm
+  - flash-write
+  - current
+- id: ti-msp430f2003-gpio-port10
+  vendor_ref: PORT10
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: gpio
+  title: With PxREN and PxSEL both set, the module output drives the pull-up/down selection
+  description_summary: When a pin has its pull resistor enabled (PxREN.y = 1) and its module function selected (PxSEL.y =
+    1), the module output signal, not PxOUT.y, selects pull-up or pull-down.
+  trigger_conditions:
+  - PxREN.y = 1
+  - PxSEL.y = 1
+  impact: functional
+  workaround:
+    status: partial
+    summary: None; TI says not to set PxSEL.y and PxREN.y at the same time.
+    steps:
+    - Do not enable the pull resistor (PxREN.y) on a pin whose module function is selected (PxSEL.y).
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: PORT10
+  tags:
+  - port
+  - pull-resistor
+  - pxsel
+- id: ti-msp430f2003-adc-sda2
+  vendor_ref: SDA2
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: C
+  peripheral: adc
+  title: SD16_A internal reference temperature coefficient can exceed 50 ppm/°C
+  description_summary: The internal reference of the SD16_A converter may not meet its maximum temperature coefficient specification
+    of 50 ppm/°C.
+  trigger_conditions:
+  - SD16_A uses its internal reference
+  impact: performance
+  workaround:
+    status: available
+    summary: Trim the reference by writing 0x61 to address 0xBF; this brings the coefficient within spec and gives a typical
+      1.20 V reference.
+    steps:
+    - Write 0x61 to address 0xBF before using the SD16_A internal reference.
+  detectability: revision_check
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: SDA2
+  tags:
+  - sd16a
+  - reference
+  - temperature-coefficient
+- id: ti-msp430f2003-adc-sda3
+  vendor_ref: SDA3
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: adc
+  title: SD16_A interrupt delay settings other than 00 can give wrong conversion results
+  description_summary: Programming SD16INTDLYx to 01, 10 or 11 can make the SD16_A return incorrect conversion data.
+  trigger_conditions:
+  - SD16INTDLYx set to 01, 10 or 11
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Keep SD16INTDLYx at 00, so the interrupt comes after the fourth conversion (first conversion in continuous mode,
+      every conversion in single mode).
+    steps:
+    - Leave SD16INTDLYx at 00 in every SD16_A channel configuration.
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: SDA3
+  tags:
+  - sd16a
+  - interrupt-delay
+- id: ti-msp430f2003-power-sys15
+  vendor_ref: SYS15
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: power
+  title: LPM3 and LPM4 current is too high after SMCLK switches just before entry
+  description_summary: If SMCLK is switched from the DCO to VLO or LFXT1 right before the instruction that enters LPM3 or
+    LPM4, the current in those modes can exceed the specified limits.
+  trigger_conditions:
+  - SMCLK source is switched from DCO to VLO or LFXT1
+  - LPM3 or LPM4 is entered immediately afterwards
+  impact: performance
+  workaround:
+    status: available
+    summary: After switching the clock, wait at least four cycles of the new clock before entering LPM3 or LPM4.
+    steps:
+    - After switching SMCLK to VLO or LFXT1, wait at least four cycles of that clock.
+    - Then enter LPM3 or LPM4.
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: SYS15
+  tags:
+  - low-power
+  - smclk
+- id: ti-msp430f2003-timer-ta12
+  vendor_ref: TA12
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer_A compare interrupt is lost when CCRx is bumped by one with a slow timer clock
+  description_summary: With Timer_A clocked much slower than MCLK (TACLK or ACLK) and a channel in compare mode, incrementing
+    CCRx by one in the compare interrupt happens before TAR moves on, so the compare at TAR = CCRx + 1 does not raise its
+    interrupt.
+  trigger_conditions:
+  - Timer_A runs from a clock much slower than MCLK (external TACLK or ACLK)
+  - A capture/compare channel is in compare mode
+  - CCRx is incremented by one when its compare interrupt occurs
+  impact: functional
+  workaround:
+    status: available
+    summary: Switch the channel to capture mode before incrementing CCRx and back to compare mode afterwards.
+    steps:
+    - Set the channel to capture mode.
+    - Increment CCRx.
+    - Set the channel back to compare mode.
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: TA12
+  tags:
+  - timer_a
+  - compare
+- id: ti-msp430f2003-timer-ta16
+  vendor_ref: TA16
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: timer
+  title: First TAR increment after a clear ignores the input divider
+  description_summary: After TAR is cleared (POR or TACLR), its first increment happens on the first rising edge of the selected
+    clock whatever ID0 and ID1 are set to; later increments follow the divider.
+  trigger_conditions:
+  - Timer_A input divider IDx is not 00
+  - TAR has just been cleared by POR or TACLR
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: TA16
+  tags:
+  - timer_a
+  - divider
+- id: ti-msp430f2003-timer-ta17
+  vendor_ref: TA17
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: C
+  peripheral: timer
+  title: Timer_A capture input CCI0B is not connected to ACLK
+  description_summary: The CCI0B capture input of Timer_A has no internal connection to ACLK, so ACLK cannot be captured through
+    it.
+  trigger_conditions:
+  - Software selects CCI0B to capture ACLK
+  impact: functional
+  workaround:
+    status: available
+    summary: Output ACLK on P1.0 and wire that pin to a Timer_A capture input pin.
+    steps:
+    - Select the ACLK function on P1.0 so ACLK is driven out.
+    - Connect P1.0 externally to a Timer_A capture input pin and capture from that input.
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: TA17
+  tags:
+  - timer-a
+  - capture
+  - aclk
+- id: ti-msp430f2003-timer-ta21
+  vendor_ref: TA21
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: timer
+  title: TAIFG is set wrongly after Timer_A is cleared at TACCR0 and restarted in Up mode
+  description_summary: In Up mode TAIFG should only be set when the timer counts from TACCR0 to zero, but if the timer is
+    stopped at TAR = TACCR0, cleared with TACLR and restarted in Up mode, the next TACLK rising edge sets TAIFG.
+  trigger_conditions:
+  - Timer_A is stopped with TAR equal to TACCR0
+  - TAR is cleared by setting TACLR
+  - The timer is restarted in Up mode
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: TA21
+  tags:
+  - timer_a
+  - up-mode
+- id: ti-msp430f2003-timer-tab22
+  vendor_ref: TAB22
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: timer
+  title: A watchdog reset can corrupt TACTL/TBCTL and TAIV/TBIV
+  description_summary: When the watchdog in watchdog mode causes a PUC while a Timer_A or Timer_B capture/compare register
+    is being incremented or decremented, TACTL/TBCTL and TAIV/TBIV can be changed unintentionally, even if the timer is not
+    running.
+  trigger_conditions:
+  - The Watchdog Timer in watchdog mode generates a PUC
+  - A TACCRx or TBCCRx register is being incremented or decremented at that time
+  impact: functional
+  workaround:
+    status: available
+    summary: After reset, initialise TACTL/TBCTL with a MOV instruction (not BIS or BIC); that also clears TAIV/TBIV.
+    steps:
+    - 'After a reset, write TACTL (or TBCTL) with MOV.W #VAL, using 0 if the timer is unused.'
+    - Do not rely on BIS or BIC to initialise the register.
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: TAB22
+  tags:
+  - timer_a
+  - timer_b
+  - watchdog
+- id: ti-msp430f2003-spi-usi1
+  vendor_ref: USI1
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: C
+  peripheral: spi
+  title: USICKCTL cannot be written while the USI is counting
+  description_summary: While USICNTx is not zero the USI blocks writes to USICKCTL; a write attempt instead clears USICNTx
+    and sets USIIFG. Clocking the USI from software through USISWCLK does not work either.
+  trigger_conditions:
+  - Software writes USICKCTL while USICNTx is nonzero, or uses USISWCLK
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: USI1
+  tags:
+  - usi
+  - usickctl
+  - usiswclk
+- id: ti-msp430f2003-i2c-usi2
+  vendor_ref: USI2
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: C
+  peripheral: i2c
+  title: USI I2C slave pulls SCL low after USICNTx is written with 1
+  description_summary: With the USI set up as an I2C slave, SCL is wrongly held low after software writes 1 to USICNTx.
+  trigger_conditions:
+  - USI in I2C slave mode
+  - USICNTx written with 1
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: USI2
+  tags:
+  - usi
+  - i2c-slave
+  - scl
+- id: ti-msp430f2003-i2c-usi3
+  vendor_ref: USI3
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: C
+  peripheral: i2c
+  title: USI I2C slave does not hold SCL low after a start condition
+  description_summary: In I2C slave mode the USI does not keep SCL low after a start condition while USISTTIFG is set, so
+    the master is not stretched.
+  trigger_conditions:
+  - USI in I2C slave mode
+  - Start condition received, USISTTIFG set
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: USI3
+  tags:
+  - usi
+  - i2c-slave
+  - clock-stretching
+- id: ti-msp430f2003-i2c-usi4
+  vendor_ref: USI4
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: i2c
+  title: USI I2C slave can glitch SCL when USICNT is written while SCL is high
+  description_summary: With the USI as an I2C slave at bit rates below 20 kbps, writing USICNT while SCL is high can produce
+    a glitch on SCL that upsets the bus sequence.
+  trigger_conditions:
+  - USI in I2C slave mode
+  - Bit rate below 20 kbps
+  - USICNT is written while SCL is high
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Check that SCL is low before writing USICNT.
+    steps:
+    - Before each write to USICNT, wait until SCL reads low.
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: USI4
+  tags:
+  - usi
+  - i2c-slave
+  - scl
+- id: ti-msp430f2003-spi-usi5
+  vendor_ref: USI5
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: spi
+  title: USI SPI master sends one extra clock on the first transfer after a module reset
+  description_summary: In SPI master mode with USICKPH set, the first transfer after the USI module is reset produces one
+    more SCLK pulse than the bit count loaded into USICNTx.
+  trigger_conditions:
+  - USI in SPI master mode
+  - USICKPH = 1
+  - First transfer after a USI module reset
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: For the first transfer after a reset, load USICNTx with one less than the wanted number of bits.
+    steps:
+    - After a USI reset, load USICNTx with N-1 for the first transfer of N bits.
+    - Load the full count for later transfers.
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: USI5
+  tags:
+  - usi
+  - spi-master
+  - clock-phase
+- id: ti-msp430f2003-clock-xosc5
+  vendor_ref: XOSC5
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: clock
+  title: Oscillator fault detection can miss a failing LF crystal
+  description_summary: With LFXT1 in low-frequency mode (XTS=0), the oscillator fault detection may not notice a failing crystal,
+    so OFIFG is not set.
+  trigger_conditions:
+  - LFXT1 in low-frequency mode (XTS=0)
+  - The crystal fails
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: XOSC5
+  tags:
+  - lfxt1
+  - oscillator-fault
+- id: ti-msp430f2003-clock-xosc8
+  vendor_ref: XOSC8
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  fixed_in_revision: F
+  peripheral: clock
+  title: ACLK can fail with a low-frequency crystal whose ESR is below 40 kOhm
+  description_summary: When ACLK comes from a low-frequency crystal with an ESR below 40 kOhm, the ACLK duty cycle can go
+    out of specification, OFIFG can be set, or ACLK can stop altogether.
+  trigger_conditions:
+  - ACLK sourced from a low-frequency crystal on LFXT1
+  - Crystal ESR below 40 kOhm
+  impact: functional
+  workaround:
+    status: available
+    summary: Follow TI's XOSC8 guidance (SLAA423).
+    steps:
+    - See the application note SLAA423 for crystal selection and circuit guidance.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: XOSC8
+  tags:
+  - lfxt1
+  - crystal
+  - esr
+- id: ti-msp430f2003-debug-eem20
+  vendor_ref: EEM20
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: debug
+  title: The debugger can clear read-sensitive interrupt flags
+  description_summary: When the debugger stops the device, in single-step or free-run mode, interrupt flags that clear on
+    read can be cleared.
+  trigger_conditions:
+  - A debugger halts the CPU (single-stepping or free run)
+  - Interrupt flags that are cleared by a read are pending
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: EEM20
+  tags:
+  - debugger
+- id: ti-msp430f2003-core-cpu4
+  vendor_ref: CPU4
+  vendor: ti
+  family: msp430f2003
+  part_numbers:
+  - MSP430F2003
+  affected_silicon_revisions:
+  - B
+  - C
+  - D
+  - E
+  - F
+  - G
+  fixed_in_revision: null
+  peripheral: core
+  title: PUSH cannot use the constant generator values 4 and 8
+  description_summary: 'The PUSH instruction cannot take the constant generator values 4 and 8 (0, 1, 2 and -1 work). PUSH
+    #4 and PUSH #8 are encoded with immediate addressing instead, which takes two words and five cycles rather than one word
+    and three cycles.'
+  trigger_conditions:
+  - 'Code uses PUSH #4 or PUSH #8'
+  impact: functional
+  workaround:
+    status: available
+    summary: 'The compilers avoid it: IAR EW430 from v6.20 by default (earlier versions with --hw_workaround=CPU4), the TI
+      MSP430 compiler from v1.1 and MSP430-GCC from 4.9 build 167.'
+    steps:
+    - With IAR EW430 v2.x to before v6.20, add the compiler option --hw_workaround=CPU4.
+    - 'In hand-written assembly, account for PUSH #4 and PUSH #8 taking two words and five cycles.'
+    handled_by:
+    - component: iar-ew430
+      since: v6.20
+    - component: ti-msp430-compiler
+      since: v1.1
+    - component: msp430-gcc
+      since: 4.9 build 167
+  detectability: static
+  source:
+    document_id: SLAZ153
+    document_revision: I
+    date: '2021-05-11'
+    title: MSP430F2003 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ153
+    section: CPU4
+  tags:
+  - push
+  - compiler
