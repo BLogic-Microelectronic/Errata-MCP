@@ -17,12 +17,12 @@ and their order are in [ROADMAP.md](../ROADMAP.md).
 | Manufacturer | Product lines | Chip groups | Records | Source documents | Record type | Data licence |
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | STMicroelectronics (STM32) | STM32 MCUs | 132 | 6,828 | 122 | Full | CC BY 4.0 |
-| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 399 | 16,577 | 402 | Full | CC BY 4.0 |
+| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 404 | 17,023 | 407 | Full | CC BY 4.0 |
 | NXP | LPC, MCX, Kinetis K, i.MX RT | 84 | 1,170 | 85 | Reference-only | CC BY 4.0 |
 | Nordic Semiconductor | nRF52, nRF53, nRF54L, nRF91 | 16 | 564 | 23 | Full | CC BY 4.0 |
 | Espressif (ESP32) | ESP32 series | 11 | 112 | 11 | Full | CC BY-SA 4.0 |
 | Raspberry Pi | RP2040, RP2350 | 2 | 47 | 2 | Reference-only | CC BY 4.0 |
-| **Total** | | **644** | **25,298** | **645** | | |
+| **Total** | | **649** | **25,744** | **650** | | |
 
 ## Chip groups
 
@@ -187,7 +187,7 @@ Notes:
 ### Texas Instruments
 
 <details>
-<summary>All 399 Texas Instruments chip groups</summary>
+<summary>All 404 Texas Instruments chip groups</summary>
 
 | Chips | Source document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -333,14 +333,19 @@ Notes:
 | MSP430F5515 | TI SLAZ304 | Rev AC (2021-05-19) | 80 |
 | MSP430F5517 | TI SLAZ305 | Rev AC (2021-05-19) | 80 |
 | MSP430F5419A | TI SLAZ282 | Rev AC (2021-05-11) | 74 |
+| MSP430F5418A | TI SLAZ280 | Rev AC (2021-05-11) | 74 |
+| MSP430F5435A | TI SLAZ284 | Rev AC (2021-05-11) | 74 |
 | MSP430F5436A | TI SLAZ286 | Rev AC (2021-05-11) | 74 |
 | MSP430F5437A | TI SLAZ288 | Rev AC (2021-05-11) | 74 |
 | MSP430F5438A, MSP430F5438A-EP | TI SLAZ290 | Rev AC (2021-05-11) | 74 |
 | MSP430F5418 | TI SLAZ279 | Rev AA (2021-05-11) | 118 |
+| MSP430F5435 | TI SLAZ283 | Rev AA (2021-05-11) | 118 |
+| MSP430F5438 | TI SLAZ289 | Rev AA (2021-05-11) | 118 |
 | MSP430F5419 | TI SLAZ281 | Rev AA (2021-05-11) | 118 |
 | MSP430F5436 | TI SLAZ285 | Rev AA (2021-05-11) | 118 |
 | MSP430F5437 | TI SLAZ287 | Rev AA (2021-05-11) | 118 |
 | MSP430F5502 | TI SLAZ293 | Rev AC (2021-08-27) | 62 |
+| MSP430F5501 | TI SLAZ292 | Rev AC (2021-08-27) | 62 |
 | MSP430F5503 | TI SLAZ294 | Rev AC (2021-08-27) | 62 |
 | MSP430F5506 | TI SLAZ297 | Rev AC (2021-08-27) | 66 |
 | MSP430F5257 | TI SLAZ534 | Rev U (2021-08-27) | 40 |
@@ -689,12 +694,14 @@ Notes:
   sheets.
 - MSP430F5419A, MSP430F5436A, MSP430F5437A and MSP430F5438A (with
   MSP430F5438A-EP): one sheet each (SLAZ282, SLAZ286, SLAZ288, SLAZ290) for
-  revisions B to H. These parts have no memory-mapped hardware revision, so
+  revisions B to H, and MSP430F5418A and MSP430F5435A (SLAZ280, SLAZ284) with
+  the same table. These parts have no memory-mapped hardware revision, so
   the revision is the letter on the package marking. Several advisories mark
   revisions B to E and G but not F or H; the records list exactly the marked
   revisions.
-- MSP430F5502, MSP430F5503 and MSP430F5506: one sheet each (SLAZ293,
-  SLAZ294, SLAZ297) with the same revisions C to F as SLAZ301.
+- MSP430F5501, MSP430F5502, MSP430F5503 and MSP430F5506: one sheet each
+  (SLAZ292, SLAZ293, SLAZ294, SLAZ297) with the same revisions C to F as
+  SLAZ301; SLAZ292 carries the SLAZ293 table.
 - MSP430F5237 (SLAZ543, revision C only, TLV `0x12`), MSP430F5254 and
   MSP430F5257 (SLAZ537, SLAZ534, revision B only, TLV `0x20`): a single
   revision each, so no advisory has a `fixed_in_revision`. MSP430F5252,
@@ -707,8 +714,9 @@ Notes:
   SLAZ548 table: revision C only (TLV `0x12`), so no `fixed_in_revision`.
 - MSP430F5335 and MSP430F5637 (SLAZ275, SLAZ322): revisions D and E (TLV
   `0x22` and `0x23`).
-- MSP430F5418, MSP430F5419, MSP430F5436 and MSP430F5437 (SLAZ279, SLAZ281,
-  SLAZ285, SLAZ287): revisions N and L, which both read TLV hardware revision
+- MSP430F5418, MSP430F5419, MSP430F5435, MSP430F5436, MSP430F5437 and
+  MSP430F5438 (SLAZ279, SLAZ281, SLAZ283, SLAZ285, SLAZ287, SLAZ289):
+  revisions N and L, which both read TLV hardware revision
   `0x10`, so a value read from the chip names both. The sheets list N before L
   and do not say which is newer; the maps take L as the older one and mark
   their revisions unverified, and the fixed revision of FLASH28 and SYS8 (N)

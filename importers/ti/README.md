@@ -1347,6 +1347,35 @@ both at the same literature number and revision.
   (Timer_D up/down mode fails in high-resolution mode, no workaround); the
   Timer_D advisories use peripheral `timer` and the tag `timer_d`.
 
+### MSP430F5435, F5438, F5418A, F5435A and F5501 (SLAZ280 to SLAZ292)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ283, MSP430F5435 Microcontroller Errata | AA (2021-05-11) | 118 |
+| SLAZ289, MSP430F5438 Microcontroller Errata | AA (2021-05-11) | 118 |
+| SLAZ280, MSP430F5418A Microcontroller Errata | AC (2021-05-11) | 74 |
+| SLAZ284, MSP430F5435A Microcontroller Errata | AC (2021-05-11) | 74 |
+| SLAZ292, MSP430F5501 Microcontroller Errata | AC (2021-08-27) | 62 |
+
+- Found through the errata links of the MSP430F543x/F541x and MSP430F550x
+  datasheets in TI's document viewer.
+- SLAZ283 and SLAZ289 list the 118 SLAZ279AA advisories for revisions N and
+  L (TLV 10h for both) and are handled as SLAZ279: the maps list L first and
+  mark `revisions` unverified, and FLASH28 and SYS8 (L only) have
+  `fixed_in_revision` N marked unverified. The SLAZ283AA tables were read in
+  TI's HTML viewer. TI's viewer has no HTML version of SLAZ289AA (it serves
+  the PDF), so its single marks for FLASH28 and SYS8 are taken as L, as in
+  SLAZ279AA, SLAZ281AA and SLAZ283AA.
+- SLAZ280 and SLAZ284 list the 74 SLAZ282AC advisories for revisions B to H
+  (no memory-mapped hardware revision); the section 1 and 3 tables (and for
+  SLAZ284 section 2 and the revision history) were read in the HTML viewer,
+  the rest in the PDF.
+- SLAZ292 lists the 62 SLAZ293AC advisories for revisions C to F (TLV 12h to
+  15h); the section 1 and 2 tables were read in the HTML viewer (single
+  marks in Rev C, BSL6 Rev D and E, BSL7 Rev C to E).
+- All five reuse the summaries of the sheet whose table they carry (SLAZ279,
+  SLAZ282, SLAZ293); no new summaries.
+
 ### MSP430F5326 to MSP430F5329 (SLAZ270 to SLAZ273)
 
 | Document | Revision (date) | Records |
