@@ -962,8 +962,34 @@ both at the same literature number and revision.
   supply sagged below the SVSH POR level) and RTC8 (no correct tamper time
   stamp with DVCC and AUXVCC1 off) are new summaries of the SLAZ350AD
   text, which the other sheets' texts match.
-- SLAZ480 (MSP430F6768) did not come up in the searches and is not
-  included yet.
+- SLAZ480 (MSP430F6768) is in the next section.
+
+### MSP430F6768, MSP430F674x and four MSP430F67xx1 parts
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ480, MSP430F6768 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ484, MSP430F6749 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ485, MSP430F6748 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ486, MSP430F6747 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ487, MSP430F6746 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ488, MSP430F6745 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ502, MSP430F67471 Microcontroller Errata | AC (2021-05-19) | 45 |
+| SLAZ503, MSP430F67481 Microcontroller Errata | AC (2021-05-19) | 45 |
+| SLAZ506, MSP430F67661 Microcontroller Errata | AC (2021-05-19) | 45 |
+| SLAZ508, MSP430F67681 Microcontroller Errata | AC (2021-05-19) | 45 |
+
+- SLAZ480 and SLAZ485 were found through the errata links in the
+  MSP430F677x/F676x/F674x datasheet's documentation support section in TI's
+  document viewer, the others through web searches. The section 1 table
+  was read from each sheet's HTML viewer page and the section 1 to 4
+  tables, the TLV table and the revision history from each PDF, with four
+  sample advisory texts per sheet (DMA9, AUXPMM1, RTC8, USCI50).
+- The MSP430F6768 and MSP430F674x sheets carry exactly the SLAZ350AD table
+  (46 advisories) and the MSP430F67xx1 sheets exactly the SLAZ514AC table
+  (45, no AES1), all for revision A only (TLV 10h). The records reuse the
+  SLAZ350AD summaries. Every revision history is "Changes from April 24,
+  2019 to May 19, 2021", so 2021-05-19 is used.
 
 ### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5959)
 
