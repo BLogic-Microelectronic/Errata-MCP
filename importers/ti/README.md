@@ -1347,6 +1347,23 @@ both at the same literature number and revision.
   (Timer_D up/down mode fails in high-resolution mode, no workaround); the
   Timer_D advisories use peripheral `timer` and the tag `timer_d`.
 
+### MSP430F5309 and MSP430F5310 (SLAZ266, SLAZ267)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ266, MSP430F5309 Microcontroller Errata | AC (2021-08-27) | 63 |
+| SLAZ267, MSP430F5310 Microcontroller Errata | AC (2021-08-27) | 63 |
+
+- The section 1 and 2 tables (columns Rev F, E, D, C; rows with fewer than
+  four marks) were read in TI's HTML viewer, sections 3 and 4 (every row
+  marked), the TLV table (C to F = 12h to 15h) and the revision history
+  ("Changes from July 14, 2021 to August 27, 2021", TB25 added) in the PDF.
+  Both match SLAZ265AC (MSP430F5308) row for row: ADC30, ADC31, FLASH37,
+  PMM10, PMM17, SYS14, TAB23, UCS6, UCS10 and USCI30 Rev C only, BSL6 Rev D
+  and E, BSL7 Rev C to E.
+- The records reuse the SLAZ265AC summaries of the same advisory id; no new
+  summaries.
+
 ### MSP430F523x and F524x leftovers (SLAZ541 to SLAZ547)
 
 | Document | Revision (date) | Records |
