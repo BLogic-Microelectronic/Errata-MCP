@@ -1,0 +1,1551 @@
+# MSP430F2111 errata from TI SLAZ158J (revision history "Changes from May 29,
+# 2018 to May 11, 2021", so 2021-05-11).
+# Summaries are our own words; read the cited advisory before relying on them.
+# The advisory tables (sections 1 to 4), section 5.3 and the revision history
+# were read from TI's HTML version of SLAZ158J. 38 advisories (31 functional,
+# BSL5 in ROM software, EEM20 and JTAG15 debug only, CPU4, CPU6, CPU12, CPU13
+# and CPU19 fixed by compiler) are listed for silicon revisions L, K, J, I, H,
+# G, E, D and C (the tables have no revision F column).
+# BCL6, BCL8, BCL9, BCL10, BCL11, BSL5, CPU5, CPU6, CPU11, CPU12, CPU13,
+# FLASH17, FLASH18, FLASH19, FLASH20, JTAG15 and PORT8 are new summaries,
+# written from the SLAZ157J texts (FLASH19 from SLAZ159N). The others reuse
+# the SLAZ169O, SLAZ440K, SLAZ417I (FLASH16), SLAZ422J (BCL14) and SLAZ112I
+# records; the FLASH16 and BCL14 texts were compared on SLAZ157J.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: ti-msp430f2111-clock-bcl6
+  vendor_ref: BCL6
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: E
+  partially_affected_revisions:
+  - D
+  partially_affected_note: Revision D only for the nine lot trace codes the advisory lists; every revision C device is affected.
+  peripheral: clock
+  title: Factory DCO calibration constants can be off by up to 2 %
+  description_summary: The DCO calibration constants stored in information memory can be wrong by up to +/-2 %. All revision
+    C devices are affected, and revision D devices only from nine lot trace codes listed in the advisory (57FNFCK, 58E081K,
+    58E521K, 58F5K9K, 58F5KTK, 58F860K, 58F866K, 58FKL3K, 59C279K).
+  trigger_conditions:
+  - The DCO runs from the factory calibration constants
+  - Revision C device, or revision D from a listed lot
+  impact: functional
+  workaround:
+    status: available
+    summary: Recalibrate the DCO against a reference clock.
+    steps:
+    - Calibrate the DCO in software against a reference clock source instead of relying on the stored constants.
+  detectability: revision_check
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: BCL6
+  tags:
+  - dco
+  - calibration
+  - lot-trace-code
+- id: ti-msp430f2111-clock-bcl8
+  vendor_ref: BCL8
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: clock
+  title: Interrupt entry from LPM clears SCG0 and turns on the DCO DC generator
+  description_summary: With MCLK and SMCLK from a source other than the DCO, entering an ISR from an LPMx mode clears SCG0,
+    so the DCO DC generator turns on for the length of the ISR (about 20 uA at 3 V). RETI restores SCG0 and the extra current
+    stops.
+  trigger_conditions:
+  - MCLK and SMCLK not sourced from the DCO
+  - An interrupt wakes the device from LPMx
+  impact: performance
+  workaround:
+    status: available
+    summary: Set SCG0 at the start of the ISR, which limits the extra current to four MCLK cycles.
+    steps:
+    - Set SCG0 in software as the first action of the interrupt service routine.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: BCL8
+  tags:
+  - scg0
+  - lpm
+  - current
+- id: ti-msp430f2111-clock-bcl9
+  vendor_ref: BCL9
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  fixed_in_revision: H
+  peripheral: clock
+  title: A DIVAx change followed at once by LPM3 entry can be ignored
+  description_summary: If the ACLK divider bits DIVAx are changed and LPM3 is entered immediately, the new divider may not
+    take effect, although reading DIVAx back shows the new value.
+  trigger_conditions:
+  - DIVAx in BCSCTL1 is changed
+  - LPM3 is entered immediately afterwards
+  impact: functional
+  workaround:
+    status: available
+    summary: Wait one full ACLK period after changing DIVAx before the first LPM3 entry.
+    steps:
+    - After changing DIVAx, wait one complete ACLK period (VLO or LFXT1CLK) before entering LPM3.
+    - The delay is needed only for the first LPM3 entry after the change.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: BCL9
+  tags:
+  - aclk
+  - diva
+  - lpm3
+- id: ti-msp430f2111-clock-bcl10
+  vendor_ref: BCL10
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  fixed_in_revision: H
+  peripheral: clock
+  title: With MCLK from an LFXT1 ACLK, clearing P2SEL6 or P2SEL7 halts the CPU
+  description_summary: When MCLK comes from ACLK driven by LFXT1, clearing P2SEL6 or P2SEL7 does not make the oscillator failsafe
+    switch MCLK to the DCO, so MCLK stops and the CPU halts.
+  trigger_conditions:
+  - MCLK sourced from ACLK
+  - ACLK from LFXT1
+  - P2SEL6 or P2SEL7 is cleared
+  impact: hang_or_reset
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: BCL10
+  tags:
+  - mclk
+  - failsafe
+  - p2sel
+- id: ti-msp430f2111-watchdog-bcl11
+  vendor_ref: BCL11
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  fixed_in_revision: H
+  peripheral: watchdog
+  title: With WDT+ on an LFXT1 ACLK, clearing P2SEL6 or P2SEL7 stops the watchdog
+  description_summary: When the WDT+ is clocked from ACLK driven by LFXT1, clearing P2SEL6 or P2SEL7 does not make the oscillator
+    failsafe switch the watchdog clock to the DCO, so the WDT+ gets no clock and stops.
+  trigger_conditions:
+  - WDT+ clocked from ACLK
+  - ACLK from LFXT1
+  - P2SEL6 or P2SEL7 is cleared
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: BCL11
+  tags:
+  - wdt
+  - failsafe
+  - p2sel
+- id: ti-msp430f2111-clock-bcl12
+  vendor_ref: BCL12
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: clock
+  title: Changing RSEL across 12/13 or DCOCTL at RSEL 15 can pause or stop the DCO
+  description_summary: Switching the BCSCTL1 RSELx value from above 13 to below 12, or from below 12 to above 13, can stop
+    the DCO clock for about 20 us before the new frequency starts, and in some cases the DCO stops for good until a power
+    cycle. With RSELx at 15, changing the DCOx or MODx bits in DCOCTL can do the same.
+  trigger_conditions:
+  - RSELx changes from above 13 to below 12, or from below 12 to above 13
+  - Or DCOCTL (DCOx, MODx) is changed while RSELx is 15
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Go through an intermediate RSEL value (13 when going down, the default 7 when going up or before touching DCOCTL
+      at RSEL 15); stepping RSEL one value at a time is the most reliable.
+    steps:
+    - 'Going from RSEL above 13 to below 12: set RSEL to 13 first, then to the target.'
+    - 'Going from RSEL below 12 to above 13: set RSEL to its default 7 first, then to the target.'
+    - 'With RSEL at 15: set RSEL to 7 before changing DCOx or MODx in DCOCTL, then set RSEL again in a separate step.'
+    - For the most reliable result, change RSEL one step at a time.
+    - The three-step startup (clear DCOCTL, load BCSCTL1, load DCOCTL) is safe only right after a reset, while RSEL is still
+      7.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: BCL12
+  tags:
+  - dco
+  - rsel
+- id: ti-msp430f2111-clock-bcl13
+  vendor_ref: BCL13
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  fixed_in_revision: I
+  peripheral: clock
+  title: DCO may not start when VCC rises very slowly, leaving the device stuck in reset
+  description_summary: 'With a very slow VCC ramp at power-up, the DCO can fail to start. The device then stays in reset:
+    it runs no code and cannot be reached over JTAG until the supply is removed.'
+  trigger_conditions:
+  - VCC rises very slowly at power-on or after a power cycle
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Make VCC ramp at 10 V/s or faster at every power-up.
+    steps:
+    - Design the supply so that VCC rises at least 10 V/s on every power-on and power cycle.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: BCL13
+  tags:
+  - dco
+  - power-up
+  - vcc-ramp
+- id: ti-msp430f2111-clock-bcl14
+  vendor_ref: BCL14
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: clock
+  title: In LFXT1 bypass mode with P2SEL.7 clear, the oscillator fault flag is stuck set
+  description_summary: When LFXT1 takes an external clock in bypass mode and P2SEL.7 is cleared, the oscillator fault flag
+    OFIFG is forced on and cannot be cleared. The clock itself works, but the fault logic treats LFXT1 as failed, so the failsafe
+    keeps it from sourcing MCLK.
+  trigger_conditions:
+  - LFXT1 in bypass mode with an external clock on XIN
+  - P2SEL.7 is cleared
+  impact: functional
+  workaround:
+    status: available
+    summary: 'Needed only when the application relies on the fault flag, such as the MCLK failsafe: set both P2SEL.6 and P2SEL.7
+      in bypass mode; P2.7 then cannot be used as GPIO, so tie that pin to VCC or GND.'
+    steps:
+    - In LFXT1 bypass mode, set P2SEL.6 and P2SEL.7.
+    - 'P2.7 loses its GPIO function: connect it to VCC or GND.'
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: BCL14
+  tags:
+  - lfxt1
+  - bypass
+  - oscillator-fault
+- id: ti-msp430f2111-core-cpu5
+  vendor_ref: CPU5
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: D
+  peripheral: core
+  title: Interrupt vector can be fetched 32 bytes too low when SP is in certain RAM windows
+  description_summary: When an interrupt is accepted, the vector address put on the memory address bus can be 32 bytes below
+    the right one. This happens only with the stack pointer inside 0x0200-0x021F, 0x0240-0x025F, 0x0280-0x029F or 0x02C0-0x02DF.
+  trigger_conditions:
+  - An interrupt is accepted
+  - SP lies in 0x0200-0x021F, 0x0240-0x025F, 0x0280-0x029F or 0x02C0-0x02DF
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Keep the stack within 32 bytes, or (recommended) copy the vector table at 0xFFE0-0xFFFF to 0xFFC0-0xFFDF.
+    steps:
+    - 'Option 1: limit the stack depth to 32 bytes.'
+    - 'Option 2 (works in all cases): duplicate the interrupt vector table from 0xFFE0-0xFFFF to 0xFFC0-0xFFDF in the same
+      order, so every vector also sits 32 bytes lower.'
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: CPU5
+  tags:
+  - interrupt-vector
+  - stack
+- id: ti-msp430f2111-core-cpu11
+  vendor_ref: CPU11
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: core
+  title: Status register flags can be wrong after an instruction that writes the PC
+  description_summary: When the program counter is the destination in register mode, the status register flags can end up
+    wrong. BIS, BIC and MOV do not change SR in this case; only the CPU flags are affected, not the LPM control bits.
+  trigger_conditions:
+  - An instruction uses PC as destination in register mode
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: CPU11
+  tags:
+  - status-register
+  - pc
+- id: ti-msp430f2111-core-cpu14
+  vendor_ref: CPU14
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - E
+  - G
+  fixed_in_revision: H
+  peripheral: core
+  title: SCG0 is set after reset when bit 6 of the reset vector target address is 1
+  description_summary: After a POR or PUC, SCG0 in the status register is set if bit 6 of the address the reset vector points
+    to is 1. With SCG0 set, the DCO DC generator turns off whenever DCOCLK sources neither MCLK nor SMCLK.
+  trigger_conditions:
+  - Reset vector destination address has bit 6 set
+  - A POR or PUC occurs
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear SCG0 at the start of the program, or place the reset entry at an address with bit 6 clear.
+    steps:
+    - 'Clear SCG0 at the start of the code (for example bic.w #SCG0, SR).'
+    - Or link the reset entry point to an address ending in xx0xh to xx3xh or xx8xh to xxBxh (bit 6 clear).
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: CPU14
+  tags:
+  - scg0
+  - reset-vector
+  - dco
+- id: ti-msp430f2111-core-cpu45
+  vendor_ref: CPU45
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: core
+  title: Above 4.15 MHz at minimum VCC, CPU register contents can become unpredictable
+  description_summary: When the system runs above 4.15 MHz at the minimum VCC specified for that speed, register operations
+    can leave unpredictable register contents under some conditions, depending on VCC, MCLK frequency and MCLK duty cycle.
+  trigger_conditions:
+  - MCLK above 4.15 MHz
+  - VCC at the minimum required for that speed
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: 'Add margin: raise VCC by 200 mV, divide MCLK internally, use a 50 % duty external clock, or run the clock source
+      20 % slower.'
+    steps:
+    - Raise VCC by 200 mV when MCLK comes from a calibrated DCO frequency.
+    - Or source MCLK from an internally divided clock (DIVMx in BCSCTL2 above 00).
+    - Or drive MCLK from an external clock with a 50 % duty cycle.
+    - Or lower the LFXT1 (HF mode) or external clock frequency sourcing MCLK by 20 %.
+    - Or lower the DCO frequency sourcing MCLK by 20 %.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: CPU45
+  tags:
+  - mclk
+  - vcc
+  - performance
+- id: ti-msp430f2111-flash-flash16
+  vendor_ref: FLASH16
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: flash
+  title: Writing or erasing INFOA with LOCKA set changes main flash at 0xFC40-0xFC7F instead
+  description_summary: If software writes to an INFOA address or erases the INFOA segment while LOCKA is set, the 64 bytes
+    of main flash at 0xFC40 to 0xFC7F are modified in place of the INFOA location.
+  trigger_conditions:
+  - LOCKA = 1
+  - Software writes an INFOA address or erases the INFOA segment
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Clear LOCKA (as SLAU144 describes) before writing or erasing INFOA, and set it again afterwards.
+    steps:
+    - Clear LOCKA with the procedure in the MSP430x2xx Family User's Guide (SLAU144).
+    - Write or erase INFOA.
+    - Set LOCKA again.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: FLASH16
+  tags:
+  - flash
+  - infoa
+  - locka
+- id: ti-msp430f2111-flash-flash17
+  vendor_ref: FLASH17
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: flash
+  title: Flash reads can be wrong while an interrupted segment erase is pending (EEI = 1)
+  description_summary: With EEI set, if a segment erase is interrupted, reads from flash can return wrong data until the erase
+    cycle has finished.
+  trigger_conditions:
+  - EEI = 1
+  - A flash segment erase is interrupted
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: With EEI = 1, start each segment erase with a byte write to an even address in the segment.
+    steps:
+    - 'When EEI = 1, start every segment erase with a byte write to an even address inside the segment being erased (for example
+      mov.b #0FFh,&1000h).'
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: FLASH17
+  tags:
+  - eei
+  - flash-erase
+- id: ti-msp430f2111-flash-flash18
+  vendor_ref: FLASH18
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: flash
+  title: Information memory reads fail while an interrupted segment erase is pending (EEI = 1)
+  description_summary: If a segment erase of any flash location is interrupted under EEI, reads from information memory fail
+    until the erase cycle completes.
+  trigger_conditions:
+  - EEI = 1
+  - A flash segment erase is interrupted
+  - Code reads information memory before the erase ends
+  impact: data_corruption
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: FLASH18
+  tags:
+  - eei
+  - info-memory
+- id: ti-msp430f2111-flash-flash19
+  vendor_ref: FLASH19
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: flash
+  title: Emergency exit interrupt (EEI) does not work when the code runs from RAM
+  description_summary: 'With the code executing from RAM, an interrupt suspends a flash segment erase under EEI and the ISR
+    runs, but the erase does not resume correctly afterwards: the addresses applied to the flash are not the intended ones.'
+  trigger_conditions:
+  - EEI enabled
+  - Flash segment erase started from code running in RAM
+  - An interrupt occurs during the erase
+  impact: data_corruption
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: FLASH19
+  tags:
+  - eei
+  - flash-erase
+  - ram
+- id: ti-msp430f2111-flash-flash20
+  vendor_ref: FLASH20
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: flash
+  title: A flash erase can go wrong when an EEI interrupt arrives in a short window
+  description_summary: 'With EEI enabled, an interrupt shortly after a flash erase starts can make the erase run incorrectly:
+    the flash controller BUSY signal drops out, and with it the "JMP $" behaviour that holds the program counter.'
+  trigger_conditions:
+  - EEI enabled
+  - An interrupt arrives shortly after a flash erase cycle starts
+  impact: data_corruption
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: FLASH20
+  tags:
+  - eei
+  - flash-erase
+  - busy
+- id: ti-msp430f2111-flash-flash22
+  vendor_ref: FLASH22
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  fixed_in_revision: H
+  peripheral: flash
+  title: Entering an LPM during a flash write or erase from RAM can keep the flash clock on
+  description_summary: If ACLK or SMCLK clocks the flash controller and an LPM that stops that clock is entered while an erase
+    or write is pending, the controller keeps the clock running after the operation, so the LPM is not entered properly and
+    current rises. It happens only when both the flash operation and the LPM entry are started from RAM.
+  trigger_conditions:
+  - Flash controller clocked from ACLK or SMCLK
+  - Flash write or erase and LPM entry both run from RAM
+  - An LPM that stops that clock is entered during the flash operation
+  impact: performance
+  workaround:
+    status: available
+    summary: Wait for the flash operation to finish before entering a low-power mode.
+    steps:
+    - Do not enter an LPM while a flash erase or write is active.
+    - Wait until the flash operation has completed, then enter the LPM.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: FLASH22
+  tags:
+  - lpm
+  - flash-write
+  - current
+- id: ti-msp430f2111-flash-flash24
+  vendor_ref: FLASH24
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: flash
+  title: An emergency exit from a flash write or erase can make later flash reads unreliable
+  description_summary: If a flash write or erase is ended abruptly, later CPU reads from flash can be unreliable and wrong
+    code can run. Three things can cause such an exit - an oscillator fault that stops an external-crystal clock used by the
+    flash controller, setting EMEX in FCTL3, or an interrupt with EEIEX set in FCTL1 and GIE = 1.
+  trigger_conditions:
+  - The flash controller is clocked from an external crystal that fails, or
+  - Software sets EMEX during a write or erase, or
+  - EEIEX = 1 and GIE = 1 and an interrupt occurs during a write or erase
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Clock the flash controller from the internal DCO (through MCLK or SMCLK), wait long enough after setting EMEX
+      before accessing flash, and do not use EEIEX.
+    steps:
+    - Select MCLK or SMCLK sourced from the DCO as the flash timing generator clock.
+    - After setting EMEX, wait a sufficient time before the next flash access.
+    - Avoid the EEIEX feature.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: FLASH24
+  tags:
+  - emergency-exit
+- id: ti-msp430f2111-flash-flash27
+  vendor_ref: FLASH27
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: flash
+  title: The EEI feature can stall a segment erase when GIE is clear
+  description_summary: With EEI set (the sheet prints FLCTL1) and GIE = 0, an interrupt halts a segment erase; the controller
+    then waits for a RETI to resume, but because interrupts are not serviced the RETI never comes.
+  trigger_conditions:
+  - EEI = 1 and GIE = 0
+  - An interrupt request occurs during a segment erase
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Do not set EEI while GIE = 0, or force a RETI during the erase while polling BUSY in FCTL3 (the advisory gives
+      example code).
+    steps:
+    - Keep EEI = 0 when interrupts are globally disabled, or
+    - While polling BUSY during the erase, execute a RETI so the erase can resume.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: FLASH27
+  tags:
+  - segment-erase
+  - eei
+- id: ti-msp430f2111-flash-flash36
+  vendor_ref: FLASH36
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: flash
+  title: Page erases aborted by EEIEX can degrade nearby flash content
+  description_summary: If EEIEX aborts a page erase, the flash page that holds the instruction just before the erase can degrade
+    over time and eventually become corrupted. No degradation happens when that instruction is in RAM.
+  trigger_conditions:
+  - EEIEX is used and aborts a page erase
+  - The instruction preceding the erase is in flash
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use EEI instead of EEIEX, check the page with a PSA checksum in marginal read mode and reprogram it on mismatch,
+      or run the erase from RAM with the system clock below 1 MHz so the 6 us delay after EEIEX is met.
+    steps:
+    - Use EEI rather than EEIEX, or
+    - Verify the page with a PSA checksum in marginal-0 read mode and reprogram it if it differs, or
+    - Execute the erase code from RAM with the system frequency below 1 MHz.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: FLASH36
+  tags:
+  - page-erase
+  - eeiex
+- id: ti-msp430f2111-gpio-port8
+  vendor_ref: PORT8
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: gpio
+  title: LFXT1 stays on with P2SEL.6 or P2SEL.7 clear, raising leakage on P2.7
+  description_summary: The LFXT1 oscillator is not switched off when P2SEL.6 or P2SEL.7 is 0. With P2DIR.7 = 0 and P2SEL.7
+    = 0, this can increase the leakage current on P2.7 (XOUT).
+  trigger_conditions:
+  - P2SEL.6 or P2SEL.7 = 0
+  - P2.7 used as input (P2DIR.7 = 0, P2SEL.7 = 0)
+  impact: performance
+  workaround:
+    status: available
+    summary: When P2.7 is an input, select LFXT1 bypass mode (LFXT1Sx = 11).
+    steps:
+    - If P2.7 is used as an input, set LFXT1Sx = 11 (bypass mode).
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: PORT8
+  tags:
+  - lfxt1
+  - leakage
+  - p2-7
+- id: ti-msp430f2111-gpio-port10
+  vendor_ref: PORT10
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  fixed_in_revision: H
+  peripheral: gpio
+  title: With PxREN and PxSEL both set, the module output drives the pull-up/down selection
+  description_summary: When a pin has its pull resistor enabled (PxREN.y = 1) and its module function selected (PxSEL.y =
+    1), the module output signal, not PxOUT.y, selects pull-up or pull-down.
+  trigger_conditions:
+  - PxREN.y = 1
+  - PxSEL.y = 1
+  impact: functional
+  workaround:
+    status: partial
+    summary: None; TI says not to set PxSEL.y and PxREN.y at the same time.
+    steps:
+    - Do not enable the pull resistor (PxREN.y) on a pin whose module function is selected (PxSEL.y).
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: PORT10
+  tags:
+  - port
+  - pull-resistor
+  - pxsel
+- id: ti-msp430f2111-power-sys15
+  vendor_ref: SYS15
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: power
+  title: LPM3 and LPM4 current is too high after SMCLK switches just before entry
+  description_summary: If SMCLK is switched from the DCO to VLO or LFXT1 right before the instruction that enters LPM3 or
+    LPM4, the current in those modes can exceed the specified limits.
+  trigger_conditions:
+  - SMCLK source is switched from DCO to VLO or LFXT1
+  - LPM3 or LPM4 is entered immediately afterwards
+  impact: performance
+  workaround:
+    status: available
+    summary: After switching the clock, wait at least four cycles of the new clock before entering LPM3 or LPM4.
+    steps:
+    - After switching SMCLK to VLO or LFXT1, wait at least four cycles of that clock.
+    - Then enter LPM3 or LPM4.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: SYS15
+  tags:
+  - low-power
+  - smclk
+- id: ti-msp430f2111-timer-ta12
+  vendor_ref: TA12
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer_A compare interrupt is lost when CCRx is bumped by one with a slow timer clock
+  description_summary: With Timer_A clocked much slower than MCLK (TACLK or ACLK) and a channel in compare mode, incrementing
+    CCRx by one in the compare interrupt happens before TAR moves on, so the compare at TAR = CCRx + 1 does not raise its
+    interrupt.
+  trigger_conditions:
+  - Timer_A runs from a clock much slower than MCLK (external TACLK or ACLK)
+  - A capture/compare channel is in compare mode
+  - CCRx is incremented by one when its compare interrupt occurs
+  impact: functional
+  workaround:
+    status: available
+    summary: Switch the channel to capture mode before incrementing CCRx and back to compare mode afterwards.
+    steps:
+    - Set the channel to capture mode.
+    - Increment CCRx.
+    - Set the channel back to compare mode.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: TA12
+  tags:
+  - timer_a
+  - compare
+- id: ti-msp430f2111-timer-ta16
+  vendor_ref: TA16
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: timer
+  title: First TAR increment after a clear ignores the input divider
+  description_summary: After TAR is cleared (POR or TACLR), its first increment happens on the first rising edge of the selected
+    clock whatever ID0 and ID1 are set to; later increments follow the divider.
+  trigger_conditions:
+  - Timer_A input divider IDx is not 00
+  - TAR has just been cleared by POR or TACLR
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: TA16
+  tags:
+  - timer_a
+  - divider
+- id: ti-msp430f2111-timer-ta21
+  vendor_ref: TA21
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: timer
+  title: TAIFG is set wrongly after Timer_A is cleared at TACCR0 and restarted in Up mode
+  description_summary: In Up mode TAIFG should only be set when the timer counts from TACCR0 to zero, but if the timer is
+    stopped at TAR = TACCR0, cleared with TACLR and restarted in Up mode, the next TACLK rising edge sets TAIFG.
+  trigger_conditions:
+  - Timer_A is stopped with TAR equal to TACCR0
+  - TAR is cleared by setting TACLR
+  - The timer is restarted in Up mode
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: TA21
+  tags:
+  - timer_a
+  - up-mode
+- id: ti-msp430f2111-timer-tab22
+  vendor_ref: TAB22
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: timer
+  title: A watchdog reset can corrupt TACTL/TBCTL and TAIV/TBIV
+  description_summary: When the watchdog in watchdog mode causes a PUC while a Timer_A or Timer_B capture/compare register
+    is being incremented or decremented, TACTL/TBCTL and TAIV/TBIV can be changed unintentionally, even if the timer is not
+    running.
+  trigger_conditions:
+  - The Watchdog Timer in watchdog mode generates a PUC
+  - A TACCRx or TBCCRx register is being incremented or decremented at that time
+  impact: functional
+  workaround:
+    status: available
+    summary: After reset, initialise TACTL/TBCTL with a MOV instruction (not BIS or BIC); that also clears TAIV/TBIV.
+    steps:
+    - 'After a reset, write TACTL (or TBCTL) with MOV.W #VAL, using 0 if the timer is unused.'
+    - Do not rely on BIS or BIC to initialise the register.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: TAB22
+  tags:
+  - timer_a
+  - timer_b
+  - watchdog
+- id: ti-msp430f2111-clock-xosc5
+  vendor_ref: XOSC5
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: clock
+  title: Oscillator fault detection can miss a failing LF crystal
+  description_summary: With LFXT1 in low-frequency mode (XTS=0), the oscillator fault detection may not notice a failing crystal,
+    so OFIFG is not set.
+  trigger_conditions:
+  - LFXT1 in low-frequency mode (XTS=0)
+  - The crystal fails
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: XOSC5
+  tags:
+  - lfxt1
+  - oscillator-fault
+- id: ti-msp430f2111-clock-xosc8
+  vendor_ref: XOSC8
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  fixed_in_revision: K
+  peripheral: clock
+  title: ACLK can fail with a low-frequency crystal whose ESR is below 40 kOhm
+  description_summary: When ACLK comes from a low-frequency crystal with an ESR below 40 kOhm, the ACLK duty cycle can go
+    out of specification, OFIFG can be set, or ACLK can stop altogether.
+  trigger_conditions:
+  - ACLK sourced from a low-frequency crystal on LFXT1
+  - Crystal ESR below 40 kOhm
+  impact: functional
+  workaround:
+    status: available
+    summary: Follow TI's XOSC8 guidance (SLAA423).
+    steps:
+    - See the application note SLAA423 for crystal selection and circuit guidance.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: XOSC8
+  tags:
+  - lfxt1
+  - crystal
+  - esr
+- id: ti-msp430f2111-rom-bsl5
+  vendor_ref: BSL5
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: D
+  peripheral: rom
+  title: The BSL may not start when RST/NMI is configured as an NMI input
+  description_summary: If the RST/NMI pin is configured for the NMI function, the bootstrap loader may fail to start and the
+    device can behave unpredictably.
+  trigger_conditions:
+  - RST/NMI pin configured as NMI
+  - The BSL is invoked
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: BSL5
+  tags:
+  - bsl
+  - nmi
+- id: ti-msp430f2111-debug-eem20
+  vendor_ref: EEM20
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: debug
+  title: The debugger can clear read-sensitive interrupt flags
+  description_summary: When the debugger stops the device, in single-step or free-run mode, interrupt flags that clear on
+    read can be cleared.
+  trigger_conditions:
+  - A debugger halts the CPU (single-stepping or free run)
+  - Interrupt flags that are cleared by a read are pending
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: EEM20
+  tags:
+  - debugger
+- id: ti-msp430f2111-debug-jtag15
+  vendor_ref: JTAG15
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  fixed_in_revision: G
+  peripheral: debug
+  title: With TDO used as TDI, JTAG drives the memory address bus wrongly (GangProgramTarget)
+  description_summary: When TDO is used as TDI, JTAG does not drive the memory address bus correctly. This breaks the GANG430.DLL
+    GangProgramTarget() function, used for writing serial numbers or calibration data and restoring DCO calibration after
+    segment A is erased.
+  trigger_conditions:
+  - JTAG with TDO used as TDI
+  - Programming through GANG430.DLL GangProgramTarget()
+  impact: functional
+  workaround:
+    status: available
+    summary: Use GANG430.DLL version 1.42 or later.
+    steps:
+    - Upgrade GANG430.DLL to version 1.42 or later.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: JTAG15
+  tags:
+  - jtag
+  - gang-programmer
+- id: ti-msp430f2111-core-cpu4
+  vendor_ref: CPU4
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: core
+  title: PUSH cannot use the constant generator values 4 and 8
+  description_summary: 'The PUSH instruction cannot take the constant generator values 4 and 8 (0, 1, 2 and -1 work). PUSH
+    #4 and PUSH #8 are encoded with immediate addressing instead, which takes two words and five cycles rather than one word
+    and three cycles.'
+  trigger_conditions:
+  - 'Code uses PUSH #4 or PUSH #8'
+  impact: functional
+  workaround:
+    status: available
+    summary: 'The compilers avoid it: IAR EW430 from v6.20 by default (earlier versions with --hw_workaround=CPU4), the TI
+      MSP430 compiler from v1.1 and MSP430-GCC from 4.9 build 167.'
+    steps:
+    - With IAR EW430 v2.x to before v6.20, add the compiler option --hw_workaround=CPU4.
+    - 'In hand-written assembly, account for PUSH #4 and PUSH #8 taking two words and five cycles.'
+    handled_by:
+    - component: iar-ew430
+      since: v6.20
+    - component: ti-msp430-compiler
+      since: v1.1
+    - component: msp430-gcc
+      since: 4.9 build 167
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: CPU4
+  tags:
+  - push
+  - compiler
+- id: ti-msp430f2111-core-cpu6
+  vendor_ref: CPU6
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  fixed_in_revision: E
+  peripheral: core
+  title: An indirect-mode ADD right after RET or RETI is executed twice
+  description_summary: 'An ADD.B or ADD.W with an indirect source (register other than R2 or R3) and destination R1 or R4
+    to R15 that directly follows a RET or RETI performs the addition twice. Constant generator values #2 and #4 are not affected.'
+  trigger_conditions:
+  - ADD(.B/.W) with indirect source addressing and destination R1 or R4-R15
+  - The ADD is the first instruction executed after RET or RETI
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use indexed addressing with offset 0 instead of indirect, or keep ADD from following a return; IAR EW430 v4.x
+      and later fix it with --hw_workaround=CPU6.
+    steps:
+    - 'Preferred: replace the indirect source with indexed mode at offset 0, e.g. ADD 0(R10),R11 (check that the assembler
+      does not turn it back into indirect mode).'
+    - Or place another instruction, such as a NOP, after each CALL so that an ADD never directly follows the return.
+    - Or replace each RETI with the data word DW 01301h, which still executes as RETI.
+    - 'IAR EW430 v4.x or later: compile with --hw_workaround=CPU6 and assemble with -h.'
+    - The TI MSP430 compiler and MSP430-GCC have no fix.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: CPU6
+  tags:
+  - add
+  - reti
+  - compiler
+- id: ti-msp430f2111-core-cpu12
+  vendor_ref: CPU12
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: core
+  title: CMP or BIT with PC as destination can skip or misexecute the next instruction
+  description_summary: 'With PC as destination, a CMP(.B) or BIT(.B) whose source uses indexed or indirect mode can make the
+    next instruction be skipped or wrongly executed; for a multi-word next instruction, its second word is decoded as an instruction
+    (for example, cmp &200,PC followed by add #4,R8 skips the add).'
+  trigger_conditions:
+  - CMP(.B) or BIT(.B) with PC as destination
+  - Indexed or indirect source addressing
+  impact: functional
+  workaround:
+    status: available
+    summary: Put a NOP after such a CMP or BIT, or use the TI or GCC compiler option; IAR has no fix.
+    steps:
+    - Insert a NOP after each BIT or CMP that has PC as destination.
+    - 'TI MSP430 compiler 15.12.0.LTS: use --silicon_errata=CPU12.'
+    - 'MSP430-GCC 4.9 build 389 or later, or 5.x build 14 or later: use -msilicon-errata=cpu12 (and -msilicon-errata-warn=cpu12
+      for a warning).'
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: CPU12
+  tags:
+  - cmp
+  - bit
+  - pc
+  - compiler
+- id: ti-msp430f2111-core-cpu13
+  vendor_ref: CPU13
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: core
+  title: Arithmetic with the status register as destination can give a wrong SR
+  description_summary: An arithmetic instruction that writes SR (such as RRA, SUB, XOR or ADD, any instruction that changes
+    the flag bits) does not update SR as intended; the invalid value can even put the device into a low-power mode.
+  trigger_conditions:
+  - An arithmetic instruction uses SR as destination
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Use the TI or GCC compiler option; IAR has no fix.
+    steps:
+    - 'TI MSP430 compiler 15.12.0.LTS: use --silicon_errata=CPU13.'
+    - 'MSP430-GCC 4.9 build 389 or later, or 5.x build 14 or later: use -msilicon-errata=cpu13 (and -msilicon-errata-warn=cpu13
+      for a warning).'
+    - Avoid arithmetic instructions with SR as destination in hand-written assembly.
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: CPU13
+  tags:
+  - status-register
+  - compiler
+- id: ti-msp430f2111-core-cpu19
+  vendor_ref: CPU19
+  vendor: ti
+  family: msp430f2111
+  part_numbers:
+  - MSP430F2111
+  affected_silicon_revisions:
+  - C
+  - D
+  - E
+  - G
+  - H
+  - I
+  - J
+  - K
+  - L
+  fixed_in_revision: null
+  peripheral: core
+  title: An instruction after a CPUOFF change can make an unintended register read
+  description_summary: If an instruction that changes CPUOFF in SR is followed by one using indirect addressing (such as MOV
+    @R8,R9, RET, POP, POPM), the CPU can make a stray read while waking up. A read of a read-sensitive register such as UCB0RXBUF
+    or TAIV can then change it or other IFGs, losing interrupts or giving wrong register values.
+  trigger_conditions:
+  - An instruction modifies CPUOFF in SR
+  - The next instruction uses indirect addressing
+  impact: functional
+  workaround:
+    status: available
+    summary: Put a NOP after every instruction that changes CPUOFF, or let the compiler do it (IAR EW430 automatically from
+      v6.40, with options in TI and GCC tools).
+    steps:
+    - Insert a NOP after each instruction that modifies CPUOFF.
+    - 'IAR EW430 v6.20.1 to v6.40: use the option --hw_workaround=nop_after_lpm.'
+    - 'TI MSP430 compiler 15.12.0.LTS: use the option --silicon_errata=CPU19.'
+    - 'MSP430-GCC 4.9 build 389 or later, or 5.x build 14 or later: use -msilicon-errata=cpu19 (and -msilicon-errata-warn=cpu19
+      for a warning).'
+    - Note that a compiler-inserted NOP followed by RET or RETA can double the stack usage.
+    handled_by:
+    - component: iar-ew430
+      since: v6.40
+  detectability: static
+  source:
+    document_id: SLAZ158
+    document_revision: J
+    date: '2021-05-11'
+    title: MSP430F2111 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ158
+    section: CPU19
+  tags:
+  - cpuoff
+  - lpm
+  - compiler
