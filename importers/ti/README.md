@@ -908,6 +908,42 @@ both at the same literature number and revision.
 - SLAZ112 FLASH27 prints the register as FLCTL1; the record keeps the
   printed name.
 
+### MSP430F41x, F4132, F42x, F42xA (SLAZ190 to SLAZ203, SLAZ448)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ190, MSP430F412 Microcontroller Errata | G (2021-05-11) | 10 |
+| SLAZ191, MSP430F413 Microcontroller Errata | G (2021-05-11) | 10 |
+| SLAZ192, MSP430F4132 Microcontroller Errata | L (2021-05-11) | 29 |
+| SLAZ196, MSP430F423 Microcontroller Errata | I (2021-05-19) | 17 |
+| SLAZ197, MSP430F425 Microcontroller Errata | I (2021-05-19) | 17 |
+| SLAZ201, MSP430F427 Microcontroller Errata | I (2021-05-19) | 17 |
+| SLAZ203, MSP430F427A Microcontroller Errata | G (2021-05-11) | 11 |
+| SLAZ448, MSP430F423A Microcontroller Errata | G (2021-05-11) | 11 |
+| SLAZ199, MSP430F425A Microcontroller Errata | G (2021-05-11) | 11 |
+
+- Found through each part's product page or a search for the part's
+  errata. The tables, section 5.3 and the revision histories were read from
+  each PDF, the advisory texts from SLAZ190G, SLAZ192L and SLAZ196I (the
+  other sheets list the same advisories). The date is the end date of the
+  newest revision-history entry ("Changes from ... to May 11, 2021" or
+  "... to May 19, 2021").
+- Section 5.3 says the devices do not support reading the hardware
+  revision from memory, so the maps use the package-marking letter. The
+  F41x, F4132 and F42xA sheets have one revision column (C, A and B); the
+  F423, F425 and F427 sheets have five (K, I, H, G, E).
+- In the F423, F425 and F427 tables MPY2 has two marks. The PDF text does
+  not show their columns; TI's HTML version of each table puts them under
+  revisions H and E, which matches the MSP430FE425 sheet (SLAZ354J)
+  already in the data. Every other advisory is marked for every revision.
+- Reused summaries, after comparing the advisory texts: TA12, TA16, TA21,
+  TAB22, EEM20, CPU4, USCI20, USCI22 to USCI26, USCI30, USCI34, USCI35,
+  USCI40 and XOSC5 from SLAZ440K; FLASH24, FLASH27, CPU19 and XOSC8 from
+  SLAZ164O; TA18 from SLAZ112I; ESP1 to ESP5, SD1, SD2, MPY2, FLL3, US15
+  and WDG2 from SLAZ354J; XOSC9 from SLAZ363L; PORT3 from SLAZ125F. XOSC7
+  (written from SLAZ190G) and FLASH19, LCDA3, LCDA5, LCDA7 and USCI28
+  (written from SLAZ192L) are new summaries.
+
 ### MSP430F11x1A, F112x, F113x, F12x, F12x2 (SLAZ125 to SLAZ133)
 
 | Document | Revision (date) | Records |
