@@ -1,0 +1,966 @@
+# MSP430F1612 errata from TI SLAZ147I (revision history "Changes from October
+# 9, 2019 to May 17, 2021", so 2021-05-17).
+# Summaries are our own words; read the cited advisory before relying on them.
+# The advisory tables, section 5.3 and the revision history were read from the
+# PDF of SLAZ147I. 27 advisories are listed for silicon revisions A and B. The
+# advisory texts of this sheet series were read on SLAZ142I and SLAZ145I.
+# DAC4 and US14 are marked for revision A only (fixed in B), as in the HTML
+# tables of the sister sheets with the same mark counts; the CI table check
+# compares them with this PDF; every other advisory is marked for every
+# revision. TA12, TA16, TA21, TAB22 and CPU4 reuse the SLAZ440K records,
+# ADC18, ADC25, DAC4, TB2, TB16, TB24, US14, US15 and WDG2 the SLAZ363L ones,
+# MPY2 the SLAZ354J one and BCL5 the SLAZ125F one; the I2C and CPU41 summaries
+# are new (texts read on SLAZ142I and SLAZ145I).
+# fixed_in_revision is the next revision after the last one an advisory marks.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: ti-msp430f1612-adc-adc18
+  vendor_ref: ADC18
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC12 results can be wrong in extended sample mode with an external conversion clock
+  description_summary: In extended sample mode (SHP = 0) with a conversion clock other than the internal ADC12 oscillator
+    (ADC12SSEL > 0), the ADC12 can return wrong results when SHI is asynchronous and the undivided clock is above 3.15 MHz,
+    or when SHI is synchronous and the clock is above 6.3 MHz.
+  trigger_conditions:
+  - SHP = 0 (extended sample mode)
+  - ADC12SSEL selects a clock other than the internal ADC12 oscillator
+  - The undivided clock is above 3.15 MHz (asynchronous SHI) or 6.3 MHz (synchronous SHI)
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use pulse sample mode, use the internal ADC12 oscillator, keep the undivided clock at 3.15 MHz or less, or derive
+      SHI and ADC12CLK from one source and keep the clock at 6.3 MHz or less.
+    steps:
+    - Set SHP = 1, or
+    - Select the internal ADC12 oscillator, or
+    - Limit the undivided conversion clock to 3.15 MHz, or
+    - Clock SHI and ADC12CLK from the same source and limit the clock to 6.3 MHz.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: ADC18
+  tags:
+  - adc12
+  - sampling
+- id: ti-msp430f1612-adc-adc25
+  vendor_ref: ADC25
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: adc
+  title: Any write to ADC12CTL0 starts a sample in single-conversion mode with a Timer_B trigger
+  description_summary: With conversions triggered by Timer_B and the ADC12 in single-channel single-conversion mode (CONSEQ
+    = 00), a write to any bit of ADC12CTL0 enables sampling, not only setting ADC12ENC.
+  trigger_conditions:
+  - CONSEQ is 00 (single-channel single-conversion)
+  - A Timer_B output is the sample-and-hold source
+  - Software writes ADC12CTL0
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear ADC12ENC before writing other ADC12CTL0 bits, then set it again to re-arm the next capture trigger.
+    steps:
+    - Before writing other bits of ADC12CTL0, clear ADC12ENC.
+    - Write the other bits.
+    - Set ADC12ENC = 1 again to enable the next trigger.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: ADC25
+  tags:
+  - adc12
+  - timer_b
+- id: ti-msp430f1612-clock-bcl5
+  vendor_ref: BCL5
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  title: Changing RSELx by two or more steps can put spikes on MCLK
+  description_summary: With DIVMx = 00 or 01, stepping the Basic Clock RSELx bits up or down by two or more at once can make
+    the DCO briefly output high-frequency spikes on MCLK that may upset the CPU. A DIVMx of 10 or 11 avoids it.
+  trigger_conditions:
+  - DIVMx = 00 or 01 (MCLK divider 1 or 2)
+  - RSELx is changed by two or more steps at once
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Divide MCLK by 4 or 8 (DIVMx = 10 or 11) while RSELx is changed, then restore DIVMx.
+    steps:
+    - Set DIVMx = 10 or 11 before changing RSELx.
+    - Change RSELx.
+    - Restore the original DIVMx setting.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: BCL5
+  tags:
+  - dco
+  - rsel
+- id: ti-msp430f1612-core-cpu41
+  vendor_ref: CPU41
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: core
+  title: The CPU can fetch a random address when two interrupts far apart in priority arrive together
+  description_summary: With the system clock above 6 MHz, two maskable interrupts whose priorities differ by more than 8 and
+    that arrive within 8 system clock cycles can corrupt the address bus through a race in the interrupt priority chain, so
+    the CPU fetches a random address. The sheet says this erratum supersedes DMA9.
+  trigger_conditions:
+  - System clock above 6 MHz
+  - Two maskable interrupts whose priorities differ by more than 8
+  - Both are triggered within 8 system clock cycles
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Keep the system clock below 6 MHz, or poll the affected interrupt flags instead of enabling the interrupts.
+    steps:
+    - Run the system clock below 6 MHz, or
+    - Disable the affected interrupts and poll their flags.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: CPU41
+  tags:
+  - interrupt
+  - priority
+- id: ti-msp430f1612-dac-dac4
+  vendor_ref: DAC4
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: dac
+  title: DAC1 overrides the SVS comparator input on the shared pin
+  description_summary: With DAC1 enabled (DAC12AMPx > 0 in DAC12_1CTL) and the SVS set to compare against the external SVSIN
+    input (VLDx = 1111), DAC1 drives the SVS comparator input. Only DAC outputs that share a pin with SVSIN (P6.7) are affected.
+  trigger_conditions:
+  - DAC1 is enabled
+  - SVSCTL.VLDx = 1111 (comparison with SVSIN)
+  - The DAC1 output shares its pin with SVSIN
+  impact: functional
+  workaround:
+    status: available
+    summary: Keep DAC1 off while the SVS uses VLDx = 1111, or use a DAC output pin that is not shared with SVSIN.
+    steps:
+    - Disable DAC1 while VLDx = 1111, or
+    - Route the DAC output to a pin not shared with SVSIN.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: DAC4
+  tags:
+  - dac12
+  - svs
+- id: ti-msp430f1612-i2c-i2c7
+  vendor_ref: I2C7
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: ARDYIFG can fail to be set in I2C slave mode when the I2C clock source is switched off
+  description_summary: With the USART in I2C slave mode and the I2C clock source (I2CSSELx) disabled through OSCOFF or SCG1,
+    the I2C module turns the clock on by itself, but if software polls RXRDYIFG the clock can be turned off again before ARDYIFG
+    is set, so ARDYIFG is missing even after a stop condition with an empty receive buffer.
+  trigger_conditions:
+  - USART in I2C mode as a slave (MST = 0)
+  - The selected I2C clock source is disabled by OSCOFF or SCG1
+  - Software polls RXRDYIFG to detect received data
+  impact: functional
+  workaround:
+    status: available
+    summary: Use the I2CIV interrupt handling, keep the I2C clock source on between OAIFG and ARDYIFG, or do not rely on ARDYIFG
+      in slave-only designs.
+    steps:
+    - Handle all I2C interrupts through the I2CIV interrupt vector, or
+    - After OAIFG, clear OSCOFF or SCG1 to keep the I2C clock on, and set them again once ARDYIFG is seen, or
+    - In slave-only designs, do without ARDYIFG.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: I2C7
+  tags:
+  - usart-i2c
+  - low-power
+- id: ti-msp430f1612-i2c-i2c8
+  vendor_ref: I2C8
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master transmitter can start sending 0xFF continuously
+  description_summary: In I2C master mode with I2CNDAT counting the bytes to send, a long delay between I2CTXRDY being set
+    and I2CDRB (I2CDRW) being loaded can corrupt the master state machine, which then sends 0xFF bytes on the bus.
+  trigger_conditions:
+  - USART in I2C mode as a master (MST = 1)
+  - I2CNDAT sets the number of bytes to transmit
+  - I2CDRB is loaded long after I2CTXRDY is set
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Check I2CTXUDF before loading the transmit register after I2CTXRDY.
+    steps:
+    - After I2CTXRDY is set, check that I2CTXUDF in I2CDCTL is set before loading I2CDRB (I2CDRW).
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: I2C8
+  tags:
+  - usart-i2c
+  - master
+- id: ti-msp430f1612-i2c-i2c9
+  vendor_ref: I2C9
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Setting I2CSTP in master repeat mode can lose data or send extra bytes
+  description_summary: In I2C master repeat mode (I2CRM = 1), an interrupt that delays the code between setting I2CSTP and
+    loading I2CDRB, or, when only the slave address is sent, between seeing I2CSTT clear and setting I2CSTP, can lose data
+    or send more bytes than requested. In the second case SCL stays low until I2CDRB is loaded and shifted out.
+  trigger_conditions:
+  - USART in I2C mode as a master with I2CRM = 1
+  - Interrupts are serviced between setting I2CSTP and loading I2CDRB, or between I2CSTT clearing and setting I2CSTP
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Run the I2CSTP and I2CSTT sequences with interrupts disabled.
+    steps:
+    - Disable interrupts (DINT) before setting I2CSTP and enable them again after loading I2CDRB.
+    - When sending only the slave address, disable interrupts before setting I2CSTT and enable them again after setting I2CSTP.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: I2C9
+  tags:
+  - usart-i2c
+  - master
+  - repeat-mode
+- id: ti-msp430f1612-i2c-i2c10
+  vendor_ref: I2C10
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: The SCL low phase before a master stop condition is one I2C clock long
+  description_summary: In I2C master mode, the SCL low phase before the stop condition lasts a single I2CCLK period whatever
+    I2CSCLL is set to, which shows most with large I2CSCLL or I2CPSC values.
+  trigger_conditions:
+  - USART in I2C mode as a master (MST = 1)
+  - The master generates a stop condition
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: I2C10
+  tags:
+  - usart-i2c
+  - master
+  - timing
+- id: ti-msp430f1612-i2c-i2c11
+  vendor_ref: I2C11
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: The I2C master state machine needs a reset before each new sequence
+  description_summary: In I2C master mode the master state machine does not reset properly between sequences.
+  trigger_conditions:
+  - USART in I2C mode as a master (MST = 1)
+  - A new master sequence is started after a previous one
+  impact: functional
+  workaround:
+    status: available
+    summary: Toggle I2CEN (clear, then set) before each new master sequence.
+    steps:
+    - Before starting a new master sequence, clear I2CEN in U0CTL and set it again.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: I2C11
+  tags:
+  - usart-i2c
+  - master
+- id: ti-msp430f1612-i2c-i2c12
+  vendor_ref: I2C12
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Reading I2CDRB while it is being loaded loses a received byte and its RXRDYIFG
+  description_summary: If software reads I2CDRB (I2CDRW) at the moment the shift register loads a new byte into it, that byte
+    is lost and no RXRDYIFG is raised for it; later bytes are received normally.
+  trigger_conditions:
+  - The I2C module is receiving (master or slave)
+  - I2CDRB is read while a new byte is being loaded into it
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: 'Read I2CDRB promptly: serve RXRDYIFG with other interrupts off, use the DMA, or allow nested interrupts.'
+    steps:
+    - Service RXRDYIFG with all other interrupt sources disabled, or
+    - Receive with the DMA and use the DMA or ARDYIFG interrupt for further processing, or
+    - Allow nested interrupts so RXRDYIFG is served at once, watching the stack depth.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: I2C12
+  tags:
+  - usart-i2c
+  - receive
+- id: ti-msp430f1612-i2c-i2c13
+  vendor_ref: I2C13
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: An SCL glitch after a master stop condition can corrupt the I2C state machine
+  description_summary: After the I2C master generates a stop condition the module returns to slave mode. If SCL is then pulled
+    low and released before ARDYIFG is set, ALIFG is set instead of ARDYIFG; if it happens as ARDYIFG is set, ALIFG is set
+    and later transfers can give an immediate ALIFG; if it happens after ARDYIFG is set but before it is cleared, the master
+    holds SCL low and the bus hangs.
+  trigger_conditions:
+  - USART in I2C mode as a master (MST = 1)
+  - SCL is pulled low and released after the master's stop condition
+  - ARDYIFG has not yet been cleared
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Process ALIFG, and clear and set I2CEN again before the next transfer.
+    steps:
+    - Handle ALIFG when it is set (the data bytes are not affected).
+    - Clear and set I2CEN again before the next transfer to avoid a second ALIFG or to release a held SCL.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: I2C13
+  tags:
+  - usart-i2c
+  - master
+  - arbitration-lost
+- id: ti-msp430f1612-i2c-i2c14
+  vendor_ref: I2C14
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master SCL high and low phases can be longer than I2CSCLH and I2CSCLL
+  description_summary: In I2C master mode the generated SCL high and low phases can be one or more I2CIN clock periods longer
+    than I2CSCLH and I2CSCLL set. High I2CIN frequencies, large pull-up resistors and heavy SCL bus capacitance make this
+    more likely.
+  trigger_conditions:
+  - USART in I2C mode as a master (MST = 1)
+  impact: performance
+  workaround:
+    status: partial
+    summary: Lower the I2CIN frequency to 1 MHz or less, use strong pull-ups and keep SCL capacitance low.
+    steps:
+    - Use an I2CIN frequency of 1 MHz or less where possible.
+    - Use low-value pull-up resistors (low single-digit kOhm) and keep the SCL load capacitance small.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: I2C14
+  tags:
+  - usart-i2c
+  - master
+  - timing
+- id: ti-msp430f1612-i2c-i2c15
+  vendor_ref: I2C15
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2CBUSY can clear before the stop condition appears on the bus
+  description_summary: The I2CBUSY flag can be cleared before the stop condition is seen on the bus.
+  trigger_conditions:
+  - Software uses I2CBUSY to decide that an I2C transfer has ended
+  impact: functional
+  workaround:
+    status: available
+    summary: Check I2CBB instead of I2CBUSY.
+    steps:
+    - Use the I2CBB (bus busy) flag instead of I2CBUSY.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: I2C15
+  tags:
+  - usart-i2c
+- id: ti-msp430f1612-i2c-i2c16
+  vendor_ref: I2C16
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: i2c
+  title: The I2C slave may not acknowledge its own address after an interrupt in a slave transmission
+  description_summary: If an interrupt occurs between the ACK and the stop condition of a slave transmission, the slave may
+    fail to acknowledge its address byte when the STT interrupt is enabled and the device is in a low-power mode during the
+    start condition. The I2C state machine then goes idle.
+  trigger_conditions:
+  - USART in I2C mode as a slave transmitter
+  - The STT interrupt is enabled
+  - The device is in an LPMx mode during the start condition
+  - An interrupt occurs between the ACK and the stop condition
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not use the STT interrupt for slave transmission, or block interrupts between ACK and stop.
+    steps:
+    - Do not use the STT interrupt for slave transmission, or
+    - Disable all interrupts between the ACK and the stop condition.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: I2C16
+  tags:
+  - usart-i2c
+  - slave
+  - low-power
+- id: ti-msp430f1612-mathacl-mpy2
+  vendor_ref: MPY2
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: mathacl
+  title: Writing a multiplier result register from certain addresses corrupts the result
+  description_summary: A write to RESHI, RESLO or SUMEXT can corrupt the multiplier result registers depending on the address
+    of the writing instruction; the sensitive address patterns differ for two-word and three-word instructions (listed in
+    the sheet's table).
+  trigger_conditions:
+  - Software writes RESHI, RESLO or SUMEXT
+  - The writing instruction sits at an address whose low four bits match a sensitive value
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Do not place writes to the result registers at instruction addresses whose four least significant bits match
+      the sensitive values given in the advisory.
+    steps:
+    - Check the addresses of instructions that write RESHI, RESLO or SUMEXT against the advisory's table and move them if
+      needed.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: MPY2
+  tags:
+  - mpy
+- id: ti-msp430f1612-timer-ta12
+  vendor_ref: TA12
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer_A compare interrupt is lost when CCRx is bumped by one with a slow timer clock
+  description_summary: With Timer_A clocked much slower than MCLK (TACLK or ACLK) and a channel in compare mode, incrementing
+    CCRx by one in the compare interrupt happens before TAR moves on, so the compare at TAR = CCRx + 1 does not raise its
+    interrupt.
+  trigger_conditions:
+  - Timer_A runs from a clock much slower than MCLK (external TACLK or ACLK)
+  - A capture/compare channel is in compare mode
+  - CCRx is incremented by one when its compare interrupt occurs
+  impact: functional
+  workaround:
+    status: available
+    summary: Switch the channel to capture mode before incrementing CCRx and back to compare mode afterwards.
+    steps:
+    - Set the channel to capture mode.
+    - Increment CCRx.
+    - Set the channel back to compare mode.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: TA12
+  tags:
+  - timer_a
+  - compare
+- id: ti-msp430f1612-timer-ta16
+  vendor_ref: TA16
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: First TAR increment after a clear ignores the input divider
+  description_summary: After TAR is cleared (POR or TACLR), its first increment happens on the first rising edge of the selected
+    clock whatever ID0 and ID1 are set to; later increments follow the divider.
+  trigger_conditions:
+  - Timer_A input divider IDx is not 00
+  - TAR has just been cleared by POR or TACLR
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: TA16
+  tags:
+  - timer_a
+  - divider
+- id: ti-msp430f1612-timer-ta21
+  vendor_ref: TA21
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: TAIFG is set wrongly after Timer_A is cleared at TACCR0 and restarted in Up mode
+  description_summary: In Up mode TAIFG should only be set when the timer counts from TACCR0 to zero, but if the timer is
+    stopped at TAR = TACCR0, cleared with TACLR and restarted in Up mode, the next TACLK rising edge sets TAIFG.
+  trigger_conditions:
+  - Timer_A is stopped with TAR equal to TACCR0
+  - TAR is cleared by setting TACLR
+  - The timer is restarted in Up mode
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: TA21
+  tags:
+  - timer_a
+  - up-mode
+- id: ti-msp430f1612-timer-tab22
+  vendor_ref: TAB22
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: A watchdog reset can corrupt TACTL/TBCTL and TAIV/TBIV
+  description_summary: When the watchdog in watchdog mode causes a PUC while a Timer_A or Timer_B capture/compare register
+    is being incremented or decremented, TACTL/TBCTL and TAIV/TBIV can be changed unintentionally, even if the timer is not
+    running.
+  trigger_conditions:
+  - The Watchdog Timer in watchdog mode generates a PUC
+  - A TACCRx or TBCCRx register is being incremented or decremented at that time
+  impact: functional
+  workaround:
+    status: available
+    summary: After reset, initialise TACTL/TBCTL with a MOV instruction (not BIS or BIC); that also clears TAIV/TBIV.
+    steps:
+    - 'After a reset, write TACTL (or TBCTL) with MOV.W #VAL, using 0 if the timer is unused.'
+    - Do not rely on BIS or BIC to initialise the register.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: TAB22
+  tags:
+  - timer_a
+  - timer_b
+  - watchdog
+- id: ti-msp430f1612-timer-tb2
+  vendor_ref: TB2
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer_B compare interrupt is lost when CCRx is bumped by one with a slow timer clock
+  description_summary: The Timer_B counterpart of TA12. With Timer_B clocked much slower than MCLK (TBCLK or ACLK) and a channel
+    in compare mode, incrementing CCRx by one happens before TBR moves on, so the compare at TBR = CCRx + 1 does not raise
+    its interrupt.
+  trigger_conditions:
+  - Timer_B runs from a slow clock (TBCLK or ACLK) and MCLK is much faster
+  - CCRx of a channel in compare mode is incremented by one
+  impact: functional
+  workaround:
+    status: available
+    summary: Switch the channel to capture mode before incrementing CCRx and back to compare mode afterwards.
+    steps:
+    - Set the channel to capture mode.
+    - Increment CCRx.
+    - Set the channel back to compare mode.
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: TB2
+  tags:
+  - timer_b
+  - interrupt
+- id: ti-msp430f1612-timer-tb16
+  vendor_ref: TB16
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: First TBR increment after a clear ignores the input divider
+  description_summary: After TBR is cleared (POR or TBCLR), its first increment happens on the first rising edge of the selected
+    clock whatever ID0 and ID1 are set to; later increments follow the divider.
+  trigger_conditions:
+  - Timer_B uses an input divider (IDx > 00)
+  - TBR has just been cleared by POR or TBCLR
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: TB16
+  tags:
+  - timer_b
+- id: ti-msp430f1612-timer-tb24
+  vendor_ref: TB24
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: TBIFG is set wrongly after Timer_B is cleared at TBCCR0 and restarted in Up mode
+  description_summary: In Up mode TBIFG should only be set when the timer goes from TBCCR0 to zero, but if the timer is stopped
+    at TBR = TBCCR0, cleared with TBCLR and restarted in Up mode, the next TBCLK rising edge sets TBIFG.
+  trigger_conditions:
+  - Timer_B is stopped with TBR = TBCCR0
+  - TBCLR is set and the timer is restarted in Up mode
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: TB24
+  tags:
+  - timer_b
+  - interrupt
+- id: ti-msp430f1612-usart-us14
+  vendor_ref: US14
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  fixed_in_revision: B
+  peripheral: usart
+  title: USART can miss the start edge of a received character at UxBR = 3
+  description_summary: In UART mode with UxBR0 = 0x03 and UxBR1 = 0x00, internal timing conflicts can make the USART ignore
+    the start edge of a received character. Baud rate dividers with UxBR0 above 0x03 are not affected.
+  trigger_conditions:
+  - The USART is in UART mode
+  - UxBR0 = 0x03 and UxBR1 = 0x00
+  impact: data_corruption
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: US14
+  tags:
+  - uart
+  - baud-rate
+- id: ti-msp430f1612-usart-us15
+  vendor_ref: US15
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: A missing second stop bit is not detected
+  description_summary: With two stop bits selected (SPB = 1), the USART does not check the second stop bit, so FE is not set
+    when it is missing and bad data can be received unnoticed.
+  trigger_conditions:
+  - The USART is in UART mode with SPB = 1
+  impact: data_corruption
+  workaround:
+    status: none
+    summary: No workaround; configure one stop bit (SPB = 0).
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: US15
+  tags:
+  - uart
+  - framing-error
+- id: ti-msp430f1612-watchdog-wdg2
+  vendor_ref: WDG2
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: A flash controller key violation also sets the watchdog interrupt flag
+  description_summary: A wrong access to a flash control register causes the expected key-violation PUC and, in addition,
+    sets the watchdog interrupt flag.
+  trigger_conditions:
+  - A flash control register is written with a wrong key
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: WDG2
+  tags:
+  - key-violation
+  - reset-source
+- id: ti-msp430f1612-core-cpu4
+  vendor_ref: CPU4
+  vendor: ti
+  family: msp430f1612
+  part_numbers:
+  - MSP430F1612
+  affected_silicon_revisions:
+  - A
+  - B
+  fixed_in_revision: null
+  peripheral: core
+  title: PUSH cannot use the constant generator values 4 and 8
+  description_summary: 'The PUSH instruction cannot take the constant generator values 4 and 8 (0, 1, 2 and -1 work). PUSH
+    #4 and PUSH #8 are encoded with immediate addressing instead, which takes two words and five cycles rather than one word
+    and three cycles.'
+  trigger_conditions:
+  - 'Code uses PUSH #4 or PUSH #8'
+  impact: functional
+  workaround:
+    status: available
+    summary: 'The compilers avoid it: IAR EW430 from v6.20 by default (earlier versions with --hw_workaround=CPU4), the TI
+      MSP430 compiler from v1.1 and MSP430-GCC from 4.9 build 167.'
+    steps:
+    - With IAR EW430 v2.x to before v6.20, add the compiler option --hw_workaround=CPU4.
+    - 'In hand-written assembly, account for PUSH #4 and PUSH #8 taking two words and five cycles.'
+    handled_by:
+    - component: iar-ew430
+      since: v6.20
+    - component: ti-msp430-compiler
+      since: v1.1
+    - component: msp430-gcc
+      since: 4.9 build 167
+  detectability: static
+  source:
+    document_id: SLAZ147
+    document_revision: I
+    date: '2021-05-17'
+    title: MSP430F1612 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ147
+    section: CPU4
+  tags:
+  - push
+  - compiler
