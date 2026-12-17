@@ -1435,6 +1435,47 @@ both at the same literature number and revision.
   SLAZ169 also name MSP430F2252-Q1, MSP430F2272-Q1 and MSP430F2274-EP; as on
   the MSP430G2xx sheets, only the base part is recorded.
 
+### MSP430F2112, F2122, F2132 and MSP430F2101, F2111, F2121, F2131 (SLAZ157 to SLAZ163)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ159, MSP430F2112 Microcontroller Errata | N (2021-05-11) | 29 |
+| SLAZ161, MSP430F2122 Microcontroller Errata | N (2021-05-11) | 29 |
+| SLAZ163, MSP430F2132 Microcontroller Errata | N (2021-05-11) | 29 |
+| SLAZ157, MSP430F2101 Microcontroller Errata | J (2021-05-11) | 38 |
+| SLAZ158, MSP430F2111 Microcontroller Errata | J (2021-05-11) | 38 |
+| SLAZ160, MSP430F2121 Microcontroller Errata | J (2021-05-11) | 38 |
+| SLAZ162, MSP430F2131 Microcontroller Errata | J (2021-05-11) | 38 |
+
+- Found through web searches that returned each sheet's HTML pages. The
+  advisory tables (sections 1 to 4), section 5.3 and the revision histories
+  were read from TI's HTML document viewer; the advisory texts from SLAZ159N
+  and SLAZ157J.
+- SLAZ159, SLAZ161 and SLAZ163 (MSP430F21x2) list the same 29 advisories for
+  revisions B and A, all on both except BCL13 (A only). FLASH19 (EEI erase
+  from RAM does not resume correctly), PORT12 (PUC sets PxIFG) and USCI28
+  (I2C flag cleared within 6 cycles of its request calls the reset vector)
+  are new summaries; the rest reuse the SLAZ169O records.
+- SLAZ157, SLAZ158, SLAZ160 and SLAZ162 (MSP430F21x1) list the same 38
+  advisories for revisions L, K, J, I, H, G, E, D and C; their tables have
+  no revision F column, so the maps have none either. BSL5 is the one
+  preprogrammed-software advisory. Seventeen summaries are new (BCL6, BCL8
+  to BCL11, BSL5, CPU5, CPU6, CPU11 to CPU13, FLASH17 to FLASH20, JTAG15,
+  PORT8); the others reuse SLAZ169O, SLAZ440K (CPU4), SLAZ417I (FLASH16,
+  BCL14) and SLAZ112I, after the FLASH16 and BCL14 texts were compared.
+- The partial rows follow the HTML tables: BCL14 marks only the newer
+  revisions H to L, CPU14 only E and G, and XOSC8 C to J, so their fixed
+  revisions are none, H and K.
+- BCL6 (DCO calibration constants off by up to 2 %) affects every revision C
+  device but revision D only from nine lot trace codes, so its records give
+  D as partially affected.
+- Section 5.3 says the devices do not support reading the hardware revision
+  from memory, so the maps use the package marking. The revision histories
+  end "Changes from April 24, 2019 to May 11, 2021" (F21x2) and "Changes
+  from May 29, 2018 to May 11, 2021" (F21x1), so 2021-05-11 is used. The
+  HTML title of SLAZ163 also names MSP430F2132-EP; only the base part is
+  recorded.
+
 ### MSP430FR5857/FR5867/FR58471/FR58671 and MSP430FR5888/FR5889/FR58891/FR6887/FR6889
 
 | Document | Revision (date) | Records |
