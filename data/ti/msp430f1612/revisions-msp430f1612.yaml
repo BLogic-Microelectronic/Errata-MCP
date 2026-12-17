@@ -1,0 +1,27 @@
+# Silicon revisions of the MSP430F1612, from TI SLAZ147I section 5. The
+# revision is the letter on the package marking; section 5.3 says the device
+# does not support reading the hardware revision from memory. The advisory
+# tables have columns for revisions A and B.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: msp430f1612
+part_numbers:
+- MSP430F1612
+id_source:
+  location: Package marking
+  field: Revision letter
+  notes: The device has no memory-mapped hardware revision (SLAZ147I section 5.3).
+revisions:
+- name: A
+  id_value: A
+- name: B
+  id_value: B
+source:
+  document_id: SLAZ147
+  document_revision: I
+  date: '2021-05-17'
+  title: MSP430F1612 Microcontroller Errata
+  url: https://www.ti.com/lit/pdf/SLAZ147
+  section: '5'
