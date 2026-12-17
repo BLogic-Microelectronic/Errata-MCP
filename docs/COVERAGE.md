@@ -17,12 +17,12 @@ and their order are in [ROADMAP.md](../ROADMAP.md).
 | Manufacturer | Product lines | Chip groups | Records | Source documents | Record type | Data licence |
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | STMicroelectronics (STM32) | STM32 MCUs | 132 | 6,828 | 122 | Full | CC BY 4.0 |
-| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 339 | 13,967 | 342 | Full | CC BY 4.0 |
+| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 375 | 15,336 | 378 | Full | CC BY 4.0 |
 | NXP | LPC, MCX, Kinetis K, i.MX RT | 84 | 1,170 | 85 | Reference-only | CC BY 4.0 |
 | Nordic Semiconductor | nRF52, nRF53, nRF54L, nRF91 | 16 | 564 | 23 | Full | CC BY 4.0 |
 | Espressif (ESP32) | ESP32 series | 11 | 112 | 11 | Full | CC BY-SA 4.0 |
 | Raspberry Pi | RP2040, RP2350 | 2 | 47 | 2 | Reference-only | CC BY 4.0 |
-| **Total** | | **584** | **22,688** | **585** | | |
+| **Total** | | **620** | **24,057** | **621** | | |
 
 ## Chip groups
 
@@ -187,7 +187,7 @@ Notes:
 ### Texas Instruments
 
 <details>
-<summary>All 339 Texas Instruments chip groups</summary>
+<summary>All 375 Texas Instruments chip groups</summary>
 
 | Chips | Source document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -235,6 +235,16 @@ Notes:
 | MSP430F2330 | TI SLAZ171 | Rev O (2021-05-11) | 41 |
 | MSP430F2350 | TI SLAZ173 | Rev O (2021-05-11) | 41 |
 | MSP430F2370 | TI SLAZ174 | Rev O (2021-05-11) | 41 |
+| MSP430F2416 | TI SLAZ176 | Rev T (2021-05-19) | 36 |
+| MSP430F2417 | TI SLAZ177 | Rev T (2021-05-19) | 36 |
+| MSP430F2418 | TI SLAZ178 | Rev T (2021-05-19) | 36 |
+| MSP430F2419 | TI SLAZ179 | Rev S (2021-05-19) | 36 |
+| MSP430F2616 | TI SLAZ186 | Rev T (2021-05-19) | 40 |
+| MSP430F2617 | TI SLAZ187 | Rev T (2021-05-19) | 40 |
+| MSP430F2618 | TI SLAZ188 | Rev T (2021-05-19) | 40 |
+| MSP430F2619 | TI SLAZ189 | Rev T (2021-05-19) | 40 |
+| MSP430F2481 | TI SLAZ183 | Rev P (2021-05-11) | 35 |
+| MSP430F2491 | TI SLAZ185 | Rev P (2021-05-11) | 35 |
 | MSP430F2101 | TI SLAZ157 | Rev J (2021-05-11) | 38 |
 | MSP430F2111 | TI SLAZ158 | Rev J (2021-05-11) | 38 |
 | MSP430F2121 | TI SLAZ160 | Rev J (2021-05-11) | 38 |
@@ -397,6 +407,24 @@ Notes:
 | MSP430F6731 | TI SLAZ345 | Rev AF (2021-05-19) | 43 |
 | MSP430F6733 | TI SLAZ346 | Rev AF (2021-05-19) | 43 |
 | MSP430F6734 | TI SLAZ347 | Rev AF (2021-05-19) | 43 |
+| MSP430F6735 | TI SLAZ348 | Rev AF (2021-05-19) | 43 |
+| MSP430F6736 | TI SLAZ349 | Rev AF (2021-05-19) | 43 |
+| MSP430F67641 | TI SLAZ606 | Rev V (2021-05-19) | 43 |
+| MSP430F67621 | TI SLAZ607 | Rev V (2021-05-19) | 43 |
+| MSP430F6736A | TI SLAZ646 | Rev S (2021-05-11) | 42 |
+| MSP430F6735A | TI SLAZ647 | Rev S (2021-05-11) | 42 |
+| MSP430F6734A | TI SLAZ648 | Rev S (2021-05-11) | 42 |
+| MSP430F6733A | TI SLAZ649 | Rev S (2021-05-11) | 42 |
+| MSP430F6731A | TI SLAZ650 | Rev S (2021-05-11) | 42 |
+| MSP430F6730A | TI SLAZ651 | Rev S (2021-05-11) | 42 |
+| MSP430F6659 | TI SLAZ337 | Rev AA (2021-09-02) | 43 |
+| MSP430F6658 | TI SLAZ490 | Rev AA (2021-09-02) | 43 |
+| MSP430F6459 | TI SLAZ491 | Rev AB (2021-09-02) | 41 |
+| MSP430F6458 | TI SLAZ492 | Rev AB (2021-09-02) | 41 |
+| MSP430F5659 | TI SLAZ493 | Rev AA (2021-09-02) | 41 |
+| MSP430F5658 | TI SLAZ494 | Rev AA (2021-09-02) | 41 |
+| MSP430F5359 | TI SLAZ495 | Rev AB (2021-09-02) | 39 |
+| MSP430F5358 | TI SLAZ496 | Rev AB (2021-09-02) | 39 |
 | MSP430F6779 | TI SLAZ350 | Rev AD (2021-05-19) | 46 |
 | MSP430F6778 | TI SLAZ475 | Rev AD (2021-05-19) | 46 |
 | MSP430F6777 | TI SLAZ476 | Rev AD (2021-05-19) | 46 |
@@ -441,6 +469,14 @@ Notes:
 | MSP430F1222 | TI SLAZ131 | Rev H (2021-05-11) | 13 |
 | MSP430F123 | TI SLAZ132 | Rev G (2021-05-11) | 13 |
 | MSP430F1232 | TI SLAZ133 | Rev H (2021-05-11) | 13 |
+| MSP430F133 | TI SLAZ134 | Rev J (2021-05-11) | 33 |
+| MSP430F135 | TI SLAZ135 | Rev J (2021-05-11) | 33 |
+| MSP430F147 | TI SLAZ136 | Rev J (2021-05-11) | 34 |
+| MSP430F1471 | TI SLAZ137 | Rev J (2021-05-11) | 25 |
+| MSP430F148 | TI SLAZ138 | Rev J (2021-05-11) | 34 |
+| MSP430F1481 | TI SLAZ139 | Rev J (2021-05-11) | 25 |
+| MSP430F149 | TI SLAZ140 | Rev J (2021-05-11) | 34 |
+| MSP430F1491 | TI SLAZ141 | Rev J (2021-05-11) | 25 |
 | MSP430F155 | TI SLAZ142 | Rev I (2021-05-11) | 26 |
 | MSP430F156 | TI SLAZ143 | Rev I (2021-05-11) | 26 |
 | MSP430F157 | TI SLAZ144 | Rev I (2021-05-11) | 26 |
@@ -730,6 +766,11 @@ Notes:
   advisories for revisions A to E; MSP430F2471 (SLAZ181): 35 (no ADC25). MSP430F2330, MSP430F2350 and MSP430F2370 (SLAZ171,
   SLAZ173, SLAZ174): 41 advisories for revisions C, E, F and G (no D). All
   read from the package marking.
+- MSP430F2416, MSP430F2417, MSP430F2418 and MSP430F2419 (SLAZ176 to
+  SLAZ179): 36 advisories. MSP430F2616, MSP430F2617, MSP430F2618 and
+  MSP430F2619 (SLAZ186 to SLAZ189): 40 advisories. All for revisions E, F
+  and H (no G), read from the package marking. MSP430F2481 and MSP430F2491
+  (SLAZ183, SLAZ185): the 35 advisories of the MSP430F2471 for A to E.
 - MSP430FR59691 (SLAZ601): revisions F, G and H (TLV `0x30`, `0x31`,
   `0x40`). ADC67 (temperature sensor calibration) depends on the lot trace
   code, which the records say but cannot check.
@@ -768,6 +809,10 @@ Notes:
 - MSP430F6779A (SLAZ597): revisions B and C (TLV `0x10` and `0x12`). As in
   other sheets, ADC42 and ADC69 use ADC12 register names; the records follow
   the sheet.
+- MSP430F133, MSP430F135, MSP430F147, MSP430F1471, MSP430F148, MSP430F1481,
+  MSP430F149 and MSP430F1491 (SLAZ134 to SLAZ141): package-marking letter,
+  ten revisions from L to AE. ADC11 is listed for revision L only; every
+  other advisory for all ten.
 - MSP430F155, MSP430F156, MSP430F157, MSP430F167, MSP430F168, MSP430F169
   (SLAZ142 to SLAZ144, SLAZ148 to SLAZ150; revisions B to E) and
   MSP430F1610, MSP430F1611, MSP430F1612 (SLAZ145 to SLAZ147; revisions A
@@ -793,6 +838,19 @@ Notes:
   (SLAZ338 to SLAZ347): a single revision A (TLV `0x10`), 43 advisories: the
   SLAZ350 functional list without AES1, COMP10, CPU37, PORT26, RTC8 and
   SYS16, plus LCDB5, PMM7 and EEM8.
+- MSP430F6735, MSP430F6736, MSP430F67641 and MSP430F67621 (SLAZ348,
+  SLAZ349, SLAZ606, SLAZ607): a single revision A (TLV `0x10`), 43 advisories: the SLAZ350
+  functional list without AES1, COMP10, CPU37, PORT26, RTC8 and SYS16, plus
+  LCDB5, PMM7 and EEM8.
+- MSP430F6736A, MSP430F6735A, MSP430F6734A, MSP430F6733A, MSP430F6731A and
+  MSP430F6730A (SLAZ646 to SLAZ651): a single revision B (TLV `0x11`), 42
+  advisories: the MSP430F672x/F673x list without AUXPMM1.
+- MSP430F6659, MSP430F6658, MSP430F6459, MSP430F6458, MSP430F5659,
+  MSP430F5658, MSP430F5359 and MSP430F5358 (SLAZ337, SLAZ490 to SLAZ496):
+  revisions A and B (TLV `0x10` and `0x11`); the sheets print the columns as
+  Rev B, Rev A. ADC25, EEM16 and (where listed) USB11 mark revision A only,
+  so they are fixed in B. The F645x sheets have no USB advisories, the F565x
+  sheets no LCD_B ones and the F535x sheets neither.
 - MSP430F1101A, MSP430F1111A, MSP430F1121A, MSP430F1122, MSP430F1132,
   MSP430F122, MSP430F123, MSP430F1222 and MSP430F1232 (SLAZ125 to SLAZ133):
   no memory-mapped hardware revision, so the revision is the letter on the

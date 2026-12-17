@@ -941,6 +941,43 @@ both at the same literature number and revision.
 - Every revision history ends "Changes from May 29, 2018 to May 11, 2021",
   so 2021-05-11 is used.
 
+### MSP430F13x, F14x, F14x1 (SLAZ134 to SLAZ141)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ134, MSP430F133 Microcontroller Errata | J (2021-05-11) | 33 |
+| SLAZ135, MSP430F135 Microcontroller Errata | J (2021-05-11) | 33 |
+| SLAZ136, MSP430F147 Microcontroller Errata | J (2021-05-11) | 34 |
+| SLAZ137, MSP430F1471 Microcontroller Errata | J (2021-05-11) | 25 |
+| SLAZ138, MSP430F148 Microcontroller Errata | J (2021-05-11) | 34 |
+| SLAZ139, MSP430F1481 Microcontroller Errata | J (2021-05-11) | 25 |
+| SLAZ140, MSP430F149 Microcontroller Errata | J (2021-05-11) | 34 |
+| SLAZ141, MSP430F1491 Microcontroller Errata | J (2021-05-11) | 25 |
+
+- Found through each part's product page (or the search result that gave
+  the sheet). The tables, section 5.3, the revision histories and the
+  advisory texts were read from the PDFs; every sheet's revision history
+  ends "Changes from October 9, 2019 to May 11, 2021", so 2021-05-11 is
+  used.
+- Section 5.3 says the devices do not support reading the hardware
+  revision from memory, so the maps use the package-marking letter. The
+  tables have ten revision columns: AE, AD, AB, AA, S, Q, O, N, M and L.
+- ADC11 (ADC12 leakage after a conversion) has a single mark in the five
+  sheets with an ADC12. Neither the PDF text nor TI's HTML version, as read
+  here, shows which column it is in; the column (L) was taken from the CI
+  table check (source_tables.py), which places marks by their position in
+  `pdftotext -layout` output. Every other advisory is marked for all ten
+  revisions. The MSP430F1471, F1481 and F1491 sheets list no ADC
+  advisories.
+- TA12, TA16, TA21, TAB22, EEM20 and CPU4 reuse the SLAZ440K summaries;
+  ADC18, ADC25, TB2, TB16, TB24, US14, US15 and WDG2 the SLAZ363L ones;
+  MPY2 the SLAZ354J one; BCL5, PORT3, RES4, BSL5 and US13 the SLAZ125F and
+  SLAZ128H ones. ADC1, ADC5, ADC7 to ADC11, RES3, TB1, TB3, TB4, TB14, BSL3
+  and BSL4 are new summaries written from SLAZ135J and SLAZ136J.
+- The revision names AA, AB, AD and AE are kept as printed on the package;
+  the revision map schema was widened to take two upper-case letters for
+  them (SCHEMA_PROPOSALS.md P24).
+
 ### MSP430F15x, F16x, F161x (SLAZ142 to SLAZ150)
 
 | Document | Revision (date) | Records |
@@ -1169,6 +1206,84 @@ both at the same literature number and revision.
   PMM7, LCDB5, EEM8 and AUXPMM1 texts were compared in SLAZ349AF
   (MSP430F6736, same series, also read in the HTML viewer), which matches
   these sheets' tables.
+
+### MSP430F6735, F6736, F67621 and F67641 (SLAZ348, SLAZ349, SLAZ606, SLAZ607)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ348, MSP430F6735 Microcontroller Errata | AF (2021-05-19) | 43 |
+| SLAZ349, MSP430F6736 Microcontroller Errata | AF (2021-05-19) | 43 |
+| SLAZ606, MSP430F67641 Microcontroller Errata | V (2021-05-19) | 43 |
+| SLAZ607, MSP430F67621 Microcontroller Errata | V (2021-05-19) | 43 |
+
+- SLAZ348 and SLAZ349 were found through the errata links in the
+  documentation support section of the MSP430F673x/F672x datasheet in TI's
+  document viewer, SLAZ606 and SLAZ607 through a web search and the
+  MSP430F67641 datasheet.
+- The section 1 to 4 tables (a single revision column, every row marked),
+  the TLV table (Rev A = 10h) and the revision history ("Changes from
+  April 24, 2019 to May 19, 2021") were read from each PDF; SLAZ349 was
+  also read in the HTML viewer. With one column, the PDF text cannot lose
+  a mark's position.
+- All four list the 43 advisories of SLAZ338 to SLAZ347 and reuse the same
+  summaries; the SLAZ349AF texts of PMM7, LCDB5, EEM8 and AUXPMM1 were
+  compared with them. SLAZ606 and SLAZ607 are revision V (first edition
+  August 2014).
+
+### MSP430F673xA (SLAZ646 to SLAZ651)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ646, MSP430F6736A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ647, MSP430F6735A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ648, MSP430F6734A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ649, MSP430F6733A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ650, MSP430F6731A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ651, MSP430F6730A Microcontroller Errata | S (2021-05-11) | 42 |
+
+- Found through the errata links in the documentation support section of
+  the MSP430F673xA/F672xA datasheet in TI's document viewer.
+- The section 1 to 4 tables (a single revision column, every row marked),
+  the TLV table (Rev B = 11h) and the revision history ("Changes from
+  April 24, 2019 to May 11, 2021", so 2021-05-11) were read from each PDF;
+  SLAZ646 was also read in the HTML viewer.
+- Every sheet lists the same 42 advisories (the MSP430F672x/F673x list
+  without AUXPMM1) and reuses the same summaries; the SLAZ646S texts of
+  PMM7, PMM11, PMM12, PORT15 and DMA9 were compared with them.
+
+### MSP430F665x, F645x, F565x and F535x (SLAZ337, SLAZ490 to SLAZ496)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ337, MSP430F6659 Microcontroller Errata | AA (2021-09-02) | 43 |
+| SLAZ490, MSP430F6658 Microcontroller Errata | AA (2021-09-02) | 43 |
+| SLAZ491, MSP430F6459 Microcontroller Errata | AB (2021-09-02) | 41 |
+| SLAZ492, MSP430F6458 Microcontroller Errata | AB (2021-09-02) | 41 |
+| SLAZ493, MSP430F5659 Microcontroller Errata | AA (2021-09-02) | 41 |
+| SLAZ494, MSP430F5658 Microcontroller Errata | AA (2021-09-02) | 41 |
+| SLAZ495, MSP430F5359 Microcontroller Errata | AB (2021-09-02) | 39 |
+| SLAZ496, MSP430F5358 Microcontroller Errata | AB (2021-09-02) | 39 |
+
+- Found through the errata links in the documentation support section of
+  the MSP430F665x/F645x/F565x/F535x datasheet in TI's document viewer.
+- The section 1 and section 3 tables were read from TI's HTML viewer, the
+  section 2 and 4 tables, the TLV table and the revision history from the
+  PDF. The PDF text does not show the column of a single mark: for
+  SLAZ337 and SLAZ494 the text extraction put EEM16 under Rev B, while
+  every HTML table marks it for Rev A only; the HTML is followed and the
+  CI table check reads the PDF tables.
+- The tables print Rev B before Rev A. Rev A reads TLV 10h and Rev B 11h,
+  so A is the earlier silicon and the maps list A first. ADC25, EEM16 and
+  USB11 mark Rev A only, so their fixed revision is B.
+- SLAZ337's history is "Changes from May 11, 2021 to September 2, 2021",
+  the others' "Changes from August 27, 2021 to September 2, 2021" (TB25
+  added), so 2021-09-02 is used for all eight.
+- The records reuse the SLAZ336AD (MSP430F6638) summaries, and SLAZ597V
+  for PORT26 and BSL14; the SLAZ337AA texts of PORT26, USB11, TB25,
+  ADC25, RTC16 and BSL14 were compared with them.
+- TI's document viewer also names MSP430F6459-HIREL in SLAZ491's page
+  data, but the PDF title names only the MSP430F6459, so the records list
+  only that part.
 
 ### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5959)
 
@@ -1731,6 +1846,45 @@ both at the same literature number and revision.
   end "Changes from October 9, 2019 to May 11, 2021", so 2021-05-11 is used.
   The HTML title of SLAZ184 also names MSP430F249-EP; only the base part is
   recorded.
+
+### MSP430F2416 to F2419, MSP430F2616 to F2619, MSP430F2481 and F2491 (SLAZ176 to SLAZ179, SLAZ183, SLAZ185, SLAZ186 to SLAZ189)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ176, MSP430F2416 Microcontroller Errata | T (2021-05-19) | 36 |
+| SLAZ177, MSP430F2417 Microcontroller Errata | T (2021-05-19) | 36 |
+| SLAZ178, MSP430F2418 Microcontroller Errata | T (2021-05-19) | 36 |
+| SLAZ179, MSP430F2419 Microcontroller Errata | S (2021-05-19) | 36 |
+| SLAZ186, MSP430F2616 Microcontroller Errata | T (2021-05-19) | 40 |
+| SLAZ187, MSP430F2617 Microcontroller Errata | T (2021-05-19) | 40 |
+| SLAZ188, MSP430F2618 Microcontroller Errata | T (2021-05-19) | 40 |
+| SLAZ189, MSP430F2619 Microcontroller Errata | T (2021-05-19) | 40 |
+| SLAZ183, MSP430F2481 Microcontroller Errata | P (2021-05-11) | 35 |
+| SLAZ185, MSP430F2491 Microcontroller Errata | P (2021-05-11) | 35 |
+
+- Found through web searches that returned each sheet's HTML pages. The
+  advisory tables (sections 1 to 4), section 5.3 and the revision histories
+  were read from TI's HTML document viewer; the new advisory texts from
+  SLAZ176T (CPU8) and SLAZ186T (DMA3, DMA13).
+- The MSP430F241x sheets list the same 36 advisories and the MSP430F261x
+  sheets the same 40 (the F241x set plus DAC4, DMA3, DMA4 and DMA13), all
+  for revisions H, F and E; the tables have no revision G column, so the
+  maps have none either. Section 4 holds CPU8, CPU16 and CPU19, section 3
+  JTAG23, section 2 nothing.
+- New summaries: CPU8 (odd SP value has its LSB cleared on first use; IAR
+  and the TI compiler are listed as not affected, MSP430-GCC needs
+  -msilicon-errata=cpu8), DMA3 (16-bit read-modify-write corrupts DMAxSA or
+  DMAxDA) and DMA13 (DMAONFETCH = 0 can upset code execution). CPU16 reuses
+  SLAZ281, DMA4 SLAZ281 and DAC4 SLAZ363 after the texts were compared; the
+  rest reuse the MSP430F233 (SLAZ170P) and MSP430F2274 (SLAZ169O) records.
+- Section 5.3 says the devices do not support reading the hardware revision
+  from memory, so the maps use the package marking. The revision histories
+  end "Changes from April 21, 2020 to May 19, 2021" (SLAZ179S: from February
+  20, 2020), so 2021-05-19 is used.
+- SLAZ183P (MSP430F2481) and SLAZ185P (MSP430F2491) list the same 35
+  advisories as SLAZ181P (MSP430F2471) for revisions A to E and reuse its
+  records; their histories end "Changes from October 9, 2019 to May 11,
+  2021", so 2021-05-11 is used.
 
 ### MSP430FR5857/FR5867/FR58471/FR58671 and MSP430FR5888/FR5889/FR58891/FR6887/FR6889
 
