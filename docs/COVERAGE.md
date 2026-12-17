@@ -17,12 +17,12 @@ and their order are in [ROADMAP.md](../ROADMAP.md).
 | Manufacturer | Product lines | Chip groups | Records | Source documents | Record type | Data licence |
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | STMicroelectronics (STM32) | STM32 MCUs | 132 | 6,828 | 122 | Full | CC BY 4.0 |
-| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 238 | 10,064 | 241 | Full | CC BY 4.0 |
+| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 248 | 10,466 | 251 | Full | CC BY 4.0 |
 | NXP | LPC, MCX, Kinetis K, i.MX RT | 84 | 1,170 | 85 | Reference-only | CC BY 4.0 |
 | Nordic Semiconductor | nRF52, nRF53, nRF54L, nRF91 | 16 | 564 | 23 | Full | CC BY 4.0 |
 | Espressif (ESP32) | ESP32 series | 11 | 112 | 11 | Full | CC BY-SA 4.0 |
 | Raspberry Pi | RP2040, RP2350 | 2 | 47 | 2 | Reference-only | CC BY 4.0 |
-| **Total** | | **483** | **18,785** | **484** | | |
+| **Total** | | **493** | **19,187** | **494** | | |
 
 ## Chip groups
 
@@ -187,7 +187,7 @@ Notes:
 ### Texas Instruments
 
 <details>
-<summary>All 238 Texas Instruments chip groups</summary>
+<summary>All 248 Texas Instruments chip groups</summary>
 
 | Chips | Source document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -399,6 +399,16 @@ Notes:
 | MSP430FR5888 | TI SLAZ528 | Rev AA (2021-08-27) | 46 |
 | MSP430FR58891 | TI SLAZ529 | Rev AA (2021-08-27) | 46 |
 | MSP430FR6887 | TI SLAZ522 | Rev AA (2021-08-27) | 46 |
+| MSP430FR5720 | TI SLAZ373 | Rev AG (2021-08-27) | 43 |
+| MSP430FR5721 | TI SLAZ374 | Rev AH (2021-08-27) | 43 |
+| MSP430FR5722 | TI SLAZ375 | Rev AG (2021-08-27) | 36 |
+| MSP430FR5723 | TI SLAZ376 | Rev AH (2021-08-27) | 36 |
+| MSP430FR5724 | TI SLAZ377 | Rev AG (2021-08-27) | 43 |
+| MSP430FR5725 | TI SLAZ378 | Rev AH (2021-08-27) | 43 |
+| MSP430FR5726 | TI SLAZ379 | Rev AG (2021-08-27) | 36 |
+| MSP430FR5727 | TI SLAZ380 | Rev AH (2021-08-27) | 36 |
+| MSP430FR5728 | TI SLAZ381 | Rev AG (2021-08-27) | 43 |
+| MSP430FR5729 | TI SLAZ382 | Rev AH (2021-08-27) | 43 |
 | MSP430FR5732 | TI SLAZ385 | Rev AG (2021-08-27) | 36 |
 | MSP430FR5733 | TI SLAZ386 | Rev AH (2021-08-27) | 36 |
 | MSP430FR5734 | TI SLAZ387 | Rev AG (2021-08-27) | 43 |
