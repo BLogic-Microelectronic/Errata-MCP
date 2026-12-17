@@ -1598,6 +1598,42 @@ both at the same literature number and revision.
   MSP430FR5989-EP, the PDF for the MSP430FR5989 only; the records name the
   MSP430FR5989.
 
+### MSP430FR68891, FR69271, FR5972, FR6922, FR59721, FR5922, FR5970, FR5872, FR58721, FR5870
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ616, MSP430FR68891 Microcontroller Errata | AA (2021-08-27) | 46 |
+| SLAZ618, MSP430FR69271 Microcontroller Errata | AA (2021-08-27) | 47 |
+| SLAZ631, MSP430FR5972 Microcontroller Errata | U (2021-08-27) | 42 |
+| SLAZ629, MSP430FR6922 Microcontroller Errata | U (2021-08-27) | 42 |
+| SLAZ643, MSP430FR59721 Microcontroller Errata | U (2021-08-27) | 42 |
+| SLAZ665, MSP430FR5922 Microcontroller Errata | U (2021-08-27) | 42 |
+| SLAZ637, MSP430FR5970 Microcontroller Errata | U (2021-08-27) | 42 |
+| SLAZ632, MSP430FR5872 Microcontroller Errata | U (2021-08-27) | 41 |
+| SLAZ644, MSP430FR58721 Microcontroller Errata | U (2021-08-27) | 41 |
+| SLAZ638, MSP430FR5870 Microcontroller Errata | U (2021-08-27) | 41 |
+
+- Found through the product pages (SLAZ618, SLAZ631, SLAZ632, SLAZ644),
+  the errata list in the MSP430FR5870 datasheet (SLAZ643, SLAZ665,
+  SLAZ637, SLAZ638) and web searches (SLAZ616, SLAZ629). That datasheet
+  names SLAZ627 as the MSP430FR5972 sheet; the MSP430FR5972 product page
+  gives SLAZ631, and SLAZ627 is the MSP430FR6972 sheet.
+- SLAZ616AA and SLAZ618AA were read entirely from the HTML viewer. They
+  carry exactly the SLAZ522AA (46) and SLAZ517AG (47) tables, revisions
+  C, D, E (TLV 21h, 22h, 30h), and the records reuse those summaries.
+- The eight Rev U sheets exist only as PDF. Their tables, TLV values
+  (A 10h, B 20h), revision histories ("Changes from July 14, 2021 to
+  August 27, 2021") and ADC67 and GC4 texts were read from the PDF.
+  SLAZ631, SLAZ629, SLAZ643, SLAZ665 and SLAZ637 carry exactly the
+  SLAZ627W table (42); SLAZ632, SLAZ644 and SLAZ638 the same table
+  without AES1 (41, `TABLE_SLAZ632` in the tests). The records reuse the
+  SLAZ627W summaries.
+- In these PDFs PMM24 and PMM27 carry one check mark each, and the PDF
+  text read through the web does not show its column. The records give
+  revision A, as SLAZ627W does; the Cross-check, which reads the PDF's
+  layout text and places each mark by its position, must match that
+  before the records are merged, so they carry no unverified marks.
+
 ### MSP430FR2353, FR2155, FR2153, FR2433, FR2311, FR2111, FR4133
 
 | Document | Revision (date) | Records |
