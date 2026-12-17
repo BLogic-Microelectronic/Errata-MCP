@@ -1226,6 +1226,42 @@ both at the same literature number and revision.
   so 2021-05-17 is used. The HTML title of SLAZ410 also names
   MSP430G2201-Q1, which the PDF does not; only MSP430G2201 is recorded.
 
+### MSP430F2232, F2234, F2252, F2254, F2272, F2274 (SLAZ164 to SLAZ169)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ164, MSP430F2232 Microcontroller Errata | O (2021-05-11) | 39 |
+| SLAZ165, MSP430F2234 Microcontroller Errata | O (2021-05-11) | 39 |
+| SLAZ166, MSP430F2252 Microcontroller Errata | O (2021-05-11) | 39 |
+| SLAZ167, MSP430F2254 Microcontroller Errata | O (2021-05-11) | 39 |
+| SLAZ168, MSP430F2272 Microcontroller Errata | O (2021-05-11) | 39 |
+| SLAZ169, MSP430F2274 Microcontroller Errata | O (2021-05-11) | 39 |
+
+- Found through web searches that returned each sheet's HTML pages. The
+  advisory tables (sections 1 to 4), section 5.3 and the revision histories
+  were read from TI's HTML document viewer, and every advisory text from
+  SLAZ169O.
+- All six sheets list the same 39 advisories for revisions J, I, H, G, F, E
+  and D: 36 functional, EEM20 and JTAG14 debug only, CPU19 fixed by
+  compiler. The partial rows are BCL13 (F, E, D), CPU14, FLASH22, USCI16 and
+  JTAG14 (E, D), FLASH21, FLASH26 and JTAG13 (D) and XOSC8 (G to D); the
+  records follow the tables.
+- Section 5.3 says the devices do not support reading the hardware revision
+  from memory, so the maps use the package marking.
+- BCL13, BCL16, CPU14, CPU19, CPU45, FLASH21, FLASH22, FLASH26, JTAG13,
+  JTAG14, PORT10, USCI16, USCI21 and USCI27 are new summaries. The others
+  reuse the SLAZ440K records (MSP430G2553), SLAZ417I for XOSC8, SLAZ112I
+  for FLASH24, FLASH27 and FLASH36 and SLAZ363L for TB2, TB16 and TB24,
+  after the SLAZ169O texts were compared (TB16, XOSC5, XOSC8, FLASH27).
+- PORT10's workaround is "None" with the advice not to set PxSEL.y and
+  PxREN.y together, so its status is partial. FLASH21 and FLASH26 (wrong
+  reads of information memory or main flash on revision D) have no
+  workaround. USCI21's BRCLK limits are in figures; the record points to them.
+- Every revision history ends "Changes from October 9, 2019 to May 11,
+  2021", so 2021-05-11 is used. The HTML titles of SLAZ166, SLAZ168 and
+  SLAZ169 also name MSP430F2252-Q1, MSP430F2272-Q1 and MSP430F2274-EP; as on
+  the MSP430G2xx sheets, only the base part is recorded.
+
 ### MSP430FR5857/FR5867/FR58471/FR58671 and MSP430FR5888/FR5889/FR58891/FR6887
 
 | Document | Revision (date) | Records |
