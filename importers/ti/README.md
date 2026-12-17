@@ -1363,6 +1363,34 @@ both at the same literature number and revision.
   SLAZ325AC (history "Changes from April 24, 2019 to May 19, 2021") lack
   DAC5 and TB25. All records reuse the SLAZ327AC summaries.
 
+### MSP430F51x1 and F51x2 (SLAZ246 to SLAZ251)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ246, MSP430F5131 Microcontroller Errata | Z (2021-05-11) | 38 |
+| SLAZ247, MSP430F5132 Microcontroller Errata | Z (2021-05-11) | 41 |
+| SLAZ248, MSP430F5151 Microcontroller Errata | Z (2021-05-11) | 38 |
+| SLAZ249, MSP430F5152 Microcontroller Errata | Z (2021-05-11) | 41 |
+| SLAZ250, MSP430F5171 Microcontroller Errata | Z (2021-05-11) | 38 |
+| SLAZ251, MSP430F5172 Microcontroller Errata | Z (2021-05-11) | 41 |
+
+- Found through the errata links in the documentation support section of
+  the MSP430F51x2/F51x1 datasheet in TI's document viewer.
+- The section 1 to 4 tables (a single revision column, every row marked),
+  the TLV table (Rev C = 30h) and the revision history ("Changes from
+  February 20, 2020 to May 11, 2021", so 2021-05-11) were read from each
+  PDF; the SLAZ251 section 1 table was also read in the HTML viewer.
+- The F51x2 parts (with ADC10_A) list 41 advisories; the F51x1 parts the
+  same without ADC39, ADC42 and ADC69.
+- The records reuse the SLAZ301AD (MSP430F5510) summaries, and SLAZ336AD
+  for PMM26; the SLAZ249Z texts of ADC39, ADC42, ADC69, SYS12, PMAP1 and
+  PMM26 were compared with them.
+- New summaries, read from SLAZ251Z: PORT21 (PxSEL on XIN does not turn
+  off the port function of XOUT; peripheral `gpio`), TD1 (Timer_D counter
+  not writable right after a halt that follows an external clear) and TD2
+  (Timer_D up/down mode fails in high-resolution mode, no workaround); the
+  Timer_D advisories use peripheral `timer` and the tag `timer_d`.
+
 ### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5959)
 
 | Document | Revision (date) | Records |
