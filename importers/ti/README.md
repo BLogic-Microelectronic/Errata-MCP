@@ -1172,6 +1172,33 @@ both at the same literature number and revision.
   revision C, so the HTML is followed (as for SLAZ597) and the CI table
   check reads the PDF. The records reuse the SLAZ597V summaries.
 
+### MSP430F672x and F673x (SLAZ338 to SLAZ347)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ338, MSP430F6720 Microcontroller Errata | AF (2021-05-19) | 43 |
+| SLAZ339, MSP430F6721 Microcontroller Errata | AF (2021-05-19) | 43 |
+| SLAZ340, MSP430F6723 Microcontroller Errata | AF (2021-05-19) | 43 |
+| SLAZ341, MSP430F6724 Microcontroller Errata | AF (2021-05-19) | 43 |
+| SLAZ342, MSP430F6725 Microcontroller Errata | AF (2021-05-19) | 43 |
+| SLAZ343, MSP430F6726 Microcontroller Errata | AF (2021-05-19) | 43 |
+| SLAZ344, MSP430F6730 Microcontroller Errata | AF (2021-05-19) | 43 |
+| SLAZ345, MSP430F6731 Microcontroller Errata | AF (2021-05-19) | 43 |
+| SLAZ346, MSP430F6733 Microcontroller Errata | AF (2021-05-19) | 43 |
+| SLAZ347, MSP430F6734 Microcontroller Errata | AF (2021-05-19) | 43 |
+
+- Found through the errata links in the documentation support section of
+  the MSP430F673x/F672x datasheet in TI's document viewer.
+- The section 1 to 4 tables (a single revision column, every row marked),
+  the TLV table (Rev A = 10h) and the revision history ("Changes from
+  April 24, 2019 to May 19, 2021") were read from each PDF. With one
+  column, the PDF text cannot lose a mark's position.
+- Every sheet lists the same 43 advisories. The records reuse the SLAZ350AD
+  summaries; LCDB5 reuses SLAZ327AC and PMM7 and EEM8 reuse SLAZ279AA. The
+  PMM7, LCDB5, EEM8 and AUXPMM1 texts were compared in SLAZ349AF
+  (MSP430F6736, same series, also read in the HTML viewer), which matches
+  these sheets' tables.
+
 ### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5959)
 
 | Document | Revision (date) | Records |
