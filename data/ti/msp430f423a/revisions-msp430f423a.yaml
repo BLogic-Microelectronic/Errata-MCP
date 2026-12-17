@@ -1,0 +1,25 @@
+# Silicon revisions of the MSP430F423A, from TI SLAZ448G section 5. The
+# revision is the letter on the package marking; section 5.3 says the device
+# does not support reading the hardware revision from memory. The advisory
+# tables have columns for revision B.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: msp430f423a
+part_numbers:
+- MSP430F423A
+id_source:
+  location: Package marking
+  field: Revision letter
+  notes: The device has no memory-mapped hardware revision (SLAZ448G section 5.3).
+revisions:
+- name: B
+  id_value: B
+source:
+  document_id: SLAZ448
+  document_revision: G
+  date: '2021-05-11'
+  title: MSP430F423A Microcontroller Errata
+  url: https://www.ti.com/lit/pdf/SLAZ448
+  section: '5'
