@@ -1055,7 +1055,61 @@ both at the same literature number and revision.
   summaries. Every revision history is "Changes from April 24, 2019 to
   May 19, 2021", so 2021-05-19 is used.
 
-### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5958, FR5959, FR5967, FR5968)
+### MSP430F674xA and F674x1A (SLAZ569 to SLAZ578)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ569, MSP430F6745A Microcontroller Errata | V (2021-05-19) | 44 |
+| SLAZ570, MSP430F67451A Microcontroller Errata | V (2021-05-19) | 43 |
+| SLAZ571, MSP430F6746A Microcontroller Errata | V (2021-05-19) | 44 |
+| SLAZ572, MSP430F67461A Microcontroller Errata | V (2021-05-19) | 43 |
+| SLAZ573, MSP430F6747A Microcontroller Errata | V (2021-05-19) | 44 |
+| SLAZ574, MSP430F67471A Microcontroller Errata | V (2021-05-19) | 43 |
+| SLAZ575, MSP430F6748A Microcontroller Errata | V (2021-05-19) | 44 |
+| SLAZ576, MSP430F67481A Microcontroller Errata | V (2021-05-19) | 43 |
+| SLAZ577, MSP430F6749A Microcontroller Errata | V (2021-05-19) | 44 |
+| SLAZ578, MSP430F67491A Microcontroller Errata | V (2021-05-19) | 43 |
+
+- Found through the errata links in the documentation support section of
+  the MSP430F677xA and MSP430F67xx1A datasheets in TI's document viewer.
+- Section 1 was read from TI's HTML viewer, sections 2 to 4, the TLV table
+  (Rev B = 10h, Rev C = 12h) and the revision history from the PDF. Every
+  sheet is revision V with the history "Changes from April 24, 2019 to May
+  19, 2021", so 2021-05-19 is used.
+- Each table is the SLAZ597V (MSP430F6779A) table: 44 advisories, 43 for
+  the parts ending in 1A (no AES1). DMA9 marks revision B only in the
+  HTML tables; a PDF text extraction shows its single mark under
+  revision C, so the HTML is followed (as for SLAZ597) and the CI table
+  check reads the PDF. The records reuse the SLAZ597V summaries.
+
+### MSP430F676xA and F676x1A (SLAZ579 to SLAZ588)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ579, MSP430F6765A Microcontroller Errata | V (2021-05-19) | 44 |
+| SLAZ580, MSP430F67651A Microcontroller Errata | V (2021-05-19) | 43 |
+| SLAZ581, MSP430F6766A Microcontroller Errata | V (2021-05-19) | 44 |
+| SLAZ582, MSP430F67661A Microcontroller Errata | V (2021-05-19) | 43 |
+| SLAZ583, MSP430F6767A Microcontroller Errata | V (2021-05-19) | 44 |
+| SLAZ584, MSP430F67671A Microcontroller Errata | V (2021-05-19) | 43 |
+| SLAZ585, MSP430F6768A Microcontroller Errata | V (2021-05-19) | 44 |
+| SLAZ586, MSP430F67681A Microcontroller Errata | V (2021-05-19) | 43 |
+| SLAZ587, MSP430F6769A Microcontroller Errata | V (2021-05-19) | 44 |
+| SLAZ588, MSP430F67691A Microcontroller Errata | V (2021-05-19) | 43 |
+
+- Found through the errata links in the documentation support section of
+  the MSP430F677xA and MSP430F67xx1A datasheets in TI's document viewer.
+- Section 1 was read from TI's HTML viewer, sections 2 to 4, the TLV table
+  (Rev B = 10h, Rev C = 12h) and the revision history from the PDF. Every
+  sheet is revision V with the history "Changes from April 24, 2019 to May
+  19, 2021", so 2021-05-19 is used.
+- Each table is the SLAZ597V (MSP430F6779A) table: 44 advisories, 43 for
+  the parts ending in 1A (no AES1). DMA9 marks revision B only in the
+  HTML tables; a PDF text extraction shows its single mark under
+  revision C, so the HTML is followed (as for SLAZ597) and the CI table
+  check reads the PDF. The records reuse the SLAZ597V summaries.
+
+### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5959)
 
 | Document | Revision (date) | Records |
 | --- | --- | --- |
