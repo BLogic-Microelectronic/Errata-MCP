@@ -1162,6 +1162,50 @@ both at the same literature number and revision.
   (MSP430F6736, same series, also read in the HTML viewer), which matches
   these sheets' tables.
 
+### MSP430F6735, F6736, F67621 and F67641 (SLAZ348, SLAZ349, SLAZ606, SLAZ607)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ348, MSP430F6735 Microcontroller Errata | AF (2021-05-19) | 43 |
+| SLAZ349, MSP430F6736 Microcontroller Errata | AF (2021-05-19) | 43 |
+| SLAZ606, MSP430F67641 Microcontroller Errata | V (2021-05-19) | 43 |
+| SLAZ607, MSP430F67621 Microcontroller Errata | V (2021-05-19) | 43 |
+
+- SLAZ348 and SLAZ349 were found through the errata links in the
+  documentation support section of the MSP430F673x/F672x datasheet in TI's
+  document viewer, SLAZ606 and SLAZ607 through a web search and the
+  MSP430F67641 datasheet.
+- The section 1 to 4 tables (a single revision column, every row marked),
+  the TLV table (Rev A = 10h) and the revision history ("Changes from
+  April 24, 2019 to May 19, 2021") were read from each PDF; SLAZ349 was
+  also read in the HTML viewer. With one column, the PDF text cannot lose
+  a mark's position.
+- All four list the 43 advisories of SLAZ338 to SLAZ347 and reuse the same
+  summaries; the SLAZ349AF texts of PMM7, LCDB5, EEM8 and AUXPMM1 were
+  compared with them. SLAZ606 and SLAZ607 are revision V (first edition
+  August 2014).
+
+### MSP430F673xA (SLAZ646 to SLAZ651)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ646, MSP430F6736A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ647, MSP430F6735A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ648, MSP430F6734A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ649, MSP430F6733A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ650, MSP430F6731A Microcontroller Errata | S (2021-05-11) | 42 |
+| SLAZ651, MSP430F6730A Microcontroller Errata | S (2021-05-11) | 42 |
+
+- Found through the errata links in the documentation support section of
+  the MSP430F673xA/F672xA datasheet in TI's document viewer.
+- The section 1 to 4 tables (a single revision column, every row marked),
+  the TLV table (Rev B = 11h) and the revision history ("Changes from
+  April 24, 2019 to May 11, 2021", so 2021-05-11) were read from each PDF;
+  SLAZ646 was also read in the HTML viewer.
+- Every sheet lists the same 42 advisories (the MSP430F672x/F673x list
+  without AUXPMM1) and reuses the same summaries; the SLAZ646S texts of
+  PMM7, PMM11, PMM12, PORT15 and DMA9 were compared with them.
+
 ### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5959)
 
 | Document | Revision (date) | Records |
