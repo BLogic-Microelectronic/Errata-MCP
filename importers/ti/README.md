@@ -1206,6 +1206,40 @@ both at the same literature number and revision.
   without AUXPMM1) and reuses the same summaries; the SLAZ646S texts of
   PMM7, PMM11, PMM12, PORT15 and DMA9 were compared with them.
 
+### MSP430F665x, F645x, F565x and F535x (SLAZ337, SLAZ490 to SLAZ496)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ337, MSP430F6659 Microcontroller Errata | AA (2021-09-02) | 43 |
+| SLAZ490, MSP430F6658 Microcontroller Errata | AA (2021-09-02) | 43 |
+| SLAZ491, MSP430F6459 Microcontroller Errata | AB (2021-09-02) | 41 |
+| SLAZ492, MSP430F6458 Microcontroller Errata | AB (2021-09-02) | 41 |
+| SLAZ493, MSP430F5659 Microcontroller Errata | AA (2021-09-02) | 41 |
+| SLAZ494, MSP430F5658 Microcontroller Errata | AA (2021-09-02) | 41 |
+| SLAZ495, MSP430F5359 Microcontroller Errata | AB (2021-09-02) | 39 |
+| SLAZ496, MSP430F5358 Microcontroller Errata | AB (2021-09-02) | 39 |
+
+- Found through the errata links in the documentation support section of
+  the MSP430F665x/F645x/F565x/F535x datasheet in TI's document viewer.
+- The section 1 and section 3 tables were read from TI's HTML viewer, the
+  section 2 and 4 tables, the TLV table and the revision history from the
+  PDF. The PDF text does not show the column of a single mark: for
+  SLAZ337 and SLAZ494 the text extraction put EEM16 under Rev B, while
+  every HTML table marks it for Rev A only; the HTML is followed and the
+  CI table check reads the PDF tables.
+- The tables print Rev B before Rev A. Rev A reads TLV 10h and Rev B 11h,
+  so A is the earlier silicon and the maps list A first. ADC25, EEM16 and
+  USB11 mark Rev A only, so their fixed revision is B.
+- SLAZ337's history is "Changes from May 11, 2021 to September 2, 2021",
+  the others' "Changes from August 27, 2021 to September 2, 2021" (TB25
+  added), so 2021-09-02 is used for all eight.
+- The records reuse the SLAZ336AD (MSP430F6638) summaries, and SLAZ597V
+  for PORT26 and BSL14; the SLAZ337AA texts of PORT26, USB11, TB25,
+  ADC25, RTC16 and BSL14 were compared with them.
+- TI's document viewer also names MSP430F6459-HIREL in SLAZ491's page
+  data, but the PDF title names only the MSP430F6459, so the records list
+  only that part.
+
 ### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5959)
 
 | Document | Revision (date) | Records |
