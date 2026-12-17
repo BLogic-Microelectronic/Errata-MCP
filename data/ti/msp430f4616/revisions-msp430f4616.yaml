@@ -1,0 +1,29 @@
+# Silicon revisions of the MSP430F4616, from TI SLAZ217P section 5. The
+# revision is the letter on the package marking; section 5.3 says the device
+# does not support reading the hardware revision from memory. The advisory
+# tables have columns for revisions E, F and G.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: msp430f4616
+part_numbers:
+- MSP430F4616
+id_source:
+  location: Package marking
+  field: Revision letter
+  notes: The device has no memory-mapped hardware revision (SLAZ217P section 5.3).
+revisions:
+- name: E
+  id_value: E
+- name: F
+  id_value: F
+- name: G
+  id_value: G
+source:
+  document_id: SLAZ217
+  document_revision: P
+  date: '2021-05-17'
+  title: MSP430F4616 Microcontroller Errata
+  url: https://www.ti.com/lit/pdf/SLAZ217
+  section: '5'

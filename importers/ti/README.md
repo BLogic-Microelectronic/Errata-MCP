@@ -944,6 +944,41 @@ both at the same literature number and revision.
   (written from SLAZ190G) and FLASH19, LCDA3, LCDA5, LCDA7 and USCI28
   (written from SLAZ192L) are new summaries.
 
+### MSP430F461x and F461x1 (SLAZ217 to SLAZ224)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ217, MSP430F4616 Microcontroller Errata | P (2021-05-17) | 39 |
+| SLAZ218, MSP430F46161 Microcontroller Errata | P (2021-05-17) | 37 |
+| SLAZ219, MSP430F4617 Microcontroller Errata | P (2021-05-17) | 39 |
+| SLAZ220, MSP430F46171 Microcontroller Errata | P (2021-05-17) | 37 |
+| SLAZ221, MSP430F4618 Microcontroller Errata | P (2021-05-17) | 39 |
+| SLAZ222, MSP430F46181 Microcontroller Errata | P (2021-05-17) | 37 |
+| SLAZ223, MSP430F4619 Microcontroller Errata | P (2021-05-17) | 39 |
+| SLAZ224, MSP430F46191 Microcontroller Errata | P (2021-05-17) | 37 |
+
+- Found through each part's product page or a search for the part's
+  errata. The tables, section 5.3 and the revision histories were read from
+  each PDF; every revision history is "Changes from May 12, 2021 to May
+  17, 2021", so 2021-05-17 is used. The advisory texts were read on
+  SLAZ221P (MSP430F4618) and compared with the records reused.
+- Section 5.3 says the devices do not support reading the hardware
+  revision from memory, so the maps use the package-marking letter. The
+  tables have three revision columns (G, F, E).
+- USCI16 has a single mark in every sheet of the series. TI's HTML version
+  of the SLAZ217P and SLAZ218P tables puts it under revision E; for the
+  other six sheets the PDF text shows the same single mark without its
+  column, and revision E is checked by the CI table check. Every other
+  advisory is marked for every revision. The F461x1 sheets list no ADC
+  advisories, and no sheet lists debug-only advisories.
+- FLL6, RTC1, TB18 and USCI19 are new summaries written from SLAZ221P.
+  The others reuse existing records: DMA3, DMA4, CPU8 and CPU16 from
+  SLAZ186T; USCI16, USCI21 and USCI27 from SLAZ164O; CPU19, LCDA5, LCDA7,
+  TA18 and XOSC8 from SLAZ192L; ADC18, ADC25, TB2, TB16, TB24 and XOSC9
+  from SLAZ363L; FLL3 and WDG2 from SLAZ354J; TA12, TA16, TA21, TAB22,
+  USCI20, USCI22 to USCI26, USCI30, USCI34, USCI35, USCI40 and XOSC5 from
+  SLAZ440K.
+
 ### MSP430F11x1A, F112x, F113x, F12x, F12x2 (SLAZ125 to SLAZ133)
 
 | Document | Revision (date) | Records |
