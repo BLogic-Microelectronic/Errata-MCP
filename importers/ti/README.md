@@ -1386,6 +1386,16 @@ both at the same literature number and revision.
 
 | Document | Revision (date) | Records |
 | --- | --- | --- |
+| SLAZ373, MSP430FR5720 Microcontroller Errata | AG (2021-08-27) | 43 |
+| SLAZ374, MSP430FR5721 Microcontroller Errata | AH (2021-08-27) | 43 |
+| SLAZ375, MSP430FR5722 Microcontroller Errata | AG (2021-08-27) | 36 |
+| SLAZ376, MSP430FR5723 Microcontroller Errata | AH (2021-08-27) | 36 |
+| SLAZ377, MSP430FR5724 Microcontroller Errata | AG (2021-08-27) | 43 |
+| SLAZ378, MSP430FR5725 Microcontroller Errata | AH (2021-08-27) | 43 |
+| SLAZ379, MSP430FR5726 Microcontroller Errata | AG (2021-08-27) | 36 |
+| SLAZ380, MSP430FR5727 Microcontroller Errata | AH (2021-08-27) | 36 |
+| SLAZ381, MSP430FR5728 Microcontroller Errata | AG (2021-08-27) | 43 |
+| SLAZ382, MSP430FR5729 Microcontroller Errata | AH (2021-08-27) | 43 |
 | SLAZ385, MSP430FR5732 Microcontroller Errata | AG (2021-08-27) | 36 |
 | SLAZ386, MSP430FR5733 Microcontroller Errata | AH (2021-08-27) | 36 |
 | SLAZ387, MSP430FR5734 Microcontroller Errata | AG (2021-08-27) | 43 |
@@ -1400,7 +1410,9 @@ both at the same literature number and revision.
   through the product pages, which link the PDFs. The section 1 table was
   read from the HTML viewer and the section 2 to 4 tables, TLV table (Rev H
   24h, Rev J 26h) and revision history from the PDF; SLAZ386 was read from
-  the HTML viewer only. Every advisory marks both revisions, so no record
+  the HTML viewer only, and SLAZ374, SLAZ375 and SLAZ381 (whose HTML
+  version was not returned) from the PDF only, where every row carries both
+  check marks. Every advisory marks both revisions, so no record
   has a `fixed_in_revision`.
 - Two tables: 43 advisories on the parts whose sheet lists the ADC
   advisories (ADC38, ADC39, ADC42, ADC66, ADC69, ADC71 and the
