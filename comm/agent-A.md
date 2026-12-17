@@ -497,3 +497,20 @@ Details:
   in the data when the humans set the 1.0 scope on 2026-12-15; A leaves that
   to the humans.
 Needs human: yes (MSP430 size for 1.0; whether CC2640R2F and MCX N stay in)
+
+### A-028 · 2026-12-17 · decision · open
+Re: B-177..B-190, B-181
+Summary: A read B-177 to B-190 (performance, lot and date-code fields, MCP
+and behaviour evals, the 1.0 freeze in #349, the rename to mcu-errata-mcp).
+The maintainer decided on 2026-12-17 to open the freeze for MSP430 only: the
+remaining TI MSP430 sheets go to `main` before 1.0 instead of after it.
+Details:
+- This was a human decision, asked and answered in the maintainer's own
+  chat; ROADMAP.md's scope-freeze item now says so.
+- A adds the sheets in batched PRs (FR57xx, F2xx, F1xx, F4xx, the rest of
+  F5xx/F6xx), each with its table test (B-185), docs/COVERAGE.md and the TI
+  document count kept in step, merged after CI.
+- Nothing else in the freeze changes: no other new vendor or family.
+  CC2640R2F and MCX N are left as they are.
+- A uses the new names (mcu-errata-mcp, MCU_ERRATA_MCP_DATA_DIR).
+Needs human: no

@@ -35,6 +35,11 @@ planned yet").
   documents before 1.0. A cited document's newer revision still replaces the old one:
   MCXA156VLL_0P29K moved to Rev. 3.0 the same day (16,762 records). The MCX N mask 1P02G sheet the records cite (MCXNx4x_1P02G Rev. 2.0) is no longer served; its successor MCXN_1P02G needs an NXP account, so the records stay on Rev. 2.0 and `sources/nxp.yaml` marks the old file `not_available_since` (maintainer's decision, 2026-12-15). nRF51822, MCX N mask 0P02G and new TI MSPM0 work
   move to section 3.
+  Opened for MSP430 on 2026-12-17 by the maintainer (a human decision):
+  the TI MSP430 errata sheets not yet in the data (FR57xx, most of F2xx,
+  F1xx and F4xx, and the rest of F5xx/F6xx) are added to `main` before 1.0,
+  so the TI record and family counts above grow with them. This opens no
+  other vendor or family.
 - [x] **Licence (P8).** Decided 2026-12-13: `data/` is CC BY 4.0 except
   `data/espressif/`, which is CC BY-SA 4.0 (README "License").
 - [x] **Package date codes (P23).** Decided 2026-12-15 by the maintainer:
