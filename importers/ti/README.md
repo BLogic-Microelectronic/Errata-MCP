@@ -1539,6 +1539,48 @@ both at the same literature number and revision.
   The HTML title of SLAZ156 also names MSP430F2013-EP; only the base part is
   recorded.
 
+### MSP430F233, F235, F2410, F247, F2471, F248, F249 and MSP430F2330, F2350, F2370 (SLAZ170 to SLAZ175, SLAZ180 to SLAZ182, SLAZ184)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ170, MSP430F233 Microcontroller Errata | P (2021-05-11) | 36 |
+| SLAZ172, MSP430F235 Microcontroller Errata | P (2021-05-11) | 36 |
+| SLAZ175, MSP430F2410 Microcontroller Errata | P (2021-05-11) | 36 |
+| SLAZ180, MSP430F247 Microcontroller Errata | P (2021-05-11) | 36 |
+| SLAZ184, MSP430F249 Microcontroller Errata | P (2021-05-11) | 36 |
+| SLAZ182, MSP430F248 Microcontroller Errata | P (2021-05-11) | 36 |
+| SLAZ181, MSP430F2471 Microcontroller Errata | P (2021-05-11) | 35 |
+| SLAZ171, MSP430F2330 Microcontroller Errata | O (2021-05-11) | 41 |
+| SLAZ173, MSP430F2350 Microcontroller Errata | O (2021-05-11) | 41 |
+| SLAZ174, MSP430F2370 Microcontroller Errata | O (2021-05-11) | 41 |
+
+- Found through web searches that returned each sheet's HTML pages. The
+  advisory tables (sections 1 to 4), section 5.3 and the revision histories
+  were read from TI's HTML document viewer; the new advisory texts from
+  SLAZ170P and SLAZ171O.
+- SLAZ170P, SLAZ172P, SLAZ175P, SLAZ180P, SLAZ182P and SLAZ184P (MSP430F233,
+  F235, F2410, F247, F248, F249) list the same 36 advisories for revisions A
+  to E; SLAZ181P (MSP430F2471) lists the same set without ADC25, 35 in all. New summaries: BCL15 (XT2 sourcing MCLK or SMCLK can
+  glitch after LPM3), COMP2 (CAPD bits follow CAx numbers), FLASH25
+  (marginal read mode cleared by flash accesses), JTAG23 (PSA checksum
+  clears marginal read mode), PORT11 (P3.6 pull-up on bit 0) and XOSC6 (XT2
+  fault logic misses 0 to 30 kHz). ADC25 reuses the SLAZ363 record after the
+  texts were compared.
+- SLAZ171O, SLAZ173O and SLAZ174O (MSP430F2330, F2350, F2370) list the same
+  41 advisories for revisions C, E, F and G; their tables have no revision D
+  column, so the maps have none either. New summaries: USCI15 (RXBUF overrun
+  not flagged), USCI17 (UCSTOE set early in auto-baud mode) and USCI18
+  (framing error taken as break in auto-baud mode). USCI29 reuses the
+  SLAZ429 record after the texts were compared.
+- The partial rows follow the HTML tables: USCI29 marks only revisions F
+  and G, so it has no fixed revision; CPU19 and USCI27 stop at E, XOSC8 at
+  F on the F23x0 sheets.
+- Section 5.3 says the devices do not support reading the hardware revision
+  from memory, so the maps use the package marking. The revision histories
+  end "Changes from October 9, 2019 to May 11, 2021", so 2021-05-11 is used.
+  The HTML title of SLAZ184 also names MSP430F249-EP; only the base part is
+  recorded.
+
 ### MSP430FR5857/FR5867/FR58471/FR58671 and MSP430FR5888/FR5889/FR58891/FR6887/FR6889
 
 | Document | Revision (date) | Records |
