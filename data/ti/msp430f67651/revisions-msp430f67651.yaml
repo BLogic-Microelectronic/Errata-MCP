@@ -1,0 +1,24 @@
+# Silicon revisions of the MSP430F67651, from TI SLAZ505AC section 5. The
+# revision is the letter on the package marking, or the hardware revision in
+# the device's TLV structure (section 5.3: Rev A reads 10h).
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: msp430f67651
+part_numbers:
+- MSP430F67651
+id_source:
+  location: TLV structure
+  field: Hardware revision (HW_ID)
+  notes: The revision letter is also on the package marking (SLAZ505AC section 5).
+revisions:
+- name: A
+  id_value: '0x10'
+source:
+  document_id: SLAZ505
+  document_revision: AC
+  date: '2021-05-19'
+  title: MSP430F67651 Microcontroller Errata
+  url: https://www.ti.com/lit/pdf/SLAZ505
+  section: '5.3'
