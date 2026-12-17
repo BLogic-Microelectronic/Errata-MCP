@@ -70,11 +70,14 @@ CHECK = "✓"
 _ID_RE = re.compile(
     rf"^\s*([A-Z][A-Z0-9_/]*_ERR_\d+\b|[A-Z][A-Z0-9]*?[A-Z]\d+(?=[\s{CHECK}]*$))"
 )
-_START_RE = re.compile(r"^\d+\s+Functional Advisories\s*$")
+# Older MSP430 "Device Erratasheet" documents (SLAZ628S, SLAZ633S, 2019) call
+# the tables "1 Functional Errata Revision History" ... "4 Fixed by Compiler
+# Errata Revision History" and follow them with "5 Package Markings".
+_START_RE = re.compile(r"^\d+\s+Functional (?:Advisories|Errata Revision History)\s*$")
 # MSP430 documents put the nomenclature section (package marking names such as
 # "RHB32") between the tables and the advisory descriptions.
 _END_RE = re.compile(
-    r"^\d+\s+(?:Advisory Descriptions|Nomenclature, Package Symbolization\b.*)\s*$"
+    r"^\d+\s+(?:Advisory Descriptions|Nomenclature, Package Symbolization\b.*|Package Markings)\s*$"
 )
 # How far above "Errata Number" a heading set on its own lines may start
 # (MSP430 tables print "Rev C", "Rev B", "Rev A" staggered over blank lines).
