@@ -933,6 +933,38 @@ both at the same literature number and revision.
 - Every revision history ends "Changes from May 29, 2018 to May 11, 2021",
   so 2021-05-11 is used.
 
+### MSP430F677x, MSP430F676x and MSP430F67791 (parts without the A suffix)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ350, MSP430F6779 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ475, MSP430F6778 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ476, MSP430F6777 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ477, MSP430F6776 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ478, MSP430F6775 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ479, MSP430F6769 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ481, MSP430F6767 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ482, MSP430F6766 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ483, MSP430F6765 Microcontroller Errata | AD (2021-05-19) | 46 |
+| SLAZ514, MSP430F67791 Microcontroller Errata | AC (2021-05-19) | 45 |
+
+- Found through web searches that returned each sheet's page in TI's
+  document viewer. The section 1 table was read from the HTML viewer and
+  the section 2 to 4 tables, the TLV table (section 5.3) and the revision
+  history from each PDF, with five sample advisory texts per sheet (DMA9,
+  SD3, AUXPMM1 or AUXPMM2, RTC8 or PORT26, USCI50).
+- Every sheet lists one silicon revision, A (TLV hardware revision 10h),
+  and every revision history is "Changes from April 24, 2019 to May 19,
+  2021", so 2021-05-19 is used.
+- The tables are the SLAZ597V (MSP430F6779A) advisories plus AUXPMM1 and
+  RTC8; SLAZ514 (MSP430F67791) also lacks AES1. The records reuse the
+  SLAZ597V summaries. AUXPMM1 (no switch back to DVCC after an auxiliary
+  supply sagged below the SVSH POR level) and RTC8 (no correct tamper time
+  stamp with DVCC and AUXVCC1 off) are new summaries of the SLAZ350AD
+  text, which the other sheets' texts match.
+- SLAZ480 (MSP430F6768) did not come up in the searches and is not
+  included yet.
+
 ### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5959)
 
 | Document | Revision (date) | Records |
