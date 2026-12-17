@@ -17,12 +17,12 @@ and their order are in [ROADMAP.md](../ROADMAP.md).
 | Manufacturer | Product lines | Chip groups | Records | Source documents | Record type | Data licence |
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | STMicroelectronics (STM32) | STM32 MCUs | 132 | 6,828 | 122 | Full | CC BY 4.0 |
-| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 412 | 16,451 | 415 | Full | CC BY 4.0 |
+| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 418 | 16,688 | 421 | Full | CC BY 4.0 |
 | NXP | LPC, MCX, Kinetis K, i.MX RT | 84 | 1,170 | 85 | Reference-only | CC BY 4.0 |
 | Nordic Semiconductor | nRF52, nRF53, nRF54L, nRF91 | 16 | 564 | 23 | Full | CC BY 4.0 |
 | Espressif (ESP32) | ESP32 series | 11 | 112 | 11 | Full | CC BY-SA 4.0 |
 | Raspberry Pi | RP2040, RP2350 | 2 | 47 | 2 | Reference-only | CC BY 4.0 |
-| **Total** | | **657** | **25,172** | **658** | | |
+| **Total** | | **663** | **25,409** | **664** | | |
 
 ## Chip groups
 
@@ -187,7 +187,7 @@ Notes:
 ### Texas Instruments
 
 <details>
-<summary>All 412 Texas Instruments chip groups</summary>
+<summary>All 418 Texas Instruments chip groups</summary>
 
 | Chips | Source document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -368,6 +368,12 @@ Notes:
 | MSP430F6433 | TI SLAZ324 | Rev AC (2021-05-19) | 50 |
 | MSP430F6435 | TI SLAZ325 | Rev AC (2021-05-19) | 50 |
 | MSP430F6436 | TI SLAZ326 | Rev AC (2021-09-02) | 52 |
+| MSP430F5131 | TI SLAZ246 | Rev Z (2021-05-11) | 38 |
+| MSP430F5132 | TI SLAZ247 | Rev Z (2021-05-11) | 41 |
+| MSP430F5151 | TI SLAZ248 | Rev Z (2021-05-11) | 38 |
+| MSP430F5152 | TI SLAZ249 | Rev Z (2021-05-11) | 41 |
+| MSP430F5171 | TI SLAZ250 | Rev Z (2021-05-11) | 38 |
+| MSP430F5172 | TI SLAZ251 | Rev Z (2021-05-11) | 41 |
 | MSP430F5338 | TI SLAZ447 | Rev AB (2021-09-02) | 50 |
 | MSP430FR59691 | TI SLAZ601 | Rev Z (2021-08-27) | 47 |
 | MSP430F6779A | TI SLAZ597 | Rev V (2021-05-19) | 44 |
@@ -889,6 +895,11 @@ Notes:
   and E (TLV `0x22` and `0x23`). SLAZ326 lists the SLAZ327 advisories;
   SLAZ324 and SLAZ325 (May 2021) lack DAC5 and TB25. ADC25, BSL6 and BSL7
   are taken as D, as for SLAZ327.
+- MSP430F5131, MSP430F5132, MSP430F5151, MSP430F5152, MSP430F5171 and
+  MSP430F5172 (SLAZ246 to SLAZ251): a single revision C (TLV `0x30`). The
+  F51x2 sheets (with ADC10) list 41 advisories, the F51x1 sheets the same
+  without ADC39, ADC42 and ADC69 (38). As in other sheets, ADC42 and ADC69
+  use ADC12 register names; the records follow the sheet.
 - MSP430F6726A, MSP430F6725A, MSP430F6724A, MSP430F6723A, MSP430F6721A and
   MSP430F6720A (SLAZ652 to SLAZ657): a single revision B (TLV `0x11`), 42
   advisories: the MSP430F672x/F673x list without AUXPMM1.
