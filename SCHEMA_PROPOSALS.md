@@ -508,3 +508,16 @@ Decided by the maintainer the same day: add a structured field for 1.0.
   sheet. The two STM32F0 WLCSP25 records about how the date code is printed
   do not get the field, since they do not limit which parts are affected.
 - Tests: `tests/core/test_date_code.py`.
+
+## P24. Package-marking revisions of two letters (schema) — done
+
+Raised while adding the TI MSP430F13x/F14x errata sheets (SLAZ134 to
+SLAZ141): their advisory tables have revision columns AA, AB, AD and AE
+after Rev S, read from the package marking. The revision map pattern took
+one upper-case letter only.
+
+- Schema: `id_value` in `revision_map.schema.json` takes one or two
+  upper-case letters (`[A-Z]{1,2}`); a two-letter value is taken as written.
+- Core and query: no code change; revision names were already free text,
+  and `resolve_revision` matches "AA", "ae" and "rev AE".
+- Tests: `tests/core/test_two_letter_revision.py`.

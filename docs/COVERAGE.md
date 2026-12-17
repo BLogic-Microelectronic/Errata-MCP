@@ -360,6 +360,14 @@ Notes:
 | MSP430F1222 | TI SLAZ131 | Rev H (2021-05-11) | 13 |
 | MSP430F123 | TI SLAZ132 | Rev G (2021-05-11) | 13 |
 | MSP430F1232 | TI SLAZ133 | Rev H (2021-05-11) | 13 |
+| MSP430F133 | TI SLAZ134 | Rev J (2021-05-11) | 33 |
+| MSP430F135 | TI SLAZ135 | Rev J (2021-05-11) | 33 |
+| MSP430F147 | TI SLAZ136 | Rev J (2021-05-11) | 34 |
+| MSP430F1471 | TI SLAZ137 | Rev J (2021-05-11) | 25 |
+| MSP430F148 | TI SLAZ138 | Rev J (2021-05-11) | 34 |
+| MSP430F1481 | TI SLAZ139 | Rev J (2021-05-11) | 25 |
+| MSP430F149 | TI SLAZ140 | Rev J (2021-05-11) | 34 |
+| MSP430F1491 | TI SLAZ141 | Rev J (2021-05-11) | 25 |
 | MSP430FR5969, MSP430FR5969-SP | TI SLAZ473 | Rev AG (2021-08-27) | 47 |
 | MSP430FR5947 | TI SLAZ463 | Rev Z (2021-08-27) | 47 |
 | MSP430FR5948 | TI SLAZ464 | Rev Z (2021-08-27) | 47 |
@@ -609,6 +617,10 @@ Notes:
 - MSP430F6779A (SLAZ597): revisions B and C (TLV `0x10` and `0x12`). As in
   other sheets, ADC42 and ADC69 use ADC12 register names; the records follow
   the sheet.
+- MSP430F133, MSP430F135, MSP430F147, MSP430F1471, MSP430F148, MSP430F1481,
+  MSP430F149 and MSP430F1491 (SLAZ134 to SLAZ141): package-marking letter,
+  ten revisions from L to AE. ADC11 is listed for revision L only; every
+  other advisory for all ten.
 - MSP430F1101A, MSP430F1111A, MSP430F1121A, MSP430F1122, MSP430F1132,
   MSP430F122, MSP430F123, MSP430F1222 and MSP430F1232 (SLAZ125 to SLAZ133):
   no memory-mapped hardware revision, so the revision is the letter on the
