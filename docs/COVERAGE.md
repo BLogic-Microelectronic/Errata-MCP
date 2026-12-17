@@ -17,12 +17,12 @@ and their order are in [ROADMAP.md](../ROADMAP.md).
 | Manufacturer | Product lines | Chip groups | Records | Source documents | Record type | Data licence |
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | STMicroelectronics (STM32) | STM32 MCUs | 132 | 6,828 | 122 | Full | CC BY 4.0 |
-| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 395 | 16,269 | 398 | Full | CC BY 4.0 |
+| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 399 | 16,577 | 402 | Full | CC BY 4.0 |
 | NXP | LPC, MCX, Kinetis K, i.MX RT | 84 | 1,170 | 85 | Reference-only | CC BY 4.0 |
 | Nordic Semiconductor | nRF52, nRF53, nRF54L, nRF91 | 16 | 564 | 23 | Full | CC BY 4.0 |
 | Espressif (ESP32) | ESP32 series | 11 | 112 | 11 | Full | CC BY-SA 4.0 |
 | Raspberry Pi | RP2040, RP2350 | 2 | 47 | 2 | Reference-only | CC BY 4.0 |
-| **Total** | | **640** | **24,990** | **641** | | |
+| **Total** | | **644** | **25,298** | **645** | | |
 
 ## Chip groups
 
@@ -187,7 +187,7 @@ Notes:
 ### Texas Instruments
 
 <details>
-<summary>All 395 Texas Instruments chip groups</summary>
+<summary>All 399 Texas Instruments chip groups</summary>
 
 | Chips | Source document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -367,6 +367,10 @@ Notes:
 | MSP430F5310 | TI SLAZ267 | Rev AC (2021-08-27) | 63 |
 | MSP430F5324 | TI SLAZ268 | Rev AB (2021-05-19) | 77 |
 | MSP430F5325 | TI SLAZ269 | Rev AB (2021-05-19) | 77 |
+| MSP430F5326 | TI SLAZ270 | Rev AB (2021-05-19) | 77 |
+| MSP430F5327 | TI SLAZ271 | Rev AB (2021-05-19) | 77 |
+| MSP430F5328 | TI SLAZ272 | Rev AB (2021-05-19) | 77 |
+| MSP430F5329 | TI SLAZ273 | Rev AB (2021-05-19) | 77 |
 | MSP430F5635 | TI SLAZ320 | Rev AC (2021-09-02) | 53 |
 | MSP430F6438 | TI SLAZ327 | Rev AC (2021-09-02) | 52 |
 | MSP430F6433 | TI SLAZ324 | Rev AC (2021-05-19) | 50 |
@@ -710,7 +714,8 @@ Notes:
   their revisions unverified, and the fixed revision of FLASH28 and SYS8 (N)
   is unverified.
 - MSP430F5324 and MSP430F5325 (SLAZ268, SLAZ269): revisions C to K (TLV
-  `0x12` to `0x19`), the same 77 advisories as each other. MSP430F5304 and
+  `0x12` to `0x19`), the same 77 advisories as each other and as
+  MSP430F5326 to MSP430F5329 (SLAZ270 to SLAZ273). MSP430F5304 and
   MSP430F5308 (SLAZ264, SLAZ265): revisions C to F, as SLAZ301 without its
   USB advisories. MSP430F5309 and MSP430F5310 (SLAZ266, SLAZ267) carry the
   SLAZ265 table.
