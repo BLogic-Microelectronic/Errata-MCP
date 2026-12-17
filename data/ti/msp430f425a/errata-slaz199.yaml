@@ -1,0 +1,372 @@
+# MSP430F425A errata from TI SLAZ199G (revision history "Changes from May 29,
+# 2018 to May 11, 2021", so 2021-05-11).
+# Summaries are our own words; read the cited advisory before relying on them.
+# The advisory tables, section 5.3 and the revision history were read from the
+# PDF of SLAZ199G. 11 advisories are listed for silicon revision B. The
+# advisory texts of this sheet series were read on SLAZ196I.
+# Every advisory is marked for the one revision the tables list.
+# fixed_in_revision is the next revision after the last one an advisory marks.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: ti-msp430f425a-dsp-esp1
+  vendor_ref: ESP1
+  vendor: ti
+  family: msp430f425a
+  part_numbers:
+  - MSP430F425A
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: dsp
+  title: Suspending the ESP430CE1 can cause a spurious interrupt
+  description_summary: Suspending the ESP430 embedded signal processor can generate a spurious interrupt that makes the module
+    behave as if it had been reset.
+  trigger_conditions:
+  - Software suspends the ESP430CE1 with ESPSUSP
+  impact: functional
+  workaround:
+    status: available
+    summary: Set bit 0x08 together with ESPSUSP in ESPCTL when suspending and clear both when leaving suspend, allow up to
+      9 MCLK cycles before the CPU accesses SD16 registers, and provide an SD16 interrupt service routine.
+    steps:
+    - Suspend with ESPSUSP and bit 0x08 set together in ESPCTL; clear both to resume.
+    - Wait up to 9 MCLK cycles before accessing SD16 registers.
+    - Provide an SD16 interrupt service routine.
+  detectability: static
+  source:
+    document_id: SLAZ199
+    document_revision: G
+    date: '2021-05-11'
+    title: MSP430F425A Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ199
+    section: ESP1
+  tags:
+  - esp430ce1
+  - energy-metering
+- id: ti-msp430f425a-dsp-esp4
+  vendor_ref: ESP4
+  vendor: ti
+  family: msp430f425a
+  part_numbers:
+  - MSP430F425A
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: dsp
+  title: Suspending the ESP430 right after the idle check can leave the SD16 on
+  description_summary: Because the ESP and MSP430 CPUs are not aligned in time, entering suspend right after checking the
+    idle status can leave the SD16 converters not fully switched off, raising current in low-power modes.
+  trigger_conditions:
+  - ESPSUSP is set immediately after the idle status check in RET0
+  impact: performance
+  workaround:
+    status: available
+    summary: After the idle check in RET0 (bit 0x8000), wait 16 clock cycles before setting ESPSUSP in ESPCTL.
+    steps:
+    - Check the idle bit (0x8000) in RET0.
+    - Insert a delay of 16 clock cycles, then set ESPSUSP.
+  detectability: static
+  source:
+    document_id: SLAZ199
+    document_revision: G
+    date: '2021-05-11'
+    title: MSP430F425A Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ199
+    section: ESP4
+  tags:
+  - esp430ce1
+  - low-power
+- id: ti-msp430f425a-clock-fll3
+  vendor_ref: FLL3
+  vendor: ti
+  family: msp430f425a
+  part_numbers:
+  - MSP430F425A
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: clock
+  title: An FLL divider of 8 can give an unstable MCLK frequency
+  description_summary: With FLLDx = 11 (divide by 8), the FLL output varies more than expected even when averaged over about
+    two seconds, and its average can be lower than with other FLLDx settings.
+  trigger_conditions:
+  - FLLDx = 11 (FLL loop divider of 8)
+  impact: performance
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ199
+    document_revision: G
+    date: '2021-05-11'
+    title: MSP430F425A Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ199
+    section: FLL3
+  tags:
+  - fll
+- id: ti-msp430f425a-timer-ta12
+  vendor_ref: TA12
+  vendor: ti
+  family: msp430f425a
+  part_numbers:
+  - MSP430F425A
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: Timer_A compare interrupt is lost when CCRx is bumped by one with a slow timer clock
+  description_summary: With Timer_A clocked much slower than MCLK (TACLK or ACLK) and a channel in compare mode, incrementing
+    CCRx by one in the compare interrupt happens before TAR moves on, so the compare at TAR = CCRx + 1 does not raise its
+    interrupt.
+  trigger_conditions:
+  - Timer_A runs from a clock much slower than MCLK (external TACLK or ACLK)
+  - A capture/compare channel is in compare mode
+  - CCRx is incremented by one when its compare interrupt occurs
+  impact: functional
+  workaround:
+    status: available
+    summary: Switch the channel to capture mode before incrementing CCRx and back to compare mode afterwards.
+    steps:
+    - Set the channel to capture mode.
+    - Increment CCRx.
+    - Set the channel back to compare mode.
+  detectability: static
+  source:
+    document_id: SLAZ199
+    document_revision: G
+    date: '2021-05-11'
+    title: MSP430F425A Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ199
+    section: TA12
+  tags:
+  - timer_a
+  - compare
+- id: ti-msp430f425a-timer-ta16
+  vendor_ref: TA16
+  vendor: ti
+  family: msp430f425a
+  part_numbers:
+  - MSP430F425A
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: First TAR increment after a clear ignores the input divider
+  description_summary: After TAR is cleared (POR or TACLR), its first increment happens on the first rising edge of the selected
+    clock whatever ID0 and ID1 are set to; later increments follow the divider.
+  trigger_conditions:
+  - Timer_A input divider IDx is not 00
+  - TAR has just been cleared by POR or TACLR
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ199
+    document_revision: G
+    date: '2021-05-11'
+    title: MSP430F425A Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ199
+    section: TA16
+  tags:
+  - timer_a
+  - divider
+- id: ti-msp430f425a-timer-ta21
+  vendor_ref: TA21
+  vendor: ti
+  family: msp430f425a
+  part_numbers:
+  - MSP430F425A
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: TAIFG is set wrongly after Timer_A is cleared at TACCR0 and restarted in Up mode
+  description_summary: In Up mode TAIFG should only be set when the timer counts from TACCR0 to zero, but if the timer is
+    stopped at TAR = TACCR0, cleared with TACLR and restarted in Up mode, the next TACLK rising edge sets TAIFG.
+  trigger_conditions:
+  - Timer_A is stopped with TAR equal to TACCR0
+  - TAR is cleared by setting TACLR
+  - The timer is restarted in Up mode
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ199
+    document_revision: G
+    date: '2021-05-11'
+    title: MSP430F425A Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ199
+    section: TA21
+  tags:
+  - timer_a
+  - up-mode
+- id: ti-msp430f425a-timer-tab22
+  vendor_ref: TAB22
+  vendor: ti
+  family: msp430f425a
+  part_numbers:
+  - MSP430F425A
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: timer
+  title: A watchdog reset can corrupt TACTL/TBCTL and TAIV/TBIV
+  description_summary: When the watchdog in watchdog mode causes a PUC while a Timer_A or Timer_B capture/compare register
+    is being incremented or decremented, TACTL/TBCTL and TAIV/TBIV can be changed unintentionally, even if the timer is not
+    running.
+  trigger_conditions:
+  - The Watchdog Timer in watchdog mode generates a PUC
+  - A TACCRx or TBCCRx register is being incremented or decremented at that time
+  impact: functional
+  workaround:
+    status: available
+    summary: After reset, initialise TACTL/TBCTL with a MOV instruction (not BIS or BIC); that also clears TAIV/TBIV.
+    steps:
+    - 'After a reset, write TACTL (or TBCTL) with MOV.W #VAL, using 0 if the timer is unused.'
+    - Do not rely on BIS or BIC to initialise the register.
+  detectability: static
+  source:
+    document_id: SLAZ199
+    document_revision: G
+    date: '2021-05-11'
+    title: MSP430F425A Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ199
+    section: TAB22
+  tags:
+  - timer_a
+  - timer_b
+  - watchdog
+- id: ti-msp430f425a-usart-us15
+  vendor_ref: US15
+  vendor: ti
+  family: msp430f425a
+  part_numbers:
+  - MSP430F425A
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: usart
+  title: A missing second stop bit is not detected
+  description_summary: With two stop bits selected (SPB = 1), the USART does not check the second stop bit, so FE is not set
+    when it is missing and bad data can be received unnoticed.
+  trigger_conditions:
+  - The USART is in UART mode with SPB = 1
+  impact: data_corruption
+  workaround:
+    status: none
+    summary: No workaround; configure one stop bit (SPB = 0).
+  detectability: static
+  source:
+    document_id: SLAZ199
+    document_revision: G
+    date: '2021-05-11'
+    title: MSP430F425A Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ199
+    section: US15
+  tags:
+  - uart
+  - framing-error
+- id: ti-msp430f425a-watchdog-wdg2
+  vendor_ref: WDG2
+  vendor: ti
+  family: msp430f425a
+  part_numbers:
+  - MSP430F425A
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: watchdog
+  title: A flash controller key violation also sets the watchdog interrupt flag
+  description_summary: A wrong access to a flash control register causes the expected key-violation PUC and, in addition,
+    sets the watchdog interrupt flag.
+  trigger_conditions:
+  - A flash control register is written with a wrong key
+  impact: cosmetic
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ199
+    document_revision: G
+    date: '2021-05-11'
+    title: MSP430F425A Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ199
+    section: WDG2
+  tags:
+  - key-violation
+  - reset-source
+- id: ti-msp430f425a-debug-eem20
+  vendor_ref: EEM20
+  vendor: ti
+  family: msp430f425a
+  part_numbers:
+  - MSP430F425A
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: debug
+  title: The debugger can clear read-sensitive interrupt flags
+  description_summary: When the debugger stops the device, in single-step or free-run mode, interrupt flags that clear on
+    read can be cleared.
+  trigger_conditions:
+  - A debugger halts the CPU (single-stepping or free run)
+  - Interrupt flags that are cleared by a read are pending
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ199
+    document_revision: G
+    date: '2021-05-11'
+    title: MSP430F425A Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ199
+    section: EEM20
+  tags:
+  - debugger
+- id: ti-msp430f425a-core-cpu4
+  vendor_ref: CPU4
+  vendor: ti
+  family: msp430f425a
+  part_numbers:
+  - MSP430F425A
+  affected_silicon_revisions:
+  - B
+  fixed_in_revision: null
+  peripheral: core
+  title: PUSH cannot use the constant generator values 4 and 8
+  description_summary: 'The PUSH instruction cannot take the constant generator values 4 and 8 (0, 1, 2 and -1 work). PUSH
+    #4 and PUSH #8 are encoded with immediate addressing instead, which takes two words and five cycles rather than one word
+    and three cycles.'
+  trigger_conditions:
+  - 'Code uses PUSH #4 or PUSH #8'
+  impact: functional
+  workaround:
+    status: available
+    summary: 'The compilers avoid it: IAR EW430 from v6.20 by default (earlier versions with --hw_workaround=CPU4), the TI
+      MSP430 compiler from v1.1 and MSP430-GCC from 4.9 build 167.'
+    steps:
+    - With IAR EW430 v2.x to before v6.20, add the compiler option --hw_workaround=CPU4.
+    - 'In hand-written assembly, account for PUSH #4 and PUSH #8 taking two words and five cycles.'
+    handled_by:
+    - component: iar-ew430
+      since: v6.20
+    - component: ti-msp430-compiler
+      since: v1.1
+    - component: msp430-gcc
+      since: 4.9 build 167
+  detectability: static
+  source:
+    document_id: SLAZ199
+    document_revision: G
+    date: '2021-05-11'
+    title: MSP430F425A Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ199
+    section: CPU4
+  tags:
+  - push
+  - compiler
