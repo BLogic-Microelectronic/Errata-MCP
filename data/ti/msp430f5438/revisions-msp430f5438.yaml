@@ -1,0 +1,31 @@
+# Silicon revisions of the MSP430F5438, from TI SLAZ289AA section 5. The
+# revision is the letter on the package marking; the hardware revision in the
+# TLV structure (section 5.3) reads 10h for both Rev N and Rev L, so it does
+# not tell them apart. The sheet lists N before L and does not say which is
+# newer; this map lists L first, by alphabetical order, so revisions is marked
+# unverified.
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: msp430f5438
+part_numbers:
+- MSP430F5438
+id_source:
+  location: TLV structure
+  field: Hardware revision (HW_ID)
+  notes: The revision letter is also on the package marking (SLAZ289AA section 5).
+revisions:
+- name: L
+  id_value: '0x10'
+- name: N
+  id_value: '0x10'
+source:
+  document_id: SLAZ289
+  document_revision: AA
+  date: '2021-05-11'
+  title: MSP430F5438 Microcontroller Errata
+  url: https://www.ti.com/lit/pdf/SLAZ289
+  section: '5.3'
+unverified_fields:
+- revisions
