@@ -17,12 +17,12 @@ and their order are in [ROADMAP.md](../ROADMAP.md).
 | Manufacturer | Product lines | Chip groups | Records | Source documents | Record type | Data licence |
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | STMicroelectronics (STM32) | STM32 MCUs | 132 | 6,828 | 122 | Full | CC BY 4.0 |
-| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 300 | 12,407 | 303 | Full | CC BY 4.0 |
+| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 309 | 12,798 | 312 | Full | CC BY 4.0 |
 | NXP | LPC, MCX, Kinetis K, i.MX RT | 84 | 1,170 | 85 | Reference-only | CC BY 4.0 |
 | Nordic Semiconductor | nRF52, nRF53, nRF54L, nRF91 | 16 | 564 | 23 | Full | CC BY 4.0 |
 | Espressif (ESP32) | ESP32 series | 11 | 112 | 11 | Full | CC BY-SA 4.0 |
 | Raspberry Pi | RP2040, RP2350 | 2 | 47 | 2 | Reference-only | CC BY 4.0 |
-| **Total** | | **545** | **21,128** | **546** | | |
+| **Total** | | **554** | **21,519** | **555** | | |
 
 ## Chip groups
 
@@ -187,7 +187,7 @@ Notes:
 ### Texas Instruments
 
 <details>
-<summary>All 300 Texas Instruments chip groups</summary>
+<summary>All 309 Texas Instruments chip groups</summary>
 
 | Chips | Source document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -365,6 +365,15 @@ Notes:
 | MSP430F67681A | TI SLAZ586 | Rev V (2021-05-19) | 43 |
 | MSP430F6769A | TI SLAZ587 | Rev V (2021-05-19) | 44 |
 | MSP430F67691A | TI SLAZ588 | Rev V (2021-05-19) | 43 |
+| MSP430F6775A | TI SLAZ589 | Rev V (2021-05-19) | 44 |
+| MSP430F67751A | TI SLAZ590 | Rev V (2021-05-19) | 43 |
+| MSP430F6776A | TI SLAZ591 | Rev V (2021-05-19) | 44 |
+| MSP430F67761A | TI SLAZ592 | Rev V (2021-05-19) | 43 |
+| MSP430F6777A | TI SLAZ593 | Rev V (2021-05-19) | 44 |
+| MSP430F67771A | TI SLAZ594 | Rev V (2021-05-19) | 43 |
+| MSP430F6778A | TI SLAZ595 | Rev V (2021-05-19) | 44 |
+| MSP430F67781A | TI SLAZ596 | Rev V (2021-05-19) | 43 |
+| MSP430F67791A | TI SLAZ598 | Rev V (2021-05-19) | 43 |
 | MSP430F6779 | TI SLAZ350 | Rev AD (2021-05-19) | 46 |
 | MSP430F6778 | TI SLAZ475 | Rev AD (2021-05-19) | 46 |
 | MSP430F6777 | TI SLAZ476 | Rev AD (2021-05-19) | 46 |
@@ -729,6 +738,11 @@ Notes:
   (SLAZ579 to SLAZ588): revisions B and C (TLV `0x10` and `0x12`), the
   SLAZ597 advisories (the parts ending in 1A without AES1); DMA9 marks
   revision B only.
+- MSP430F6775A, MSP430F67751A, MSP430F6776A, MSP430F67761A, MSP430F6777A,
+  MSP430F67771A, MSP430F6778A, MSP430F67781A and MSP430F67791A (SLAZ589 to
+  SLAZ596, SLAZ598): revisions B and C (TLV `0x10` and `0x12`), the SLAZ597
+  advisories (the parts ending in 1A without AES1); DMA9 marks revision B
+  only.
 - MSP430F1101A, MSP430F1111A, MSP430F1121A, MSP430F1122, MSP430F1132,
   MSP430F122, MSP430F123, MSP430F1222 and MSP430F1232 (SLAZ125 to SLAZ133):
   no memory-mapped hardware revision, so the revision is the letter on the
