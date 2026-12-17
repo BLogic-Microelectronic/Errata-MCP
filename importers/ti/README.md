@@ -1503,6 +1503,42 @@ both at the same literature number and revision.
   HTML title of SLAZ163 also names MSP430F2132-EP; only the base part is
   recorded.
 
+### MSP430F2001, F2011, F2002, F2012, F2003 and F2013 (SLAZ151 to SLAZ156)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ151, MSP430F2001 Microcontroller Errata | H (2021-05-11) | 20 |
+| SLAZ154, MSP430F2011 Microcontroller Errata | H (2021-05-11) | 20 |
+| SLAZ152, MSP430F2002 Microcontroller Errata | I (2021-05-11) | 21 |
+| SLAZ155, MSP430F2012 Microcontroller Errata | I (2021-05-11) | 21 |
+| SLAZ153, MSP430F2003 Microcontroller Errata | I (2021-05-11) | 26 |
+| SLAZ156, MSP430F2013 Microcontroller Errata | I (2021-05-11) | 26 |
+
+- Found through web searches that returned each sheet's HTML pages. The
+  advisory tables (sections 1 to 4), section 5.3 and the revision histories
+  were read from TI's HTML document viewer; the new advisory texts from
+  SLAZ151H (SBW1, TA17) and SLAZ156I (SDA2, SDA3, TA17, USI1 to USI5).
+- MSP430F2001 and F2011 (SLAZ151H, SLAZ154H) list the same 20 advisories for
+  revisions A to G; MSP430F2002 and F2012 (SLAZ152I, SLAZ155I) the same 21
+  (no TA17, plus USI4 and USI5); MSP430F2003 and F2013 (SLAZ153I, SLAZ156I)
+  the same 26 for revisions B to G (their tables have no revision A column).
+  Each sheet has EEM20 as its debug-only advisory, CPU4 as its
+  compiler-fixed one and nothing in section 2.
+- New summaries: SBW1 (Spy-Bi-Wire defect raises supply current), TA17
+  (CCI0B not connected to ACLK), SDA2 (SD16_A reference drift above
+  50 ppm/°C, trimmed by writing 0x61 to 0xBF), SDA3 (SD16INTDLYx other than
+  00 gives wrong results), USI1 (USICKCTL not writable while counting), USI2
+  and USI3 (I2C slave SCL handling). BCL9 to BCL11, BCL14 and FLASH16 reuse
+  the SLAZ157J records, USI4 and USI5 the SLAZ417I ones after the texts were
+  compared on SLAZ156I, and the rest SLAZ169O, SLAZ440K or SLAZ417I.
+- BCL14 marks only the newer revisions (D to G, or E to G), so it has no
+  fixed revision; XOSC8 stops at E (F20x1, F20x3) or D (F20x2).
+- Section 5.3 says the devices do not support reading the hardware revision
+  from memory, so the maps use the package marking. The revision histories
+  end "Changes from May 29, 2018 to May 11, 2021", so 2021-05-11 is used.
+  The HTML title of SLAZ156 also names MSP430F2013-EP; only the base part is
+  recorded.
+
 ### MSP430FR5857/FR5867/FR58471/FR58671 and MSP430FR5888/FR5889/FR58891/FR6887/FR6889
 
 | Document | Revision (date) | Records |
