@@ -1010,6 +1010,34 @@ both at the same literature number and revision.
   MPY2, FLL3, US15 and WDG2 from SLAZ354J; PORT3 from SLAZ125F; TA12,
   TA16, TA21, TAB22, CPU4 and XOSC5 from SLAZ440K).
 
+### MSP430F47x, part 1 (SLAZ225 to SLAZ231)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ225, MSP430F47126 Microcontroller Errata | O (2021-05-11) | 37 |
+| SLAZ226, MSP430F47127 Microcontroller Errata | O (2021-05-11) | 37 |
+| SLAZ227, MSP430F47163 Microcontroller Errata | O (2021-05-11) | 37 |
+| SLAZ228, MSP430F47166 Microcontroller Errata | O (2021-05-11) | 37 |
+| SLAZ229, MSP430F47167 Microcontroller Errata | O (2021-05-11) | 37 |
+| SLAZ230, MSP430F47173 Microcontroller Errata | O (2021-05-11) | 37 |
+| SLAZ231, MSP430F47176 Microcontroller Errata | O (2021-05-11) | 37 |
+
+- Found through each part's product page or a search for the part's
+  errata. The tables, section 5.3 and the revision histories were read from
+  each PDF; every revision history ends "Changes from October 9, 2019 to
+  May 11, 2021", so 2021-05-11 is used. The advisory texts were read on
+  SLAZ226O (MSP430F47127); all sheets of the series list the same 37
+  advisories.
+- Section 5.3 says the devices do not support reading the hardware
+  revision from memory, so the maps use the package-marking letter. The
+  tables have one revision column, A, and every advisory is marked for it.
+- CPU44, FLL8 and LCDA6 are new summaries written from SLAZ226O. The others
+  reuse existing records: DMA3, DMA4, DMA13 and JTAG23 from SLAZ186T;
+  CPU19, FLASH19, FLASH24, FLASH27, LCDA5, LCDA7, USCI28 and XOSC8 from
+  SLAZ192L; USCI21 from SLAZ164O; TB2, TB16, TB24 and XOSC9 from SLAZ363L;
+  FLL3 from SLAZ354J; TA12, TA16, TA21, TAB22, EEM20, USCI20, USCI22 to
+  USCI26, USCI30, USCI34, USCI35, USCI40 and XOSC5 from SLAZ440K.
+
 ### MSP430F11x1A, F112x, F113x, F12x, F12x2 (SLAZ125 to SLAZ133)
 
 | Document | Revision (date) | Records |
