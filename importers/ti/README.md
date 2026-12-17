@@ -900,6 +900,39 @@ both at the same literature number and revision.
 - SLAZ112 FLASH27 prints the register as FLCTL1; the record keeps the
   printed name.
 
+### MSP430F11x1A, F112x, F113x, F12x, F12x2 (SLAZ125 to SLAZ133)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ125, MSP430F1101A Microcontroller Errata | F (2021-05-11) | 10 |
+| SLAZ126, MSP430F1111A Microcontroller Errata | F (2021-05-11) | 10 |
+| SLAZ127, MSP430F1121A Microcontroller Errata | F (2021-05-11) | 10 |
+| SLAZ128, MSP430F1122 Microcontroller Errata | H (2021-05-11) | 13 |
+| SLAZ129, MSP430F1132 Microcontroller Errata | H (2021-05-11) | 13 |
+| SLAZ130, MSP430F122 Microcontroller Errata | G (2021-05-11) | 13 |
+| SLAZ131, MSP430F1222 Microcontroller Errata | H (2021-05-11) | 13 |
+| SLAZ132, MSP430F123 Microcontroller Errata | G (2021-05-11) | 13 |
+| SLAZ133, MSP430F1232 Microcontroller Errata | H (2021-05-11) | 13 |
+
+- Found through each part's product page. The tables,
+  section 5.3 and the revision histories were read from the PDFs; every
+  advisory in these nine sheets is marked for every revision column, so no
+  record has a partial revision list.
+- Section 5.3 of each sheet says the device does not support reading the
+  hardware revision from memory, so the maps use the package-marking
+  letter: revisions H, I, J (SLAZ125 to SLAZ127), E, G, I (SLAZ128,
+  SLAZ129), C, D, F, H (SLAZ131, SLAZ133) and A (SLAZ130, SLAZ132).
+- TA12, TA16, TA21, TAB22, EEM20 and CPU4 reuse the SLAZ440K summaries and
+  WDG2 and US15 the SLAZ363L ones, after the texts were read on SLAZ125F
+  and SLAZ128H. BCL5, PORT3, RES4, BSL5, ADC22, US13 and JTAG11 are new
+  summaries written from SLAZ125F, SLAZ128H and SLAZ130G; the other sheets
+  of the series were checked to list the same advisory ids.
+- BSL5 (the bootstrap loader may not start with RST/NMI set to NMI) uses
+  the peripheral class rom, as the other BSL advisories; RES4 (reset
+  pull-down limits) uses power.
+- Every revision history ends "Changes from May 29, 2018 to May 11, 2021",
+  so 2021-05-11 is used.
+
 ### MSP430F677x, MSP430F676x and MSP430F67791 (parts without the A suffix)
 
 | Document | Revision (date) | Records |
