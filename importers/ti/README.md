@@ -1027,6 +1027,34 @@ both at the same literature number and revision.
   SLAZ350AD summaries. Every revision history is "Changes from April 24,
   2019 to May 19, 2021", so 2021-05-19 is used.
 
+### The other ten MSP430F67xx1 parts (SLAZ500 to SLAZ513)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ500, MSP430F67451 Microcontroller Errata | AC (2021-05-19) | 45 |
+| SLAZ501, MSP430F67461 Microcontroller Errata | AC (2021-05-19) | 45 |
+| SLAZ504, MSP430F67491 Microcontroller Errata | AC (2021-05-19) | 45 |
+| SLAZ505, MSP430F67651 Microcontroller Errata | AC (2021-05-19) | 45 |
+| SLAZ507, MSP430F67671 Microcontroller Errata | AC (2021-05-19) | 45 |
+| SLAZ509, MSP430F67691 Microcontroller Errata | AC (2021-05-19) | 45 |
+| SLAZ510, MSP430F67751 Microcontroller Errata | AC (2021-05-19) | 45 |
+| SLAZ511, MSP430F67761 Microcontroller Errata | AC (2021-05-19) | 45 |
+| SLAZ512, MSP430F67771 Microcontroller Errata | AC (2021-05-19) | 45 |
+| SLAZ513, MSP430F67781 Microcontroller Errata | AC (2021-05-19) | 45 |
+
+- SLAZ500, SLAZ501, SLAZ505, SLAZ507 and SLAZ512 were found through the
+  errata links in the MSP430F67xx1 datasheet's documentation support
+  section in TI's document viewer, the others through web searches.
+- The section 1 to 4 tables (a single revision column, every row marked),
+  the TLV table and the revision history were read from each PDF, with four
+  sample advisory texts per sheet (DMA9, AUXPMM1, RTC8, USCI50); SLAZ510
+  and SLAZ511 were also read in the HTML viewer. With one column, the PDF
+  text cannot lose a mark's position.
+- Every sheet carries exactly the SLAZ514AC table (45 advisories, no
+  AES1) for revision A only (TLV 10h), and the records reuse the SLAZ350AD
+  summaries. Every revision history is "Changes from April 24, 2019 to
+  May 19, 2021", so 2021-05-19 is used.
+
 ### MSP430FR5969 family (FR5969, FR5947, FR59471, FR5948, FR5949, FR5957, FR5959)
 
 | Document | Revision (date) | Records |
