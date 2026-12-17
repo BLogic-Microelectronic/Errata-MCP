@@ -1,0 +1,24 @@
+# Silicon revisions of the MSP430F5132, from TI SLAZ247Z section 5. The
+# revision is the letter on the package marking, or the hardware revision in
+# the device's TLV structure (section 5.3: Rev C reads 30h).
+# License of this map: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: revision_map
+vendor: ti
+family: msp430f5132
+part_numbers:
+- MSP430F5132
+id_source:
+  location: TLV structure
+  field: Hardware revision (HW_ID)
+  notes: The revision letter is also on the package marking (SLAZ247Z section 5).
+revisions:
+- name: C
+  id_value: '0x30'
+source:
+  document_id: SLAZ247
+  document_revision: Z
+  date: '2021-05-11'
+  title: MSP430F5132 Microcontroller Errata
+  url: https://www.ti.com/lit/pdf/SLAZ247
+  section: '5.3'
