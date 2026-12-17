@@ -17,12 +17,12 @@ and their order are in [ROADMAP.md](../ROADMAP.md).
 | Manufacturer | Product lines | Chip groups | Records | Source documents | Record type | Data licence |
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | STMicroelectronics (STM32) | STM32 MCUs | 132 | 6,828 | 122 | Full | CC BY 4.0 |
-| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 388 | 15,944 | 391 | Full | CC BY 4.0 |
+| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 393 | 16,143 | 396 | Full | CC BY 4.0 |
 | NXP | LPC, MCX, Kinetis K, i.MX RT | 84 | 1,170 | 85 | Reference-only | CC BY 4.0 |
 | Nordic Semiconductor | nRF52, nRF53, nRF54L, nRF91 | 16 | 564 | 23 | Full | CC BY 4.0 |
 | Espressif (ESP32) | ESP32 series | 11 | 112 | 11 | Full | CC BY-SA 4.0 |
 | Raspberry Pi | RP2040, RP2350 | 2 | 47 | 2 | Reference-only | CC BY 4.0 |
-| **Total** | | **633** | **24,665** | **634** | | |
+| **Total** | | **638** | **24,864** | **639** | | |
 
 ## Chip groups
 
@@ -187,7 +187,7 @@ Notes:
 ### Texas Instruments
 
 <details>
-<summary>All 388 Texas Instruments chip groups</summary>
+<summary>All 393 Texas Instruments chip groups</summary>
 
 | Chips | Source document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -354,6 +354,11 @@ Notes:
 | MSP430F5252 | TI SLAZ539 | Rev U (2021-08-27) | 37 |
 | MSP430F5239 | TI SLAZ544 | Rev T (2021-05-11) | 38 |
 | MSP430F5249 | TI SLAZ548 | Rev T (2021-05-11) | 41 |
+| MSP430F5232 | TI SLAZ541 | Rev T (2021-05-11) | 38 |
+| MSP430F5234 | TI SLAZ542 | Rev T (2021-05-11) | 38 |
+| MSP430F5242 | TI SLAZ545 | Rev T (2021-05-11) | 41 |
+| MSP430F5244 | TI SLAZ546 | Rev T (2021-05-11) | 41 |
+| MSP430F5247 | TI SLAZ547 | Rev T (2021-05-11) | 41 |
 | MSP430F5335 | TI SLAZ275 | Rev AB (2021-09-02) | 49 |
 | MSP430F5637 | TI SLAZ322 | Rev AD (2021-09-02) | 54 |
 | MSP430F5304 | TI SLAZ264 | Rev AB (2021-08-27) | 62 |
@@ -691,6 +696,9 @@ Notes:
   table, MSP430F5253, MSP430F5255 and MSP430F5259 (SLAZ538, SLAZ536,
   SLAZ532) the SLAZ534 table, MSP430F5239 (SLAZ544) the SLAZ543 table, and
   MSP430F5249 (SLAZ548) the SLAZ543 table plus ADC39, ADC42 and ADC69.
+- MSP430F5232 and MSP430F5234 (SLAZ541, SLAZ542) carry the SLAZ543 table,
+  and MSP430F5242, MSP430F5244 and MSP430F5247 (SLAZ545 to SLAZ547) the
+  SLAZ548 table: revision C only (TLV `0x12`), so no `fixed_in_revision`.
 - MSP430F5335 and MSP430F5637 (SLAZ275, SLAZ322): revisions D and E (TLV
   `0x22` and `0x23`).
 - MSP430F5418, MSP430F5419, MSP430F5436 and MSP430F5437 (SLAZ279, SLAZ281,

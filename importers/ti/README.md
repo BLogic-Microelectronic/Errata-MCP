@@ -1347,6 +1347,23 @@ both at the same literature number and revision.
   (Timer_D up/down mode fails in high-resolution mode, no workaround); the
   Timer_D advisories use peripheral `timer` and the tag `timer_d`.
 
+### MSP430F523x and F524x leftovers (SLAZ541 to SLAZ547)
+
+| Document | Revision (date) | Records |
+| --- | --- | --- |
+| SLAZ541, MSP430F5232 Microcontroller Errata | T (2021-05-11) | 38 |
+| SLAZ542, MSP430F5234 Microcontroller Errata | T (2021-05-11) | 38 |
+| SLAZ545, MSP430F5242 Microcontroller Errata | T (2021-05-11) | 41 |
+| SLAZ546, MSP430F5244 Microcontroller Errata | T (2021-05-11) | 41 |
+| SLAZ547, MSP430F5247 Microcontroller Errata | T (2021-05-11) | 41 |
+
+- Each sheet's section 1 to 4 tables (one column, silicon revision C), the
+  TLV table (Rev C = 12h) and the revision history ("Changes from April 24,
+  2019 to May 11, 2021") were read; they match SLAZ543T (F5232, F5234) and
+  SLAZ548T (F5242, F5244, F5247) row for row.
+- The records reuse the SLAZ543T and SLAZ548T summaries of the same
+  advisory id; no new summaries.
+
 ### MSP430F521x and F522x (SLAZ252 to SLAZ263)
 
 | Document | Revision (date) | Records |

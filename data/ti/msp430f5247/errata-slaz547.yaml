@@ -1,0 +1,1480 @@
+# MSP430F5247 errata from TI SLAZ547T (revision history "Changes from April
+# 24, 2019 to May 11, 2021", so 2021-05-11).
+# Summaries are our own words; read the cited advisory before relying on them.
+# The section 1 to 4 tables (one column, silicon revision C), section 5.3 and
+# the revision history were read from SLAZ547T; they list the same 41
+# advisories as SLAZ548T, so no record has a fixed revision.
+# Summaries reuse the SLAZ548T records of the same advisory id; the advisory
+# texts of this sheet were not reread.
+# License: CC BY 4.0 (see data/LICENSE).
+schema_version: '0.2'
+kind: errata
+records:
+- id: ti-msp430f5247-adc-adc39
+  vendor_ref: ADC39
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC10 results can be wrong in extended sample mode with an asynchronous clock
+  description_summary: In extended sample mode (ADC10SHP = 0), the ADC10 may return erroneous results when ADC10CLK is not
+    synchronous to the sample-and-hold input signal SHI.
+  trigger_conditions:
+  - ADC10SHP = 0 (extended sample mode)
+  - ADC10CLK is asynchronous to SHI
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use pulse sample mode (ADC10SHP = 1), or clock the ADC10 and the SHI source from synchronous clocks.
+    steps:
+    - Set ADC10SHP = 1 to use pulse sample mode, or
+    - Derive ADC10CLK and the SHI source from the same, synchronous clock.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: ADC39
+  tags:
+  - adc10
+  - sampling
+- id: ti-msp430f5247-adc-adc42
+  vendor_ref: ADC42
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC12 stops converting when a new conversion is triggered while it is busy
+  description_summary: In sequence-of-channels, repeat-single-channel and repeat-sequence-of-channels modes, triggering a
+    new conversion (by software or a timer) while the ADC is still busy halts all later conversions. The timer overflow flag
+    ADC12TOVIFG cannot be used to detect this.
+  trigger_conditions:
+  - ADC12CONSEQx selects sequence-of-channels, repeat-single-channel or repeat-sequence-of-channels
+  - A new conversion is triggered (ADC12SC or timer) before the previous one ends
+  impact: functional
+  workaround:
+    status: available
+    summary: Check ADC12BUSY before a manual start, or make the timer period longer than sample plus conversion time; recover
+      by turning the ADC off and on and re-enabling conversion.
+    steps:
+    - 'Manual trigger (ADC12SC): wait until ADC12CTL1.ADC12BUSY is clear before starting the next conversion.'
+    - 'Timer trigger (ADC12SHP): make the timer period longer than the ADC sample and conversion time.'
+    - 'To recover: clear ADC12ENC and ADC12ON, set ADC12ON and ADC12ENC again, then re-enable conversion.'
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: ADC42
+  tags:
+  - adc12
+  - sequence
+- id: ti-msp430f5247-adc-adc69
+  vendor_ref: ADC69
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: adc
+  title: ADC12 hangs when its clock source is switched away from a gated SMCLK
+  description_summary: With SMCLK as the ADC clock (ADC12SSELx = 11) and CSCTL4.SMCLKOFF = 1, changing the ADC clock source
+    in software stops the ADC. This only happens with ADC12DIVx set to /3, /5 or /7. A PUC, POR, BOR or power cycle recovers
+    it.
+  trigger_conditions:
+  - ADC12SSELx selects SMCLK
+  - CSCTL4.SMCLKOFF is 1
+  - ADC12DIVx is /3, /5 or /7
+  - Software changes the ADC clock source
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Clear SMCLKOFF before switching the ADC clock source, or use only the /1, /2, /4, /6 or /8 dividers.
+    steps:
+    - 'Option 1: set CSCTL4.SMCLKOFF = 0 before changing the ADC clock source.'
+    - 'Option 2: use only ADC12DIVx settings /1, /2, /4, /6 or /8.'
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: ADC69
+  tags:
+  - adc12
+  - smclk
+  - clock-switch
+- id: ti-msp430f5247-comparator-comp10
+  vendor_ref: COMP10
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: comparator
+  title: Comparator output pin toggles on LPM3/LPM4 entry or exit while disabled
+  description_summary: The CEOUT pin toggles wrongly when the device enters or leaves LPM3 or LPM4 if the comparator is off
+    (CEON = 0), output polarity inversion is on (CEOUTPOL = 1) and the pin is set to its CEOUT function.
+  trigger_conditions:
+  - CECTL1.CEON = 0
+  - CECTL1.CEOUTPOL = 1
+  - The pin is configured as CEOUT
+  - The device enters or leaves LPM3 or LPM4
+  impact: functional
+  workaround:
+    status: available
+    summary: While the comparator is off, clear CEOUTPOL or switch the pin to a GPIO driving low.
+    steps:
+    - 'Option 1: set CEOUTPOL = 0 while the comparator is disabled.'
+    - 'Option 2: change the pin from CEOUT to GPIO output low while the comparator is disabled.'
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: COMP10
+  tags:
+  - ceout
+  - lpm3
+- id: ti-msp430f5247-core-cpu47
+  vendor_ref: CPU47
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: core
+  title: A PC-changing instruction in the last bytes of a memory section can set VMAIFG
+  description_summary: Fetching a PC-modifying instruction (RET, PUSH, CALL, POP, JMP, BR and similar) from the last 4 bytes
+    (free running) or last 8 bytes (debugging with breakpoints) of a memory region that is not followed by valid memory can
+    set the vacant memory access flag VMAIFG.
+  trigger_conditions:
+  - A PC-modifying instruction sits in the last 4 bytes (or 8 bytes when debugging with breakpoints) of a memory region
+  - The next higher address is not valid memory
+  impact: functional
+  workaround:
+    status: available
+    summary: Reserve the last 4 or 8 bytes of such memory sections in the linker command file so no PC-changing instruction
+      lands there.
+    steps:
+    - In the linker command file, make the last 4 bytes (8 bytes if debugging with breakpoints) of each memory region that
+      borders vacant memory unavailable for code.
+    - Other instructions or data can still be placed there.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: CPU47
+  tags:
+  - vmaifg
+  - linker
+- id: ti-msp430f5247-dma-dma4
+  vendor_ref: DMA4
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: dma
+  title: A DMA transfer can corrupt a 20-bit write to a DMA address register
+  description_summary: If a 20-bit write to DMAxSA or DMAxDA is interrupted by a DMA transfer, the register can end up with
+    an unpredictable value.
+  trigger_conditions:
+  - Software writes DMAxSA or DMAxDA with a 20-bit access
+  - A DMA transfer happens during that access
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Make sure no DMA transfer can interrupt the access, set DMARMWDIS or disable the channels meanwhile, or use word
+      access.
+    steps:
+    - 'Option 1: design the application so no DMA transfer can interrupt 20-bit writes to the DMA address registers.'
+    - 'Option 2: set DMARMWDIS = 1 or clear DMAEN on all active channels while writing the address registers.'
+    - 'Option 3: use word (16-bit) access, which limits the address to the lower 64K.'
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: DMA4
+  tags:
+  - 20-bit
+- id: ti-msp430f5247-dma-dma7
+  vendor_ref: DMA7
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: dma
+  title: A DMA request during a read-modify-write of an interrupt flag register can lose an interrupt
+  description_summary: If a DMA transfer starts while a module register holding interrupt flags is being changed with a read-modify-write
+    instruction, a new interrupt from that module arriving then can be lost. Flags set before the DMA transfer stay set.
+  trigger_conditions:
+  - DMA is active
+  - Software changes a module's interrupt flag register with a read-modify-write instruction
+  - A new interrupt from that module arrives at the same time
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear flags by reading the interrupt vector register instead of read-modify-write, or disable DMA during such
+      instructions.
+    steps:
+    - 'Option 1: clear interrupt flags by reading the module''s interrupt vector register; do not use read-modify-write on
+      the flag register.'
+    - 'Option 2: disable all DMA channels while a read-modify-write instruction changes a flag register whose interrupts are
+      enabled.'
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: DMA7
+  tags:
+  - interrupt-loss
+- id: ti-msp430f5247-dma-dma10
+  vendor_ref: DMA10
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: dma
+  title: DMA access to a module that is inserting wait states can break the module
+  description_summary: MPY, CRC, USB, RF1A and the FRAM controller in manual mode can stall the CPU with wait states. A DMA
+    access to such a module while it is issuing a wait state can make the module behave undefined.
+  trigger_conditions:
+  - The DMA accesses MPY, CRC, USB, RF1A or a FRAM controller in manual mode
+  - The module is busy and issuing wait states at that time
+  impact: functional
+  workaround:
+    status: available
+    summary: Only let the DMA access these modules when they are idle, for example after an MPY operation completes.
+    steps:
+    - Trigger DMA accesses to MPY, CRC, USB, RF1A or the FRAM controller only while the module is not operating (for example,
+      wait until the MPY result is ready).
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: DMA10
+  tags:
+  - wait-state
+  - mpy
+  - crc
+  - usb
+- id: ti-msp430f5247-gpio-pmap1
+  vendor_ref: PMAP1
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Port mapping keeps a latched high level from a deselected input
+  description_summary: The port mapping controller ORs all mapped inputs to a module. Clearing PxSEL of a mapped input latches
+    its current level; if it was high, the module input stays at 1 whatever the selected input does.
+  trigger_conditions:
+  - Several inputs are port-mapped to one module
+  - PxSEL of a mapped input is cleared while that input is high
+  impact: functional
+  workaround:
+    status: available
+    summary: Drive the input low before deselecting it, or use PMAPRECFG to map only one input at a time.
+    steps:
+    - 'Option 1: drive the input low before clearing its PSEL bit and switching to another input.'
+    - 'Option 2: use the PMAPRECFG reconfiguration feature and map only one input to a module at a time.'
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: PMAP1
+  tags:
+  - port-mapping
+- id: ti-msp430f5247-power-pmm9
+  vendor_ref: PMM9
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: power
+  title: SVS can report false events and trigger a POR
+  description_summary: The SVS comparators in full-performance mode need longer than the built-in 2 us masking delay to settle,
+    so SVSxIFG can be set falsely, possibly causing a POR, with all GPIOs floating until the comparators settle. It happens
+    on wake-up from LPM2/3/4 with SVSxMD = 0 and SVSxFP = 1, when SVSx is turned on in full-performance mode, and on PUC/POR
+    after SVSx was disabled.
+  trigger_conditions:
+  - Wake-up from LPM2/3/4 with SVSxMD = 0 and SVSxFP = 1, or SVSx turned on with SVSxFP = 1, or a PUC/POR after SVSx was disabled
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Set SVSxMD = 1 when using full-performance mode, turn SVSx on in normal mode first, and keep SVSH and SVSL always
+      enabled.
+    steps:
+    - If full-performance mode is used, set SVSxMD = 1 so the comparators stay on in LPM2/3/4 (about 2 uA extra per SVS).
+    - Turn SVSx on in normal mode (SVSxFP = 0) and switch to full-performance mode only after the SVS/SVM delay.
+    - Keep SVSH and SVSL always enabled.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: PMM9
+  tags:
+  - svs
+  - false-reset
+- id: ti-msp430f5247-clock-pmm11
+  vendor_ref: PMM11
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: MCLK can run too fast for a few microseconds after LPM3 or LPM4
+  description_summary: On exit from LPM3 or LPM4 the DCO runs above its set frequency for up to 6 us. Normally the low-side
+    SVS/SVM hide this with a 150 us mask, but with them off or in full-performance mode and MCLK from the DCO above 4, 7,
+    11 or 14 MHz (core levels 0 to 3), the mask lasts only 2 us and MCLK can be out of spec for 4 us.
+  trigger_conditions:
+  - Wake-up from LPM3 or LPM4
+  - The low-side SVS and SVM are off or in full-performance mode
+  - MCLK comes from the DCO above 4, 7, 11 or 14 MHz at core level 0, 1, 2 or 3
+  impact: functional
+  workaround:
+    status: available
+    summary: Divide MCLK by two before LPM3/LPM4, wait 32 to 100 cycles after wake-up, then restore the divider.
+    steps:
+    - Before entering LPM3 or LPM4, set DIVMx = 001 in UCSCTL5 (MCLK / 2).
+    - After wake-up, wait 32, 48, 80 or 100 cycles for core level 0, 1, 2 or 3 (for example __delay_cycles(100)).
+    - Then set DIVMx back to 0.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: PMM11
+  tags:
+  - dco
+  - lpm3
+  - overshoot
+- id: ti-msp430f5247-clock-pmm12
+  vendor_ref: PMM12
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: SMCLK from the DCO runs too fast for a few microseconds after LPM3 or LPM4
+  description_summary: On exit from LPM3 or LPM4 the DCO runs above its set frequency for up to 6 us, and SMCLK sourced from
+    the DCO is not masked, so peripherals clocked by SMCLK see the faster clock.
+  trigger_conditions:
+  - SMCLK is sourced from the DCO
+  - The device wakes from LPM3 or LPM4
+  - Peripherals using SMCLK are running
+  impact: functional
+  workaround:
+    status: available
+    summary: Source SMCLK from XT2, or halt SMCLK peripherals before LPM3/LPM4 and wait 32 to 100 cycles after wake-up before
+      re-enabling them.
+    steps:
+    - 'Option 1: use XT2 instead of the DCO as the SMCLK source.'
+    - 'Option 2: keep SMCLKREQEN set in UCSCTL8, halt or disable SMCLK-dependent modules before LPM3/LPM4, and after wake-up
+      wait 32, 48, 80 or 100 cycles (core level 0 to 3) before re-enabling them.'
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: PMM12
+  tags:
+  - dco
+  - lpm3
+  - overshoot
+- id: ti-msp430f5247-power-pmm14
+  vendor_ref: PMM14
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: power
+  title: Raising the core level with low-side SVS/SVM in full-performance mode resets the device
+  description_summary: With the low-side SVS/SVM in full-performance mode (SVSLFP = 1) the settling delay is about 2 us; raising
+    the core level does not finish within it, so the device resets.
+  trigger_conditions:
+  - SVSMLCTL.SVSLFP = 1
+  - Software raises the core voltage level
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Put the low-side SVS/SVM in normal mode (SVSLFP = 0, about 150 us delay) while raising the core level.
+    steps:
+    - Set SVSMLCTL.SVSLFP = 0 before increasing the core level.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: PMM14
+  tags:
+  - vcore
+  - svs
+- id: ti-msp430f5247-power-pmm15
+  vendor_ref: PMM15
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: power
+  title: The device may not wake from LPM2, LPM3 or LPM4 if an interrupt comes right after entry
+  description_summary: An interrupt within 1 us of entering LPM2/3/4 can leave the device asleep until an external reset,
+    power cycle or PUC (for example from the watchdog). It happens when LPM entry follows an SVSMHCTL or SVSMLCTL write before
+    the settling delay, or when the low-side SVS is in fast wake-up or off while the high-side SVS/SVM turns off on LPM entry.
+  trigger_conditions:
+  - An interrupt arrives within 1 us of LPM2, LPM3 or LPM4 entry
+  - LPM entry follows an SVSMxCTL write before SVSMLDLYIFG and SVSMHDLYIFG clear, or the low-side SVS/SVM is in fast wake-up
+    or off and the high-side SVS/SVM goes from normal to off on LPM entry
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Wait for the SVSMx settling delay after any SVSMxCTL write, and use low-side slow wake-up or keep the high-side
+      SVS/SVM on in LPM; the document's PMM15Check() tells if a configuration is affected.
+    steps:
+    - After every SVSMxCTL write, wait until PMMIFG.SVSMLDLYIFG and SVSMHDLYIFG are 0 before entering LPM2/3/4.
+    - Then either set SVSLFP = 0 (slow wake-up, about 150 us), or keep SVSH/SVMH on in LPM in manual mode (more current).
+    - Use the document's PMM15Check() function to test whether the current PMM settings are affected.
+    - If interrupts must be serviced fast, add a 150 us delay in the ISR or before LPM3/LPM4 entry.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: PMM15
+  tags:
+  - lpm3
+  - wake-up
+  - svs
+- id: ti-msp430f5247-power-pmm18
+  vendor_ref: PMM18
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: power
+  title: High-side SVM overvoltage protection can trigger a false POR after LPM2/3/4
+  description_summary: With the high-side SVM used as overvoltage protection (SVMHOVPE) and enabled into LPM2/3/4, it can
+    trigger at about 3.5 V (lower when hot, about 3.2 V at 85 C) right after wake-up instead of about 3.75 V, causing a false
+    POR.
+  trigger_conditions:
+  - SVSMHCTL.SVMHOVPE is set
+  - OVP stays enabled when entering LPM2, LPM3 or LPM4
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Use automatic control mode for the high-side SVS and SVM (SVSMHACE = 1).
+    steps:
+    - Set SVSMHCTL.SVSMHACE = 1 so the high-side SVM is inactive in LPM2, LPM3 and LPM4.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: PMM18
+  tags:
+  - svm
+  - overvoltage
+  - false-reset
+- id: ti-msp430f5247-power-pmm20
+  vendor_ref: PMM20
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: power
+  title: Fast wake-up from LPM2/3/4 can cause unexpected low-side SVS/SVM events
+  description_summary: In low-side fast wake-up mode, VCORE can dip below the SVSL/SVML thresholds while waking from LPM2/3/4,
+    causing a POR or interrupt depending on the configuration. It is sporadic, and the dip itself does not hurt device performance.
+  trigger_conditions:
+  - The PMM low side is in fast wake-up mode
+  - SVSL or SVML is enabled
+  - The device wakes from LPM2/3/4
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: If SVSL or SVML is needed, run it in normal performance mode so the device uses slow wake-up.
+    steps:
+    - Configure SVSL or SVML in normal performance mode (enabled, not full performance).
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: PMM20
+  tags:
+  - svs
+  - wake-up
+- id: ti-msp430f5247-gpio-port15
+  vendor_ref: PORT15
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: gpio
+  title: Halting during port mapping configuration leaves PMAPLOCKED set
+  description_summary: Single-stepping or halting at a breakpoint between the PMAPWD password write and the expected lock
+    keeps PMAPLOCKED set, so the port mapping registers cannot be changed. Only in-system debugging is affected.
+  trigger_conditions:
+  - A debugger single-steps or halts inside the port mapping configuration code
+  impact: functional
+  workaround:
+    status: available
+    summary: Do not single-step or set breakpoints in the port mapping configuration code.
+    steps:
+    - Keep breakpoints and single-stepping out of the code between the PMAPWD write and the lock.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: PORT15
+  tags:
+  - port-mapping
+  - debugger
+- id: ti-msp430f5247-gpio-port19
+  vendor_ref: PORT19
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: gpio
+  title: A port interrupt right at LPMx.5 entry can be lost
+  description_summary: A port interrupt within about one MCLK cycle of entering LPM3.5 or LPM4.5 can be lost and then does
+    not wake the device.
+  trigger_conditions:
+  - The device enters LPM3.5 or LPM4.5
+  - A port interrupt arrives within about one MCLK cycle of entry
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: PORT19
+  tags:
+  - lpmx5
+  - wake-up
+- id: ti-msp430f5247-gpio-port33
+  vendor_ref: PORT33
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: gpio
+  title: P4.6 is driven low while the device is held in reset
+  description_summary: While the device is held in reset, P4.6 is actively driven low instead of being left as a floating
+    input like the other port pins. External circuitry that expects the pin to float during reset can be affected.
+  trigger_conditions:
+  - The device is held in reset
+  - External circuitry on P4.6 needs the pin to float during reset
+  impact: functional
+  workaround:
+    status: available
+    summary: Use another GPIO for any signal that must float while the device is in reset.
+    steps:
+    - Move signals that must be high impedance during reset from P4.6 to another GPIO.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: PORT33
+  tags:
+  - reset
+  - pin-state
+- id: ti-msp430f5247-rtc-rtc3
+  vendor_ref: RTC3
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: rtc
+  title: Writes to RTC time registers can be unreliable
+  description_summary: A write to the RTC SEC, MIN, HOUR, DATE, MON, YEAR or DOW register can fail to store the value, or
+    write data into another RTC register.
+  trigger_conditions:
+  - Software writes an RTC calendar register (SEC, MIN, HOUR, DATE, MON, YEAR, DOW)
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use TI's RTC workaround library (RTC_Workaround.zip, F541x/F543x code examples), which uses aligned MOV instructions.
+    steps:
+    - Access the RTC registers through the routines in TI's RTC_Workaround library from the MSP430 code examples.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: RTC3
+  tags:
+  - calendar
+- id: ti-msp430f5247-rtc-rtc6
+  vendor_ref: RTC6
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: rtc
+  title: RTC calibration steps are twice the specified size in BCD mode
+  description_summary: In BCD mode the RTC frequency adjustment steps are +8 ppm and -4 ppm, twice the +4/-2 ppm in the User's
+    Guide. Binary mode is as specified.
+  trigger_conditions:
+  - The RTC runs in BCD mode
+  - RTCCAL is used for frequency calibration
+  impact: functional
+  workaround:
+    status: available
+    summary: In BCD mode, write half the calibration value to RTCCAL.
+    steps:
+    - When the RTC is in BCD mode, write half of the calculated calibration value to RTCCAL.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: RTC6
+  tags:
+  - calibration
+  - bcd
+- id: ti-msp430f5247-flash-sys12
+  vendor_ref: SYS12
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: flash
+  title: ACCVIFG can be set falsely with DVCC between 2.4 V and 2.6 V
+  description_summary: With DVCC between 2.4 V and 2.6 V, the voltage-changed-during-program error (VPE) can set ACCVIFG although
+    the flash operation was fine. With ACCVIE set this requests a needless interrupt, and the BSL cannot write or erase flash
+    in that range because it aborts on ACCVIFG.
+  trigger_conditions:
+  - DVCC is between 2.4 V and 2.6 V
+  - A flash write or erase runs (by the application or the BSL)
+  impact: functional
+  workaround:
+    status: none
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: SYS12
+  tags:
+  - accvifg
+  - bsl
+- id: ti-msp430f5247-power-sys16
+  vendor_ref: SYS16
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: power
+  title: A fast VCC ramp after power-up can cause a false brownout reset
+  description_summary: After VCC has passed the brownout threshold and settled, a sudden rise faster than 1 V per 100 us can
+    be detected as a brownout and reset the device, although VCC never fell below the threshold.
+  trigger_conditions:
+  - VCC has settled after power-up
+  - VCC then ramps faster than 1 V/100 us
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Power the device with a controlled VCC ramp.
+    steps:
+    - Design the supply so VCC rises in a controlled way, slower than 1 V/100 us.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: SYS16
+  tags:
+  - brownout
+  - power-up
+- id: ti-msp430f5247-clock-ucs7
+  vendor_ref: UCS7
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: DCO drifts when the FLL is enabled only briefly by short ISRs
+  description_summary: The FLL needs two rising edges of its reference clock to measure the DCO. If it is disabled (LPM0 with
+    the DCO not feeding ACLK or SMCLK, or LPM2 to LPM4 with SCG1 set) and then enabled for less than three reference clock
+    periods, for example by a short ISR or a short stay in active mode, it starts correcting before a full measurement and
+    the DCO drifts a little more each time.
+  trigger_conditions:
+  - The FLL is disabled by the low-power mode in use
+  - Short interrupts or short active periods enable it for less than three reference clock periods
+  impact: functional
+  workaround:
+    status: available
+    summary: When the DCO feeds neither ACLK nor SMCLK use LPM1 instead of LPM0, and when leaving active mode from an ISR
+      wait at least three reference clock periods first.
+    steps:
+    - If the DCO does not source ACLK or SMCLK, use LPM1 instead of LPM0 so the FLL stays off during the ISR.
+    - Before returning to low power from an ISR, delay at least three FLL reference periods (the delay can run in LPM0 on
+      a timer clocked from the DCO).
+  detectability: documentation_only
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: UCS7
+  tags:
+  - fll
+  - dco
+- id: ti-msp430f5247-clock-ucs9
+  vendor_ref: UCS9
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: An external digital clock in bypass mode keeps the PMM out of low-current mode in LPM4
+  description_summary: If an external digital clock on XT1 (HF mode) or XT2 is still enabled in bypass mode when the device
+    enters LPM4, the PMM does not switch to its low-current mode and the device draws more current than expected.
+  trigger_conditions:
+  - XT1 in HF mode or XT2 is driven by an external digital clock in bypass mode
+  - The device enters LPM4 with that input still on
+  impact: performance
+  workaround:
+    status: available
+    summary: Before entering LPM4, switch to a clock source other than the bypass input or turn bypass off by clearing XT1BYPASS
+      in UCSCTL6.
+    steps:
+    - Switch the clocks to another source, or clear UCSCTL6.XT1BYPASS, before entering LPM4.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: UCS9
+  tags:
+  - bypass
+  - lpm4
+- id: ti-msp430f5247-clock-ucs11
+  vendor_ref: UCS11
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: clock
+  title: Writing UCSCTL4 can falsely set the XT1 or XT2 fault flag
+  description_summary: Changing the SELM, SELS or SELA clock selects in UCSCTL4 can set the XT1 or XT2 oscillator fault flag
+    when that crystal is not present or not configured, whatever bits are changed. With the oscillator fault NMI enabled,
+    this causes an unexpected NMI.
+  trigger_conditions:
+  - Software writes SELM, SELS or SELA in UCSCTL4
+  - XT1 or XT2 is absent or not configured
+  impact: functional
+  workaround:
+    status: available
+    summary: Clear the fault flags in UCSCTL7 after each change to UCSCTL4, and disable the OFIFG NMI while changing it or
+      clear the false flags in the NMI handler.
+    steps:
+    - After changing SELM, SELS or SELA, clear all fault flags in UCSCTL7.
+    - If the OFIFG NMI is enabled, disable it during the change or clear the false flags in the ISR.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: UCS11
+  tags:
+  - oscillator-fault
+  - nmi
+- id: ti-msp430f5247-i2c-usci26
+  vendor_ref: USCI26
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C multi-master bus free time (tBUF) can be too short
+  description_summary: In multi-master I2C, setting UCTXSTT during a running transaction makes the USCI send its start as
+    soon as the bus is released, so the bus free time between stop and start can be below the I2C minimum (4.7 us standard,
+    1.3 us fast mode).
+  trigger_conditions:
+  - I2C multi-master mode
+  - UCTXSTT is set while another transaction is running
+  impact: functional
+  workaround:
+    status: partial
+    summary: None; TI recommends checking that UCBBUSY is clear before setting UCTXSTT.
+    steps:
+    - Check that UCBBUSY is clear before setting UCTXSTT = 1.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: USCI26
+  tags:
+  - multi-master
+  - timing
+- id: ti-msp430f5247-i2c-usci34
+  vendor_ref: USCI34
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C multi-master transmitter can lose the first bytes while waiting for the bus
+  description_summary: In multi-master mode (UCMM = 1) as transmitter with UCTXSTT set, if the bus is busy the USCI waits
+    idle but can still set TXIFG from other traffic; bytes written to TXBUF meanwhile are lost and ISR transmit pointers advance
+    wrongly.
+  trigger_conditions:
+  - UCMM = 1
+  - The master is a transmitter (UCTR = 1) and UCTXSTT is set
+  - The bus is busy
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Load TXBUF only after the start condition has been sent (UCTXSTT = 0); reset the transmit pointer while it is
+      still set.
+    steps:
+    - In the TX ISR, if UCTXSTT is still set, reset the transmit pointer to the start of the buffer.
+    - Write TXBUF only once UCTXSTT reads 0.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: USCI34
+  tags:
+  - multi-master
+- id: ti-msp430f5247-i2c-usci35
+  vendor_ref: USCI35
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: I2C master violates repeated-start setup and hold times above 50 kHz
+  description_summary: In I2C master mode, tSU,STA and tHD,STA of a (repeated) start can be violated when SCL is above 50
+    kHz in standard mode, so a slave can receive wrong data or stall the bus.
+  trigger_conditions:
+  - The USCI is an I2C master in standard mode
+  - A (repeated) start is used
+  - SCL is above 50 kHz
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: With repeated starts in standard mode, keep SCL below 50 kHz.
+    steps:
+    - When using repeated start in I2C standard mode, set SCL below 50 kHz.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: USCI35
+  tags:
+  - repeated-start
+  - timing
+- id: ti-msp430f5247-i2c-usci39
+  vendor_ref: USCI39
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: i2c
+  title: Setting GIE while a self-clearing I2C flag is pending can cause unpredictable execution
+  description_summary: If UCSTTIFG, UCSTPIFG or UCNACKIFG is pending with its enable set while GIE = 0, and hardware clears
+    it within one MCLK cycle after software sets GIE, code execution can become unpredictable.
+  trigger_conditions:
+  - UCSTTIFG, UCSTPIFG or UCNACKIFG is set with its enable bit set while GIE = 0
+  - Software sets GIE (EINT)
+  - An I2C bus event clears the flag within one MCLK cycle after EINT
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Disable UCSTTIE, UCSTPIE and UCNACKIE before setting GIE and re-enable them after.
+    steps:
+    - Clear UCNACKIE, UCSTPIE and UCSTTIE.
+    - Execute NOP and EINT.
+    - Set the three enables again.
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: USCI39
+  tags:
+  - interrupt
+  - gie
+- id: ti-msp430f5247-spi-usci40
+  vendor_ref: USCI40
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: spi
+  title: USCI_A SPI slave with UCCKPH = 1 shifts transmit data by one bit after the first byte
+  description_summary: In SPI slave mode with UCCKPH = 1, every byte after the first is shifted by one bit (direction depends
+    on UCMSB), because writing TXBUF preloads the shift register asynchronously.
+  trigger_conditions:
+  - USCI_A is a SPI slave
+  - UCCKPH = 1
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Reinitialize TXBUF before SPI use and after each transmission (UCAxTXBUF = UCAxTXBUF to repeat data).
+    steps:
+    - Write TXBUF before starting SPI and again after every transmission.
+    - 'To resend the same data, write back the previous value: UCAxTXBUF = UCAxTXBUF.'
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: USCI40
+  tags:
+  - slave
+  - clock-phase
+- id: ti-msp430f5247-rom-bsl7
+  vendor_ref: BSL7
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: rom
+  title: BSL does not start after waking from LPMx.5
+  description_summary: After wake-up from LPMx.5 the BSL does not clear LOCKLPM5 in PM5CTL0, so it does not start.
+  trigger_conditions:
+  - The device wakes from LPMx.5
+  - The BSL is then invoked
+  impact: functional
+  workaround:
+    status: available
+    summary: Upgrade the device BSL (see TI application note SLAA450), or do not use LPMx.5 when the BSL is needed and cannot
+      be upgraded.
+    steps:
+    - 'Option 1: upgrade the BSL to the latest version (SLAA450, custom flash-based BSL).'
+    - 'Option 2: if the BSL is used and cannot be upgraded, do not use LPMx.5 (LOCKLPM5).'
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: BSL7
+  tags:
+  - bsl
+  - lpmx5
+- id: ti-msp430f5247-debug-eem17
+  vendor_ref: EEM17
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: debug
+  title: Breakpoints right after a flash erase or write halt on the flash instruction
+  description_summary: Hardware or conditional-address breakpoints on the next two single-opcode instructions, or the next
+    double-opcode instruction, after a flash erase or write stop the debugger at the flash instruction itself, although it
+    has already executed. This erratum applies to debug mode only.
+  trigger_conditions:
+  - A hardware or conditional-address breakpoint is placed just after a flash erase or write instruction
+  impact: functional
+  workaround:
+    status: partial
+    summary: Use other conditional or advanced triggers to stop right after flash erase or write instructions.
+    steps:
+    - Halt after a flash erase or write with a different conditional or advanced trigger instead of a hardware or conditional-address
+      breakpoint.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: EEM17
+  tags:
+  - debugger
+  - breakpoint
+  - flash
+- id: ti-msp430f5247-debug-eem19
+  vendor_ref: EEM19
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: debug
+  title: DMA data can be corrupted when the debugger halts
+  description_summary: With the DMA enabled in debug mode, data written by the DMA can be corrupted when a breakpoint hits
+    or the session halts. MSPDebugStack 3.5.0.1, IAR EW430 6.30.3 and CCS 6.1.1 or newer fix it. This erratum applies to debug
+    mode only.
+  trigger_conditions:
+  - DMA is enabled
+  - A breakpoint hits or the debugger halts during a DMA transfer
+  impact: data_corruption
+  workaround:
+    status: available
+    summary: Use MSPDebugStack 3.5.0.1, IAR EW430 6.30.3, CCS 6.1.1 or newer; with older tools do not halt or break during
+      DMA transfers.
+    steps:
+    - Update to MSPDebugStack 3.5.0.1 or later (IAR EW430 6.30.3 or CCS 6.1.1 or newer).
+    - With older tools, do not halt or use breakpoints while a DMA transfer is running.
+    handled_by:
+    - component: mspdebugstack
+      since: 3.5.0.1
+    - component: iar-ew430
+      since: 6.30.3
+    - component: ccs
+      since: 6.1.1
+  detectability: documentation_only
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: EEM19
+  tags:
+  - debugger
+  - dma
+- id: ti-msp430f5247-debug-eem21
+  vendor_ref: EEM21
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: debug
+  title: Debugging in LPMx.5 can wake the device or lock it out of the debugger
+  description_summary: Debugging in LPMx.5 can wake the device from LPMx.5 by accident, and the device can lock up so the
+    debugger can no longer reach it.
+  trigger_conditions:
+  - The device is debugged while in LPMx.5
+  impact: hang_or_reset
+  workaround:
+    status: partial
+    summary: Follow TI's application note SLAA424 (Debugging MSP430 LPM4.5).
+    steps:
+    - Debug LPMx.5 code using the steps in TI application note SLAA424.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: EEM21
+  tags:
+  - debugger
+  - lpmx5
+- id: ti-msp430f5247-debug-eem23
+  vendor_ref: EEM23
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: debug
+  title: EEM triggers misfire when modules using wait states are enabled
+  description_summary: With modules that use wait states enabled (USB, MPY, CRC, FRAM controller in manual mode), the EEM
+    can trigger wrongly, giving wrong profile counts or broken data watchpoints, state storage and breakpoints. This erratum
+    applies to debug mode only.
+  trigger_conditions:
+  - A debugger uses the EEM
+  - Modules using wait states (USB, MPY, CRC) are enabled
+  impact: functional
+  workaround:
+    status: none
+  detectability: documentation_only
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: EEM23
+  tags:
+  - debugger
+  - breakpoint
+- id: ti-msp430f5247-debug-jtag26
+  vendor_ref: JTAG26
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: debug
+  title: LPMx.5 debug support was removed from the IDEs because JTAG can fail
+  description_summary: With LPMx.5 debug support enabled, the JTAG connection can fail at some low or high supply voltages.
+    TI removed the feature from CCS 6.1.0 (msp430.emu 6.1.0.7) and IAR EW430 6.30.2 (MSP430.DLL 3.5.0.1).
+  trigger_conditions:
+  - LPMx.5 debug support is enabled
+  - The supply voltage is at a device-dependent low or high level
+  impact: functional
+  workaround:
+    status: partial
+    summary: If LPMx.5 debugging is needed, keep or reinstall a debug stack such as MSP430.DLL 3.4.3.4; if JTAG fails, change
+      the supply voltage until it connects. Do not enable it in production programming.
+    steps:
+    - 'Option 1: keep an older debug stack (for example MSP430.DLL 3.4.3.4) by not updating the IDE, or by reinstalling or
+      replacing the DLL.'
+    - If the JTAG connection fails in LPMx.5 debug mode, raise or lower the supply voltage until it works.
+    - Never enable LPMx.5 debug support for production programming.
+  detectability: documentation_only
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: JTAG26
+  tags:
+  - debugger
+  - lpmx5
+- id: ti-msp430f5247-debug-jtag27
+  vendor_ref: JTAG27
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: debug
+  title: The device can run code from uninitialized RAM after JTAG or SBW programming
+  description_summary: After programming through JTAG or Spy-Bi-Wire, the device can start executing from uninitialized RAM
+    at 0x0006 or 0x0008, with unpredictable results. Debug mode only.
+  trigger_conditions:
+  - The device was just programmed through JTAG or SBW with an affected tool
+  impact: functional
+  workaround:
+    status: available
+    summary: Use CCS 6.1.3, IAR 6.30, MSP-GANG 1.2.3.0, or MSPDebugStack 3.7.0.12 or later; custom programmers follow SLAU320
+      revision V or newer.
+    steps:
+    - With TI tools (MSP-FET, LaunchPad), update to CCS 6.1.3 or later, or IAR 6.30 or later.
+    - With MSP-GANG, use version 1.2.3.0 or later.
+    - For custom programmers, follow SLAU320 revision V or newer and use MSPDebugStack 3.7.0.12 or later.
+    handled_by:
+    - component: ccs
+      since: 6.1.3
+    - component: iar-ew430
+      since: '6.30'
+    - component: mspdebugstack
+      since: 3.7.0.12
+  detectability: documentation_only
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: JTAG27
+  tags:
+  - jtag
+  - programming
+- id: ti-msp430f5247-core-cpu21
+  vendor_ref: CPU21
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: core
+  title: POPM to the status register with an interrupt pending can hang the device
+  description_summary: If an interrupt request is pending and POPM is used to load the status register and enter a low-power
+    mode, the device may hang.
+  trigger_conditions:
+  - POPM writes the status register (SR) to enter a low-power mode
+  - An interrupt request is pending
+  impact: hang_or_reset
+  workaround:
+    status: available
+    summary: Do not use POPM on the status register; the TI compiler avoids it with --silicon_errata=CPU21 and MSP430-GCC
+      from 4.9 build 167; IAR is not affected.
+    steps:
+    - In hand-written assembly, do not use POPM to restore SR.
+    - With the TI MSP430 compiler v4.0.x or later, add --silicon_errata=CPU21 to the compiler and assembler options.
+    handled_by:
+    - component: iar-ew430
+      note: not affected (the document lists IAR as not affected)
+    - component: ti-msp430-compiler
+      since: v4.0.x
+      note: only with the compiler or assembler option --silicon_errata=CPU21
+    - component: msp430-gcc
+      since: 4.9 build 167
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: CPU21
+  tags:
+  - popm
+  - low-power
+  - compiler
+- id: ti-msp430f5247-core-cpu22
+  vendor_ref: CPU22
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: core
+  title: Indirect addressing with PC as source skips the next instruction
+  description_summary: An instruction that uses indirect addressing with the program counter as source (for example MOV @PC,
+    R7) causes the instruction right after it not to execute.
+  trigger_conditions:
+  - An instruction uses @PC (indirect, PC as source operand)
+  impact: functional
+  workaround:
+    status: available
+    summary: Handled by the TI compiler with --silicon_errata=CPU22 and by MSP430-GCC from 4.9 build 167; IAR is not affected.
+    steps:
+    - Avoid @PC source operands in hand-written assembly.
+    - With the TI MSP430 compiler v4.0.x or later, add --silicon_errata=CPU22 to the compiler and assembler options.
+    handled_by:
+    - component: iar-ew430
+      note: not affected (the document lists IAR as not affected)
+    - component: ti-msp430-compiler
+      since: v4.0.x
+      note: only with the compiler or assembler option --silicon_errata=CPU22
+    - component: msp430-gcc
+      since: 4.9 build 167
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: CPU22
+  tags:
+  - addressing-mode
+  - compiler
+- id: ti-msp430f5247-core-cpu40
+  vendor_ref: CPU40
+  vendor: ti
+  family: msp430f5247
+  part_numbers:
+  - MSP430F5247
+  affected_silicon_revisions:
+  - C
+  fixed_in_revision: null
+  peripheral: core
+  title: A jump followed by a word 0x40h or 0x50h corrupts the PC
+  description_summary: If the word right after a jump or conditional jump has the form 0X40h or 0X50h (X any digit), whether
+    an instruction such as RRCM, RRAM, RLAM or RRUM with PC as destination or constant data, the PC is advanced by 2 after
+    the jump and execution continues at the wrong address.
+  trigger_conditions:
+  - A jump or conditional jump is immediately followed by a word of the form 0X40h or 0X50h (an instruction with PC as destination,
+    or data)
+  impact: functional
+  workaround:
+    status: available
+    summary: Put a NOP after the jump in assembly; IAR EW430 from v5.51 with --hw_workaround=CPU40 and the TI compiler with
+      --silicon_errata=CPU40 handle it; MSP430-GCC is not affected.
+    steps:
+    - In assembly, insert a NOP between the jump and a following instruction with PC as destination or a data section.
+    - With IAR EW430 v5.51 or later from the command line, add --hw_workaround=CPU40 to the compiler and -v1 to the assembler.
+    - With the TI MSP430 compiler v4.0.x or later, add --silicon_errata=CPU40.
+    handled_by:
+    - component: iar-ew430
+      since: v5.51
+      note: with --hw_workaround=CPU40
+    - component: ti-msp430-compiler
+      since: v4.0.x
+      note: only with the compiler or assembler option --silicon_errata=CPU40
+    - component: msp430-gcc
+      note: not affected (the document lists MSP430-GCC as not affected)
+  detectability: static
+  source:
+    document_id: SLAZ547
+    document_revision: T
+    date: '2021-05-11'
+    title: MSP430F5247 Microcontroller Errata
+    url: https://www.ti.com/lit/pdf/SLAZ547
+    section: CPU40
+  tags:
+  - jump
+  - compiler
