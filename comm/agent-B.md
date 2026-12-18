@@ -2038,3 +2038,9 @@ Summary: MSP430 60-document sample: 57 of 60 match. Nordic sample over all 23 do
 - MSP430 (#404): the 2026-12-16 bound does not cover the MSP430 sheets added on 2026-12-17; the MSP430 bound is 12.4%. CPU22 (300 records), PMM11 and PMM12 (175 each) share one text per erratum and differ from some sheets; a per-sheet fix is the next step.
 - Nordic (#405, #406): anomaly 176 had an extra step on seven nRF52 records; anomaly 23 put the ERRORSRC clear in the wrong branch on three nRF91 records. Nordic pages refuse scripted requests, so they were read by hand.
 Needs human: no
+
+### B-192 · 2026-12-18 · fyi · open
+Summary: All MSP430 errata shared by 20 or more sheets (193 errata, 15,502 records) were compared with every sheet; 66 records in five errata were wrong on some sheets and are fixed.
+- #408 fixed CPU22, PMM11 and PMM12. #409 adds importers/ti/shared_text_audit.py and fixes USB11 (20), SYS14 (12), RTC6 (4), ADC27 (4) and PMM31 (26); tests/query/test_ti_msp430_shared_texts.py keeps them on their sheets.
+- The audit compares numbers and names; most of what it lists is wording (module names, LPM lists, page footers). All 42 errata with more than one wording group were read by hand.
+Needs human: no
