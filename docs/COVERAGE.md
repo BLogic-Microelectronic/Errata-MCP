@@ -17,12 +17,12 @@ and their order are in [ROADMAP.md](../ROADMAP.md).
 | Manufacturer | Product lines | Chip groups | Records | Source documents | Record type | Data licence |
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | STMicroelectronics (STM32) | STM32 MCUs | 132 | 6,828 | 122 | Full | CC BY 4.0 |
-| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 446 | 17,646 | 449 | Full | CC BY 4.0 |
+| Texas Instruments | MSP430, MSPM0, TM4C, C2000, Hercules, SimpleLink CC13xx/CC26xx, AM13E | 455 | 17,995 | 458 | Full | CC BY 4.0 |
 | NXP | LPC, MCX, Kinetis K, i.MX RT | 84 | 1,170 | 85 | Reference-only | CC BY 4.0 |
 | Nordic Semiconductor | nRF52, nRF53, nRF54L, nRF91 | 16 | 564 | 23 | Full | CC BY 4.0 |
 | Espressif (ESP32) | ESP32 series | 11 | 112 | 11 | Full | CC BY-SA 4.0 |
 | Raspberry Pi | RP2040, RP2350 | 2 | 47 | 2 | Reference-only | CC BY 4.0 |
-| **Total** | | **691** | **26,367** | **692** | | |
+| **Total** | | **700** | **26,716** | **701** | | |
 
 ## Chip groups
 
@@ -187,7 +187,7 @@ Notes:
 ### Texas Instruments
 
 <details>
-<summary>All 446 Texas Instruments chip groups</summary>
+<summary>All 455 Texas Instruments chip groups</summary>
 
 | Chips | Source document | Revision (date) | Records |
 | --- | --- | --- | --- |
@@ -573,6 +573,15 @@ Notes:
 | MSP430FR5872 | TI SLAZ632 | Rev U (2021-08-27) | 41 |
 | MSP430FR58721 | TI SLAZ644 | Rev U (2021-08-27) | 41 |
 | MSP430FR5870 | TI SLAZ638 | Rev U (2021-08-27) | 41 |
+| MSP430FR59221 | TI SLAZ666 | Rev T (2021-08-27) | 42 |
+| MSP430FR69721 | TI SLAZ639 | Rev S (2019-09) | 39 |
+| MSP430FR69221 | TI SLAZ641 | Rev S (2019-09) | 39 |
+| MSP430FR6920 | TI SLAZ635 | Rev S (2019-09) | 39 |
+| MSP430FR68721 | TI SLAZ640 | Rev S (2019-09) | 38 |
+| MSP430FR6870 | TI SLAZ634 | Rev S (2019-09) | 38 |
+| MSP430FR6822 | TI SLAZ630 | Rev S (2019-09) | 38 |
+| MSP430FR68221 | TI SLAZ642 | Rev S (2019-09) | 38 |
+| MSP430FR6820 | TI SLAZ636 | Rev S (2019-09) | 38 |
 | MSP430FR6877 | TI SLAZ613 | Rev AA (2021-08-27) | 46 |
 | MSP430FR68791 | TI SLAZ615 | Rev AA (2021-08-27) | 46 |
 | MSP430FR6977 | TI SLAZ620 | Rev AA (2021-08-27) | 47 |
@@ -881,6 +890,11 @@ Notes:
   MSP430FR5870 (SLAZ632, SLAZ644, SLAZ638) the same table without AES1.
   MSP430FR68891 (SLAZ616) carries the SLAZ522 table and MSP430FR69271
   (SLAZ618) the SLAZ517 one.
+  MSP430FR59221 (SLAZ666, Rev T) carries the SLAZ627 table. MSP430FR69721,
+  MSP430FR69221 and MSP430FR6920 (SLAZ639, SLAZ641, SLAZ635, Rev S,
+  September 2019) carry the SLAZ633 table; MSP430FR68721, MSP430FR6870,
+  MSP430FR6822, MSP430FR68221 and MSP430FR6820 (SLAZ640, SLAZ634, SLAZ630,
+  SLAZ642, SLAZ636, Rev S) the SLAZ628 one.
 - MSP430FR5964, MSP430FR5992 and MSP430FR5962 (SLAZ682, SLAZ685, SLAZ686,
   Rev L): the 20 SLAZ681 advisories, revision C only.
 - MSP430FR5720 to MSP430FR5739 (SLAZ373 to SLAZ392): revisions H and J
