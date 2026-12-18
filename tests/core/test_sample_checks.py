@@ -57,3 +57,30 @@ def test_unverifiable_needs_a_note():
     assert any("unverifiable" in p for p in _module().problems(report, files))
     report["entries"][0]["note"] = "the table's columns were lost in the copy"
     assert _module().problems(report, files) == []
+
+
+def test_spread_is_even_and_respects_sizes():
+    import random
+
+    counts = _module()._spread(60, [1, 1, 5, 40, 40, 40], random.Random(1))
+    assert sum(counts) == 60
+    assert counts[:2] == [1, 1]
+    assert max(counts) - min(c for c, n in zip(counts, [1, 1, 5, 40, 40, 40]) if n > 5) <= 1
+
+
+def test_pick_by_document_and_family():
+    files = {
+        "data/v/fam1/errata-a.yaml": [
+            {"id": f"a{i}", "source": {"document_id": "A1" if i < 2 else "A2"}}
+            for i in range(6)
+        ],
+        "data/v/other/errata-b.yaml": [{"id": "b0", "source": {"document_id": "B"}}],
+    }
+    mod = _module()
+    entries = mod.pick(
+        files, docs=None, per_doc=1, seed=3, families=["fam*"], by_document=True, total=4
+    )
+    assert {e["document_id"] for e in entries} == {"A1", "A2"}
+    assert len(entries) == 4
+    assert sum(e["document_id"] == "A1" for e in entries) == 2
+
