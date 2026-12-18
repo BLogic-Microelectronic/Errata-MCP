@@ -81,6 +81,9 @@ def body(lines: list[str]) -> str:
     start = next((i for i, x in enumerate(lines) if x.startswith("Description")), 0)
     text = "\n".join(lines[start:]).lower()
     text = re.sub(r"(\w)-\n(\w)", r"\1\2", text)  # words split at a line end
+    # page footers the section reader keeps on some sheets
+    text = re.sub(r"submit documentation feedback", " ", text)
+    text = re.sub(r"\n\d+ msp430\S* device erratasheet slaz\S+ .*", " ", text)
     return re.sub(r"\s+", " ", text)
 
 
@@ -112,6 +115,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--pdf-dir", type=Path, default=ROOT / ".cache" / "source-pdfs")
     p.add_argument("--fetch", action="store_true", help="download missing PDFs")
     p.add_argument("--min-sheets", type=int, default=20)
+    p.add_argument(
+        "--full", action="store_true",
+        help="for errata with several wordings, print each wording in full with the record texts of its sheets",
+    )
     p.add_argument("refs", nargs="*", help="only these errata (default: all shared ones)")
     args = p.parse_args(argv)
 
@@ -140,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
     totals = Counter()
     for ref in refs:
         bodies: dict[str, str] = {}
+        rtext: dict[str, str] = {}
         flags: list[str] = []
         missing: list[str] = []
         for r in sorted(per_ref[ref], key=lambda r: r.source.document_id):
@@ -151,6 +159,7 @@ def main(argv: list[str] | None = None) -> int:
                 missing.append(doc_id)
                 continue
             bodies[doc_id] = body(lines)
+            rtext[doc_id] = record_text(r)
             sheet = " ".join(lines)
             flat = re.sub(r"\s+", "", sheet.lower())
             extra = sorted(
@@ -181,6 +190,12 @@ def main(argv: list[str] | None = None) -> int:
         for text, members in ordered[1:]:
             print(f"  variant ({len(members)} sheets: {' '.join(members[:12])}{' ...' if len(members) > 12 else ''})")
             print(f"    {word_diff(ordered[0][0], text)}")
+        if args.full and len(ordered) > 1:
+            for n, (text, members) in enumerate(ordered):
+                print(f"  -- wording {n} ({len(members)} sheets: {' '.join(members)})")
+                print(f"     sheet: {text}")
+                for rt, c in Counter(rtext[d] for d in members).most_common():
+                    print(f"     record x{c}: {rt}")
         print("\n".join(flags[:40]))
         if len(flags) > 40:
             print(f"  ... {len(flags) - 40} more")
