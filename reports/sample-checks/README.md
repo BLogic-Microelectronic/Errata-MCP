@@ -36,7 +36,7 @@ in its own pull request.
 | 2026-12-16-st | 60 ST records, one from each of 60 random documents (seed 2026121660) | 60 | 0 | 0 |
 | 2026-12-16-ti | 60 TI records, one from each of 60 random documents (seed 2026121660) | 60 | 0 | 0 |
 | 2026-12-18-msp430 | 60 MSP430 records, one from each of 60 random MSP430 documents (seed 2026121860) | 57 | 3 (one PMM11 summary, two CPU22 workarounds; see below) | 0 |
-| 2026-12-18-nordic | 60 Nordic records spread over all 23 Nordic source documents, 1 to 3 each (seed 2026121861) | 58 (22 with a revision the page does not settle; see below) | 2 (two workaround steps) | 0 |
+| 2026-12-18-nordic | 60 Nordic records spread over all 23 Nordic source documents, 1 to 3 each (seed 2026121861) | 58 (22 with a revision the page does not settle; see below) | 2 (two workaround steps, shared by 10 records and fixed in #406) | 0 |
 
 ### What the 60-record rounds show
 
@@ -98,6 +98,10 @@ errata sheet, read through a text copy of the vendor's PDF.
   - `nordic-nrf91-161-usart-tasks-resume-starts-uarte`: clearing ERRORSRC is
     a separate step in the record, but on the page it applies only when
     RXENABLE reads 1.
+
+  Both texts are shared by every SoC that lists the anomaly (seven nRF52
+  records for the first, three nRF91 records for the second). All ten pages
+  carry the same wording, and the ten records were fixed in #406.
 
   Records from one document are not independent, so no bound like the
   60-document ones above can be given. Read as if they were independent, 2 in
