@@ -68,7 +68,8 @@ def section(text: str, ref: str) -> list[str]:
         line = line.replace("\f", "")
         if cont.match(line):
             continue
-        if out and HEADING.match(line):
+        # a page that carries on the same erratum repeats its heading
+        if out and HEADING.match(line) and not key.match(line):
             break
         if not line.strip() or NOISE.search(line):
             continue
