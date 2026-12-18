@@ -36,6 +36,7 @@ in its own pull request.
 | 2026-12-16-st | 60 ST records, one from each of 60 random documents (seed 2026121660) | 60 | 0 | 0 |
 | 2026-12-16-ti | 60 TI records, one from each of 60 random documents (seed 2026121660) | 60 | 0 | 0 |
 | 2026-12-18-msp430 | 60 MSP430 records, one from each of 60 random MSP430 documents (seed 2026121860) | 57 | 3 (one PMM11 summary, two CPU22 workarounds; see below) | 0 |
+| 2026-12-18-nordic | 60 Nordic records spread over all 23 Nordic source documents, 1 to 3 each (seed 2026121861) | 58 (22 with a revision the page does not settle; see below) | 2 (two workaround steps) | 0 |
 
 ### What the 60-record rounds show
 
@@ -85,6 +86,30 @@ errata sheet, read through a text copy of the vendor's PDF.
     error, and the bound says less than its number suggests. These shared
     texts need checking against every sheet that carries them, and the
     records are fixed in their own pull request.
+- **Nordic round (2026-12-18):** Nordic's errata come from only 23 source
+  documents (one per SoC revision, each a set of web pages, one per anomaly),
+  so 60 documents cannot be drawn. The 60 records were spread as evenly as
+  possible over all 23 (`pick --vendor nordic --by-document --total 60`):
+  three from most, two or one from the smallest. Each was read against its
+  own anomaly page. 58 matched and 2 did not:
+  - `nordic-nrf52-811-debug-ctrl-ap-erase-wdt-timeout`: the page's only
+    workaround is "Try again."; the record adds a second step drawn from the
+    page's Consequences section.
+  - `nordic-nrf91-161-usart-tasks-resume-starts-uarte`: clearing ERRORSRC is
+    a separate step in the record, but on the page it applies only when
+    RXENABLE reads 1.
+
+  Records from one document are not independent, so no bound like the
+  60-document ones above can be given. Read as if they were independent, 2 in
+  60 would give a one-sided 95% upper bound of 10.1%, which understates the
+  real uncertainty.
+
+  A page settles the revision it covers and, where it says so, the revision
+  the anomaly was inherited from. It never says which revision fixed an
+  anomaly. So in 22 of the 58 matches one revision field was not checked: the
+  fixed revision (14 records, all `2`) or Revision 1 on a Revision 3 page
+  (8 records). Those values rest on the importer's reading of the other
+  revisions' documents; each such entry says so in its note.
 - **TI revision tables:** on 2026-12-15, 729 of the 8,041 TI records had a partial
   revision list or a fixed revision. All of them are checked on every CI run
   against their PDF's summary table read with its layout

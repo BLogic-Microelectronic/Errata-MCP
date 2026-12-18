@@ -84,11 +84,3 @@ def test_pick_by_document_and_family():
     assert len(entries) == 4
     assert sum(e["document_id"] == "A1" for e in entries) == 2
 
-
-def test_only_nordic_errata_pages_are_fetched():
-    mod = _module()
-    assert mod._is_nordic_page(
-        "https://docs.nordicsemi.com/r/bundle/errata_nrf52805_rev2/page/err/nrf52805/rev2/latest/anomaly_805_15.html"
-    )
-    assert not mod._is_nordic_page("https://example.com/anomaly.html")
-    assert not mod._is_nordic_page("http://docs.nordicsemi.com/r/bundle/errata_x/page/err/a.html")

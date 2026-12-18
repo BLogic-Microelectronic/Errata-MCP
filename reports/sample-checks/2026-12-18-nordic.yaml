@@ -25,7 +25,7 @@ entries:
     title: SAADC CALIBRATEOFFSET during sampling writes wrong samples
     workaround_status: available
     steps: 1
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf52-805-flash-nvmc-during-pofwarn-hangs
   file: data/nordic/nrf52/errata-nrf52805.yaml
@@ -43,7 +43,7 @@ entries:
     title: Flash write or erase during POFWARN can hang the CPU
     workaround_status: available
     steps: 2
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf52-805-gpio-gpiote-in-event-twice
   file: data/nordic/nrf52/errata-nrf52805.yaml
@@ -61,7 +61,7 @@ entries:
     title: GPIOTE IN event can fire more than once for one edge
     workaround_status: available
     steps: 2
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf52-810-adc-started-not-fired-ppi-short-tacq
   file: data/nordic/nrf52/errata-nrf52810.yaml
@@ -78,8 +78,8 @@ entries:
     title: SAADC STARTED event missing when started through PPI with short TACQ
     workaround_status: available
     steps: 1
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf52-810-clock-hfclkstarted-twice
   file: data/nordic/nrf52/errata-nrf52810.yaml
   document_id: nRF52810-Rev1-Errata
@@ -95,8 +95,9 @@ entries:
     title: CLOCK HFCLKSTARTED can be generated twice
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: Step 2 is a little broader than the page, which says to disregard HFCLKSTAT after the first EVENTS_HFCLKSTARTED.
+    The page names no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf52-810-clock-lfrc-offset-after-calibration
   file: data/nordic/nrf52/errata-nrf52810.yaml
   document_id: nRF52810-Rev1-Errata
@@ -112,8 +113,8 @@ entries:
     title: LFRC frequency can be off after calibration
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf52-810-clock-rcosc-ctiv-default-wrong
   file: data/nordic/nrf52/errata-nrf52810.yaml
   document_id: nRF52810-Rev3-Errata
@@ -131,8 +132,8 @@ entries:
     title: CLOCK RCOSC32KICALLENGTH is loaded with a wrong value at reset
     workaround_status: available
     steps: 1
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names Revision 3 and says it was inherited from Revision 2, so Revision 1 was not checked.
 - record: nordic-nrf52-810-comparator-comp-static-current
   file: data/nordic/nrf52/errata-nrf52810.yaml
   document_id: nRF52810-Rev3-Errata
@@ -150,8 +151,10 @@ entries:
     title: COMP can leave about 300 uA of extra current
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: Step 1 (hysteresis) comes from the page's Conditions section, which recommends it; the Workaround section
+    has the avoidance advice in the summary and the 0x40013FFC sequence in step 2. The page names Revision 3 and
+    says it was inherited from Revision 2, so Revision 1 was not checked.
 - record: nordic-nrf52-810-radio-crc-whitening-address
   file: data/nordic/nrf52/errata-nrf52810.yaml
   document_id: nRF52810-Rev3-Errata
@@ -169,8 +172,8 @@ entries:
     title: RADIO reports CRC errors with whitening on and address in the CRC
     workaround_status: none
     steps: 0
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names Revision 3 and says it was inherited from Revision 2, so Revision 1 was not checked.
 - record: nordic-nrf52-811-adc-scan-to-single-no-events
   file: data/nordic/nrf52/errata-nrf52811.yaml
   document_id: nRF52811-Rev2-Errata
@@ -187,7 +190,7 @@ entries:
     title: SAADC stops generating events after switching from several channels to one
     workaround_status: available
     steps: 3
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf52-811-debug-ctrl-ap-erase-wdt-timeout
   file: data/nordic/nrf52/errata-nrf52811.yaml
@@ -205,8 +208,10 @@ entries:
     title: Full flash erase through CTRL-AP can fail when the WDT is running
     workaround_status: partial
     steps: 2
-  verdict: null
-  note: null
+  verdict: mismatch
+  note: The page's whole workaround is "Try again." Step 2 (do not combine a WDT timeout below 1 ms with UICR APPROTECT)
+    is drawn from the Consequences section and is not given as a workaround, so the record has one step the page
+    does not.
 - record: nordic-nrf52-811-radio-rssi-temperature-offset
   file: data/nordic/nrf52/errata-nrf52811.yaml
   document_id: nRF52811-Rev2-Errata
@@ -223,7 +228,7 @@ entries:
     title: RADIO RSSI is outside its accuracy at low and high temperature
     workaround_status: available
     steps: 2
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf52-820-flash-debugger-erase-write-cpu-running
   file: data/nordic/nrf52/errata-nrf52820.yaml
@@ -241,7 +246,7 @@ entries:
     title: Flash erase or write from a debugger fails while the CPU runs
     workaround_status: available
     steps: 1
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf52-820-radio-modecnf0-dtx-readback
   file: data/nordic/nrf52/errata-nrf52820.yaml
@@ -259,7 +264,7 @@ entries:
     title: RADIO MODECNF0 DTX reads back a wrong value
     workaround_status: available
     steps: 1
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf52-820-radio-phyend-late-no-cteinfo
   file: data/nordic/nrf52/errata-nrf52820.yaml
@@ -277,7 +282,7 @@ entries:
     title: RADIO PHYEND comes 16 us late for some direction finding setups
     workaround_status: available
     steps: 1
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf52-832-nfc-ficr-nfcid1-0x88
   file: data/nordic/nrf52/errata-nrf52832.yaml
@@ -294,8 +299,8 @@ entries:
     title: NFCT fails with a double-size NFCID1 from FICR containing 0x88
     workaround_status: available
     steps: 1
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf52-832-radio-address-match-zero-msbs
   file: data/nordic/nrf52/errata-nrf52832.yaml
   document_id: nRF52832-Rev1-Errata
@@ -311,8 +316,9 @@ entries:
     title: RADIO matches some access addresses with zero bytes immediately
     workaround_status: available
     steps: 1
-  verdict: null
-  note: null
+  verdict: match
+  note: The record leaves out the page's other option, the ESB and Gazell libraries of SDK v14.0.0 or later. The
+    page names no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf52-832-radio-crc-errors-some-addresses
   file: data/nordic/nrf52/errata-nrf52832.yaml
   document_id: nRF52832-Rev1-Errata
@@ -328,8 +334,9 @@ entries:
     title: RADIO has high CRC error rates for some access addresses
     workaround_status: available
     steps: 1
-  verdict: null
-  note: null
+  verdict: match
+  note: The record does not say that the page warns the register write reduces sensitivity by 3 dB. The page names
+    no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf52-832-adc-end-event-early-after-calibration
   file: data/nordic/nrf52/errata-nrf52832.yaml
   document_id: nRF52832-Rev3-Errata
@@ -347,8 +354,8 @@ entries:
     title: SAADC END event can fire early after offset calibration
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names Revision 3 and says it was inherited from Revision 2, so Revision 1 was not checked.
 - record: nordic-nrf52-832-clock-lfrc-offset-after-calibration
   file: data/nordic/nrf52/errata-nrf52832.yaml
   document_id: nRF52832-Rev3-Errata
@@ -366,8 +373,8 @@ entries:
     title: LFRC frequency can be off after calibration
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names Revision 3 and says it was inherited from Revision 2, so Revision 1 was not checked.
 - record: nordic-nrf52-832-clock-registers-not-reset
   file: data/nordic/nrf52/errata-nrf52832.yaml
   document_id: nRF52832-Rev3-Errata
@@ -385,8 +392,8 @@ entries:
     title: Some CLOCK registers keep their values across several reset types
     workaround_status: available
     steps: 1
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names Revision 3 and says it was inherited from Revision 2, so Revision 1 was not checked.
 - record: nordic-nrf52-833-adc-static-current-scan-mode
   file: data/nordic/nrf52/errata-nrf52833.yaml
   document_id: nRF52833-Rev2-Errata
@@ -403,7 +410,7 @@ entries:
     title: SAADC draws about 400 uA after being disabled or stopped in scan mode
     workaround_status: available
     steps: 3
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf52-833-clock-registers-not-reset
   file: data/nordic/nrf52/errata-nrf52833.yaml
@@ -421,7 +428,7 @@ entries:
     title: Some CLOCK registers keep their values across several reset types
     workaround_status: available
     steps: 1
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf52-833-spi-spis-timing-values
   file: data/nordic/nrf52/errata-nrf52833.yaml
@@ -439,7 +446,7 @@ entries:
     title: SPIS timing values in the Product Specification are wrong
     workaround_status: available
     steps: 1
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf52-clock-hfclkstarted-twice
   file: data/nordic/nrf52/errata-nrf52840.yaml
@@ -456,8 +463,8 @@ entries:
     title: HFCLKSTARTED can fire twice and HFCLKSTAT can be wrong
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf52-clock-lfrc-offset-after-calibration
   file: data/nordic/nrf52/errata-nrf52840.yaml
   document_id: nRF52840-Rev1-Errata
@@ -473,8 +480,8 @@ entries:
     title: LFRC frequency is off after calibration if the CPU sleeps during it
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf52-power-no-startup-high-voltage
   file: data/nordic/nrf52/errata-nrf52840.yaml
   document_id: nRF52840-Rev1-Errata
@@ -490,8 +497,8 @@ entries:
     title: Device may not start up in high voltage mode
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf52-radio-modecnf0-dtx-readback
   file: data/nordic/nrf52/errata-nrf52840.yaml
   document_id: nRF52840-Rev3-Errata
@@ -509,8 +516,8 @@ entries:
     title: RADIO MODECNF0 DTX reads back a wrong value
     workaround_status: available
     steps: 1
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names Revision 3 and says it was inherited from Revision 2, so Revision 1 was not checked.
 - record: nordic-nrf52-spi-spim3-tx-data-corrupted
   file: data/nordic/nrf52/errata-nrf52840.yaml
   document_id: nRF52840-Rev3-Errata
@@ -528,8 +535,8 @@ entries:
     title: SPIM3 transmit data can be corrupted by CPU access to the same RAM block
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names Revision 3 and says it was inherited from Revision 2, so Revision 1 was not checked.
 - record: nordic-nrf53-clock-lfrc-calibration-skipped
   file: data/nordic/nrf53/errata-nrf5340.yaml
   document_id: nRF5340-Rev1-Errata
@@ -545,7 +552,7 @@ entries:
     title: LFRC calibration can be skipped without a DONE event
     workaround_status: available
     steps: 1
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf53-core-network-core-malfunction-after-sleep
   file: data/nordic/nrf53/errata-nrf5340.yaml
@@ -562,7 +569,7 @@ entries:
     title: Network core can malfunction after both CPUs sleep
     workaround_status: partial
     steps: 3
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf53-crypto-ccm-cte-packet-decrypt-fails
   file: data/nordic/nrf53/errata-nrf5340.yaml
@@ -579,7 +586,7 @@ entries:
     title: CCM on-the-fly decryption fails for direction finding packets
     workaround_status: available
     steps: 2
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf54l-l05-power-system-on-sleep-current
   file: data/nordic/nrf54l/errata-nrf54l05.yaml
@@ -596,8 +603,8 @@ entries:
     title: System ON sleep current is about twice the expected value
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf54l-l05-core-vpr-cleared-events-retrigger
   file: data/nordic/nrf54l/errata-nrf54l05.yaml
   document_id: nRF54L05-Rev2-Errata
@@ -614,7 +621,7 @@ entries:
     title: VPR events cleared after a CSR trigger fire again on the next CNT0 event
     workaround_status: available
     steps: 3
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf54l-l05-power-debug-reset-in-system-off
   file: data/nordic/nrf54l/errata-nrf54l05.yaml
@@ -632,7 +639,7 @@ entries:
     title: The device can reset during debugging in emulated System OFF
     workaround_status: partial
     steps: 1
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf54l-l05-spi-spim-cpha0-wrong-mosi-data
   file: data/nordic/nrf54l/errata-nrf54l05.yaml
@@ -650,7 +657,7 @@ entries:
     title: SPIM sends wrong data with CPHA 0, PRESCALER above 2 and a leading 1 bit
     workaround_status: available
     steps: 4
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf54l-l10-power-system-on-sleep-current
   file: data/nordic/nrf54l/errata-nrf54l10.yaml
@@ -667,8 +674,8 @@ entries:
     title: System ON sleep current is about twice the expected value
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf54l-l10-gpio-analog-pins-short-at-por
   file: data/nordic/nrf54l/errata-nrf54l10.yaml
   document_id: nRF54L10-Rev2-Errata
@@ -685,7 +692,7 @@ entries:
     title: Analog-capable P1 pins can short together or to ground during power-on reset
     workaround_status: available
     steps: 2
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf54l-l10-gpio-sense-fast-toggle-idle-current
   file: data/nordic/nrf54l/errata-nrf54l10.yaml
@@ -703,7 +710,7 @@ entries:
     title: Fast toggles on a sensed wake-up pin can leave about 300 µA of extra idle current
     workaround_status: available
     steps: 2
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf54l-l10-system-egu-dppi0-security
   file: data/nordic/nrf54l/errata-nrf54l10.yaml
@@ -721,7 +728,7 @@ entries:
     title: EGU interrupts take the security setting of DPPI channel 0
     workaround_status: available
     steps: 2
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf54l-power-system-on-sleep-current
   file: data/nordic/nrf54l/errata-nrf54l15.yaml
@@ -738,8 +745,8 @@ entries:
     title: System ON sleep current is about twice the expected value
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf54l-radio-gpio-p1-radiated-emissions
   file: data/nordic/nrf54l/errata-nrf54l15.yaml
   document_id: nRF54L15-Rev1-Errata
@@ -755,8 +762,8 @@ entries:
     title: Routing GPIOs P1.09 to P1.12 on the PCB can raise radiated emissions
     workaround_status: available
     steps: 4
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf54l-core-vpr-cleared-events-retrigger
   file: data/nordic/nrf54l/errata-nrf54l15.yaml
   document_id: nRF54L15-Rev2-Errata
@@ -773,7 +780,7 @@ entries:
     title: VPR events cleared after a CSR trigger fire again on the next CNT0 event
     workaround_status: available
     steps: 3
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf54l-system-egu-dppi0-security
   file: data/nordic/nrf54l/errata-nrf54l15.yaml
@@ -791,7 +798,7 @@ entries:
     title: EGU interrupts take the security setting of DPPI channel 0
     workaround_status: available
     steps: 2
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf54l-lm20a-crypto-ccm-maclen-zero-stall
   file: data/nordic/nrf54l/errata-nrf54lm20a.yaml
@@ -808,8 +815,8 @@ entries:
     title: CCM can stall when the MAC length is set to 0
     workaround_status: available
     steps: 1
-  verdict: null
-  note: null
+  verdict: match
+  note: The step copies the page's workaround (MODE.MACLEN=M4); the page itself names CONFIG.MACLEN=M0 in its Symptoms.
 - record: nordic-nrf54l-lm20a-dma-easydma-amount-after-match
   file: data/nordic/nrf54l/errata-nrf54lm20a.yaml
   document_id: nRF54LM20A-Rev1-Errata
@@ -825,7 +832,7 @@ entries:
     title: DMA.RX.AMOUNT does not give the match position after a MATCH event
     workaround_status: none
     steps: 0
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf54l-lm20a-i2c-twim-disable-during-stretch
   file: data/nordic/nrf54l/errata-nrf54lm20a.yaml
@@ -842,7 +849,7 @@ entries:
     title: TWIM stops responding if it is disabled while a peer stretches the clock
     workaround_status: partial
     steps: 1
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf54l-lm20b-reset-soft-reset-incomplete
   file: data/nordic/nrf54l/errata-nrf54lm20b.yaml
@@ -859,7 +866,7 @@ entries:
     title: A soft reset can leave parts of the device not reset
     workaround_status: available
     steps: 3
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf54l-lm20b-spi-spim-cpha0-wrong-mosi-data
   file: data/nordic/nrf54l/errata-nrf54lm20b.yaml
@@ -876,7 +883,7 @@ entries:
     title: SPIM sends wrong data with CPHA 0, PRESCALER above 2 and a leading 1 bit
     workaround_status: available
     steps: 4
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf54l-lm20b-system-egu-dppi0-security
   file: data/nordic/nrf54l/errata-nrf54lm20b.yaml
@@ -893,8 +900,8 @@ entries:
     title: EGU interrupts take the security setting of DPPI channel 0
     workaround_status: available
     steps: 2
-  verdict: null
-  note: null
+  verdict: match
+  note: The page text was read partly paraphrased; what was read supports both steps.
 - record: nordic-nrf91-151-clock-lfxo-startup-fails
   file: data/nordic/nrf91/errata-nrf9151.yaml
   document_id: nRF9151-Rev2-Errata
@@ -911,7 +918,7 @@ entries:
     title: LFXO does not start, so the LTE modem does not work
     workaround_status: available
     steps: 2
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf91-151-flash-ram-code-stalls-during-erase
   file: data/nordic/nrf91/errata-nrf9151.yaml
@@ -929,7 +936,7 @@ entries:
     title: Code running from RAM stalls while the NVMC erases a flash page
     workaround_status: none
     steps: 0
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf91-151-uicr-code-access-after-uicr-wrong
   file: data/nordic/nrf91/errata-nrf9151.yaml
@@ -947,7 +954,7 @@ entries:
     title: A code memory access right after a UICR access returns the UICR data
     workaround_status: available
     steps: 4
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf91-160-rng-cc310-trng-wrong-config
   file: data/nordic/nrf91/errata-nrf9160.yaml
@@ -964,8 +971,8 @@ entries:
     title: CryptoCell TRNG is misconfigured on early revision 1 samples
     workaround_status: available
     steps: 1
-  verdict: null
-  note: null
+  verdict: match
+  note: The page names no revision that fixed the anomaly, so fixed_in_revision 2 was not checked.
 - record: nordic-nrf91-160-adc-scan-to-single-channel-lockup
   file: data/nordic/nrf91/errata-nrf9160.yaml
   document_id: nRF9160-Rev2-Errata
@@ -982,7 +989,7 @@ entries:
     title: SAADC locks up when switching from scan mode to one channel
     workaround_status: available
     steps: 2
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf91-160-gpio-latch-set-on-pin-cnf
   file: data/nordic/nrf91/errata-nrf9160.yaml
@@ -1000,7 +1007,7 @@ entries:
     title: GPIO LATCH bit is set when INPUT and SENSE are written together
     workaround_status: available
     steps: 2
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf91-160-i2s-stop-leaves-high-current
   file: data/nordic/nrf91/errata-nrf9160.yaml
@@ -1018,7 +1025,7 @@ entries:
     title: I2S draws about 900 uA after the STOP task
     workaround_status: available
     steps: 2
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf91-161-flash-page-erase-crash-single-step
   file: data/nordic/nrf91/errata-nrf9161.yaml
@@ -1035,7 +1042,7 @@ entries:
     title: Single-stepping a page erase in a debug session crashes the CPU
     workaround_status: available
     steps: 1
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf91-161-i2s-stop-leaves-high-current
   file: data/nordic/nrf91/errata-nrf9161.yaml
@@ -1052,7 +1059,7 @@ entries:
     title: I2S draws about 900 uA after the STOP task
     workaround_status: available
     steps: 2
-  verdict: null
+  verdict: match
   note: null
 - record: nordic-nrf91-161-usart-tasks-resume-starts-uarte
   file: data/nordic/nrf91/errata-nrf9161.yaml
@@ -1069,5 +1076,7 @@ entries:
     title: UARTE transmits as soon as it is enabled after TASKS_RESUME or STARTRX/STARTTX
     workaround_status: available
     steps: 3
-  verdict: null
-  note: null
+  verdict: mismatch
+  note: Step 3 clears ERRORSRC every time. On the page "Clear ERRORSRC register." is a sub-step under "If RXENABLE
+    reads '1':", after waiting for RXENABLE to read 0, so it belongs inside step 2. The register offsets 0x568 and
+    0x564 are right.

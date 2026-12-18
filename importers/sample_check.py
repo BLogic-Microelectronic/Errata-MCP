@@ -35,13 +35,11 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
-import html.parser
 import importlib.util
 import random
 import re
 import subprocess
 import sys
-import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -269,61 +267,6 @@ def excerpt(text: str, where: str, page: int | None) -> list[str]:
     return [re.sub(r" {3,}", "  ", line.rstrip()) for line in out if line.strip()]
 
 
-NORDIC_PAGE = re.compile(
-    r"^https://docs\.nordicsemi\.com/r/bundle/errata_[a-z0-9_]+/page/err/[a-z0-9/_.-]+\.html$"
-)
-
-
-def _is_nordic_page(url: str) -> bool:
-    return bool(NORDIC_PAGE.match(url))
-
-
-class _TextOf(html.parser.HTMLParser):
-    """The visible text of an HTML page, one block per line."""
-
-    BLOCKS = {"p", "li", "h1", "h2", "h3", "h4", "tr", "div", "pre", "br", "td"}
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.parts: list[str] = []
-        self.skip = 0
-
-    def handle_starttag(self, tag: str, attrs) -> None:  # noqa: ANN001
-        if tag in ("script", "style", "nav", "header", "footer"):
-            self.skip += 1
-        if tag in self.BLOCKS:
-            self.parts.append("\n")
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag in ("script", "style", "nav", "header", "footer") and self.skip:
-            self.skip -= 1
-        if tag in self.BLOCKS:
-            self.parts.append("\n")
-
-    def handle_data(self, data: str) -> None:
-        if not self.skip:
-            self.parts.append(data)
-
-
-def nordic_page_text(url: str) -> list[str]:
-    """The text of one Nordic anomaly page, from its first line about the anomaly."""
-    if not _is_nordic_page(url):
-        raise ValueError(f"not a Nordic errata page: {url}")
-    with urllib.request.urlopen(url, timeout=60) as resp:  # noqa: S310 - fixed host
-        page = resp.read().decode("utf-8", "replace")
-    parser = _TextOf()
-    parser.feed(page)
-    lines = [
-        re.sub(r"\s+", " ", line).strip() for line in "".join(parser.parts).splitlines()
-    ]
-    lines = [line for line in lines if line]
-    start = next(
-        (i for i, line in enumerate(lines) if line.startswith("This anomaly applies")),
-        0,
-    )
-    return lines[max(0, start - 2) :]
-
-
 def print_excerpts(reports: list[Path], pdf_dir: Path, fetch: bool) -> int:
     st = _source_tables()
     manifest = st.sources.load_manifest(ROOT / "sources")
@@ -344,19 +287,7 @@ def print_excerpts(reports: list[Path], pdf_dir: Path, fetch: bool) -> int:
             )
             doc = docs.get(e["document_id"])
             if doc is None:
-                url = str(e.get("url") or "")
-                if _is_nordic_page(url):
-                    if not fetch:
-                        print("(a Nordic web page; run with --fetch to print it)")
-                        continue
-                    try:
-                        lines = nordic_page_text(url)
-                    except Exception as exc:  # noqa: BLE001 - report and go on
-                        print(f"(could not read the page: {exc})")
-                        continue
-                    print("\n".join(lines[:EXCERPT_LINES * 2]) or "(empty page)")
-                    continue
-                print("(not an ST or TI PDF in sources/, or a Nordic page)")
+                print("(not an ST or TI PDF in sources/)")
                 continue
             try:
                 text = st.pdf_to_text(st.cached_pdf(doc, pdf_dir, fetch))
