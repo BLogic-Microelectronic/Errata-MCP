@@ -573,12 +573,12 @@ records:
   peripheral: clock
   title: MCLK can run too fast for a few microseconds after LPM3 or LPM4
   description_summary: On exit from LPM3 or LPM4 the DCO runs above its set frequency for up to 6 us. Normally the low-side
-    SVS/SVM hide this with a 150 us mask, but with them off or in full-performance mode and MCLK from the DCO above 4, 7,
-    11 or 14 MHz (core levels 0 to 3), the mask lasts only 2 us and MCLK can be out of spec for 4 us.
+    SVS/SVM hide this with a 150 us mask, but with them off or in full-performance mode and MCLK from the DCO above 5, 7.5,
+    10 or 12.5 MHz (core levels 0 to 3), the mask lasts only 2 us and MCLK can be out of spec for 4 us.
   trigger_conditions:
   - Wake-up from LPM3 or LPM4
   - The low-side SVS and SVM are off or in full-performance mode
-  - MCLK comes from the DCO above 4, 7, 11 or 14 MHz at core level 0, 1, 2 or 3
+  - MCLK comes from the DCO above 5, 7.5, 10 or 12.5 MHz at core level 0, 1, 2 or 3
   impact: functional
   workaround:
     status: available
@@ -620,12 +620,12 @@ records:
   impact: functional
   workaround:
     status: available
-    summary: Source SMCLK from XT2, or halt SMCLK peripherals before LPM3/LPM4 and wait 32 to 100 cycles after wake-up before
+    summary: Source SMCLK from XT2, or halt SMCLK peripherals before LPM3/LPM4 and wait 32 to 80 cycles after wake-up before
       re-enabling them.
     steps:
     - 'Option 1: use XT2 instead of the DCO as the SMCLK source.'
     - 'Option 2: keep SMCLKREQEN set in UCSCTL8, halt or disable SMCLK-dependent modules before LPM3/LPM4, and after wake-up
-      wait 32, 48, 80 or 100 cycles (core level 0 to 3) before re-enabling them.'
+      wait 32, 48, 64 or 80 cycles (core level 0 to 3) before re-enabling them.'
   detectability: static
   source:
     document_id: SLAZ334
@@ -1996,8 +1996,9 @@ records:
     status: available
     summary: Handled by the TI compiler with --silicon_errata=CPU22 and by MSP430-GCC from 4.9 build 167; IAR is not affected.
     steps:
-    - Avoid @PC source operands in hand-written assembly.
-    - With the TI MSP430 compiler v4.0.x or later, add --silicon_errata=CPU22 to the compiler and assembler options.
+    - With the TI MSP430 compiler tools (Code Composer Studio) v4.0.x or later, add --silicon_errata=CPU22 to the compiler
+      or assembler options.
+    - With MSP430-GCC, use 4.9 build 167 or later.
     handled_by:
     - component: iar-ew430
       note: not affected (the document lists IAR as not affected)

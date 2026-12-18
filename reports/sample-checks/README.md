@@ -35,7 +35,7 @@ in its own pull request.
 | 2026-12-15-ti | 60 TI records, 4 from each of 15 random data files | 60 (4 first left unverifiable, then settled by the table checks below) | 0 | 0 |
 | 2026-12-16-st | 60 ST records, one from each of 60 random documents (seed 2026121660) | 60 | 0 | 0 |
 | 2026-12-16-ti | 60 TI records, one from each of 60 random documents (seed 2026121660) | 60 | 0 | 0 |
-| 2026-12-18-msp430 | 60 MSP430 records, one from each of 60 random MSP430 documents (seed 2026121860) | 57 | 3 (one PMM11 summary, two CPU22 workarounds; see below) | 0 |
+| 2026-12-18-msp430 | 60 MSP430 records, one from each of 60 random MSP430 documents (seed 2026121860) | 57 | 3 (one PMM11 summary, two CPU22 workarounds; shared by 332 records, fixed in #408) | 0 |
 | 2026-12-18-nordic | 60 Nordic records spread over all 23 Nordic source documents, 1 to 3 each (seed 2026121861) | 58 (22 with a revision the page does not settle; see below) | 2 (two workaround steps, shared by 10 records and fixed in #406) | 0 |
 
 ### What the 60-record rounds show
@@ -83,9 +83,18 @@ errata sheet, read through a text copy of the vendor's PDF.
     the workaround above, and the 175 PMM11 and 175 PMM12 records each share
     one summary and one set of steps. A wrong shared text is wrong on every
     sheet whose wording differs, so two of the three mismatches are one
-    error, and the bound says less than its number suggests. These shared
-    texts need checking against every sheet that carries them, and the
-    records are fixed in their own pull request.
+    error, and the bound says less than its number suggests.
+  - **Fixed (#408):** the section of each erratum was read from every sheet
+    that carries it (`importers/ti/section_variants.py`, run in CI). All 300
+    CPU22 sheets give only the compiler table, so the "avoid @PC" step was
+    taken out of every CPU22 record and the MSP430-GCC row added as a step.
+    The same 32 sheets (SLAZ274, SLAZ275, SLAZ317 to SLAZ337, SLAZ446,
+    SLAZ447, SLAZ490 to SLAZ496) give PMM11 thresholds of 5, 7.5, 10 and
+    12.5 MHz and PMM12 waits of 32, 48, 64 or 80 cycles; their 64 records now
+    say so, and the other 143 sheets keep 4, 7, 11 and 14 MHz and 32, 48, 80
+    or 100 cycles. `tests/query/test_ti_msp430_shared_texts.py` keeps each
+    record on its own sheet's values. Other MSP430 errata that share one text
+    across many sheets have not been read sheet by sheet.
 - **Nordic round (2026-12-18):** Nordic's errata come from only 23 source
   documents (one per SoC revision, each a set of web pages, one per anomaly),
   so 60 documents cannot be drawn. The 60 records were spread as evenly as

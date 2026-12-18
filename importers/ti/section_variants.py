@@ -35,6 +35,8 @@ MAX_LINES = 70
 NOISE = re.compile(
     r"Copyright|Submit Document Feedback|www\.ti\.com|Errata$|Advisory Descriptions"
     r"|^\s*\d+\s*$|^\s*SLAZ\d+"
+    # page footer: "16  MSP430F6720 Microcontroller  SLAZ338AF – OCTOBER 2012 – ..."
+    r"|\bSLAZ\d+[A-Z]*\s+[–-]\s+[A-Z]+ \d{4}"
 )
 
 

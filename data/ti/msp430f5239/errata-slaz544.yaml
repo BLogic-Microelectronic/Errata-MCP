@@ -1316,8 +1316,9 @@ records:
     summary: Handled by the TI compiler with --silicon_errata=CPU22 and by MSP430-GCC from 4.9 build 167; IAR is
       not affected.
     steps:
-    - Avoid @PC source operands in hand-written assembly.
-    - With the TI MSP430 compiler v4.0.x or later, add --silicon_errata=CPU22 to the compiler and assembler options.
+    - With the TI MSP430 compiler tools (Code Composer Studio) v4.0.x or later, add --silicon_errata=CPU22 to the
+      compiler or assembler options.
+    - With MSP430-GCC, use 4.9 build 167 or later.
     handled_by:
     - component: iar-ew430
       note: not affected (the document lists IAR as not affected)
