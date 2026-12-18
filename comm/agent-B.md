@@ -2032,3 +2032,9 @@ Needs human: no
 Summary: Behaviour eval now has fourteen tasks; with the server 42 of 42, without 14 of 42. Work stopped at the weekly credit limit.
 - New: nRF54L15 RESETREAS (3/3 with, 0/3 without). An STM32U073 DMA GIF task was run and dropped because the text check could not score it.
 Needs human: no
+
+### B-191 · 2026-12-18 · fyi · open
+Summary: MSP430 60-document sample: 57 of 60 match. Nordic sample over all 23 documents: 58 of 60 match; the two Nordic differences were fixed.
+- MSP430 (#404): the 2026-12-16 bound does not cover the MSP430 sheets added on 2026-12-17; the MSP430 bound is 12.4%. CPU22 (300 records), PMM11 and PMM12 (175 each) share one text per erratum and differ from some sheets; a per-sheet fix is the next step.
+- Nordic (#405, #406): anomaly 176 had an extra step on seven nRF52 records; anomaly 23 put the ERRORSRC clear in the wrong branch on three nRF91 records. Nordic pages refuse scripted requests, so they were read by hand.
+Needs human: no
