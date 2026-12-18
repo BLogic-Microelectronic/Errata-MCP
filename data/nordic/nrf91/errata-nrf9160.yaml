@@ -287,13 +287,12 @@ records:
   workaround:
     status: available
     summary: Before enabling the UARTE, check its undocumented TXENABLE and RXENABLE registers and stop the transmitter
-      and receiver if set.
+      and receiver if set; ERRORSRC is cleared only when the receiver had to be stopped.
     steps:
     - Read TXENABLE (offset 0x568 of the UARTE instance, e.g. 0x40008568 for UARTE0 non-secure); if it is 1, trigger
       TASKS_STOPTX.
-    - Read RXENABLE (offset 0x564); if it is 1, enable the UARTE, trigger TASKS_STOPRX and wait until RXENABLE reads
-      0.
-    - Clear ERRORSRC.
+    - Read RXENABLE (offset 0x564); if it is 1, enable the UARTE, trigger TASKS_STOPRX, wait until RXENABLE reads 0,
+      then clear the ERRORSRC register.
   detectability: static
   impact: functional
   source:

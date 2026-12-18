@@ -228,11 +228,9 @@ records:
   - A full erase is requested through CTRL-AP
   workaround:
     status: partial
-    summary: Retry the erase. Avoid WDT timeouts under 1 ms together with APPROTECT, since that combination
-      may block erase permanently.
+    summary: Try the erase again. The document gives no other workaround.
     steps:
     - If the CTRL-AP erase fails, try it again.
-    - Do not combine a WDT timeout below 1 ms with UICR APPROTECT.
   detectability: static
   impact: hang_or_reset
   source:
