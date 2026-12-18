@@ -113,7 +113,18 @@ def pick(
     only: set[str] | None = None,
     vendors: set[str] | None = None,
     families: list[str] | None = None,
+    by_document: bool = False,
+    total: int | None = None,
 ) -> list[dict[str, Any]]:
+    """Draw ``docs`` documents (all when None), then records from each.
+
+    A document is a data file, or with ``by_document`` one source document
+    within a data file (a file can cite several revisions of an errata
+    sheet). Each document gives ``per_doc`` records, or with ``total`` the
+    documents share ``total`` records as evenly as their sizes allow: every
+    document gets the same number where it has enough, and the remainder goes
+    to documents drawn at random.
+    """
     rng = random.Random(seed)
     names = sorted(
         f
@@ -125,12 +136,24 @@ def pick(
     )
     if docs is not None and docs < len(names):
         names = sorted(rng.sample(names, docs))
-    entries = []
+    groups: list[tuple[str, list[dict[str, Any]]]] = []
     for name in names:
         records = sorted(files[name], key=lambda r: r["id"])
-        for record in sorted(
-            rng.sample(records, min(per_doc, len(records))), key=lambda r: r["id"]
-        ):
+        if by_document:
+            docs_in_file: dict[str, list[dict[str, Any]]] = {}
+            for r in records:
+                key = str((r.get("source") or {}).get("document_id"))
+                docs_in_file.setdefault(key, []).append(r)
+            groups.extend((name, docs_in_file[k]) for k in sorted(docs_in_file))
+        else:
+            groups.append((name, records))
+    if total is None:
+        counts = [min(per_doc, len(g)) for _, g in groups]
+    else:
+        counts = _spread(total, [len(g) for _, g in groups], rng)
+    entries = []
+    for (name, records), count in zip(groups, counts):
+        for record in sorted(rng.sample(records, count), key=lambda r: r["id"]):
             source = record.get("source") or {}
             entries.append(
                 {
@@ -148,6 +171,19 @@ def pick(
                 }
             )
     return entries
+
+
+def _spread(total: int, sizes: list[int], rng: random.Random) -> list[int]:
+    """Split ``total`` over groups of these sizes as evenly as possible."""
+    total = min(total, sum(sizes))
+    level = 0
+    while sum(min(n, level + 1) for n in sizes) <= total:
+        level += 1
+    counts = [min(n, level) for n in sizes]
+    open_ = [i for i, n in enumerate(sizes) if n > level]
+    for i in rng.sample(open_, total - sum(counts)):
+        counts[i] += 1
+    return counts
 
 
 def problems(
@@ -273,6 +309,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--docs", type=int, help="how many documents (default: all)")
     p.add_argument("--per-doc", type=int, default=1)
     p.add_argument(
+        "--by-document",
+        action="store_true",
+        help="treat each source document in a data file as its own document",
+    )
+    p.add_argument(
+        "--total",
+        type=int,
+        help="share this many records evenly over the documents instead of --per-doc",
+    )
+    p.add_argument(
         "--vendor",
         action="append",
         help="only this manufacturer's data files (the folder under data/); repeatable",
@@ -309,6 +355,8 @@ def main(argv: list[str] | None = None) -> int:
             only=only,
             vendors=set(args.vendor or []),
             families=args.family or None,
+            by_document=args.by_document,
+            total=args.total,
         )
         report = {
             "checked_on": args.checked_on,
@@ -319,6 +367,8 @@ def main(argv: list[str] | None = None) -> int:
                 "per_doc": args.per_doc,
                 "vendors": sorted(args.vendor or []) or None,
                 **({"families": args.family} if args.family else {}),
+                **({"by_document": True} if args.by_document else {}),
+                **({"total": args.total} if args.total is not None else {}),
             },
             "entries": entries,
         }
