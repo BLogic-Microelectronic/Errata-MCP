@@ -32,14 +32,48 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mcu_errata_mcp.core import load_dataset  # noqa: E402
 import section_variants  # noqa: E402
-from section_variants import _load, section  # noqa: E402
-
-# Long sections (code, compiler tables) run past the default cut; the next
-# erratum heading still ends a section.
-section_variants.MAX_LINES = 200
+from section_variants import NOISE, _load  # noqa: E402
 
 IDENT = re.compile(r"\b[a-z_][a-z0-9_]*\d[a-z0-9_]*\b")
 NUMBER = re.compile(r"(?<![a-z0-9_.])v?(\d+(?:\.\d+)*)")
+HEX = re.compile(r"\b0x[0-9a-f]+\b|\b[0-9][0-9a-f]*h\b")
+
+MAX_LINES = 200
+HEADING = re.compile(r"^\s*[A-Z][A-Z0-9]{1,9}\d+\s{2,}\S.*Module\s*$")
+
+
+def section(text: str, ref: str) -> list[str]:
+    """The erratum's detailed section, with its continuation pages.
+
+    Unlike section_variants.section, a "REF (continued)" line neither starts
+    nor ends the section, so a section that runs onto the next page is read
+    from its first page and in full.
+    """
+    lines = text.splitlines()
+    key = re.compile(rf"^\s*{re.escape(ref)}(?![\w.])")
+    cont = re.compile(rf"^\s*{re.escape(ref)}\s*\(continued\)", re.I)
+    found = [
+        i for i, line in enumerate(lines)
+        if key.match(line) and "....." not in line and not cont.match(line)
+    ]
+
+    def has_body(i: int) -> bool:
+        return bool(re.search(r"Description|Workaround|Category|Function", " ".join(lines[i : i + 12])))
+
+    start = next((i for i in reversed(found) if has_body(i)), None)
+    if start is None:
+        return []
+    out = []
+    for line in lines[start : start + MAX_LINES]:
+        line = line.replace("\f", "")
+        if cont.match(line):
+            continue
+        if out and HEADING.match(line):
+            break
+        if not line.strip() or NOISE.search(line):
+            continue
+        out.append(re.sub(r"\s{2,}", "  ", line.strip()))
+    return out
 
 
 def body(lines: list[str]) -> str:
@@ -53,7 +87,7 @@ def body(lines: list[str]) -> str:
 def tokens(text: str) -> set[str]:
     """Tokens with a digit: numbers, versions, register and pin names."""
     text = text.lower()
-    return set(IDENT.findall(text)) | set(NUMBER.findall(text))
+    return set(IDENT.findall(text)) | set(NUMBER.findall(text)) | set(HEX.findall(text))
 
 
 def record_text(r) -> str:
