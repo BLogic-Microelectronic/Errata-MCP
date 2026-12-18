@@ -93,8 +93,25 @@ errata sheet, read through a text copy of the vendor's PDF.
     12.5 MHz and PMM12 waits of 32, 48, 64 or 80 cycles; their 64 records now
     say so, and the other 143 sheets keep 4, 7, 11 and 14 MHz and 32, 48, 80
     or 100 cycles. `tests/query/test_ti_msp430_shared_texts.py` keeps each
-    record on its own sheet's values. Other MSP430 errata that share one text
-    across many sheets have not been read sheet by sheet.
+    record on its own sheet's values.
+  - **Whole check of the shared texts:** every erratum carried by 20 or more
+    MSP430 sheets (193 errata, 15,502 records) was then compared with each
+    sheet in CI (`importers/ti/shared_text_audit.py`). It groups the sheets
+    by wording and lists the numbers, hex values and names with a digit in a
+    record that its own sheet does not have. Most of what it lists is
+    wording, not error: module names (ADC12_B), low-power modes spelled out
+    (LPM2, LPM3, LPM4), page footers and revision tables. Read against the
+    sheets, five more errata were wrong on some sheets, 66 records in all,
+    now fixed: USB11 cites SLAU319 chapter 1.3.1.3 on 20 sheets, not 1.3.3
+    (the 2026-12-16 round marked one of them a match because the chapter is
+    not a checked field); SYS14 gives only the 0x0900/0x0908 sequence on 12
+    sheets; RTC6 gives larger steps (+12/-4 ppm in BCD, +6 ppm binary up)
+    and other scale factors on the four MSP430F5418/19/36/37 sheets, where
+    ADC27 also has no REFMSTR/REFCTL0 option; and PMM31 adds ESI on 26
+    sheets. The same tests file covers them. The check compares numbers and
+    names, so a wording change with no number in it (a "not", a dropped
+    sentence) is found only where the sheets fall into different wording
+    groups; all 42 errata with more than one group were read.
 - **Nordic round (2026-12-18):** Nordic's errata come from only 23 source
   documents (one per SoC revision, each a set of web pages, one per anomaly),
   so 60 documents cannot be drawn. The 60 records were spread as evenly as

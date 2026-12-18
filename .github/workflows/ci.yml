@@ -95,10 +95,6 @@ jobs:
         run: |
           uv run python importers/sample_check.py excerpt --pdf-dir .cache/source-pdfs \
             --fetch reports/sample-checks/*.yaml
-      - name: Audit shared MSP430 texts (temporary)
-        if: always()
-        run: |
-          uv run python importers/ti/shared_text_audit.py --pdf-dir .cache/source-pdfs --fetch --full
       # A change to the Espressif records or their importer is compared with
       # Espressif's esp-chip-errata repository (the weekly check, run here only
       # when the change touches them, so a new upstream erratum does not block

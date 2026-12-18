@@ -169,9 +169,8 @@ records:
   fixed_in_revision: null
   peripheral: adc
   title: ADC12_A linearity is out of spec with the internal reference unbuffered above 2.7 MHz
-  description_summary: The ADC12_A INL and DNL can exceed the datasheet limits, by up to tens of LSBs, when the
-    internal reference is used, the reference is not buffered off-chip and the ADC clock is above 2.7 MHz. The internal
-    reference buffer cannot drive the capacitor array fast enough.
+  description_summary: The ADC12_A INL and DNL can exceed the datasheet limits when the internal reference is used,
+    the reference is not buffered off-chip and the ADC clock is above 2.7 MHz.
   trigger_conditions:
   - The internal voltage reference is used
   - The reference is not buffered off-chip
@@ -181,8 +180,7 @@ records:
     status: available
     summary: Turn on the reference output to raise its drive strength, or keep the ADC clock below 2.7 MHz.
     steps:
-    - 'Option 1: with REFMSTR = 0 set ADC12REFON (ADC12CTL0) and ADC12REFOUT (ADC12CTL2); with REFMSTR = 1 set REFON
-      and REFOUT in REFCTL0.'
+    - 'Option 1: set ADC12REFON in ADC12CTL0 and ADC12REFOUT in ADC12CTL2.'
     - 'Option 2: keep fADC12CLK below 2.7 MHz, for example ADC12DIV_1 (divide by 2) with MODOSC, or ADC12DIVx and
       ADC12PDIVx to bring ACLK, SMCLK or MCLK into 0.45 to 2.7 MHz.'
   detectability: static
@@ -1601,18 +1599,20 @@ records:
   - N
   fixed_in_revision: null
   peripheral: rtc
-  title: RTC calibration steps are twice the specified size in BCD mode
-  description_summary: In BCD mode the RTC frequency adjustment steps are +8 ppm and -4 ppm, twice the +4/-2 ppm
-    in the User's Guide. Binary mode is as specified.
+  title: RTC calibration steps are larger than specified in BCD mode and in binary up-calibration
+  description_summary: In BCD mode the RTC frequency adjustment steps are +12 ppm and -4 ppm, three times the
+    specified up-calibration step and twice the down-calibration step in the User's Guide. In binary mode the
+    steps are +6 ppm and -2 ppm, 1.5 times the specified up-calibration step; down-calibration is as specified.
   trigger_conditions:
-  - The RTC runs in BCD mode
   - RTCCAL is used for frequency calibration
+  - The RTC runs in BCD mode, or in binary mode with up-calibration
   impact: functional
   workaround:
     status: available
-    summary: In BCD mode, write half the calibration value to RTCCAL.
+    summary: Scale the value written to RTCCAL to the larger step size.
     steps:
-    - When the RTC is in BCD mode, write half of the calculated calibration value to RTCCAL.
+    - Write 1/3 of the calculated calibration value to RTCCAL for BCD up-calibration, 1/2 for BCD down-calibration
+      and 1/1.5 for binary up-calibration.
   detectability: static
   source:
     document_id: SLAZ285
