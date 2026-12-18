@@ -10,6 +10,10 @@ reads a few records of a document against the document itself.
     uv run python importers/sample_check.py pick --vendor st --docs 15 \\
         --per-doc 4 --seed 20261216 -o reports/sample-checks/2026-12-15-st.yaml
 
+    # pick one record from each of 60 random MSP430 data files
+    uv run python importers/sample_check.py pick --vendor ti --family 'msp430*' \\
+        --docs 60 --per-doc 1 --seed 2026121860 -o reports/sample-checks/2026-12-18-msp430.yaml
+
     # pick one record from each of 12 documents added since 2026-12-14
     uv run python importers/sample_check.py pick --since 2026-12-14 \\
         --docs 12 --per-doc 1 --seed 20261215 -o reports/sample-checks/2026-12-15.yaml
@@ -30,6 +34,7 @@ checked as a match still has the values that were checked.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import importlib.util
 import random
 import re
@@ -107,6 +112,7 @@ def pick(
     seed: int,
     only: set[str] | None = None,
     vendors: set[str] | None = None,
+    families: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     rng = random.Random(seed)
     names = sorted(
@@ -114,6 +120,7 @@ def pick(
         for f in files
         if (only is None or f in only)
         and (not vendors or f.split("/")[1] in vendors)
+        and (not families or any(fnmatch.fnmatch(f.split("/")[2], g) for g in families))
         and files[f]
     )
     if docs is not None and docs < len(names):
@@ -270,6 +277,12 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         help="only this manufacturer's data files (the folder under data/); repeatable",
     )
+    p.add_argument(
+        "--family",
+        action="append",
+        help="only data files in a family folder matching this pattern, such as"
+        " 'msp430*'; repeatable",
+    )
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--checked-on", help="date written into the report (default: unset)")
     p.add_argument("-o", "--out", required=True)
@@ -295,6 +308,7 @@ def main(argv: list[str] | None = None) -> int:
             seed=args.seed,
             only=only,
             vendors=set(args.vendor or []),
+            families=args.family or None,
         )
         report = {
             "checked_on": args.checked_on,
@@ -304,6 +318,7 @@ def main(argv: list[str] | None = None) -> int:
                 "docs": args.docs,
                 "per_doc": args.per_doc,
                 "vendors": sorted(args.vendor or []) or None,
+                **({"families": args.family} if args.family else {}),
             },
             "entries": entries,
         }
