@@ -1180,12 +1180,9 @@ records:
   impact: performance
   workaround:
     status: available
-    summary: Add the document's memory initialization code at application start (revision E has a longer sequence
-      than F and later).
+    summary: Add the document's memory initialization code at application start.
     steps:
-    - At the start of the firmware, write the initialization values from the document to 0x0206, 0x0226, 0x0246
-      and 0x0266.
-    - On revision E also run the extra 0x0900/0x0908 sequence the document gives.
+    - At the start of the firmware, write 0x9628 to 0x0900, then 0x0800 to 0x0908, then 0x9600 to 0x0900.
   detectability: documentation_only
   source:
     document_id: SLAZ300

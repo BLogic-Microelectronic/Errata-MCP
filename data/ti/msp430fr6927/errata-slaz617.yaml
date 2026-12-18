@@ -921,16 +921,16 @@ records:
   title: Clock requests during entry to LPM2, LPM3 or LPM4 can lock up the device
   description_summary: The device can lock up if MODOSC is requested or released (for example by the ADC, or eUSCI I2C clock
     low timeout) during a transition from active mode to LPM2/3/4, or if SMCLK is requested (ADC, eUSCI I2C master, SPI master,
-    UART) during a transition to LPM3/4. Only a power cycle or external reset recovers it. Requests started by the CPU or
-    DMA are not affected.
+    UART, or ESI) during a transition to LPM3/4. Only a power cycle or external reset recovers it. Requests started by the
+    CPU or DMA are not affected.
   trigger_conditions:
   - The device enters LPM2, LPM3 or LPM4 from active mode
   - At that moment a module asynchronously requests or releases MODCLK, or requests SMCLK (LPM3/4)
   impact: hang_or_reset
   workaround:
     status: available
-    summary: Use a shallower or LPMx.5 mode, or another clock such as ACLK, when asynchronous MODCLK/SMCLK requests are expected,
-      or keep the device awake around them.
+    summary: Use a shallower or LPMx.5 mode, or another clock such as ACLK or the ESI internal clock, when asynchronous MODCLK/SMCLK
+      requests are expected, or keep the device awake around them.
     steps:
     - Use LPM0/1 instead of LPM2/3/4 when asynchronous MODCLK requests or releases are expected.
     - Use LPM0/1/2 instead of LPM3/4 when asynchronous SMCLK requests are expected.
