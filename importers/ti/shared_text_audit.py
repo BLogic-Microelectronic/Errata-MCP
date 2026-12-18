@@ -31,7 +31,6 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mcu_errata_mcp.core import load_dataset  # noqa: E402
-import section_variants  # noqa: E402
 from section_variants import NOISE, _load  # noqa: E402
 
 IDENT = re.compile(r"\b[a-z_][a-z0-9_]*\d[a-z0-9_]*\b")
@@ -45,13 +44,13 @@ HEADING = re.compile(r"^\s*[A-Z][A-Z0-9]{1,9}\d+\s{2,}\S.*Module\s*$")
 def section(text: str, ref: str) -> list[str]:
     """The erratum's detailed section, with its continuation pages.
 
-    Unlike section_variants.section, a "REF (continued)" line neither starts
+    Unlike section_variants.section(), a "REF (continued)" line neither starts
     nor ends the section, so a section that runs onto the next page is read
     from its first page and in full.
     """
     lines = text.splitlines()
     key = re.compile(rf"^\s*{re.escape(ref)}(?![\w.])")
-    cont = re.compile(rf"^\s*{re.escape(ref)}\s*\(continued\)", re.I)
+    cont = re.compile(rf"^\s*{re.escape(ref)}\s*\(continued\)", re.IGNORECASE)
     found = [
         i for i, line in enumerate(lines)
         if key.match(line) and "....." not in line and not cont.match(line)
