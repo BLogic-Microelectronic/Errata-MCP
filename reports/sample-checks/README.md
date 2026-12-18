@@ -35,6 +35,7 @@ in its own pull request.
 | 2026-12-15-ti | 60 TI records, 4 from each of 15 random data files | 60 (4 first left unverifiable, then settled by the table checks below) | 0 | 0 |
 | 2026-12-16-st | 60 ST records, one from each of 60 random documents (seed 2026121660) | 60 | 0 | 0 |
 | 2026-12-16-ti | 60 TI records, one from each of 60 random documents (seed 2026121660) | 60 | 0 | 0 |
+| 2026-12-18-msp430 | 60 MSP430 records, one from each of 60 random MSP430 documents (seed 2026121860) | 57 | 3 (one PMM11 summary, two CPU22 workarounds; see below) | 0 |
 
 ### What the 60-record rounds show
 
@@ -59,6 +60,31 @@ errata sheet, read through a text copy of the vendor's PDF.
   documents without replacement from a finite set makes the bound slightly
   conservative. ST and TI are not pooled: the two were written by different
   importers.
+  The bound covers only the data files that existed when the rounds were
+  drawn on 2026-12-16 (123 ST and 189 TI, 162 of them MSP430). It does
+  not cover the 270 MSP430 data files, about 9,950 records, added on
+  2026-12-17, nor anything added later; for MSP430 see the next point.
+- **MSP430 round (2026-12-18):** one record from each of 60 documents drawn
+  at random from the 432 MSP430 data files (37 of the 60 added on
+  2026-12-17, 23 older). 57 matched and 3 did not, so the one-sided 95% upper
+  bound (Clopper-Pearson, 3 in 60) is 12.4%, again document-weighted and for
+  the checked fields only. The 2026-12-16 TI bound of 4.9% does not apply to
+  MSP430.
+  - `ti-msp430f5336-clock-pmm11`: the summary gives DCO thresholds of 4, 7,
+    11 and 14 MHz, as in SLAZ654 and SLAZ592; SLAZ446 says 5, 7.5, 10 and
+    12.5 MHz.
+  - `ti-msp430f6730a-core-cpu22` and `ti-msp430f67771a-core-cpu22`: step 1
+    (avoid `@PC` source operands in hand-written assembly) is not in the
+    sheets, which give only a compiler table, and the table's MSP430-GCC row
+    is left out.
+  - **The errors are not independent.** The MSP430 records repeat one text
+    per erratum across every sheet that lists it: all 300 CPU22 records share
+    the workaround above, and the 175 PMM11 and 175 PMM12 records each share
+    one summary and one set of steps. A wrong shared text is wrong on every
+    sheet whose wording differs, so two of the three mismatches are one
+    error, and the bound says less than its number suggests. These shared
+    texts need checking against every sheet that carries them, and the
+    records are fixed in their own pull request.
 - **TI revision tables:** on 2026-12-15, 729 of the 8,041 TI records had a partial
   revision list or a fixed revision. All of them are checked on every CI run
   against their PDF's summary table read with its layout
@@ -78,3 +104,5 @@ errata sheet, read through a text copy of the vendor's PDF.
   for "Workaround: None" followed by advice keep the advice as a step (status
   `partial` or `available`). Both follow their document; the two styles could
   be brought together later.
+  The MSP430 US15 records ("None (Configure USART for a single stop bit,
+  SPB = 0)") keep status `none` with no step, the ST style.
